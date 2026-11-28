@@ -1,0 +1,142 @@
+/* City Map Studio — Tracé des vecteurs du moteur Fichier et effets de tracé (extrait de map/engines.ts, #119).
+ * Dans le noyau de rendu : le même code trace l'aperçu, l'export et, dans un Worker, l'export hors du fil principal. */
+import {REF_W, ROADS, WATERWAY_W} from '../content/config.js';
+import {st} from '../core/scene.js';
+import {focusRadius, merc, project, type Rect, worldSize, zoomFactor} from '../core/geo/geo.js';
+import {lum, mix, shade, tint} from '../core/color.js';
+import {context2d, createCanvas} from '../core/canvas.js';
+import type {Feature, OsmData} from '../core/osm-types.js';
+import type {Ctx, MapView} from './poster-types.js';
+
+/** Cache des tracés : des Path2D par classe, en pixels « monde » relatifs au centre des données, pour une taille
+ *  de monde S donnée (zoom et largeur du cadre). Pendant un déplacement, seule la translation change : les
+ *  géométries ne sont plus reprojetées à chaque image. Reconstruit si S ou les données changent ; quelques tailles
+ *  sont gardées (aperçu, seconde vue, export) pour ne pas reconstruire à chaque alternance.
+ *  Les classes nombreuses (bâtiments, voies) sont regroupées par carreau de VEC_CELL px : seuls les carreaux
+ *  visibles sont tracés, comme l'élagage objet par objet d'avant. */
+/** Tracés en cache pour une taille de monde (vecPaths) */
+export type Cell = {bb: number[]; path: Path2D};
+export type Paths = {ox: number; oy: number; parks: Cell[]; water: Cell[]; waterLines: [string, Cell[]][]; buildings: Cell[]; rails: Cell[]; roads: Record<string, {tun: Cell[]; open: Cell[]}>};
+export const vecCache=new WeakMap<OsmData, Map<string, Paths>>(), VEC_CACHE_MAX=3, VEC_CELL=256;
+export function vecPaths(data: OsmData,S: number): Paths {
+  let byS=vecCache.get(data); if(!byS){ byS=new Map(); vecCache.set(data,byS); }
+  const key=S.toPrecision(12); let P=byS.get(key);
+  if(P){ byS.delete(key); byS.set(key,P); return P; }   // le plus récent en dernier
+  const e=data.extent, ox=e?(e.w+e.e)/2:0, oy=e?merc((e.s+e.n)/2):0, kx=S/360, ky=S/(2*Math.PI);
+  const trace=(path: Path2D,ring: number[][],close: boolean)=>{ for(let i=0;i<ring.length;i++){ const q=ring[i], x=(q[0]-ox)*kx, y=(oy-q[1])*ky; i?path.lineTo(x,y):path.moveTo(x,y); } if(close) path.closePath(); };
+  // regroupement par carreau (case de la grille contenant le coin bas-gauche de l'objet) ; bb du carreau = union des bb
+  const cw=VEC_CELL/kx, ch=VEC_CELL/ky;
+  const merged=(arr: Feature[],close: boolean)=>{ const cells=new Map<string, Cell>();
+    for(const f of arr){ const id=Math.floor(f.bb[0]/cw)+':'+Math.floor(f.bb[1]/ch); let cell=cells.get(id);
+      if(!cell) cells.set(id,cell={bb:[...f.bb],path:new Path2D()});
+      else { const b=cell.bb; if(f.bb[0]<b[0])b[0]=f.bb[0]; if(f.bb[1]<b[1])b[1]=f.bb[1]; if(f.bb[2]>b[2])b[2]=f.bb[2]; if(f.bb[3]>b[3])b[3]=f.bb[3]; }
+      trace(cell.path,f.rings[0],close); }
+    return [...cells.values()]; };
+  // surfaces remplies feature par feature (règle evenodd propre à chaque objet : îles, clairières) ; bb gardé pour l'élagage
+  const each=(arr: Feature[])=>arr.map(f=>{ const path=new Path2D(); for(const rg of f.rings) trace(path,rg,true); return {bb:f.bb,path}; });
+  P={ox,oy,
+    parks:each(data.parks), water:each(data.water),
+    waterLines:Object.keys(WATERWAY_W).map(cls=>[cls,merged(data.waterLines.filter(f=>f.cls===cls),false)]),
+    buildings:merged(data.buildings,true), rails:merged(data.rails,false),
+    roads:Object.fromEntries(ROADS.map(([cls])=>[cls,{tun:merged(data.roads[cls].filter(f=>f.tunnel),false),open:merged(data.roads[cls].filter(f=>!f.tunnel),false)}]))};
+  byS.set(key,P); if(byS.size>VEC_CACHE_MAX) byS.delete(byS.keys().next().value as string);
+  return P;
+}
+/** Vecteurs du moteur Fichier dans le cadre r, pour une vue {center, zoom} (par défaut la vue éditée) */
+export function drawVectors(ctx: Ctx, r: Rect, data: OsmData, view: MapView=st){
+  const c=st.colors, S=worldSize(r.w,view.zoom), cx=r.x+r.w/2, cy=r.y+r.h/2, lon0=view.center.lon, m0=merc(view.center.lat);
+  const kx=S/360, ky=S/(2*Math.PI);
+  const k=r.w/REF_W*st.stroke*zoomFactor(view.zoom);
+  const P=vecPaths(data,S), tx=cx+(P.ox-lon0)*kx, ty=cy+(m0-P.oy)*ky;   // position de l'origine du cache dans le cadre
+  // fenêtre visible en coordonnées (lon, merc) pour l'élagage des surfaces
+  const vx0=lon0-(r.w/2)/kx, vx1=lon0+(r.w/2)/kx, vy0=m0-(r.h/2)/ky, vy1=m0+(r.h/2)/ky;
+  const vis=(f: Cell)=>!(f.bb[2]<vx0||f.bb[0]>vx1||f.bb[3]<vy0||f.bb[1]>vy1);
+  // carreaux visibles réunis en un seul tracé : un croisement entre deux carreaux n'est pas peint deux fois (passes transparentes)
+  const visPath=(cells: Cell[])=>{ const path=new Path2D(); for(const f of cells) if(vis(f)) path.addPath(f.path); return path; };
+  const strokeCells=(cells: Cell[])=>ctx.stroke(visPath(cells));
+  const fx=st.fx||{}, scale=r.w/REF_W, wk=k/st.stroke*st.waterMult;
+  /** Motif fixé au cadre, pas aux données (pas N en px) */
+  const pattern=(kind: string,N: number,a: string,b: string)=>{ const tile=patTile(kind,N*2,a,b), pat=ctx.createPattern(tile,'repeat')!;
+    pat.setTransform(new DOMMatrix().translate(r.x-tx,r.y-ty).scale(N/tile.width)); return pat; };
+  const waterPaint = fx.hatch ? pattern('hatch',FX_HATCH*scale,c.water,c.land) : c.water;
+  ctx.save(); ctx.translate(tx,ty);
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  if(fx.waterlines){   // lignes d'eau : contours parallèles autour des rives, du plus lointain au plus proche
+    const g=WL_GAP*scale, lw=WL_W*scale, ink=fxInk(c.water,0.32), wp=visPath(P.water);
+    for(let i=WL_N;i>=1;i--){
+      const ring=(w: number)=>{ ctx.lineWidth=w; ctx.stroke(wp); for(const [cls,cells] of P.waterLines){ ctx.lineWidth=WATERWAY_W[cls]*wk+w; strokeCells(cells); } };
+      ctx.strokeStyle=ink; ctx.globalAlpha=wlAlpha(i); ring(2*i*g);
+      ctx.strokeStyle=c.land; ctx.globalAlpha=1; ring(2*i*g-2*lw);
+    }
+  }
+  if(st.layers.parks){ ctx.fillStyle=fx.parkHatch ? pattern('cross',FX_CROSS*scale,c.park,c.land) : c.park; for(const f of P.parks) if(vis(f)) ctx.fill(f.path,'evenodd'); }
+  const drawWater=()=>{
+    ctx.strokeStyle=c.water;
+    for(const [cls,cells] of P.waterLines){ ctx.lineWidth=WATERWAY_W[cls]*wk; strokeCells(cells); }
+    ctx.fillStyle=waterPaint; for(const f of P.water) if(vis(f)) ctx.fill(f.path,'evenodd');
+  };
+  if(!fx.riso) drawWater();
+  if(st.layers.buildings && data.buildings.length){
+    if(fx.outline){ ctx.save(); ctx.strokeStyle=c.roadMinor; ctx.lineWidth=OUTLINE_W*k; ctx.globalAlpha=0.8; strokeCells(P.buildings); ctx.restore(); }
+    else { ctx.fillStyle=fx.dots ? pattern('dots',FX_DOTS*scale,c.building,c.land) : c.building; ctx.fill(visPath(P.buildings)); }
+  }
+  if(st.layers.rail && data.rails.length){
+    ctx.strokeStyle=c.rail; ctx.lineWidth=0.8*k; ctx.setLineDash([3*k,2*k]); ctx.lineCap='butt';
+    strokeCells(P.rails); ctx.setLineDash([]); ctx.lineCap='round';
+  }
+  const roads=(color: string | null,wMul: number,passes: number[][])=>{
+    for(const [cls,w,col] of ROADS){
+      if(!data.roads[cls].length) continue;
+      ctx.strokeStyle=color||c[col];
+      for(const [dx,dy,a,wf] of passes){
+        ctx.save(); ctx.translate(dx,dy); ctx.lineWidth=w*k*wf*wMul;
+        ctx.globalAlpha=0.4*a; strokeCells(P.roads[cls].tun);
+        ctx.globalAlpha=a; strokeCells(P.roads[cls].open);
+        ctx.restore();
+      }
+    }
+  };
+  if(fx.glow) for(const [wf,a] of GLOW) roads(null,wf,[[0,0,a,1]]);   // lueur : halos larges et pâles sous les rues
+  const passes = fx.pencil ? PENCIL.map(([dx,dy])=>[dx*k,dy*k,PENCIL_ALPHA,PENCIL_W]) : [[0,0,1,1]];
+  roads(null,1,passes);
+  if(fx.quarter){   // quartier en relief : rues du rayon autour du repère, à la couleur du repère
+    const q=project(view.marker.lat,view.marker.lon,r,view);
+    ctx.save(); ctx.beginPath(); ctx.arc(q.x-tx,q.y-ty,focusRadius(r.w),0,7); ctx.clip(); roads(c.marker,QUARTER_W,passes); ctx.restore();
+  }
+  if(fx.riso){   // surimpression : l'eau, imprimée comme une plaque à part, décalée et fondue sur le reste
+    ctx.save(); ctx.translate(RISO[0]*scale,RISO[1]*scale); ctx.globalCompositeOperation=lum(c.land)<0.3?'screen':'multiply'; ctx.globalAlpha=RISO_ALPHA;
+    drawWater(); ctx.restore();
+  }
+  ctx.restore();
+}
+
+// ---------- Effets de tracé (communs aux deux moteurs, aperçu et export) ----------
+// Toutes les mesures sont en px pour un cadre de 800 px (REF_W) puis mises à l'échelle du cadre : même rendu à toute taille.
+export const FX_HATCH=6, FX_DOTS=5, FX_CROSS=7;  // pas des motifs : eau hachurée, bâtiments pointillés, parcs hachurés
+export const PENCIL=[[1.2,-0.9],[-0.9,1.0]];   // trait crayon : deux passes décalées (× k), transparentes
+export const PENCIL_ALPHA=0.62, PENCIL_W=0.72, OUTLINE_W=0.35;
+export const GLOW=[[6,0.07],[3.4,0.12],[2,0.2]];  // lueur : [largeur (× trait), opacité] des halos, du plus large au plus serré
+export const WL_N=5, WL_GAP=2.4, WL_W=0.45;       // lignes d'eau : nombre, pas et épaisseur
+export const wlAlpha=(i: number)=>0.85*(1-(i-1)/WL_N);      // opacité de la ligne de rang i (1 : la plus proche de la rive)
+export const RISO=[2.6,-1.6], RISO_ALPHA=0.9;     // surimpression : décalage de la plaque « eau », opacité
+export const QUARTER_W=1.25;                      // quartier en relief : rues un peu plus épaisses
+/** Encre d'un effet : la teinte assombrie sur papier clair, éclaircie sur papier sombre */
+export const fxInk=(hex: string,f: number)=>lum(st.colors.land)<0.3 ? tint(hex,f) : shade(hex,f);
+/** Tuile de motif opaque, sans couture : 'hatch' (eau, traits à 45°), 'dots' (bâtiments), 'cross' (parcs, hachures croisées).
+ *  a : couleur de l'élément (son encre en est tirée), b : fond (eau et bâtiments sur la terre, parcs sur leur couleur). */
+export function patTile(kind: string, T: number, a: string, b: string){
+  T=Math.max(2,Math.round(T)); const cv=createCanvas(T,T), c=context2d(cv);
+  if(kind==='hatch'){
+    c.fillStyle=b; c.fillRect(0,0,T,T); c.strokeStyle=shade(a,0.28); c.lineWidth=T*(lum(a)<0.05?0.16:0.3); c.lineCap='square';   // eau très sombre (Encre) : traits plus fins
+    c.beginPath(); for(const o of [-T,0,T]){ c.moveTo(o,T); c.lineTo(o+T,0); } c.stroke();
+  } else if(kind==='dots'){
+    c.fillStyle=mix(a,b,0.55); c.fillRect(0,0,T,T); c.fillStyle=fxInk(a,0.3);
+    for(const [x,y] of [[0.25,0.25],[0.75,0.75]]){ c.beginPath(); c.arc(x*T,y*T,T*0.17,0,7); c.fill(); }
+  } else {
+    c.fillStyle=a; c.fillRect(0,0,T,T); c.strokeStyle=fxInk(a,0.22); c.lineWidth=T*0.09; c.lineCap='square';
+    c.beginPath(); for(const o of [-T,0,T]){ c.moveTo(o,T); c.lineTo(o+T,0); c.moveTo(o,0); c.lineTo(o+T,T); } c.stroke();
+  }
+  return cv;
+}
+/** Tuile de hachures de l'eau (conservée pour les tests et la console) */
+export const hatchTile=(T: number,water: string,land: string)=>patTile('hatch',T,water,land);

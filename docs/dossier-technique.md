@@ -58,6 +58,8 @@
 
 ### 2.3. Rendu en trois couches (WYSIWYG)
 
+**Noyau de rendu indépendant (#119).** `src/render` est une bibliothèque : elle n'importe que `core` et `content` (règle vérifiée par `tests/layers.py`), n'utilise ni `document`, ni `window`, ni le registre `CMS`, et ne lit l'état de l'application que par `src/core/scene.ts` : `st` (le document) et `ui` (réglages du rendu : vignette, relevé d'emprise des textes). Sur la page, `useLive(st, ui)` (posé au démarrage par `src/app/main.ts`) lie le rendu à l'état vivant ; dans un Worker, `withScene({doc, ui}, fn)` le lie à la scène reçue. `composeInto(ctx, {doc, W, H, maps, osm, ui})` (`src/render/compose.ts`) est le seul chemin de composition (cartes MapLibre déjà rendues, ou vecteurs du moteur Fichier tracés par `src/render/vectors.ts`, puis papier) : la page et le Worker l'appellent. Les surfaces sont des canevas de page ou des `OffscreenCanvas` (`src/core/canvas.ts`). La « scène » est donc déclarative au niveau des entrées (document, dimensions, cartes, données, ressources) ; chaque élément reste dessiné par du code, ce qui garantit le rendu identique au pixel près.
+
 Une fonction unique, `drawPoster(ctx, W, H, pass, mapFn)`, dessine l'affiche à n'importe quelle résolution. L'aperçu et l'export partagent donc le même code :
 
 1. **Couche basse** (canvas) : le papier.
@@ -475,6 +477,10 @@ Règle : un réglage visible agit dans le type d'affiche courant ; sinon il est 
 
 Préalables : accord réseau avec le moteur Vectoriel GPU, données importées avec le moteur Fichier, illustration présente dans les modes illustrés, contexte WebGL disponible ; sinon l'export est refusé avec un message.
 
+**Export en Worker (#119).** Quand le navigateur sait lancer un Worker module et crée des `OffscreenCanvas` (et que la page est servie en http), `exportPoster` confie la composition et l'encodage à `js/render.worker.<empreinte>.js` (`src/render/worker.ts`, adresse injectée par le build, listée dans `sw.js`) : la page prépare les polices de la page et les cartes MapLibre (`prepareCompose`), transfère les cartes en `ImageBitmap`, puis reçoit le fichier final. Données transférées : le document (copie JSON), les cartes (transférées sans copie), les données du moteur Fichier (copiées une fois par jeu de données, ensuite seulement leur identifiant), l'illustration (`ImageBitmap`) et les données du ciel (une fois). Le Worker déclare les polices depuis `lib/fonts/fonts.css` (`FontFace`), compose, applique le papier, encode le PNG (chunk `pHYs`) ou le PDF (JPEG dans une page) et renvoie le fichier ; il est libéré après 30 s d'inactivité. **Repli** : sans Worker module ni `OffscreenCanvas`, ou si le Worker échoue (script introuvable, erreur), l'export se fait sur le fil principal, sur un `OffscreenCanvas` quand il existe : un canevas de page et un `OffscreenCanvas` rastérisent légèrement différemment les remplissages sous un masque de découpe à bords fractionnaires (quelques niveaux sur des bords de tracé), donc les deux chemins d'export produisent **exactement le même fichier** (vérifié par `tests/worker.py`, octet pour octet). Les références d'image (§ 9.4) comparent le rendu du canevas de page (`composePoster`), inchangé.
+
+**Essai des Variantes** (`?test` seulement, `__cms.variantsTrial(n)`, `src/view/variants-trial.ts`) : 6 à 9 vignettes (un thème chacune) rendues dans le Worker en une fois, renvoyées en `ImageBitmap` ; le temps et les tâches longues du fil principal (> 50 ms) sont mesurés. Moteur Fichier seulement : avec MapLibre, chaque variante qui change le style de la carte demanderait un rendu GPU sur la page. Mesure de référence (Chromium de test, 9 vignettes de 300 px) : 28 ms dans le Worker, aucune tâche longue sur la page.
+
 ### 5.4. Zone de sécurité (impression maison)
 
 Issue #60 ; onglet Export, section « Rendu ». Les imprimantes de bureau n'impriment pas jusqu'au bord (3 à 5 mm). Une case affiche un **trait pointillé à 5 mm du bord** (`#safeGuide`, élément posé sur l'aperçu : il n'est jamais exporté), calculé selon la largeur imprimée du format et l'orientation. Pendant le rendu de l'aperçu, les textes (`drawText`, `drawRun`, boîte de la ligne de base à 75 % de la taille, jambages ignorés) et les repères sont relevés (`CMS.ink`, transformation courante appliquée) ; ceux qui entrent dans la bande sont nommés dans une alerte, avec le conseil d'augmenter la marge. La mention des sources est placée à 0,38 × la marge du bas : elle entre dans la bande en dessous d'une marge d'environ 6 % (A4, A3), et toujours en 10 × 15 cm (moins de 5 mm même à 12 %) : l'alerte conseille alors d'imprimer sans marge ou de confier le tirage à un laboratoire photo. Réglage de l'appareil (`cms:safeZone`), hors de l'état de l'affiche. Un conseil près du bouton d'export rappelle d'imprimer en « Taille réelle / 100 % », et non « Ajuster à la page ». Pas de fond perdu ni de traits de coupe (impression maison). `tests/safezone.py`.
@@ -530,7 +536,7 @@ Aucun réglage ne dépend du moteur : les effets de tracé, motifs, calques, orn
   On glisse la poignée (aimantation au cran le plus proche, avec une préférence pour le sens du geste), ou on la touche pour passer d'un cran à l'autre (flèches haut et bas au clavier). Toucher un onglet depuis le cran réduit ouvre la mi-hauteur ; toucher l'onglet actif bascule entre mi-hauteur et déplié. Le panneau se déplie pendant la saisie d'un texte, puis reprend sa place.
 * **Deux colonnes** (`TWO_COL` : largeur ≥ 900 px, ou paysage et largeur ≥ 560 px) : panneau à gauche (`min(400px, 46vw)`), table lumineuse à droite. Pas de poignée ; Lecture et Modification comme sur mobile (souris : glisser, molette).
 * **Lecture et Modification** (#82 ; mobile et ordinateur) : en **Lecture** (par défaut), rien ne bouge sur l'affiche : un calque transparent (`#shield`) la couvre entièrement ; les zones de texte et de vignette sont inertes au pointeur (le clavier reste possible). Une invitation visible (« ✎ Toucher pour modifier », « Cliquer pour modifier » à la souris) s'affiche aux deux premières utilisations (`cms:editUses`). Le bouton **Modifier** de la barre d'actions (`#bEdit`), ou un toucher sur l'affiche, ouvre la **Modification** (`ui.framing`) : sur mobile, panneau réduit ; indication en haut de la scène (`#frameBar`) ; sélecteur « Que déplacer ? » dans le pied ; Modifier devient **Terminer**, et Comparer et l'étape suivante laissent la place. « Placer le repère » (onglet Lieu) reste possible en Lecture : il réduit le panneau et le rétablit une fois le repère posé (`stageMode`). « Modifier » est inactif quand rien ne peut bouger (Illustration sans image importée) ; une Modification où plus rien ne peut bouger (image retirée) revient en Lecture. « Modifier le lieu 2 » (Deux lieux) reste au-dessus du verrou : choisir le lieu édité ne déplace rien.
-* **« Que déplacer ? »** (`CMS.intent`, `src/ui/edit-intent.ts` ; `#intentBar`) : en Modification, **un seul choix est actif à la fois**, parmi **Carte · Repère · Illustration · Textes** (boutons radio ARIA, flèches au clavier, cibles de 44 px). Ce qui est choisi reçoit les gestes ; le reste est inerte (CSS `#app[data-intent]` ; gestes de l'image dans `src/features/illustration.ts`). Les choix suivent le type d'affiche :
+* **« Que déplacer ? »** (`CMS.intent`, `src/ui/edit-intent.ts` ; `#intentBar`) : en Modification, **un seul choix est actif à la fois**, parmi **Carte · Repère · Illustration · Textes** (boutons radio ARIA, flèches au clavier, cibles de 44 px). Ce qui est choisi reçoit les gestes ; le reste est inerte (CSS `#app[data-intent]` ; gestes de l'image dans `src/ui/illustration.ts`). Les choix suivent le type d'affiche :
 
   | Type | Choix proposés |
   |---|---|
@@ -547,7 +553,7 @@ Aucun réglage ne dépend du moteur : les effets de tracé, motifs, calques, orn
 
 ### 6.3. Type d'affiche et onglets
 
-* **Type d'affiche d'abord** (#62) : le choix **Carte / Illustration / Carte + illus.** est une barre unique (`#modeSeg`), épinglée au-dessus des onglets sur tous les écrans, y compris au cran réduit. Les onglets en découlent (`applyMode`, `src/features/illustration.ts`) :
+* **Type d'affiche d'abord** (#62) : le choix **Carte / Illustration / Carte + illus.** est une barre unique (`#modeSeg`), épinglée au-dessus des onglets sur tous les écrans, y compris au cran réduit. Les onglets en découlent (`applyMode`, `src/ui/illustration.ts`) :
 
   | Type | Onglets |
   |---|---|
@@ -668,13 +674,15 @@ Une mesure en attente qui n'aboutit pas en 10 s est abandonnée. Un seul apparei
 
 **Relevés de référence du 28/11/2026** (Appareil S2x ; deux relevés par adresse quand ils existent) :
 
-| Mesure | `/nouvelle/` (sources, lot 3) | Site construit (lot 4a, préversion #108) | Sans nom global (lot 4b-1, `94dda97`) | TypeScript (lot 5, `d158d94`) | Budget |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Ouverture | 1,8 s · 467 ms | 614 ms · 813 ms | 460 ms | 447 ms | 3 s ✓ |
-| Réglage visible (thème, carte) | 352 ms · 370 ms | 360 ms · 380 ms | 345 ms | 344 ms | 400 ms ✓ |
-| Export A4 (PNG) | 851 ms · 784 ms | 558 ms · 583 ms | 2,1 s | 2,9 s · 2 s | 6 s ✓ |
-| Export 10 × 15 (PNG) | 1,1 s | 437 ms | 510 ms | 709 ms | 3 s ✓ |
-| Geste sur la carte | 17 ms (59 images/s) | 18 ms (55 images/s) | 8 ms (119 images/s, écran 120 Hz) | 17 ms (60 images/s) | 20 ms ✓ |
+| Mesure | `/nouvelle/` (sources, lot 3) | Site construit (lot 4a, préversion #108) | Sans nom global (lot 4b-1, `94dda97`) | TypeScript (lot 5, `d158d94`) | Rendu pur et Worker (lot 2, relevé 1, `c0ff7cf`, 29/11) | Budget |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Ouverture | 1,8 s · 467 ms | 614 ms · 813 ms | 460 ms | 447 ms | 1,1 s | 3 s ✓ |
+| Réglage visible (thème, carte) | 352 ms · 370 ms | 360 ms · 380 ms | 345 ms | 344 ms | 14 ms (aperçu) | 400 ms ✓ |
+| Export A4 (PNG) | 851 ms · 784 ms | 558 ms · 583 ms | 2,1 s | 2,9 s · 2 s | 860 ms (Worker) | 6 s ✓ |
+| Export 10 × 15 (PNG) | 1,1 s | 437 ms | 510 ms | 709 ms | 799 ms (Worker) | 3 s ✓ |
+| Geste sur la carte | 17 ms (59 images/s) | 18 ms (55 images/s) | 8 ms (119 images/s, écran 120 Hz) | 17 ms (60 images/s) | 17 ms (28 images) | 20 ms ✓ |
+
+Relevé 1 du lot 2 (29/11/2026, Appareil S2x, préversion de la pull request #122) : les cinq budgets sont tenus. L'export part dans le Worker (A4 860 ms, 10 × 15 799 ms). Deux lectures à ne pas comparer telles quelles aux colonnes précédentes : le « réglage visible » a été mesuré sur l'aperçu seul (14 ms) et non sur le redessin de la carte GPU (`idle`), et l'ouverture (1,1 s contre 447 ms au lot 5) est en hausse, sans doute une première visite à froid : à reprendre au relevé 2 de la porte 2.
 
 Le build ne fait rien régresser. Le budget du réglage visible a été porté à 400 ms le 28/11/2026 : la mesure d'un thème inclut le redessin complet de la carte GPU (`idle`), toutes les tuiles comprises. L'export A4 varie d'un relevé à l'autre (0,6 à 2,9 s), toujours en deçà de son budget : il recharge les tuiles de la carte par le réseau. Après le lot 5 (28/11/2026, relevés de 14 h 40), ouverture, réglage, export 10 × 15 et geste sont égaux ou meilleurs que la référence du lot 3 ; l'export A4 (2,9 s puis 2 s) est plus lent que les relevés du lot 3 (0,8 s), du même ordre que celui du lot 4b-1 (2,1 s). Comparaison directe le même jour, sur l'Appareil S2x, avec le moteur GPU : environ 2 s pour la version classique comme pour `/nouvelle/` ; sans réseau (moteur Fichier, Chromium sur ordinateur), l'export A4 a la même durée dans les deux versions (médianes 85 à 106 ms et 88 à 102 ms). L'écart avec le lot 3 tient au chargement des tuiles, pas au code : point « temps au moins égaux » validé (§ 9.4).
 
@@ -683,8 +691,9 @@ Le build ne fait rien régresser. Le budget du réglage visible a été porté �
 `npm run build` (`scripts/build.mjs`, esbuild) produit `dist/` à partir des sources, sans les modifier :
 
 * les modules ES, à partir de `src/app/main.ts`, réunis par esbuild en **un seul script classique** `js/app.<empreinte>.js` (format IIFE), minifié (environ 475 → 298 Ko) : **aucun nom n'est global** sur le site publié (seul `CMS`, posé explicitement sur `globalThis`), et `dist/index.html` s'ouvre en `file://`. Les tests n'atteignent l'application que par `window.__cms` et la **façade de test** de `src/app/main.ts` (noms exposés sur `window` en mode `?test` seulement) : un test qui a besoin d'un nouveau nom l'y ajoute. ;
+* le Worker d'export (`src/render/worker.ts` et ses imports : `core`, `content`, `render`), en module ES minifié `js/render.worker.<empreinte>.js` ; son adresse est injectée dans le script de la page (`__RENDER_WORKER__`) et listée dans `sw.js` ;
 * `css/app.css` minifiée en `css/app.<empreinte>.css` ;
-* `VERSION` (`sw.js`) et `CMS.build.version` (`src/core/cms.ts`) : SemVer (#118), `<version de package.json>+<empreinte du contenu>`, par exemple `2.0.0-alpha.1+3522713` ; la version de `package.json` est la seule à changer à la main : `2.0.0-alpha.N` pendant l'Horizon 1, `2.0.0` à la porte 2, puis mineure pour une fonction, correctif pour une correction ; la CI pose l'étiquette `vX.Y.Z` à la publication de `main` ; liste `APP` de `sw.js` : les fichiers réellement publiés ;
+* `VERSION` (`sw.js`) et `CMS.build.version` (`src/core/cms.ts`) : SemVer (#118), `<version de package.json>+<empreinte du contenu>`, par exemple `2.0.0-alpha.2+3522713` ; la version de `package.json` est la seule à changer à la main : `2.0.0-alpha.N` pendant l'Horizon 1, `2.0.0` à la porte 2, puis mineure pour une fonction, correctif pour une correction ; la CI pose l'étiquette `vX.Y.Z` à la publication de `main` ; liste `APP` de `sw.js` : les fichiers réellement publiés ;
 * `lib/`, `icons/`, `manifest.webmanifest`, `.nojekyll` copiés.
 
 Les noms de fichiers à empreinte changent avec leur contenu : jamais de copie périmée d'un ancien script. La CI construit puis teste `dist/` ; `.github/scripts/pages.sh` construit `main` et chaque pull request avant de les publier (la version classique, sans build, est copiée telle quelle). `dist/index.html` s'ouvre en `file://` comme la source.
@@ -701,8 +710,8 @@ city-map-studio/
 ├── css/app.css             # feuille de styles de l'application
 ├── src/                    # modules ES par couche (#118, § 8.2), point d'entrée app/main.ts
 │   ├── content/            # données pures (config.ts)
-│   ├── core/               # cms.ts, dom.ts, port.ts, color.ts, text.ts ; doc/ (état, historique) ; geo/
-│   ├── render/  services/  # rendu de l'affiche (layout, poster, fonts) ; géocodeur, Wikipédia, réseau
+│   ├── core/               # cms.ts, dom.ts, port.ts, color.ts, text.ts, scene.ts, canvas.ts, order.ts, osm-types.ts, illustration-state.ts ; doc/ (état, historique) ; geo/
+│   ├── render/  services/  # noyau de rendu (layout, poster-*, illustration-*, vectors, paper, compose, encode, fonts, worker) ; géocodeur, Wikipédia, réseau
 │   ├── map/  view/         # moteurs cartographiques ; aperçu et vignettes
 │   ├── features/           # lieux, GPX, itinéraire IA, partage, Mes affiches, export, ambiances, palette, comparaison, illustration
 │   ├── ui/                 # panneau et contrôleurs d'interface
@@ -731,7 +740,7 @@ city-map-studio/
     ├── run_all.py          # génère les données puis lance toute la suite (utilisé par la CI)
     ├── fixture.py, make_formats.py, make_city.py   # données de test : osm.json, data.osm, data.geojson, frame.html, city.json
     ├── jswait.py, seed.py  # attente d'une condition compatible avec la CSP ; préparation du localStorage (§ 9.1)
-    ├── layers.max          # plafonds de la règle des couches : imports hors règle, appels late (tests/layers.py)
+    ├── layers.max          # plafonds de la règle des couches : imports hors règle, appels late, écritures de l'état, fichiers de plus de 40 Ko (tests/layers.py)
     └── layouts.py, make_og.py   # outils hors suite : captures des gabarits, image d'aperçu des liens
 ```
 
@@ -773,7 +782,11 @@ Ce sont des **modules ES** (#102), rangés par couche (#118) : chaque fichier im
 | `src/features/places.ts`, `gpx.ts`, `route.ts` | features | Lieux multiples, `goTo`, `setMarker` ; itinéraire GPX importé ; itinéraire préparé avec une IA (`CMS.route`). |
 | `src/features/share.ts`, `saves.ts`, `export.ts` | features | Partage par lien et `applyConfig` ; Mes affiches ; export PNG et PDF, diagnostic, import de fichier (`CMS.export`). |
 | `src/features/presets.ts`, `palette.ts`, `compare.ts` | features | Ambiances, modèles, gabarit, orientation, format ; couleurs d'après une image ; comparer avant / après (`CMS.compare`). |
-| `src/features/illustration.ts` | features | `CMS.illus` : modes Illustration et Carte + illustration (§ 4.13 et 4.14). À découper (#118). |
+| `src/ui/illustration.ts`, `illustration-text.ts`, `illustration-hits.ts` | ui | `CMS.illus` : modes Illustration et Carte + illustration (§ 4.13 et 4.14) ; réglages des textes ; zones de prise des textes (découpage de l'ancien fichier unique, #119). |
+| `src/features/illustration-prompt.ts` | features | Prompt du mode illustré et pistes lues dans la carte ou dans Wikipédia. |
+| `src/render/illustration-image.ts`, `illustration-text.ts`, `illustration-draw.ts` | render | Cadrage et retouches de l'image ; mise en page des textes ; dessin des plaques, des blocs et de la composition Carte + illustration. |
+| `src/storage/illustration-images.ts` | storage | Conservation des illustrations (IndexedDB), empreinte SHA-256, export et import avec les fichiers de configuration. |
+| `src/core/illustration-state.ts` | core | `IS` : état partagé de l'illustration (image importée, étape, pistes, zones de prise) ; `hooks.note` : crochet du rendu vers l'aperçu. |
 | `src/ui/panel.ts` | ui | Taille de l'interface, coordonnées, `buildUI`, `syncInputs`, vignettes du panneau, recherche (`CMS.searchUI`), moteur. |
 | `src/ui/sheet.ts`, `shell.ts`, `action-bar.ts`, `edit-intent.ts`, `clean-view.ts` | ui | Panneau coulissant ; repère à placer et bandeau ; barre d'actions ; « Que déplacer ? » (`CMS.intent`) ; affiche seule et loupe (`CMS.clean`). |
 | `src/ui/changes.ts`, `dependent-settings.ts`, `safe-zone.ts`, `welcome.ts`, `consent.ts` | ui | Réglages modifiés (`CMS.changes`) ; réglages dépendants (`CMS.deps`) ; zone de sécurité (`CMS.safe`) ; ambiance du premier lancement ; réponse à la demande d'accord. |
@@ -856,7 +869,8 @@ Tests de bout en bout Playwright (Python), un fichier par domaine, avec un **ré
 | `poids.py` | Poids (#103) | Site construit : script ≤ 330 Ko (125 Ko compressé), feuille de style ≤ 38 Ko (9 Ko), page ≤ 72 Ko (18 Ko), `sw.js` ≤ 6 Ko, MapLibre ≤ 790 Ko (210 Ko) ; démarrage (page, script, feuille compressés) ≤ 150 Ko ; site entier ≤ 2,6 Mo. |
 | `references.py` | Références d'image (#118) | Site de la branche de base (point de départ de la branche, construit à part) et site construit, sur la même machine : 82 affiches Carte et 7 affiches illustrées identiques pixel par pixel et texte par texte ; mêmes listes (gabarits, thèmes, ambiances, polices, repères, formats) et mêmes dimensions d'export ; témoins de sensibilité. Sans objet sur `main` (fait dans la pull request) ; `REFERENCES=off` pour un changement visuel déclaré. |
 | `history.py` | Stockage et historique (#118, #16) | Données `cms3.*` d'avant le #118 reprises (affiche, Mes affiches, préférences sous `cms:*`, copie brute dans `legacy`), clés laissées intactes, pas de nouvelle reprise tant qu'elles ne changent pas ; affiche relue depuis IndexedDB ; « Annuler » disponible après un rechargement et rétablit l'affiche d'avant. |
-| `layers.py` | Architecture (#118) | Règle des couches sur le graphe d'imports d'esbuild ; imports hors règle et appels par le registre `late` ≤ `tests/layers.max`. |
+| `layers.py` | Architecture (#118, #119) | Règle des couches sur le graphe d'imports d'esbuild ; imports hors règle, appels par le registre `late`, écritures directes de l'état et fichiers source de plus de 40 Ko ≤ `tests/layers.max` (tous à 0). |
+| `worker.py` | Export en Worker (#119) | Site servi en http : export par le Worker et par le fil principal identiques octet pour octet (7 gabarits et effets, Illustration, Carte + illustration) ; aucune tâche de plus de 50 ms sur la page pendant l'export en Worker ; export PDF ; repli sur le fil principal quand le Worker est introuvable ; essai des Variantes (9 vignettes, temps et occupation du fil principal mesurés). |
 
 Outils hors suite : `layouts.py` (captures des 11 gabarits, contrôle visuel) et `make_og.py` (régénère `icons/og-image.jpg` à partir du rendu actuel).
 

@@ -191,12 +191,12 @@ const DEFAULT_STATE = {
   focusR:30,                    // rayon du halo et du quartier en relief (% de la largeur de la carte)
   orn:dyn<boolean>()({scale:false,compass:false,grid:false}),     // ornements : échelle graphique, rose des vents, graduations
   folds:false,                  // papier : plis d'une carte dépliée
-  mode:'map',                   // type d'affiche : 'map' (carte) | 'illus' (illustration importée, cf. src/features/illustration.ts) | 'mix' (carte + illustration)
+  mode:'map',                   // type d'affiche : 'map' (carte) | 'illus' (illustration importée, cf. src/ui/illustration.ts) | 'mix' (carte + illustration)
   mix:{compo:'med',shape:'circle',pos:'bas',split:'half'},   // carte + illustration : composition (médaillon, vignette, haut/bas, côte à côte, fondu), forme et position du médaillon, partage haut/bas
   // Illustration : cadrage (zoom en %, décalage en fraction de l'affiche), retouches, filtre vintage, choix du prompt.
   // L'image elle-même n'est pas dans l'état (trop lourde) : elle est tenue par CMS.illus.
   illus:{fit:'cover',zoom:100,ox:0,oy:0,bright:0,contrast:0,satur:0,vintage:'none',grain:false,paper:false,flat:false,upscale:false,
-    img:null as {ref: string; name: string; w: number; h: number} | null,   // image importée : {ref (empreinte SHA-256), name, w, h} ; l'image est dans IndexedDB (src/features/illustration.ts)
+    img:null as {ref: string; name: string; w: number; h: number} | null,   // image importée : {ref (empreinte SHA-256), name, w, h} ; l'image est dans IndexedDB (src/ui/illustration.ts)
     prompt:{pistes:[] as string[],moment:'any',saison:'any',palette:'ia',lang:'fr'}},
   // Style des textes, commun aux trois types d'affiche (#71) : style du titre, couleurs (ombre et contour : '' = aucun), décalage de l'ombre.
   // 'auto' : valeur propre au type d'affiche (CMS.illus.textStyle) : titre Police en Carte, Vintage sinon ; lettres à la couleur
@@ -222,7 +222,7 @@ const DEFAULT_STATE = {
 /** État d'une affiche (enregistré, partagé, validé par normState) */
 export type PosterState = typeof DEFAULT_STATE;
 // Modes illustrés : listes de valeurs (aussi utilisées par normState pour valider un état venu de l'extérieur)
-CMS.define('illusConf', () => ({
+const illusConf: Record<string, any> = {
   MODES:['map','illus','mix'],
   // mode Carte + illustration : compositions, forme et position du médaillon
   COMPOS:['med','vig','hb','cote','fondu'], SHAPES:['circle','heart','arch'], MPOS:['haut','centre','bas'], SPLITS:['half','two'],
@@ -235,6 +235,6 @@ CMS.define('illusConf', () => ({
   SAISONS:[['any','Au choix','any season'],['printemps','Printemps','spring'],['ete','Été','summer'],['automne','Automne','autumn'],['hiver','Hiver','winter']],
   PALETTES:['ia','theme','photo'], LANGS:['fr','en'], VINTAGE:['none','light','strong'], FITS:['cover','contain'], TSTYLES:['auto','vintage','font'],
   PISTES_MAX:8
-}));
+};
 
-export {AMBIANCES, CANVAS_MAX_PX, COLOR_LABELS, DEFAULT_STATE, DUOS, EXPORT_MAX_DPI, FONTS, FONT_CATS, FONT_LIST, FORMATS, GL_TILE_MAX, GOLD, HW_CLASS, LAYOUTS, MARKERS, MARKER_BASE, MARKER_COLORS, ML_CDNS, ML_SRI, ML_VERSION, NOMINATIM, OCCASIONS, OFM_ATTRIBUTION, OFM_URL, PRESETS, REF_W, ROADS, TEXTURES, THEMES, THEME_CATS, WATERWAY_W};
+export {illusConf, AMBIANCES, CANVAS_MAX_PX, COLOR_LABELS, DEFAULT_STATE, DUOS, EXPORT_MAX_DPI, FONTS, FONT_CATS, FONT_LIST, FORMATS, GL_TILE_MAX, GOLD, HW_CLASS, LAYOUTS, MARKERS, MARKER_BASE, MARKER_COLORS, ML_CDNS, ML_SRI, ML_VERSION, NOMINATIM, OCCASIONS, OFM_ATTRIBUTION, OFM_URL, PRESETS, REF_W, ROADS, TEXTURES, THEMES, THEME_CATS, WATERWAY_W};
