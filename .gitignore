@@ -10,3 +10,4 @@ tests/saves-*.json
 tests/*.pdf
 node_modules/
 dist/
+coverage/

@@ -10,10 +10,16 @@
     "dev": "node scripts/build.mjs && python3 -m http.server -d dist 8000",
     "typecheck": "tsc -p .",
     "test": "python3 tests/run_all.py",
-    "unit": "vitest run"
+    "unit": "vitest run --project node",
+    "test:render": "vitest run --project browser",
+    "test:refs": "VITE_UPDATE_REFS=1 vitest run --project browser tests/browser/references.test.ts"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@vitest/browser": "3.2.4",
+    "@vitest/coverage-v8": "3.2.4",
     "esbuild": "0.28.2",
+    "playwright": "1.65.1",
     "typescript": "5.9.3",
     "vitest": "3.2.4"
   },
