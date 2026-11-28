@@ -109,6 +109,17 @@ async def main():
         m = await page.evaluate("""async()=>{ const lt=[]; const po=new PerformanceObserver(l=>{ for(const e of l.getEntries()) lt.push(Math.round(e.duration)); }); po.observe({type:'longtask'});
           await __cms.exportInWorker(()=>{}); await __cms.exportInWorker(()=>{}); await new Promise(r=>setTimeout(r,150)); po.disconnect(); return lt; }""")
         check(not m, f'aucune tâche de plus de 50 ms sur le fil principal pendant l\'export en Worker (relevées : {m})')
+        # Essai des Variantes (?test) : 9 vignettes de thèmes rendues dans le Worker ; temps et occupation du fil principal notés
+        await apply(page, base, {'layout': 'classic'})
+        vt = await page.evaluate("__cms.variantsTrial(9, 300)")
+        check(vt['n'] == 9 and vt['size'][0] == 300, f'essai des Variantes : {vt["n"]} vignettes {vt["size"][0]} × {vt["size"][1]} px')
+        print(f'  mesure Variantes : Worker {vt["workerMs"]} ms (par vignette {vt["perMs"]}), total {vt["totalMs"]} ms, envoi {vt["postMs"]} ms, tâches longues du fil principal {vt["longTasks"]}')
+        check(not vt['longTasks'], 'essai des Variantes : aucune tâche de plus de 50 ms sur le fil principal')
+        same = await page.evaluate("""async()=>{ const c=document.querySelector('#variantsTrial canvas'), W=c.width, H=c.height, st=JSON.parse(JSON.stringify(__cms.st)), t=c.title;
+          const d=JSON.parse(JSON.stringify(st)); d.theme=t; d.colors={...__cms.THEMES[t].c};
+          const o=new OffscreenCanvas(W,H); __cms.composeInto(o.getContext('2d'),{doc:d,W,H,maps:[],osm:__cms.osmData,ui:{}});
+          const A=c.getContext('2d').getImageData(0,0,W,H).data, B=o.getContext('2d').getImageData(0,0,W,H).data; let n=0; for(let i=0;i<A.length;i++) if(A[i]!==B[i]) n++; return n; }""")
+        check(same == 0, f'essai des Variantes : vignette identique à un rendu direct (écart {same})')
         # PDF : fichier valide, aperçu JPEG renvoyé
         await apply(page, base, {'fileType': 'pdf'})
         pdf = await page.evaluate("""async()=>{ const o=await __cms.exportInWorker(()=>{}); const h=new Uint8Array(await o.blob.slice(0,8).arrayBuffer()); return {head:String.fromCharCode(...h), prev:o.preview&&o.preview.type, size:o.blob.size}; }""")

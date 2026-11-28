@@ -58,6 +58,8 @@
 
 ### 2.3. Rendu en trois couches (WYSIWYG)
 
+**Noyau de rendu indépendant (#119).** `src/render` est une bibliothèque : elle n'importe que `core` et `content` (règle vérifiée par `tests/layers.py`), n'utilise ni `document`, ni `window`, ni le registre `CMS`, et ne lit l'état de l'application que par `src/core/scene.ts` : `st` (le document) et `ui` (réglages du rendu : vignette, relevé d'emprise des textes). Sur la page, `useLive(st, ui)` (posé au démarrage par `src/app/main.ts`) lie le rendu à l'état vivant ; dans un Worker, `withScene({doc, ui}, fn)` le lie à la scène reçue. `composeInto(ctx, {doc, W, H, maps, osm, ui})` (`src/render/compose.ts`) est le seul chemin de composition (cartes MapLibre déjà rendues, ou vecteurs du moteur Fichier tracés par `src/render/vectors.ts`, puis papier) : la page et le Worker l'appellent. Les surfaces sont des canevas de page ou des `OffscreenCanvas` (`src/core/canvas.ts`). La « scène » est donc déclarative au niveau des entrées (document, dimensions, cartes, données, ressources) ; chaque élément reste dessiné par du code, ce qui garantit le rendu identique au pixel près.
+
 Une fonction unique, `drawPoster(ctx, W, H, pass, mapFn)`, dessine l'affiche à n'importe quelle résolution. L'aperçu et l'export partagent donc le même code :
 
 1. **Couche basse** (canvas) : le papier.
@@ -475,6 +477,10 @@ Règle : un réglage visible agit dans le type d'affiche courant ; sinon il est 
 
 Préalables : accord réseau avec le moteur Vectoriel GPU, données importées avec le moteur Fichier, illustration présente dans les modes illustrés, contexte WebGL disponible ; sinon l'export est refusé avec un message.
 
+**Export en Worker (#119).** Quand le navigateur sait lancer un Worker module et crée des `OffscreenCanvas` (et que la page est servie en http), `exportPoster` confie la composition et l'encodage à `js/render.worker.<empreinte>.js` (`src/render/worker.ts`, adresse injectée par le build, listée dans `sw.js`) : la page prépare les polices de la page et les cartes MapLibre (`prepareCompose`), transfère les cartes en `ImageBitmap`, puis reçoit le fichier final. Données transférées : le document (copie JSON), les cartes (transférées sans copie), les données du moteur Fichier (copiées une fois par jeu de données, ensuite seulement leur identifiant), l'illustration (`ImageBitmap`) et les données du ciel (une fois). Le Worker déclare les polices depuis `lib/fonts/fonts.css` (`FontFace`), compose, applique le papier, encode le PNG (chunk `pHYs`) ou le PDF (JPEG dans une page) et renvoie le fichier ; il est libéré après 30 s d'inactivité. **Repli** : sans Worker module ni `OffscreenCanvas`, ou si le Worker échoue (script introuvable, erreur), l'export se fait sur le fil principal, sur un `OffscreenCanvas` quand il existe : un canevas de page et un `OffscreenCanvas` rastérisent légèrement différemment les remplissages sous un masque de découpe à bords fractionnaires (quelques niveaux sur des bords de tracé), donc les deux chemins d'export produisent **exactement le même fichier** (vérifié par `tests/worker.py`, octet pour octet). Les références d'image (§ 9.4) comparent le rendu du canevas de page (`composePoster`), inchangé.
+
+**Essai des Variantes** (`?test` seulement, `__cms.variantsTrial(n)`, `src/view/variants-trial.ts`) : 6 à 9 vignettes (un thème chacune) rendues dans le Worker en une fois, renvoyées en `ImageBitmap` ; le temps et les tâches longues du fil principal (> 50 ms) sont mesurés. Moteur Fichier seulement : avec MapLibre, chaque variante qui change le style de la carte demanderait un rendu GPU sur la page. Mesure de référence (Chromium de test, 9 vignettes de 300 px) : 28 ms dans le Worker, aucune tâche longue sur la page.
+
 ### 5.4. Zone de sécurité (impression maison)
 
 Issue #60 ; onglet Export, section « Rendu ». Les imprimantes de bureau n'impriment pas jusqu'au bord (3 à 5 mm). Une case affiche un **trait pointillé à 5 mm du bord** (`#safeGuide`, élément posé sur l'aperçu : il n'est jamais exporté), calculé selon la largeur imprimée du format et l'orientation. Pendant le rendu de l'aperçu, les textes (`drawText`, `drawRun`, boîte de la ligne de base à 75 % de la taille, jambages ignorés) et les repères sont relevés (`CMS.ink`, transformation courante appliquée) ; ceux qui entrent dans la bande sont nommés dans une alerte, avec le conseil d'augmenter la marge. La mention des sources est placée à 0,38 × la marge du bas : elle entre dans la bande en dessous d'une marge d'environ 6 % (A4, A3), et toujours en 10 × 15 cm (moins de 5 mm même à 12 %) : l'alerte conseille alors d'imprimer sans marge ou de confier le tirage à un laboratoire photo. Réglage de l'appareil (`cms:safeZone`), hors de l'état de l'affiche. Un conseil près du bouton d'export rappelle d'imprimer en « Taille réelle / 100 % », et non « Ajuster à la page ». Pas de fond perdu ni de traits de coupe (impression maison). `tests/safezone.py`.
@@ -683,8 +689,9 @@ Le build ne fait rien régresser. Le budget du réglage visible a été porté �
 `npm run build` (`scripts/build.mjs`, esbuild) produit `dist/` à partir des sources, sans les modifier :
 
 * les modules ES, à partir de `src/app/main.ts`, réunis par esbuild en **un seul script classique** `js/app.<empreinte>.js` (format IIFE), minifié (environ 475 → 298 Ko) : **aucun nom n'est global** sur le site publié (seul `CMS`, posé explicitement sur `globalThis`), et `dist/index.html` s'ouvre en `file://`. Les tests n'atteignent l'application que par `window.__cms` et la **façade de test** de `src/app/main.ts` (noms exposés sur `window` en mode `?test` seulement) : un test qui a besoin d'un nouveau nom l'y ajoute. ;
+* le Worker d'export (`src/render/worker.ts` et ses imports : `core`, `content`, `render`), en module ES minifié `js/render.worker.<empreinte>.js` ; son adresse est injectée dans le script de la page (`__RENDER_WORKER__`) et listée dans `sw.js` ;
 * `css/app.css` minifiée en `css/app.<empreinte>.css` ;
-* `VERSION` (`sw.js`) et `CMS.build.version` (`src/core/cms.ts`) : SemVer (#118), `<version de package.json>+<empreinte du contenu>`, par exemple `2.0.0-alpha.1+3522713` ; la version de `package.json` est la seule à changer à la main : `2.0.0-alpha.N` pendant l'Horizon 1, `2.0.0` à la porte 2, puis mineure pour une fonction, correctif pour une correction ; la CI pose l'étiquette `vX.Y.Z` à la publication de `main` ; liste `APP` de `sw.js` : les fichiers réellement publiés ;
+* `VERSION` (`sw.js`) et `CMS.build.version` (`src/core/cms.ts`) : SemVer (#118), `<version de package.json>+<empreinte du contenu>`, par exemple `2.0.0-alpha.2+3522713` ; la version de `package.json` est la seule à changer à la main : `2.0.0-alpha.N` pendant l'Horizon 1, `2.0.0` à la porte 2, puis mineure pour une fonction, correctif pour une correction ; la CI pose l'étiquette `vX.Y.Z` à la publication de `main` ; liste `APP` de `sw.js` : les fichiers réellement publiés ;
 * `lib/`, `icons/`, `manifest.webmanifest`, `.nojekyll` copiés.
 
 Les noms de fichiers à empreinte changent avec leur contenu : jamais de copie périmée d'un ancien script. La CI construit puis teste `dist/` ; `.github/scripts/pages.sh` construit `main` et chaque pull request avant de les publier (la version classique, sans build, est copiée telle quelle). `dist/index.html` s'ouvre en `file://` comme la source.
@@ -701,8 +708,8 @@ city-map-studio/
 ├── css/app.css             # feuille de styles de l'application
 ├── src/                    # modules ES par couche (#118, § 8.2), point d'entrée app/main.ts
 │   ├── content/            # données pures (config.ts)
-│   ├── core/               # cms.ts, dom.ts, port.ts, color.ts, text.ts ; doc/ (état, historique) ; geo/
-│   ├── render/  services/  # rendu de l'affiche (layout, poster, fonts) ; géocodeur, Wikipédia, réseau
+│   ├── core/               # cms.ts, dom.ts, port.ts, color.ts, text.ts, scene.ts, canvas.ts, order.ts, osm-types.ts, illustration-state.ts ; doc/ (état, historique) ; geo/
+│   ├── render/  services/  # noyau de rendu (layout, poster-*, illustration-*, vectors, paper, compose, encode, fonts, worker) ; géocodeur, Wikipédia, réseau
 │   ├── map/  view/         # moteurs cartographiques ; aperçu et vignettes
 │   ├── features/           # lieux, GPX, itinéraire IA, partage, Mes affiches, export, ambiances, palette, comparaison, illustration
 │   ├── ui/                 # panneau et contrôleurs d'interface
@@ -731,7 +738,7 @@ city-map-studio/
     ├── run_all.py          # génère les données puis lance toute la suite (utilisé par la CI)
     ├── fixture.py, make_formats.py, make_city.py   # données de test : osm.json, data.osm, data.geojson, frame.html, city.json
     ├── jswait.py, seed.py  # attente d'une condition compatible avec la CSP ; préparation du localStorage (§ 9.1)
-    ├── layers.max          # plafonds de la règle des couches : imports hors règle, appels late (tests/layers.py)
+    ├── layers.max          # plafonds de la règle des couches : imports hors règle, appels late, écritures de l'état, fichiers de plus de 40 Ko (tests/layers.py)
     └── layouts.py, make_og.py   # outils hors suite : captures des gabarits, image d'aperçu des liens
 ```
 
@@ -860,7 +867,8 @@ Tests de bout en bout Playwright (Python), un fichier par domaine, avec un **ré
 | `poids.py` | Poids (#103) | Site construit : script ≤ 330 Ko (125 Ko compressé), feuille de style ≤ 38 Ko (9 Ko), page ≤ 72 Ko (18 Ko), `sw.js` ≤ 6 Ko, MapLibre ≤ 790 Ko (210 Ko) ; démarrage (page, script, feuille compressés) ≤ 150 Ko ; site entier ≤ 2,6 Mo. |
 | `references.py` | Références d'image (#118) | Site de la branche de base (point de départ de la branche, construit à part) et site construit, sur la même machine : 82 affiches Carte et 7 affiches illustrées identiques pixel par pixel et texte par texte ; mêmes listes (gabarits, thèmes, ambiances, polices, repères, formats) et mêmes dimensions d'export ; témoins de sensibilité. Sans objet sur `main` (fait dans la pull request) ; `REFERENCES=off` pour un changement visuel déclaré. |
 | `history.py` | Stockage et historique (#118, #16) | Données `cms3.*` d'avant le #118 reprises (affiche, Mes affiches, préférences sous `cms:*`, copie brute dans `legacy`), clés laissées intactes, pas de nouvelle reprise tant qu'elles ne changent pas ; affiche relue depuis IndexedDB ; « Annuler » disponible après un rechargement et rétablit l'affiche d'avant. |
-| `layers.py` | Architecture (#118) | Règle des couches sur le graphe d'imports d'esbuild ; imports hors règle et appels par le registre `late` ≤ `tests/layers.max`. |
+| `layers.py` | Architecture (#118, #119) | Règle des couches sur le graphe d'imports d'esbuild ; imports hors règle, appels par le registre `late`, écritures directes de l'état et fichiers source de plus de 40 Ko ≤ `tests/layers.max` (tous à 0). |
+| `worker.py` | Export en Worker (#119) | Site servi en http : export par le Worker et par le fil principal identiques octet pour octet (7 gabarits et effets, Illustration, Carte + illustration) ; aucune tâche de plus de 50 ms sur la page pendant l'export en Worker ; export PDF ; repli sur le fil principal quand le Worker est introuvable ; essai des Variantes (9 vignettes, temps et occupation du fil principal mesurés). |
 
 Outils hors suite : `layouts.py` (captures des 11 gabarits, contrôle visuel) et `make_og.py` (régénère `icons/og-image.jpg` à partir du rendu actuel).
 

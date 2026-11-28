@@ -3,11 +3,12 @@
  * (src/render/worker.ts) compose l'affiche, l'encode en PNG ou en PDF et renvoie le fichier. La page ne fait que transférer
  * des bitmaps : aucune tâche longue pendant la composition. Sans Worker module ni OffscreenCanvas, l'export reste sur le fil principal. */
 import {osmData, st} from '../core/doc/state.js';
+import type {PosterState} from '../content/config.js';
 import {exportSpec} from '../core/geo/geo.js';
 import {geom} from '../render/layout.js';
 import {IS} from '../core/illustration-state.js';
 import type {OsmData} from '../core/osm-types.js';
-import type {WorkerJob, WorkerReply} from '../render/worker.js';
+import type {VariantsJob, WorkerJob, WorkerReply} from '../render/worker.js';
 import {prepareCompose} from './preview.js';
 
 /** Résultat d'un export : fichier final, image JPEG du PDF (aperçu), avertissements */
@@ -16,7 +17,7 @@ export type ExportOut = {blob: Blob; preview: Blob | null; warn: boolean; fontWa
 declare const __RENDER_WORKER__: string;   // adresse du Worker, posée par le build (scripts/build.mjs)
 const IDLE_MS = 30000;   // Worker libéré au repos : polices, données et images ne restent pas en mémoire (iOS)
 let worker: Worker | null = null, idleT = 0, nextId = 1, skySent = false, failed = false;
-const pending = new Map<number, {done: (r: Extract<WorkerReply, {type: 'done'}>) => void; fail: (e: Error) => void; step: (t: string) => void}>();
+const pending = new Map<number, {done: (r: Extract<WorkerReply, {type: 'done' | 'variants'}>) => void; fail: (e: Error) => void; step: (t: string) => void}>();
 const osmIds = new WeakMap<OsmData, number>(), osmSent = new Set<number>();
 let osmSeq = 0;
 
@@ -35,7 +36,7 @@ function start(){
   w.onmessage = e => {
     const r = e.data as WorkerReply, p = pending.get(r.id); if(!p) return;
     if(r.type === 'step') p.step(r.text);
-    else { pending.delete(r.id); if(r.type === 'done') p.done(r); else if(r.type === 'error') p.fail(new Error(r.message));
+    else { pending.delete(r.id); if(r.type === 'done' || r.type === 'variants') p.done(r); else if(r.type === 'error') p.fail(new Error(r.message));
       clearTimeout(idleT); idleT = window.setTimeout(() => { if(!pending.size) stop(); }, IDLE_MS); }
   };
   w.onerror = e => { failed = true; stop(new Error('Worker d\'export indisponible : ' + (e.message || 'erreur de chargement'))); };
@@ -63,7 +64,25 @@ export async function exportInWorker(step: (t: string) => void): Promise<ExportO
     job.illus = {full, prev, w: IS.img.w, h: IS.img.h, name: IS.img.name, size: IS.img.size, ref: IS.img.ref}; transfer.push(full, prev);
   }
   return new Promise<ExportOut>((resolve, reject) => {
-    pending.set(id, {step, fail: reject, done: r => resolve({blob: r.blob, preview: r.preview, warn, fontWarn: pageFontWarn || r.fontWarn, ms: r.ms})});
+    pending.set(id, {step, fail: reject, done: r => r.type !== 'done' ? reject(new Error('réponse inattendue')) : resolve({blob: r.blob, preview: r.preview, warn, fontWarn: pageFontWarn || r.fontWarn, ms: r.ms})});
     try{ w.postMessage(job, transfer); }catch(e){ pending.delete(id); reject(e as Error); }
   });
+}
+
+/** Essai des Variantes (?test) : rend les documents en vignettes dans le Worker ; mesure le temps et l'occupation du fil principal
+ *  (tâches longues, > 50 ms). Seul le moteur Fichier est essayé ici : une carte MapLibre doit être rendue par le GPU de la page pour chaque
+ *  variante qui en change le style (thème). */
+export async function variantsInWorker(docs: PosterState[], W: number, H: number){
+  const w = start(), id = nextId++, t0 = performance.now(), long: number[] = [];
+  const po = typeof PerformanceObserver !== 'undefined' ? new PerformanceObserver(l => { for(const e of l.getEntries()) long.push(Math.round(e.duration)); }) : null;
+  try{ po?.observe({type: 'longtask'}); }catch(e){}
+  const job: VariantsJob = {id, docs, W, H, osm: null, base: document.baseURI};
+  if(osmData){ let oid = osmIds.get(osmData); if(oid === undefined){ oid = ++osmSeq; osmIds.set(osmData, oid); } job.osm = osmSent.has(oid) ? {id: oid} : {id: oid, data: osmData}; osmSent.add(oid); }
+  const tPost = performance.now();
+  const r = await new Promise<Extract<WorkerReply, {type: 'variants'}>>((resolve, reject) => {
+    pending.set(id, {step: () => {}, fail: reject, done: m => m.type === 'variants' ? resolve(m) : reject(new Error('réponse inattendue'))});
+    w.postMessage(job);
+  });
+  const back = performance.now(), total = Math.round(back - t0); await new Promise(res => setTimeout(res, 100)); po?.disconnect();
+  return {bitmaps: r.bitmaps, perMs: r.perMs, workerMs: r.ms, totalMs: total, postMs: Math.round(back - tPost - r.ms), longTasks: long};
 }
