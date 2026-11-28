@@ -35,13 +35,15 @@ import '../features/export.js';
 import {AMBIANCES, FONTS, THEMES} from '../content/config.js';
 import {declineConsent, giveConsent} from '../ui/consent.js';
 import {V, consent, dlgCancel, initDialogs, mlLib, mlMap, needConsent, normState, osmData, rawState, st, ui, updateConsentInfo} from '../core/doc/state.js';
+import {exportInWorker, workerAvailable} from '../view/export-worker.js';
+import {composeInto} from '../render/compose.js';
 import {useLive} from '../core/scene.js';
 import {dms, exportSpec, posterDims} from '../core/geo/geo.js';
 import {CART_ROWS, altAz, attributionText, cartDed, dedLines, drawMarker, drawPoster, drawText, foilCtx, markerOpts, metersPerPx, moonSun, planetsAt, skyTime, souvenirFoot, textW, typoFit} from '../render/poster.js';
 import {VEC_CACHE_MAX, buildStyle, drawVectors, hatchTile, loadMaplibre, parseOsm, patTile, renderMaplibreOffscreen, setGlMaxTest, stitch, vecCache} from '../map/engines.js';
 import {changed, composePoster, drawOp, drawOver, drawUnder, layoutPreview, renderMap, scheduleOver, setActivePlace, stage, textureBase} from '../view/preview.js';
 import {applyUiScale, buildUI, parseCoords, redo, refreshCards, refreshColors, resetAll, setEngine, showTab, syncInputs, undo, updateEngineUI, updateHistUI} from '../ui/panel.js';
-import {ENV, exportPoster, importText, runDiagnostics, showEnvWarning} from '../features/export.js';
+import {ENV, exportOnPage, exportPoster, importText, runDiagnostics, showEnvWarning} from '../features/export.js';
 import {$, h, pressed, setStatus, toast} from '../core/dom.js';
 import {contrast, lum} from '../core/color.js';
 import {hist, histSnap} from '../core/doc/history.js';
@@ -96,7 +98,7 @@ async function boot(){
   if(!(ok && st.engine==='maplibre' && consent)) requestAnimationFrame(()=>CMS.perf.ready(st.engine==='file'?'moteur Fichier':'aperçu sans carte'));
   CMS.perf.watchFrames($('slot')); CMS.perfUI.init();
   installPwa();
-  if(TEST_HOOKS) window.__cms={saved:savedCurrent,savedList,get mlMap(){return mlMap},buildStyle,hatchTile,get welcomeDone(){return welcomeDone},get ui(){return ui},setLayout,setOrient,setFormat,setFileType,setDedWrap,exportSpec,dedLines,renderMaplibreOffscreen,set glMaxTest(v: number){setGlMaxTest(v)},applyAmbiance,applyOccasion,setActivePlace,parseGpx,fitRoute,encodeShare,decodeShare,altAz,skyTime,contrast,THEMES,FONTS,AMBIANCES,composePoster,posterDims,saveCurrent,loadSaves,restoreSave,importConfigFile,applyConfig,textureBase,placeAt,addPlace,undo,redo,get hist(){return hist},frDate,isoFromFr,showTab,setSheet,setFraming,st:rawState,drawPoster,dms,geom,parseOsm,stitch,setEngine,exportPoster,importText,runDiagnostics,ENV,get osmData(){return osmData},get mlLib(){return mlLib},parseCoords,get consent(){return consent},resetAll,pwa:CMS.pwa};
+  if(TEST_HOOKS) window.__cms={saved:savedCurrent,savedList,get mlMap(){return mlMap},buildStyle,hatchTile,get welcomeDone(){return welcomeDone},get ui(){return ui},setLayout,setOrient,setFormat,setFileType,setDedWrap,exportSpec,exportInWorker,exportOnPage,workerAvailable,composeInto,dedLines,renderMaplibreOffscreen,set glMaxTest(v: number){setGlMaxTest(v)},applyAmbiance,applyOccasion,setActivePlace,parseGpx,fitRoute,encodeShare,decodeShare,altAz,skyTime,contrast,THEMES,FONTS,AMBIANCES,composePoster,posterDims,saveCurrent,loadSaves,restoreSave,importConfigFile,applyConfig,textureBase,placeAt,addPlace,undo,redo,get hist(){return hist},frDate,isoFromFr,showTab,setSheet,setFraming,st:rawState,drawPoster,dms,geom,parseOsm,stitch,setEngine,exportPoster,importText,runDiagnostics,ENV,get osmData(){return osmData},get mlLib(){return mlLib},parseCoords,get consent(){return consent},resetAll,pwa:CMS.pwa};
   // Façade de test (#102, lot 4b) : les noms que les tests utilisent directement, exposés sur window en mode ?test
   // seulement. Le site construit n'a plus aucun nom global (script enveloppé dans une fonction) : cette liste est la
   // seule dépendance des tests envers la portée de l'application, et suivra la conversion en modules ES.

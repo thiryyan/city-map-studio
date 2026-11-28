@@ -28,9 +28,17 @@ let html = await read('index.html');
 // 1. Modules : point d'entrée src/app/main.ts (balise <script type="module"> de index.html)
 const SCRIPT_RE = /<script type="module" src="src\/app\/main\.ts"><\/script>\n?/;
 if (!SCRIPT_RE.test(html)) fail('<script type="module" src="src/app/main.ts"> introuvable dans index.html');
+const MIN = !process.env.CMS_DEBUG_BUILD;   // CMS_DEBUG_BUILD=1 : noms lisibles dans les piles d'appel
+// Worker d'export (#119) : src/render/worker.ts et ses imports (core, content, render seulement), en module ES ; son adresse est connue de la page
+const workerCode = (await build({
+  entryPoints: [path.join(SRC, 'src/render/worker.ts')], bundle: true, format: 'esm', write: false,
+  minify: MIN, target: 'es2020', legalComments: 'none', charset: 'utf8'
+})).outputFiles[0].text;
+const workerName = `js/render.worker.${hash(workerCode).slice(0, 10)}.js`;
 const bundle = async () => (await build({
   entryPoints: [path.join(SRC, 'src/app/main.ts')], bundle: true, format: 'iife', write: false, metafile: true,
-  minify: !process.env.CMS_DEBUG_BUILD, target: 'es2020', legalComments: 'none', charset: 'utf8'   // CMS_DEBUG_BUILD=1 : noms lisibles dans les piles d'appel
+  minify: MIN, target: 'es2020', legalComments: 'none', charset: 'utf8',
+  define: {__RENDER_WORKER__: JSON.stringify(workerName)}
 })).outputFiles[0].text;
 let js = await bundle();
 
@@ -60,6 +68,7 @@ await mkdir(path.join(OUT, 'js'), {recursive: true});
 await mkdir(path.join(OUT, 'css'), {recursive: true});
 await writeFile(path.join(OUT, 'index.html'), html);
 await writeFile(path.join(OUT, jsName), bundled.code);
+await writeFile(path.join(OUT, workerName), workerCode);
 await writeFile(path.join(OUT, cssName), css.code);
 for (const f of ['lib', 'icons', 'manifest.webmanifest', '.nojekyll'])
   await cp(path.join(SRC, f), path.join(OUT, f), {recursive: true});
@@ -69,7 +78,7 @@ for (const f of ['lib', 'icons', 'manifest.webmanifest', '.nojekyll'])
 let sw = await read('sw.js');
 const APP_RE = /const APP = \[[\s\S]*?\];/;
 if (!/const VERSION = '[^']*';/.test(sw) || !APP_RE.test(sw)) fail('sw.js : VERSION ou APP introuvable');
-const app = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', cssName, jsName,
+const app = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', cssName, jsName, workerName,
   'lib/maplibre-gl.js', 'lib/maplibre-gl.css', 'lib/fonts/fonts.css'];
 sw = sw.replace(/const VERSION = '[^']*';/, `const VERSION = '${version}';`)
   .replace(APP_RE, `const APP = [${app.map(f => `'${f}'`).join(', ')}];`);
@@ -77,4 +86,4 @@ await writeFile(path.join(OUT, 'sw.js'), sw);
 
 const kb = n => (n / 1024).toFixed(0) + ' Ko';
 console.log(`✓ ${path.relative(SRC, OUT) || '.'}/ · ${version}`);
-console.log(`  ${jsName} : ${kb(bundled.code.length)} · ${cssName} : ${kb(css.code.length)} (source ${kb(cssSrc.length)})`);
+console.log(`  ${jsName} : ${kb(bundled.code.length)} · ${workerName} : ${kb(workerCode.length)} · ${cssName} : ${kb(css.code.length)} (source ${kb(cssSrc.length)})`);

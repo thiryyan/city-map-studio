@@ -14,4 +14,18 @@ loadFonts.used=()=>[fontOf('title'),fontOf('','dedication'),fontOf('','date'),..
 function fontsReady(){ try{ return loadFonts.used().flatMap(f=>f.load).every(f=>fontFaces!.check(f)); }catch(e){ return true; } }
 
 
-export {fontsReady, loadFonts};
+/** Dans un Worker, les polices ne viennent pas des feuilles de style de la page : on déclare les @font-face de lib/fonts/fonts.css
+ *  (famille, style, graisse, plages de caractères) comme FontFace ; elles ne se chargent qu'à la demande (loadFonts), comme dans la page. */
+function registerFontFaces(css: string, baseUrl: string){
+  if(!fontFaces) return 0; let n=0;
+  for(const m of css.matchAll(/@font-face\{([^}]*)\}/g)){
+    const d=m[1], get=(k: string)=>new RegExp('(?:^|;)'+k+':([^;]*)').exec(d)?.[1]?.trim();
+    const fam=get('font-family')?.replace(/^['"]|['"]$/g,''), src=/url\(([^)]*)\)/.exec(d)?.[1];
+    if(!fam || !src) continue;
+    const face=new FontFace(fam,`url(${new URL(src.replace(/^['"]|['"]$/g,''),baseUrl).href})`,
+      {style:get('font-style')||'normal', weight:get('font-weight')||'400', display:'swap', unicodeRange:get('unicode-range')||'U+0-10FFFF'});
+    fontFaces.add(face); n++;
+  }
+  return n;
+}
+export {fontsReady, loadFonts, registerFontFaces};

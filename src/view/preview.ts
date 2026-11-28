@@ -1,15 +1,15 @@
 /* City Map Studio — Aperçu à l'écran, deux lieux, gestes, papier, composition complète, aperçu au mur.
  * Module ES (#102), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs). */
-import type {Ctx2D} from '../core/canvas.js';
 import {type Place, LAYOUTS, THEMES} from '../content/config.js';
 import {consent, mlLib, mlMap, needConsent, openDialog, osmData, saveState, setBusy, st, ui} from '../core/doc/state.js';
-import {type Rect, clamp, clipMap, imerc, merc, posterDims, ratio, shapeD, textLine, unproject, worldSize} from '../core/geo/geo.js';
+import {clamp, clipMap, imerc, merc, posterDims, ratio, shapeD, textLine, unproject, worldSize} from '../core/geo/geo.js';
 import {ensureSky} from './sky-loader.js';
+import {applyTexture, hasPaper, rng, texMode, textureBase} from '../render/paper.js';
+import {composeInto} from '../render/compose.js';
 import {CART_ROWS, POLA_ROWS, cartDed, drawPoster, fitSink, setFitSink, souvenirFoot} from '../render/poster.js';
 import {checkDataBanner, drawVectors, initMaplibre, mlKeepAlive, mlRestyle, mlUpdateView, renderMaplibreOffscreen} from '../map/engines.js';
 import {$, h, setSeg, setStatus, toast} from '../core/dom.js';
 import {slug} from '../core/text.js';
-import {lum} from '../core/color.js';
 import {fontsReady, loadFonts} from '../render/fonts.js';
 import {placeAt, onUi, refreshCards, setDedWrap, syncOutputs, syncZoomUI, updateMarkerTxt} from '../core/port.js';
 import {geom} from '../render/layout.js';
@@ -215,68 +215,6 @@ function changed(o: {all?: boolean; cards?: boolean}={}){
 // ---------- Papier : textures générées (aucune image) ----------
 // Base de largeur fixe (1240 px) agrandie à la taille voulue : le grain est le même à l'aperçu et à l'export.
 // Papier clair : fusion « multiply » (assombrit légèrement) ; papier sombre : « screen » sur la texture inversée.
-const TEX_BASE=1240, texCache=new Map<string, HTMLCanvasElement>();
-function rng(seed: number){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
-function textureBase(kind: string, land: boolean, dark: boolean, folds=false){
-  const key=[kind,land,dark,folds].join(); if(texCache.has(key)) return texCache.get(key)!;
-  const w=land?Math.round(TEX_BASE*1.4145):TEX_BASE, h=land?TEX_BASE:Math.round(TEX_BASE*1.4145);
-  const cv=document.createElement('canvas'); cv.width=w; cv.height=h; const c=cv.getContext('2d')!;
-  const R=rng(({grain:11,aquarelle:23,kraft:37,toile:53,ancien:71} as Record<string, number>)[kind]||1);
-  c.fillStyle=kind==='kraft'?'#E3CFAE':kind==='ancien'?'#F5EAD2':'#fff'; c.fillRect(0,0,w,h);
-  if(kind==='ancien'){   // papier jauni : bords roussis, rousseurs (taches brunes éparses), quelques salissures diffuses
-    let gr=c.createRadialGradient(w/2,h/2,Math.min(w,h)*0.3,w/2,h/2,Math.hypot(w,h)*0.55);
-    gr.addColorStop(0,'rgba(120,80,30,0)'); gr.addColorStop(0.75,'rgba(120,80,30,0.10)'); gr.addColorStop(1,'rgba(110,70,25,0.32)'); c.fillStyle=gr; c.fillRect(0,0,w,h);
-    for(let i=0;i<14;i++){ const x=R()*w, y=R()*h, rr=40+R()*160; gr=c.createRadialGradient(x,y,0,x,y,rr);
-      gr.addColorStop(0,`rgba(140,100,50,${0.04+R()*0.05})`); gr.addColorStop(1,'rgba(140,100,50,0)'); c.fillStyle=gr; c.fillRect(x-rr,y-rr,2*rr,2*rr); }
-    for(let i=0;i<260;i++){ const cl=R()<0.3, x0=R()*w, y0=R()*h, n=cl?3+(R()*6|0):1;
-      for(let j=0;j<n;j++){ const x=x0+(cl?(R()-0.5)*60:0), y=y0+(cl?(R()-0.5)*60:0), rr=0.6+R()*R()*5.5;
-        c.fillStyle=`rgba(${120+R()*30|0},${78+R()*20|0},${35+R()*15|0},${0.08+R()*0.22})`; c.beginPath(); c.ellipse(x,y,rr,rr*(0.7+R()*0.5),R()*3,0,7); c.fill(); } }
-  }
-  if(kind==='aquarelle'){   // taches douces : bruit de valeur à basse résolution, agrandi avec lissage
-    for(const [n,a] of [[9,0.10],[23,0.06],[60,0.035]]){
-      const sm=document.createElement('canvas'); sm.width=n; sm.height=Math.round(n*h/w); const sc=sm.getContext('2d')!, d=sc.createImageData(sm.width,sm.height);
-      for(let i=0;i<d.data.length;i+=4){ const v=255-R()*255*a*0.55; d.data[i]=d.data[i+1]=d.data[i+2]=v; d.data[i+3]=255; }
-      sc.putImageData(d,0,0); c.globalCompositeOperation='multiply'; c.imageSmoothingEnabled=true; c.imageSmoothingQuality='high'; c.drawImage(sm,0,0,w,h); }
-    c.globalCompositeOperation='multiply'; const gr=c.createRadialGradient(w/2,h/2,Math.min(w,h)*0.35,w/2,h/2,Math.max(w,h)*0.75);
-    gr.addColorStop(0,'#fff'); gr.addColorStop(1,'#ECE8E2'); c.fillStyle=gr; c.fillRect(0,0,w,h); c.globalCompositeOperation='source-over';
-  }
-  if(kind==='kraft'){   // fibres
-    c.lineCap='round';
-    for(let i=0;i<9000;i++){ const x=R()*w, y=R()*h, a=R()*Math.PI, l=3+R()*12; c.strokeStyle=`rgba(${110+R()*40|0},${80+R()*30|0},${40+R()*20|0},${0.10+R()*0.18})`; c.lineWidth=0.5+R()*0.8;
-      c.beginPath(); c.moveTo(x,y); c.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l); c.stroke(); }
-  }
-  if(kind==='toile'){   // trame de toile de lin
-    for(let y=0;y<h;y+=3){ c.fillStyle=`rgba(0,0,0,${0.025+R()*0.03})`; c.fillRect(0,y,w,1); }
-    for(let x=0;x<w;x+=3){ c.fillStyle=`rgba(0,0,0,${0.02+R()*0.03})`; c.fillRect(x,0,1,h); }
-  }
-  // grain fin, commun à toutes les textures (pas au papier lisse, qui peut ne porter que des plis)
-  if(kind!=='none'){ const d=c.getImageData(0,0,w,h), D=d.data, amp=({grain:34,aquarelle:14,kraft:22,toile:12,ancien:18} as Record<string, number>)[kind]||20;
-    for(let i=0;i<D.length;i+=4){ const n=R()*R()*amp; D[i]-=n; D[i+1]-=n; D[i+2]-=n; }
-    c.putImageData(d,0,0); }
-  if(folds) drawFolds(c,w,h);
-  if(dark){ c.globalCompositeOperation='difference'; c.fillStyle='#fff'; c.fillRect(0,0,w,h); c.globalCompositeOperation='saturation'; c.fillStyle='#808080'; c.fillRect(0,0,w,h); c.globalCompositeOperation='source-over'; }
-  texCache.set(key,cv); return cv;
-}
-/** Plis d'une carte dépliée : trois volets dans la largeur, deux dans la hauteur (selon l'orientation),
- *  chaque pli = une ombre douce d'un côté et un fin trait de cassure ; usure plus marquée aux croisements */
-function drawFolds(c: Ctx2D,w: number,h: number){
-  const R=rng(97), port=h>w, xs=port?[w/2]:[w/3,2*w/3], ys=port?[h/3,2*h/3]:[h/2], band=Math.min(w,h)*0.035;
-  const fold=(x: number,y: number,vert: boolean)=>{ const gr=vert?c.createLinearGradient(x-band,0,x+band,0):c.createLinearGradient(0,y-band,0,y+band);
-    gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(0.47,'rgba(60,45,30,0.10)'); gr.addColorStop(0.5,'rgba(60,45,30,0.16)'); gr.addColorStop(0.53,'rgba(60,45,30,0.03)'); gr.addColorStop(1,'rgba(0,0,0,0)');
-    c.fillStyle=gr; vert?c.fillRect(x-band,0,2*band,h):c.fillRect(0,y-band,w,2*band);
-    c.strokeStyle='rgba(50,35,20,0.22)'; c.lineWidth=1; c.beginPath();
-    if(vert){ c.moveTo(x,0); for(let t=0;t<=h;t+=40) c.lineTo(x+(R()-0.5)*1.4,t); } else { c.moveTo(0,y); for(let t=0;t<=w;t+=40) c.lineTo(t,y+(R()-0.5)*1.4); }
-    c.stroke(); };
-  for(const x of xs) fold(x,0,true); for(const y of ys) fold(0,y,false);
-  for(const x of xs) for(const y of ys){ const gr=c.createRadialGradient(x,y,0,x,y,band*2.2); gr.addColorStop(0,'rgba(80,60,35,0.16)'); gr.addColorStop(1,'rgba(80,60,35,0)'); c.fillStyle=gr; c.fillRect(x-band*2.2,y-band*2.2,band*4.4,band*4.4); }
-}
-const hasPaper=()=>(st.texture && st.texture!=='none') || !!st.folds;
-function texMode(){ return lum(st.colors.paper)<0.3 ? 'screen' : 'multiply'; }
-/** Applique le papier à un rendu complet (export, aperçu au mur) */
-function applyTexture(ctx: Ctx2D,W: number,H: number){
-  if(!hasPaper()) return;
-  ctx.save(); ctx.globalCompositeOperation=texMode(); ctx.drawImage(textureBase(st.texture||'none',W>H,texMode()==='screen',!!st.folds),0,0,W,H); ctx.restore();
-}
 /** Aperçu : calque de texture au-dessus de l'affiche, fondu par CSS (mix-blend-mode) comme à l'export */
 function drawTexture(){
   const on=hasPaper(); cvT.hidden=!on; if(!on) return;
@@ -285,19 +223,44 @@ function drawTexture(){
 }
 
 // ---------- Composition complète (export et aperçu au mur) ----------
-async function composePoster(W: number,H: number,step: (msg: string)=>void=()=>{}){
+/** Prépare une composition : polices, ciel, cartes MapLibre rendues (une par lieu) ; le reste se dessine avec composeInto, sur la page ou dans le Worker */
+async function prepareCompose(W: number,H: number,step: (msg: string)=>void=()=>{}){
   step('Chargement des polices…'); await loadFonts(); const fontWarn=!fontsReady();
   const g=geom(st,W,H); if(g.sky){ step('Chargement du ciel…'); await ensureSky(); }
-  const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const ctx=cv.getContext('2d')!;
   let warn=false; const imgs: HTMLCanvasElement[]=[];
   if(st.engine==='maplibre'){
     step('Rendu vectoriel haute définition…');
     for(const [i,p] of g.places.entries()){ const r=await renderMaplibreOffscreen(Math.round(p.rect.w),Math.round(p.rect.h),p.view); imgs[i]=r.canvas; warn=warn||r.warn; }
   } else step('Re-projection des vecteurs…');
-  const mapFn=(c: Ctx2D,rect: Rect,view: any,i: number)=> st.engine==='maplibre' ? c.drawImage(imgs[i],rect.x,rect.y,rect.w,rect.h) : drawVectors(c,rect,osmData,view);
-  drawPoster(ctx,W,H,'all',mapFn); applyTexture(ctx,W,H);
+  return {imgs,warn,fontWarn};
+}
+/** Composition sur le fil principal (aperçu au mur, références) : canevas de la page */
+async function composePoster(W: number,H: number,step: (msg: string)=>void=()=>{}){
+  const {imgs,warn,fontWarn}=await prepareCompose(W,H,step);
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const ctx=cv.getContext('2d')!;
+  composeInto(ctx,{doc:st,W,H,maps:imgs,osm:osmData,ui});
   for(const c of imgs) if(c){ c.width=c.height=0; }   // rendus MapLibre intermédiaires : mémoire rendue tout de suite (iOS)
   return {canvas:cv,warn,fontWarn};
+}
+/** Export sur le fil principal (repli du Worker) : composé sur un OffscreenCanvas quand il existe, comme dans le Worker.
+ *  Un canevas de page et un OffscreenCanvas ne rastérisent pas tout à fait pareil (bords du masque de découpe de la carte, à
+ *  quelques niveaux près) : le fichier est donc le même par les deux chemins. Renvoie l'image encodée (PNG, ou JPEG pour le PDF). */
+async function composeForExport(W: number,H: number,pdf: boolean,step: (msg: string)=>void=()=>{}){
+  const type=pdf?'image/jpeg':'image/png', quality=pdf?0.95:undefined;
+  if(typeof OffscreenCanvas!=='undefined' && 'convertToBlob' in OffscreenCanvas.prototype){
+    const {imgs,warn,fontWarn}=await prepareCompose(W,H,step);
+    const cv=new OffscreenCanvas(W,H);
+    composeInto(cv.getContext('2d') as OffscreenCanvasRenderingContext2D,{doc:st,W,H,maps:imgs,osm:osmData,ui});
+    for(const c of imgs) if(c){ c.width=c.height=0; }
+    step(pdf?'Création du PDF…':'Encodage PNG…');
+    const blob=await cv.convertToBlob({type,quality}); cv.width=cv.height=0;
+    return {blob,warn,fontWarn};
+  }
+  const {canvas:cv,warn,fontWarn}=await composePoster(W,H,step);
+  step(pdf?'Création du PDF…':'Encodage PNG…');
+  const blob=await new Promise<Blob>((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('l\'image n\'a pas pu être encodée (mémoire insuffisante ?)')),type,quality));
+  cv.width=cv.height=0;   // pixels libérés avant d'assembler le fichier final (limite mémoire des canevas sur iOS)
+  return {blob,warn,fontWarn};
 }
 
 // ---------- Aperçu au mur ----------
@@ -349,4 +312,4 @@ onUi('scheduleOver', scheduleOver);
 onUi('drawUnder', drawUnder);
 
 
-export {FIT_NAMES, FRAMES, WALLS, applyTexture, changed, composePoster, downloadMockup, drawMockup, drawOp, drawOver, drawTexture, drawUnder, layoutPreview, mock, openMockup, poster, redrawAll, renderMap, scheduleOver, setActivePlace, slot, stage, textureBase};
+export {FIT_NAMES, FRAMES, WALLS, applyTexture, changed, composeForExport, composePoster, prepareCompose, downloadMockup, drawMockup, drawOp, drawOver, drawTexture, drawUnder, layoutPreview, mock, openMockup, poster, redrawAll, renderMap, scheduleOver, setActivePlace, slot, stage, textureBase};

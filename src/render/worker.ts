@@ -1,0 +1,65 @@
+/* City Map Studio — Worker d'export (#119) : compose l'affiche dans un OffscreenCanvas et encode le PNG ou le PDF,
+ * hors du fil principal. La page lui envoie le document, les cartes MapLibre déjà rendues (ImageBitmap, transférées), les
+ * données du moteur Fichier, l'illustration et les données du ciel ; il renvoie le fichier. Même code de rendu que la page
+ * (src/render/compose.ts) : aperçu et export concordent. Aucun DOM, aucun état partagé avec la page. */
+import type {PosterState} from '../content/config.js';
+import {IS} from '../core/illustration-state.js';
+import type {OsmData} from '../core/osm-types.js';
+import {composeInto} from './compose.js';
+import {context2d} from '../core/canvas.js';
+import {fontsReady, loadFonts, registerFontFaces} from './fonts.js';
+import {pdfFromJpeg, withDpi} from './encode.js';
+import {withScene} from '../core/scene.js';
+
+/** Travail demandé par la page */
+export type WorkerJob = {
+  id: number; doc: PosterState; W: number; H: number;
+  /** Fichier voulu : PNG (résolution inscrite) ou PDF (JPEG dans une page) */
+  pdf: boolean; dpi: number; mm: number[]; title: string;
+  maps: (ImageBitmap | null)[];
+  /** Données du moteur Fichier : envoyées une fois par jeu de données (id), ensuite seulement l'id */
+  osm: {id: number; data?: OsmData} | null;
+  sky?: {data: unknown; mw: unknown};
+  illus?: {full: ImageBitmap; prev: ImageBitmap; w: number; h: number; name: string; size: number; ref: string} | null;
+  /** Adresse de la racine du site (polices) */
+  base: string;
+};
+/** Réponses du Worker */
+export type WorkerReply =
+  | {id: number; type: 'ready'}
+  | {id: number; type: 'step'; text: string}
+  | {id: number; type: 'done'; blob: Blob; preview: Blob | null; fontWarn: boolean; ms: number}
+  | {id: number; type: 'error'; message: string};
+
+type Port = {postMessage(m: WorkerReply): void; onmessage: ((e: MessageEvent<WorkerJob>) => void) | null};
+const port = globalThis as unknown as Port;
+const osmCache = new Map<number, OsmData>();
+let fontsDone: Promise<void> | null = null;
+
+function declareFonts(base: string){
+  return fontsDone ??= fetch(new URL('lib/fonts/fonts.css', base)).then(r => r.ok ? r.text() : '').then(css => { registerFontFaces(css, new URL('lib/fonts/', base).href); }).catch(() => {});
+}
+
+async function run(job: WorkerJob){
+  const t0 = performance.now(), step = (text: string) => port.postMessage({id: job.id, type: 'step', text});
+  step('Chargement des polices…'); await declareFonts(job.base);
+  const scene = {doc: job.doc, ui: {}};
+  await withScene(scene, () => loadFonts()); const fontWarn = !withScene(scene, () => fontsReady());
+  if(job.sky){ (globalThis as {SKY_DATA?: unknown}).SKY_DATA = job.sky.data; (globalThis as {SKY_MW?: unknown}).SKY_MW = job.sky.mw; }
+  if(job.osm){ if(job.osm.data) osmCache.set(job.osm.id, job.osm.data); }
+  const osm = job.osm ? osmCache.get(job.osm.id) ?? null : null;
+  if(job.illus){ const i = job.illus; IS.img = {full: i.full as unknown as HTMLCanvasElement, prev: i.prev as unknown as HTMLCanvasElement, w: i.w, h: i.h, name: i.name, size: i.size, ref: i.ref, url: null}; }
+  step('Composition de l\'affiche…');
+  const cv = new OffscreenCanvas(job.W, job.H);
+  composeInto(context2d(cv), {doc: job.doc, W: job.W, H: job.H, maps: job.maps, osm});
+  for(const m of job.maps) m?.close();
+  step(job.pdf ? 'Création du PDF…' : `Encodage PNG ${job.dpi} DPI…`);
+  const blob0 = await cv.convertToBlob(job.pdf ? {type: 'image/jpeg', quality: 0.95} : {type: 'image/png'});
+  const blob = job.pdf ? pdfFromJpeg(new Uint8Array(await blob0.arrayBuffer()), job.W, job.H, job.mm, job.title || 'Affiche') : await withDpi(blob0, job.dpi);
+  port.postMessage({id: job.id, type: 'done', blob, preview: job.pdf ? blob0 : null, fontWarn, ms: Math.round(performance.now() - t0)});
+}
+
+port.onmessage = e => {
+  const job = e.data;
+  run(job).catch(err => port.postMessage({id: job.id, type: 'error', message: String((err as Error)?.message || err)}));
+};

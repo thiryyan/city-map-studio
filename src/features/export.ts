@@ -1,10 +1,12 @@
 /* City Map Studio — Export PNG et PDF, contexte d'exécution, diagnostic réseau, import de fichier.
  * Module ES (#102), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs). */
+import {pdfFromJpeg, withDpi} from '../render/encode.js';
 import {OFM_URL, REF_W} from '../content/config.js';
 import {mlCdn, mlLib, needConsent, osmData, saveState, setBusy, setOsmData, st, ui} from '../core/doc/state.js';
 import {clamp, exportSpec} from '../core/geo/geo.js';
 import {parseOsm} from '../map/engines.js';
-import {composePoster, renderMap} from '../view/preview.js';
+import {composeForExport, renderMap} from '../view/preview.js';
+import {type ExportOut, exportInWorker, workerAvailable} from '../view/export-worker.js';
 import {$, h, setSeg, setStatus, toast} from '../core/dom.js';
 import {netMsg} from '../services/network.js';
 import {slug} from '../core/text.js';
@@ -12,48 +14,13 @@ import {onUi, openAdvanced, showBanner, showTab, syncZoomUI, updateEngineUI, upd
 import {update} from '../core/doc/store.js';
 // Module CMS.export : tout ce fichier lui est privé, sauf les fonctions reprises en fin de fichier (utilisées par les autres fichiers).
 const EXPORT = CMS.define('export', () => {
-// ---------- Export PNG (résolution inscrite dans le fichier) ----------
-const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
-function crc32(b: Uint8Array){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
-/** Insère un chunk pHYs (résolution ; 300 DPI = 11811 px/m) après IHDR */
-async function withDpi(blob: Blob,dpi: number){
-  const src=new Uint8Array(await blob.arrayBuffer()), ppm=Math.round(dpi/0.0254);
-  const chunk=new Uint8Array(21), dv=new DataView(chunk.buffer);
-  dv.setUint32(0,9); chunk.set([0x70,0x48,0x59,0x73],4); dv.setUint32(8,ppm); dv.setUint32(12,ppm); chunk[16]=1;
-  dv.setUint32(17,crc32(chunk.subarray(4,17)));
-  const out=new Uint8Array(src.length+21); out.set(src.subarray(0,33),0); out.set(chunk,33); out.set(src.subarray(33),54);
-  return new Blob([out as BlobPart],{type:'image/png'});
+/** Repli : composition et encodage sur le fil principal (navigateur sans Worker module ni OffscreenCanvas, ou Worker en échec) */
+async function exportOnPage(spec: ReturnType<typeof exportSpec>,pdf: boolean,say: (t: string)=>void): Promise<ExportOut>{
+  const t0=performance.now(), {W:EW,H:EH,dpi}=spec;
+  const {blob:blob0,warn,fontWarn}=await composeForExport(EW,EH,pdf,say);
+  const blob=pdf ? pdfFromJpeg(new Uint8Array(await blob0.arrayBuffer()),EW,EH,spec.mm,st.texts.title||'Affiche') : await withDpi(blob0,dpi);
+  return {blob,preview:pdf?blob0:null,warn,fontWarn,ms:Math.round(performance.now()-t0)};
 }
-// ---------- Export PDF (sans dépendance) ----------
-/** Chaîne PDF en UTF-16BE hexadécimal (accents des titres) */
-const pdfText=(t: string)=>'<FEFF'+[...String(t)].map(ch=>{ const c=ch.codePointAt(0)!;
-  const u=c>0xFFFF?[0xD800+((c-0x10000)>>10),0xDC00+((c-0x10000)&0x3FF)]:[c]; return u.map(x=>x.toString(16).padStart(4,'0')).join(''); }).join('').toUpperCase()+'>';
-/** PDF d'une page à la taille exacte d'impression (mm → points) : l'affiche y est une image JPEG (DCTDecode), sans
- *  rééchantillonnage. Écrit à la main (une dizaine d'objets) : aucune bibliothèque à embarquer. */
-function pdfFromJpeg(jpeg: Uint8Array, wPx: number, hPx: number, mm: number[], title: string){
-  const pt=(v: number)=>(v/25.4*72).toFixed(2), W=pt(mm[0]), H=pt(mm[1]), enc=new TextEncoder();
-  const d=new Date(), z=(n: number)=>String(n).padStart(2,'0');
-  const date=`D:${d.getUTCFullYear()}${z(d.getUTCMonth()+1)}${z(d.getUTCDate())}${z(d.getUTCHours())}${z(d.getUTCMinutes())}${z(d.getUTCSeconds())}Z`;
-  const content=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
-  const objs=[
-    `<< /Type /Catalog /Pages 2 0 R >>`,
-    `<< /Type /Pages /Kids [3 0 R] /Count 1 >>`,
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /TrimBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>`,
-    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
-    [`<< /Type /XObject /Subtype /Image /Width ${wPx} /Height ${hPx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`,jpeg,`\nendstream`],
-    `<< /Title ${pdfText(title)} /Creator (City Map Studio) /Producer (City Map Studio) /CreationDate (${date}) >>`
-  ];
-  const parts: Uint8Array[]=[], offs: number[]=[]; let n=0;
-  const put=(x: string | Uint8Array)=>{ const b=typeof x==='string'?enc.encode(x):x; parts.push(b); n+=b.length; };
-  put('%PDF-1.4\n'); put(new Uint8Array([0x25,0xE2,0xE3,0xCF,0xD3,0x0A]));   // en-tête, puis commentaire binaire (fichier non textuel)
-  objs.forEach((o,i)=>{ offs.push(n); put(`${i+1} 0 obj\n`); (Array.isArray(o)?o:[o]).forEach(put); put('\nendobj\n'); });
-  const xref=n;
-  put(`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join(''));
-  put(`trailer\n<< /Size ${objs.length+1} /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
-  return new Blob(parts as BlobPart[],{type:'application/pdf'});
-}
-
-const toBlobP=(cv: HTMLCanvasElement,type: string,q?: number)=>new Promise<Blob>((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('l\'image n\'a pas pu être encodée (mémoire insuffisante ?)')),type,q));
 let lastUrl: string | null=null, lastImgUrl: string | null=null;
 async function exportPoster(){
   const illus=st.mode==='illus';   // affiche illustrée : aucune carte, donc ni accord réseau ni données
@@ -65,17 +32,20 @@ async function exportPoster(){
   setBusy(true,'Chargement des polices…'); let show=false;
   try{
     const spec=exportSpec(), {W:EW,H:EH,dpi}=spec, pdf=st.fileType==='pdf';
-    const {canvas:cv,warn,fontWarn}=await composePoster(EW,EH,t=>{ $('busyTxt').textContent=t; });
-    $('busyTxt').textContent=pdf?'Création du PDF…':`Encodage PNG ${dpi} DPI…`;
-    const blob0=await toBlobP(cv,pdf?'image/jpeg':'image/png',pdf?0.95:undefined);
-    cv.width=cv.height=0;   // pixels libérés avant d'assembler le fichier final (limite mémoire des canevas sur iOS)
-    const blob=pdf ? pdfFromJpeg(new Uint8Array(await blob0.arrayBuffer()),EW,EH,spec.mm,st.texts.title||'Affiche') : await withDpi(blob0,dpi);
+    const say=(t: string)=>{ $('busyTxt').textContent=t; };
+    let out: ExportOut | null=null;
+    if(workerAvailable()){   // composition et encodage hors du fil principal (Worker d'export, #119)
+      try{ out=await exportInWorker(say); }
+      catch(e){ console.warn('Export en Worker indisponible, repli sur le fil principal :',e); }
+    }
+    if(!out) out=await exportOnPage(spec,pdf,say);
+    const {blob,preview:blob0,warn,fontWarn}=out;
     CMS.perf.since('export-'+spec.key, t0, `${pdf?'PDF':'PNG'} ${EW} × ${EH} px`);
     const name=`affiche-${illus?'illustration':'carte'}-${slug(st.texts.title)}${spec.key==='a4'?'':'-'+spec.key}-${dpi}dpi.${pdf?'pdf':'png'}`;
     if(lastUrl) URL.revokeObjectURL(lastUrl);
     if(lastImgUrl){ URL.revokeObjectURL(lastImgUrl); lastImgUrl=null; }
     lastUrl=URL.createObjectURL(blob);
-    if(pdf) lastImgUrl=URL.createObjectURL(blob0);   // aperçu : l'image du PDF
+    if(pdf && blob0) lastImgUrl=URL.createObjectURL(blob0);   // aperçu : l'image du PDF
     $<HTMLImageElement>('resImg').src=lastImgUrl||lastUrl; $<HTMLAnchorElement>('resDl').href=lastUrl; $<HTMLAnchorElement>('resDl').download=name;
     const cm=(v: number)=>(v/10).toLocaleString('fr-FR');
     $('resInfo').textContent=`${name} · ${/^a\d/.test(spec.key)?`${spec.name} `:''}(${cm(spec.mm[0])} × ${cm(spec.mm[1])} cm) · ${EW} × ${EH} px · ${dpi} DPI · ${(blob.size/1048576).toFixed(1)} Mo`+(warn?' · ⚠ certaines tuiles ont pu manquer (délai dépassé)':'')+(fontWarn?' · ⚠ police non chargée : une police de secours a été utilisée':'');
@@ -207,9 +177,9 @@ async function importFile(f: File){
   catch(e){ setStatus('Import impossible : '+(e as Error).message,'err'); toast('Import impossible : '+(e as Error).message,true); }
 }
 
-return {exportPoster, ENV, showEnvWarning, runDiagnostics, importText, importFile};
+return {exportPoster, exportOnPage, ENV, showEnvWarning, runDiagnostics, importText, importFile};
 });
-const {exportPoster, ENV, showEnvWarning, runDiagnostics, importText, importFile} = EXPORT;
+const {exportPoster, exportOnPage, ENV, showEnvWarning, runDiagnostics, importText, importFile} = EXPORT;
 
 // ---------- Mesures de performance : affichage et copie (#101) ----------
 CMS.define('perfUI', () => {
@@ -245,4 +215,4 @@ onUi('runDiagnostics', runDiagnostics);
 
 
 
-export {ENV, exportPoster, importFile, importText, runDiagnostics, showEnvWarning};
+export {ENV, exportOnPage, exportPoster, importFile, importText, runDiagnostics, showEnvWarning};

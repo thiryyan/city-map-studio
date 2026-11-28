@@ -1,0 +1,69 @@
+/* City Map Studio — Export en Worker : côté page (#119).
+ * La page prépare ce que seul le fil principal sait faire (polices de la page, cartes MapLibre rendues par le GPU), le Worker
+ * (src/render/worker.ts) compose l'affiche, l'encode en PNG ou en PDF et renvoie le fichier. La page ne fait que transférer
+ * des bitmaps : aucune tâche longue pendant la composition. Sans Worker module ni OffscreenCanvas, l'export reste sur le fil principal. */
+import {osmData, st} from '../core/doc/state.js';
+import {exportSpec} from '../core/geo/geo.js';
+import {geom} from '../render/layout.js';
+import {IS} from '../core/illustration-state.js';
+import type {OsmData} from '../core/osm-types.js';
+import type {WorkerJob, WorkerReply} from '../render/worker.js';
+import {prepareCompose} from './preview.js';
+
+/** Résultat d'un export : fichier final, image JPEG du PDF (aperçu), avertissements */
+export type ExportOut = {blob: Blob; preview: Blob | null; warn: boolean; fontWarn: boolean; ms: number};
+
+declare const __RENDER_WORKER__: string;   // adresse du Worker, posée par le build (scripts/build.mjs)
+const IDLE_MS = 30000;   // Worker libéré au repos : polices, données et images ne restent pas en mémoire (iOS)
+let worker: Worker | null = null, idleT = 0, nextId = 1, skySent = false, failed = false;
+const pending = new Map<number, {done: (r: Extract<WorkerReply, {type: 'done'}>) => void; fail: (e: Error) => void; step: (t: string) => void}>();
+const osmIds = new WeakMap<OsmData, number>(), osmSent = new Set<number>();
+let osmSeq = 0;
+
+/** Le navigateur sait-il faire l'export en Worker ? (Worker module, OffscreenCanvas, bitmaps, page servie en http) */
+export function workerAvailable(){
+  return !failed && typeof __RENDER_WORKER__ !== 'undefined' && typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined'
+    && typeof createImageBitmap === 'function' && 'convertToBlob' in OffscreenCanvas.prototype && /^https?:$/.test(location.protocol);
+}
+function stop(reason?: Error){
+  clearTimeout(idleT); worker?.terminate(); worker = null; skySent = false; osmSent.clear();
+  for(const p of pending.values()) p.fail(reason || new Error('Worker arrêté')); pending.clear();
+}
+function start(){
+  if(worker) return worker;
+  const w = worker = new Worker(new URL(__RENDER_WORKER__, document.baseURI), {type: 'module'});
+  w.onmessage = e => {
+    const r = e.data as WorkerReply, p = pending.get(r.id); if(!p) return;
+    if(r.type === 'step') p.step(r.text);
+    else { pending.delete(r.id); if(r.type === 'done') p.done(r); else if(r.type === 'error') p.fail(new Error(r.message));
+      clearTimeout(idleT); idleT = window.setTimeout(() => { if(!pending.size) stop(); }, IDLE_MS); }
+  };
+  w.onerror = e => { failed = true; stop(new Error('Worker d\'export indisponible : ' + (e.message || 'erreur de chargement'))); };
+  return w;
+}
+const bitmapOf = (c: CanvasImageSource) => createImageBitmap(c as ImageBitmapSource);
+
+/** Compose et encode l'affiche dans le Worker ; rejette si le Worker échoue (l'appelant se replie sur le fil principal) */
+export async function exportInWorker(step: (t: string) => void): Promise<ExportOut> {
+  const spec = exportSpec(), {W, H, dpi} = spec, pdf = st.fileType === 'pdf';
+  const {imgs, warn, fontWarn: pageFontWarn} = await prepareCompose(W, H, step);
+  const w = start(), id = nextId++, transfer: Transferable[] = [];
+  const maps = await Promise.all(imgs.map(async c => c ? await bitmapOf(c) : null));
+  for(const c of imgs) if(c){ c.width = c.height = 0; }
+  for(const m of maps) if(m) transfer.push(m);
+  const job: WorkerJob = {id, doc: JSON.parse(JSON.stringify(st)), W, H, pdf, dpi, mm: spec.mm, title: st.texts.title || 'Affiche', maps,
+    osm: null, base: document.baseURI};
+  if(st.engine === 'file' && osmData){
+    let oid = osmIds.get(osmData); if(oid === undefined){ oid = ++osmSeq; osmIds.set(osmData, oid); }
+    job.osm = osmSent.has(oid) ? {id: oid} : {id: oid, data: osmData}; osmSent.add(oid);
+  }
+  if(geom(st, W, H).sky && !skySent){ job.sky = {data: globalThis.SKY_DATA, mw: globalThis.SKY_MW}; skySent = true; }
+  if(st.mode !== 'map' && IS.img){
+    const [full, prev] = await Promise.all([bitmapOf(IS.img.full), bitmapOf(IS.img.prev)]);
+    job.illus = {full, prev, w: IS.img.w, h: IS.img.h, name: IS.img.name, size: IS.img.size, ref: IS.img.ref}; transfer.push(full, prev);
+  }
+  return new Promise<ExportOut>((resolve, reject) => {
+    pending.set(id, {step, fail: reject, done: r => resolve({blob: r.blob, preview: r.preview, warn, fontWarn: pageFontWarn || r.fontWarn, ms: r.ms})});
+    try{ w.postMessage(job, transfer); }catch(e){ pending.delete(id); reject(e as Error); }
+  });
+}
