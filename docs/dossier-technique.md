@@ -674,13 +674,15 @@ Une mesure en attente qui n'aboutit pas en 10 s est abandonnée. Un seul apparei
 
 **Relevés de référence du 28/11/2026** (Appareil S2x ; deux relevés par adresse quand ils existent) :
 
-| Mesure | `/nouvelle/` (sources, lot 3) | Site construit (lot 4a, préversion #108) | Sans nom global (lot 4b-1, `94dda97`) | TypeScript (lot 5, `d158d94`) | Budget |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Ouverture | 1,8 s · 467 ms | 614 ms · 813 ms | 460 ms | 447 ms | 3 s ✓ |
-| Réglage visible (thème, carte) | 352 ms · 370 ms | 360 ms · 380 ms | 345 ms | 344 ms | 400 ms ✓ |
-| Export A4 (PNG) | 851 ms · 784 ms | 558 ms · 583 ms | 2,1 s | 2,9 s · 2 s | 6 s ✓ |
-| Export 10 × 15 (PNG) | 1,1 s | 437 ms | 510 ms | 709 ms | 3 s ✓ |
-| Geste sur la carte | 17 ms (59 images/s) | 18 ms (55 images/s) | 8 ms (119 images/s, écran 120 Hz) | 17 ms (60 images/s) | 20 ms ✓ |
+| Mesure | `/nouvelle/` (sources, lot 3) | Site construit (lot 4a, préversion #108) | Sans nom global (lot 4b-1, `94dda97`) | TypeScript (lot 5, `d158d94`) | Rendu pur et Worker (lot 2, relevé 1, `c0ff7cf`, 29/11) | Budget |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Ouverture | 1,8 s · 467 ms | 614 ms · 813 ms | 460 ms | 447 ms | 1,1 s | 3 s ✓ |
+| Réglage visible (thème, carte) | 352 ms · 370 ms | 360 ms · 380 ms | 345 ms | 344 ms | 14 ms (aperçu) | 400 ms ✓ |
+| Export A4 (PNG) | 851 ms · 784 ms | 558 ms · 583 ms | 2,1 s | 2,9 s · 2 s | 860 ms (Worker) | 6 s ✓ |
+| Export 10 × 15 (PNG) | 1,1 s | 437 ms | 510 ms | 709 ms | 799 ms (Worker) | 3 s ✓ |
+| Geste sur la carte | 17 ms (59 images/s) | 18 ms (55 images/s) | 8 ms (119 images/s, écran 120 Hz) | 17 ms (60 images/s) | 17 ms (28 images) | 20 ms ✓ |
+
+Relevé 1 du lot 2 (29/11/2026, Appareil S2x, préversion de la pull request #122) : les cinq budgets sont tenus. L'export part dans le Worker (A4 860 ms, 10 × 15 799 ms). Deux lectures à ne pas comparer telles quelles aux colonnes précédentes : le « réglage visible » a été mesuré sur l'aperçu seul (14 ms) et non sur le redessin de la carte GPU (`idle`), et l'ouverture (1,1 s contre 447 ms au lot 5) est en hausse, sans doute une première visite à froid : à reprendre au relevé 2 de la porte 2.
 
 Le build ne fait rien régresser. Le budget du réglage visible a été porté à 400 ms le 28/11/2026 : la mesure d'un thème inclut le redessin complet de la carte GPU (`idle`), toutes les tuiles comprises. L'export A4 varie d'un relevé à l'autre (0,6 à 2,9 s), toujours en deçà de son budget : il recharge les tuiles de la carte par le réseau. Après le lot 5 (28/11/2026, relevés de 14 h 40), ouverture, réglage, export 10 × 15 et geste sont égaux ou meilleurs que la référence du lot 3 ; l'export A4 (2,9 s puis 2 s) est plus lent que les relevés du lot 3 (0,8 s), du même ordre que celui du lot 4b-1 (2,1 s). Comparaison directe le même jour, sur l'Appareil S2x, avec le moteur GPU : environ 2 s pour la version classique comme pour `/nouvelle/` ; sans réseau (moteur Fichier, Chromium sur ordinateur), l'export A4 a la même durée dans les deux versions (médianes 85 à 106 ms et 88 à 102 ms). L'écart avec le lot 3 tient au chargement des tuiles, pas au code : point « temps au moins égaux » validé (§ 9.4).
 
