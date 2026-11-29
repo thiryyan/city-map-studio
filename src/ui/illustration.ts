@@ -10,27 +10,24 @@
  * pistes et prompt → src/features/illustration-prompt.ts, zones de prise et textes → src/ui/illustration-*.ts. */
 import * as C from '../content/enums.js';
 import {update} from '../core/doc/store.js';
-import {$, h, pressed, setSeg, setStatus, toast} from '../core/dom.js';
+import {$, h, setSeg, setStatus, toast} from '../core/dom.js';
 import {drawUnder, layoutPreview, panelScroll, poster, scheduleOver, slot, stage} from '../view/preview.js';
 import {geom} from '../render/layout.js';
 import {setOrient, updateLayoutUI} from '../features/presets.js';
-import {clamp, exportSpec} from '../core/geo/geo.js';
+import {clamp} from '../core/geo/geo.js';
 import {showTab, syncInputs} from '../core/port.js';
 import {bumpThumbs} from '../core/thumbs.js';
 import {loadFonts} from '../render/fonts.js';
 import {MAX_BYTES, MIN_SIDE, PREV_SIDE, encode, gc, sha256, store, toCanvas} from '../storage/illustration-images.js';
-import {cache, cropPct, placement, quality, ready, resample} from '../render/illustration-image.js';
+import {cache, placement, ready, resample} from '../render/illustration-image.js';
 import {IMG, Opts, WIKI_KEY, refOf} from '../core/illustration-state.js';
+import {bumpIllus, illusError} from '../core/illustration-signals.js';
 import {FADE_STOP} from '../render/illustration-draw.js';
-import {buildPrompt, compoLine, refresh, scanPistes, scanWiki} from '../features/illustration-prompt.js';
 import {loadSaves} from '../features/saves.js';
 import {initHits, placeHits} from './illustration-hits.js';
-import {posOf, titleRC} from '../render/illustration-text.js';
 import {COL_NAMES, DECO_NAMES, DECO_TIPS, POS_ARROWS, POS_NAMES, SW_FILL, SW_OUTLINE, SW_PLATE, SW_SHADOW, SW_TEXT, TPL_NAMES, TPL_TIPS, setDeco, setPos, setTpl, setZone, swatches, syncDecos, syncPlate, syncText} from './illustration-text.js';
 import {IS} from '../core/illustration-state.js';
 import {emit, on} from '../core/events.js';
-import {wiki} from '../services/wikipedia.js';
-import {needConsent} from '../services/consent.js';
 import {saveState} from '../storage/documents.js';
 import {doc, ui} from '../core/doc/state.js';
 import {splitPos} from '../core/position.js';
@@ -97,7 +94,7 @@ export async function importFile(file: File | null | undefined){
     return true;
   }finally{ bmp.close?.(); }
 }
-export function fail(msg: string){ const e=$('illusErr'); if(e) e.textContent=msg; if(msg) toast(msg,true); return !msg; }
+export function fail(msg: string){ illusError.value=msg; if(msg) toast(msg,true); return !msg; }
 /** Retire l'illustration de l'affiche (l'image reste stockée jusqu'au prochain nettoyage : « Annuler » la retrouve) */
 export function removeImage(){
   if(!IS.img && !doc.illustration.img) return;
@@ -113,14 +110,7 @@ export function placeHit(){
 }
 export function setWiki(on: boolean){
   IS.wikiOn=!!on; try{ on ? localStorage.setItem(WIKI_KEY,'1') : localStorage.removeItem(WIKI_KEY); }catch(e){}
-  syncWiki();
-}
-export function syncWiki(){
-  $('wikiOn').checked=IS.wikiOn; $('wikiBox').hidden=!IS.wikiOn;
-  const off=navigator.onLine===false, b=$('bWikiPistes');
-  b.disabled=off || IS.wikiBusy;
-  if(!IS.wikiBusy) $('wikiHint').textContent=off ? 'Hors ligne : la recherche Wikipédia reviendra avec le réseau ; les pistes de la carte restent disponibles.'
-    : 'Articles de Wikipédia situés autour du lieu, classés par notoriété.';
+  bumpIllus();
 }
 /** Fondu : la carte de l'aperçu s'efface vers le haut, comme à l'export */
 export function applyFade(){
@@ -129,9 +119,7 @@ export function applyFade(){
 }
 /** Composition (mode Carte + illustration) */
 export function syncCompo(){
-  const M=doc.illustration.mix; setSeg('compoSeg',M.compo); setSeg('mixShapeSeg',M.shape); setSeg('mixPosSeg',M.pos);
-  $('medOpts').hidden=M.compo!=='medallion'; $('hbOpts').hidden=M.compo!=='stacked'; setSeg('mixSplitSeg',M.split); applyFade();
-  $('compoPrompt').textContent='« '+compoLine(doc)+' »';
+  applyFade();
   updateLayoutUI();   // marge et contour selon la composition (onglet Style)
 }
 /** Copie réduite de l'illustration importée (palette d'après l'image, onglet Style), ou null */
@@ -197,77 +185,41 @@ export function applyMode(){
   exportState(); placeHit(); applyFade(); if(m==='map'){ IS.hitInfo=null; } placeHits();
 }
 export function setStep(v: string){
-  IS.step=v; setSeg('illusStepSeg',v);
-  $('illusCompo').hidden=v!=='compo'; $('illusPrompt').hidden=v!=='prompt'; $('illusImage').hidden=v!=='image';
+  IS.step=v; bumpIllus();
 }
-export function syncPrompt(){
-  const P=doc.illustration.prompt;
-  setSeg('momentSeg',P.moment); setSeg('saisonSeg',P.season); setSeg('paletteSeg',P.palette); setSeg('langSeg',P.lang);
-  const box=$('pisteChips'); box.replaceChildren();
-  const ia=h('button',{type:'button',className:'chip'},'L’IA propose'); pressed(ia,!P.hints.length);
-  ia.onclick=()=>{ update(_s=>{ _s.illustration.prompt.hints=[]; }); syncPrompt(); saveState(); }; box.append(ia);
-  for(const p of P.hints){
-    const b=h('button',{type:'button',className:'chip on','aria-label':`Retirer la piste « ${p} »`},p,h('span',{className:'x','aria-hidden':'true'},' ✕'));
-    b.onclick=()=>{ update(()=>{ P.hints=P.hints.filter(x=>x!==p); }); syncPrompt(); saveState(); }; box.append(b);
-  }
-  $('pisteIn').disabled=P.hints.length>=C.PISTES_MAX;
-  const sug=IS.found.filter(x=>!P.hints.includes(x)), sb=$('pisteSugg'); sb.hidden=!sug.length;
-  sb.replaceChildren(...sug.map(x=>{ const b=h('button',{type:'button',className:'chip','aria-label':`Ajouter la piste « ${x} »`},'+ '+x);
-    b.onclick=()=>{ if(P.hints.length<C.PISTES_MAX && !P.hints.includes(x)){ update(()=>{ P.hints.push(x); }); syncPrompt(); saveState(); } else toast(`${C.PISTES_MAX} pistes au plus`,true); }; return b; }));
-  updatePrompt();
-}
-export function updatePrompt(){
-  const o=$('promptOut'), t=buildPrompt(doc); if(o.value!==t) o.value=t;
-  const T=posOf(), d=exportSpec();
-  $('promptInfo').textContent=`Format demandé : ${d.name} ${doc.output.orientation==='landscape'?'paysage':'portrait'} · zone du titre : ${POS_NAMES[titleRC(T)[0]]}, ${COL_NAMES[titleRC(T)[1]]} (étape L\u2019allure, Mise en page).`;
-}
-export function syncImage(){
-  const I=doc.illustration, has=ready(), want=I.img;
-  const ms=$('illusMissing'); ms.hidden=!(IS.missing && want);
-  if(IS.missing && want) ms.textContent=`Illustration introuvable dans ce navigateur : « ${want.name} » (${want.w} × ${want.h} px). Réimportez-la : elle a pu être effacée par le navigateur, ou l\u2019affiche vient d\u2019un lien ou d\u2019un fichier sans image.`;
-  $('illusDrop').hidden=has; $('illusFile').hidden=!has; $('illusTools').hidden=!has;
-  setSeg('illusFitSeg',I.fit); setSeg('illusVintageSeg',I.vintage);
-  $('oIllusZoom').textContent=I.zoom+' %';
-  for(const [k,o] of [['bright','oIllusBright'],['contrast','oIllusContrast'],['satur','oIllusSatur']]) $(o).textContent=((I as Opts)[k]>0?'+':'')+(I as Opts)[k];
-  if(!has) return;
-  const img=IMG(), th=$('illusThumb'); if(th.dataset.for!==img.name+img.w){ th.dataset.for=img.name+img.w; img.prev.toBlob(b=>{ if(!b || !img) return; if(img.url) URL.revokeObjectURL(img.url); img.url=URL.createObjectURL(b); th.src=img.url; },'image/jpeg',0.8); }
-  $('illusName').textContent=img.name;
-  $('illusInfo').textContent=`${img.w} × ${img.h} px · ${Math.max(1,Math.round(img.size/1024)).toLocaleString('fr-FR')} Ko`;
-  const cur=doc.output.format, q=quality(doc,img.w,img.h), icon: Record<string, string>={ok:'✓',mid:'!',bad:'✕'};
-  $('illusQuality').replaceChildren(...q.map(f=>h('li',{className:'q '+f.grade+(f.key===cur?' cur':'')},
-    h('span',{className:'qi','aria-hidden':'true'},icon[f.grade]),h('b',{},f.name),
-    h('span',{},`${GRADES[f.grade]} · ${f.dpi} ppp${doc.illustration.upscale?' (lissée ×2)':''}${f.key===cur?' · format choisi':''}`))));
-  const pct=cropPct(doc,img.w,img.h);
-  $('illusRatio').textContent=(I.fit==='cover' ? (pct>1 ? `Recadrage automatique : ${pct} % de l'image hors de l'affiche.` : 'Proportions de l’image conformes à l’affiche.')
-    : (pct>1 ? `Image entière : bandes de ${pct} % de la couleur du fond.` : 'Proportions de l’image conformes à l’affiche.'))+' Agrandir ne crée pas de détails : pour un grand format, demandez à l’IA sa plus haute résolution.';
-}
+/** L'image, ses réglages et la qualité d'impression se déduisent de l'état (src/ui/step-illustration.tsx) : on le signale */
+export function syncImage(){ bumpIllus(); }
 export function sync(){
   const want=refOf(doc);
   // Image déjà cherchée en vain (restauration, « Annuler ») : signalée tout de suite, sans nouvelle tentative
   if(want && want!==(IS.img?.ref||'') && !IS.loading && IS.tried===want && doc.kind!=='map') IS.missing=true;
-  applyMode(); setStep(IS.step); syncCompo(); syncPrompt(); syncImage(); syncText();
+  applyMode(); setStep(IS.step); syncCompo(); syncImage(); syncText();
   if(want!==(IS.img?.ref||'') && !IS.loading && IS.tried!==want) ensureImage();
 }
+/** Coller l'image (#57) : lecture du presse-papiers au toucher seulement (geste requis par iOS et Android), même chemin que le fichier */
+export async function pasteImage(){
+  const pick="choisissez l'image avec « Choisir un fichier »";
+  let items;
+  try{ items=await navigator.clipboard.read(); }
+  catch(e){ toast((e as Error)?.name==='NotAllowedError' ? `Accès au presse-papiers refusé : ${pick}.` : `Presse-papiers illisible : ${pick}.`,true); return; }
+  for(const it of items||[]){
+    const t=(it.types||[]).find(x=>/^image\/(png|jpeg|webp)$/.test(x)) || (it.types||[]).find(x=>x.startsWith('image/'));
+    if(!t) continue;
+    let blob; try{ blob=await it.getType(t); }catch(e){ toast(`Image du presse-papiers illisible : ${pick}.`,true); return; }
+    importFile(new File([blob],'image-collee.'+(t.split('/')[1]||'png').replace('jpeg','jpg'),{type:t})); return;
+  }
+  toast(`Aucune image dans le presse-papiers : dans votre IA, faites un appui long sur l'image puis « Copier », ou ${pick}.`,true);
+}
+/** Composition (Carte + illustration) : côte à côte impose le paysage ; une autre composition rend l'orientation d'avant (#77) */
+let coteFrom: string | null=null;
+export function setMix(f: string,v: string){ update(()=>{ const was=doc.illustration.mix.compo; update(_s=>{ (_s.illustration.mix as Opts)[f]=v; });
+  if(f==='compo' && v==='side-by-side' && doc.output.orientation!=='landscape'){ coteFrom=doc.output.orientation; setOrient('landscape'); toast('Côte à côte : affiche passée en paysage'); }
+  else if(f==='compo' && was==='side-by-side' && v!=='side-by-side' && coteFrom && doc.output.orientation==='landscape'){ setOrient(coteFrom); toast('Affiche revenue en portrait'); }
+  if(f==='compo' && v!=='side-by-side') coteFrom=null;
+  syncCompo(); syncImage(); ui.snap=null; layoutPreview(); placeHit(); saveState(); }); }
 export function init(){
   document.querySelectorAll<HTMLElement>('.modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.v!));
-  document.querySelectorAll<HTMLElement>('#illusStepSeg button').forEach(b=>b.onclick=()=>setStep(b.dataset.v!));
-  $('bToImage').onclick=()=>{ setStep('image'); panelScroll.to($('illusDrop'),'nearest'); };
-  const P=()=>doc.illustration.prompt as Opts;
-  for(const [id,list,f] of [['momentSeg',C.MOMENTS,'moment'],['saisonSeg',C.SEASONS,'season']] as const)
-    for(const [k,n] of list){ const b=h('button',{type:'button',dataset:{v:k}},n); b.onclick=()=>{ update(()=>{ P()[f]=k; }); syncPrompt(); saveState(); }; $(id).append(b); }
-  for(const [id,f] of [['paletteSeg','palette'],['langSeg','lang']])
-    document.querySelectorAll<HTMLElement>(`#${id} button`).forEach(b=>b.onclick=()=>{ update(()=>{ P()[f]=b.dataset.v!; }); syncPrompt(); saveState(); });
-  $('pisteForm').onsubmit=e=>{ e.preventDefault(); const v=$('pisteIn').value.replace(/\s+/g,' ').trim().slice(0,80);
-    if(v && !P().hints.includes(v) && P().hints.length<C.PISTES_MAX){ update(()=>{ P().hints.push(v); }); syncPrompt(); saveState(); }
-    $('pisteIn').value=''; };
-  $('bCopyPrompt').onclick=async()=>{
-    updatePrompt(); const t=$('promptOut').value;
-    try{ await navigator.clipboard.writeText(t); toast('Prompt copié : collez-le dans ChatGPT ou Gemini'); }
-    catch(e){ const o=$('promptOut'); o.focus(); o.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(_){}
-      toast(ok ? 'Prompt copié : collez-le dans ChatGPT ou Gemini' : 'Copie refusée par le navigateur : le prompt est sélectionné, copiez-le (Ctrl + C)',!ok); }
-  };
   // Import : fichier, glisser-déposer (zone et aperçu), collage
-  for(const id of ['illusIn','illusIn2']) $(id).onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) importFile(f); (e.target as HTMLInputElement).value=''; };
   const dropOn=(el: HTMLElement)=>{
     el.addEventListener('dragover',e=>{ if(doc.kind==='map') return; e.preventDefault(); $('illusDrop').classList.add('over'); });
     el.addEventListener('dragleave',()=>$('illusDrop').classList.remove('over'));
@@ -275,31 +227,11 @@ export function init(){
       const f=e.dataTransfer?.files?.[0]; if(f){ if(ui.tab!=='look') showTab('look'); importFile(f); } });
   };
   dropOn($('illusDrop')); dropOn(stage);
-  // Coller l'image (#57) : lecture du presse-papiers au toucher seulement (geste requis par iOS et Android), même chemin que le fichier
-  const canRead=!!(window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.read==='function');
-  $('bIllusPaste').hidden=!canRead;
-  $('bIllusPaste').onclick=async()=>{
-    const pick="choisissez l'image avec « Choisir un fichier »";
-    let items;
-    try{ items=await navigator.clipboard.read(); }
-    catch(e){ toast((e as Error)?.name==='NotAllowedError' ? `Accès au presse-papiers refusé : ${pick}.` : `Presse-papiers illisible : ${pick}.`,true); return; }
-    for(const it of items||[]){
-      const t=(it.types||[]).find(x=>/^image\/(png|jpeg|webp)$/.test(x)) || (it.types||[]).find(x=>x.startsWith('image/'));
-      if(!t) continue;
-      let blob; try{ blob=await it.getType(t); }catch(e){ toast(`Image du presse-papiers illisible : ${pick}.`,true); return; }
-      importFile(new File([blob],'image-collee.'+(t.split('/')[1]||'png').replace('jpeg','jpg'),{type:t})); return;
-    }
-    toast(`Aucune image dans le presse-papiers : dans votre IA, faites un appui long sur l'image puis « Copier », ou ${pick}.`,true);
-  };
   document.addEventListener('paste',e=>{
     if(doc.kind==='map' || (e.target as HTMLInputElement).matches?.('input[type=text],input[type=search],textarea')) return;
     const it=[...(e.clipboardData?.items||[])].find(i=>i.kind==='file' && i.type.startsWith('image/'));
     if(it){ e.preventDefault(); if(ui.tab!=='look') showTab('look'); importFile(it.getAsFile()); }
   });
-  $('bIllusDel').onclick=removeImage;
-  document.querySelectorAll<HTMLElement>('#illusFitSeg button').forEach(b=>b.onclick=()=>{ update(_s=>Object.assign(_s.illustration,{fit:b.dataset.v,ox:0,oy:0})); syncImage(); redraw(); saveState(); });
-  document.querySelectorAll<HTMLElement>('#illusVintageSeg button').forEach(b=>b.onclick=()=>{ update(_s=>(_s.illustration.vintage=b.dataset.v as typeof _s.illustration.vintage)); syncImage(); redraw(); saveState(); });
-  $('bIllusCenter').onclick=()=>{ update(_s=>Object.assign(_s.illustration,{zoom:100,ox:0,oy:0})); syncInputs(); redraw(); saveState(); };
   // Champs liés (data-k) : curseurs et cases (ui.ts émet illus:input)
   on('illus:input',k=>{
     if(k.startsWith('style.typography.illusText.')){ syncText(); scheduleOver(); saveState(); return; }   // dont l'épaisseur du trait des plaques
@@ -308,7 +240,6 @@ export function init(){
   on('state:synced',sync);
   on('colors:changed',syncText);   // thème : couleur que donne « Auto »
   on('layout:changed',()=>{ syncDecos(); });   // gabarit, composition : présentations possibles (arc), zones (#86), ordre du gabarit
-  on('state:saved',()=>{ if(doc.kind!=='map' && ui.tab==='look' && IS.step==='prompt') updatePrompt(); });
   // Modification, choix « Illustration » : un doigt déplace l'image, deux doigts l'agrandissent ou la réduisent autour
   // d'eux, double toucher la remet ajustée ; molette (ordinateur) autour du pointeur. En Lecture, rien ne bouge.
   type Pt2 = {x: number; y: number};
@@ -358,25 +289,6 @@ export function init(){
     const z=clamp(Math.round(doc.illustration.zoom*Math.exp(-e.deltaY*0.0015)),ZMIN,ZMAX); apply(c,z,false); badge(z); redraw();
     clearTimeout(wheelT); wheelT=setTimeout(()=>{ syncInputs(); syncImage(); saveState(); },300);
   },{passive:false});
-  // Composition (Carte + illustration)
-  // Côte à côte impose le paysage ; une autre composition rend l'orientation d'avant (#77)
-  let coteFrom: string | null=null;
-  const mixSet=(f: string,v: string)=>{update(()=>{ const was=doc.illustration.mix.compo; update(_s=>{ (_s.illustration.mix as Opts)[f]=v; });
-    if(f==='compo' && v==='side-by-side' && doc.output.orientation!=='landscape'){ coteFrom=doc.output.orientation; setOrient('landscape'); toast('Côte à côte : affiche passée en paysage'); }
-    else if(f==='compo' && was==='side-by-side' && v!=='side-by-side' && coteFrom && doc.output.orientation==='landscape'){ setOrient(coteFrom); toast('Affiche revenue en portrait'); }
-    if(f==='compo' && v!=='side-by-side') coteFrom=null;
-    syncCompo(); syncImage(); ui.snap=null; layoutPreview(); placeHit(); saveState(); });};
-  document.querySelectorAll<HTMLElement>('#mixSplitSeg button').forEach(b=>b.onclick=()=>mixSet('split',b.dataset.v!));
-  $('bScanPistes').onclick=scanPistes;
-  // Wikipédia : cocher l'option vaut accord pour ce service, après l'accord général (needConsent) ; aucune requête avant le bouton
-  $('wikiOn').onchange=e=>{ if(!(e.target as HTMLInputElement).checked){ wiki.cancel(); setWiki(false); return; }
-    if(needConsent(()=>setWiki(true))) setWiki(true); else (e.target as HTMLInputElement).checked=false; };
-  $('bWikiPistes').onclick=scanWiki;
-  addEventListener('online',syncWiki); addEventListener('offline',syncWiki); syncWiki();
-  document.querySelectorAll<HTMLElement>('#compoSeg button').forEach(b=>b.onclick=()=>mixSet('compo',b.dataset.v!));
-  document.querySelectorAll<HTMLElement>('#mixShapeSeg button').forEach(b=>b.onclick=()=>mixSet('shape',b.dataset.v!));
-  document.querySelectorAll<HTMLElement>('#mixPosSeg button').forEach(b=>b.onclick=()=>mixSet('pos',b.dataset.v!));
-  $('bToPrompt').onclick=()=>setStep('prompt');
   new ResizeObserver(()=>placeHit()).observe(poster);
   // Style du titre
   swatches('swText',SW_TEXT,'color',true); swatches('swShadow',SW_SHADOW,'shadow'); swatches('swOutline',SW_OUTLINE,'outline');
@@ -401,7 +313,6 @@ export function init(){
   for(const [k,seg,list] of [['title','tDecoSeg',C.DECOS],['foot','fDecoSeg',C.FOOT_DECOS]] as [string,string,readonly string[]][])
     for(const d of list){ const b=h('button',{type:'button',className:'chip',dataset:{v:d},title:DECO_TIPS[d]},DECO_NAMES[d]); b.onclick=()=>setDeco(k,d); $(seg).append(b); }
   for(const [k,seg] of [['title','tZoneSeg'],['foot','fZoneSeg']]) $(seg).querySelectorAll('button').forEach(b=>b.onclick=()=>setZone(k,b.dataset.v!));
-  refresh.prompt=syncPrompt; refresh.wiki=syncWiki;   // rappels de la couche des pistes
   initHits();
   sync();
   if(doc.kind==='illustration' && ui.tab==='story') showTab('look');   // reprise d'une affiche illustrée : son étape principale

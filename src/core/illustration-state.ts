@@ -5,6 +5,7 @@ import {type Ctx2D, createCanvas} from './canvas.js';
 import {CANVAS_MAX_PX} from '../content/config.js';
 import {PosterDoc} from './doc/schema.js';
 
+
 /** Contexte 2D ; réglages de l'illustration (doc.illustration) ; sacs d'options */
 export type Ctx = Ctx2D;
 export type Illus = PosterDoc['illustration'];
