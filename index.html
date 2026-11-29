@@ -76,11 +76,6 @@
     <div class="brand">City Map Studio<small>Atelier d'affiches cartographiques</small></div>
     <div class="banner" id="banner" role="status"><span id="bannerTxt"></span><button class="btn sm on" id="bBanner" type="button" hidden></button></div>
     <div class="banner" id="updBanner" role="status"><span>Nouvelle version disponible</span><button class="btn sm on" id="bUpdate" type="button">Mettre à jour</button><button class="btn sm" id="bUpdLater" type="button" aria-label="Plus tard">✕</button></div>
-    <div class="modes top" id="modeSeg" role="group" aria-label="Type d'affiche">
-      <button data-v="map" type="button"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5l5-2 6 2 5-2v12l-5 2-6-2-5 2zM7 3v12M13 5v12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Carte</button>
-      <button data-v="illustration" type="button"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="13" cy="7" r="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 15l5-5 4 4 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Illustration</button>
-    <button data-v="map-illustration" type="button"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 9l3-3 3 3 2-2 4 2.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="10" cy="13" r="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Carte + illus.</button>
-    </div>
     <div id="stepbar"></div>
     <div class="tabbody">
       <!-- Premier lancement (#59) : proposition d'ambiance non bloquante, fermée d'un toucher ; ne revient plus une fois fermée ou utilisée -->
@@ -99,6 +94,7 @@
       </div>
       <div class="tab" id="tab-look" role="tabpanel" aria-labelledby="tb-look">
         <h2 class="sec step-head" id="hLook">L’allure <small>À quoi doit-elle ressembler ?</small></h2>
+<div id="kind-note-root"></div>
 <div class="illusonly" id="illusSection"><div id="illustration-root"></div></div>
 <!-- Emplacement réservé aux Variantes (lot 3) -->
 <div id="variantsSlot" hidden></div>

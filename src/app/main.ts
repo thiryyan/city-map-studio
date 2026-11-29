@@ -29,6 +29,7 @@ import '../features/saves.js';
 import '../features/route.js';
 import '../ui/panel.js';
 import {mountStory} from '../ui/step-story.js';
+import {mountKindNote} from '../ui/kind-picker.js';
 import {mountPlace} from '../ui/step-place.js';
 import {mountLook} from '../ui/step-look.js';
 import {mountObject} from '../ui/step-object.js';
@@ -92,7 +93,7 @@ async function boot(){
   const stored=await loadStorage();
   if(stored.doc) replaceState(stored.doc);
   initWelcome(!!stored.doc);
-  mountStory(); mountPlace(); mountLook(); mountObject(); mountAboutEngine(); mountPickers(); mountIllustration(); mountTextLayout(); buildUI(); bindFields(); initInspector(); initIllustration(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
+  mountStory(); mountKindNote(); mountPlace(); mountLook(); mountObject(); mountAboutEngine(); mountPickers(); mountIllustration(); mountTextLayout(); buildUI(); bindFields(); initInspector(); initIllustration(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
   $('bConsentYes').onclick=giveConsent; $('bConsentFile').onclick=declineConsent; updateConsentInfo();
   dlgCancel.consent=declineConsent; initDialogs();
   showEnvWarning();

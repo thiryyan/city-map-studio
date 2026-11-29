@@ -11,7 +11,7 @@ const isSheet = () => !TWO_COL.matches;
 const app = $<HTMLDivElement>('app');
 function sheetHeights(){
   const vh=app.clientHeight||innerHeight;
-  const peek=Math.ceil($('grab').offsetHeight+$('modeSeg').offsetHeight+$('stepbar').offsetHeight+document.querySelector<HTMLElement>('.foot')!.offsetHeight+['banner','updBanner'].reduce((s,id)=>s+($(id).classList.contains('show')?$(id).offsetHeight:0),0))+1;
+  const peek=Math.ceil($('grab').offsetHeight+$('stepbar').offsetHeight+document.querySelector<HTMLElement>('.foot')!.offsetHeight+['banner','updBanner'].reduce((s,id)=>s+($(id).classList.contains('show')?$(id).offsetHeight:0),0))+1;
   return {peek, half:Math.max(peek+120,Math.round(vh*0.55)), full:Math.max(peek+120,Math.round(vh*0.84)), max:Math.round(vh*0.92)};
 }
 /** Applique la hauteur du panneau : cran nommé, ou hauteur libre en px pendant un glissement */

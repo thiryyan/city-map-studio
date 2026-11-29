@@ -530,7 +530,7 @@ Aucun réglage ne dépend du moteur : les effets de tracé, motifs, calques, orn
 ### 6.2. Disposition
 
 * **Mobile portrait** : aperçu de l'affiche en haut, **panneau coulissant** en bas : type d'affiche, onglets, zone défilante des réglages, barre d'actions. Trois crans (`sheetHeights`, `setSheet`) :
-  * **réduit** (`peek`) : type d'affiche, onglets et pied seuls ; sa hauteur est calculée sur ces éléments et sur les bandeaux affichés ;
+  * **réduit** (`peek`) : onglets et pied seuls (le type d'affiche est dans l'étape 1 depuis le lot 2 de l'Horizon 2) ; sa hauteur est calculée sur ces éléments et sur les bandeaux affichés ;
   * **mi-hauteur** (`half`, 55 % de la hauteur, par défaut ; 120 px de réglages au moins) ;
   * **déplié** (`full`, 84 %) : l'affiche réduite à une vignette.
 
@@ -594,7 +594,7 @@ Aucun réglage ne dépend du moteur : les effets de tracé, motifs, calques, orn
 
 ### 6.6. Interface en quatre étapes (Horizon 2, lot 2, #126)
 
-**Parcours.** Les six onglets techniques (Lieu, Repère, Textes, Style, Illustration, Export) sont remplacés par quatre étapes narratives : **1. L'histoire** (`story`), **2. Le lieu** (`place`), **3. L'allure** (`look`), **4. L'objet** (`object`). Chaque étape montre l'essentiel et range le reste dans « **Plus de réglages** » (`details[data-more="<étape>"]`, `src/ui/more-sections.ts`) : replié par défaut, état mémorisé par appareil (`cms:more:<étape>`, `src/ui/more-memory.ts`), ouvert d'office sans mémorisation quand un réglage qu'il contient s'écarte des valeurs par défaut (aucun effet appliqué n'est caché). Le type d'affiche reste en tête du panneau, hors des étapes. Ce qui est technique (moteur, import de fichier, diagnostic, accord, taille du texte, mesures, version, crédits) est dans la fenêtre « À propos et dépannage » (`#about`, ouverte par le lien au bas du panneau). La liste de chaque commande et sa place est dans `docs/inventaire-interface.md` (critère de fusion : 100 % cochées).
+**Parcours.** Les six onglets techniques (Lieu, Repère, Textes, Style, Illustration, Export) sont remplacés par quatre étapes narratives : **1. L'histoire** (`story`), **2. Le lieu** (`place`), **3. L'allure** (`look`), **4. L'objet** (`object`). Chaque étape montre l'essentiel et range le reste dans « **Plus de réglages** » (`details[data-more="<étape>"]`, `src/ui/more-sections.ts`) : replié par défaut, état mémorisé par appareil (`cms:more:<étape>`, `src/ui/more-memory.ts`), ouvert d'office sans mémorisation quand un réglage qu'il contient s'écarte des valeurs par défaut (aucun effet appliqué n'est caché). Le type d'affiche se choisit en tête de l'étape 1 (`src/ui/kind-picker.tsx`, `#modeSeg`, décision #130, option C) ; l'étape 3 en affiche le rappel avec « Changer » (`#bKindChange`), qui ramène à l'étape 1. Ce qui est technique (moteur, import de fichier, diagnostic, accord, taille du texte, mesures, version, crédits) est dans la fenêtre « À propos et dépannage » (`#about`, ouverte par le lien au bas du panneau). La liste de chaque commande et sa place est dans `docs/inventaire-interface.md` (critère de fusion : 100 % cochées).
 
 **Sections selon le type.** Les sections dépendantes du type d'affiche sont masquées par les classes `maponly`, `layoutonly`, `illusonly`, `mixonly`, `pureillus` (§ 6.1) : repère, lieux multiples et itinéraire sans la carte (Illustration), section Illustration seulement dans les types illustrés. Les quatre étapes restent toujours affichées.
 

@@ -10,7 +10,7 @@
  * pistes et prompt → src/features/illustration-prompt.ts, zones de prise et textes → src/ui/illustration-*.ts. */
 import * as C from '../content/enums.js';
 import {update} from '../core/doc/store.js';
-import {$, setSeg, setStatus, toast} from '../core/dom.js';
+import {$, setStatus, toast} from '../core/dom.js';
 import {drawUnder, layoutPreview, poster, scheduleOver, slot, stage} from '../view/preview.js';
 import {geom} from '../render/layout.js';
 import {setOrient, updateLayoutUI} from '../features/presets.js';
@@ -177,7 +177,7 @@ export function setMode(v: string){
 }
 export function applyMode(){
   const m=doc.kind;
-  $('app').dataset.mode=m; setSeg('modeSeg',m);
+  $('app').dataset.mode=m;
   // Parcours selon le type : Carte = Lieu, Repère, Textes… ; Illustration = Lieu, Illustration, Textes… (sans repère : pas de carte) ;
   // mixte = tout. Le lieu reste modifiable en Illustration (#77) : il donne le titre, les coordonnées et les pistes du prompt.
   if(m!=='map-illustration' && IS.step==='compo') IS.step='prompt';
@@ -217,7 +217,6 @@ export function setMix(f: string,v: string){ update(()=>{ const was=doc.illustra
   if(f==='compo' && v!=='side-by-side') coteFrom=null;
   syncCompo(); syncImage(); ui.snap=null; layoutPreview(); placeHit(); saveState(); }); }
 export function init(){
-  document.querySelectorAll<HTMLElement>('.modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.v!));
   // Import : fichier, glisser-déposer (zone et aperçu), collage
   const dropOn=(el: HTMLElement)=>{
     el.addEventListener('dragover',e=>{ if(doc.kind==='map') return; e.preventDefault(); $('illusDrop').classList.add('over'); });

@@ -22,6 +22,7 @@ import {Segmented} from './components/segmented.js';
 import {moreActive} from './more-sections.js';
 import {setField} from './field.js';
 import {LINE_NAMES} from './illustration-text.js';
+import {KindPicker} from './kind-picker.js';
 
 type Line = 'title' | 'subtitle' | 'dedication' | 'names' | 'date' | 'coords';
 
@@ -130,6 +131,8 @@ export function StepStory() {
   parts.places.value; revision.value;   // le texte des coordonnées suit le repère
   return <>
     <h2 class="sec step-head" id="hStory">L’histoire <small>Que célébrez-vous ?</small></h2>
+    <p class="sublbl" id="kindLbl">Type d'affiche</p>
+    <KindPicker />
     <h3 id="hLines">Vos textes</h3>
     <p class="hint">Cochez les lignes à afficher : un texte décoché est conservé.</p>
     <p class="sublbl">En-tête</p>

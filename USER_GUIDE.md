@@ -114,8 +114,8 @@ retard sur la page, les deux sont affichées.
 | **Téléphone en portrait** | L'affiche en haut, le panneau des réglages en bas. |
 | **Ordinateur** (≥ 900 px), **tablette ou téléphone en paysage** (≥ 560 px) | Deux colonnes : le panneau à gauche, l'affiche à droite. |
 
-En tête du panneau se trouve le **type d'affiche** : **Carte**, **Illustration** ou **Carte + illus.**. Il reste
-visible en permanence, même quand le panneau est réduit.
+Le **type d'affiche** (**Carte**, **Illustration** ou **Carte + illus.**) se choisit en tête de l'étape 1, **L'histoire**. À l'étape 3,
+**L'allure**, un rappel (« Type d'affiche : … · Changer ») ramène à ce choix.
 
 Le parcours tient en **quatre étapes**, qui racontent l'affiche au lieu de lister des réglages :
 
@@ -147,7 +147,7 @@ Chaque étape se termine par un bouton **« Étape suivante »**, et la dernièr
 
 ### 3.2. Le panneau coulissant (téléphone)
 
-Le panneau a trois crans : **réduit** (type d'affiche, étapes et barre d'actions : l'affiche occupe presque tout
+Le panneau a trois crans : **réduit** (étapes et barre d'actions : l'affiche occupe presque tout
 l'écran), **mi-hauteur** (par défaut) et **déplié** (réglages en grand, affiche en vignette).
 
 * Glissez la poignée, ou touchez-la pour passer d'un cran à l'autre.

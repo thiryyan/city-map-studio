@@ -305,7 +305,7 @@ details.adv>h3:first-of-type{margin-top:6px}
 .modes button.on{border-color:var(--acc);color:var(--txt);box-shadow:inset 0 0 0 1px var(--acc)}
 .modes button:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
 /* Téléphone : le type d'affiche reste épinglé au-dessus des onglets (choix d'abord, étapes ensuite) ; plus compact */
-#app.sheetmode .modes{padding:3px 10px 2px}
+#app.sheetmode .modes{padding:3px 0 2px}
 #app.sheetmode .modes button{flex-direction:row;gap:6px;min-height:44px;padding:4px 6px;font-size:.8125rem}
 #app.sheetmode .modes button svg{flex:none}
 /* Visibilité selon le type d'affiche : maponly (carte et carte + illustration), layoutonly (carte seule : ambiances, gabarits),
@@ -489,3 +489,6 @@ h2.step-head small{display:block;color:var(--mut);font-weight:400;font-size:.812
 @media (prefers-reduced-motion:reduce){.inspect-flash{animation:none}}
 #inspect-layer{position:absolute;inset:0;pointer-events:none}
 #story-root>h2.sec:first-child,#place-root>h2.sec:first-child,#object-root>h2.sec:first-child{margin-top:4px;padding-top:0;border-top:0}
+.kindnote{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:2px 0 10px;font-size:.8125rem;color:var(--mut)}
+.kindnote b{color:var(--txt)}
+.modes{padding-left:0;padding-right:0}

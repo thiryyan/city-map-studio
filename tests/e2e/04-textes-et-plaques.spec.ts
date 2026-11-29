@@ -56,7 +56,7 @@ test('textes : saisie, affichage, taille, date ; plaque du titre en mode Illustr
   expect(await st('st.texts.date')).toBe('Le 1er juillet 2023');
 
   // Mode Illustration : le titre prend une plaque (cartouche) ; ses réglages de fond et de trait deviennent accessibles
-  await page.locator('#modeSeg [data-v=illustration]').click();
+  await page.locator('#tb-story').click(); await page.locator('#modeSeg [data-v=illustration]').click();
   await tab(page, 'look'); await more(page, 'look');
   await page.locator('#tDecoSeg button', {hasText: /cartouche/i}).first().click();
   await expect.poll(() => st('st.style.typography.illusText.deco.title')).toBe('cartouche');
