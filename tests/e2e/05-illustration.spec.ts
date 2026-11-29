@@ -9,6 +9,24 @@ const makePng = (page: import('@playwright/test').Page) => page.evaluate(async (
   const b: Blob = await new Promise(r => c.toBlob(b => r(b!), 'image/png')); return [...new Uint8Array(await b.arrayBuffer())];
 });
 
+test('type d\'affiche : les onglets suivent le type, l\'onglet actif et les textes sont conservés', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  await useFileEngine(page);
+  const tabs = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#tabs button:not([hidden])')].map(b => b.dataset.tab));
+  expect(await tabs()).toEqual(['lieu', 'repere', 'textes', 'style', 'export']);
+  await page.locator('#modeSeg [data-v=illus]').click();
+  expect(await tabs()).toEqual(['lieu', 'illus', 'textes', 'style', 'export']);
+  await page.locator('#modeSeg [data-v=mix]').click();
+  expect(await tabs()).toEqual(['lieu', 'repere', 'illus', 'textes', 'style', 'export']);
+  await tab(page, 'style');
+  await page.locator('#modeSeg [data-v=illus]').click();
+  expect(await page.evaluate(() => (document.querySelector('#tabs .on') as HTMLElement).dataset.tab)).toBe('style');   // l'onglet actif est conservé s'il existe
+  await page.locator('#modeSeg [data-v=map]').click();
+  expect(await tabs()).toEqual(['lieu', 'repere', 'textes', 'style', 'export']);
+  expect(await page.evaluate(() => (window as any).__cms.st.texts.title)).toBe('Blois');   // le changement de type ne perd rien
+  expect(pageErrors).toEqual([]);
+});
+
 test('illustration : prompt, import, qualité, cadrage aux gestes, conservée après rechargement', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);

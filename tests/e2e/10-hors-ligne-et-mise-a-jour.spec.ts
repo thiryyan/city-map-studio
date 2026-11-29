@@ -54,8 +54,9 @@ test('hors ligne : l\'application démarre depuis le cache et exporte ; mise à 
   let loads = 0; page.on('load', () => loads++);
   await page.evaluate(() => { (window as any).__avant = 1; });
   await page.locator('#bUpdate').click();
-  await page.waitForFunction(() => ((document.getElementById('appVersion')?.dataset.sw) || '').includes('deploy'), null, {timeout: 20000});   // survit au rechargement
-  expect(loads).toBe(1);
+  await expect.poll(() => loads, {timeout: 20000}).toBe(1);   // un rechargement, et un seul
+  await page.waitForFunction(() => ((document.getElementById('appVersion')?.dataset.sw) || '').includes('deploy'), null, {timeout: 20000});
+  await page.waitForTimeout(1500); expect(loads).toBe(1);
   expect(await page.evaluate(() => typeof (window as any).__avant)).toBe('undefined');
   expect(await page.evaluate(() => (window as any).__cms.st.texts.title)).toBe('Mise à jour');
   await expect(page.locator('#updBanner')).not.toHaveClass(/show/);

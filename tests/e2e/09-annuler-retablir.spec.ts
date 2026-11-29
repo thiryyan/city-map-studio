@@ -42,3 +42,27 @@ test('annuler et rétablir survivent à un rechargement', async ({page, pageErro
   expect(await st('st.theme')).toBe('souvenir');
   expect(pageErrors).toEqual([]);
 });
+
+// Migration unique des données d'avant le #118 (clés « cms3.* » du navigateur) : reprise de l'affiche, de Mes affiches et des
+// préférences ; clés d'origine laissées intactes (la version publiée et les préversions partagent l'origine, jusqu'à la porte 2).
+const LEGACY: Record<string, string> = {
+  'cms3.affiche': JSON.stringify({texts: {title: 'Migrée'}, layout: 'classic', theme: 'nuit'}),
+  'cms3.saves': JSON.stringify([{id: 'abc123def', name: 'Ancienne', savedAt: '2026-11-01T10:00:00Z', state: {texts: {title: 'Gardée'}}, thumb: ''}]),
+  'cms3.consent': '1', 'cms3.welcomed': '1', 'cms3.uiScale': '1.25',
+};
+test('migration unique des données cms3.* : affiche, Mes affiches, préférences ; copie brute gardée', async ({page, pageErrors}) => {
+  await page.goto('/index.html?test');
+  await page.evaluate(items => { for (const [k, v] of Object.entries(items)) localStorage.setItem(k, v); }, LEGACY);
+  await page.reload(); await page.waitForFunction(() => (window as any).__cms?.st?.texts?.title === 'Migrée', null, {timeout: 20000});
+  const ev = <T,>(expr: string) => page.evaluate(`(()=>{ return ${expr}; })()`) as Promise<T>;
+  expect(await ev('__cms.st.theme')).toBe('nuit');
+  expect(await ev('__cms.loadSaves().map(s => s.name)')).toEqual(['Ancienne']);
+  expect(await ev("[localStorage.getItem('cms:uiScale'), localStorage.getItem('cms:consent')]")).toEqual(['1.25', '1']);
+  expect(await ev("Object.keys(localStorage).filter(k => k.startsWith('cms3.')).sort()")).toEqual(Object.keys(LEGACY).sort());
+  const legacy = await page.evaluate(() => new Promise<any[]>(r => { const q = indexedDB.open('city-map-studio'); q.onsuccess = () => { const d = q.result;
+    const g = d.transaction('legacy').objectStore('legacy').getAll(); g.onsuccess = () => { d.close(); r(g.result); }; }; }));
+  expect(JSON.parse(legacy.find(x => x.items)!.items['cms3.affiche']).texts.title).toBe('Migrée');   // copie brute
+  await page.waitForTimeout(800);
+  await page.reload(); await page.waitForFunction(() => (window as any).__cms?.st?.texts?.title === 'Migrée');   // relue depuis IndexedDB
+  expect(pageErrors).toEqual([]);
+});
