@@ -6,3 +6,5 @@ export const illusRev = signal(0);
 export const bumpIllus = (): void => { illusRev.value++; };
 export const illusError = signal('');
 export const pistesBusy = signal(false);
+/** Avertissement de la mise en page des textes (chevauchements), relevé à chaque aperçu par src/ui/illustration-hits.ts */
+export const textWarn = signal('');

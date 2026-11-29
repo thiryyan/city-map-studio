@@ -5,6 +5,7 @@
  * numérotation et liaison des lieux, légendes, ciel du jour J, affichage de l'itinéraire.
  * Hébergé (balisage posé une seule fois, rempli par les modules existants qui gardent leurs identifiants) : recherche et résultats,
  * villes, texte et pose du repère, cartes et couleurs du repère, liste des lieux, import de l'itinéraire et prompt IA. */
+import {emit} from '../core/events.js';
 import {Component, render, type ComponentChildren} from 'preact';
 import {doc} from '../core/doc/state.js';
 import {parts, revision, update} from '../core/doc/store.js';
@@ -24,7 +25,7 @@ import {Slider} from './components/slider.js';
 import {Toggle} from './components/toggle.js';
 import {setField} from './field.js';
 import {moreActive} from './more-sections.js';
-import {setZoom, syncInputs} from './panel.js';
+import {setZoom} from './panel.js';
 import {MarkerCards, MarkerColors} from './look-pickers.js';
 
 /** Balisage hébergé : rendu une seule fois ; les modules impératifs y écrivent par identifiant, sans que Preact y touche */
@@ -80,7 +81,7 @@ function Cities() {
       {PRESETS.map(p => <button type="button" class={'chip' + (city && city.preset === p ? ' on' : '')} aria-pressed={!!city && city.preset === p} key={p[0]}
         onClick={() => { const [, lat, lon, z, title, sub] = p;
           update(s => (s.places.marker = {lat, lon})); update(s => (s.texts.title = title)); update(s => (s.texts.subtitle = sub));
-          syncInputs(); setOsmData(null); goTo(lat, lon, z); redrawAll(); }}>{p[0]}</button>)}
+          emit('state:synced'); setOsmData(null); goTo(lat, lon, z); redrawAll(); }}>{p[0]}</button>)}
     </div>
     <h3>Lieu de rencontre</h3>
     <Where id="markerTxt" pt={pl.marker} sub={p => city && p.name === city.name ? 'Dans la ville affichée' : 'Hors de la ville affichée'} />

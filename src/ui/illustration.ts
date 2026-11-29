@@ -10,12 +10,12 @@
  * pistes et prompt → src/features/illustration-prompt.ts, zones de prise et textes → src/ui/illustration-*.ts. */
 import * as C from '../content/enums.js';
 import {update} from '../core/doc/store.js';
-import {$, h, setSeg, setStatus, toast} from '../core/dom.js';
-import {drawUnder, layoutPreview, panelScroll, poster, scheduleOver, slot, stage} from '../view/preview.js';
+import {$, setSeg, setStatus, toast} from '../core/dom.js';
+import {drawUnder, layoutPreview, poster, scheduleOver, slot, stage} from '../view/preview.js';
 import {geom} from '../render/layout.js';
 import {setOrient, updateLayoutUI} from '../features/presets.js';
 import {clamp} from '../core/geo/geo.js';
-import {showTab, syncInputs} from '../core/port.js';
+import {showTab} from '../core/port.js';
 import {bumpThumbs} from '../core/thumbs.js';
 import {loadFonts} from '../render/fonts.js';
 import {MAX_BYTES, MIN_SIDE, PREV_SIDE, encode, gc, sha256, store, toCanvas} from '../storage/illustration-images.js';
@@ -25,12 +25,10 @@ import {bumpIllus, illusError} from '../core/illustration-signals.js';
 import {FADE_STOP} from '../render/illustration-draw.js';
 import {loadSaves} from '../features/saves.js';
 import {initHits, placeHits} from './illustration-hits.js';
-import {COL_NAMES, DECO_NAMES, DECO_TIPS, POS_ARROWS, POS_NAMES, SW_FILL, SW_OUTLINE, SW_PLATE, SW_SHADOW, SW_TEXT, TPL_NAMES, TPL_TIPS, setDeco, setPos, setTpl, setZone, swatches, syncDecos, syncPlate, syncText} from './illustration-text.js';
 import {IS} from '../core/illustration-state.js';
 import {emit, on} from '../core/events.js';
 import {saveState} from '../storage/documents.js';
 import {doc, ui} from '../core/doc/state.js';
-import {splitPos} from '../core/position.js';
 
 // ---------- Fonctions pures (testées sans navigateur : tests/unit/illus.test.mjs) ----------
 export const GRADES: Record<string, string> = {ok:'Bonne', mid:'Juste', bad:'Insuffisante'};
@@ -140,7 +138,7 @@ export function setLayer(v: string,quiet?: boolean){
 }
 export function zoomBy(d: number){
   if(!ready()) return; update(_s=>{ const I=_s.illustration; I.zoom=clamp(I.zoom+d,ZMIN,ZMAX); Object.assign(I,bound(I.ox,I.oy,I.zoom,false)); });
-  badge(doc.illustration.zoom); syncInputs(); syncImage(); redraw(); saveState();
+  badge(doc.illustration.zoom); emit('state:synced'); syncImage(); redraw(); saveState();
 }
 // ---------- Illustration sur la page : déplacer, agrandir, réduire (#82) ----------
 // Zoom de 30 à 300 % de l'ajustement (« Remplir » ou « Image entière ») dans la zone de l'illustration, celle de la
@@ -193,7 +191,7 @@ export function sync(){
   const want=refOf(doc);
   // Image déjà cherchée en vain (restauration, « Annuler ») : signalée tout de suite, sans nouvelle tentative
   if(want && want!==(IS.img?.ref||'') && !IS.loading && IS.tried===want && doc.kind!=='map') IS.missing=true;
-  applyMode(); setStep(IS.step); syncCompo(); syncImage(); syncText();
+  applyMode(); setStep(IS.step); syncCompo(); syncImage();
   if(want!==(IS.img?.ref||'') && !IS.loading && IS.tried!==want) ensureImage();
 }
 /** Coller l'image (#57) : lecture du presse-papiers au toucher seulement (geste requis par iOS et Android), même chemin que le fichier */
@@ -234,12 +232,10 @@ export function init(){
   });
   // Champs liés (data-k) : curseurs et cases (ui.ts émet illus:input)
   on('illus:input',k=>{
-    if(k.startsWith('style.typography.illusText.')){ syncText(); scheduleOver(); saveState(); return; }   // dont l'épaisseur du trait des plaques
+    if(k.startsWith('style.typography.illusText.')){ scheduleOver(); saveState(); return; }   // dont l'épaisseur du trait des plaques
     syncImage(); redraw(); saveState();
   });
   on('state:synced',sync);
-  on('colors:changed',syncText);   // thème : couleur que donne « Auto »
-  on('layout:changed',()=>{ syncDecos(); });   // gabarit, composition : présentations possibles (arc), zones (#86), ordre du gabarit
   // Modification, choix « Illustration » : un doigt déplace l'image, deux doigts l'agrandissent ou la réduisent autour
   // d'eux, double toucher la remet ajustée ; molette (ordinateur) autour du pointeur. En Lecture, rien ne bouge.
   type Pt2 = {x: number; y: number};
@@ -280,39 +276,16 @@ export function init(){
       if(Date.now()-lastTap<350){ update(_s=>Object.assign(_s.illustration,{zoom:100,ox:0,oy:0})); badge(100); redraw(); lastTap=0; }
       else lastTap=Date.now();
     }
-    syncInputs(); syncImage(); saveState();
+    emit('state:synced'); syncImage(); saveState();
   };
   poster.addEventListener('pointerup',end); poster.addEventListener('pointercancel',end);
   poster.addEventListener('wheel',e=>{
     if(!editing()) return; e.preventDefault();
     const c=local(e); pts.clear(); g0={c, d:0, ox:doc.illustration.ox, oy:doc.illustration.oy, z:doc.illustration.zoom};
     const z=clamp(Math.round(doc.illustration.zoom*Math.exp(-e.deltaY*0.0015)),ZMIN,ZMAX); apply(c,z,false); badge(z); redraw();
-    clearTimeout(wheelT); wheelT=setTimeout(()=>{ syncInputs(); syncImage(); saveState(); },300);
+    clearTimeout(wheelT); wheelT=setTimeout(()=>{ emit('state:synced'); syncImage(); saveState(); },300);
   },{passive:false});
   new ResizeObserver(()=>placeHit()).observe(poster);
-  // Style du titre
-  swatches('swText',SW_TEXT,'color',true); swatches('swShadow',SW_SHADOW,'shadow'); swatches('swOutline',SW_OUTLINE,'outline');
-  C.POSITIONS.forEach((p: string,i: number)=>{ const b=h('button',{type:'button',dataset:{v:p},'aria-label':`Titre ${POS_NAMES[splitPos(p)[0]]}, ${COL_NAMES[splitPos(p)[1]]}`,title:`${POS_NAMES[splitPos(p)[0]]}, ${COL_NAMES[splitPos(p)[1]]}`},POS_ARROWS[i]);
-    b.onclick=()=>setPos('title',p); $('tPosSeg').append(b);
-    const f=h('button',{type:'button',dataset:{v:p},'aria-label':`Lignes du bas ${POS_NAMES[splitPos(p)[0]]}, ${COL_NAMES[splitPos(p)[1]]}`,title:`${POS_NAMES[splitPos(p)[0]]}, ${COL_NAMES[splitPos(p)[1]]}`},POS_ARROWS[i]);
-    f.onclick=()=>setPos('foot',p); $('fPosSeg').append(f); });
-  $('fAutoBtn').onclick=()=>setPos('foot','auto'); $('tLayBtn').onclick=()=>setPos('title','auto');
-  // Trait des plaques, ordre des lignes (Plus de réglages : mémorisé, ouvert d'office si un de ses réglages est actif)
-  const setPlate=(f: string,v: unknown)=>{ update(_s=>(_s.style.typography.illusText.plate={...doc.style.typography.illusText.plate,[f]:v})); syncPlate(); scheduleOver(); saveState(); };
-  $('plateLineSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>setPlate('line',b.dataset.v));
-  for(const [hex,name] of SW_PLATE){ const auto=hex==='auto', b=h('button',{type:'button',className:'sw'+(auto?' auto':''),dataset:{v:hex},title:name,'aria-label':name},...(auto ? [h('span',{},'Auto')] : []));
-    if(!auto) b.style.background=hex; b.onclick=()=>setPlate('color',hex); $('swPlate').append(b); }
-  { const i=h('input',{type:'color','aria-label':'Autre couleur du trait'}); i.oninput=()=>setPlate('color',i.value.toUpperCase()); $('swPlate').append(h('label',{className:'sw custom',title:'Autre couleur'},i)); }
-  for(const [hex,name] of SW_FILL){ const auto=hex==='auto', b=h('button',{type:'button',className:'sw'+(auto?' auto':''),dataset:{v:hex},title:name,'aria-label':'Fond : '+name},...(auto ? [h('span',{},'Auto'),h('i',{'aria-hidden':'true'})] : []));
-    if(!auto) b.style.background=hex; b.onclick=()=>setPlate('fill',hex); $('swPlateFill').append(b); }
-  { const i=h('input',{type:'color','aria-label':'Autre couleur du fond'}); i.oninput=()=>setPlate('fill',i.value.toUpperCase()); $('swPlateFill').append(h('label',{className:'sw custom',title:'Autre couleur'},i)); }
-  // depuis la carte d'un bloc : ouvrir les réglages du fond et du trait
-  $('bPlateOpts').onclick=()=>{ $<HTMLDetailsElement>('more-look').open=true; panelScroll.to($('hPlate'),'start',true); };
-  // Présentation et zone des blocs (#86)
-  for(const v of C.FOOT_TEMPLATES){ const b=h('button',{type:'button',className:'chip',dataset:{v},title:TPL_TIPS[v]},TPL_NAMES[v]); b.onclick=()=>setTpl(v); $('fTplSeg').append(b); }
-  for(const [k,seg,list] of [['title','tDecoSeg',C.DECOS],['foot','fDecoSeg',C.FOOT_DECOS]] as [string,string,readonly string[]][])
-    for(const d of list){ const b=h('button',{type:'button',className:'chip',dataset:{v:d},title:DECO_TIPS[d]},DECO_NAMES[d]); b.onclick=()=>setDeco(k,d); $(seg).append(b); }
-  for(const [k,seg] of [['title','tZoneSeg'],['foot','fZoneSeg']]) $(seg).querySelectorAll('button').forEach(b=>b.onclick=()=>setZone(k,b.dataset.v!));
   initHits();
   sync();
   if(doc.kind==='illustration' && ui.tab==='story') showTab('look');   // reprise d'une affiche illustrée : son étape principale

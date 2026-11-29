@@ -130,51 +130,9 @@
         <div id="look-textures-root"></div>
         <div id="look-paper-root"></div>
 <div class="maponly" id="mapLookSection"><div id="look-map-root"></div></div>
-        <h3 id="hTextLayout">Mise en page</h3>
-        <p class="hint">Sur la carte ou sur une illustration chargée, une plaque (cartouche, bandeau, étiquette, capsule, cachet) garde les lettres lisibles.</p>
-        <div class="chips mb8" id="textPresets" role="group" aria-label="Mises en page prêtes"></div>
-        <section class="tcard" aria-labelledby="hTextPos">
-          <h4 id="hTextPos">Titre et sous-titre</h4>
-          <div class="seg mixonly zseg" id="tZoneSeg" role="group" aria-label="Zone du titre"><button type="button" data-v="illustration">Sur l'illustration</button><button type="button" data-v="map">Sur la carte</button><button type="button" data-v="poster">Toute l'affiche</button></div>
-          <div class="row layoutonly"><button class="chip" type="button" id="tLayBtn" aria-pressed="true">Dans le gabarit</button></div>
-          <div class="posgrid mt8" id="tPosSeg" role="group" aria-label="Position du titre"></div>
-          <p class="hint" id="tFreeNote"><span></span>Le titre se glisse aussi directement sur l'aperçu (aimanté sur ces positions et sur les axes du centre), ou au clavier (Tab puis flèches).<span class="illusonly"> La position est reprise dans le prompt : l'IA laisse cette zone calme.</span><span class="layoutonly"> Hors du gabarit, le titre et le sous-titre sont posés sur l'affiche, au-dessus de la carte ; leur place dans le gabarit reste vide. Gabarit Lettres : le titre forme la carte et reste en place.</span></p>
-          <p class="sublbl" id="tDecoLbl">Présentation</p>
-          <div class="chips decos" id="tDecoSeg" role="group" aria-labelledby="tDecoLbl"></div>
-          <p class="hint" id="tDecoNote" aria-live="polite"></p>
-        </section>
-        <section class="tcard" aria-labelledby="hFootPos">
-          <h4 id="hFootPos">Lignes du bas</h4>
-          <p class="hint">Dédicace, noms, date et coordonnées, en un bloc.</p>
-          <div class="seg mixonly zseg mb8" id="fZoneSeg" role="group" aria-label="Zone des lignes du bas"><button type="button" data-v="illustration">Sur l'illustration</button><button type="button" data-v="map">Sur la carte</button><button type="button" data-v="poster">Toute l'affiche</button></div>
-          <div class="row"><button class="chip" type="button" id="fAutoBtn" aria-pressed="true">Auto : à l'opposé du titre</button></div>
-          <div class="posgrid mt8" id="fPosSeg" role="group" aria-label="Position des lignes du bas"></div>
-          <p class="hint" id="fFreeNote"><span></span>Ce bloc se glisse aussi sur l'aperçu.<span class="mixonly"> Vignette : titre et lignes se placent à gauche, au centre ou à droite de la bande.</span></p>
-          <p class="sublbl" id="fTplLbl">Mise en forme</p>
-          <div class="chips decos" id="fTplSeg" role="group" aria-labelledby="fTplLbl"></div>
-          <p class="hint" id="fTplNote" aria-live="polite"></p>
-          <p class="sublbl" id="fDecoLbl">Présentation</p>
-          <div class="chips decos" id="fDecoSeg" role="group" aria-labelledby="fDecoLbl"></div>
-          <p class="hint" id="fDecoNote" aria-live="polite"></p>
-        </section>
-        <div class="row end"><button class="lnk" type="button" id="bPlateOpts" hidden>Fond, transparence et trait des plaques…</button></div>
-        <p class="fitnote" id="textWarn" aria-live="polite"></p>
-        <div class="swrow"><span id="swTextLbl">Lettres</span><div class="swatches" id="swText" role="group" aria-labelledby="swTextLbl"></div></div>
-          <div id="look-fonts-root"></div>
-          <h3 id="hTextFx">Ombre et contour</h3>
-          <div class="swrow"><span id="swShadowLbl">Ombre</span><div class="swatches" id="swShadow" role="group" aria-labelledby="swShadowLbl"></div></div>
-          <div class="swrow"><span id="swOutlineLbl">Contour</span><div class="swatches" id="swOutline" role="group" aria-labelledby="swOutlineLbl"></div></div>
-          <div class="slider"><label for="sShadowOff">Décalage de l'ombre</label><output id="oShadowOff"></output><input type="range" id="sShadowOff" data-k="style.typography.illusText.off" min="1" max="12" step="1"></div>
-          <p class="hint">« Auto » suit le thème (onglet Style). Ombre et contour gardent les lettres lisibles sur une illustration ou sur la carte.</p>
-          <h3 id="hPlate">Plaques : fond et trait</h3>
-          <p class="hint">Fond : cartouche, bandeau et étiquette. Trait : ces trois plaques, la capsule et les filets art déco. Le cachet garde ses filets.</p>
-          <div class="swrow"><span id="swPlateFillLbl">Fond</span><div class="swatches" id="swPlateFill" role="group" aria-labelledby="swPlateFillLbl"></div></div>
-          <div class="slider"><label for="sPlateAlpha">Opacité du fond</label><output id="oPlateAlpha"></output><input type="range" id="sPlateAlpha" data-k="style.typography.illusText.plate.alpha" min="0" max="1" step="0.05"></div>
-          <p class="sublbl">Trait</p>
-          <div class="seg wrap" id="plateLineSeg" role="group" aria-label="Style du trait"><button data-v="solid" type="button">Plein</button><button data-v="double" type="button">Double</button><button data-v="dashed" type="button">Tirets</button><button data-v="dotted" type="button">Pointillés</button><button data-v="none" type="button">Aucun</button></div>
-          <div class="slider"><label for="sPlateW">Épaisseur du trait</label><output id="oPlateW"></output><input type="range" id="sPlateW" data-k="style.typography.illusText.plate.w" min="0.5" max="3" step="0.25"></div>
-          <div class="slider"><label for="sPlateGap">Éloignement du trait et du texte</label><output id="oPlateGap"></output><input type="range" id="sPlateGap" data-k="style.typography.illusText.plate.gap" min="0.5" max="2.5" step="0.25"></div>
-          <div class="swrow"><span id="swPlateLbl">Couleur du trait</span><div class="swatches" id="swPlate" role="group" aria-labelledby="swPlateLbl"></div></div>
+        <div id="look-textlayout-root"></div>
+        <div id="look-fonts-root"></div>
+          <div id="look-textfx-root"></div>
         </details>
         <div class="nextstep" data-next-step="look"></div>
       </div>

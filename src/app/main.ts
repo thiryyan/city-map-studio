@@ -1,5 +1,6 @@
 /* City Map Studio — Démarrage : point d'entrée de l'application (module ES réuni en un seul script par le build, scripts/build.mjs).
  * Chaque module importe ce dont il dépend (couches : scripts/check-layers.mjs) ; l'ordre ci-dessous est celui d'exécution. */
+import {emit} from '../core/events.js';
 import {TEST_HOOKS} from '../core/cms.js';
 import '../core/cms.js';
 import '../content/config.js';
@@ -33,6 +34,7 @@ import {mountLook} from '../ui/step-look.js';
 import {mountObject} from '../ui/step-object.js';
 import {mountPickers} from '../ui/look-pickers.js';
 import {mountIllustration} from '../ui/step-illustration.js';
+import {mountTextLayout} from '../ui/step-text-layout.js';
 import {bumpThumbs} from '../core/thumbs.js';
 import {mountAboutEngine} from '../ui/about-engine.js';
 import {bindFields} from '../ui/field.js';
@@ -50,7 +52,7 @@ import {dms, exportSpec, posterDims} from '../core/geo/geo.js';
 import {CART_ROWS, altAz, attributionText, cartDed, dedLines, drawMarker, drawPoster, drawText, foilCtx, markerOpts, metersPerPx, moonSun, planetsAt, skyTime, souvenirFoot, textW, typoFit} from '../render/poster.js';
 import {VEC_CACHE_MAX, buildStyle, drawVectors, hatchTile, loadMaplibre, parseOsm, patTile, renderMaplibreOffscreen, setGlMaxTest, stitch, vecCache} from '../map/engines.js';
 import {changed, composePoster, drawOp, drawOver, drawUnder, layoutPreview, renderMap, scheduleOver, setActivePlace, stage, surface, textureBase} from '../view/preview.js';
-import {applyUiScale, buildUI, parseCoords, redo, resetAll, setEngine, showTab, syncInputs, undo, updateHistUI} from '../ui/panel.js';
+import {applyUiScale, buildUI, parseCoords, redo, resetAll, setEngine, showTab, undo, updateHistUI} from '../ui/panel.js';
 import {ENV, exportOnPage, exportPoster, importText, perfPanel, runDiagnostics, showEnvWarning} from '../features/export.js';
 import {$, h, pressed, setStatus, toast} from '../core/dom.js';
 import {contrast, lum} from '../core/color.js';
@@ -91,12 +93,12 @@ async function boot(){
   const stored=await loadStorage();
   if(stored.doc) replaceState(stored.doc);
   initWelcome(!!stored.doc);
-  mountStory(); mountPlace(); mountLook(); mountObject(); mountAboutEngine(); mountPickers(); mountIllustration(); buildUI(); bindFields(); initInspector(); initIllustration(); routeModule.init(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
+  mountStory(); mountPlace(); mountLook(); mountObject(); mountAboutEngine(); mountPickers(); mountIllustration(); mountTextLayout(); buildUI(); bindFields(); initInspector(); initIllustration(); routeModule.init(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
   $('bConsentYes').onclick=giveConsent; $('bConsentFile').onclick=declineConsent; updateConsentInfo();
   dlgCancel.consent=declineConsent; initDialogs();
   showEnvWarning();
   forgetSavedEngine();   // le moteur n'est plus une préférence : le moteur GPU démarre à chaque ouverture (#126)
-  syncInputs();
+  emit('state:synced');
   hist.cur=histSnap(); adoptHistory(stored.history);   // historique repris s'il correspond à l'affiche relue (#16)
   hist.quietUntil=Date.now()+2500; updateHistUI();   // l'état chargé est le point de départ des nouvelles étapes
   let rafL=0; new ResizeObserver(()=>{ if(!rafL) rafL=requestAnimationFrame(()=>{ rafL=0; layoutPreview(); }); }).observe(stage);

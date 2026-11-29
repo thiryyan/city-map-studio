@@ -8,7 +8,6 @@
 import {emit, on} from './events.js';
 /** Commandes et leurs arguments */
 interface UiCommands {
-  syncInputs: [];
   showTab: [name: string, focus?: boolean];
   openAdvanced: [scroll?: boolean];
   showBanner: [show: boolean, txt?: string, label?: string, action?: (() => void) | null];
@@ -38,7 +37,6 @@ function onUi<K extends UiName>(k: K, fn: (...args: UiCommands[K]) => void): () 
   return on(`ui:${k}` as const, ((args: UiCommands[K]) => fn(...args)) as never);
 }
 
-const syncInputs = send('syncInputs');
 const showTab = send('showTab');
 const openAdvanced = send('openAdvanced');
 const showBanner = send('showBanner');
@@ -56,5 +54,5 @@ const closeDialog = send('closeDialog');
 const safeLayout = send('safeLayout');
 const safeCheck = send('safeCheck');
 
-export {closeDialog, openDialog, setBusy, safeCheck, safeLayout, applySheet, drawUnder, onUi, openAdvanced, placeAt, renderMap, runDiagnostics, scheduleOver, setDedWrap, setPlacing, showBanner, showTab, syncInputs};
+export {closeDialog, openDialog, setBusy, safeCheck, safeLayout, applySheet, drawUnder, onUi, openAdvanced, placeAt, renderMap, runDiagnostics, scheduleOver, setDedWrap, setPlacing, showBanner, showTab};
 export type {UiCommands};

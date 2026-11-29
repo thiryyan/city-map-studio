@@ -1,7 +1,7 @@
 /* City Map Studio — Interface : historique, construction de l'interface, synchronisation des réglages, polices.
  * Module ES (#102), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs).
  * Découpage (#119) : taille du texte et coordonnées → panel-coords.ts, position et recherche → panel-search.ts. */
-import {$, setSeg, toast} from '../core/dom.js';
+import {$, toast} from '../core/dom.js';
 import {replaceState, update} from '../core/doc/store.js';
 import {clamp} from '../core/geo/geo.js';
 import {mlRestyle, mlZoom} from '../map/engines.js';
@@ -28,7 +28,6 @@ import {emit, on} from '../core/events.js';
 import {geocoder} from '../services/geocoder.js';
 import {palette} from '../features/palette.js';
 import {layer, recenter, zoomBy} from './illustration.js';
-import {getPath} from '../core/path.js';
 import {mlLib, mlMap, osmData, setMlFailMsg} from '../map/map-state.js';
 import {cancelSave, saveState} from '../storage/documents.js';
 import {doc, setEngineValue, type Engine, ui} from '../core/doc/state.js';
@@ -54,7 +53,7 @@ on('history:changed', updateHistUI);
    // piles modifiées (src/core/doc/history.ts)
 // Instantané appliqué (annuler, rétablir, relecture des réglages) : interface, aperçu et vue resynchronisés
 on('history:applied', (d: {viewChanged: boolean})=>{
-  setPlacing(false); syncInputs(); layoutPreview();
+  setPlacing(false); emit('state:synced'); layoutPreview();
   loadFonts().then(()=>scheduleOver());
   if(d.viewChanged) goTo(doc.places.center.lat,doc.places.center.lon,doc.places.zoom); else redrawAll(true);
 });
@@ -129,18 +128,13 @@ export function resetAll(){
   const fresh=defaultDoc();
   replaceState(fresh);
   setPlacing(false); $('markerIn').value='';
-  syncInputs(); layoutPreview();
+  emit('state:synced'); layoutPreview();
   loadFonts().then(()=>scheduleOver());
   setEngine(ui.engine); goTo(doc.places.center.lat,doc.places.center.lon,doc.places.zoom);
   commitHistory(); toast('Réglages par défaut rétablis · « Annuler » pour revenir en arrière');
 }
-export function syncInputs(){
-  document.querySelectorAll<HTMLInputElement>('[data-k]').forEach(el=>{ const v=getPath(doc,el.dataset.k!); if(el.type==='checkbox') el.checked=!!v; else el.value=String(v??''); });
-  setSeg('engineSeg',ui.engine); setSeg('fillSeg',doc.style.markerFill?'1':'0'); 
-  setSeg('orientSeg',doc.output.orientation); setSeg('formatSeg',doc.output.format); setSeg('fileSeg',doc.output.fileType);
-  updateLayoutUI(); drawTexture(); emit('colors:changed');
-  emit('state:synced');   // modes illustrés : sélecteur de mode, onglet Illustration, style du titre
-}
+/** Après un remplacement de l'état (annuler, restaurer, partage) : liste des lieux, papier et couleurs relus, auditeurs prévenus */
+on('state:synced',()=>{ updateLayoutUI(); drawTexture(); emit('colors:changed'); });
 /** Sélecteur de couleur : il émet un événement par mouvement du curseur ; le rendu complet (affiche, style MapLibre,
  *  vignettes) est regroupé en un seul passage par image. */
 const colorQueue=new Set<string>();
@@ -162,7 +156,6 @@ export function setEngine(v: string,quiet?: boolean){
   saveState();
 }
 // Commandes du port de l'interface (src/core/port.ts) réalisées ici
-onUi('syncInputs', syncInputs);
 onUi('showTab', showTab);
 onUi('openAdvanced', openAdvanced);
 

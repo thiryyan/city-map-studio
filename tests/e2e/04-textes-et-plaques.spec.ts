@@ -66,5 +66,17 @@ test('textes : saisie, affichage, taille, date ; plaque du titre en mode Illustr
   await expect.poll(() => st('st.style.typography.illusText.plate.line')).toBe('double');
   await page.locator('#sPlateAlpha').fill('0.5');
   await expect.poll(() => st('st.style.typography.illusText.plate.alpha')).toBeCloseTo(0.5, 1);
+
+  // Position du titre (grille), ombre, contour et couleur des lettres : composants de la mise en page
+  await page.locator('#tPosSeg [data-v=top-right]').click();
+  await expect.poll(() => st('st.style.typography.illusText.pos')).toBe('top-right');
+  await expect(page.locator('#tPosSeg [data-v=top-right]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#swShadow [data-v="#2C2A29"]').click();
+  await expect.poll(() => st('st.style.typography.illusText.shadow')).toBe('#2C2A29');
+  await expect(page.locator('#sShadowOff')).toBeVisible();   // le décalage n'apparaît qu'avec une ombre
+  await page.locator('#swShadow [data-v=""]').click();
+  await expect(page.locator('#sShadowOff')).toBeHidden();
+  await page.locator('#swText [data-v="#FFFFFF"]').click();
+  await expect.poll(() => st('st.style.typography.illusText.color')).toBe('#FFFFFF');
   expect(pageErrors).toEqual([]);
 });

@@ -1,4 +1,5 @@
 /* City Map Studio — Ambiances, modèles de texte, gabarit, orientation, format (#118, issu de features.ts). */
+import {emit} from '../core/events.js';
 import {$, setSeg, toast} from '../core/dom.js';
 import {AMBIANCES, OCCASIONS, THEMES} from '../content/config.js';
 import {DEFAULT_DOC, type PosterDoc} from '../core/doc/schema.js';
@@ -8,7 +9,7 @@ import {isoFromFr} from '../core/text.js';
 import {loadFonts} from '../render/fonts.js';
 import {renderPlaces} from './places.js';
 import {cmpSnap, noteChange} from './compare.js';
-import {onUi, syncInputs} from '../core/port.js';
+import {onUi} from '../core/port.js';
 import {bumpThumbs} from '../core/thumbs.js';
 import {update} from '../core/doc/store.js';
 import {saveState} from '../storage/documents.js';
@@ -27,7 +28,7 @@ function applyAmbiance(k: string){
   else update(_s=>(_s.style.effects.foil=fx.foil));   // dorure des textes : seul effet d'une affiche illustrée
   if(map){ setLayout(p.layout,true); parts.push('gabarit'); }
   noteChange(before,`l'ambiance « ${a[1]} »`);
-  syncInputs(); loadFonts().then(()=>{ scheduleOver(); bumpThumbs(); }); redrawAll(true); drawTexture(); commitHistory();
+  emit('state:synced'); loadFonts().then(()=>{ scheduleOver(); bumpThumbs(); }); redrawAll(true); drawTexture(); commitHistory();
   toast(`Ambiance « ${a[1]} » : ${parts.slice(0,-1).join(', ')} et ${parts.at(-1)} · « Annuler » pour revenir`);
 }
 function applyOccasion(k: string){
@@ -36,7 +37,7 @@ function applyOccasion(k: string){
   update(_s=>(_s.texts.dedication=o[2])); update(_s=>(_s.style.typography.show.dedication=true));
   if(!doc.texts.names.trim() || OCCASIONS.some(x=>x[3]===doc.texts.names)) update(_s=>(_s.texts.names=o[3]));
   noteChange(before,`le modèle « ${o[1]} »`);
-  syncInputs(); scheduleOver(); commitHistory(); toast(`Modèle « ${o[1]} » appliqué · « Annuler » pour revenir`);
+  emit('state:synced'); scheduleOver(); commitHistory(); toast(`Modèle « ${o[1]} » appliqué · « Annuler » pour revenir`);
 }
 /** Gabarit : met à jour l'état propre à certains gabarits (deux lieux, ciel), puis l'aperçu */
 function setLayout(k: string,quiet?: boolean){
