@@ -2,7 +2,6 @@
 import {$, h, pressed, setSeg, toast} from '../core/dom.js';
 import {update} from '../core/doc/store.js';
 import {scheduleOver} from '../view/preview.js';
-import {syncFonts} from '../core/port.js';
 import {Opts} from '../core/illustration-state.js';
 import {arcShape, decoOf, decoWhy, mapMoved, posOf, textStyle, zoneOf} from '../render/illustration-text.js';
 import {saveState} from '../storage/documents.js';
@@ -130,7 +129,6 @@ export function setPos(k: string,p: string){update(()=>{
 });}
 export function syncText(){
   const T: Opts=doc.style.typography.illusText, R=textStyle(), P=posOf();
-  syncFonts();   // Vintage : option de la police du titre (#72)
   for(const [id,f] of [['swText','color'],['swShadow','shadow'],['swOutline','outline']])
     $(id).querySelectorAll('button').forEach(b=>pressed(b,b.dataset.v===T[f]));
   for(const [id,f] of [['swText','color'],['swShadow','shadow']]){ const i=$(id).querySelector<HTMLElement>('.sw.auto i'); if(i) i.style.background=R[f]||'transparent'; }   // couleur que donne « Auto »

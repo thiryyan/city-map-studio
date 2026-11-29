@@ -1,10 +1,10 @@
 /* City Map Studio — Couleurs d'après une image (#77) (#118, issu de features.ts). */
 import {$, h, setSeg, toast} from '../core/dom.js';
 import {Colors} from '../content/config.js';
-import {changed} from '../view/preview.js';
+import {changed, drawTexture} from '../view/preview.js';
 import {contrast, lum, mix} from '../core/color.js';
 import {cmpSnap, noteChange} from './compare.js';
-import {refreshColors} from '../core/port.js';
+import {emit} from '../core/events.js';
 import {update} from '../core/doc/store.js';
 import {IMG} from '../core/illustration-state.js';
 import {ready} from '../render/illustration-image.js';
@@ -70,7 +70,7 @@ const palette = (() => {
     if(!photoPal) return;
     const before=cmpSnap();
     update(_s=>(_s.style.colors=photoTheme(photoPal!,v==='dark') as typeof _s.style.colors)); setSeg('photoSeg',v);
-    noteChange(before,{theme:true}); refreshColors(); changed({all:true,cards:true});
+    noteChange(before,{theme:true}); drawTexture(); emit('colors:changed'); changed({all:true,cards:true});
     toast((photoSrc==='illus' ? 'Couleurs tirées de l\'illustration' : 'Palette de la photo appliquée')+' · « Annuler » pour revenir');
   }
   return {fromFile:importPhotoPalette, fromIllus:illusPalette, apply};

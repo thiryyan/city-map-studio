@@ -1,7 +1,7 @@
 /* City Map Studio — Interface : historique, construction de l'interface, synchronisation des réglages, polices.
  * Module ES (#102), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs).
  * Découpage (#119) : taille du texte et coordonnées → panel-coords.ts, position et recherche → panel-search.ts. */
-import {$, h, pressed, setSeg, toast} from '../core/dom.js';
+import {$, setSeg, toast} from '../core/dom.js';
 import {replaceState, update} from '../core/doc/store.js';
 import {clamp} from '../core/geo/geo.js';
 import {mlRestyle, mlZoom} from '../map/engines.js';
@@ -10,15 +10,13 @@ import {applySnap, commitHistory, hist, recordHistory} from '../core/doc/history
 import {setPlacing, showBanner} from './shell.js';
 import {loadFonts} from '../render/fonts.js';
 import {addPlace, goTo, setMarker} from '../features/places.js';
-import {cmpSnap, compareBefore, initCompare, noteChange, updateCompare} from '../features/compare.js';
-import {AMBIANCES, COLOR_LABELS, DUOS, FONTS, FONT_CATS, FONT_LIST, GOLD, LAYOUTS, MARKERS, MARKER_COLORS, TEXTURES, THEMES, THEME_CATS} from '../content/config.js';
-import {applyAmbiance, setLayout, updateContrast, updateLayoutUI} from '../features/presets.js';
+import {compareBefore, initCompare, updateCompare} from '../features/compare.js';
+import {GOLD} from '../content/config.js';
+import {updateLayoutUI} from '../features/presets.js';
 import {importGpx} from '../features/gpx.js';
 import {shareLink} from '../features/share.js';
 import {closeWelcome} from './welcome.js';
 import {exportPoster, importFile, runDiagnostics} from '../features/export.js';
-import {thumb} from '../view/thumbnails.js';
-import {drawMarker} from '../render/poster.js';
 import {closeDialog, onUi, openDialog} from '../core/port.js';
 import {isStep, step} from './state.js';
 import {mountSteps} from './step-bar.js';
@@ -30,7 +28,6 @@ import {emit, on} from '../core/events.js';
 import {geocoder} from '../services/geocoder.js';
 import {palette} from '../features/palette.js';
 import {layer, recenter, zoomBy} from './illustration.js';
-import {textStyle} from '../render/illustration-text.js';
 import {getPath} from '../core/path.js';
 import {mlLib, mlMap, osmData, setMlFailMsg} from '../map/map-state.js';
 import {cancelSave, saveState} from '../storage/documents.js';
@@ -43,19 +40,12 @@ export function showTab(name: string, focus?: boolean){
   step.value=id;
   document.querySelectorAll<HTMLElement>('.tab').forEach(t=>t.classList.toggle('on',t.id==='tab-'+name));
   if(focus) document.getElementById('tb-'+name)?.focus();
-  ui.tab=name; drawCards(name);
+  ui.tab=name;
   if(name==='object') emit('tab:export');   // Mes affiches : nom proposé, liste à jour (features.ts)
   emit('tab:shown',name);   // barre d'actions : étape suivante ou export
 }
 /** « À propos et dépannage » (moteur, connexion, diagnostic…) : ouvert à la demande */
 export function openAdvanced(scroll?: boolean){ if(scroll) openDialog('about'); }
-/** Aperçu des polices : chaque carte montre le titre saisi */
-export function updateFontSamples(){
-  const t=(doc.texts.title||'').trim()||'Blois', x=(doc.texts.names||'').trim()||(doc.texts.dedication||'').trim()||'Aa';
-  document.querySelectorAll<HTMLElement>('#fontTitleSeg .smp').forEach(e=>e.textContent=e.parentElement!.dataset.v?t:'= texte');
-  document.querySelectorAll<HTMLElement>('#fontSeg .smp').forEach(e=>e.textContent=x);
-  document.querySelectorAll<HTMLElement>('#duos .t').forEach(e=>e.textContent=t); document.querySelectorAll<HTMLElement>('#duos .d').forEach(e=>e.textContent=x);
-}
 // ---------- Historique : annuler / rétablir ----------
 on('state:saved',()=>{ recordHistory(); });
    // émis par saveState (state.ts)
@@ -85,44 +75,9 @@ export function buildUI(){
     if(k==='z' && !e.shiftKey){ e.preventDefault(); undo(); }
     else if((k==='z' && e.shiftKey) || k==='y'){ e.preventDefault(); redo(); }
   });
-  // gabarits
-  const lay=$('layouts');
-  LAYOUTS.forEach(([k,n])=>{ const d=h('button',{type:'button',className:'card',dataset:{v:k}},h('canvas',{width:70,height:99}),n);
-    d.onclick=()=>setLayout(k); lay.appendChild(d); });
-  // ambiances
-  AMBIANCES.forEach(([k,n])=>{ const b=h('button',{type:'button',dataset:{v:k}},h('canvas',{width:70,height:99}),h('small',{},n));
-    b.onclick=()=>applyAmbiance(k); $('ambiances').appendChild(b); });
   // orientation
   // deux lieux
   $('placeSwitch').onclick=()=>setActivePlace(1-(doc.places.active||0));
-  // Thème : section repliée par défaut (gagne de la place), état mémorisé ; locaux : pas de nouveaux noms globaux
-  const THEME_KEY='cms:themeOpen';
-  try{ if(localStorage.getItem(THEME_KEY)==='1') $<HTMLDetailsElement>('themeBox').open=true; }catch(e){}
-  $<HTMLDetailsElement>('themeBox').addEventListener('toggle',()=>{ try{ $<HTMLDetailsElement>('themeBox').open ? localStorage.setItem(THEME_KEY,'1') : localStorage.removeItem(THEME_KEY); }catch(e){} });
-  // filtres des thèmes
-  THEME_CATS.forEach(([k,n],i)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'+(i?'':' on'); b.textContent=n; b.dataset.v=k;
-    b.onclick=()=>{ document.querySelectorAll<HTMLElement>('#themeCats .chip').forEach(x=>x.classList.toggle('on',x===b)); document.querySelectorAll<HTMLElement>('#themes .theme').forEach(t=>t.hidden=!!k && t.dataset.cat!==k); }; $('themeCats').appendChild(b); });
-  // papier
-  TEXTURES.forEach(([k,n])=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.dataset.v=k; b.textContent=n; b.onclick=()=>{ const before=cmpSnap(); update(_s=>(_s.style.texture=k)); setSeg('textures',k); noteChange(before,`le papier « ${n} »`); drawTexture(); saveState(); }; $('textures').appendChild(b); });
-  // polices : duos, catégories, police du titre, police du texte
-  const fam=(k: string)=>FONTS[k].fam;
-  DUOS.forEach(([k,n,ft,fx])=>{ const b=h('button',{type:'button',dataset:{v:k},role:'radio'},
-      h('span',{className:'t',style:{fontFamily:fam(ft)}}),h('span',{className:'d',style:{fontFamily:fam(fx)}}),h('small',{},n));
-    b.onclick=async()=>{ update(_s=>(_s.style.typography.fontTitle=ft===fx?'':ft)); update(_s=>(_s.style.typography.font=fx)); update(_s=>(_s.style.typography.illusText.style='font')); syncFonts(); saveState(); await loadFonts(); scheduleOver(); }; $('duos').appendChild(b); });
-  // Vintage parmi les duos (#88) : titre en capitales condensées, police du texte inchangée
-  { const b=h('button',{type:'button',dataset:{v:'*vintage'},role:'radio'},h('span',{className:'t',style:{fontFamily:fam('bebas')}}),h('span',{className:'d'}),h('small',{},'Vintage'));
-    b.onclick=async()=>{ update(_s=>(_s.style.typography.illusText.style='vintage')); syncFonts(); emit('state:synced'); saveState(); await loadFonts(); scheduleOver(); }; $('duos').appendChild(b); }
-  FONT_CATS.forEach(([k,n],i)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'+(i?'':' on'); b.textContent=n;
-    b.onclick=()=>{ document.querySelectorAll<HTMLElement>('#fontCats .chip').forEach(x=>x.classList.toggle('on',x===b)); document.querySelectorAll<HTMLElement>('#fontSeg button,#fontTitleSeg button').forEach(f=>f.hidden=!!k && !!f.dataset.cat && f.dataset.cat!==k); }; $('fontCats').appendChild(b); });
-  const fbtn=(k: string,n: string,cat?: string)=>h('button',{type:'button',dataset:cat?{v:k,cat}:{v:k},role:'radio'},
-    h('span',{className:'smp',style:k?{fontFamily:fam(k),fontSize:FONTS[k].scale?(1.25*FONTS[k].scale).toFixed(2)+'rem':''}:{}}),h('small',{},n));
-  // Police du titre : « Vintage » (capitales condensées, #72), puis « Comme le texte » et les polices ; choisir une police quitte Vintage
-  const vint=h('button',{type:'button',dataset:{v:'*vintage'},role:'radio'},h('span',{className:'smp',style:{fontFamily:fam('bebas'),fontSize:(1.25*(FONTS.bebas.scale||1)).toFixed(2)+'rem'}}),h('small',{},'Vintage'));
-  vint.onclick=async()=>{ update(_s=>(_s.style.typography.illusText.style='vintage')); syncFonts(); emit('state:synced'); saveState(); await loadFonts(); scheduleOver(); }; $('fontTitleSeg').appendChild(vint);
-  const same=fbtn('','Comme le texte'); same.onclick=async()=>{ update(_s=>(_s.style.typography.fontTitle='')); update(_s=>(_s.style.typography.illusText.style='font')); syncFonts(); saveState(); await loadFonts(); scheduleOver(); }; $('fontTitleSeg').appendChild(same);
-  FONT_LIST.forEach(([k,n,cat])=>{
-    const t=fbtn(k,n,cat); t.onclick=async()=>{ update(_s=>(_s.style.typography.fontTitle=k===doc.style.typography.font?'':k)); update(_s=>(_s.style.typography.illusText.style='font')); syncFonts(); saveState(); await loadFonts(); scheduleOver(); }; $('fontTitleSeg').appendChild(t);
-    const x=fbtn(k,n,cat); x.onclick=async()=>{ if(!doc.style.typography.fontTitle && FONTS[k].script) update(_s=>(_s.style.typography.fontTitle=doc.style.typography.font)); update(_s=>(_s.style.typography.font=k)); if(doc.style.typography.fontTitle===k) update(_s=>(_s.style.typography.fontTitle='')); syncFonts(); saveState(); await loadFonts(); scheduleOver(); }; $('fontSeg').appendChild(x); });
   // plusieurs lieux, itinéraire, aperçu au mur, lien
   $('bAddPlace').onclick=addPlace;
   $('gpxIn').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) importGpx(f); (e.target as HTMLInputElement).value=''; };
@@ -132,31 +87,11 @@ export function buildUI(){
   $('mockMat').onchange=e=>{ mock.mat=(e.target as HTMLInputElement).checked; drawMockup(); };
   $('bShare').onclick=shareLink;
   $('welClose').onclick=()=>{ closeWelcome(); toast('Les ambiances restent proposées dans l\'étape L\'allure'); };
-  // thèmes
-  const th=$('themes');
-  Object.entries(THEMES).forEach(([k,t])=>{
-    const d=h('button',{type:'button',className:'theme',dataset:{v:k,cat:t.cat}},
-      h('span',{className:'sw'},...['paper','land','water','roadMajor','marker'].map(c=>h('i',{style:{background:t.c[c as keyof typeof t.c]}}))),h('span',{className:'n'},t.name));
-    d.onclick=()=>{ const before=cmpSnap();
-      update(_s=>(_s.style.theme=k)); update(_s=>(_s.style.colors={...t.c})); noteChange(before,{theme:true}); refreshColors(); changed({all:true,cards:true}); }; th.appendChild(d); });
   initCompare();
-  // couleurs
-  const co=$('colors');
-  Object.entries(COLOR_LABELS).forEach(([k,n])=>{ const l=h('label',{},h('input',{type:'color',dataset:{c:k}}),h('span',{},n));
-    l.querySelector('input')!.oninput=e=>{ update(_s=>(_s.style.colors[k]=(e.target as HTMLInputElement).value.toUpperCase())); colorChanged(k); }; co.appendChild(l); });
   $('photoIn').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) palette.fromFile(f); (e.target as HTMLInputElement).value=''; };
   $('bPalIllus').onclick=()=>palette.fromIllus();
   document.querySelectorAll<HTMLElement>('#photoSeg button').forEach(b=>b.onclick=()=>palette.apply(b.dataset.v!));
-  document.querySelectorAll<HTMLElement>('[data-gold]').forEach(b=>b.onclick=()=>{ update(_s=>(_s.style.colors[b.dataset.gold!]=GOLD)); refreshColors(); changed({all:true,cards:true}); toast('Touche d\'or appliquée'); });
-  // repères
-  const mk=$('marks');
-  MARKERS.forEach(([k,n])=>{ const d=h('button',{type:'button',className:'card',dataset:{v:k}},h('canvas',{width:96,height:96}),n);
-    d.onclick=()=>{ update(_s=>(_s.style.markerStyle=k)); changed({cards:true}); }; mk.appendChild(d); });
-  const mc=$('mColors');
-  // « Auto » (#77) : couleur Repère du thème, comme la couleur « Auto » des textes ; la puce de la couleur en cours est enfoncée
-  [['Auto','auto','Auto : couleur Repère du thème'],...MARKER_COLORS].forEach(([n,v,t])=>{ const b=h('button',{type:'button',className:'chip',dataset:{v},title:t||n},n);
-    b.onclick=()=>{ update(_s=>(_s.style.colors.marker=v==='auto' ? themeMarker() : v)); refreshColors(); changed({cards:true}); }; mc.appendChild(b); });
-  $('mColor').oninput=e=>{ update(_s=>(_s.style.colors.marker=(e.target as HTMLInputElement).value.toUpperCase())); colorChanged('marker'); };
+  document.querySelectorAll<HTMLElement>('[data-gold]').forEach(b=>b.onclick=()=>{ update(_s=>(_s.style.colors[b.dataset.gold!]=GOLD)); drawTexture(); emit('colors:changed'); changed({all:true,cards:true}); toast('Touche d\'or appliquée'); });
   // segments
   // Boutons flottants : ils agissent sur le calque cadré, carte ou illustration (#77)
   const onIllus=()=>layer()==='illus';
@@ -203,68 +138,19 @@ export function syncInputs(){
   document.querySelectorAll<HTMLInputElement>('[data-k]').forEach(el=>{ const v=getPath(doc,el.dataset.k!); if(el.type==='checkbox') el.checked=!!v; else el.value=String(v??''); });
   setSeg('engineSeg',ui.engine); setSeg('fillSeg',doc.style.markerFill?'1':'0'); 
   setSeg('orientSeg',doc.output.orientation); setSeg('formatSeg',doc.output.format); setSeg('fileSeg',doc.output.fileType);
-  setSeg('textures',doc.style.texture);
-  refreshColors(); refreshCards(); syncFonts(); updateLayoutUI(); drawTexture();
+  updateLayoutUI(); drawTexture(); emit('colors:changed');
   emit('state:synced');   // modes illustrés : sélecteur de mode, onglet Illustration, style du titre
-}
-/** Polices : sélection des cartes (titre, texte, duo) et aperçus */
-export function syncFonts(){
-  setSeg('fontSeg',doc.style.typography.font); setSeg('fontTitleSeg',textStyle().vint ? '*vintage' : doc.style.typography.fontTitle||'');
-  // Style du titre automatique (#77) : dit ce qu'il donne dans ce type d'affiche, et dans les autres
-  const ta=$('titleAuto'), auto=doc.style.typography.illusText.style==='auto'; ta.hidden=!auto;
-  if(auto) ta.textContent=`Titre automatique : ${doc.kind==='map' ? 'police choisie sur une carte (Vintage sur une affiche illustrée)' : 'Vintage sur une affiche illustrée (police choisie sur une carte)'}. Touchez une police ou Vintage pour le fixer dans les trois types d\u2019affiche.`;
-  const duo=DUOS.find(([,,ft,fx])=>fx===doc.style.typography.font && (doc.style.typography.fontTitle||doc.style.typography.font)===ft);
-  setSeg('duos',textStyle().vint ? '*vintage' : duo?duo[0]:'—');   // Vintage : coché quand le titre est en Vintage (#88)
-  const vd=document.querySelector<HTMLElement>('#duos [data-v="*vintage"] .d'); if(vd) vd.style.fontFamily=FONTS[doc.style.typography.font].fam;
-  updateFontSamples();
 }
 /** Sélecteur de couleur : il émet un événement par mouvement du curseur ; le rendu complet (affiche, style MapLibre,
  *  vignettes) est regroupé en un seul passage par image. */
 const colorQueue=new Set<string>();
 let rafColor=0;
-function colorChanged(k: string){
-  updateContrast(); updateCompare();   // légers : immédiats
+export function colorChanged(k: string){
+  updateCompare();   // léger : immédiat
   colorQueue.add(k); if(rafColor) return;
   rafColor=requestAnimationFrame(()=>{ rafColor=0; const ks=[...colorQueue]; colorQueue.clear();
     redrawAll(true); if(ks.includes('paper')) drawTexture();
-    // les autres sélecteurs de la même couleur suivent (jamais celui en cours de manipulation)
-    document.querySelectorAll<HTMLInputElement>('[data-c],#mColor').forEach(i=>{ const c=i.id==='mColor'?'marker':i.dataset.c!; if(ks.includes(c) && i!==document.activeElement) i.value=doc.style.colors[c]; });
-    if(ks.some(x=>x==='marker'||x==='paper')) refreshCards(); });
-}
-/** Couleur Repère du thème choisi dans la liste des thèmes */
-function themeMarker(){ return (THEMES[doc.style.theme]?.c.marker || doc.style.colors.marker).toUpperCase(); }
-export function refreshColors(){ document.querySelectorAll<HTMLInputElement>('[data-c]').forEach(i=>i.value=doc.style.colors[i.dataset.c!]); $('mColor').value=doc.style.colors.marker;
-  const mk=doc.style.colors.marker.toUpperCase(); let any=false;
-  $('mColors').querySelectorAll('button').forEach(b=>{ const on=!any && (b.dataset.v==='auto' ? themeMarker()===mk : b.dataset.v!.toUpperCase()===mk); any=any||on; pressed(b,on); });
-  updateContrast(); drawTexture(); emit('colors:changed'); }
-/** Vignettes (gabarits, ambiances, repères) : l'état choisi est mis à jour tout de suite ; le dessin, coûteux
- *  (28 vignettes, deux passes de drawPoster chacune), une fois par image et seulement pour l'onglet affiché.
- *  Les vignettes d'un onglet masqué sont redessinées à son ouverture (showTab). */
-const cardsDirty=new Set();
-let rafCards=0;
-export function refreshCards(){
-  document.querySelectorAll<HTMLElement>('#layouts .card').forEach(d=>pressed(d,d.dataset.v===doc.style.layout));
-  document.querySelectorAll<HTMLElement>('#ambiances button').forEach(d=>{ const p=AMBIANCES.find(a=>a[0]===d.dataset.v)![2];
-    d.classList.toggle('land',doc.output.orientation==='landscape');
-    pressed(d,doc.style.theme===p.theme && doc.style.layout===p.layout && doc.style.typography.font===p.font && (doc.style.typography.fontTitle||'')===p.fontTitle && doc.style.markerStyle===p.markerStyle); });
-  document.querySelectorAll<HTMLElement>('#themes .theme').forEach(d=>pressed(d,d.dataset.v===doc.style.theme)); $('themeCur').textContent=THEMES[doc.style.theme]?.name||'';
-  updateCompare();
-  document.querySelectorAll<HTMLElement>('#marks .card').forEach(d=>pressed(d,d.dataset.v===doc.style.markerStyle));
-  cardsDirty.add('look'); cardsDirty.add('place');
-  if(!rafCards) rafCards=requestAnimationFrame(()=>{ rafCards=0; drawCards(ui.tab); });
-  
-}
-function drawCards(tab: string){
-  if(!cardsDirty.delete(tab)) return;
-  if(tab==='look'){
-    document.querySelectorAll<HTMLElement>('#layouts .card').forEach(d=>thumb(d.querySelector('canvas')!,{'style.layout':d.dataset.v}));
-    document.querySelectorAll<HTMLElement>('#ambiances button').forEach(d=>{ const p=AMBIANCES.find(a=>a[0]===d.dataset.v)![2];
-      thumb(d.querySelector('canvas')!,{'style.layout':p.layout,'style.colors':THEMES[p.theme].c,'style.typography.font':p.font,'style.typography.fontTitle':p.fontTitle,'style.markerStyle':p.markerStyle}); });
-  } else if(tab==='place'){
-    const col = doc.style.colors.marker.toUpperCase()==='#FFFFFF' ? '#999' : doc.style.colors.marker;
-    document.querySelectorAll<HTMLElement>('#marks .card').forEach(d=>{ const cv=d.querySelector('canvas'), ctx=cv!.getContext('2d')!; ctx.fillStyle='#fff'; ctx.fillRect(0,0,96,96);
-      drawMarker(ctx,48,d.dataset.v==='pin'?72:50,d.dataset.v==='pin'?42:58,{style:d.dataset.v,color:col,fill:doc.style.markerFill,opacity:1,facet:'#fff'}); });
-  }
+  });
 }
 export function setEngine(v: string,quiet?: boolean){
   if(v==='maplibre' && mlLib==='fail'){ toast('MapLibre n\'a pas pu être chargé : la copie locale (lib/) est introuvable.',true); return; }
@@ -277,11 +163,8 @@ export function setEngine(v: string,quiet?: boolean){
 }
 // Commandes du port de l'interface (src/core/port.ts) réalisées ici
 onUi('syncInputs', syncInputs);
-onUi('refreshCards', refreshCards);
-onUi('refreshColors', refreshColors);
 onUi('showTab', showTab);
 onUi('openAdvanced', openAdvanced);
-onUi('syncFonts', syncFonts);
 
 // Façade : les importeurs gardent leur chemin d'import (#119)
 export {applyUiScale, parseCoords} from './panel-coords.js';

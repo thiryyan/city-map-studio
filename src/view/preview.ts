@@ -10,7 +10,7 @@ import {checkDataBanner, drawVectors, initMaplibre, mlKeepAlive, mlRestyle, mlUp
 import {$, setStatus, toast} from '../core/dom.js';
 import {slug} from '../core/text.js';
 import {fontsReady, loadFonts} from '../render/fonts.js';
-import {onUi, openDialog, placeAt, refreshCards, safeCheck, safeLayout, setBusy} from '../core/port.js';
+import {onUi, openDialog, placeAt, safeCheck, safeLayout, setBusy} from '../core/port.js';
 import {geom} from '../render/layout.js';
 import {journalLayout} from '../render/layout-journal.js';
 import {setJournal} from '../core/journal.js';
@@ -18,6 +18,7 @@ import {fitState} from '../core/fit.js';
 import {update} from '../core/doc/store.js';
 import {emit} from '../core/events.js';
 import {perf} from '../core/perf.js';
+import {bumpThumbs} from '../core/thumbs.js';
 import {ready} from '../render/illustration-image.js';
 import {consent, needConsent} from '../services/consent.js';
 import {mlLib, mlMap, osmData} from '../map/map-state.js';
@@ -179,7 +180,7 @@ function redrawAll(restyle?: boolean){ drawUnder(); if(restyle) mlRestyle(); ren
  *  Par défaut, la couche du dessus (textes, repères) ; cards : vignettes ; all : fond, carte et style MapLibre. */
 function changed(o: {all?: boolean; cards?: boolean}={}){
   perf.start('reglage', o.all && ui.engine==='maplibre' && mlMap ? 'carte' : '');   // mesuré jusqu'à l'aperçu (ou la carte GPU) redessiné
-  if(o.cards) refreshCards();
+  if(o.cards) bumpThumbs();
   if(o.all) redrawAll(true);
   else { scheduleOver(); saveState(); }
 }

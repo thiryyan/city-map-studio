@@ -4,7 +4,7 @@ import {goTo, setMarker} from '../features/places.js';
 import {PRESETS} from '../content/config.js';
 import {update} from '../core/doc/store.js';
 import {changed} from '../view/preview.js';
-import {syncInputs, updateFontSamples} from './panel.js';
+import {syncInputs} from './panel.js';
 import {rememberPlace} from './panel-coords.js';
 import {geocoder} from '../services/geocoder.js';
 import {needConsent} from '../services/consent.js';
@@ -73,7 +73,7 @@ function followCity(it: Found){
   const t=free('title',4) && doc.texts.title!==city, s=!!sub && free('subtitle',5) && doc.texts.subtitle!==sub;
   if(t){ update(_s=>(_s.texts.title=city)); autoTexts.title=city; }
   if(s){ update(_s=>(_s.texts.subtitle=sub)); autoTexts.subtitle=sub; }
-  if(t||s){ syncInputs(); updateFontSamples(); changed(); }
+  if(t||s){ syncInputs(); changed(); }
   return t ? city : '';
 }
 function resultItem(it: Found){

@@ -192,22 +192,15 @@
 <div id="variantsSlot" hidden></div>
         <h3>Ambiances</h3>
         <p class="hint">Un toucher pour un ensemble assorti (thème, polices, gabarit, repère, papier) ; tout reste modifiable ensuite.</p>
-        <div class="fonts ambs" id="ambiances" role="group" aria-label="Ambiances"></div>
-        <details class="adv" id="themeBox">
-          <summary><span>Thème</span><small id="themeCur"></small></summary>
-          <div class="chips fcats" id="themeCats" role="group" aria-label="Catégories de thèmes"></div>
-          <div class="themes" id="themes" role="group" aria-label="Thèmes"></div>
-          <p class="hint illusonly">Le thème donne le papier et la couleur « Auto » des textes (onglet Textes).</p>
-        </details>
-        <p class="fitnote" id="contrastWarn" aria-live="polite"></p>
+        <div id="look-ambiances-root"></div>
+        <div id="look-theme-root"></div>
           <div class="layoutonly">
           <h3>Gabarit</h3>
-          <div class="cards" id="layouts" role="group" aria-label="Gabarits"></div>
+          <div id="look-layouts-root"></div>
           </div>
         <h3 id="hTypo">Typographie</h3>
         <p class="hint">Les duos accordent la police du titre et celle du texte ; Vintage met le titre en capitales condensées.</p>
-        <div class="fonts duos" id="duos" role="radiogroup" aria-label="Duo de polices"></div>
-        <p class="hint" id="titleAuto" aria-live="polite" hidden></p>
+        <div id="look-duos-root"></div>
         <details class="adv" id="more-look" data-more="look">
           <summary><span>Plus de réglages</span><small>couleurs, papier, effets, calques, textes, plaques</small><b class="chg" id="chg-more-look" hidden></b></summary>
         <!-- Couleurs d'après une image (#77) : une seule entrée pour les trois types d'affiche, depuis l'illustration importée ou une photo -->
@@ -222,7 +215,7 @@
           <p class="hint" id="photoNote"></p>
         </div>
         <h3 id="hPaper">Papier</h3>
-        <div class="chips" id="textures"></div>
+        <div id="look-textures-root"></div>
         <div id="look-paper-root"></div>
 <div class="maponly" id="mapLookSection"><div id="look-map-root"></div></div>
         <h3 id="hTextLayout">Mise en page</h3>
@@ -255,13 +248,7 @@
         <div class="row end"><button class="lnk" type="button" id="bPlateOpts" hidden>Fond, transparence et trait des plaques…</button></div>
         <p class="fitnote" id="textWarn" aria-live="polite"></p>
         <div class="swrow"><span id="swTextLbl">Lettres</span><div class="swatches" id="swText" role="group" aria-labelledby="swTextLbl"></div></div>
-          <h3 id="hFonts">Polices</h3>
-          <div class="chips fcats" id="fontCats" role="group" aria-label="Catégories de polices"></div>
-          <p class="sublbl">Police du titre</p>
-          <div class="fonts" id="fontTitleSeg" role="radiogroup" aria-label="Police du titre"></div>
-          <p class="sublbl">Police du texte</p>
-          <div class="fonts" id="fontSeg" role="radiogroup" aria-label="Police du texte"></div>
-          <p class="hint">Une police manuscrite n'est jamais mise en capitales : réservez-la à la dédicace et aux noms.</p>
+          <div id="look-fonts-root"></div>
           <h3 id="hTextFx">Ombre et contour</h3>
           <div class="swrow"><span id="swShadowLbl">Ombre</span><div class="swatches" id="swShadow" role="group" aria-labelledby="swShadowLbl"></div></div>
           <div class="swrow"><span id="swOutlineLbl">Contour</span><div class="swatches" id="swOutline" role="group" aria-labelledby="swOutlineLbl"></div></div>

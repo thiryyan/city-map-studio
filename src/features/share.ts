@@ -5,7 +5,8 @@ import {commitHistory} from '../core/doc/history.js';
 import {drawTexture, layoutPreview, redrawAll, scheduleOver} from '../view/preview.js';
 import {loadFonts} from '../render/fonts.js';
 import {goTo, renderPlaces} from './places.js';
-import {refreshCards, setPlacing, syncInputs} from '../core/port.js';
+import {setPlacing, syncInputs} from '../core/port.js';
+import {bumpThumbs} from '../core/thumbs.js';
 import {replaceState, snapshotDoc} from '../core/doc/store.js';
 import {parseDoc, toDoc} from '../core/doc/poster-doc.js';
 import {doc, SHARE_MAX_BYTES, SHARE_MAX_CHARS} from '../core/doc/state.js';
@@ -59,7 +60,7 @@ function applyConfig(o: unknown,msg?: string){
     commitHistory(0);
     const fresh=parseDoc(o); before=snapshotDoc();   // PosterDoc v2, v1, ou état nu des liens et fichiers d'avant #118
     replaceState(fresh);
-    setPlacing(false); syncInputs(); renderPlaces(); layoutPreview(); loadFonts().then(()=>{ scheduleOver(); refreshCards(); }); goTo(doc.places.center.lat,doc.places.center.lon,doc.places.zoom); redrawAll(true); drawTexture();
+    setPlacing(false); syncInputs(); renderPlaces(); layoutPreview(); loadFonts().then(()=>{ scheduleOver(); bumpThumbs(); }); goTo(doc.places.center.lat,doc.places.center.lon,doc.places.zoom); redrawAll(true); drawTexture();
     commitHistory(); if(msg) toast(msg);
   }catch(e){
     if(before){ replaceState(before); try{ syncInputs(); layoutPreview(); }catch(_){} commitHistory(); }   // jamais d'état à moitié appliqué

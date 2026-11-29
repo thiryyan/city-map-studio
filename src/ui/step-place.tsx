@@ -25,6 +25,7 @@ import {Toggle} from './components/toggle.js';
 import {setField} from './field.js';
 import {moreActive} from './more-sections.js';
 import {setZoom, syncInputs} from './panel.js';
+import {MarkerCards, MarkerColors} from './look-pickers.js';
 
 /** Balisage hébergé : rendu une seule fois ; les modules impératifs y écrivent par identifiant, sans que Preact y touche */
 class Once extends Component<{children?: ComponentChildren}> { shouldComponentUpdate() { return false; } render() { return this.props.children; } }
@@ -86,16 +87,6 @@ function Cities() {
   </>;
 }
 
-const MarkerCards = hosted(<>
-  <div class="marks cards" id="marks" role="group" aria-label="Styles de repère"></div>
-</>);
-const MarkerColors = hosted(<>
-  <h3>Couleur</h3>
-  <div class="row">
-    <div class="chips grow" id="mColors"></div>
-    <input type="color" id="mColor" aria-label="Couleur personnalisée du repère" />
-  </div>
-</>);
 const PlacesList = hosted(<>
   <div id="mList" class="plist"></div>
   <button class="btn wide mt6" type="button" id="bAddPlace">+ Ajouter un lieu</button>

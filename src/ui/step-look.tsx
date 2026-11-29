@@ -11,6 +11,7 @@ import {lum} from '../core/color.js';
 import {Slider} from './components/slider.js';
 import {Toggle} from './components/toggle.js';
 import {applyField} from './field.js';
+import {Colors12} from './look-pickers.js';
 import {panelScroll} from '../view/preview.js';
 
 /** Balisage hébergé : rendu une seule fois, rempli par les modules existants */
@@ -56,7 +57,7 @@ const GoldAndColors = () => <Once>
 const ColorsBox = () => <Once>
   <details class="adv" id="colorsBox">
     <summary><span>Personnaliser les couleurs</span><small>12 teintes</small><b class="chg" id="chg-colorsBox" hidden></b></summary>
-    <div class="colors" id="colors"></div>
+    <Colors12 />
   </details>
 </Once>;
 

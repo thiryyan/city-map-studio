@@ -51,6 +51,16 @@ test('ambiance, thème et police changent l\'affiche et s\'annulent', async ({pa
   expect(await poster(page)).toBe(p0);
   await expect(page.locator('#bRedo')).toBeEnabled();
 
+  // Vignettes des sélecteurs (ambiances, gabarits) dessinées à l'affichage de l'étape ; repères à l'étape Le lieu
+  await tab(page, 'look');
+  await expect.poll(() => page.evaluate(() => new Set([...document.querySelectorAll<HTMLCanvasElement>('#ambiances canvas')].map(c => c.toDataURL())).size)).toBe(13);
+  await expect.poll(() => page.evaluate(() => new Set([...document.querySelectorAll<HTMLCanvasElement>('#layouts canvas')].map(c => c.toDataURL())).size)).toBeGreaterThan(8);
+  await expect(page.locator('#duos [role=radio][aria-checked=true]')).toHaveCount(1);
+  await expect(page.locator('#themeBox #themeCur')).not.toBeEmpty();
+  await tab(page, 'place');
+  await expect.poll(() => page.evaluate(() => new Set([...document.querySelectorAll<HTMLCanvasElement>('#marks canvas')].map(c => c.toDataURL())).size)).toBeGreaterThan(5);
+  await expect(page.locator('#mColors .chip.on')).toHaveCount(1);
+
   // Réglages de la carte (composants de L'allure) : effet, calque masqué et note « Sans effet » avec son bouton
   await tab(page, 'look'); await more(page, 'look');
   await page.getByLabel('Eau hachurée').check();
