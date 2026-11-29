@@ -12,6 +12,8 @@ import {slug} from '../core/text.js';
 import {fontsReady, loadFonts} from '../render/fonts.js';
 import {onUi, openDialog, placeAt, refreshCards, safeCheck, safeLayout, setBusy, setDedWrap, syncOutputs, syncZoomUI, updateMarkerTxt} from '../core/port.js';
 import {geom} from '../render/layout.js';
+import {journalLayout} from '../render/layout-journal.js';
+import {setJournal} from '../core/journal.js';
 import {update} from '../core/doc/store.js';
 import {emit} from '../core/events.js';
 import {perf} from '../core/perf.js';
@@ -119,9 +121,10 @@ function setActivePlace(i: number){
   layoutPreview(); if(mlMap) mlRestyle(); saveState();
   toast(`Lieu ${i+1} : cadrez la carte et placez son repère`);
 }
-function drawOver(){ const ctx=cvO.getContext('2d')!; ctx.clearRect(0,0,cvO.width,cvO.height); setFitSink({}); ui.inkSink=ui.safeOn?[]:null;
-  const g=drawPoster(ctx,cvO.width,cvO.height,'over'); const fit=fitSink; setFitSink(null); showFit(fit!); describePoster();
-  safeCheck(ui.inkSink,cvO.width,cvO.height); ui.inkSink=null; perf.end('reglage','aperçu');
+function drawOver(){ const ctx=cvO.getContext('2d')!; ctx.clearRect(0,0,cvO.width,cvO.height); setFitSink({}); ui.journal=[];
+  const g=drawPoster(ctx,cvO.width,cvO.height,'over'); const fit=fitSink; setFitSink(null); showFit(fit!); journalLayout(g); describePoster();
+  const entries=ui.journal; ui.journal=null; setJournal(entries);
+  safeCheck(entries.filter(e=>!['map','illustration','plate','ornament','sky'].includes(e.kind)).map(e=>({k:e.kind,...e.bbox})),cvO.width,cvO.height); perf.end('reglage','aperçu');
   // Un texte peut déplacer la carte (dédicace passée sur deux lignes, ou revenue sur une) : son cadre est replacé
   // (comparaison en fraction de la hauteur : le canevas est arrondi au pixel, pas la taille CSS de l'affiche)
   const s=ui.slotCss, H=ui.posterCss.h, Hc=cvO.height;

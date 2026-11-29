@@ -15,18 +15,26 @@ justification sont dans le [dossier technique](docs/dossier-technique.md).
 1. [En bref](#1-en-bref)
 2. [Premier lancement](#2-premier-lancement)
 3. [L'écran de travail](#3-lécran-de-travail)
-4. [Onglet Lieu](#4-onglet-lieu)
-5. [Onglet Repère](#5-onglet-repère)
-6. [Onglet Textes](#6-onglet-textes)
-7. [Onglet Style](#7-onglet-style)
+4. [Étape 2 · Le lieu](#4-étape-2--le-lieu)
+5. [Étape 2 · Le lieu : repère, lieux multiples, itinéraire](#5-étape-2--le-lieu--repère-lieux-multiples-itinéraire)
+6. [Les textes : étapes 1 et 3](#6-les-textes--étapes-1-et-3)
+7. [Étape 3 · L'allure](#7-étape-3--lallure)
 8. [Gabarits particuliers : Deux lieux, Ciel, Lettres](#8-gabarits-particuliers--deux-lieux-ciel-lettres)
 9. [Affiches illustrées](#9-affiches-illustrées)
-10. [Onglet Export](#10-onglet-export)
+10. [Étape 4 · L'objet](#10-étape-4--lobjet)
 11. [Annuler, comparer, réinitialiser](#11-annuler-comparer-réinitialiser)
 12. [Raccourcis clavier](#12-raccourcis-clavier)
 13. [Vie privée, hors ligne et données conservées](#13-vie-privée-hors-ligne-et-données-conservées)
 14. [Astuces](#14-astuces)
 15. [Dépannage](#15-dépannage)
+
+---
+
+> **Anciens onglets, nouvelles étapes.** Les versions précédentes avaient six onglets. Dans les paragraphes qui les
+> citent encore : **Lieu** et **Repère** → étape **Le lieu** ; **Textes** → étape **L'histoire** (les lignes, leur
+> taille, leur ordre) et étape **L'allure** (polices, position, présentation, ombre, plaques) ; **Style** et
+> **Illustration** → étape **L'allure** ; **Export** → étape **L'objet** ; **Avancé** (moteur, diagnostic, mesures) →
+> menu **« À propos et dépannage »**.
 
 ---
 
@@ -58,8 +66,8 @@ justification sont dans le [dossier technique](docs/dossier-technique.md).
   n'est alors ni installable ni disponible hors ligne.
 * **Version d'origine** : depuis le 28/11/2026, l'adresse publiée sert la nouvelle version ; l'ancienne reste ouverte
   à l'adresse publiée suivie de `classique/`, avec ses affiches. Les deux versions ne partagent pas Mes affiches. Pour
-  reprendre vos anciennes affiches : dans la version d'origine, onglet Export, touchez « Sauvegarder toutes mes affiches
-  dans un fichier » ; puis, dans la nouvelle version, même onglet, « Ouvrir un fichier » et choisissez ce fichier. Une application installée depuis
+  reprendre vos anciennes affiches : dans la version d'origine, étape L'objet, touchez « Sauvegarder toutes mes affiches
+  dans un fichier » ; puis, dans la nouvelle version, même étape, « Ouvrir un fichier » et choisissez ce fichier. Une application installée depuis
   l'adresse publiée passe à la nouvelle version à l'ouverture suivante (bandeau « Mettre à jour »).
 
 ### 2.2. « Afficher la carte ? »
@@ -107,26 +115,43 @@ retard sur la page, les deux sont affichées.
 | **Ordinateur** (≥ 900 px), **tablette ou téléphone en paysage** (≥ 560 px) | Deux colonnes : le panneau à gauche, l'affiche à droite. |
 
 En tête du panneau se trouve le **type d'affiche** : **Carte**, **Illustration** ou **Carte + illus.**. Il reste
-visible en permanence, même quand le panneau est réduit. Les onglets en dépendent :
+visible en permanence, même quand le panneau est réduit.
 
-| Type | Onglets |
-| :--- | :--- |
-| Carte | Lieu · Repère · Textes · Style · Export |
-| Illustration | Illustration · Textes · Style · Export |
-| Carte + illus. | Lieu · Repère · Illustration · Textes · Style · Export |
+Le parcours tient en **quatre étapes**, qui racontent l'affiche au lieu de lister des réglages :
 
-Changer de type ne fait rien perdre : lieu, textes, polices, format et illustration sont conservés.
+| Étape | Question | Ce qu'on y règle d'abord | Sous « Plus de réglages » |
+| :--- | :--- | :--- | :--- |
+| **1. L'histoire** | Que célébrez-vous ? | Titre, sous-titre, date, noms, dédicace, modèles de texte | Taille de chaque ligne, ordre des lignes, coupure de la dédicace, coordonnées |
+| **2. Le lieu** | Où cela s'est-il passé ? | Recherche, position, villes, cadrage, repère | Lieux multiples, itinéraire (GPX, prompt IA), ciel du jour J |
+| **3. L'allure** | À quoi doit-elle ressembler ? | Ambiances, thème, gabarit, polices ; illustration (prompt, image, cadrage) en mode illustré | Couleurs d'après une image, 12 teintes, papier et plis, dorure, tracé, effets, ornements, calques, mise en page des textes, ombre, plaques |
+| **4. L'objet** | Que voulez-vous en faire ? | Format, orientation, relecture, export, Mes affiches | Zone de sécurité, aperçu au mur, lien partagé, fichiers |
 
-Les onglets suivent l'ordre de création. Chacun se termine par un bouton **« Étape suivante »**, et le dernier,
-Export, par le bouton d'export.
+« **Plus de réglages** » est replié par défaut ; son état est mémorisé sur l'appareil, et il s'ouvre tout seul quand un
+réglage qu'il contient s'écarte des valeurs par défaut. Rien n'a disparu : chaque commande de l'ancienne interface se
+retrouve à l'étape indiquée ci-dessus (la liste complète est dans `docs/inventaire-interface.md`).
+
+Le menu **« À propos et dépannage »** (lien au bas du panneau) regroupe ce qui est technique : moteur cartographique,
+import d'un fichier de données, diagnostic de la connexion, accord aux services (le retirer), taille du texte de
+l'interface, mesures de performance, version et crédits.
+
+**Toucher l'affiche pour la modifier** : en mode **Modifier**, un toucher court sur un élément (titre, repère, carte,
+illustration, plaque, ornements, ciel) ouvre l'étape et la section qui le règlent, avec le focus sur le champ concerné et
+un bref contour sur l'élément. Un glissement, un pincement ou un déplacement de texte garde la priorité : seul un toucher
+sans mouvement inspecte. Pour un lecteur d'écran, chaque élément est un bouton nommé (« Titre : Blois, toucher pour
+modifier »).
+
+Changer de type ne fait rien perdre : lieu, textes, polices, format et illustration sont conservés. Selon le type, des
+sections apparaissent ou disparaissent (pas de repère sans carte ; la section Illustration seulement pour les types illustrés).
+
+Chaque étape se termine par un bouton **« Étape suivante »**, et la dernière par le bouton d'export.
 
 ### 3.2. Le panneau coulissant (téléphone)
 
-Le panneau a trois crans : **réduit** (type d'affiche, onglets et barre d'actions : l'affiche occupe presque tout
+Le panneau a trois crans : **réduit** (type d'affiche, étapes et barre d'actions : l'affiche occupe presque tout
 l'écran), **mi-hauteur** (par défaut) et **déplié** (réglages en grand, affiche en vignette).
 
 * Glissez la poignée, ou touchez-la pour passer d'un cran à l'autre.
-* Toucher un onglet depuis le cran réduit ouvre la mi-hauteur. Toucher l'onglet déjà actif bascule entre
+* Toucher une étape depuis le cran réduit ouvre la mi-hauteur. Toucher l'étape déjà active bascule entre
   mi-hauteur et déplié.
 * Pendant la saisie d'un texte, le panneau se déplie, puis reprend sa place.
 
@@ -149,7 +174,7 @@ déplacent. Un seul choix est actif à la fois ; le reste de l'affiche ne bouge 
 | Illustration | Glisser déplace l'image ; pincer (molette sur ordinateur) l'agrandit ou la réduit, de 30 à 300 % ; un double toucher la remet ajustée et centrée. Sous 100 %, l'image laisse voir le papier : vous la posez où vous voulez sur la page. Un contour en pointillés montre sa zone (en Carte + illustration, celle de la composition : l'image n'en sort jamais). La carte reste en place. |
 | Textes | Glisser déplace le titre ou les lignes du bas (cadre en pointillés) ; la carte et l'image restent en place. « Textes » n'est jamais choisi d'office : touchez-le pour l'activer, touchez-le de nouveau pour revenir au choix d'avant. Il n'est proposé que si un bloc peut bouger (en Carte : placé ou glissé sur l'affiche). |
 
-Le choix de départ suit l'onglet ouvert (Repère : Repère ; Illustration : Illustration), sinon l'endroit touché :
+Le choix de départ suit l'étape ouverte (L'allure d'une affiche illustrée : Illustration), sinon l'endroit touché :
 en Carte + illustration, toucher l'image ouvre sur Illustration, toucher la carte sur Carte. En Illustration seule,
 seuls Illustration et Textes sont proposés.
 
@@ -170,7 +195,7 @@ Toujours visible en bas du panneau, même réduit, elle regroupe :
 | Œil, **Aperçu** | Affiche seule : masque tout ce qui recouvre l'affiche et le panneau des réglages, et passe en plein écran quand le navigateur le permet. Un toucher, Échap ou le bouton retour du téléphone ramène aux réglages, sans déplacer la carte ni poser de repère. **Loupe** : pincer, double toucher (ou double clic) et molette agrandissent l'affiche jusqu'à × 4 ; un doigt la parcourt ; au clavier, + et − zooment, 0 ajuste à l'écran et les flèches déplacent. Agrandie, l'affiche est recalculée nette (« Mise au net… ») ; un toucher ne quitte plus l'aperçu : **Ajuster à l'écran** ou **Revenir aux réglages**. |
 | **Annuler / Rétablir** | Historique des modifications (§ 11.1). |
 | **Comparer** | Apparaît après un changement de thème, d'ambiance, d'effet… : maintenez-le pour revoir l'affiche d'avant (§ 11.2). |
-| **Suivant : …** / **Exporter** | Passe à l'onglet suivant ; sur l'onglet Export, lance l'export. |
+| **Suivant : …** / **Exporter** | Passe à l'étape suivante ; à l'étape L'objet, lance l'export. |
 
 Sur un écran étroit, les boutons n'affichent que leur icône ; leur nom apparaît au survol.
 
@@ -181,13 +206,13 @@ actif s'affiche au survol) ; il s'écrit pendant un chargement, une attente ou u
 l'appareil : il n'est pas lié à l'affiche, et « Tout réinitialiser » ne le modifie pas. L'interface suit aussi la
 taille de texte choisie dans les réglages du téléphone.
 
-**Pastilles des onglets** : un point doré sur un onglet signale qu'il contient des réglages modifiés ; au survol (ou
+**Pastilles des étapes** : un point doré sur une étape signale qu'elle contient des réglages modifiés ; au survol (ou
 avec un lecteur d'écran), leur liste s'affiche (« Itinéraire : GPX actif ; Plusieurs lieux : 3 lieux »). Les sections
 repliables indiquent aussi leur nombre de réglages modifiés.
 
 ---
 
-## 4. Onglet Lieu
+## 4. Étape 2 · Le lieu
 
 ### 4.1. Rechercher une adresse ou une ville
 
@@ -244,7 +269,7 @@ au-delà de ±85°…). Si le point sort du cadre, la carte se recentre dessus.
 Le curseur **Zoom** va de 10 (une région) à 18 (quelques rues). Le cadrage est le même sur un téléphone, sur un
 ordinateur et à l'export : ce que vous voyez est ce qui sera imprimé.
 
-### 4.6. Section « Avancé » : moteur, connexion, hors ligne
+### 4.6. « À propos et dépannage » : moteur, connexion, hors ligne
 
 Cette section repliable s'ouvre d'elle-même quand elle devient utile (moteur Fichier, travail hors ligne,
 diagnostic). Elle contient :
@@ -276,7 +301,7 @@ Tout en bas, **Mesures de performance** indique les temps relevés sur votre app
 
 ---
 
-## 5. Onglet Repère
+## 5. Étape 2 · Le lieu : repère, lieux multiples, itinéraire
 
 ### 5.1. Style du repère
 
@@ -332,7 +357,7 @@ Pour un tracé exact, préférez un calculateur d'itinéraire qui exporte un GPX
 
 ---
 
-## 6. Onglet Textes
+## 6. Les textes : étapes 1 et 3
 
 L'onglet suit l'ordre « quoi, où, comment » :
 
@@ -512,7 +537,7 @@ l'ouvre pas). Elle reprend les polices détaillées (§ 6.5), l'ombre et le cont
 
 ---
 
-## 7. Onglet Style
+## 7. Étape 3 · L'allure
 
 L'onglet est en deux parties : l'**essentiel**, visible d'emblée, et **« Plus de réglages »**, une section
 repliable. Celle-ci s'ouvre d'elle-même dès qu'un réglage qu'elle contient est actif (effet, ornement, calque
@@ -545,7 +570,7 @@ message indique ce qui a changé. Tout reste modifiable ensuite, et « Annuler �
 
 ### 7.2. Thème
 
-La section **Thème** de l'onglet Style est repliée par défaut (elle rappelle le thème en cours) : touchez-la pour la
+La section **Thème** de l'étape L'allure est repliée par défaut (elle rappelle le thème en cours) : touchez-la pour la
 déplier ; son état est mémorisé. Seize thèmes, filtrables par catégorie (**Clairs**, **Sombres**, **Couleurs**) : Souvenir, Galerie Or & Noir,
 Prestige Onyx & Or, Blanc minimaliste, Crème & Encre, Nuit boréale, Sépia vintage, Sauge, Terracotta, Rose poudré,
 Automne, Marine, Encre de Chine, Plan d'architecte, Néon, Risographie.
@@ -561,7 +586,7 @@ personnalisées : aucun thème fourni ne le déclenche.
 
 ### 7.3. Polices
 
-Les polices sont dans l'onglet **Textes** (§ 6.5).
+Les polices sont à l'étape **L'allure** (§ 6.5).
 
 ### 7.4. Papier
 
@@ -707,7 +732,7 @@ titre, où l'IA doit laisser une zone calme. Il interdit tout texte et toute mar
 son image. **Copier le prompt**, collez-le dans votre IA, répondez à ses questions, puis touchez **« J'ai mon
 image : l'importer »**.
 
-> **Astuce** — Choisissez le format et l'orientation (onglet Export) *avant* de copier le prompt : les proportions
+> **Astuce** — Choisissez le format et l'orientation (étape L'objet) *avant* de copier le prompt : les proportions
 > demandées à l'IA en dépendent.
 
 ### 9.3. Étape « Image »
@@ -735,7 +760,7 @@ améliore la note, mais n'invente aucun détail.
 déplacement et pincement sur l'aperçu (**Modifier**, choix Illustration, § 3.3), **Recentrer**.
 
 **Retouches** : luminosité, contraste et saturation (−50 à +50), **filtre vintage** (aucun, léger, marqué),
-**Grain**, **Aplats** (couleurs réduites, effet sérigraphie). **Papier jauni** est rangé avec le papier, onglet
+**Grain**, **Aplats** (couleurs réduites, effet sérigraphie). **Papier jauni** est rangé avec le papier, étape
 Style (§ 7.4).
 
 Sur l'aperçu, les boutons flottants **+**, **−** et **Recentrer** agissent sur l'illustration. Sur téléphone,
@@ -798,11 +823,11 @@ retouches sont conservés.
 
 ---
 
-## 10. Onglet Export
+## 10. Étape 4 · L'objet
 
 ### 10.1. Relecture : ce qui a changé
 
-En tête de l'onglet, la liste des réglages qui s'écartent des valeurs par défaut, partie par partie (repère, lieux,
+En tête de l'étape, la liste des réglages qui s'écartent des valeurs par défaut, partie par partie (repère, lieux,
 itinéraire, image, typographie, positions et tailles des textes, papier, couleurs, effets, ornements, ciel, tracé et
 calques, rendu), en clair : « Effets de tracé : Trait crayon · Lueur ». Le lieu, le cadrage, vos textes,
 le gabarit et le thème ne sont pas comptés. **Voir** ouvre le réglage ; **Réinitialiser** ne rétablit que cette
@@ -914,7 +939,7 @@ cadrage ne l'efface pas.
 
 ### 11.3. Réinitialiser
 
-Le bouton **Tout réinitialiser**, en bas de la relecture de l'onglet Export (§ 10.1), rétablit tous les réglages par défaut : lieu (Blois) et cadrage, gabarit, thème, couleurs,
+Le bouton **Tout réinitialiser**, en bas de la relecture de l'étape L'objet (§ 10.1), rétablit tous les réglages par défaut : lieu (Blois) et cadrage, gabarit, thème, couleurs,
 repère, polices, textes, marge, épaisseurs et calques, et le moteur revient au Vectoriel GPU. Un premier appui
 affiche « Confirmer ? » pendant 4 s ; un second réinitialise. Sont conservés : l'accord aux services tiers, les données
 importées (repassez au moteur Fichier pour les retrouver), Mes affiches, les illustrations et la taille de
@@ -931,7 +956,7 @@ des textes…), utilisez son bouton **Réinitialiser** dans la relecture.
 | Ctrl / ⌘ + Maj + Z, Ctrl + Y | Rétablir | Hors des champs de texte |
 | Ctrl / ⌘ + S | Enregistrer dans Mes affiches | Partout |
 | Ctrl / ⌘ + V | Coller une illustration | Modes illustrés, hors des champs de texte |
-| ← → / Début / Fin | Changer d'onglet | Sur la barre d'onglets |
+| ← → / Début / Fin | Changer d'étape | Sur la barre des étapes |
 | ↑ ↓ | Agrandir ou réduire le panneau | Sur la poignée (téléphone) |
 | Flèches (Maj : × 5) | Déplacer la carte de 10 % (50 %) | Carte du moteur Fichier, atteinte par Tab |
 | + / − | Zoomer d'un demi-cran | Carte du moteur Fichier |
@@ -973,7 +998,7 @@ Fichier avec un fichier déjà téléchargé. Le mode Illustration fonctionne au
 ## 14. Astuces
 
 * **Commencer vite** : choisissez une ambiance, puis changez seulement le lieu et les textes.
-* **Avant l'export final**, jetez un œil à l'onglet Textes : un texte réduit y est signalé en orange.
+* **Avant l'export final**, jetez un œil aux textes (étape L'histoire) : un texte réduit y est signalé en orange.
 * **Un cadrage précis** : zoomez au maximum, posez le repère, puis dézoomez jusqu'au cadrage voulu. Le repère ne
   bouge pas avec la carte.
 * **Comparer deux thèmes** : appliquez-en un, puis maintenez « Comparer » pour revoir le précédent.

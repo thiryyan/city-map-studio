@@ -50,5 +50,20 @@ test('ambiance, thème et police changent l\'affiche et s\'annulent', async ({pa
   expect(await st('JSON.stringify([st.style.theme, st.style.typography.font, st.style.layout])')).toBe(start);
   expect(await poster(page)).toBe(p0);
   await expect(page.locator('#bRedo')).toBeEnabled();
+
+  // Inspecteur : en Modifier, un toucher court sur le titre ouvre L'histoire, section Titre (champ du titre au focus)
+  await tab(page, 'object');
+  await page.locator('#bEdit').click(); await page.waitForTimeout(600);   // le panneau se réduit, l'affiche s'agrandit
+  const at = await page.evaluate(() => {
+    const e = (window as any).__cms.journal.find((x: any) => x.kind === 'title'), cv = document.getElementById('cvOver') as HTMLCanvasElement, r = document.getElementById('poster')!.getBoundingClientRect();
+    return {x: r.left + (e.bbox.x1 + e.bbox.x2) / 2 * r.width / cv.width, y: r.top + (e.bbox.y1 + e.bbox.y2) / 2 * r.height / cv.height, section: e.section};
+  });
+  expect(at.section).toBe('story.title');
+  // Le journal donne aussi un libellé à chaque élément, sur la couche d'accessibilité de l'aperçu
+  await expect(page.getByRole('button', {name: /^Titre : .+, toucher pour modifier$/})).toHaveCount(1);
+  await page.touchscreen.tap(at.x, at.y);
+  await expect(page.getByRole('tab', {name: 'L’histoire'})).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('input[data-k="texts.title"]')).toBeFocused();
+  expect(await page.evaluate(() => (window as any).__cms.ui.framing)).toBe(false);   // la Modification est refermée : le panneau est libre
   expect(pageErrors).toEqual([]);
 });

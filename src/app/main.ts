@@ -28,6 +28,8 @@ import '../features/palette.js';
 import '../features/saves.js';
 import '../features/route.js';
 import '../ui/panel.js';
+import {entryAt, initInspector} from '../ui/inspector.js';
+import {journalEntries} from '../core/journal.js';
 import '../ui/illustration.js';
 import '../features/export.js';
 import {AMBIANCES, FONTS, THEMES} from '../content/config.js';
@@ -72,7 +74,7 @@ import {ready} from '../render/illustration-image.js';
 import {consent, updateConsentInfo} from '../services/consent.js';
 import {dlgCancel, initDialogs} from '../ui/dialogs.js';
 import {mlLib, mlMap, osmData} from '../map/map-state.js';
-import {doc, rawDoc, savedEngine, setEngineValue, ui} from '../core/doc/state.js';
+import {doc, forgetSavedEngine, rawDoc, ui} from '../core/doc/state.js';
 import {normDoc} from '../core/doc/schema.js';
 import {parseDoc} from '../core/doc/poster-doc.js';
 // ---------- Démarrage ----------
@@ -82,11 +84,11 @@ async function boot(){
   const stored=await loadStorage();
   if(stored.doc) replaceState(stored.doc);
   initWelcome(!!stored.doc);
-  buildUI(); initIllustration(); routeModule.init(); initSaves(); initSheet(); dependentSettings.init(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
+  buildUI(); initInspector(); initIllustration(); routeModule.init(); initSaves(); initSheet(); dependentSettings.init(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
   $('bConsentYes').onclick=giveConsent; $('bConsentFile').onclick=declineConsent; updateConsentInfo();
   dlgCancel.consent=declineConsent; initDialogs();
   showEnvWarning();
-  if(savedEngine()==='file') setEngineValue('maplibre');   // un fichier importé n'est pas conservé entre deux sessions
+  forgetSavedEngine();   // le moteur n'est plus une préférence : le moteur GPU démarre à chaque ouverture (#126)
   syncInputs();
   hist.cur=histSnap(); adoptHistory(stored.history);   // historique repris s'il correspond à l'affiche relue (#16)
   hist.quietUntil=Date.now()+2500; updateHistUI();   // l'état chargé est le point de départ des nouvelles étapes
@@ -110,7 +112,7 @@ async function boot(){
   if(!(ok && ui.engine==='maplibre' && consent)) requestAnimationFrame(()=>perf.ready(ui.engine==='file'?'moteur Fichier':'aperçu sans carte'));
   perf.watchFrames($('slot')); perfPanel.init();
   pwa.install();
-  if(TEST_HOOKS) window.__cms={illusReady:ready,perfText:perfPanel.text,saved:savedCurrent,savedList,get mlMap(){return mlMap},buildStyle,hatchTile,get welcomeDone(){return welcomeDone},get ui(){return ui},setLayout,setOrient,setFormat,setFileType,setDedWrap,exportSpec,exportInWorker,exportOnPage,workerAvailable,variantsTrial,composeInto,dedLines,renderMaplibreOffscreen,set glMaxTest(v: number){setGlMaxTest(v)},applyAmbiance,applyOccasion,setActivePlace,parseGpx,fitRoute,encodeShare,decodeShare,altAz,skyTime,contrast,THEMES,FONTS,AMBIANCES,composePoster,posterDims,saveCurrent,loadSaves,restoreSave,importConfigFile,applyConfig,textureBase,placeAt,addPlace,undo,redo,get hist(){return hist},frDate,isoFromFr,showTab,setSheet,setFraming,doc:rawDoc,drawPoster,dms,geom,parseOsm,stitch,setEngine,exportPoster,importText,runDiagnostics,ENV,get osmData(){return osmData},get mlLib(){return mlLib},parseCoords,get consent(){return consent},resetAll,pwa};
+  if(TEST_HOOKS) window.__cms={get journal(){return journalEntries.value},entryAt,illusReady:ready,perfText:perfPanel.text,saved:savedCurrent,savedList,get mlMap(){return mlMap},buildStyle,hatchTile,get welcomeDone(){return welcomeDone},get ui(){return ui},setLayout,setOrient,setFormat,setFileType,setDedWrap,exportSpec,exportInWorker,exportOnPage,workerAvailable,variantsTrial,composeInto,dedLines,renderMaplibreOffscreen,set glMaxTest(v: number){setGlMaxTest(v)},applyAmbiance,applyOccasion,setActivePlace,parseGpx,fitRoute,encodeShare,decodeShare,altAz,skyTime,contrast,THEMES,FONTS,AMBIANCES,composePoster,posterDims,saveCurrent,loadSaves,restoreSave,importConfigFile,applyConfig,textureBase,placeAt,addPlace,undo,redo,get hist(){return hist},frDate,isoFromFr,showTab,setSheet,setFraming,doc:rawDoc,drawPoster,dms,geom,parseOsm,stitch,setEngine,exportPoster,importText,runDiagnostics,ENV,get osmData(){return osmData},get mlLib(){return mlLib},parseCoords,get consent(){return consent},resetAll,pwa};
   // Façade de test (#102, lot 4b) : les noms que les tests utilisent directement, exposés sur window en mode ?test
   // seulement. Le site construit n'a plus aucun nom global (script enveloppé dans une fonction) : cette liste est la
   // seule dépendance des tests envers la portée de l'application, et suivra la conversion en modules ES.

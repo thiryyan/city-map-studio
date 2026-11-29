@@ -481,3 +481,10 @@ h2.step-head small{display:block;color:var(--mut);font-weight:400;font-size:.812
 .nextstep:empty{display:none}
 .aboutlink{display:flex;justify-content:center;padding:6px 0 18px}
 .block{margin:0}
+#inspect-layer ul{list-style:none;margin:0;padding:0}
+.inspect-hit{position:absolute;padding:0;margin:0;border:0;background:none;pointer-events:none;opacity:0}
+.inspect-hit:focus-visible{opacity:1;outline:2px solid var(--acc2);outline-offset:2px}
+.inspect-flash{position:absolute;z-index:6;pointer-events:none;border:2px solid var(--acc2);border-radius:4px;box-shadow:0 0 0 2px #0009;animation:inspectflash .9s ease-out forwards}
+@keyframes inspectflash{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.inspect-flash{animation:none}}
+#inspect-layer{position:absolute;inset:0;pointer-events:none}

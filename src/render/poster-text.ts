@@ -6,6 +6,7 @@ import {FONTS} from '../content/config.js';
 import {textLine} from '../core/geo/geo.js';
 import {Ctx, GlyphFn, Opts, Row} from './poster-types.js';
 import {paint} from './poster-paint.js';
+import {journal} from './layout-journal.js';
 // ---------- Typographie ----------
 /** Police d'un rôle : 'title' (titre) ou texte (autres lignes). Une police manuscrite ne sert qu'aux lignes
  *  d'émotion (dédicace, noms, légendes des lieux) : sous-titre, coordonnées, date et légende prennent la police du titre. */
@@ -48,15 +49,6 @@ export const setFitSink = (v: Record<string, number> | null) => { fitSink = v; }
 const FIT_WARN=0.9;
    // en deçà de 10 % de réduction, pas d'avertissement
 export function noteFit(k: string,f: number){ if(fitSink && k && f<FIT_WARN) fitSink[k]=Math.min(fitSink[k]??1,f); }
-/** Emprise des textes et repères, relevée pendant le rendu de l'aperçu quand ui.inkSink est un tableau (zone de sécurité, #60).
- *  Boîte en px du canevas (transformation courante appliquée) ; les jambages sous la ligne de base sont ignorés. */
-export const ink = {
-  box(ctx: Ctx,k: string,x1: number,y1: number,x2: number,y2: number){
-    const m=ctx.getTransform(), P=[[x1,y1],[x2,y1],[x1,y2],[x2,y2]].map(([x,y])=>[m.a*x+m.c*y+m.e, m.b*x+m.d*y+m.f]);
-    const xs=P.map(p=>p[0]), ys=P.map(p=>p[1]);
-    ui.inkSink!.push({k, x1:Math.min(...xs), y1:Math.min(...ys), x2:Math.max(...xs), y2:Math.max(...ys)});
-  }
-};
 /** Mode Carte : style des textes de l'affiche (#74) appliqué aux lignes du gabarit pendant leur dessin (ui.textFx, posé par
  *  drawPosterAt) : couleur des lettres, ombre et contour proportionnés à la taille, police Vintage du titre. La mention des
  *  sources (sans clé de ligne) n'est pas concernée. */
@@ -91,7 +83,7 @@ export function drawText(ctx: Ctx, t: string, x: number, y: number, o: Opts){
     pass((g: string,gx: number,gy: number)=>ctx.strokeText(g,gx,gy),0,0); ctx.restore(); }
   ctx.fillStyle=paint(o.color);
   pass((g: string,gx: number,gy: number)=>ctx.fillText(g,gx,gy),0,0);
-  if(ui.inkSink) ink.box(ctx,o.ink||o.key||'text',sx,y-size*0.75,sx+w,y);
+  if(ui.journal) journal.box(ctx,o.ink||o.key||'text',sx,y-size*0.75,sx+w,y);
   return w;
 }
 /** Dessine bout à bout plusieurs segments de tailles différentes, alignés sur la même ligne de base,
@@ -103,7 +95,7 @@ export function drawRun(ctx: Ctx, parts: Opts[], x: number, y: number, o: Opts){
   let tot=ws.reduce((a,b)=>a+b,0), f=1;
   if(o.maxW && tot>o.maxW){ f=o.maxW/tot; parts.forEach(p=>(p.keys||[p.key]).forEach((k: string)=>noteFit(k,f))); }
   let sx = o.align==='right' ? x-tot*f : o.align==='center' ? x-tot*f/2 : x;
-  if(ui.inkSink) ink.box(ctx,o.ink||parts.find(p=>p.key)?.key||parts.find(p=>p.keys)?.keys[0]||'text',sx,y-Math.max(...parts.map(p=>p.size))*f*0.75,sx+tot*f,y);
+  if(ui.journal) journal.box(ctx,o.ink||parts.find(p=>p.key)?.key||parts.find(p=>p.keys)?.keys[0]||'text',sx,y-Math.max(...parts.map(p=>p.size))*f*0.75,sx+tot*f,y);
   ctx.fillStyle=paint(o.color); ctx.textBaseline='alphabetic'; ctx.textAlign='left';
   parts.forEach((p,i)=>{ ctx.font=fontStr(p.size*f,p); const sz=p.size*f;
     if(fx?.shadow){ ctx.fillStyle=fx.shadow; ctx.fillText(p.t,sx+fx.off*0.008*sz,y+fx.off*0.008*sz); }

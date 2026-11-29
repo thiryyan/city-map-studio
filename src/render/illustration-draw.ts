@@ -1,7 +1,8 @@
 /* City Map Studio — Dessin des modes illustrés : plaques, blocs de texte, bande, composition Carte + illustration (extrait de features/illustration.ts, #119). */
 import {sortLines} from '../core/order.js';
 import {clamp, clipMap, shapeD, strokeShape, textLine, type Geom, type Rect} from '../core/geo/geo.js';
-import {doc} from '../core/scene.js';
+import {doc, ui} from '../core/scene.js';
+import {journal} from './layout-journal.js';
 import {attributionText, drawHalo, drawOrnaments} from './poster-ornaments.js';
 import {drawMarkers} from './poster-marker.js';
 import {drawText, tScale} from './poster-text.js';
@@ -121,6 +122,7 @@ export function drawSeal(ctx: Ctx, S: Opts, ink: string){
 /** Dessine un bloc mis en page par textLayout (coordonnées de sa zone), avec sa présentation ; col : couleur des lettres */
 export function drawBlock(ctx: Ctx, b: Opts, U: number, col: string){
   const c=doc.style.colors, d=b.deco||'plain', ink=plateInk(col), r=b.box;
+  if(ui.journal && d!=='plain') journal.box(ctx,'plate:'+(b.role||'bloc'),r.x,r.y,r.x+r.w,r.y+r.h,'plate');
   // fond des plaques à fond papier (cartouche, bandeau, étiquette) : couleur et opacité réglables ; encre lisible sur ce fond
   const PL=doc.style.typography.illusText.plate||{}, bg=PL.fill && PL.fill!=='auto' ? PL.fill : c.paper, fillC=hexA(bg)(PL.alpha??0.92), pink=plateInk(col,bg);
   if(d==='cartouche'){
