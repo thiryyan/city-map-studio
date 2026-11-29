@@ -20,7 +20,7 @@ import {bumpThumbs} from '../core/thumbs.js';
 import {loadFonts} from '../render/fonts.js';
 import {MAX_BYTES, MIN_SIDE, PREV_SIDE, encode, gc, sha256, store, toCanvas} from '../storage/illustration-images.js';
 import {cache, placement, ready, resample} from '../render/illustration-image.js';
-import {IMG, Opts, WIKI_KEY, refOf} from '../core/illustration-state.js';
+import {IMG, WIKI_KEY, refOf} from '../core/illustration-state.js';
 import {bumpIllus, illusError} from '../core/illustration-signals.js';
 import {exportBlocked} from '../core/ui-signals.js';
 import {FADE_STOP} from '../render/illustration-draw.js';
@@ -183,7 +183,7 @@ export function applyMode(){
   if(m!=='map-illustration' && IS.step==='compo') IS.step='prompt';
   exportState(); placeHit(); applyFade(); if(m==='map'){ IS.hitInfo=null; } placeHits();
 }
-export function setStep(v: string){
+export function setStep(v: typeof IS.step){
   IS.step=v; bumpIllus();
 }
 /** L'image, ses réglages et la qualité d'impression se déduisent de l'état (src/ui/step-illustration.tsx) : on le signale */
@@ -211,7 +211,7 @@ export async function pasteImage(){
 }
 /** Composition (Carte + illustration) : côte à côte impose le paysage ; une autre composition rend l'orientation d'avant (#77) */
 let coteFrom: string | null=null;
-export function setMix(f: string,v: string){ update(()=>{ const was=doc.illustration.mix.compo; update(_s=>{ (_s.illustration.mix as Opts)[f]=v; });
+export function setMix(f: string,v: string){ update(()=>{ const was=doc.illustration.mix.compo; update(_s=>{ (_s.illustration.mix as Record<string, string>)[f]=v; });
   if(f==='compo' && v==='side-by-side' && doc.output.orientation!=='landscape'){ coteFrom=doc.output.orientation; setOrient('landscape'); toast('Côte à côte : affiche passée en paysage'); }
   else if(f==='compo' && was==='side-by-side' && v!=='side-by-side' && coteFrom && doc.output.orientation==='landscape'){ setOrient(coteFrom); toast('Affiche revenue en portrait'); }
   if(f==='compo' && v!=='side-by-side') coteFrom=null;

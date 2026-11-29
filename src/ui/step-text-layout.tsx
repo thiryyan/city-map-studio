@@ -18,9 +18,8 @@ import {applyField} from './field.js';
 import {COL_NAMES, DECO_HINTS, DECO_NAMES, DECO_TIPS, POS_ARROWS, POS_NAMES, PRESETS, SW_FILL, SW_OUTLINE, SW_PLATE, SW_SHADOW, SW_TEXT, TPL_NAMES, TPL_TIPS, setDeco, setPos, setTpl, setZone} from './illustration-text.js';
 import {syncMore} from './more-sections.js';
 
-type Opts = Record<string, any>;
 const wrote = () => { scheduleOver(); saveState(); };
-const setTyp = (f: string, v: string) => { update(s => { (s.style.typography.illusText as Opts)[f] = v; }); wrote(); };
+const setTyp = (f: string, v: string) => { update(s => { (s.style.typography.illusText as unknown as Record<string, string>)[f] = v; }); wrote(); };
 const setPlate = (f: string, v: unknown) => { update(s => (s.style.typography.illusText.plate = {...doc.style.typography.illusText.plate, [f]: v})); wrote(); };
 
 /** Pastilles de couleur : « Auto » (avec la couleur qu'elle donne), choix de la liste, couleur libre */
@@ -38,7 +37,7 @@ function Swatches({id, labelId, list, current, onPick, autoBg, labelPrefix = '',
 
 /** Position, présentation (et mise en forme) d'un bloc : « title » ou « foot » */
 function Block({k}: {k: 'title' | 'foot'}) {
-  const P: Opts = posOf(), map = doc.kind === 'map', mix = doc.kind === 'map-illustration', title = k === 'title';
+  const P = posOf(), map = doc.kind === 'map', mix = doc.kind === 'map-illustration', title = k === 'title';
   const vig = mix && doc.illustration.mix.compo === 'vignette', cur = P.deco?.[k] || 'plain', why = decoWhy(k, cur);
   const free = title ? P.free : P.ffree, pos = title ? P.pos : P.fpos, auto = !free && (title ? map && pos === 'auto' : pos === 'auto');
   const inLay = map && !mapMoved()[k] && !(title && doc.style.layout === 'typo');
@@ -84,7 +83,7 @@ function Block({k}: {k: 'title' | 'foot'}) {
 /** Mises en page des textes : prêtes, par bloc, avertissement, couleur des lettres */
 export function TextLayout() {
   parts.style.value; parts.illustration.value; revision.value;
-  const R = textStyle(), T: Opts = doc.style.typography.illusText, list = PRESETS.filter(([, on]) => on(doc));
+  const R = textStyle(), T = doc.style.typography.illusText, list = PRESETS.filter(([, on]) => on(doc));
   useEffect(() => { syncMore(); });   // « Plus de réglages » s'ouvre d'office quand un de ses réglages est actif
   const plates = ['title', 'foot'].some(k => ['cartouche', 'banner', 'label', 'capsule', 'rules'].includes(decoOf(k)));
   return <>
@@ -108,7 +107,7 @@ export function TextLayout() {
 /** Ombre, contour et plaques (fond et trait) */
 export function TextFx() {
   parts.style.value; revision.value;
-  const T: Opts = doc.style.typography.illusText, R = textStyle(), P = T.plate, c = doc.style.colors;
+  const T = doc.style.typography.illusText, R = textStyle(), P = T.plate, c = doc.style.colors;
   const fillOwn = P.fill !== 'auto' && !SW_FILL.some(([x]) => x === P.fill), colOwn = P.color !== 'auto' && !SW_PLATE.some(([x]) => x === P.color);
   const k1 = (v: number) => '× ' + String(v).replace('.', ',');
   return <>

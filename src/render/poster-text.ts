@@ -3,21 +3,21 @@ import {context2d, createCanvas, fontFaces} from '../core/canvas.js';
 import {sortLines} from '../core/order.js';
 import {doc, ui} from '../core/scene.js';
 import {FONTS} from '../content/config.js';
-import {textLine} from '../core/geo/geo.js';
-import {Ctx, GlyphFn, Opts, Row} from './poster-types.js';
+import {textLine, type Rect} from '../core/geo/geo.js';
+import {CartoucheBox, Ctx, DedOpts, GlyphFn, RunOpts, RunPart, Row, TextOpts} from './poster-types.js';
 import {paint} from './poster-paint.js';
 import {journal} from './layout-journal.js';
 // ---------- Typographie ----------
 /** Police d'un rôle : 'title' (titre) ou texte (autres lignes). Une police manuscrite ne sert qu'aux lignes
  *  d'émotion (dédicace, noms, légendes des lieux) : sous-titre, coordonnées, date et légende prennent la police du titre. */
 const SCRIPT_KEYS=['dedication','names','label1','label2'];
-export function fontKey(role: string,key?: string){
+export function fontKey(role?: string,key?: string){
   if(role==='title') return doc.style.typography.fontTitle||doc.style.typography.font;
   if(FONTS[doc.style.typography.font]?.script && !SCRIPT_KEYS.includes(key as string)) return (doc.style.typography.fontTitle && !FONTS[doc.style.typography.fontTitle]?.script) ? doc.style.typography.fontTitle : 'serif';
   return doc.style.typography.font;
 }
-export function fontOf(role: string,key?: string){ return FONTS[fontKey(role,key)]||FONTS.serif; }
-export function fontStr(size: number, o: Opts={}){const f=o.fk ? FONTS[o.fk] : fontOf(o.role,o.key); return `${o.italic&&!f.script?'italic ':''}${o.weight||f.weight||400} ${size*(f.scale||1)}px ${f.fam}`}
+export function fontOf(role?: string,key?: string){ return FONTS[fontKey(role,key)]||FONTS.serif; }
+export function fontStr(size: number, o: Partial<TextOpts>={}){const f=o.fk ? FONTS[o.fk] : fontOf(o.role,o.key); return `${o.italic&&!f.script?'italic ':''}${o.weight||f.weight||400} ${size*(f.scale||1)}px ${f.fam}`}
 /** Graphèmes d'un texte (ce que le lecteur voit comme un caractère : « é » décomposé, émoji composé, drapeau) :
  *  l'interlettrage les trace d'un bloc, jamais un signe combinant isolé. Repli sans Intl.Segmenter : NFC puis points de code.
  *  Largeurs mises en cache par police (l'aperçu redessine les mêmes lettres à chaque image). */
@@ -48,14 +48,14 @@ export const setFitSink = (v: Record<string, number> | null) => { fitSink = v; }
    // modules ES : réaffectation depuis preview.ts (#102)
 const FIT_WARN=0.9;
    // en deçà de 10 % de réduction, pas d'avertissement
-export function noteFit(k: string,f: number){ if(fitSink && k && f<FIT_WARN) fitSink[k]=Math.min(fitSink[k]??1,f); }
+export function noteFit(k: string | undefined,f: number){ if(fitSink && k && f<FIT_WARN) fitSink[k]=Math.min(fitSink[k]??1,f); }
 /** Mode Carte : style des textes de l'affiche (#74) appliqué aux lignes du gabarit pendant leur dessin (ui.textFx, posé par
  *  drawPosterAt) : couleur des lettres, ombre et contour proportionnés à la taille, police Vintage du titre. La mention des
  *  sources (sans clé de ligne) n'est pas concernée. */
 export const textFx = {
-  styled(o: Opts){
+  styled(o: TextOpts){
     const fx=ui.textFx; if(!fx || !o.key) return o;
-    const q: Opts={...o,color:fx.color}, sz=o.size||0;
+    const q: TextOpts={...o,color:fx.color}, sz=o.size||0;
     if(fx.vint && o.role==='title') q.fk='bebas';
     if(fx.shadow) q.shadow={color:fx.shadow, dx:fx.off*0.008*sz, dy:fx.off*0.008*sz};
     if(fx.outline) q.stroke={color:fx.outline, w:Math.max(1,0.035*sz)};
@@ -66,7 +66,7 @@ export const textFx = {
  *  Une police manuscrite n'est jamais mise en capitales ni espacée.
  *  Options des modes illustrés : fk (police imposée, clé de FONTS), shadow {color, dx, dy} (ombre décalée, nette),
  *  stroke {color, w} (contour des lettres, sous le remplissage). */
-export function drawText(ctx: Ctx, t: string, x: number, y: number, o: Opts){
+export function drawText(ctx: Ctx, t: string, x: number, y: number, o: TextOpts){
   if(!t) return 0;
   o=textFx.styled(o);
   const F=o.fk ? FONTS[o.fk] : fontOf(o.role,o.key);
@@ -88,14 +88,14 @@ export function drawText(ctx: Ctx, t: string, x: number, y: number, o: Opts){
 }
 /** Dessine bout à bout plusieurs segments de tailles différentes, alignés sur la même ligne de base,
  *  avec une réduction commune s'ils dépassent maxW. parts : [{t, size, key, italic, role}] ; renvoie la largeur. */
-export function drawRun(ctx: Ctx, parts: Opts[], x: number, y: number, o: Opts){
+export function drawRun(ctx: Ctx, parts: RunPart[], x: number, y: number, o: RunOpts){
   parts=parts.filter(p=>p.t).map(p=>({...p,fk:textFx.styled(p).fk})); if(!parts.length) return 0;
   const fx=ui.textFx; if(fx) o={...o,color:fx.color};   // mode Carte : style des textes (#74)
   const ws=parts.map(p=>{ ctx.font=fontStr(p.size,p); return ctx.measureText(p.t).width; });
   let tot=ws.reduce((a,b)=>a+b,0), f=1;
-  if(o.maxW && tot>o.maxW){ f=o.maxW/tot; parts.forEach(p=>(p.keys||[p.key]).forEach((k: string)=>noteFit(k,f))); }
+  if(o.maxW && tot>o.maxW){ f=o.maxW/tot; parts.forEach(p=>(p.keys||[p.key]).forEach(k=>noteFit(k,f))); }
   let sx = o.align==='right' ? x-tot*f : o.align==='center' ? x-tot*f/2 : x;
-  if(ui.journal) journal.box(ctx,o.ink||parts.find(p=>p.key)?.key||parts.find(p=>p.keys)?.keys[0]||'text',sx,y-Math.max(...parts.map(p=>p.size))*f*0.75,sx+tot*f,y);
+  if(ui.journal) journal.box(ctx,o.ink||parts.find(p=>p.key)?.key||parts.find(p=>p.keys)?.keys?.[0]||'text',sx,y-Math.max(...parts.map(p=>p.size))*f*0.75,sx+tot*f,y);
   ctx.fillStyle=paint(o.color); ctx.textBaseline='alphabetic'; ctx.textAlign='left';
   parts.forEach((p,i)=>{ ctx.font=fontStr(p.size*f,p); const sz=p.size*f;
     if(fx?.shadow){ ctx.fillStyle=fx.shadow; ctx.fillText(p.t,sx+fx.off*0.008*sz,y+fx.off*0.008*sz); }
@@ -112,7 +112,7 @@ const measCtx=context2d(createCanvas(1,1)), wrapCache=new Map();
 fontFaces?.addEventListener?.('loadingdone',()=>wrapCache.clear());
    // mesures refaites avec les vraies polices
 /** Largeur d'un texte (en U) pour une taille donnée (en U) */
-function measU(t: string,sizeU: number,o: Opts){ measCtx!.font=fontStr(sizeU*1000,o); return measCtx!.measureText(t).width/1000; }
+function measU(t: string,sizeU: number,o: Partial<TextOpts>){ measCtx!.font=fontStr(sizeU*1000,o); return measCtx!.measureText(t).width/1000; }
 /** Coupure en deux lignes la plus équilibrée (à l'espace qui rend la plus longue ligne la plus courte) ; null pour un seul mot */
 function splitBalanced(ctx: Ctx,t: string){
   let best=null;
@@ -122,7 +122,7 @@ function splitBalanced(ctx: Ctx,t: string){
 }
 /** Lignes de la dédicace (réglage doc.style.typography.dedWrap : 'auto' | 'one-line' | 'two-lines'). sizeU, maxWU : taille et largeur disponible en U ;
  *  o.extraU : largeur occupée à côté sur la même ligne (noms du gabarit Souvenir). Renvoie {lines, w : ligne la plus longue (U)}. */
-export function dedLines(t: string,sizeU: number,maxWU: number,o: Opts={}){
+export function dedLines(t: string,sizeU: number,maxWU: number,o: DedOpts={}){
   if(!t) return {lines:[],w:0};
   const mode=doc.style.typography.dedWrap||'auto', fo={key:'dedication',italic:!!o.italic}, extra=o.extraU||0;
   const key=[t,sizeU,maxWU,extra,mode,fontStr(1,fo)].join('|'); if(wrapCache.has(key)) return wrapCache.get(key);
@@ -175,10 +175,10 @@ export const POLA_ROWS: Row[]=[
 /** Cartouche centré : les lignes masquées ou vides sont retirées et les suivantes remontent.
  *  box : {cx, maxW, y0, avail, mode, rows} ; mode 'bottom' (Fondu : calé en bas, grandit vers le haut) ou 'center'.
  *  Si les tailles choisies dépassent la hauteur disponible, tout le bloc est réduit pour tenir. */
-export function drawCartouche(ctx: Ctx, U: number, box: Opts){
+export function drawCartouche(ctx: Ctx, U: number, box: CartoucheBox){
   const c=doc.style.colors, cx=box.cx, maxW=box.maxW, avail=box.avail;
   const rows=((box.rows||CART_ROWS) as Row[]).filter(([k])=>!(box.only && !box.only.includes(k)))
-    .map(([k,d,o]): [string, number, Opts, string]=>[textLine(k),d,{...o,size:o.size*U,maxW:maxW*(o.narrow||1),key:k},k]).filter(([txt])=>txt);
+    .map(([k,d,o]): [string, number, TextOpts, string]=>[textLine(k),d,{...o,size:o.size*U,maxW:maxW*(o.narrow||1),key:k},k]).filter(([txt])=>txt);
   if(!rows.length) return;
   // Ordre des lignes choisi (Textes, Plus de réglages) : chaque ligne garde son style et son écart
   const ord=sortLines(rows.map(r=>r[3]),doc); rows.sort((a,b)=>ord.indexOf(a[3])-ord.indexOf(b[3]));
@@ -201,7 +201,7 @@ export function drawCartouche(ctx: Ctx, U: number, box: Opts){
   }
 }
 /** Gabarit « Affiche de voyage » : ville en très grand, alignée à gauche, informations en dessous */
-export function drawTravelText(ctx: Ctx, U: number, b: Opts){
+export function drawTravelText(ctx: Ctx, U: number, b: Rect){
   const c=doc.style.colors, x=b.x, R=b.x+b.w;
   let y=b.y+(b.h-0.37*U)/2+0.155*U; if(b.h>0.6*U) y=b.y+b.h-0.215*U;   // colonne paysage : bloc en bas
   drawText(ctx,textLine('title'),x,y,{size:0.15*U*tScale('title'),spacing:0.02,upper:true,role:'title',key:'title',align:'left',color:c.text,maxW:b.w});

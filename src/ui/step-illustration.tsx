@@ -179,7 +179,7 @@ function Image(_: {rev: number}) {
 
 export function IllustrationSection() {
   const rev = illusRev.value + revision.value;   // état de l'illustration (IS) et réglages dépendants du type d'affiche ; passé aux blocs pour qu'ils se redessinent
-  const sub = IS.step as string;
+  const sub = IS.step;
   return <>
     <Segmented id="illusStepSeg" label="Étape de l'illustration" value={sub} onChange={v => setStep(v)}
       options={[{value: 'compo', label: 'Composition', class: 'mixonly'}, {value: 'prompt', label: 'Prompt'}, {value: 'image', label: 'Image'}]} />

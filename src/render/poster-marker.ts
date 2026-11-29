@@ -3,7 +3,7 @@ import {journal} from './layout-journal.js';
 import {doc, ui} from '../core/scene.js';
 import {project, type Rect} from '../core/geo/geo.js';
 import {MARKER_BASE} from '../content/config.js';
-import {Ctx, MapView, Opts} from './poster-types.js';
+import {Ctx, MapView, MarkerOpts} from './poster-types.js';
 import {foilCtx, foilGradient} from './poster-paint.js';
 // ---------- Repères vectoriels (unité : rayon r) ----------
 const STAR_D=(()=>{ let d=''; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, r=i%2?0.42:1; d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(3)+','+(r*Math.sin(a)+0.08).toFixed(3); } return d+'Z'; })();
@@ -31,7 +31,7 @@ function markerPath(ctx: Ctx, style: string){
     ctx.closePath();
   }
 }
-export function drawMarker(ctx: Ctx, x: number, y: number, size: number, o: Opts){
+export function drawMarker(ctx: Ctx, x: number, y: number, size: number, o: MarkerOpts){
   const r=size/2, col=o.color, fill=o.fill;
   ctx.save(); ctx.translate(x,y); ctx.scale(r,r); ctx.globalAlpha=o.opacity;
   ctx.lineJoin='round'; ctx.lineCap='round';

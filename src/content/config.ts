@@ -104,7 +104,9 @@ const MARKERS = [['heart-geo','Cœur géo.'],['dot','Point'],['heart','Cœur'],[
 // Papier : texture générée par le code (aucune image), appliquée à l'aperçu et à l'export
 const TEXTURES=[['none','Lisse'],['grain','Grain'],['watercolor','Aquarelle'],['kraft','Kraft'],['canvas','Toile'],['aged','Ancien']];
 // Ambiances : thème + duo de polices + gabarit + repère (+ papier, effets fx, ornements orn, plis) ; les textes et le lieu sont conservés
-const AMBIANCES: [string, string, Record<string, any>][]=[
+/** Ambiance : réglages posés d'un toucher (thème, polices, gabarit, repère, papier, effets, ornements, plis) */
+export interface Ambiance { theme: string; font: string; fontTitle: string; layout: string; markerStyle: string; texture: string; fx?: Record<string, boolean>; orn?: Record<string, boolean>; folds?: boolean }
+const AMBIANCES: [string, string, Ambiance][]=[
   ['mariage','Mariage doré',{theme:'gallery',fontTitle:'italiana',font:'vibes',layout:'heart',markerStyle:'rings',texture:'none'}],
   ['naissance','Naissance sauge',{theme:'sage',fontTitle:'fraunces',font:'fraunces',layout:'arch',markerStyle:'feet',texture:'grain'}],
   ['voyage','Carnet de voyage',{theme:'terracotta',fontTitle:'bebas',font:'jost',layout:'travel',markerStyle:'pin',texture:'kraft',fx:{pencil:true}}],

@@ -2,7 +2,7 @@
 import {toast} from '../core/dom.js';
 import {update} from '../core/doc/store.js';
 import {scheduleOver} from '../view/preview.js';
-import {Opts} from '../core/illustration-state.js';
+import type {PosBag} from '../core/doc/schema.js';
 import {arcShape, mapMoved, posOf, zoneOf} from '../render/illustration-text.js';
 import {saveState} from '../storage/documents.js';
 import {doc} from '../core/doc/state.js';
@@ -33,15 +33,15 @@ export const TPL_TIPS: Record<string, string>={classic:'Lignes empilées : dédi
   souvenir:'Dédicace | noms à gauche, date et coordonnées à droite',notebook:'Aligné à gauche : noms en grand, filet, dédicace, date · coordonnées',
   columns:'Date à gauche, dédicace et noms au centre, coordonnées à droite'};
 /** Mise en forme du bloc du bas. Comme une présentation, elle sort le bloc du gabarit (Carte) ou de la bande (Vignette). */
-export function setTpl(v: string){
+export function setTpl(v: PosBag['ftpl']){
   const P=posOf();
   update(()=>{ P.ftpl=v; });
   if(v!=='classic' && doc.kind==='map' && !mapMoved().foot){ update(()=>Object.assign(P,{fpos:'bottom-center',ffree:null})); toast('Lignes du bas posées sur l\u2019affiche, hors du gabarit'); }
-  if(v!=='classic' && doc.kind==='map-illustration' && doc.illustration.mix.compo==='vignette' && zoneOf('foot')==='illustration'){ update(()=>{ P.zone={...P.zone,foot:'map'}; P.ffree=null; }); toast('Lignes du bas posées sur la carte'); }
+  if(v!=='classic' && doc.kind==='map-illustration' && doc.illustration.mix.compo==='vignette' && zoneOf('foot')==='illustration'){ update(()=>{ P.zone={...P.zone!,foot:'map'}; P.ffree=null; }); toast('Lignes du bas posées sur la carte'); }
   scheduleOver(); saveState();
 }
 /** Mises en page prêtes (#86) : elles ne font que remplir zone, position et présentation */
-export const PRESETS: [string, (s: PosterDoc)=>boolean, (P: Opts)=>void][]=[
+export const PRESETS: [string, (s: PosterDoc)=>boolean, (P: PosBag)=>void][]=[
   ['Titre en cartouche sur la carte', (s: PosterDoc)=>s.kind==='map-illustration' || (s.kind==='map' && s.style.layout!=='typo'),
     P=>Object.assign(P,{pos:'top-center',free:null},{deco:{...P.deco,title:'cartouche'}},P.zone ? {zone:{...P.zone,title:'map'}} : {})],
   ['Bandeau à la jonction', (s: PosterDoc)=>s.kind==='map-illustration' && ['stacked','fade'].includes(s.illustration.mix.compo),
@@ -58,7 +58,7 @@ export function setDeco(k: string,d: string){update(()=>{
     toast(k==='title' ? 'Titre posé sur l\u2019affiche, hors du gabarit' : 'Lignes du bas posées sur l\u2019affiche, hors du gabarit');
   }
   if(d!=='plain' && doc.kind==='map-illustration' && doc.illustration.mix.compo==='vignette' && zoneOf(k)==='illustration'){
-    P.zone={...P.zone,[k]:'map'}; if(k==='title') P.free=null; else P.ffree=null;
+    P.zone={...P.zone!,[k]:'map'}; if(k==='title') P.free=null; else P.ffree=null;
     toast(k==='title' ? 'Titre posé sur la carte' : 'Lignes du bas posées sur la carte');
   }
   scheduleOver(); saveState();

@@ -4,7 +4,9 @@ import * as C from '../content/enums.js';
 import {update} from '../core/doc/store.js';
 import {scheduleOver} from '../view/preview.js';
 import {clamp} from '../core/geo/geo.js';
-import {Ctx, Opts} from '../core/illustration-state.js';
+import {Ctx, HitSource, TextBlocks} from '../core/illustration-state.js';
+import type {PosBag, TextStyle} from '../core/doc/schema.js';
+import type {Rect} from '../core/geo/geo.js';
 import {posOf, textLayout} from '../render/illustration-text.js';
 import {IS, hooks} from '../core/illustration-state.js';
 import {emit} from '../core/events.js';
@@ -14,13 +16,13 @@ import {Pt} from '../core/doc/schema.js';
 import {joinPos, splitPos} from '../core/position.js';
 import {textWarn} from '../core/illustration-signals.js';
 
-export function noteLayout(ctx: Ctx, PW: number, PH: number, B: Opts, avoid?: Opts | null){
+export function noteLayout(ctx: Ctx, PW: number, PH: number, B: Record<string, HitSource | null>, avoid?: Rect | null){
   if(ctx.canvas!==$<HTMLCanvasElement>('cvOver')) return;   // seulement l'aperçu (ni l'export, ni les vignettes)
-  const fr=(r: Opts)=>r && {x:r.x/PW, y:r.y/PH, w:r.w/PW, h:r.h/PH};
+  const fr=(r: Rect)=>({x:r.x/PW, y:r.y/PH, w:r.w/PW, h:r.h/PH});
   IS.hitInfo={};
   for(const k of ['title','foot']){ const b=B?.[k]; IS.hitInfo[k]=b ? {...fr(b.rect),area:fr(b.area),kind:b.kind,fixed:!!b.fixed,env:b.env,onMap:!!b.onMap} : null; }
   // Chevauchements : bloc du bas sur le titre ; texte sur la carte (médaillon, fondu) quand il n'y est pas posé exprès
-  const inter=(a?: Opts | null,b?: Opts | null)=>a && b && a.x<b.x+b.w && b.x<a.x+a.w && a.y<b.y+b.h && b.y<a.y+a.h;
+  const inter=(a?: Rect | null,b?: Rect | null)=>a && b && a.x<b.x+b.w && b.x<a.x+a.w && a.y<b.y+b.h && b.y<a.y+a.h;
   const map=avoid && fr(avoid), msgs=[];
   if(inter(IS.hitInfo.title,IS.hitInfo.foot)) msgs.push('les lignes du bas chevauchent le titre');
   if(!IS.hitInfo.title?.onMap && !IS.hitInfo.title?.fixed && inter(IS.hitInfo.title,map)) msgs.push('le titre déborde sur la carte');
@@ -43,7 +45,7 @@ export function placeHits(){
 }
 export const setFree=(k: string,p: Pt | null)=>{update(()=>{ if(k==='title') posOf().free=p; else posOf().ffree=p; scheduleOver(); });};
 /** Centre actuel d'un bloc, en fraction de sa zone */
-export function centerOf(k: string){ const r=IS.hitInfo![k], A=r.area; return {x:(r.x+r.w/2-A.x)/A.w, y:(r.y+r.h/2-A.y)/A.h}; }
+export function centerOf(k: string){ const r=IS.hitInfo![k]!, A=r.area; return {x:(r.x+r.w/2-A.x)/A.w, y:(r.y+r.h/2-A.y)/A.h}; }
 /** Fin d'un déplacement : aimantation sur les positions prédéfinies (et « Auto » pour le bloc du bas) */
 export function snapToPreset(k: string){return update(()=>{
   const T=posOf(), c=k==='title' ? T.free : T.ffree, I=IS.hitInfo?.[k]; if(!c || !I) return;
@@ -54,9 +56,9 @@ export function snapToPreset(k: string){return update(()=>{
     return;
   }
   const cv=$<HTMLCanvasElement>('cvOver'), ctx=cv.getContext('2d')!, A=I.area, W=A.w*cv.width, H=A.h*cv.height, U=Math.min(cv.width,cv.height);
-  const cands: [string,Opts][]=k==='title' ? C.POSITIONS.map((p: string): [string,Opts]=>[p,{free:null,pos:p}]) : [...(doc.kind==='map' ? [] : [['auto',{ffree:null,fpos:'auto'}] as [string,Opts]]),...C.POSITIONS.map((p: string): [string,Opts]=>[p,{ffree:null,fpos:p}])];   // Carte : « Auto » = gabarit, pas une cible
+  type Over=Partial<PosBag & TextStyle>; const cands: [string,Over][]=k==='title' ? C.POSITIONS.map((p: string): [string,Over]=>[p,{free:null,pos:p}]) : [...(doc.kind==='map' ? [] : [['auto',{ffree:null,fpos:'auto'}] as [string,Over]]),...C.POSITIONS.map((p: string): [string,Over]=>[p,{ffree:null,fpos:p}])];   // Carte : « Auto » = gabarit, pas une cible
   for(const [,over] of cands){
-    const b=textLayout(ctx,W,H,U,over,I.env)[k]; if(!b) continue;
+    const b=textLayout(ctx,W,H,U,over,I.env)[k as keyof TextBlocks]; if(!b) continue;
     if(Math.hypot((b.rect.x+b.rect.w/2)/W-c.x,(b.rect.y+b.rect.h/2)/H-c.y)<0.04){ Object.assign(T,over); return; }
   }
 });}
@@ -67,13 +69,13 @@ export function initHits(){
     el.addEventListener('pointerdown',e=>{
       if(e.button>0 || !IS.hitInfo?.[k]) return;
       e.preventDefault(); e.stopPropagation(); el.focus({preventScroll:true});
-      if(IS.hitInfo[k].fixed){ toast('Titre en arc : il suit la forme de la carte. Placez-le au-dessus ou au-dessous avec la grille (étape L\u2019allure, Mise en page).'); return; }
+      if(IS.hitInfo[k]!.fixed){ toast('Titre en arc : il suit la forme de la carte. Placez-le au-dessus ou au-dessous avec la grille (étape L\u2019allure, Mise en page).'); return; }
       el.setPointerCapture(e.pointerId);
       tdrag={k,id:e.pointerId,x:e.clientX,y:e.clientY,c:centerOf(k),moved:false}; el.classList.add('dragging');
     });
     el.addEventListener('pointermove',e=>{
       if(!tdrag || tdrag.id!==e.pointerId) return;
-      const I=IS.hitInfo![k], A=I.area, P=ui.posterCss;
+      const I=IS.hitInfo![k]!, A=I.area, P=ui.posterCss;
       let x=tdrag!.c.x+(e.clientX-tdrag!.x)/(A.w*P.w), y=tdrag!.c.y+(e.clientY-tdrag!.y)/(A.h*P.h);
       if(Math.abs(x-0.5)<0.02) x=0.5; if(Math.abs(y-0.5)<0.02) y=0.5;   // aimantation sur les axes centraux
       if(I.kind==='band') y=0.5;   // vignette : déplacement horizontal dans la bande
@@ -87,9 +89,9 @@ export function initHits(){
     el.addEventListener('keydown',e=>{
       if(!IS.hitInfo?.[k]) return;
       const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
-      if(d && IS.hitInfo[k].fixed) return;
+      if(d && IS.hitInfo[k]!.fixed) return;
       if(d){ const s=e.shiftKey?0.05:0.01, c=centerOf(k), T=posOf(), cur=(k==='title'?T.free:T.ffree)||c;
-        setFree(k,{x:clamp(cur.x+d[0]*s,0,1),y:IS.hitInfo[k].kind==='band'?0.5:clamp(cur.y+d[1]*s,0,1)}); saveState(); }
+        setFree(k,{x:clamp(cur.x+d[0]*s,0,1),y:IS.hitInfo[k]!.kind==='band'?0.5:clamp(cur.y+d[1]*s,0,1)}); saveState(); }
       else if(e.key==='Home'){ update(()=>{ if(k==='title') Object.assign(posOf(),{free:null},doc.kind==='map'?{pos:'auto'}:{}); else Object.assign(posOf(),{ffree:null,fpos:'auto'}); }); scheduleOver(); saveState(); }
       else if(e.key==='Escape') el.blur();
       else return;

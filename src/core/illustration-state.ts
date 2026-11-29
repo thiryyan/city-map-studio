@@ -4,18 +4,19 @@
 import {type Ctx2D, createCanvas} from './canvas.js';
 import {CANVAS_MAX_PX} from '../content/config.js';
 import {PosterDoc} from './doc/schema.js';
+import type {Rect} from './geo/geo.js';
+import type {LayoutEnv} from './text-types.js';
 
 
 /** Contexte 2D ; réglages de l'illustration (doc.illustration) ; sacs d'options */
 export type Ctx = Ctx2D;
 export type Illus = PosterDoc['illustration'];
-export type Opts = Record<string, any>;
+export type {Align, TextOpts, Part, Txt, LayoutLine, LayoutRule, RawBlock, PlacedBlock, TextBlocks, ArcText, BlockSpec} from './text-types.js';
+import type {Part} from './text-types.js';
 /** Image importée : source ré-encodée, copie réduite (aperçu), dimensions, métadonnées, adresse locale (blob) */
 export type Img = {full: HTMLCanvasElement; prev: HTMLCanvasElement; w: number; h: number; name: string; size: number; ref: string; url: string | null};
 /** Piste du prompt : nom, poids, rang OpenMapTiles, distance au centre (km) */
 /** Texte d'une ligne : simple, ou composé de morceaux [texte, options] ; ligne posée dans un bloc */
-export type Part = [string, Opts];
-export type Txt = string | Part[];
 /** Morceaux présents (les lignes vides valent '' ou false) */
 export const present=(a: unknown[])=>a.filter(Boolean) as Part[];
 export type Piste = {name: string; w: number; rank?: number; d?: number};
@@ -28,7 +29,7 @@ export const refOf=(s: {illustration?: {img?: {ref: string} | null}} | null | un
 // ---------- Pistes Wikipédia (#46) : option désactivée par défaut, accord préalable, coordonnées du lieu seulement ----------
 export const WIKI_KEY='cms:wiki';
 
-export const IS: {img: Img | null; step: any; found: string[]; grainTex: {land: boolean; c: HTMLCanvasElement} | null; dbWarned: any; persistAsked: any; loading: any; missing: any; tried: any; hitInfo: Opts | null; moreAuto: any; rafU: any; wikiOn: any; wikiBusy: any; layerPref: any; badgeT: any} = {
+export const IS: {img: Img | null; step: 'compo' | 'prompt' | 'image'; found: string[]; grainTex: {land: boolean; c: HTMLCanvasElement} | null; dbWarned: boolean; persistAsked: boolean; loading: string; missing: boolean; tried: string; hitInfo: Record<string, HitInfo | null> | null; moreAuto: boolean; rafU: number; wikiOn: boolean; wikiBusy: boolean; layerPref: 'map' | 'illus'; badgeT: number} = {
   img: null,
   step: 'prompt',
   found: [],
@@ -46,4 +47,9 @@ export const IS: {img: Img | null; step: any; found: string[]; grainTex: {land: 
   layerPref: 'map',
   badgeT: 0};
 /** Crochets du rendu vers l'interface (le rendu n'importe pas l'interface) : posés par src/ui/illustration-hits.ts */
-export const hooks: {note: (ctx: Ctx, PW: number, PH: number, B: Opts, avoid?: Opts | null) => void} = {note: () => {}};
+export const hooks: {note: (ctx: Ctx, PW: number, PH: number, B: Record<string, HitSource | null>, avoid?: Rect | null) => void} = {note: () => {}};
+
+/** Bloc de texte vu par les zones de prise : rectangle, zone, genre (étroit : « band »), forme figée, enveloppe, posé sur la carte */
+export interface HitSource { rect: Rect; area: Rect; kind: string; fixed?: boolean; env?: LayoutEnv; onMap?: boolean }
+/** Idem, en fractions de l'affiche */
+export interface HitInfo { x: number; y: number; w: number; h: number; area: Rect; kind: string; fixed: boolean; env?: LayoutEnv; onMap: boolean }

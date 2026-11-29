@@ -130,7 +130,7 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
       const lab=textLine('label'+(i+1)), co=placeCoordText(views[i].marker);
       drawText(ctx,lab,rc.x,g.labels![i],{size:0.03*U*tScale('dedication'),italic:true,key:'label'+(i+1),align:'left',color:c.text,maxW:rc.w*(co?0.6:1)});
       if(doc.style.typography.show.coords!==false) drawText(ctx,co,rc.x+rc.w,g.labels![i],{size:0.015*U*tScale('coords'),spacing:0.08,align:'right',color:c.text,maxW:rc.w*(lab?0.38:1)}); });
-    drawCartouche(ctx,U,{...g.text,rows:CART_ROWS,only:['subtitle','dedication','names','date']});
+    drawCartouche(ctx,U,{...g.text!,rows:CART_ROWS,only:['subtitle','dedication','names','date']});
   } else if(g.box){
     drawTravelText(ctx,U,g.box);
   } else {
@@ -146,7 +146,7 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
     } else if(lay==='sky'){
       ctx.strokeStyle=paint(c.frame); ctx.lineWidth=0.0012*U; ctx.strokeRect(r.x,r.y,r.w,r.h);
     }
-    drawCartouche(ctx,U,{...g.text,rows:lay==='polaroid'?POLA_ROWS:CART_ROWS,only:lay==='typo'?TYPO_ROWS:null});
+    drawCartouche(ctx,U,{...g.text!,rows:lay==='polaroid'?POLA_ROWS:CART_ROWS,only:lay==='typo'?TYPO_ROWS:null});
   }
   ui.textFx=null; ui.textHide=null;
   drawMapTexts(ctx,W,H,U,mv,g);
