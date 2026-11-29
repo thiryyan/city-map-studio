@@ -32,4 +32,12 @@ function withState<T>(patch: Record<string, unknown>, fn: () => T): T {
   finally{ writeState(() => Object.assign(S, saved)); ui.thumb = false; }
 }
 
-export {replaceState, revision, snapshotDoc, update, withState};
+/** Essai des Variantes (?test et page de mesures) : état modifié sans révision le temps d'un rendu asynchrone de la carte
+ *  (le style MapLibre est construit depuis st) ; renvoie la fonction qui le rétablit à l'identique. Réservé aux mesures. */
+function lendState(patch: Record<string, unknown>): () => void {
+  const S = st as Record<string, unknown>, saved: Record<string, unknown> = {};
+  writeState(() => { for(const k in patch){ saved[k] = S[k]; S[k] = patch[k]; } });
+  return () => writeState(() => { Object.assign(S, saved); });
+}
+
+export {lendState, replaceState, revision, snapshotDoc, update, withState};

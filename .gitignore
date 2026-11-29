@@ -1,12 +1,6 @@
-tests/*.png
-tests/osm.json
-tests/data.osm
-tests/data.geojson
-tests/frame.html
-__pycache__/
-tests/city.json
-tests/city.meta.json
-tests/saves-*.json
-tests/*.pdf
 node_modules/
 dist/
+coverage/
+test-results/
+playwright-report/
+tests/browser/refs/actual/

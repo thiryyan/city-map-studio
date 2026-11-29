@@ -69,19 +69,18 @@ export async function exportInWorker(step: (t: string) => void): Promise<ExportO
   });
 }
 
-/** Essai des Variantes (?test) : rend les documents en vignettes dans le Worker ; mesure le temps et l'occupation du fil principal
- *  (tâches longues, > 50 ms). Seul le moteur Fichier est essayé ici : une carte MapLibre doit être rendue par le GPU de la page pour chaque
- *  variante qui en change le style (thème). */
-export async function variantsInWorker(docs: PosterState[], W: number, H: number){
+/** Essai des Variantes : rend les documents en vignettes dans le Worker, avec leurs cartes MapLibre déjà rendues sur la page (moteur
+ *  Vectoriel GPU) ou les données du moteur Fichier ; mesure le temps et l'occupation du fil principal (tâches longues, > 50 ms). */
+export async function variantsInWorker(docs: PosterState[], W: number, H: number, maps: (ImageBitmap | null)[][] = []){
   const w = start(), id = nextId++, t0 = performance.now(), long: number[] = [];
   const po = typeof PerformanceObserver !== 'undefined' ? new PerformanceObserver(l => { for(const e of l.getEntries()) long.push(Math.round(e.duration)); }) : null;
   try{ po?.observe({type: 'longtask'}); }catch(e){}
-  const job: VariantsJob = {id, docs, W, H, osm: null, base: document.baseURI};
+  const job: VariantsJob = {id, docs, W, H, maps, osm: null, base: document.baseURI};
   if(osmData){ let oid = osmIds.get(osmData); if(oid === undefined){ oid = ++osmSeq; osmIds.set(osmData, oid); } job.osm = osmSent.has(oid) ? {id: oid} : {id: oid, data: osmData}; osmSent.add(oid); }
   const tPost = performance.now();
   const r = await new Promise<Extract<WorkerReply, {type: 'variants'}>>((resolve, reject) => {
     pending.set(id, {step: () => {}, fail: reject, done: m => m.type === 'variants' ? resolve(m) : reject(new Error('réponse inattendue'))});
-    w.postMessage(job);
+    w.postMessage(job, maps.flat().filter((m): m is ImageBitmap => !!m));
   });
   const back = performance.now(), total = Math.round(back - t0); await new Promise(res => setTimeout(res, 100)); po?.disconnect();
   return {bitmaps: r.bitmaps, perMs: r.perMs, workerMs: r.ms, totalMs: total, postMs: Math.round(back - tPost - r.ms), longTasks: long};
