@@ -88,3 +88,22 @@ test('L\'objet : tout l\'essentiel est visible sans « Plus de réglages »', as
   await expect(page.locator('#changesList')).toBeAttached();   // relecture
   expect(pageErrors).toEqual([]);
 });
+
+test('relecture : réglage modifié listé, réinitialisé par partie ; « Tout réinitialiser » demande confirmation', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  await useFileEngine(page);
+  await tab(page, 'look'); await more(page, 'look');
+  await page.getByLabel('Eau hachurée').check();
+  await tab(page, 'object');
+  const item = page.locator('#changesList li', {hasText: 'Effets de tracé'});
+  await expect(item).toContainText('Eau hachurée');
+  await item.getByRole('button', {name: 'Réinitialiser : Effets de tracé'}).click();
+  await expect(item).toHaveCount(0);
+  expect(await page.evaluate(() => (window as any).__cms.doc.style.effects.hatch)).toBe(false);
+  await expect(page.locator('#changesEmpty')).toBeVisible();
+  await page.locator('#bReset').click();
+  await expect(page.locator('#bReset')).toHaveText('Confirmer ?');
+  await page.locator('#bReset').click();
+  await expect(page.locator('#bReset')).toHaveText('Tout réinitialiser');
+  expect(pageErrors).toEqual([]);
+});

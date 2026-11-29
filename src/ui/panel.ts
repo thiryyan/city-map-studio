@@ -13,9 +13,8 @@ import {goTo} from '../features/places.js';
 import {compareBefore, initCompare, updateCompare} from '../features/compare.js';
 import {GOLD} from '../content/config.js';
 import {updateLayoutUI} from '../features/presets.js';
-import {shareLink} from '../features/share.js';
 import {closeWelcome} from './welcome.js';
-import {exportPoster, importFile, runDiagnostics} from '../features/export.js';
+import {importFile, runDiagnostics} from '../features/export.js';
 import {closeDialog, onUi, openDialog} from '../core/port.js';
 import {isStep, step} from './state.js';
 import {mountSteps} from './step-bar.js';
@@ -78,7 +77,6 @@ export function buildUI(){
   WALLS.forEach(([n],i)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=n; b.onclick=()=>{ mock.wall=i; drawMockup(); }; $('mockWalls').appendChild(b); });
   FRAMES.forEach(([n],i)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent='Cadre '+n.toLowerCase(); b.onclick=()=>{ mock.frame=i; drawMockup(); }; $('mockFrames').appendChild(b); });
   $('mockMat').onchange=e=>{ mock.mat=(e.target as HTMLInputElement).checked; drawMockup(); };
-  $('bShare').onclick=shareLink;
   $('welClose').onclick=()=>{ closeWelcome(); toast('Les ambiances restent proposées dans l\'étape L\'allure'); };
   initCompare();
   $('photoIn').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) palette.fromFile(f); (e.target as HTMLInputElement).value=''; };
@@ -91,23 +89,8 @@ export function buildUI(){
   $('bZoomIn').onclick=()=>onIllus() ? zoomBy(10) : setZoom(doc.places.zoom+0.5); $('bZoomOut').onclick=()=>onIllus() ? zoomBy(-10) : setZoom(doc.places.zoom-0.5);
   $('bToMarker').onclick=()=>onIllus() ? recenter() : goTo(doc.places.marker.lat,doc.places.marker.lon);
   $('bDiag').onclick=runDiagnostics;
-  $('bReset').onclick=askReset;
   $('bUiSmaller').onclick=()=>stepUiScale(-1); $('bUiLarger').onclick=()=>stepUiScale(1);
   $('fileIn').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) importFile(f); (e.target as HTMLInputElement).value=''; };
-  $('bExport').onclick=exportPoster;
-  $('resClose').onclick=()=>{ $('result').hidden=true; $('bExport').focus(); };
-}
-/** Réinitialisation : un premier appui demande confirmation (pas de confirm(), bloqué dans les aperçus intégrés) */
-let resetT=0;
-function askReset(){
-  const b=$('bReset');
-  if(!b.classList.contains('confirm')){
-    b.classList.add('confirm'); b.textContent='Confirmer ?';
-    clearTimeout(resetT); resetT=setTimeout(()=>{ b.classList.remove('confirm'); b.textContent='Tout réinitialiser'; },4000);
-    return;
-  }
-  clearTimeout(resetT); b.classList.remove('confirm'); b.textContent='Tout réinitialiser';
-  resetAll();
 }
 /** Rétablit tous les réglages par défaut (lieu, cadrage, gabarit, thème, couleurs, repère, textes, calques).
  *  Sont conservés : l'accord aux services tiers et les données déjà importées. */

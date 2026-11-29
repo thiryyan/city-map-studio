@@ -5,6 +5,9 @@ import {showTab} from './panel.js';
 import {STEPS} from './state.js';
 import {on} from '../core/events.js';
 import {ui} from '../core/doc/state.js';
+import {effect} from '@preact/signals';
+import {exportBlocked} from '../core/ui-signals.js';
+import {exportPoster} from '../features/export.js';
 // ---------- Barre d'actions : étape suivante ou export ----------
 // Le bouton principal de la barre du bas mène à l'onglet visible suivant (même parcours que les boutons « Étape suivante »
 // des onglets) ; sur le dernier onglet, il lance l'export et suit l'état du bouton d'export (désactivé s'il l'est).
@@ -20,18 +23,18 @@ const actionBar = (() => {
     if($('bNextTxt').textContent!==txt) $('bNextTxt').textContent=txt;
     $('bNextPre').textContent=pre;
     b.setAttribute('aria-label', exp ? 'Exporter l\'affiche HD' : 'Étape suivante : '+NAMES[n!]);
-    b.disabled=exp && $('bExport').disabled; b.dataset.act=exp?'export':'next';
+    b.disabled=exp && exportBlocked.value.off; b.dataset.act=exp?'export':'next';
   }
   function go(){
     const n=next();
     if(isSheet() && ui.sheet==='peek') setSheet('half');   // résultat de l'export ou onglet suivant : visibles
-    if(!n){ $('bExport').click(); return; }
+    if(!n){ void exportPoster(); return; }
     showTab(n); document.querySelector<HTMLElement>('.tabbody')!.scrollTop=0;
   }
   function init(){
     $('bNext').onclick=go;
     on('tab:shown',update); on('state:synced',update); on('state:saved',update);
-    new MutationObserver(update).observe($('bExport'),{attributes:true,attributeFilter:['disabled']});
+    effect(()=>{ exportBlocked.value; update(); });
     update();
   }
   return {init, update, next};

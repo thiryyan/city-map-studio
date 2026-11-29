@@ -1,5 +1,5 @@
 /* City Map Studio — Réglages modifiés : pastilles, comptes et relecture (#118, issu de features.ts). */
-import {$, h, toast} from '../core/dom.js';
+import {$, toast} from '../core/dom.js';
 import {DUOS, FORMATS, MARKERS, TEXTURES, THEMES} from '../content/config.js';
 import {DEFAULT_DOC} from '../core/doc/schema.js';
 import {applySnap, hist, recordHistory, trimHistory} from '../core/doc/history.js';
@@ -17,7 +17,7 @@ import {posOf} from '../render/illustration-text.js';
 import {doc, ui} from '../core/doc/state.js';
 import {PosterDoc} from '../core/doc/schema.js';
 import {cancelSave} from '../storage/documents.js';
-import {STEPS, moreCounts, stepNotes} from './state.js';
+import {moreCounts, stepNotes} from './state.js';
 // ---------- Réglages modifiés : pastilles, comptes et relecture (évolutions 5 et 7) ----------
 // Une seule table de parties : chacune dit quels réglages s'écartent des valeurs par défaut (DEFAULT_STATE ; pour les
 // couleurs, la palette du thème choisi) et sait les rétablir. Le lieu, le cadrage, les textes saisis, le type d'affiche, le
@@ -33,7 +33,6 @@ const changesPanel = (() => {
   const nm=(list: readonly (readonly unknown[])[],k: string)=>(list.find(x=>x[0]===k)||[,k])[1] as string;
   const pct=(v: number)=>Math.round(v)+' %', signed=(v: number)=>(v>0?'+':'')+v;
   const LINES: Record<string, string>={title:'titre',subtitle:'sous-titre',coords:'coordonnées',dedication:'dédicace',names:'noms',date:'date'};
-  const TABS: Record<string, string>=Object.fromEntries(STEPS.map(x=>[x.id,x.label]));
   const tpos=(s: PosterDoc)=>posOf(s);
   const duoOf=(s: PosterDoc)=>DUOS.find(([,,ft,fx])=>fx===s.style.typography.font && (s.style.typography.fontTitle||s.style.typography.font)===ft);   // duo de polices choisi, s'il y en a un   // l'illustration (src/ui/illustration.ts) : chargé après ce fichier, lu à l'usage
   const dpos=(s: PosterDoc): Record<string, any>=>s.kind==='map' ? D.style.typography.illusText.map : s.kind==='map-illustration' ? D.style.typography.illusText.mix : D.style.typography.illusText;
@@ -158,7 +157,6 @@ const changesPanel = (() => {
     toast(`${g.name} : réglages par défaut rétablis · « Annuler » pour revenir en arrière`);
     update(); return true;
   }
-  let sig='';
   function update(){
     const L=list(), per: Record<string, string[]>={}, secs: Record<string, number>={};
     for(const {g,items} of L){ (per[g.tab]=per[g.tab]||[]).push(g.name+' : '+items.join(', ')); for(const k of g.sec||[]) secs[k]=(secs[k]||0)+items.length; }
@@ -169,19 +167,6 @@ const changesPanel = (() => {
     if(JSON.stringify(secs)!==JSON.stringify(moreCounts.value)) moreCounts.value=secs;
     document.querySelectorAll<HTMLElement>('summary .chg[id]').forEach(c=>{ const n=secs[c.id.slice(4)]||0, t=n ? n+(n>1?' modifiés':' modifié') : '';
       c.hidden=!n; if(c.textContent!==t) c.textContent=t; });
-    // relecture (onglet Export) : reconstruite seulement si elle change (le focus reste en place)
-    const s=J(L.map(x=>[x.g.id,x.items])); if(s===sig) return; sig=s;
-    const ul=$('changesList'), had=ul.contains(document.activeElement);
-    ul.textContent='';
-    for(const {g,items} of L){
-      const bView=h('button',{type:'button',className:'btn sm','aria-label':'Voir : '+g.name},'Voir'); bView.onclick=()=>reveal(g);
-      const bReset=h('button',{type:'button',className:'btn sm','aria-label':'Réinitialiser : '+g.name},'Réinitialiser'); bReset.dataset.reset=g.id;
-      bReset.onclick=()=>reset(g.id);
-      ul.appendChild(h('li',{},h('div',{className:'cg'},h('span',{className:'ctab'},TABS[g.tab]),h('b',{},g.name),h('small',{},items.join(' · '))),
-        h('div',{className:'acts'},bView,bReset)));
-    }
-    $('changesEmpty').hidden=L.length>0;
-    if(had) (ul.querySelector<HTMLElement>('button[data-reset]')||$('bReset')).focus({preventScroll:true});
   }
   let raf=0; const schedule=()=>{ if(!raf) raf=requestAnimationFrame(()=>{ raf=0; update(); }); };
   function init(){
@@ -189,7 +174,7 @@ const changesPanel = (() => {
     $('panel').addEventListener('input',schedule); $('panel').addEventListener('click',schedule);
     update();
   }
-  return {init, update, list, reset, groups:GROUPS.map(g=>g.id)};
+  return {init, update, list, reset, reveal, groups:GROUPS.map(g=>g.id)};
 })();
 function initSheet(){
   const g=$('grab'); let drag: {y: number; h: number; moved: boolean} | null=null, dragged=false;

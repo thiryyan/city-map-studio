@@ -1,6 +1,7 @@
 /* City Map Studio — Partage par lien et application d'une configuration (#118, issu de features.ts). */
+import {shareUrl} from '../core/ui-signals.js';
 import {emit} from '../core/events.js';
-import {$, toast} from '../core/dom.js';
+import {toast} from '../core/dom.js';
 
 import {commitHistory} from '../core/doc/history.js';
 import {drawTexture, layoutPreview, redrawAll, scheduleOver} from '../view/preview.js';
@@ -42,7 +43,7 @@ async function decodeShare(t: string){
   return parseDoc(o);   // PosterDoc, ou état nu d'un lien d'avant #118
 }
 async function shareLink(){
-  try{ const {url,dropped}=await encodeShare(); $('shareOut').value=url; $('shareBox').hidden=false; $('shareOut').select();
+  try{ const {url,dropped}=await encodeShare(); shareUrl.value=url; setTimeout(()=>(document.getElementById('shareOut') as HTMLInputElement | null)?.select(),30);
     let ok=false; try{ await navigator.clipboard.writeText(url); ok=true; }catch(e){}
     toast((ok?'Lien copié':'Copiez le lien affiché')+(dropped?' · itinéraire non inclus (trop long)':'')+(doc.illustration.img?' · l\'illustration n\'est pas dans le lien : le destinataire devra l\'importer':'')); }
   catch(e){ toast('Lien impossible : '+(e as Error).message,true); }

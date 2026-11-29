@@ -4,11 +4,11 @@ import {pdfFromJpeg, withDpi} from '../render/encode.js';
 import {OFM_URL, REF_W} from '../content/config.js';
 import {clamp, exportSpec} from '../core/geo/geo.js';
 import {parseOsm} from '../map/engines.js';
-import {composeForExport, panelScroll, renderMap} from '../view/preview.js';
+import {composeForExport, renderMap} from '../view/preview.js';
 import {type ExportOut, exportInWorker, workerAvailable} from '../view/export-worker.js';
 import {variantsTrial} from '../view/variants-trial.js';
 import {$, h, setStatus, toast} from '../core/dom.js';
-import {envWarning} from '../core/ui-signals.js';
+import {envWarning, exportResult, type ExportResult} from '../core/ui-signals.js';
 import {netMsg} from '../services/network.js';
 import {slug} from '../core/text.js';
 import {onUi, openAdvanced, setBusy, showBanner, showTab} from '../core/port.js';
@@ -40,7 +40,7 @@ async function exportPoster(){
   if(!illus && ui.engine!=='maplibre' && !osmData){ toast('Importez d\'abord un fichier de données.',true); return; }
   if(!illus && ui.engine==='maplibre' && ui.glLost){ toast('Carte GPU momentanément indisponible (mémoire graphique) : réessayez dans un instant.',true); return; }
   const t0=performance.now();   // mesure de l'export (perf) : jusqu'au fichier prêt
-  setBusy(true,'Chargement des polices…'); let show=false;
+  setBusy(true,'Chargement des polices…'); let show=false, resultView: ExportResult | null=null;
   try{
     const spec=exportSpec(), {W:EW,H:EH,dpi}=spec, pdf=doc.output.fileType==='pdf';
     const say=(t: string)=>{ $('busyTxt').textContent=t; };
@@ -57,21 +57,18 @@ async function exportPoster(){
     if(lastImgUrl){ URL.revokeObjectURL(lastImgUrl); lastImgUrl=null; }
     lastUrl=URL.createObjectURL(blob);
     if(pdf && blob0) lastImgUrl=URL.createObjectURL(blob0);   // aperçu : l'image du PDF
-    $<HTMLImageElement>('resImg').src=lastImgUrl||lastUrl; $<HTMLAnchorElement>('resDl').href=lastUrl; $<HTMLAnchorElement>('resDl').download=name;
     const cm=(v: number)=>(v/10).toLocaleString('fr-FR');
-    $('resInfo').textContent=`${name} · ${/^a\d/.test(spec.key)?`${spec.name} `:''}(${cm(spec.mm[0])} × ${cm(spec.mm[1])} cm) · ${EW} × ${EH} px · ${dpi} DPI · ${(blob.size/1048576).toFixed(1)} Mo`+(warn?' · ⚠ certaines tuiles ont pu manquer (délai dépassé)':'')+(fontWarn?' · ⚠ police non chargée : une police de secours a été utilisée':'');
     // Partage : le fichier n'est créé qu'au moment du partage (pas de copie gardée en mémoire avec la fenêtre)
     const asFile=()=>new File([blob],name,{type:blob.type});
     const canShare=!!(navigator.canShare && navigator.canShare({files:[asFile()]}));
-    $('resShare').hidden=!canShare;
-    $('resShare').onclick=()=>navigator.share({files:[asFile()],title:name}).catch(()=>{});
+    resultView={img:lastImgUrl||lastUrl, href:lastUrl, name, info:`${name} · ${/^a\d/.test(spec.key)?`${spec.name} `:''}(${cm(spec.mm[0])} × ${cm(spec.mm[1])} cm) · ${EW} × ${EH} px · ${dpi} DPI · ${(blob.size/1048576).toFixed(1)} Mo`+(warn?' · ⚠ certaines tuiles ont pu manquer (délai dépassé)':'')+(fontWarn?' · ⚠ police non chargée : une police de secours a été utilisée':''), share:canShare ? ()=>{ navigator.share({files:[asFile()],title:name}).catch(()=>{}); } : null};
     show=true;
     try{ const a=document.createElement('a'); a.href=lastUrl; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }catch(e){}
   }catch(e){
     console.error(e); toast('Échec de l\'export : '+((e as Error).message||e),true);
   }finally{ setBusy(false); }
   // Résultat dans l'onglet Export : aperçu, informations, téléchargement, partage
-  if(show){ showTab('object'); $('result').hidden=false; panelScroll.to($('result'),'nearest'); $('resDl').focus({preventScroll:true}); }
+  if(show && resultView){ showTab('object'); exportResult.value=resultView; }
 }
 
 // ---------- Contexte d'exécution ----------

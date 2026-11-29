@@ -22,6 +22,7 @@ import {MAX_BYTES, MIN_SIDE, PREV_SIDE, encode, gc, sha256, store, toCanvas} fro
 import {cache, placement, ready, resample} from '../render/illustration-image.js';
 import {IMG, Opts, WIKI_KEY, refOf} from '../core/illustration-state.js';
 import {bumpIllus, illusError} from '../core/illustration-signals.js';
+import {exportBlocked} from '../core/ui-signals.js';
 import {FADE_STOP} from '../render/illustration-draw.js';
 import {loadSaves} from '../features/saves.js';
 import {initHits, placeHits} from './illustration-hits.js';
@@ -159,7 +160,7 @@ export function recenter(){ if(!ready()) return; update(_s=>Object.assign(_s.ill
 export function exportState(){
   syncLayer();
   const off=doc.kind!=='map' && !ready();
-  for(const id of ['bExport']){ const b=$(id); if(b){ b.disabled=off; b.title=off?'Importez d’abord votre illustration (étape L\u2019allure)':''; } }
+  { const t=off?'Importez d’abord votre illustration (étape L\u2019allure)':''; const c=exportBlocked.peek(); if(c.off!==off || c.title!==t) exportBlocked.value={off,title:t}; }
   const own=/illustration/i.test($('stTxt').textContent);   // message posé par ce module (sinon : état de la carte, à laisser)
   if(doc.kind==='map-illustration' && ready()){ if(own) setStatus('Prêt'); return; }
   if(doc.kind==='map'){ if(own) setStatus('Prêt'); return; }

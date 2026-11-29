@@ -1,7 +1,9 @@
 /* City Map Studio — Mes affiches : sauvegarde et restauration de la configuration (#118, issu de features.ts). */
 import type {Ctx2D} from '../core/canvas.js';
-import {$, h, toast} from '../core/dom.js';
-import {LAYOUTS, THEMES} from '../content/config.js';
+import {signal} from '@preact/signals-core';
+import {toast} from '../core/dom.js';
+import {includeImages, saveNameDraft} from '../core/ui-signals.js';
+import {LAYOUTS} from '../content/config.js';
 import {applyConfig} from './share.js';
 import {applyTexture, panelScroll} from '../view/preview.js';
 import {drawPoster} from '../render/poster.js';
@@ -34,7 +36,7 @@ const CFG_MAX_BYTES=1024*1024, BAK_MAX_BYTES=16*1024*1024, THUMB_MAX=120*1024;
 const THUMB_RE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
 const clipText=(v: unknown,max: number)=>typeof v==='string' ? v.slice(0,max) : '';
 /** Affiche enregistrée dans Mes affiches (document sans le moteur : il n'en contient plus) */
-interface Save { id: string; name: string; savedAt: string; state: PosterDoc; thumb: string }
+export interface Save { id: string; name: string; savedAt: string; state: PosterDoc; thumb: string }
 /** Document à sauvegarder : copie du document en cours */
 function savedState(): PosterDoc { return JSON.parse(JSON.stringify(doc)); }
 const fromRecord=(r: PosterRecord): Save=>({id:r.id, name:r.name, savedAt:r.savedAt, state:r.doc, thumb:r.thumbnail||''});
@@ -98,12 +100,12 @@ function downloadJson(obj: unknown,file: string){
 const configOf=(name: string,state: Save['state'],savedAt?: string)=>({format:CFG_FORMAT, version:CFG_VERSION, app:'City Map Studio', name, savedAt:savedAt||new Date().toISOString(), state:toDoc(state)});
 async function downloadConfig(entry: Save | null){
   const c = entry ? configOf(entry.name,entry.state,entry.savedAt) : configOf(defaultSaveName(),savedState());
-  const {o,note}=await attachImages(c,[c.state],$('cfgImg').checked);
+  const {o,note}=await attachImages(c,[c.state],includeImages.value);
   downloadJson(o,`affiche-${slug(c.name)}.json`); toast('Configuration téléchargée'+note);
 }
 async function downloadBackup(){
   const saves=loadSaves(); if(!saves.length){ toast('Aucune affiche enregistrée à sauvegarder',true); return; }
-  const {o,note}=await attachImages({format:BAK_FORMAT, version:CFG_VERSION, app:'City Map Studio', savedAt:new Date().toISOString(), saves:saves.map(e=>({...e,state:toDoc(e.state)}))},saves.map(e=>e.state),$('cfgImg').checked);
+  const {o,note}=await attachImages({format:BAK_FORMAT, version:CFG_VERSION, app:'City Map Studio', savedAt:new Date().toISOString(), saves:saves.map(e=>({...e,state:toDoc(e.state)}))},saves.map(e=>e.state),includeImages.value);
   downloadJson(o, `mes-affiches-${new Date().toISOString().slice(0,10)}.json`);
   toast(`${saves.length} affiche${saves.length>1?'s':''} sauvegardée${saves.length>1?'s':''} dans un fichier`+note);
 }
@@ -139,27 +141,14 @@ async function importConfigFile(file: File){
   }catch(e){ toast('Ouverture impossible : '+(e as Error).message,true); }
 }
 const LAYOUT_NAME=(k: string)=>(LAYOUTS.find(l=>l[0]===k)||[,''])[1];
-function renderSaves(){
-  const box=$('savesList'); if(!box) return; box.textContent='';
-  const list=loadSaves(); $('savesEmpty').hidden=list.length>0; $('bSavesBackup').disabled=!list.length;
-  const fmt=new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeStyle:'short'});
-  for(const e of list){
-    const del=h('button',{type:'button',className:'btn sm','aria-label':`Supprimer « ${e.name} »`,title:'Supprimer'},'✕');
-    del.onclick=()=>{ if(!del.classList.contains('confirm')){ del.classList.add('confirm'); del.textContent='Supprimer ?'; setTimeout(()=>{ if(del.isConnected){ del.classList.remove('confirm'); del.textContent='✕'; } },4000); return; } deleteSave(e.id); };
-    const res=h('button',{type:'button',className:'btn sm pri','aria-label':`Restaurer « ${e.name} »`},'Restaurer'); res.onclick=()=>restoreSave(e.id);
-    const dl=h('button',{type:'button',className:'btn sm','aria-label':`Télécharger « ${e.name} »`,title:'Télécharger le fichier'},'⤓'); dl.onclick=()=>downloadConfig(e);
-    const th=e.thumb ? h('img',{src:e.thumb,alt:'',width:56,height:79}) : h('span',{className:'nothumb','aria-hidden':'true'});
-    box.append(h('li',{className:'save'},th,h('div',{className:'meta'},h('b',{},e.name),h('small',{},`${fmt.format(new Date(e.savedAt))} · `+(e.state.kind==='illustration' ? 'Affiche illustrée' : e.state.kind==='map-illustration' ? 'Carte + illustration' : `${LAYOUT_NAME(e.state.style.layout)} · ${THEMES[e.state.style.theme]?.name||''}`))),h('div',{className:'acts'},res,dl,del)));
-  }
-}
+/** Mes affiches enregistrées : signal lu par la liste de l'étape L'objet (src/ui/object-panels.tsx) */
+export const savesState=signal<Save[]>([]);
+function renderSaves(){ savesState.value=loadSaves(); }
 /** Mes affiches : section Sauvegarde de l'onglet Export (nom proposé, liste à jour, champ du nom sélectionné) */
-function openSaves(){ $('saveName').value=defaultSaveName(); renderSaves(); showTab('object'); panelScroll.to($('savesTitle')); setTimeout(()=>$('saveName').focus({preventScroll:true}),50); }
+function openSaves(){ saveNameDraft.value=defaultSaveName(); renderSaves(); showTab('object'); setTimeout(()=>{ panelScroll.to(document.getElementById('savesTitle')); document.getElementById('saveName')?.focus({preventScroll:true}); },50); }
 function initSaves(){
   renderSaves();
-  on('tab:export',()=>{ if(!$('saveName').value.trim()) $('saveName').value=defaultSaveName(); renderSaves(); });
-  $('saveForm').onsubmit=e=>{ e.preventDefault(); void saveCurrent($('saveName').value); };
-  $('bCfgExport').onclick=()=>downloadConfig(null); $('bSavesBackup').onclick=downloadBackup;
-  $('cfgIn').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) importConfigFile(f); (e.target as HTMLInputElement).value=''; };
+  on('tab:export',()=>{ if(!saveNameDraft.value.trim()) saveNameDraft.value=defaultSaveName(); renderSaves(); });
   addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase()==='s'){ e.preventDefault(); void saveCurrent(defaultSaveName()); } });
 }
 

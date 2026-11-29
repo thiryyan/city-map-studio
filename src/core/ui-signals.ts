@@ -9,3 +9,12 @@ export const mlLibSignal = signal<string>('loading');
 export const envWarning = signal<string[] | null>(null);
 /** Avertissement du contrôle de vraisemblance d'un itinéraire importé (texte ; vide = aucun) */
 export const routeWarning = signal('');
+/** Nom proposé pour enregistrer l'affiche (champ de Mes affiches) ; illustrations incluses dans les fichiers ; lien partagé affiché */
+export const saveNameDraft = signal('');
+export const includeImages = signal(true);
+export const shareUrl = signal('');
+/** Résultat du dernier export (aperçu, informations, téléchargement, partage) ; null = masqué */
+export interface ExportResult { img: string; href: string; name: string; info: string; share: (() => void) | null }
+export const exportResult = signal<ExportResult | null>(null);
+/** Export impossible (illustration à importer d'abord) : bouton désactivé et sa raison */
+export const exportBlocked = signal<{off: boolean; title: string}>({off: false, title: ''});
