@@ -7,7 +7,7 @@
  * 3. images de l'ancienne base « cms3 » recopiées dans « images » (celles qui manquent).
  * 4. depuis 2.0.0 (porte 2) : une fois la copie brute vérifiée dans « legacy » et les images recopiées, les clés cms3.*
  *    et la base cms3 sont effacées (aussi chez qui avait déjà été repris par une préversion). La copie « legacy » est
- *    gardée jusqu'à 2.1.0. Sans IndexedDB, rien n'est effacé.
+ *    gardée jusqu'à 2.0.1. Sans IndexedDB, rien n'est effacé.
  * Les données de la version classique (cityMapStudio.*) ne sont jamais lues ni modifiées. */
 import {LEGACY, LEGACY_MARK, legacyChanged} from '../core/prefs.js';
 import {parseDoc} from '../core/doc/poster-doc.js';
