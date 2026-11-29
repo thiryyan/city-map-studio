@@ -21,7 +21,7 @@ import {loadFonts} from '../render/fonts.js';
 import {MAX_BYTES, MIN_SIDE, PREV_SIDE, encode, gc, sha256, store, toCanvas} from '../storage/illustration-images.js';
 import {cache, placement, ready, resample} from '../render/illustration-image.js';
 import {IMG, WIKI_KEY, refOf} from '../core/illustration-state.js';
-import {bumpIllus, illusError} from '../core/illustration-signals.js';
+import {illusError} from '../core/illustration-signals.js';
 import {exportBlocked} from '../core/ui-signals.js';
 import {FADE_STOP} from '../render/illustration-draw.js';
 import {loadSaves} from '../features/saves.js';
@@ -54,7 +54,7 @@ export async function ensureImage(){
   if(!want){ if(IS.img){ freeImage(); redraw(); } IS.missing=false; return; }
   if(IS.img && IS.img.ref===want.ref){ IS.missing=false; return; }
   if(doc.kind==='map' || IS.loading===want.ref) return;   // chargée au passage en mode illustré
-  IS.loading=want.ref; IS.missing=false; syncImage(); redraw();
+  IS.loading=want.ref; IS.missing=false; redraw();
   let ok=false;
   try{
     const rec=await store.get(want.ref);
@@ -109,7 +109,7 @@ export function placeHit(){
 }
 export function setWiki(on: boolean){
   IS.wikiOn=!!on; try{ on ? localStorage.setItem(WIKI_KEY,'1') : localStorage.removeItem(WIKI_KEY); }catch(e){}
-  bumpIllus();
+
 }
 /** Fondu : la carte de l'aperçu s'efface vers le haut, comme à l'export */
 export function applyFade(){
@@ -139,7 +139,7 @@ export function setLayer(v: string,quiet?: boolean){
 }
 export function zoomBy(d: number){
   if(!ready()) return; update(_s=>{ const I=_s.illustration; I.zoom=clamp(I.zoom+d,ZMIN,ZMAX); Object.assign(I,bound(I.ox,I.oy,I.zoom,false)); });
-  badge(doc.illustration.zoom); emit('state:synced'); syncImage(); redraw(); saveState();
+  badge(doc.illustration.zoom); emit('state:synced'); redraw(); saveState();
 }
 // ---------- Illustration sur la page : déplacer, agrandir, réduire (#82) ----------
 // Zoom de 30 à 300 % de l'ajustement (« Remplir » ou « Image entière ») dans la zone de l'illustration, celle de la
@@ -184,15 +184,13 @@ export function applyMode(){
   exportState(); placeHit(); applyFade(); if(m==='map'){ IS.hitInfo=null; } placeHits();
 }
 export function setStep(v: typeof IS.step){
-  IS.step=v; bumpIllus();
+  IS.step=v;
 }
-/** L'image, ses réglages et la qualité d'impression se déduisent de l'état (src/ui/step-illustration.tsx) : on le signale */
-export function syncImage(){ bumpIllus(); }
 export function sync(){
   const want=refOf(doc);
   // Image déjà cherchée en vain (restauration, « Annuler ») : signalée tout de suite, sans nouvelle tentative
   if(want && want!==(IS.img?.ref||'') && !IS.loading && IS.tried===want && doc.kind!=='map') IS.missing=true;
-  applyMode(); setStep(IS.step); syncCompo(); syncImage();
+  applyMode(); setStep(IS.step); syncCompo();
   if(want!==(IS.img?.ref||'') && !IS.loading && IS.tried!==want) ensureImage();
 }
 /** Coller l'image (#57) : lecture du presse-papiers au toucher seulement (geste requis par iOS et Android), même chemin que le fichier */
@@ -215,7 +213,7 @@ export function setMix(f: string,v: string){ update(()=>{ const was=doc.illustra
   if(f==='compo' && v==='side-by-side' && doc.output.orientation!=='landscape'){ coteFrom=doc.output.orientation; setOrient('landscape'); toast('Côte à côte : affiche passée en paysage'); }
   else if(f==='compo' && was==='side-by-side' && v!=='side-by-side' && coteFrom && doc.output.orientation==='landscape'){ setOrient(coteFrom); toast('Affiche revenue en portrait'); }
   if(f==='compo' && v!=='side-by-side') coteFrom=null;
-  syncCompo(); syncImage(); ui.snap=null; layoutPreview(); placeHit(); saveState(); }); }
+  syncCompo(); ui.snap=null; layoutPreview(); placeHit(); saveState(); }); }
 export function init(){
   // Import : fichier, glisser-déposer (zone et aperçu), collage
   const dropOn=(el: HTMLElement)=>{
@@ -233,7 +231,7 @@ export function init(){
   // Champs liés (data-k) : curseurs et cases (ui.ts émet illus:input)
   on('illus:input',k=>{
     if(k.startsWith('style.typography.illusText.')){ scheduleOver(); saveState(); return; }   // dont l'épaisseur du trait des plaques
-    syncImage(); redraw(); saveState();
+    redraw(); saveState();
   });
   on('state:synced',sync);
   // Modification, choix « Illustration » : un doigt déplace l'image, deux doigts l'agrandissent ou la réduisent autour
@@ -276,14 +274,14 @@ export function init(){
       if(Date.now()-lastTap<350){ update(_s=>Object.assign(_s.illustration,{zoom:100,ox:0,oy:0})); badge(100); redraw(); lastTap=0; }
       else lastTap=Date.now();
     }
-    emit('state:synced'); syncImage(); saveState();
+    emit('state:synced'); saveState();
   };
   poster.addEventListener('pointerup',end); poster.addEventListener('pointercancel',end);
   poster.addEventListener('wheel',e=>{
     if(!editing()) return; e.preventDefault();
     const c=local(e); pts.clear(); g0={c, d:0, ox:doc.illustration.ox, oy:doc.illustration.oy, z:doc.illustration.zoom};
     const z=clamp(Math.round(doc.illustration.zoom*Math.exp(-e.deltaY*0.0015)),ZMIN,ZMAX); apply(c,z,false); badge(z); redraw();
-    clearTimeout(wheelT); wheelT=setTimeout(()=>{ emit('state:synced'); syncImage(); saveState(); },300);
+    clearTimeout(wheelT); wheelT=setTimeout(()=>{ emit('state:synced'); saveState(); },300);
   },{passive:false});
   new ResizeObserver(()=>placeHit()).observe(poster);
   initHits();

@@ -10,7 +10,6 @@ import {ui} from '../core/doc/state.js';
 import {GPS} from './icons.js';
 import {closeResults, geoBusy, locateMe, pickMarkerOnly, pickWithCity, search, searchView, type Found} from './panel-search.js';
 import {markerDraft, placeMarkerFromInput} from './panel-coords.js';
-import {placing} from './state.js';
 
 function Result({it, id}: {it: Found; id: string}) {
   const {name: nm, display} = it, q = () => document.getElementById('q')?.focus({preventScroll: true});
@@ -48,7 +47,7 @@ export function PlaceSearch() {
 
 /** Lieu de rencontre : poser le repère sur la carte, au centre, ou par ses coordonnées */
 export function MarkerCommands() {
-  const on = placing.value, draft = markerDraft.value;
+  const on = ui.placing, draft = markerDraft.value;
   return <>
     <p class="hint pureillus">Affiche illustrée : le lieu donne le titre, les coordonnées inscrites et les pistes du prompt (aucune carte n'est affichée).</p>
     <div class="row mt8 maponly">

@@ -19,5 +19,3 @@ export const step = signal<StepId>('story');
 export const moreCounts = signal<Record<string, number>>({});
 /** Réglages modifiés par étape : description lue par les lecteurs d'écran, pastille sur l'étape (src/ui/changes.ts) */
 export const stepNotes = signal<Record<string, string>>({});
-/** Pose du repère en cours (toucher la carte place le repère) : lu par le bouton « Placer le repère sur la carte » */
-export const placing = signal(false);

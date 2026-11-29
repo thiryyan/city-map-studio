@@ -1,7 +1,7 @@
 /* City Map Studio — Section Illustration de l'étape L'allure (Horizon 2, lot 2, #126) : composition (Carte + illustration), prompt pour
  * l'IA (pistes, moment, saison, palette, langue), import de l'image, cadrage, qualité d'impression, retouches et filtre.
- * Le composant se déduit du document (signals par partie) et de l'état de l'illustration (IS), dont la version `illusRev`
- * (src/core/illustration-state.ts) signale les changements. Les modules existants gardent l'import, la mémoire, les gestes sur l'aperçu. */
+ * Le composant se déduit du document (signals par partie) et de l'état de l'illustration (IS), réactif (src/core/reactive.ts) :
+ * chaque champ lu l'abonne. Les modules existants gardent l'import, la mémoire, les gestes sur l'aperçu. */
 import {render} from 'preact';
 import {useEffect, useState} from 'preact/hooks';
 import * as C from '../content/enums.js';
@@ -9,7 +9,7 @@ import {doc} from '../core/doc/state.js';
 import {parts, revision, update} from '../core/doc/store.js';
 import {exportSpec} from '../core/geo/geo.js';
 import {IS} from '../core/illustration-state.js';
-import {illusError, illusRev, pistesBusy} from '../core/illustration-signals.js';
+import {illusError, pistesBusy} from '../core/illustration-signals.js';
 import {toast} from '../core/dom.js';
 import {buildPrompt, compoLine, scanPistes, scanWiki} from '../features/illustration-prompt.js';
 import {cropPct, quality, ready} from '../render/illustration-image.js';
@@ -178,7 +178,7 @@ function Image(_: {rev: number}) {
 }
 
 export function IllustrationSection() {
-  const rev = illusRev.value + revision.value;   // état de l'illustration (IS) et réglages dépendants du type d'affiche ; passé aux blocs pour qu'ils se redessinent
+  const rev = revision.value;   // état de l'illustration (IS) et réglages dépendants du type d'affiche ; passé aux blocs pour qu'ils se redessinent
   const sub = IS.step;
   return <>
     <Segmented id="illusStepSeg" label="Étape de l'illustration" value={sub} onChange={v => setStep(v)}

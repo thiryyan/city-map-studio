@@ -4,15 +4,16 @@
 import {effect} from '@preact/signals';
 import {render} from 'preact';
 import {useState} from 'preact/hooks';
-import {consentOn, diagBusy, diagLines, diagNote, engineSignal, mlLibSignal, perfRows, uiScaleView, versionInfo} from '../core/ui-signals.js';
+import {consentOn, diagBusy, diagLines, diagNote, mlLibSignal, perfRows, uiScaleView, versionInfo} from '../core/ui-signals.js';
 import {runDiagnostics, perfPanel} from '../features/export.js';
 import {needConsent, withdrawConsent} from '../services/consent.js';
+import {ui} from '../core/doc/state.js';
 import {Segmented} from './components/segmented.js';
 import {setEngine} from './panel.js';
 import {stepUiScale} from './panel-coords.js';
 
 function Engine() {
-  const engine = engineSignal.value, fail = mlLibSignal.value === 'fail';
+  const engine = ui.engine, fail = mlLibSignal.value === 'fail';
   const hint = engine === 'maplibre'
     ? fail ? 'Librairie MapLibre impossible à charger (copie locale introuvable).' : 'Tuiles vectorielles OpenFreeMap : instantané, mers et côtes correctes, idéal sur mobile.'
     : 'Aucun accès réseau requis : importez un fichier de données OSM. Tracé vectoriel au détail maximal, aperçu et export identiques.';
@@ -87,5 +88,5 @@ function About() {
 /** Monte la fenêtre dans `#about-root` (le `<dialog id="about">` reste dans index.html) */
 export function mountAbout(): void {
   render(<About />, document.getElementById('about-root')!);
-  effect(() => { document.getElementById('mcOmt')!.hidden = engineSignal.value !== 'maplibre'; });
+  effect(() => { document.getElementById('mcOmt')!.hidden = ui.engine !== 'maplibre'; });
 }

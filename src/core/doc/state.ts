@@ -4,7 +4,6 @@
  * La validation est dans schema.ts ; les fenêtres modales dans src/ui/dialogs.ts ; l'accord préalable dans
  * src/services/consent.ts ; les liens de la carte dans src/map/map-state.ts ; l'enregistrement dans src/storage/documents.ts. */
 import {TEST_HOOKS} from '../cms.js';
-import {engineSignal} from '../ui-signals.js';
 import {defaultDoc, type PosterDoc} from './schema.js';
 import type {Engine, UiState} from '../ui-state.js';
 
@@ -43,7 +42,7 @@ const ui: UiState = {engine: 'maplibre', intent: 'map', clean: false, journal: n
 
 /** Change le moteur cartographique (en mémoire seulement : le moteur Fichier ne survit pas à une session, ses données importées sont perdues ;
  *  le moteur GPU est le moteur de départ à chaque ouverture, #126). Une ancienne préférence « cms:engine » est effacée au démarrage. */
-function setEngineValue(e: Engine){ ui.engine = e; engineSignal.value = e; }
+function setEngineValue(e: Engine){ ui.engine = e; }
 /** Efface la préférence « cms:engine » des versions précédentes */
 function forgetSavedEngine(){ try { localStorage.removeItem('cms:engine'); } catch (_) { /* sans localStorage */ } }
 

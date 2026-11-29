@@ -84,6 +84,8 @@ import {consent, updateConsentInfo} from '../services/consent.js';
 import {dlgCancel, initDialogs} from '../ui/dialogs.js';
 import {mlLib, mlMap, osmData} from '../map/map-state.js';
 import {doc, forgetSavedEngine, rawDoc, ui} from '../core/doc/state.js';
+import {IS} from '../core/illustration-state.js';
+import {makeReactive} from '../core/reactive.js';
 import {normDoc} from '../core/doc/schema.js';
 import {parseDoc} from '../core/doc/poster-doc.js';
 // ---------- Démarrage ----------
@@ -93,6 +95,7 @@ async function boot(){
   const stored=await loadStorage();
   if(stored.doc) replaceState(stored.doc);
   initWelcome(!!stored.doc);
+  makeReactive(ui); makeReactive(IS);   // champs lisibles comme des signals (src/core/reactive.ts)
   mountStory(); mountKindNote(); mountPlace(); mountLook(); mountObject(); mountAbout(); mountPickers(); mountIllustration(); mountTextLayout(); buildUI(); bindFields(); initInspector(); initIllustration(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
   $('bConsentYes').onclick=giveConsent; $('bConsentFile').onclick=declineConsent; updateConsentInfo();
   dlgCancel.consent=declineConsent; initDialogs();

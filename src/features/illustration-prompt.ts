@@ -7,7 +7,7 @@ import {Piste} from '../core/illustration-state.js';
 import {footRC, titleRC, zoneOf} from '../render/illustration-text.js';
 import {region} from '../render/illustration-image.js';
 import {IS} from '../core/illustration-state.js';
-import {bumpIllus, pistesBusy} from '../core/illustration-signals.js';
+import {pistesBusy} from '../core/illustration-signals.js';
 import {wiki} from '../services/wikipedia.js';
 import {maplibre} from '../map/maplibre-loader.js';
 import {needConsent} from '../services/consent.js';
@@ -193,7 +193,7 @@ export function buildPrompt(s: PosterDoc){
 /** Pistes lues dans la carte : données importées (moteur Fichier) ou tuiles du lieu (moteur GPU, carte hors écran) */
 export async function scanPistes(){
   const center=doc.places.center;
-  const done=(list: string[])=>{ IS.found=list; bumpIllus();
+  const done=(list: string[])=>{ IS.found=list;
     toast(list.length ? `${list.length} piste${list.length>1?'s':''} trouvée${list.length>1?'s':''} dans la carte : touchez-les pour les ajouter`
       : 'Aucune piste nommée autour du lieu : dézoomez la carte ou ajoutez vos pistes', !list.length); };
   if(ui.engine==='file'){
@@ -223,14 +223,14 @@ export function wikiRadius(){
 }
 export async function scanWiki(){
   if(!IS.wikiOn || IS.wikiBusy) return;
-  if(navigator.onLine===false){ bumpIllus(); toast('Hors ligne : recherche Wikipédia indisponible',true); return; }
+  if(navigator.onLine===false){ toast('Hors ligne : recherche Wikipédia indisponible',true); return; }
   if(!needConsent(()=>scanWiki())) return;
   const m=doc.places.marker;
-  IS.wikiBusy=true; bumpIllus();
+  IS.wikiBusy=true;
   try{
     const pages=await wiki.search({lat:m.lat, lon:m.lon, radius:wikiRadius()});
     const list=wiki.rankWiki(pages, m, {city:doc.texts.title||''}), seen=new Set(list.map((x: string)=>x.toLowerCase()));
-    IS.found=[...list, ...IS.found.filter(x=>!seen.has(x.toLowerCase()))].slice(0,12); bumpIllus();
+    IS.found=[...list, ...IS.found.filter(x=>!seen.has(x.toLowerCase()))].slice(0,12);
     toast(list.length ? `${list.length} lieu${list.length>1?'x':''} remarquable${list.length>1?'s':''} trouvé${list.length>1?'s':''} dans Wikipédia : touchez-les pour les ajouter`
       : 'Aucun lieu remarquable dans Wikipédia autour du lieu : dézoomez la carte ou ajoutez vos pistes', !list.length);
   }catch(e){
@@ -239,5 +239,5 @@ export async function scanWiki(){
     toast(er?.code==='TIMEOUT' ? 'Wikipédia ne répond pas : réessayez plus tard (les pistes de la carte restent disponibles)'
       : er?.code==='RATE_LIMITED' ? 'Wikipédia limite les requêtes : réessayez dans une minute'
       : 'Recherche Wikipédia impossible : '+(er?.message||e),true);
-  }finally{ IS.wikiBusy=false; bumpIllus(); }
+  }finally{ IS.wikiBusy=false; }
 }
