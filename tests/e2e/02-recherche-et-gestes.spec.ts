@@ -1,5 +1,5 @@
 // Parcours 2 : recherche et lieu, gestes sur la carte (Lecture, puis Modification : glisser, zoomer, poser le repère).
-import {BLOIS, expect, openApp, test, useFileEngine} from './support.js';
+import {BLOIS, expect, openApp, tab, test, useFileEngine} from './support.js';
 
 const PARIS = [{lat: '48.8582599', lon: '2.2945006', name: 'Tour Eiffel', display_name: 'Tour Eiffel, Paris, France', type: 'attraction', importance: 0.9}];
 
@@ -13,16 +13,28 @@ test('recherche d\'un lieu : résultats, choix, repère et centre déplacés', a
   });
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
-  await page.locator('#q').fill('Tour Eiffel'); await page.locator('#q').press('Enter');
+  await tab(page, 'place');
+  await page.getByRole('searchbox', {name: 'Adresse ou ville'}).fill('Tour Eiffel'); await page.getByRole('searchbox', {name: 'Adresse ou ville'}).press('Enter');
   const first = page.locator('#results .res button').first();
   await expect(first).toBeVisible();
   await expect(page.locator('#results')).toContainText('Tour Eiffel');
   expect(queries.filter(q => q.includes('Eiffel'))).toHaveLength(1);
   await first.click();
+  await expect(page.locator('#marker-text b')).toHaveText(/Tour Eiffel/);   // le lieu choisi est nommé, sans resynchronisation explicite
   await expect.poll(() => page.evaluate(() => { const m = (window as any).__cms.doc.places.marker; return [m.lat, m.lon]; })).toEqual([48.8582599, 2.2945006]);
   expect(await page.evaluate(() => (window as any).__cms.doc.places.center.lat)).toBeCloseTo(48.8582599, 3);
   // Le titre suit le lieu choisi
   expect(await page.evaluate(() => (window as any).__cms.doc.texts.title.toLowerCase())).toContain('tour eiffel'.split(' ')[0]);
+
+  // Cadrage et style du repère (composants de l'étape) : zoom au curseur, remplissage, taille
+  await page.locator('#zoom').fill('15');
+  await expect.poll(() => page.evaluate(() => (window as any).__cms.doc.places.zoom)).toBe(15);
+  await expect(page.locator('#out-zoom')).toHaveText('15.0');
+  await page.getByRole('button', {name: 'Contour', exact: true}).click();
+  await expect.poll(() => page.evaluate(() => (window as any).__cms.doc.style.markerFill)).toBe(false);
+  await expect(page.getByRole('button', {name: 'Contour', exact: true})).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#slider-msize').fill('120');
+  await expect.poll(() => page.evaluate(() => (window as any).__cms.doc.style.markerSize)).toBe(120);
   expect(pageErrors).toEqual([]);
 });
 
@@ -31,13 +43,13 @@ test('gestes : Lecture protégée, Modification, glisser, zoomer, poser le repè
   await useFileEngine(page);
   const st = (expr: string) => page.evaluate(`(()=>{const st=__cms.doc; return ${expr}})()`);
   // Lecture : le verrou couvre l'affiche ; un glissement ne déplace rien
-  await expect(page.locator('#shield')).toBeVisible(); await expect(page.locator('#intentBar')).toBeHidden();
-  await expect(page.locator('#bEditTxt')).toHaveText('Modifier');
+  await expect(page.locator('#shield')).toBeVisible(); await expect(page.locator('#intent-bar')).toBeHidden();
+  await expect(page.locator('#btn-edit-text')).toHaveText('Modifier');
   const c0 = await st('JSON.stringify(st.places.center)'), z0 = await st('st.places.zoom');
   // Modification : sélecteur « Carte / Repère » visible, verrou levé
-  await page.locator('#bEdit').tap();
-  await expect(page.locator('#bEditTxt')).toHaveText('Terminer'); await expect(page.locator('#shield')).toBeHidden(); await expect(page.locator('#intentBar')).toBeVisible();
-  expect(await page.evaluate(() => [...document.querySelectorAll('#intentSeg button:not([hidden])')].map(b => (b as HTMLElement).dataset.v))).toEqual(['map', 'mark']);
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^(Modifier|Terminer)/}).tap();
+  await expect(page.locator('#btn-edit-text')).toHaveText('Terminer'); await expect(page.locator('#shield')).toBeHidden(); await expect(page.locator('#intent-bar')).toBeVisible();
+  expect(await page.evaluate(() => [...document.querySelectorAll('#intent-seg button:not([hidden])')].map(b => (b as HTMLElement).dataset.v))).toEqual(['map', 'mark']);
   // Glisser avec la souris sur la fenêtre de la carte : le centre bouge
   const slot = (await page.locator('#slot').boundingBox())!, cx = slot.x + slot.width / 2, cy = slot.y + slot.height / 2;
   await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + 60, cy + 40, {steps: 8}); await page.mouse.up();
@@ -47,12 +59,12 @@ test('gestes : Lecture protégée, Modification, glisser, zoomer, poser le repè
   await expect.poll(() => st('st.places.zoom')).toBeGreaterThan(z0 as number);
   // Repère : toucher la carte le pose, la Modification reste ouverte, retour à « Carte »
   const m0 = await st('JSON.stringify(st.places.marker)');
-  await page.locator('#intentSeg [data-v=mark]').tap();
+  await page.locator('#intent-seg [data-v=mark]').tap();
   await page.mouse.click(slot.x + slot.width * 0.3, slot.y + slot.height * 0.3);
   await expect.poll(() => st('JSON.stringify(st.places.marker)')).not.toBe(m0);
   expect(await page.evaluate(() => { const u = (window as any).__cms.ui; return [u.framing, u.placing]; })).toEqual([true, false]);
   // Terminer : retour en Lecture
-  await page.locator('#bEdit').tap();
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^(Modifier|Terminer)/}).tap();
   await expect(page.locator('#shield')).toBeVisible();
   expect(pageErrors).toEqual([]);
 });

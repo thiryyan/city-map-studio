@@ -26,7 +26,7 @@ function initDialogs(){
 let busyFocus: Element | null = null;
 const byId = (id: string) => document.getElementById(id) as HTMLElement;
 function setBusy(on: boolean, txt?: string){
-  if (txt) byId('busyTxt').textContent = txt;
+  if (txt) byId('busy-text').textContent = txt;
   if (on && !busyFocus) busyFocus = document.activeElement;   // la page devient inerte : le focus est rendu à la fin
   byId('busy').classList.toggle('show', !!on);
   byId('app').inert = !!on; byId('busy').setAttribute('aria-busy', String(!!on));

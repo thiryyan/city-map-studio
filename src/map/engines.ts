@@ -6,7 +6,7 @@ import {GL_TILE_MAX, HW_CLASS, OFM_ATTRIBUTION, OFM_URL, REF_W, ROADS, WATERWAY_
 import {focusRadius, imerc, type LatLon, merc, type View, worldSize, zoomFactor} from '../core/geo/geo.js';
 import {$, setStatus} from '../core/dom.js';
 import {netMsg} from '../services/network.js';
-import {placeAt, renderMap, runDiagnostics, scheduleOver, showBanner, syncZoomUI, updateEngineUI} from '../core/port.js';
+import {placeAt, renderMap, runDiagnostics, scheduleOver, showBanner} from '../core/port.js';
 import {update} from '../core/doc/store.js';
 /** Point OSM ; objet tracé (anneaux en [lon, merc(lat)], boîte englobante [x0, y0, x1, y1]) ; emprise en degrés */
 type LL = {lat: number; lon: number};
@@ -104,7 +104,7 @@ function dataExtent(d: OsmData): Extent | null {
 }
 /** Bandeau du moteur Fichier : invite à importer tant qu'aucune donnée n'est chargée */
 function checkDataBanner(){
-  if(ui.engine==='file') showBanner(!osmData,'Aucun fichier importé','Importer',()=>$('fileIn').click());
+  if(ui.engine==='file') showBanner(!osmData,'Aucun fichier importé','Importer',()=>$('file-in').click());
 }
 /** Identifiant d'un motif MapLibre : contient tout ce qu'il faut pour le recréer à la demande (styleimagemissing) */
 const patId=(kind: string,N: number,scale: number,pr: number,a: string,b: string)=>`pat:${kind}:${(N*scale).toFixed(3)}:${pr.toFixed(3)}:${a}:${b}`;
@@ -183,7 +183,7 @@ async function loadMaplibre(){
 }
 /** Librairie arrivée après l'échec de toutes les sources (réseau lent) : la carte est relancée */
 addEventListener('cms:maplibre-ready',()=>{
-  setMlLib('ok'); setMlSource(maplibre.source); setMlFailMsg(''); showBanner(false); updateEngineUI();
+  setMlLib('ok'); setMlSource(maplibre.source); setMlFailMsg(''); showBanner(false);
   if(ui.engine==='maplibre') renderMap(true);
 });
 function mlFail(msg: string){
@@ -201,13 +201,13 @@ function initMaplibre(){
   let map: MlMap;
   try{
     mlStyledW=w;
-    map=new maplibre.lib!.Map({container:'mlMap',style:liveStyle(w),center:[doc.places.center.lon,doc.places.center.lat],zoom:mlZoom(w),
+    map=new maplibre.lib!.Map({container:'ml-map',style:liveStyle(w),center:[doc.places.center.lon,doc.places.center.lat],zoom:mlZoom(w),
       attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:0,fadeDuration:0,renderWorldCopies:false});
     setMlMap(map);
   }catch(e){ console.error(e); setMlMap(null); return false; }
   map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
   // carte masquée (mode Illustration) : cadre de largeur nulle, le zoom ne doit pas en être déduit
-  map.on('move',()=>{ if(mlSync || doc.kind==='illustration' || !(ui.slotCss.w>0)) return; const cc=map.getCenter(); update(_s=>(_s.places.center={lat:cc.lat,lon:cc.lng})); update(_s=>(_s.places.zoom=map.getZoom()-Math.log2(ui.slotCss.w/REF_W))); scheduleOver(); syncZoomUI(); });
+  map.on('move',()=>{ if(mlSync || doc.kind==='illustration' || !(ui.slotCss.w>0)) return; const cc=map.getCenter(); update(_s=>(_s.places.center={lat:cc.lat,lon:cc.lng})); update(_s=>(_s.places.zoom=map.getZoom()-Math.log2(ui.slotCss.w/REF_W))); scheduleOver(); });
   map.on('styleimagemissing',(e: {id: string})=>onImageMissing(map,e));
   // Fin de geste : les épaisseurs suivent le zoom par expressions ; seul le disque du quartier (rayon en px de l'affiche) est recalculé
   map.on('moveend',()=>{ mlUpdateQuarter(); saveState(); });

@@ -1,20 +1,19 @@
 /* City Map Studio — Prompt du mode illustré et pistes (lues dans la carte, Wikipédia) (extrait de features/illustration.ts, #119). */
 import * as C from '../content/enums.js';
 import {clamp, posterDims, ratio, viewBounds} from '../core/geo/geo.js';
-import {$, toast} from '../core/dom.js';
+import {toast} from '../core/dom.js';
 import {loadMaplibre, mlQuery} from '../map/engines.js';
 import {Piste} from '../core/illustration-state.js';
 import {footRC, titleRC, zoneOf} from '../render/illustration-text.js';
 import {region} from '../render/illustration-image.js';
 import {IS} from '../core/illustration-state.js';
+import {pistesBusy} from '../core/illustration-signals.js';
 import {wiki} from '../services/wikipedia.js';
 import {maplibre} from '../map/maplibre-loader.js';
 import {needConsent} from '../services/consent.js';
 import {osmData} from '../map/map-state.js';
 import {doc, ui} from '../core/doc/state.js';
 import {PosterDoc} from '../core/doc/schema.js';
-/** Rappels vers l'interface (une couche de fonctions n'importe pas l'interface) : posés par src/ui/illustration.ts */
-export const refresh = {prompt: (): void => {}, wiki: (): void => {}};
 
 // ---------- Pistes lues dans la carte (monuments, cours d'eau, paysages) ----------
 export const POI_W: Record<string, number>={castle:10,palace:9,lighthouse:9,monument:7,fort:7,city_gate:6,attraction:7,ruins:6,viewpoint:5,museum:5,harbor:5,marina:5,townhall:4,zoo:3,theatre:3};
@@ -193,16 +192,16 @@ export function buildPrompt(s: PosterDoc){
 }
 /** Pistes lues dans la carte : données importées (moteur Fichier) ou tuiles du lieu (moteur GPU, carte hors écran) */
 export async function scanPistes(){
-  const btn=$('bScanPistes'), lab=btn.querySelector('span'), center=doc.places.center;
-  const done=(list: string[])=>{ IS.found=list; refresh.prompt();
+  const center=doc.places.center;
+  const done=(list: string[])=>{ IS.found=list;
     toast(list.length ? `${list.length} piste${list.length>1?'s':''} trouvée${list.length>1?'s':''} dans la carte : touchez-les pour les ajouter`
       : 'Aucune piste nommée autour du lieu : dézoomez la carte ou ajoutez vos pistes', !list.length); };
   if(ui.engine==='file'){
-    if(!osmData){ toast('Importez d\u2019abord un fichier de données (onglet Lieu, section Avancé)',true); return; }
+    if(!osmData){ toast('Importez d\u2019abord un fichier de données (menu « À propos et dépannage »)',true); return; }
     done(rankPistes((osmData.named||[]).map((x: any)=>{ const c=osmPiste(x.t); return c && {...c, d:distKm(x,center)}; }))); return;
   }
   if(!needConsent(()=>scanPistes())) return;
-  btn.disabled=true; lab!.textContent='Lecture de la carte…';
+  pistesBusy.value=true;
   try{
     if(!maplibre.lib) await loadMaplibre();
     if(!maplibre.lib) throw new Error('librairie cartographique indisponible');
@@ -215,7 +214,7 @@ export async function scanPistes(){
     });
     done(rankPistes(cands||[]));
   }catch(e){ toast('Lecture de la carte impossible : '+((e as Error).message||e),true); }
-  finally{ btn.disabled=false; lab!.textContent='Trouver des pistes dans la carte'; }
+  finally{ pistesBusy.value=false; }
 }
 /** Rayon de recherche (m) : demi-diagonale de la carte affichée, entre 1 et 10 km */
 export function wikiRadius(){
@@ -224,14 +223,14 @@ export function wikiRadius(){
 }
 export async function scanWiki(){
   if(!IS.wikiOn || IS.wikiBusy) return;
-  if(navigator.onLine===false){ refresh.wiki(); toast('Hors ligne : recherche Wikipédia indisponible',true); return; }
+  if(navigator.onLine===false){ toast('Hors ligne : recherche Wikipédia indisponible',true); return; }
   if(!needConsent(()=>scanWiki())) return;
-  const lab=$('bWikiPistes').querySelector('span'), m=doc.places.marker;
-  IS.wikiBusy=true; refresh.wiki(); lab!.textContent='Recherche dans Wikipédia…'; $('wikiHint').textContent='Recherche en cours (10 s au plus)…';
+  const m=doc.places.marker;
+  IS.wikiBusy=true;
   try{
     const pages=await wiki.search({lat:m.lat, lon:m.lon, radius:wikiRadius()});
     const list=wiki.rankWiki(pages, m, {city:doc.texts.title||''}), seen=new Set(list.map((x: string)=>x.toLowerCase()));
-    IS.found=[...list, ...IS.found.filter(x=>!seen.has(x.toLowerCase()))].slice(0,12); refresh.prompt();
+    IS.found=[...list, ...IS.found.filter(x=>!seen.has(x.toLowerCase()))].slice(0,12);
     toast(list.length ? `${list.length} lieu${list.length>1?'x':''} remarquable${list.length>1?'s':''} trouvé${list.length>1?'s':''} dans Wikipédia : touchez-les pour les ajouter`
       : 'Aucun lieu remarquable dans Wikipédia autour du lieu : dézoomez la carte ou ajoutez vos pistes', !list.length);
   }catch(e){
@@ -240,5 +239,5 @@ export async function scanWiki(){
     toast(er?.code==='TIMEOUT' ? 'Wikipédia ne répond pas : réessayez plus tard (les pistes de la carte restent disponibles)'
       : er?.code==='RATE_LIMITED' ? 'Wikipédia limite les requêtes : réessayez dans une minute'
       : 'Recherche Wikipédia impossible : '+(er?.message||e),true);
-  }finally{ IS.wikiBusy=false; lab!.textContent='Lieux remarquables (Wikipédia)'; refresh.wiki(); }
+  }finally{ IS.wikiBusy=false; }
 }

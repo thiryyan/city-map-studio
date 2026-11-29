@@ -7,14 +7,19 @@ import {applyTexture, hasPaper, rng, texMode, textureBase} from '../render/paper
 import {composeInto} from '../render/compose.js';
 import {CART_ROWS, POLA_ROWS, cartDed, drawPoster, fitSink, setFitSink, souvenirFoot} from '../render/poster.js';
 import {checkDataBanner, drawVectors, initMaplibre, mlKeepAlive, mlRestyle, mlUpdateView, renderMaplibreOffscreen} from '../map/engines.js';
-import {$, h, setSeg, setStatus, toast} from '../core/dom.js';
+import {$, setStatus, toast} from '../core/dom.js';
+import {mockView} from '../core/ui-signals.js';
 import {slug} from '../core/text.js';
 import {fontsReady, loadFonts} from '../render/fonts.js';
-import {onUi, openDialog, placeAt, refreshCards, safeCheck, safeLayout, setBusy, setDedWrap, syncOutputs, syncZoomUI, updateMarkerTxt} from '../core/port.js';
+import {onUi, openDialog, placeAt, safeCheck, safeLayout, setBusy} from '../core/port.js';
 import {geom} from '../render/layout.js';
+import {journalLayout} from '../render/layout-journal.js';
+import {setJournal} from '../core/journal.js';
+import {fitState} from '../core/fit.js';
 import {update} from '../core/doc/store.js';
 import {emit} from '../core/events.js';
 import {perf} from '../core/perf.js';
+import {bumpThumbs} from '../core/thumbs.js';
 import {ready} from '../render/illustration-image.js';
 import {consent, needConsent} from '../services/consent.js';
 import {mlLib, mlMap, osmData} from '../map/map-state.js';
@@ -22,7 +27,7 @@ import {saveState} from '../storage/documents.js';
 import {doc, ui} from '../core/doc/state.js';
 import {Place} from '../core/doc/schema.js';
 // ---------- Aperçu ----------
-const cvU=$<HTMLCanvasElement>('cvUnder'), cvO=$<HTMLCanvasElement>('cvOver'), cvT=$<HTMLCanvasElement>('cvTex'), vecC=$<HTMLCanvasElement>('vecCanvas'), slot=$<HTMLDivElement>('slot'), poster=$<HTMLDivElement>('poster'), stage=$<HTMLDivElement>('stage');
+const cvU=$<HTMLCanvasElement>('cv-under'), cvO=$<HTMLCanvasElement>('cv-over'), cvT=$<HTMLCanvasElement>('cv-tex'), vecC=$<HTMLCanvasElement>('vec-canvas'), slot=$<HTMLDivElement>('slot'), poster=$<HTMLDivElement>('poster'), stage=$<HTMLDivElement>('stage');
 function layoutPreview(){
   const SW=stage.clientWidth, SH=stage.clientHeight, small=innerWidth<900;
   const pad = small ? (SH<260 ? 8 : 14) : 36, FAB=54;
@@ -39,14 +44,14 @@ function layoutPreview(){
   ui.posterCss={w,h}; ui.dpr=Math.min(window.devicePixelRatio||1,3);
   poster.style.width=w+'px'; poster.style.height=h+'px';
   // Sources de la carte : juste sous l'affiche, alignées sur son bord droit (hors de l'affiche, dans la marge de la scène)
-  Object.assign($('mapCredit').style,{left:poster.offsetLeft+'px',width:w+'px',top:(poster.offsetTop+h+2)+'px'});
+  Object.assign($('map-credit').style,{left:poster.offsetLeft+'px',width:w+'px',top:(poster.offsetTop+h+2)+'px'});
   for(const cv of [cvU,cvO,cvT]) surface.fit(cv,w*ui.dpr,h*ui.dpr);   // chaque couche est entièrement redessinée ensuite
   const G=geom(doc,w,h), g=G.map; ui.slotCss=g; ui.geomCss=G;
   const clip=g.shape && g.shape!=='circle' ? `path('${shapeD(g.shape,g.w,g.h)}')` : '';
   Object.assign(slot.style,{left:g.x+'px',top:g.y+'px',width:g.w+'px',height:g.h+'px',clipPath:clip});
   slot.classList.toggle('circle',!!g.circle);
   // Deux lieux : la vue non éditée est une image figée ; la toucher la rend éditable
-  const other=G.rects ? G.rects[1-(doc.places.active||0)] : null, ps=$('placeSwitch');
+  const other=G.rects ? G.rects[1-(doc.places.active||0)] : null, ps=$('place-switch');
   ps.hidden=!other; if(other){ Object.assign(ps.style,{left:other.x+'px',top:other.y+'px',width:other.w+'px',height:other.h+'px'}); ps.querySelector('span')!.textContent=`Modifier le lieu ${2-(doc.places.active||0)}`; ps.classList.toggle('mini',other.w<170); }
   if(G.sky) ensureSky();
   drawTexture();
@@ -115,13 +120,14 @@ function setActivePlace(i: number){
   if(doc.style.layout!=='diptych' || i===(doc.places.active||0)) return;
   const cur={center:doc.places.center,zoom:doc.places.zoom,marker:doc.places.marker}, o=otherView();
   update(_s=>(_s.places.center=o.center)); update(_s=>(_s.places.zoom=o.zoom)); update(_s=>(_s.places.marker=o.marker)); update(_s=>(_s.places.place2=cur)); update(_s=>(_s.places.active=i as 0|1)); ui.snap=null;
-  setSeg('placeSeg',String(i)); syncZoomUI(); updateMarkerTxt();
+  
   layoutPreview(); if(mlMap) mlRestyle(); saveState();
   toast(`Lieu ${i+1} : cadrez la carte et placez son repère`);
 }
-function drawOver(){ const ctx=cvO.getContext('2d')!; ctx.clearRect(0,0,cvO.width,cvO.height); setFitSink({}); ui.inkSink=ui.safeOn?[]:null;
-  const g=drawPoster(ctx,cvO.width,cvO.height,'over'); const fit=fitSink; setFitSink(null); showFit(fit!); describePoster();
-  safeCheck(ui.inkSink,cvO.width,cvO.height); ui.inkSink=null; perf.end('reglage','aperçu');
+function drawOver(){ const ctx=cvO.getContext('2d')!; ctx.clearRect(0,0,cvO.width,cvO.height); setFitSink({}); ui.journal=[];
+  const g=drawPoster(ctx,cvO.width,cvO.height,'over'); const fit=fitSink; setFitSink(null); showFit(fit!); journalLayout(g); describePoster();
+  const entries=ui.journal; ui.journal=null; setJournal(entries);
+  safeCheck(entries.filter(e=>!['map','illustration','plate','ornament','sky'].includes(e.kind)).map(e=>({k:e.kind,...e.bbox})),cvO.width,cvO.height); perf.end('reglage','aperçu');
   // Un texte peut déplacer la carte (dédicace passée sur deux lignes, ou revenue sur une) : son cadre est replacé
   // (comparaison en fraction de la hauteur : le canevas est arrondi au pixel, pas la taille CSS de l'affiche)
   const s=ui.slotCss, H=ui.posterCss.h, Hc=cvO.height;
@@ -135,22 +141,15 @@ function describePoster(){
   const d=`Aperçu de l'affiche, gabarit ${lay}, thème ${th}, ${doc.output.orientation==='landscape'?'paysage':'portrait'}${txt?' : '+txt:''}`;
   if(cvO.getAttribute('aria-label')!==d) cvO.setAttribute('aria-label',d);
 }
-/** Signale dans l'onglet Textes les lignes réduites automatiquement pour tenir dans l'affiche */
+/** Signale dans l'étape L'histoire les lignes réduites automatiquement pour tenir dans l'affiche */
 const FIT_NAMES: Record<string, string>={title:'titre',subtitle:'sous-titre',coords:'coordonnées',dedication:'dédicace',names:'noms',date:'date'};
 let fitPrev='';
 function showFit(fit: Record<string, number>){
   const key=JSON.stringify([fit,doc.style.typography.dedWrap]); if(key===fitPrev) return; fitPrev=key;
-  for(const k of Object.keys(FIT_NAMES)){ const o=$('oTs-'+k); if(!o) continue; const f=fit[k];
-    o.classList.toggle('shrunk',!!f); o.title = f ? `Réduit à ${Math.round(f*100)} % pour tenir dans l'affiche` : ''; }
-  syncOutputs();
-  const ks=Object.keys(fit);
-  const note=$('fitNote');
-  note.textContent = ks.length ? '↘ Réduit pour tenir dans l\'affiche : '+ks.map(k=>`${FIT_NAMES[k]} (${Math.round(fit[k]*100)} %)`).join(', ')+'. Raccourcissez le texte ou baissez une autre taille.' : '';
+  
   // Dédicace réduite sur une seule ligne : proposer de la passer sur deux lignes
-  if(fit.dedication && doc.style.typography.dedWrap!=='two-lines' && textLine('dedication').includes(' ') && dedWrapsOnce()<2){
-    const b=h('button',{type:'button',className:'lnk'},'Passer la dédicace sur deux lignes');
-    b.onclick=()=>setDedWrap('two-lines'); note.append(' ',b);
-  }
+  const twoLines=!!(fit.dedication && doc.style.typography.dedWrap!=='two-lines' && textLine('dedication').includes(' ') && dedWrapsOnce()<2);
+  fitState.value={fit:{...fit},twoLines};   // lu par l'étape L'histoire (src/ui/step-story.tsx)
 }
 /** Nombre de lignes de la dédicace dans le rendu courant (gabarit Souvenir ou cartouche) */
 function dedWrapsOnce(){
@@ -161,9 +160,9 @@ function dedWrapsOnce(){
 let rafO=0, rafM=0;
 function scheduleOver(){ if(!rafO) rafO=requestAnimationFrame(()=>{rafO=0;drawOver()}); }
 function renderMap(viewChanged?: boolean){
-  if(doc.kind==='illustration'){ $('mlMap').hidden=true; vecC.hidden=true; mlKeepAlive(false); scheduleOver(); return; }   // pas de carte : aucune requête de tuiles
+  if(doc.kind==='illustration'){ $('ml-map').hidden=true; vecC.hidden=true; mlKeepAlive(false); scheduleOver(); return; }   // pas de carte : aucune requête de tuiles
   const isML = ui.engine==='maplibre';
-  $('mlMap').hidden = !isML;
+  $('ml-map').hidden = !isML;
   vecC.hidden = isML;
   mlKeepAlive(isML);
   if(isML){ if(!mlMap) initMaplibre(); if(viewChanged) mlUpdateView(); if(mlLib==='loading') setStatus('Chargement de la librairie MapLibre…','busy'); }
@@ -182,7 +181,7 @@ function redrawAll(restyle?: boolean){ drawUnder(); if(restyle) mlRestyle(); ren
  *  Par défaut, la couche du dessus (textes, repères) ; cards : vignettes ; all : fond, carte et style MapLibre. */
 function changed(o: {all?: boolean; cards?: boolean}={}){
   perf.start('reglage', o.all && ui.engine==='maplibre' && mlMap ? 'carte' : '');   // mesuré jusqu'à l'aperçu (ou la carte GPU) redessiné
-  if(o.cards) refreshCards();
+  if(o.cards) bumpThumbs();
   if(o.all) redrawAll(true);
   else { scheduleOver(); saveState(); }
 }
@@ -194,7 +193,7 @@ function changed(o: {all?: boolean; cards?: boolean}={}){
     if(pts.size===2){ const [a,b]=[...pts.values()]; startD=Math.hypot(a.x-b.x,a.y-b.y); startZ=doc.places.zoom; } });
   vecC.addEventListener('pointermove',e=>{
     if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(pts.size===2){ const [a,b]=[...pts.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y); if(startD>0){ update(_s=>(_s.places.zoom=clamp(startZ+Math.log2(d/startD),10,18))); moved=true; syncZoomUI(); renderMap(); } return; }
+    if(pts.size===2){ const [a,b]=[...pts.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y); if(startD>0){ update(_s=>(_s.places.zoom=clamp(startZ+Math.log2(d/startD),10,18))); moved=true; renderMap(); } return; }
     const dx=e.clientX-last.x, dy=e.clientY-last.y; if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>4) moved=true;
     last={x:e.clientX,y:e.clientY};
     const S=worldSize(ui.slotCss.w,doc.places.zoom);
@@ -211,12 +210,12 @@ function changed(o: {all?: boolean; cards?: boolean}={}){
     const d=({ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]} as Record<string, number[]>)[e.key];
     if(d){ const f=e.shiftKey?0.5:0.1, S=worldSize(ui.slotCss.w,doc.places.zoom), dx=d[0]*f*ui.slotCss.w, dy=d[1]*f*ui.slotCss.h;
       update(_s=>(_s.places.center={lon:doc.places.center.lon+dx/S*360, lat:imerc(merc(doc.places.center.lat)-dy*2*Math.PI/S)})); }
-    else if(e.key==='+'||e.key==='='||e.key==='-'||e.key==='_'){ update(_s=>(_s.places.zoom=clamp(doc.places.zoom+(e.key==='+'||e.key==='='?0.5:-0.5),10,18))); syncZoomUI(); }
+    else if(e.key==='+'||e.key==='='||e.key==='-'||e.key==='_'){ update(_s=>(_s.places.zoom=clamp(doc.places.zoom+(e.key==='+'||e.key==='='?0.5:-0.5),10,18))); }
     else if(e.key==='Enter' && ui.placing){ placeAt(doc.places.center.lat,doc.places.center.lon); }
     else return;
     e.preventDefault(); renderMap(); saveState();
   });
-  vecC.addEventListener('wheel',e=>{ e.preventDefault(); update(_s=>(_s.places.zoom=clamp(doc.places.zoom-e.deltaY*0.0025,10,18))); syncZoomUI(); renderMap(); saveState(); },{passive:false});
+  vecC.addEventListener('wheel',e=>{ e.preventDefault(); update(_s=>(_s.places.zoom=clamp(doc.places.zoom-e.deltaY*0.0025,10,18))); renderMap(); saveState(); },{passive:false});
 })();
 
 // ---------- Papier : textures générées (aucune image) ----------
@@ -276,9 +275,9 @@ const FRAMES=[['Chêne','oak'],['Noir','#1B1B1B'],['Blanc','#F4F4F2'],['Doré','
 const mock: {wall: number; frame: number; mat: boolean; poster: HTMLCanvasElement | null}={wall:0,frame:0,mat:true,poster:null};
 async function openMockup(){
   if(ui.engine==='maplibre' && !needConsent(()=>openMockup())) return;
-  if(ui.engine!=='maplibre' && !osmData){ toast('Chargez d\'abord la carte (onglet Lieu, section Avancé).',true); return; }
+  if(ui.engine!=='maplibre' && !osmData){ toast('Chargez d\'abord la carte (menu « À propos et dépannage »).',true); return; }
   setBusy(true,'Préparation de l\'aperçu…'); let ok=false;
-  try{ const d=posterDims(), k=1100/Math.max(d.W,d.H); mock.poster=(await composePoster(Math.round(d.W*k),Math.round(d.H*k),t=>{ $('busyTxt').textContent=t; })).canvas;
+  try{ const d=posterDims(), k=1100/Math.max(d.W,d.H); mock.poster=(await composePoster(Math.round(d.W*k),Math.round(d.H*k),t=>{ $('busy-text').textContent=t; })).canvas;
     drawMockup(); ok=true; }
   catch(e){ console.error(e); toast('Aperçu impossible : '+((e as Error).message||e),true); }
   finally{ setBusy(false); }
@@ -286,7 +285,7 @@ async function openMockup(){
 }
 function drawMockup(){
   const P=mock.poster; if(!P) return;
-  const land=P.width>P.height, SW=land?1800:1400, SH=land?1350:1750, cv=$<HTMLCanvasElement>('mockCv'); cv.width=SW; cv.height=SH; const c=cv.getContext('2d')!;
+  const land=P.width>P.height, SW=land?1800:1400, SH=land?1350:1750, cv=$<HTMLCanvasElement>('mock-cv'); cv.width=SW; cv.height=SH; const c=cv.getContext('2d')!;
   const wall=WALLS[mock.wall][1];
   c.fillStyle=wall; c.fillRect(0,0,SW,SH);
   let g=c.createLinearGradient(0,0,0,SH); g.addColorStop(0,'rgba(255,255,255,0.10)'); g.addColorStop(0.7,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,0.12)'); c.fillStyle=g; c.fillRect(0,0,SW,SH);
@@ -305,12 +304,10 @@ function drawMockup(){
   if(mat){ c.fillStyle='#F7F5F0'; c.fillRect(ox+fw,oy+fw,ow-2*fw,oh-2*fw); c.strokeStyle='rgba(0,0,0,0.18)'; c.lineWidth=2; c.strokeRect(ox+fw+mat-1,oy+fw+mat-1,pw+2,ph+2); }
   c.drawImage(P,ox+fw+mat,oy+fw+mat,pw,ph);
   g=c.createLinearGradient(ox,oy,ox+ow,oy+oh); g.addColorStop(0,'rgba(255,255,255,0.10)'); g.addColorStop(0.45,'rgba(255,255,255,0)'); c.fillStyle=g; c.fillRect(ox+fw,oy+fw,ow-2*fw,oh-2*fw);
-  document.querySelectorAll<HTMLElement>('#mockWalls .chip').forEach((b,i)=>b.classList.toggle('on',i===mock.wall));
-  document.querySelectorAll<HTMLElement>('#mockFrames .chip').forEach((b,i)=>b.classList.toggle('on',i===mock.frame));
-  $('mockMat').checked=mock.mat;
+  mockView.value={wall:mock.wall,frame:mock.frame,mat:mock.mat};   // chips et case se déduisent de ce signal (src/ui/dialog-contents.tsx)
 }
 function downloadMockup(){
-  $<HTMLCanvasElement>('mockCv').toBlob(b=>{ if(!b) return; const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`apercu-au-mur-${slug(doc.texts.title)}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); },'image/png');
+  $<HTMLCanvasElement>('mock-cv').toBlob(b=>{ if(!b) return; const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`apercu-au-mur-${slug(doc.texts.title)}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); },'image/png');
 }
 
 // Demandes du port (src/core/port.ts) réalisées ici

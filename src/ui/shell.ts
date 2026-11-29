@@ -7,13 +7,13 @@ import {editIntent} from './edit-intent.js';
 import {ui} from '../core/doc/state.js';
 // ---------- Interface ----------
 function showBanner(show: boolean,txt?: string,label?: string,action?: (()=>void) | null){
-  $('banner').classList.toggle('show',!!show); if(txt) $('bannerTxt').textContent=txt;
+  $('banner').classList.toggle('show',!!show); if(txt) $('banner-text').textContent=txt;
   if(ui.sheet==='peek') applySheet();
-  const b=$('bBanner'); b.textContent=label||''; b.onclick=action||null; b.hidden=!action;
+  const b=$('btn-banner'); b.textContent=label||''; b.onclick=action||null; b.hidden=!action;
 }
 function setPlacing(on: boolean,idx=0){ ui.placing=on; ui.placeIdx=on?idx:0;
-  $('placeHint').textContent = idx ? `Touchez la carte pour placer le lieu ${idx+1}` : 'Touchez la carte pour placer le repère';
-  if(on && idx && isSheet()) setSheet(ui.sheet); $('bPlace2').classList.toggle('on',on); slot.classList.toggle('placing',on);
+  $('place-hint').textContent = idx ? `Touchez la carte pour placer le lieu ${idx+1}` : 'Touchez la carte pour placer le repère';
+  if(on && idx && isSheet()) setSheet(ui.sheet); slot.classList.toggle('placing',on);
   if(ui.framing) editIntent.placing(on);   // en Modification, « Repère » est un choix du sélecteur
   stageMode(); }
 

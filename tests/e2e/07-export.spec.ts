@@ -11,13 +11,13 @@ for (const f of FORMATS) for (const type of ['png', 'pdf'] as const) {
   test(`export ${f.key} en ${type.toUpperCase()}`, async ({page, pageErrors}) => {
     await openApp(page, {consent: true, welcomed: true});
     await useFileEngine(page);
-    await tab(page, 'export');
-    await page.locator(`#formatSeg [data-v="${f.key}"]`).click();
-    await page.locator(`#fileSeg [data-v=${type}]`).click();
-    await expect(page.locator('#exportDims')).toContainText(`${f.w} × ${f.h} px`);
-    await expect(page.locator('#exportDpi')).toContainText('300 DPI');
+    await tab(page, 'object');
+    await page.locator(`#format-seg [data-v="${f.key}"]`).click();
+    await page.locator(`#file-seg [data-v=${type}]`).click();
+    await expect(page.locator('#export-dims')).toContainText(`${f.w} × ${f.h} px`);
+    await expect(page.locator('#export-dpi')).toContainText('300 DPI');
 
-    const [download] = await Promise.all([page.waitForEvent('download', {timeout: 60000}), page.locator('#bExport').click()]);
+    const [download] = await Promise.all([page.waitForEvent('download', {timeout: 60000}), page.getByRole('button', {name: /^Exporter l.affiche HD\s+·/}).click()]);
     expect(download.suggestedFilename()).toMatch(new RegExp(`^.*blois.*\\.${type}$`, 'i'));
     const bytes = readFileSync((await download.path())!);
 
@@ -36,7 +36,7 @@ for (const f of FORMATS) for (const type of ['png', 'pdf'] as const) {
     }
     // Résultat : aperçu, taille, boutons ; fermeture
     await expect(page.locator('#result')).toBeVisible();
-    await page.locator('#resClose').click();
+    await page.getByRole('button', {name: /Masquer l.aperçu/}).click();
     await expect(page.locator('#result')).toBeHidden();
     expect(pageErrors).toEqual([]);
   });
@@ -50,8 +50,8 @@ test('essai des Variantes depuis la page de mesures : deux mesures, aucune tâch
   // L'import des données déclenche l'enregistrement différé (300 ms), l'historique (400 ms) et la relecture des réglages : ces tâches de fond,
   // sur un exécuteur lent, croisent la fenêtre mesurée et comptent comme tâches longues de l'essai. On laisse la page se calmer d'abord.
   await page.waitForTimeout(1500);
-  await page.locator('#bPerfVariants').evaluate((b: HTMLButtonElement) => b.click());
-  await page.waitForFunction(() => document.querySelectorAll('#variantsTrial canvas').length === 9 && !(document.getElementById('bPerfVariants') as HTMLButtonElement).disabled, null, {timeout: 30000});
+  await page.locator('#btn-perf-variants').evaluate((b: HTMLButtonElement) => b.click());
+  await page.waitForFunction(() => document.querySelectorAll('#variants-trial canvas').length === 9 && !(document.getElementById('btn-perf-variants') as HTMLButtonElement).disabled, null, {timeout: 30000});
   const text = await page.evaluate(() => (window as any).__cms.perfText() as string);
   expect(text).toMatch(/Variantes, une carte par thème : .*9 vignettes 300 × 424, moteur Fichier.*0 tâche\(s\) longue\(s\)/);
   expect(text).toMatch(/Variantes, carte partagée \(polices\) : .*9 vignettes/);

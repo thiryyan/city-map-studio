@@ -62,9 +62,9 @@ button,input,select{font:inherit;color:inherit}
 .abnext[disabled]{opacity:var(--off);cursor:default}
 /* Voyant d'état, sur la scène : la pastille seule quand tout va bien ; le message tant qu'il est utile */
 .stpill{position:absolute;left:10px;top:10px;z-index:10;display:flex;align-items:center;gap:6px;max-width:calc(100% - 84px);padding:5px 10px;border:1px solid #ffffff22;border-radius:999px;background:#1e1e23e6;color:var(--txt);font-size:.75rem;pointer-events:none;backdrop-filter:blur(6px)}
-#stTxt{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#st-text{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stpill.quiet{padding:5px}
-.stpill.quiet #stTxt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.stpill.quiet #st-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #app.clean .stpill{display:none}
 .lnk{flex:none;background:none;border:0;min-height:44px;padding:4px 2px;color:var(--mut);font-size:.8125rem;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .lnk.confirm{color:var(--acc);font-weight:600}
@@ -143,17 +143,17 @@ label.f.show:has(input:not(:checked))+input+.tsz,label.f.show:has(input:not(:che
 .mapcredit a{color:inherit;text-decoration:none;pointer-events:auto}
 .mapcredit a:hover,.mapcredit a:focus-visible{text-decoration:underline}
 #stage[data-fab=none] .mapcredit{display:none}
-#cvOver{pointer-events:none;z-index:3}
-#cvTex{pointer-events:none;z-index:3}
-#placeSwitch{z-index:5;align-items:center}   /* au-dessus du verrou de Lecture (pleine affiche) : choisir le lieu édité ne déplace rien */
-.placeSwitch span{margin:0}
-#cvUnder{z-index:1}
+#cv-over{pointer-events:none;z-index:3}
+#cv-tex{pointer-events:none;z-index:3}
+#place-switch{z-index:5;align-items:center}   /* au-dessus du verrou de Lecture (pleine affiche) : choisir le lieu édité ne déplace rien */
+.place-switch span{margin:0}
+#cv-under{z-index:1}
 #slot{position:absolute;z-index:2;overflow:hidden}
 #slot.circle{clip-path:circle(50% at 50% 50%)}
-#mlMap,#vecCanvas{position:absolute;inset:0;width:100%;height:100%}
-#vecCanvas{touch-action:none;cursor:grab}
-#vecCanvas:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
-#slot.placing #vecCanvas,#slot.placing .maplibregl-canvas-container{cursor:crosshair!important}
+#ml-map,#vec-canvas{position:absolute;inset:0;width:100%;height:100%}
+#vec-canvas{touch-action:none;cursor:grab}
+#vec-canvas:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+#slot.placing #vec-canvas,#slot.placing .maplibregl-canvas-container{cursor:crosshair!important}
 .fab{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:10}
 .fab button{width:44px;height:44px;border-radius:10px;border:1px solid #ffffff22;background:#1e1e23e6;color:var(--txt);cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
 .fab button.on{background:var(--acc);color:#141414}
@@ -211,7 +211,7 @@ body:has(#app.clean) #toast{left:50%}
 .diag{margin-top:8px;font-size:.8125rem;display:flex;flex-direction:column;gap:4px}
 .diag div{display:flex;gap:8px;align-items:baseline}.diag .ok{color:#4ade80}.diag .ko{color:var(--danger)}.diag .wt{color:#facc15}
 .diag small{color:var(--mut)}
-#fileBlock ol{margin:6px 0 10px;padding-left:18px;color:var(--mut);font-size:.8125rem}#fileBlock li{margin:3px 0}#fileBlock a{color:var(--acc2)}
+#file-block ol{margin:6px 0 10px;padding-left:18px;color:var(--mut);font-size:.8125rem}#file-block li{margin:3px 0}#file-block a{color:var(--acc2)}
 .credit{font-size:.75rem;color:var(--mut);margin-top:6px}
 .credit a{color:var(--mut)}
 /* Accessibilité : focus clavier visible, cibles tactiles d'au moins 44 px, transitions courtes */
@@ -257,9 +257,9 @@ details.adv>h3:first-of-type{margin-top:6px}
 .prow{display:grid;grid-template-columns:28px 1fr auto auto;gap:6px;align-items:center;margin:6px 0}.prow b{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#141414;display:flex;align-items:center;justify-content:center;font-size:.8125rem}
 .prow input{min-width:0}
 .dt,.sel{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;color:var(--txt);font-size:max(16px,1rem);color-scheme:dark}
-#shareBox input{width:100%;margin-top:8px}
+#share-box input{width:100%;margin-top:8px}
 #mockup .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;max-width:560px;width:100%;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
-#mockCv{display:block;max-width:100%;max-height:56dvh;width:auto;height:auto;align-self:center;border-radius:8px}
+#mock-cv{display:block;max-width:100%;max-height:56dvh;width:auto;height:auto;align-self:center;border-radius:8px}
 #mockup .row .btn{flex:1}
 /* Taille des lignes de texte de l'affiche */
 .tsz{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin:2px 0 0}
@@ -272,21 +272,21 @@ details.adv>h3:first-of-type{margin-top:6px}
 /* Utilitaires (aucun style en ligne dans le HTML : compatible avec la politique de sécurité du contenu) */
 .wide{width:100%}.nw{white-space:nowrap}.mt4{margin-top:4px}.mt6{margin-top:6px}.mt8{margin-top:8px}.mt10{margin-top:10px}
 .row.end{justify-content:flex-end;margin-top:-6px}
-#mColor{width:48px;height:44px;border:1px solid var(--line);border-radius:8px;background:none;padding:0}
-#bUiLarger{font-size:1.15em}
-.diag .note{margin-top:6px}.diag .diagOp{margin-top:4px}
+#m-color{width:48px;height:44px;border:1px solid var(--line);border-radius:8px;background:none;padding:0}
+#btn-ui-larger{font-size:1.15em}
+.diag .note{margin-top:6px}.diag .diag-op{margin-top:4px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
 /* Comparer avant / après un changement de thème */
 .compare{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .cmpbadge{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;white-space:nowrap;background:#1e1e23e6;color:var(--txt);border:1px solid var(--acc);border-radius:999px;padding:5px 12px;font-size:.8125rem;font-weight:600}
 /* Palette tirée d'une photo */
-#photoPal{margin-top:8px;display:grid;gap:8px}
+#photo-pal{margin-top:8px;display:grid;gap:8px}
 .pal{display:flex;gap:4px;height:28px}
 .pal i{flex:1;border-radius:6px;border:1px solid var(--line)}
 /* Mes affiches */
 #saves .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;max-width:520px;width:100%;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
 #saves h2{margin:0;font-size:1.125rem}
-#saveForm input{min-width:0}
+#save-form input{min-width:0}
 .saves{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .saves .save{display:grid;grid-template-columns:56px 1fr;gap:4px 10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
 .saves img,.saves .nothumb{width:56px;height:79px;object-fit:contain;border-radius:3px;background:#0003;grid-row:span 2}
@@ -295,7 +295,7 @@ details.adv>h3:first-of-type{margin-top:6px}
 .saves .meta small{color:var(--mut)}
 .saves .acts{display:flex;gap:6px;flex-wrap:wrap}
 .saves .btn.confirm{border-color:#D0312D;color:#F2A3A0}
-#saveForm .btn.pri,.saves .btn.pri{width:auto;flex:none}
+#save-form .btn.pri,.saves .btn.pri{width:auto;flex:none}
 .saves .btn.pri{min-height:44px;font-size:.875rem;padding:6px 12px}
 
 /* ---------- Modes illustrés (js/illus.js) ---------- */
@@ -305,14 +305,14 @@ details.adv>h3:first-of-type{margin-top:6px}
 .modes button.on{border-color:var(--acc);color:var(--txt);box-shadow:inset 0 0 0 1px var(--acc)}
 .modes button:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
 /* Téléphone : le type d'affiche reste épinglé au-dessus des onglets (choix d'abord, étapes ensuite) ; plus compact */
-#app.sheetmode .modes{padding:3px 10px 2px}
+#app.sheetmode .modes{padding:3px 0 2px}
 #app.sheetmode .modes button{flex-direction:row;gap:6px;min-height:44px;padding:4px 6px;font-size:.8125rem}
 #app.sheetmode .modes button svg{flex:none}
 /* Visibilité selon le type d'affiche : maponly (carte et carte + illustration), layoutonly (carte seule : ambiances, gabarits),
    illusonly (modes illustrés), pureillus (illustration seule), mixonly (carte + illustration) */
 #app[data-mode=illustration] .maponly,#app:not([data-mode=map]) .layoutonly,#app[data-mode=map] .illusonly,#app:not([data-mode=illustration]) .pureillus,#app:not([data-mode=map-illustration]) .mixonly{display:none!important}
-#app[data-mode=map-illustration] #placeBox,#app[data-mode=map-illustration] #labelsBox,#app[data-mode=map-illustration] #skyBox{display:none!important}
-#app[data-mode=illustration] #slot,#app[data-mode=illustration] .mapcredit,#app[data-mode=illustration] #placeSwitch{display:none!important}
+#app[data-mode=map-illustration] #place-box,#app[data-mode=map-illustration] #labels-box,#app[data-mode=map-illustration] #sky-box{display:none!important}
+#app[data-mode=illustration] #slot,#app[data-mode=illustration] .mapcredit,#app[data-mode=illustration] #place-switch{display:none!important}
 /* Cadrage unifié (#77) : en Illustration, zoom, recentrage et Modification agissent sur l'image (rien à cadrer avant son import) ;
    en Carte + illustration, sur le calque choisi (« Que déplacer ? ») : la carte est alors figée quand l'illustration est choisie */
 #app[data-mode=illustration]:not(.illusready) .fab button,#app[data-mode=illustration]:not(.illusready) #shield{display:none!important}
@@ -371,7 +371,7 @@ h3 .opt{text-transform:none;letter-spacing:0;font-weight:400}
 /* Onglet Export : titres de section */
 h2.sec{font-size:.9375rem;font-weight:600;letter-spacing:.02em;margin:26px 0 4px;padding-top:14px;border-top:1px solid var(--line);color:var(--txt)}
 .tab>h2.sec:first-child{margin-top:4px;padding-top:0;border-top:0}
-#tab-export .btn.pri#bExport{margin-top:8px}
+#tab-export .btn.pri#btn-export{margin-top:8px}
 /* Jusqu'à six onglets (Carte + illustration) : ils se partagent la largeur, sans défilement horizontal (360 px) */
 .tabs button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:420px){.tabs{gap:0;padding:0 4px}.tabs button{padding-left:1px;padding-right:1px;font-size:.8125rem}}
@@ -399,7 +399,7 @@ h2.sec{font-size:.9375rem;font-weight:600;letter-spacing:.02em;margin:26px 0 4px
 .lorder button{min-width:44px;min-height:44px;border:0;background:none;color:var(--txt);font-size:1.05rem;border-radius:8px;cursor:pointer}
 .lorder button:disabled{opacity:var(--off);cursor:default}
 /* Voir l'affiche seule (#56) : rien sur l'aperçu, et sur mobile plus de panneau ; un toucher n'importe où ramène les réglages */
-#app.clean .fab,#app.clean #shield,#app.clean #placeSwitch,#app.clean .mapcredit,#app.clean .cmpbadge,#app.clean .stagebar,#app.clean .illushit,#app.clean .texthit,#app.clean .safeguide{display:none!important}
+#app.clean .fab,#app.clean #shield,#app.clean #place-switch,#app.clean .mapcredit,#app.clean .cmpbadge,#app.clean .stagebar,#app.clean .illushit,#app.clean .texthit,#app.clean .safeguide{display:none!important}
 #app.clean #panel{display:none}
 #app.clean:not(.sheetmode){grid-template-columns:100%}
 #app.clean:not(.sheetmode) #stage{grid-column:1}
@@ -465,7 +465,7 @@ details.adv>summary .chg{flex:none;font-size:.75rem;font-weight:600;color:var(--
 .abtn.edit.on{background:var(--acc);border-color:var(--acc);color:#141414;font-weight:600}
 .abtn.edit.on .ie{display:none}.abtn.edit.on .id{display:inline}
 .abtn.edit.on .al{display:inline}
-#app.editing .abnext,#app.editing #bCompare{display:none!important}
+#app.editing .abnext,#app.editing #btn-compare{display:none!important}
 /* Invitation visible en Lecture (premières utilisations) */
 .shield span[hidden]{display:none}
 .shield b{font-weight:600}
@@ -474,3 +474,21 @@ details.adv>summary .chg{flex:none;font-size:.75rem;font-weight:600;color:var(--
 #app[data-intent=illus] .illusframe{display:block}
 .zoombadge{pointer-events:none;background:#1e1e23e6;color:var(--txt);border:1px solid var(--acc);border-radius:999px;padding:4px 12px;font-size:.8125rem;font-weight:600}
 #app.clean .illusframe,#app.clean .zoombadge{display:none!important}
+
+/* Quatre étapes (lot 2 H2, #126) */
+#stepbar{display:contents}
+h2.step-head small{display:block;color:var(--mut);font-weight:400;font-size:.8125rem;letter-spacing:0}
+.nextstep:empty{display:none}
+.aboutlink{display:flex;justify-content:center;padding:6px 0 18px}
+.block{margin:0}
+#inspect-layer ul{list-style:none;margin:0;padding:0}
+.inspect-hit{position:absolute;padding:0;margin:0;border:0;background:none;pointer-events:none;opacity:0}
+.inspect-hit:focus-visible{opacity:1;outline:2px solid var(--acc2);outline-offset:2px}
+.inspect-flash{position:absolute;z-index:6;pointer-events:none;border:2px solid var(--acc2);border-radius:4px;box-shadow:0 0 0 2px #0009;animation:inspectflash .9s ease-out forwards}
+@keyframes inspectflash{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.inspect-flash{animation:none}}
+#inspect-layer{position:absolute;inset:0;pointer-events:none}
+#story-root>h2.sec:first-child,#place-root>h2.sec:first-child,#object-root>h2.sec:first-child{margin-top:4px;padding-top:0;border-top:0}
+.kindnote{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:2px 0 10px;font-size:.8125rem;color:var(--mut)}
+.kindnote b{color:var(--txt)}
+.modes{padding-left:0;padding-right:0}

@@ -10,11 +10,10 @@
 
 import {ratio, viewBounds} from '../core/geo/geo.js';
 import {changed} from '../view/preview.js';
-import {$, h, setSeg, toast} from '../core/dom.js';
-import {fitRoute, parseGpx, renderRoute} from './gpx.js';
+import {toast} from '../core/dom.js';
+import {routeWarning} from '../core/ui-signals.js';
+import {fitRoute, parseGpx} from './gpx.js';
 import {update as updateDoc} from '../core/doc/store.js';
-import {on} from '../core/events.js';
-import {saveState} from '../storage/documents.js';
 import {doc, ui} from '../core/doc/state.js';
 import {PosterDoc, Route} from '../core/doc/schema.js';
 /** Emprise {s, w, n, e} (degrés) */
@@ -140,32 +139,15 @@ const routeModule = (() => {
     return out;
   }
 
-  // ---------- Interface (onglet Repère, section Itinéraire) ----------
+  // ---------- Interface : étape Le lieu, « Plus de réglages » (src/ui/route-panel.tsx) ----------
   const KIND_NAMES=[['walk','Balade à pied'],['bike','Vélo'],['car','Voiture / road trip'],['trip','Plusieurs villes']];
-  const P=()=>doc.places.routePrompt;
-  function syncPlaces(){
-    const box=$('rpPlaces'), list=placesOf(doc);
-    box.replaceChildren(...list.map((p,i)=>{
-      const c=h('input',{type:'checkbox',checked:!(P().off as number[]||[]).includes(i)});
-      c.onchange=()=>{ const off=new Set<number>(P().off); c.checked ? off.delete(i) : off.add(i); updateDoc(()=>{ P().off=[...off].sort() as (0|1|2)[]; }); update(); saveState(); };
-      return h('label',{className:'tog'},`${p.name} · ${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`,c);
-    }));
-  }
-  function update(){
-    const o=$('routePromptOut'), t=buildRoutePrompt(doc); if(o.value!==t) o.value=t;
-  }
-  function sync(){
-    setSeg('rpKind',P().kind); setSeg('rpLoop',P().loop?'1':'0'); setSeg('rpLang',P().lang);
-    const x=$('rpExtra'); if(document.activeElement!==x && x.value!==P().extra) x.value=P().extra;
-    syncPlaces(); update();
-  }
   /** Messages du contrôle de vraisemblance après import ; « Pointillés » proposé pour un tracé rectiligne */
   function warn(issues: {code: string; km: number}[]){
     const far=issues.find(x=>x.code==='far'), str=issues.find(x=>x.code==='straight'), km=(v: number)=>String(v).replace('.',',');
     const msg=[far && `Une partie du tracé est loin du lieu de l'affiche (jusqu'à ${km(far.km)} km) : vérifiez les étapes.`,
       str && `Le tracé relie des étapes en ligne droite (tronçon de ${km(str.km)} km) : l'IA n'a pas suivi les rues.`].filter(Boolean).join(' ');
-    $('routeWarn').textContent=msg; $('routeWarn').hidden=false;
-    toast(msg, true, str && !doc.style.routeStyle.dash ? {label:'Pointillés', fn:()=>{ updateDoc(_s=>(_s.style.routeStyle.dash=true)); renderRoute(); changed(); }} : undefined);
+    routeWarning.value=msg;
+    toast(msg, true, str && !doc.style.routeStyle.dash ? {label:'Pointillés', fn:()=>{ updateDoc(_s=>(_s.style.routeStyle.dash=true)); changed(); }} : undefined);
   }
   /** Import d'un texte GPX (fichier, ou collé : extractGpx) ; en cas d'erreur, l'affiche n'est pas modifiée.
    *  Le contrôle porte sur les points lus avant simplification, et sur le lieu et l'emprise d'avant le recadrage (fitRoute) */
@@ -173,40 +155,13 @@ const routeModule = (() => {
     let route: Route; const info: {raw?: [number, number][]}={};
     try{ route=parseGpx(pasted ? extractGpx(txt) : txt, info); }
     catch(e){ toast((pasted ? 'Collage GPX impossible : ' : 'Import GPX impossible : ')+(e as Error).message,true); return false; }
-    const issues=routeChecks(info.raw||route.pts, doc, P().kind);
-    updateDoc(_s=>(_s.places.route=route)); $('routeWarn').hidden=true; renderRoute(); fitRoute(); changed();
+    const issues=routeChecks(info.raw||route.pts, doc, doc.places.routePrompt.kind);
+    updateDoc(_s=>(_s.places.route=route)); routeWarning.value=''; fitRoute(); changed();
     if(issues.length) warn(issues);
     else toast(`Itinéraire importé · ${route.pts.length} points`+(route.wpts?.length ? ` · ${route.wpts.length} étapes` : ''));
     return true;
   }
-  function init(){
-    for(const [k,n] of KIND_NAMES){ const b=h('button',{type:'button',dataset:{v:k}},n); b.onclick=()=>{ updateDoc(()=>{ P().kind=k as Kind; }); sync(); saveState(); }; $('rpKind').append(b); }
-    document.querySelectorAll<HTMLElement>('#rpLoop button').forEach(b=>b.onclick=()=>{ updateDoc(()=>{ P().loop=b.dataset.v==='1'; }); sync(); saveState(); });
-    document.querySelectorAll<HTMLElement>('#rpLang button').forEach(b=>b.onclick=()=>{ updateDoc(()=>{ P().lang=b.dataset.v as 'fr'|'en'; }); sync(); saveState(); });
-    $('rpExtra').oninput=e=>{ updateDoc(()=>{ P().extra=(e.target as HTMLInputElement).value.slice(0,EXTRA_MAX); }); update(); saveState(); };
-    $('routeAi').addEventListener('toggle',()=>{ if($<HTMLDetailsElement>('routeAi').open) sync(); });
-    $('bCopyRoute').onclick=async()=>{
-      update(); const t=$('routePromptOut').value, okMsg='Prompt copié : collez-le dans ChatGPT ou Gemini, puis rapportez le GPX';
-      try{ await navigator.clipboard.writeText(t); toast(okMsg); }
-      catch(e){ const o=$('routePromptOut'); o.focus(); o.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(_){}
-        toast(ok ? okMsg : 'Copie refusée par le navigateur : le prompt est sélectionné, copiez-le (Ctrl + C)',!ok); }
-    };
-    // Coller le GPX : presse-papiers au toucher (geste requis sur mobile), sinon zone de texte de secours puis Importer
-    const canRead=!!(window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.readText==='function');
-    $('bGpxPaste').hidden=!canRead;
-    $('bGpxPaste').onclick=async()=>{
-      let t; try{ t=await navigator.clipboard.readText(); }
-      catch(e){ toast('Presse-papiers illisible : collez le GPX dans la zone de texte, puis « Importer »',true); $('gpxText').focus(); return; }
-      if(!t || !t.trim()){ toast('Presse-papiers vide : copiez la réponse de l’IA, ou collez-la dans la zone de texte',true); return; }
-      $('gpxText').value=t.slice(0,2e6); if(importGpxText(t,true)) $('gpxText').value='';
-    };
-    $('bGpxImport').onclick=()=>{ const t=$('gpxText').value;
-      if(!t.trim()){ toast('Collez d’abord le GPX (ou toute la réponse de l’IA) dans la zone de texte',true); $('gpxText').focus(); return; }
-      if(importGpxText(t,true)) $('gpxText').value=''; };
-    on('state:saved',()=>{ if($<HTMLDetailsElement>('routeAi').open) sync(); });   // lieux, textes ou cadrage modifiés : prompt à jour
-    sync();
-  }
-  return {init, sync, extractGpx, buildRoutePrompt, routeChecks, mapBounds, placesOf, importGpxText, KINDS, EXTRA_MAX};
+  return {extractGpx, KIND_NAMES, buildRoutePrompt, routeChecks, mapBounds, placesOf, importGpxText, KINDS, EXTRA_MAX};
 })();
 
 export {routeModule};

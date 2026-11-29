@@ -1,0 +1,176 @@
+/* City Map Studio — Étape 2 · Le lieu : « Où cela s'est-il passé ? » (Horizon 2, lot 2, #126).
+ * Essentiel : recherche, position, villes, lieu de rencontre, cadrage (zoom), style du repère.
+ * Plus de réglages : lieux multiples, itinéraire (GPX, prompt IA), ciel du jour J.
+ * Réactif (déduit du document, signals par partie) : lieu édité (Deux lieux), zoom, remplissage, taille et opacité du repère,
+ * numérotation et liaison des lieux, légendes, ciel du jour J, affichage de l'itinéraire.
+ * Hébergé (balisage posé une seule fois, rempli par les modules existants qui gardent leurs identifiants) : recherche et résultats,
+ * villes, texte et pose du repère, cartes et couleurs du repère, liste des lieux, import de l'itinéraire et prompt IA. */
+import {emit} from '../core/events.js';
+import {render} from 'preact';
+import {doc} from '../core/doc/state.js';
+import {parts, revision, update} from '../core/doc/store.js';
+import {toast} from '../core/dom.js';
+import {fitRoute} from '../features/gpx.js';
+import {setLayout} from '../features/presets.js';
+import {goTo} from '../features/places.js';
+import {MARKERS, PRESETS} from '../content/config.js';
+import {dms} from '../core/geo/geo.js';
+import {setOsmData} from '../map/map-state.js';
+import {nearestPlace, knownPlaces, type NearPlace} from './panel-coords.js';
+import {saveState} from '../storage/documents.js';
+import {changed, drawUnder, redrawAll, setActivePlace} from '../view/preview.js';
+import {Fold, MoreSettings} from './components/section.js';
+import {Segmented} from './components/segmented.js';
+import {Slider} from './components/slider.js';
+import {Toggle} from './components/toggle.js';
+import {setField} from './field.js';
+import {moreActive} from './more-sections.js';
+import {setZoom} from './panel.js';
+import {MarkerCards, MarkerColors} from './look-pickers.js';
+import {MarkerCommands, PlaceSearch} from './place-search.js';
+import {PlacesList, RouteImport} from './route-panel.js';
+
+/** Balisage hébergé : rendu une seule fois ; les modules impératifs y écrivent par identifiant, sans que Preact y touche */
+
+const TZ = [['auto', 'Celui de cet appareil'], ...Array.from({length: 53}, (_, i) => {
+  const m = -720 + 30 * i, h = Math.trunc(Math.abs(m) / 60), mi = Math.abs(m) % 60;
+  return [String(m), `UTC${m < 0 ? '−' : '+'}${h}${mi ? ':' + String(mi).padStart(2, '0') : ''}`];
+})];
+
+/** Ville affichée ou lieu de rencontre : nom de la ville connue la plus proche, puis les coordonnées */
+function Where({id, pt, sub}: {id: string; pt: {lat: number; lon: number}; sub: (p: NearPlace) => string}) {
+  const p = nearestPlace(pt);
+  return <div class="cur" id={id}><b>{p ? p.name : 'Autre lieu'}</b><span class="sr-only">, </span><small>{p ? sub(p) : 'Hors des villes proposées'}</small>
+    <span class="mono">{`${dms(pt.lat, 'N', 'S')}  ·  ${dms(pt.lon, 'E', 'W')}`}</span></div>;
+}
+/** Villes proposées (un toucher pose le repère, remplit titre et sous-titre et recadre la carte) et lieu de rencontre */
+function Cities() {
+  const pl = parts.places.value; knownPlaces.value;
+  const city = nearestPlace(pl.center);
+  return <>
+    <h3>Villes</h3>
+    <Where id="city-text" pt={pl.center} sub={p => p.sub || 'Ville choisie'} />
+    <div class="chips" id="presets">
+      {PRESETS.map(p => <button type="button" class={'chip' + (city && city.preset === p ? ' on' : '')} aria-pressed={!!city && city.preset === p} key={p[0]}
+        onClick={() => { const [, lat, lon, z, title, sub] = p;
+          update(s => (s.places.marker = {lat, lon})); update(s => (s.texts.title = title)); update(s => (s.texts.subtitle = sub));
+          emit('state:synced'); setOsmData(null); goTo(lat, lon, z); redrawAll(); }}>{p[0]}</button>)}
+    </div>
+    <h3>Lieu de rencontre</h3>
+    <Where id="marker-text" pt={pl.marker} sub={p => city && p.name === city.name ? 'Dans la ville affichée' : 'Hors de la ville affichée'} />
+  </>;
+}
+
+
+
+/** Lieu édité (gabarit Deux lieux) */
+function EditedPlace() {
+  const active = parts.places.value.active || 0;
+  return <div id="place-box" hidden={parts.style.value.layout !== 'diptych'}>
+    <h3>Lieu édité</h3>
+    <Segmented id="place-seg" label="Lieu édité" value={String(active) as '0' | '1'} onChange={v => setActivePlace(+v)} options={[{value: '0', label: 'Lieu 1'}, {value: '1', label: 'Lieu 2'}]} />
+    <p class="hint">Gabarit « Deux lieux » : la recherche, le repère et le cadrage s'appliquent au lieu choisi. Touchez aussi l'autre carte de l'affiche pour passer d'un lieu à l'autre.</p>
+  </div>;
+}
+
+/** Note « Sans effet… » avec son bouton (règle des réglages dépendants, § 6.1 du dossier technique) */
+function DepNote({text, label, onClick}: {text: string; label: string; onClick: () => void}) {
+  return <p class="depnote"><span>{text} </span><button type="button" class="lnk" onClick={onClick}>{label}</button></p>;
+}
+
+/** Itinéraire importé : affichage, style du tracé, cadrage, retrait */
+function RouteBox() {
+  const route = parts.places.value.route, rs = parts.style.value.routeStyle, shown = route?.show !== false;
+  const note = parts.style.value.layout === 'diptych' && !!route?.pts?.length && shown;
+  return <div id="route-box" hidden={!route}>
+    <p class="hint" id="route-info">{route ? `${route.name || 'Itinéraire'} · ${route.pts.length} points` : ''}</p>
+    <Toggle id="route-show" label="Afficher l'itinéraire" checked={shown}
+      onChange={v => { if (doc.places.route) { update(s => (s.places.route!.show = v)); changed(); } }} />
+    {note && <DepNote text="Le gabarit « Deux lieux » n'affiche pas l'itinéraire." label="Passer au gabarit Souvenir" onClick={() => setLayout('souvenir')} />}
+    {shown && <>
+      <Segmented id="routeColor" label="Couleur de l'itinéraire" value={rs.color} onChange={v => { update(s => (s.style.routeStyle.color = v)); changed(); }}
+        options={[{value: 'marker', label: 'Couleur du repère'}, {value: 'road-major', label: 'Rues'}, {value: 'frame', label: 'Filets'}]} />
+      <Slider id="route-w" outId="out-route-w" label="Épaisseur" min={0.5} max={3} step={0.25} value={rs.width} format={v => '× ' + v}
+        onInput={v => { update(s => (s.style.routeStyle.width = v)); changed(); }} />
+      <Toggle id="route-dash" label="Pointillés" checked={!!rs.dash} onChange={v => { update(s => (s.style.routeStyle.dash = v)); changed(); }} />
+    </>}
+    <div class="row mt8"><button class="btn grow" type="button" id="btn-fit-route" onClick={fitRoute}>Cadrer sur l'itinéraire</button>
+      <button class="btn" type="button" id="btn-del-route" onClick={() => { update(s => (s.places.route = null)); changed(); toast('Itinéraire retiré · « Annuler » pour le retrouver'); }}>Retirer</button></div>
+  </div>;
+}
+
+/** Ciel du jour J (gabarit Ciel) : date, heure, fuseau et options */
+function SkyBox() {
+  const sky = parts.places.value.sky, opt = parts.style.value.sky as Record<string, boolean>;
+  const skyField = (k: string, v: boolean) => { update(s => { (s.style.sky as Record<string, boolean>)[k] = v; }); drawUnder(); saveState(); };
+  return <div class="layoutonly"><div id="sky-box" hidden={parts.style.value.layout !== 'sky'}>
+    <h3 id="h-sky">Ciel du jour J</h3>
+    <p class="hint">Les étoiles visibles au-dessus du repère, à la date et à l'heure choisies.</p>
+    <label class="f" for="sky-when">Date et heure (heure locale du lieu)</label>
+    <input type="datetime-local" id="sky-when" class="dt" value={sky.when} onChange={e => { update(s => (s.places.sky.when = (e.currentTarget as HTMLInputElement).value)); drawUnder(); saveState(); }} />
+    <label class="f" for="sky-tz">Fuseau horaire du lieu</label>
+    <select id="sky-tz" class="sel" value={String(sky.tz)}
+      onChange={e => { const v = (e.currentTarget as HTMLSelectElement).value; update(s => (s.places.sky.tz = v === 'auto' ? 'auto' : +v)); drawUnder(); saveState(); }}>
+      {TZ.map(([v, n]) => <option value={v} key={v}>{n}</option>)}
+    </select>
+    {([['lines', 'Constellations'], ['grid', 'Grille de repérage'], ['moon', 'Lune et sa phase'], ['planets', 'Planètes visibles'], ['milky', 'Voie lactée']] as const).map(([k, n]) =>
+      <Toggle key={k} dataK={`style.sky.${k}`} label={n} checked={!!opt[k]} onChange={v => skyField(k, v)} />)}
+  </div></div>;
+}
+
+/** Plusieurs lieux : numérotation et liaison, seulement avec au moins deux lieux sur une même carte */
+function MultiToggles() {
+  const pl = parts.places.value, extras = (pl.markers2 || []).length > 0 && parts.style.value.layout !== 'diptych';
+  return <>
+    <p class="hint" id="places-hint" hidden={parts.style.value.layout !== 'diptych'}>Le gabarit « Deux lieux » n'affiche qu'un repère par carte.</p>
+    {extras && <>
+      <Toggle dataK="places.numbered" label="Numéroter les lieux (légende sous la carte)" checked={!!pl.numbered} onChange={v => setField('places.numbered', v)} />
+      <Toggle dataK="places.linkMarkers" label="Relier les lieux par un trait" checked={!!pl.linkMarkers} onChange={v => setField('places.linkMarkers', v)} />
+    </>}
+  </>;
+}
+
+export function StepPlace() {
+  const pl = parts.places.value, st = parts.style.value;
+  revision.value;
+  return <>
+    <h2 class="sec step-head" id="h-place">Le lieu <small>Où cela s’est-il passé ?</small></h2>
+    <EditedPlace />
+    <PlaceSearch />
+    <Cities />
+    <MarkerCommands />
+    <h3 class="maponly">Cadrage</h3>
+    <Slider class="maponly" id="zoom" outId="out-zoom" label="Zoom" min={10} max={18} step={0.1} value={pl.zoom} format={v => v.toFixed(1)} onInput={setZoom} />
+    <div class="maponly" id="marker-section">
+      <Fold id="fold-marker" headId="h-marker" title="Style du repère" current={(MARKERS.find(m => m[0] === st.markerStyle) || [, st.markerStyle])[1] as string}>
+        <MarkerCards />
+        <Segmented id="fill-seg" label="Remplissage du repère" value={st.markerFill ? '1' : '0'} onChange={v => { update(s => (s.style.markerFill = v === '1')); changed({cards: true}); }}
+          options={[{value: '1', label: 'Plein'}, {value: '0', label: 'Contour'}]} />
+        <Slider id="slider-msize" outId="out-msize" dataK="style.markerSize" label="Taille" min={10} max={300} step={5} value={st.markerSize} format={v => v + ' %'} onInput={v => setField('style.markerSize', v)} />
+        <Slider id="slider-mop" outId="out-mop" dataK="style.markerOpacity" label="Opacité" min={0.2} max={1} step={0.05} value={st.markerOpacity} format={v => Math.round(v * 100) + ' %'} onInput={v => setField('style.markerOpacity', v)} />
+        <MarkerColors />
+      </Fold>
+    </div>
+    <MoreSettings step="place" detail="lieux multiples, itinéraire, ciel du jour J" forceOpen={moreActive('place')}>
+      <div class="maponly" id="multi-section">
+        <h3 id="h-places">Plusieurs lieux</h3>
+        <p class="hint">Jusqu'à trois lieux sur la même carte : rencontre, mariage, maison…</p>
+        <MultiToggles />
+        <PlacesList />
+      </div>
+      <div id="labels-box" hidden={st.layout !== 'diptych'}>
+        <p class="sublbl">Deux lieux</p>
+        <label class="f" for="label1-in">Légende du lieu 1</label><input type="text" id="label1-in" data-k="texts.label1" value={parts.texts.value.label1} onInput={e => setField('texts.label1', (e.currentTarget as HTMLInputElement).value)} />
+        <label class="f" for="label2-in">Légende du lieu 2</label><input type="text" id="label2-in" data-k="texts.label2" value={parts.texts.value.label2} onInput={e => setField('texts.label2', (e.currentTarget as HTMLInputElement).value)} />
+      </div>
+      <div class="maponly" id="route-section">
+        <RouteImport />
+        <RouteBox />
+      </div>
+      <SkyBox />
+    </MoreSettings>
+  </>;
+}
+
+/** Monte l'étape dans `#place-root` */
+export function mountPlace(): void { render(<StepPlace />, document.getElementById('place-root')!); }

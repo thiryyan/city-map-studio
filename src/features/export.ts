@@ -4,13 +4,14 @@ import {pdfFromJpeg, withDpi} from '../render/encode.js';
 import {OFM_URL, REF_W} from '../content/config.js';
 import {clamp, exportSpec} from '../core/geo/geo.js';
 import {parseOsm} from '../map/engines.js';
-import {composeForExport, panelScroll, renderMap} from '../view/preview.js';
+import {composeForExport, renderMap} from '../view/preview.js';
 import {type ExportOut, exportInWorker, workerAvailable} from '../view/export-worker.js';
 import {variantsTrial} from '../view/variants-trial.js';
-import {$, h, setSeg, setStatus, toast} from '../core/dom.js';
+import {$, setStatus, toast} from '../core/dom.js';
+import {diagBusy, diagLines, diagNote, envWarning, exportResult, perfRows, type ExportResult} from '../core/ui-signals.js';
 import {netMsg} from '../services/network.js';
 import {slug} from '../core/text.js';
-import {onUi, openAdvanced, setBusy, showBanner, showTab, syncZoomUI, updateEngineUI, updateMarkerTxt} from '../core/port.js';
+import {onUi, openAdvanced, setBusy, showBanner, showTab} from '../core/port.js';
 import {update} from '../core/doc/store.js';
 import {on} from '../core/events.js';
 import {perf} from '../core/perf.js';
@@ -34,15 +35,15 @@ async function exportOnPage(spec: ReturnType<typeof exportSpec>,pdf: boolean,say
 let lastUrl: string | null=null, lastImgUrl: string | null=null;
 async function exportPoster(){
   const illus=doc.kind==='illustration';   // affiche illustrée : aucune carte, donc ni accord réseau ni données
-  if(doc.kind!=='map' && !ready()){ toast('Importez d\'abord votre illustration (onglet Illustration, étape 2).',true); return; }
+  if(doc.kind!=='map' && !ready()){ toast('Importez d\'abord votre illustration (étape L\u2019allure, section Illustration).',true); return; }
   if(!illus && ui.engine==='maplibre' && !needConsent(()=>exportPoster())) return;
   if(!illus && ui.engine!=='maplibre' && !osmData){ toast('Importez d\'abord un fichier de données.',true); return; }
   if(!illus && ui.engine==='maplibre' && ui.glLost){ toast('Carte GPU momentanément indisponible (mémoire graphique) : réessayez dans un instant.',true); return; }
   const t0=performance.now();   // mesure de l'export (perf) : jusqu'au fichier prêt
-  setBusy(true,'Chargement des polices…'); let show=false;
+  setBusy(true,'Chargement des polices…'); let show=false, resultView: ExportResult | null=null;
   try{
     const spec=exportSpec(), {W:EW,H:EH,dpi}=spec, pdf=doc.output.fileType==='pdf';
-    const say=(t: string)=>{ $('busyTxt').textContent=t; };
+    const say=(t: string)=>{ $('busy-text').textContent=t; };
     let out: ExportOut | null=null;
     if(workerAvailable()){   // composition et encodage hors du fil principal (Worker d'export, #119)
       try{ out=await exportInWorker(say); }
@@ -56,21 +57,18 @@ async function exportPoster(){
     if(lastImgUrl){ URL.revokeObjectURL(lastImgUrl); lastImgUrl=null; }
     lastUrl=URL.createObjectURL(blob);
     if(pdf && blob0) lastImgUrl=URL.createObjectURL(blob0);   // aperçu : l'image du PDF
-    $<HTMLImageElement>('resImg').src=lastImgUrl||lastUrl; $<HTMLAnchorElement>('resDl').href=lastUrl; $<HTMLAnchorElement>('resDl').download=name;
     const cm=(v: number)=>(v/10).toLocaleString('fr-FR');
-    $('resInfo').textContent=`${name} · ${/^a\d/.test(spec.key)?`${spec.name} `:''}(${cm(spec.mm[0])} × ${cm(spec.mm[1])} cm) · ${EW} × ${EH} px · ${dpi} DPI · ${(blob.size/1048576).toFixed(1)} Mo`+(warn?' · ⚠ certaines tuiles ont pu manquer (délai dépassé)':'')+(fontWarn?' · ⚠ police non chargée : une police de secours a été utilisée':'');
     // Partage : le fichier n'est créé qu'au moment du partage (pas de copie gardée en mémoire avec la fenêtre)
     const asFile=()=>new File([blob],name,{type:blob.type});
     const canShare=!!(navigator.canShare && navigator.canShare({files:[asFile()]}));
-    $('resShare').hidden=!canShare;
-    $('resShare').onclick=()=>navigator.share({files:[asFile()],title:name}).catch(()=>{});
+    resultView={img:lastImgUrl||lastUrl, href:lastUrl, name, info:`${name} · ${/^a\d/.test(spec.key)?`${spec.name} `:''}(${cm(spec.mm[0])} × ${cm(spec.mm[1])} cm) · ${EW} × ${EH} px · ${dpi} DPI · ${(blob.size/1048576).toFixed(1)} Mo`+(warn?' · ⚠ certaines tuiles ont pu manquer (délai dépassé)':'')+(fontWarn?' · ⚠ police non chargée : une police de secours a été utilisée':''), share:canShare ? ()=>{ navigator.share({files:[asFile()],title:name}).catch(()=>{}); } : null};
     show=true;
     try{ const a=document.createElement('a'); a.href=lastUrl; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }catch(e){}
   }catch(e){
     console.error(e); toast('Échec de l\'export : '+((e as Error).message||e),true);
   }finally{ setBusy(false); }
   // Résultat dans l'onglet Export : aperçu, informations, téléchargement, partage
-  if(show){ showTab('export'); $('result').hidden=false; panelScroll.to($('result'),'nearest'); $('resDl').focus({preventScroll:true}); }
+  if(show && resultView){ showTab('object'); exportResult.value=resultView; }
 }
 
 // ---------- Contexte d'exécution ----------
@@ -79,10 +77,10 @@ const ENV = (()=>{
   return {framed, blocked:false};
 })();
 function showEnvWarning(){
-  const w=$('envWarn'); let msg=null;   // [titre en gras, explication]
+  let msg: string[] | null=null;   // [titre en gras, explication]
   if(ENV.framed) msg=['Page ouverte dans un aperçu intégré.','Ces aperçus (messageries, assistants, visionneuses) bloquent le réseau et les téléchargements : les cartes ne peuvent pas se charger. Ouvrez le site directement dans Chrome, ou utilisez le moteur « Fichier ».'];
   if(navigator.onLine===false) msg=['Appareil hors ligne.','Utilisez le moteur « Fichier » avec des données déjà téléchargées.'];
-  w.hidden=!msg; w.replaceChildren(...(msg ? [h('b',{},msg[0]),' '+msg[1]] : []));
+  envWarning.value=msg;   // affiché par l'étape Le lieu (src/ui/place-search.tsx)
 }
 
 // ---------- Diagnostic réseau ----------
@@ -96,9 +94,9 @@ async function probe(fn: (s: AbortSignal)=>Promise<Probe>,ms=10000): Promise<Pro
 async function runDiagnostics(){
   if(!needConsent(()=>runDiagnostics())) return;
   openAdvanced(true);
-  const box=$('diag'); box.textContent=''; $('bDiag').disabled=true;
-  const line=(label: string)=>{ const d=h('div',{},h('span',{className:'wt'},'…'),h('span',{},label),h('small')); box.appendChild(d); return d; };
-  const set=(d: HTMLElement,r: Probe)=>{ d.children[0].className=r.ok?'ok':'ko'; d.children[0].textContent=r.ok?'✓':'✗'; d.children[2].textContent=r.info+(r.ms?` · ${r.ms} ms`:''); };
+  diagLines.value=[]; diagNote.value=''; diagBusy.value=true;
+  const line=(label: string)=>{ diagLines.value=[...diagLines.value,{ok:null,label,info:''}]; return diagLines.value.length-1; };
+  const set=(i: number,r: Probe)=>{ diagLines.value=diagLines.value.map((l,k)=>k===i?{ok:r.ok,label:l.label,info:r.info+(r.ms?` · ${r.ms} ms`:'')}:l); };
   const env=line('Contexte'); set(env,{ok:!ENV.framed&&navigator.onLine!==false, info:(ENV.framed?'aperçu intégré (sandbox) · ':'')+location.protocol.replace(':','')+(navigator.onLine===false?' · hors ligne':'')});
   // Version : celle de la page, et celle du cache hors ligne si elle diffère (mise à jour pas encore appliquée)
   const ver=line('Version'), B=build, swv=await pwa.version();
@@ -120,12 +118,10 @@ async function runDiagnostics(){
   const results=await Promise.all(tests.map(async([label,fn,ms])=>{ const d=line(label); const r=await probe(fn,ms); set(d,r); return r; }));
   const anyOk=results.some(r=>r.ok);
   ENV.blocked=!anyOk;
-  const c=document.createElement('div'); c.className='note';
-  c.textContent = !anyOk ? '→ Aucun service n\'est joignable depuis cette page. Ouvrez le fichier dans Chrome (pas dans un aperçu), vérifiez la connexion, ou utilisez le moteur « Fichier ».'
+  diagNote.value = !anyOk ? '→ Aucun service n\'est joignable depuis cette page. Ouvrez le fichier dans Chrome (pas dans un aperçu), vérifiez la connexion, ou utilisez le moteur « Fichier ».'
     : results[0].ok && mlLib==='ok' ? '→ Le moteur Vectoriel GPU devrait fonctionner.'
     : '→ Utilisez le moteur « Fichier ».';
-  box.appendChild(c);
-  $('bDiag').disabled=false;
+  diagBusy.value=false;
 }
 
 // ---------- Moteur 3 : import de fichier (hors ligne) ----------
@@ -172,10 +168,10 @@ function importText(txt: string,name=''){
   const e=d.extent, inside=(doc.places.center.lat>e.s&&doc.places.center.lat<e.n&&doc.places.center.lon>e.w&&doc.places.center.lon<e.e);
   if(!inside){
     const sx=REF_W*360/Math.max(1e-6,e.e-e.w), z=Math.log2(sx/512);
-    const lat=(e.s+e.n)/2, lon=(e.w+e.e)/2; update(_s=>(_s.places.center={lat,lon})); update(_s=>(_s.places.zoom=clamp(z,10,18))); syncZoomUI();
-    const mk=doc.places.marker; if(!(mk.lat>e.s&&mk.lat<e.n&&mk.lon>e.w&&mk.lon<e.e)){ update(_s=>(_s.places.marker={lat,lon})); updateMarkerTxt(); }
+    const lat=(e.s+e.n)/2, lon=(e.w+e.e)/2; update(_s=>(_s.places.center={lat,lon})); update(_s=>(_s.places.zoom=clamp(z,10,18))); 
+    const mk=doc.places.marker; if(!(mk.lat>e.s&&mk.lat<e.n&&mk.lon>e.w&&mk.lon<e.e)){ update(_s=>(_s.places.marker={lat,lon})); }
   }
-  if(ui.engine!=='file'){ setEngineValue('file'); setSeg('engineSeg','file'); updateEngineUI(); }
+  if(ui.engine!=='file'){ setEngineValue('file'); }
   showBanner(false); renderMap(true); saveState();
   setStatus(`Fichier ${name} importé · ${d.count.toLocaleString('fr-FR')} objets`);
   return d.count;
@@ -196,12 +192,7 @@ const perfPanel = (() => {
   const ORDER = Object.keys(P.LABEL);
   const rows = () => P.latest().sort((a, b) => ORDER.indexOf(a.k) - ORDER.indexOf(b.k));
   const render = () => {
-    const box = $('perfOut'), r = rows();
-    box.replaceChildren(...(r.length ? r.map(m => h('div', {},
-      h('span', {className: P.ok(m) ? 'ok' : 'ko'}, P.ok(m) ? '✓' : '✗'),
-      h('span', {}, `${P.LABEL[m.k] || m.k} : ${fmt(m.ms)}`),
-      h('small', {}, [budget(m.k), m.info].filter(Boolean).join(' · ')))) :
-      [h('div', {}, h('small', {}, 'Aucune mesure pour l\'instant : ouvrez la page, changez un réglage, déplacez la carte, exportez.'))]));
+    perfRows.value = rows().map(m => ({ok: P.ok(m), label: `${P.LABEL[m.k] || m.k} : ${fmt(m.ms)}`, detail: [budget(m.k), m.info].filter(Boolean).join(' · ')}));
   };
   /** Texte copié : appareil, version, puis une ligne par mesure */
   const text = () => [
@@ -210,18 +201,15 @@ const perfPanel = (() => {
     `Écran : ${screen.width} × ${screen.height}, densité ${devicePixelRatio}`,
     ...rows().map(m => `${P.ok(m) ? '✓' : '✗'} ${P.LABEL[m.k] || m.k} : ${fmt(m.ms)} (${budget(m.k)}${m.info ? ' · ' + m.info : ''})`)
   ].join('\n');
-  const init = () => {
-    render(); on('perf:mesure', render);
-    $<HTMLButtonElement>('bPerfVariants').onclick = async e => {
-      const b = e.currentTarget as HTMLButtonElement; b.disabled = true;
-      try{ for(const mode of ['theme', 'font'] as const) await variantsTrial(9, 300, mode); toast('Essai des Variantes mesuré.'); }
-      catch(err){ toast('Essai des Variantes impossible : ' + ((err as Error)?.message || err), true); }
-      finally{ b.disabled = false; }
-    };
-    $('bPerfCopy').onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(text()) : Promise.reject())
-      .then(() => toast('Mesures copiées.'), () => toast('Copie impossible sur cet appareil.', true));
+  const init = () => { render(); on('perf:mesure', render); };
+  /** Essai des Variantes (9 vignettes, deux fois) : bouton de « À propos et dépannage » */
+  const trial = async () => {
+    try{ for(const mode of ['theme', 'font'] as const) await variantsTrial(9, 300, mode); toast('Essai des Variantes mesuré.'); }
+    catch(err){ toast('Essai des Variantes impossible : ' + ((err as Error)?.message || err), true); }
   };
-  return {init, text};
+  const copy = () => (navigator.clipboard ? navigator.clipboard.writeText(text()) : Promise.reject())
+    .then(() => toast('Mesures copiées.'), () => toast('Copie impossible sur cet appareil.', true));
+  return {init, text, trial, copy};
 })();
 
 // Demandes du port (src/core/port.ts) réalisées ici

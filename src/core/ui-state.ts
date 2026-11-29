@@ -2,10 +2,12 @@
  * `ui` (src/core/doc/state.ts) est l'instance de la page ; le rendu en reçoit les champs utiles avec sa scène (src/core/scene.ts). */
 import type {Geom, Rect} from './geo/geo.js';
 
-/** Moteur cartographique : réglage de l'appareil (localStorage cms:engine), pas de l'affiche */
+/** Moteur cartographique : état de la session (en mémoire : ni dans l'affiche, ni dans les préférences de l'appareil, #126) */
 export type Engine = 'maplibre' | 'file';
-/** Emprise d'un texte ou d'un repère relevée pendant le rendu de l'aperçu (zone de sécurité) */
-export interface InkBox { k: string; x1: number; y1: number; x2: number; y2: number }
+/** Genre d'un élément du journal d'emprises : les douze genres de l'inspecteur, plus ceux que lit la zone de sécurité (mention des sources, légende des lieux, texte libre) */
+export type JournalKind = 'title' | 'subtitle' | 'dedication' | 'names' | 'date' | 'coords' | 'marker' | 'map' | 'illustration' | 'plate' | 'ornament' | 'sky' | 'attribution' | 'legend' | 'text';
+/** Élément relevé pendant le dessin de l'aperçu (src/render/layout-journal.ts) : boîte en px du canevas et section qui le règle (« étape.section ») */
+export interface JournalEntry { key: string; kind: JournalKind; bbox: {x1: number; y1: number; x2: number; y2: number}; section: string }
 /** Style des textes du mode Carte posé pendant le dessin du gabarit (src/render/illustration-text.ts : textStyle) */
 export interface TextFx { vint: boolean; color: string; shadow: string; outline: string; off: number }
 /** Vue figée du lieu non édité (gabarit Deux lieux) */
@@ -23,8 +25,8 @@ export interface UiState {
   geomCss: Geom | null; snap: PlaceSnap | null;
   /** Valeurs d'avant la comparaison « avant / après » */
   cmpKeep: Record<string, unknown> | null;
-  /** Relevé d'emprise des textes (tableau pendant le rendu de l'aperçu si la zone de sécurité est active) */
-  inkSink: InkBox[] | null; textFx: TextFx | null; textHide: Set<string> | null;
+  /** Journal d'emprises (tableau pendant le rendu de l'aperçu, sinon null) */
+  journal: JournalEntry[] | null; textFx: TextFx | null; textHide: Set<string> | null;
 }
 /** Réglages d'un rendu : ceux de UiState dont le rendu a besoin (un Worker n'en reçoit que le moteur) */
 export type RenderUi = Partial<UiState>;

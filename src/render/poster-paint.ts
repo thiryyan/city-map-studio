@@ -13,8 +13,8 @@ export function foilGradient(ctx: Ctx, hex: string, x0: number, y0: number, x1: 
   return g;
 }
 /** Peinture d'un élément d'encre : la couleur, ou son dégradé doré pendant un rendu avec dorure */
-export function paint(color: string){
-  if(!foilCtx || typeof color!=='string' || !/^#[0-9A-Fa-f]{6}$/.test(color)) return color;
+export function paint(color?: string){
+  if(!foilCtx || typeof color!=='string' || !/^#[0-9A-Fa-f]{6}$/.test(color)) return color as string;
   let g=foilCtx.cache.get(color);
   if(!g){ const {W,H}=foilCtx; g=foilGradient(context2d(createCanvas(1,1)),color,0,0,W*0.7,H,6); foilCtx.cache.set(color,g); }
   return g;

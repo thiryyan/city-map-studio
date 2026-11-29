@@ -51,5 +51,16 @@ export async function useFileEngine(page: Page) {
 }
 /** Lit une valeur de l'état de l'affiche */
 export const state = <T = unknown>(page: Page, expr: string) => page.evaluate(`(()=>{ const st=__cms.doc; return ${expr}; })()`) as Promise<T>;
-/** Page mobile : la feuille de réglages pleine hauteur, onglet donné */
-export const tab = async (page: Page, name: string) => { await page.locator(`#tabs [data-tab=${name}]`).click(); };
+/** Étapes du parcours (lot 2 H2) : identifiant → nom accessible de l'onglet */
+const STEP_NAMES: Record<string, string> = {story: 'L’histoire', place: 'Le lieu', look: 'L’allure', object: 'L’objet'};
+/** Affiche une étape, par son nom accessible */
+/** Affiche l'étape ; les sections repliables (« Fold » : Gabarit, Typographie, Style du repère, Rendu, Relecture, Mes affiches) sont ouvertes,
+ *  sauf `{folded: true}` (tests du repli lui-même) */
+export const tab = async (page: Page, name: string, o: {folded?: boolean} = {}) => {
+  await page.getByRole('tab', {name: STEP_NAMES[name] ?? name}).click();
+  if (!o.folded) await page.evaluate(n => document.querySelectorAll<HTMLDetailsElement>(`#tab-${n} details.fold`).forEach(d => { d.open = true; }), name);
+};
+/** Ouvre « À propos et dépannage » (moteur, diagnostic, mesures, version) */
+export const about = async (page: Page) => { await page.getByRole('button', {name: 'À propos et dépannage'}).click(); await expect(page.getByRole('dialog', {name: 'À propos et dépannage'})).toBeVisible(); };
+/** Déplie « Plus de réglages » de l'étape affichée */
+export const more = async (page: Page, step: string) => { const d = page.locator(`#tab-${step} details[data-more]`); if (!(await d.evaluate(e => (e as HTMLDetailsElement).open))) await d.locator('> summary').click(); };

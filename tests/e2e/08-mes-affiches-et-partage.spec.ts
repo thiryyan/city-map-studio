@@ -1,66 +1,66 @@
 // Parcours 8 : Mes affiches (enregistrer, restaurer, supprimer, sauvegarde complète) et lien partagé.
 import {readFileSync} from 'node:fs';
-import {expect, openApp, tab, test, useFileEngine} from './support.js';
+import {expect, more, openApp, tab, test, useFileEngine} from './support.js';
 
 test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien partagé', async ({page, context, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
   const st = <T,>(expr: string) => page.evaluate(`(()=>{const st=__cms.doc; return ${expr}})()`) as Promise<T>;
-  await tab(page, 'export');
+  await tab(page, 'object'); await more(page, 'object');
 
   // Liste vide : message, sauvegarde complète désactivée ; nom proposé : titre et noms
-  await expect(page.locator('#savesEmpty')).toBeVisible();
-  await expect(page.locator('#bSavesBackup')).toBeDisabled();
-  await expect(page.locator('#saveName')).toHaveValue('Blois · Alice & Mathias');
+  await expect(page.locator('#saves-empty')).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Sauvegarder toutes mes affiches dans un fichier'})).toBeDisabled();
+  await expect(page.getByRole('textbox', {name: /^Nom de l.affiche à enregistrer/})).toHaveValue('Blois · Alice & Mathias');
 
   // Enregistrer une affiche (elle devient une affiche nommée, toujours ouverte), puis une copie sous un autre nom : la copie devient
   // l'affiche en cours. Chaque affiche a son enregistrement : modifier la copie ne touche pas la première. Un nom déjà pris (casse ignorée) : mise à jour.
-  await page.locator('#saveName').fill('Carte ancienne'); await page.locator('#saveForm button[type=submit]').click();
-  await expect(page.locator('#savesList .save')).toHaveCount(1);
-  expect(await page.evaluate(() => (document.querySelector('#savesList img') as HTMLImageElement).src.startsWith('data:image/jpeg'))).toBe(true);
-  await page.locator('#saveName').fill('Nuit à Lyon'); await page.locator('#saveName').press('Enter');
-  await expect(page.locator('#savesList .save')).toHaveCount(2);
+  await page.getByRole('textbox', {name: /^Nom de l.affiche à enregistrer/}).fill('Carte ancienne'); await page.getByRole('button', {name: 'Enregistrer', exact: true}).click();
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(1);
+  expect(await page.evaluate(() => (document.querySelector('#saves-list img') as HTMLImageElement).src.startsWith('data:image/jpeg'))).toBe(true);
+  await page.getByRole('textbox', {name: /^Nom de l.affiche à enregistrer/}).fill('Nuit à Lyon'); await page.getByRole('textbox', {name: /^Nom de l.affiche à enregistrer/}).press('Enter');
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
   await page.waitForTimeout(2600);   // l'état chargé est le point de départ de l'historique : calme de 2,5 s après le démarrage
-  await tab(page, 'textes'); await page.locator('input[data-k="texts.title"]').fill('Lyon');
+  await tab(page, 'story'); await page.locator('input[data-k="texts.title"]').fill('Lyon');
   expect(await st('st.texts.title')).toBe('Lyon');
   await page.waitForTimeout(700);   // enregistrement différé de l'affiche en cours (« Nuit à Lyon »)
-  await tab(page, 'export');
-  await page.locator('#saveName').fill('nuit à lyon'); await page.locator('#saveForm button[type=submit]').click();
-  await expect(page.locator('#savesList .save')).toHaveCount(2);
+  await tab(page, 'object'); await more(page, 'object');
+  await page.getByRole('textbox', {name: /^Nom de l.affiche à enregistrer/}).fill('nuit à lyon'); await page.getByRole('button', {name: 'Enregistrer', exact: true}).click();
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
 
   // Restaurer la première : elle devient l'affiche en cours, avec son titre d'origine (Blois)
-  await page.locator('#savesList button[aria-label="Restaurer « Carte ancienne »"]').click();
+  await page.getByRole('button', {name: 'Restaurer « Carte ancienne »'}).click();
   await expect.poll(() => st('st.texts.title')).toBe('Blois');
-  await expect(page.locator('#savesList')).toBeVisible();
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'})).toBeVisible();
   // Historique propre à chaque affiche : rien à annuler sur « Carte ancienne » ; sur « Nuit à Lyon », Annuler ramène le titre à Blois
-  await expect(page.locator('#bUndo')).toBeDisabled();
-  await page.locator('#savesList button[aria-label="Restaurer « nuit à lyon »"]').click();
+  await expect(page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'})).toBeDisabled();
+  await page.getByRole('button', {name: 'Restaurer « nuit à lyon »'}).click();
   await expect.poll(() => st('st.texts.title')).toBe('Lyon');
-  await expect(page.locator('#bUndo')).toBeEnabled();
-  await page.locator('#bUndo').click();
+  await expect(page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'})).toBeEnabled();
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'}).click();
   await expect.poll(() => st('st.texts.title')).toBe('Blois');
-  await page.locator('#savesList button[aria-label="Restaurer « Carte ancienne »"]').click();
+  await page.getByRole('button', {name: 'Restaurer « Carte ancienne »'}).click();
   await expect.poll(() => st('st.texts.title')).toBe('Blois');
 
   // Sauvegarde complète : un fichier JSON qui contient les deux affiches
-  const [backup] = await Promise.all([page.waitForEvent('download'), page.locator('#bSavesBackup').click()]);
+  const [backup] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', {name: 'Sauvegarder toutes mes affiches dans un fichier'}).click()]);
   const json = JSON.parse(readFileSync((await backup.path())!, 'utf8'));
   expect(JSON.stringify(json)).toContain('Carte ancienne'); expect(JSON.stringify(json)).toContain('nuit à lyon');   // mise à jour sous le nom saisi en dernier
 
   // Persistance : les affiches survivent à un rechargement
   await page.waitForTimeout(500);
   await page.reload(); await page.waitForFunction(() => (window as any).__cms?.doc);
-  await tab(page, 'export');
-  await expect(page.locator('#savesList .save')).toHaveCount(2);
+  await tab(page, 'object'); await more(page, 'object');
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
 
   // Supprimer : en deux temps (le premier toucher demande confirmation)
-  const del = page.locator('#savesList button[aria-label="Supprimer « Carte ancienne »"]');
-  await del.click(); await expect(del).toHaveText('Supprimer ?'); await expect(page.locator('#savesList .save')).toHaveCount(2);
+  const del = page.getByRole('button', {name: 'Supprimer « Carte ancienne »'});
+  await del.click(); await expect(del).toHaveText('Supprimer ?'); await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
   await del.click();
-  await expect(page.locator('#savesList .save')).toHaveCount(1);
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(1);
 
   // Lien partagé : l'affiche est encodée dans l'adresse ; une autre session l'ouvre telle quelle, sans proposition d'ambiance
-  await tab(page, 'textes'); await page.locator('input[data-k="texts.title"]').fill('Chambord');
+  await tab(page, 'story'); await page.locator('input[data-k="texts.title"]').fill('Chambord');
   const url = await page.evaluate(async () => (await (window as any).__cms.encodeShare()).url as string);
   expect(url).toContain('#');
   const other = await context.newPage();
@@ -68,6 +68,59 @@ test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien parta
   await other.route('**/*', r => new URL(r.request().url()).hostname === '127.0.0.1' ? r.continue() : r.abort());
   await other.goto(url); await other.reload();
   await other.waitForFunction(() => (window as any).__cms?.doc?.texts?.title === 'Chambord', null, {timeout: 20000});
-  await expect(other.locator('#welStrip')).toBeHidden();
+  await expect(other.locator('#wel-strip')).toBeHidden();
+  expect(pageErrors).toEqual([]);
+});
+
+test('L\'objet : tout l\'essentiel est visible sans « Plus de réglages »', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  await useFileEngine(page);
+  await tab(page, 'object');
+  for (const name of ['A4', 'A3', '50 × 70 cm', '10 × 15 cm', 'Portrait', 'Paysage', 'Image PNG', 'Document PDF', 'Voir l\'affiche au mur', 'Enregistrer'])
+    await expect(page.getByRole('button', {name, exact: true}), name).toBeVisible();
+  // zone de sécurité et fichier de configuration : sous « Plus de réglages »
+  for (const l of [page.getByLabel(/Afficher la zone de sécurité/), page.getByRole('button', {name: 'Télécharger l\'affiche en cours'})]) await expect(l).toBeHidden();
+  await more(page, 'object');
+  await expect(page.getByLabel(/Afficher la zone de sécurité/)).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Télécharger l\'affiche en cours'})).toBeVisible();
+  await expect(page.getByLabel('Ouvrir un fichier')).toBeAttached();
+  await expect(page.getByRole('button', {name: /^Exporter l.affiche HD\s+·/})).toBeVisible();
+  await expect(page.locator('#changes-list')).toBeAttached();   // relecture
+  expect(pageErrors).toEqual([]);
+});
+
+test('relecture : réglage modifié listé, réinitialisé par partie ; « Tout réinitialiser » demande confirmation', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  await useFileEngine(page);
+  await tab(page, 'look'); await more(page, 'look');
+  await page.getByLabel('Eau hachurée').check();
+  await tab(page, 'object');
+  const item = page.locator('#changes-list li', {hasText: 'Effets de tracé'});
+  await expect(item).toContainText('Eau hachurée');
+  await item.getByRole('button', {name: 'Réinitialiser : Effets de tracé'}).click();
+  await expect(item).toHaveCount(0);
+  expect(await page.evaluate(() => (window as any).__cms.doc.style.effects.hatch)).toBe(false);
+  await expect(page.locator('#changes-empty')).toBeVisible();
+  await page.getByRole('button', {name: /^(Tout réinitialiser|Confirmer)/}).click();
+  await expect(page.getByRole('button', {name: /^(Tout réinitialiser|Confirmer)/})).toHaveText('Confirmer ?');
+  await page.getByRole('button', {name: /^(Tout réinitialiser|Confirmer)/}).click();
+  await expect(page.getByRole('button', {name: /^(Tout réinitialiser|Confirmer)/})).toHaveText('Tout réinitialiser');
+  expect(pageErrors).toEqual([]);
+});
+
+test('Mes affiches : remplacer une autre affiche demande confirmation', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  await tab(page, 'object');
+  const save = async (n: string) => { await page.getByRole('textbox', {name: /^Nom de l.affiche à enregistrer/}).fill(n); await page.getByRole('button', {name: 'Enregistrer', exact: true}).click(); };
+  await save('Un'); await save('Deux');   // « Deux » est une copie, désormais en cours
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
+  await save('un');   // le nom d'une AUTRE affiche : rien n'est remplacé sans accord
+  await expect(page.locator('#replace-ask')).toBeVisible();
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
+  await page.getByRole('alertdialog').getByRole('button', {name: 'Annuler'}).click(); await expect(page.locator('#replace-ask')).toHaveCount(0);
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
+  await save('un'); await page.getByRole('button', {name: 'Remplacer', exact: true}).click();
+  await expect(page.locator('#replace-ask')).toHaveCount(0);
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);   // « Deux » a pris la place de « Un » : toujours deux affiches, et le nom saisi est repris
   expect(pageErrors).toEqual([]);
 });

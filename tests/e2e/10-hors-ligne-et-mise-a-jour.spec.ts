@@ -3,7 +3,7 @@
 import {createServer, type Server} from 'node:http';
 import {readFileSync, statSync} from 'node:fs';
 import {extname, join, resolve} from 'node:path';
-import {expect, OSM, test as base} from './support.js';
+import {expect, OSM, tab, test as base} from './support.js';
 
 const ROOT = resolve('dist');
 const TYPES: Record<string, string> = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json',
@@ -42,24 +42,24 @@ test('hors ligne : l\'application démarre depuis le cache et exporte ; mise à 
   expect(cached.length).toBeGreaterThan(10);
   expect(cached.every(u => u.startsWith(site.url))).toBe(true);
   expect(cached.some(u => /\/js\/app\.[0-9a-f]+\.js$/.test(u))).toBe(true);
-  await expect(page.locator('#appVersion')).toContainText('Version');
+  await expect(page.locator('#app-version')).toContainText('Version');
 
   // Mise à jour : un déploiement simulé fait apparaître le bandeau ; « Mettre à jour » recharge une fois, l'état est conservé
   await page.evaluate(() => { const i = document.querySelector('input[data-k="texts.title"]') as HTMLInputElement; i.value = 'Mise à jour'; i.dispatchEvent(new Event('input', {bubbles: true})); });
   await page.waitForFunction(() => ((window as any).__cms.saved() || '').includes('Mise à jour'), null, {timeout: 5000});
   site.deploy();
   await page.evaluate(() => (window as any).__cms.pwa.check(Date.now() + 7200e3));
-  await expect(page.locator('#updBanner')).toHaveClass(/show/, {timeout: 20000});
-  await expect(page.locator('#bUpdate')).toBeVisible();
+  await expect(page.locator('#upd-banner')).toHaveClass(/show/, {timeout: 20000});
+  await expect(page.getByRole('button', {name: 'Mettre à jour'})).toBeVisible();
   let loads = 0; page.on('load', () => loads++);
   await page.evaluate(() => { (window as any).__avant = 1; });
-  await page.locator('#bUpdate').click();
+  await page.getByRole('button', {name: 'Mettre à jour'}).click();
   await expect.poll(() => loads, {timeout: 20000}).toBe(1);   // un rechargement, et un seul
-  await page.waitForFunction(() => ((document.getElementById('appVersion')?.dataset.sw) || '').includes('deploy'), null, {timeout: 20000});
+  await page.waitForFunction(() => ((document.getElementById('app-version')?.dataset.sw) || '').includes('deploy'), null, {timeout: 20000});
   await page.waitForTimeout(1500); expect(loads).toBe(1);
   expect(await page.evaluate(() => typeof (window as any).__avant)).toBe('undefined');
   expect(await page.evaluate(() => (window as any).__cms.doc.texts.title)).toBe('Mise à jour');
-  await expect(page.locator('#updBanner')).not.toHaveClass(/show/);
+  await expect(page.locator('#upd-banner')).not.toHaveClass(/show/);
 
   // Hors ligne : rechargement servi par le cache, moteur Fichier, export d'une affiche
   await context.setOffline(true);
@@ -67,8 +67,8 @@ test('hors ligne : l\'application démarre depuis le cache et exporte ; mise à 
   await page.waitForFunction(() => typeof (window as any).__cms === 'object' && document.title.startsWith('City Map Studio'), null, {timeout: 20000});
   await page.evaluate(osm => { const c = (window as any).__cms; c.setEngine('file', true); c.importText(osm, 'osm.json'); }, OSM);
   await page.waitForFunction(() => !!(window as any).__cms.osmData);
-  await page.locator('#tabs [data-tab=export]').click();
-  const [download] = await Promise.all([page.waitForEvent('download', {timeout: 60000}), page.locator('#bExport').click()]);
+  await tab(page, 'object');
+  const [download] = await Promise.all([page.waitForEvent('download', {timeout: 60000}), page.getByRole('button', {name: /^Exporter l.affiche HD\s+·/}).click()]);
   expect(download.suggestedFilename()).toMatch(/300dpi\.png$/);
   await context.setOffline(false);
   expect(pageErrors).toEqual([]);

@@ -4,7 +4,7 @@ import {$, h, loadScript, pressed, setSeg, setStatus, toast} from '../../src/cor
 
 beforeEach(() => {
   document.body.innerHTML = `<div id="seg"><button data-v="a" role="radio">A</button><button data-v="b">B</button></div>
-    <span id="stTxt"></span><span id="stPill"></span><span id="stDot"></span><div id="toast"></div>`;
+    <span id="st-text"></span><span id="st-pill"></span><span id="st-dot"></span><div id="toast"></div>`;
   vi.useFakeTimers();
 });
 afterEach(() => { vi.useRealTimers(); document.body.innerHTML = ''; });
@@ -33,11 +33,11 @@ describe('sélecteurs', () => {
 
 describe('état et messages', () => {
   test('setStatus : « Prêt » réduit à la pastille ; un message sans gravité s\'efface après 4 s ; une erreur reste', () => {
-    setStatus('Prêt'); expect($('stPill').classList.contains('quiet')).toBe(true);
-    setStatus('Carte chargée'); expect($('stPill').classList.contains('quiet')).toBe(false);
-    vi.advanceTimersByTime(4000); expect($('stPill').classList.contains('quiet')).toBe(true);
+    setStatus('Prêt'); expect($('st-pill').classList.contains('quiet')).toBe(true);
+    setStatus('Carte chargée'); expect($('st-pill').classList.contains('quiet')).toBe(false);
+    vi.advanceTimersByTime(4000); expect($('st-pill').classList.contains('quiet')).toBe(true);
     setStatus('Échec', 'err', 'détail'); vi.advanceTimersByTime(10000);
-    expect($('stPill').classList.contains('quiet')).toBe(false); expect($('stDot').className).toBe('dot err'); expect($('stPill').title).toBe('Échec — détail');
+    expect($('st-pill').classList.contains('quiet')).toBe(false); expect($('st-dot').className).toBe('dot err'); expect($('st-pill').title).toBe('Échec — détail');
   });
   test('toast : message, erreur, bouton d\'action qui l\'exécute ; disparition différée', () => {
     toast('Fait'); expect($('toast').className).toBe('show'); vi.advanceTimersByTime(3200); expect($('toast').className).toBe('');

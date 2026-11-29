@@ -1,0 +1,106 @@
+/* City Map Studio — Inspecteur contextuel (Horizon 2, lot 2, #126).
+ * En mode Modifier, un toucher court sur l'aperçu cherche, dans le journal d'emprises (src/render/layout-journal.ts), l'élément
+ * le plus haut sous le doigt, ouvre l'étape qui le règle, déplie sa section et lui donne le focus ; un contour bref signale
+ * l'élément touché. Un toucher n'est un toucher d'inspection que sans mouvement (seuil de 8 px, durée < 300 ms) : les gestes de
+ * cadrage (glisser, pincer), le déplacement des textes (« Que déplacer ? », #82) et la pose du repère gardent la priorité.
+ * Pour les lecteurs d'écran et le clavier, chaque élément du journal est aussi un bouton posé sur l'aperçu, avec son libellé
+ * (« Titre : Blois, toucher pour modifier »). */
+import {render} from 'preact';
+import {journalEntries} from '../core/journal.js';
+import {labelOf, pickEntry} from '../render/layout-journal.js';
+import type {JournalEntry} from '../core/ui-state.js';
+import {doc, ui} from '../core/doc/state.js';
+import {revision} from '../core/doc/store.js';
+import {setFraming, setSheet, isSheet} from './sheet.js';
+import {showTab} from './panel.js';
+import {panelScroll} from '../view/preview.js';
+import {openMoreAround} from './more-sections.js';
+import type {StepId} from './state.js';
+
+/** Où se règle chaque section : étape, champ qui prend le focus (sélecteur) */
+export const TARGETS: Record<string, {step: StepId; focus: string}> = {
+  'story.title': {step: 'story', focus: 'input[data-k="texts.title"]'},
+  'story.subtitle': {step: 'story', focus: 'input[data-k="texts.subtitle"]'},
+  'story.dedication': {step: 'story', focus: 'input[data-k="texts.dedication"]'},
+  'story.names': {step: 'story', focus: 'input[data-k="texts.names"]'},
+  'story.date': {step: 'story', focus: 'input[data-k="texts.date"]'},
+  'story.coords': {step: 'story', focus: '#coordsManual'},
+  'place.marker': {step: 'place', focus: '#marks .card.on, #marks .card'},
+  'place.frame': {step: 'place', focus: '#zoom'},
+  'place.sky': {step: 'place', focus: '#sky-when'},
+  'place.places': {step: 'place', focus: '#btn-add-place'},
+  'look.illustration': {step: 'look', focus: '#illustration-section button, #illustration-section input'},
+  'look.plates': {step: 'look', focus: '#t-deco-seg .chip.on, #t-deco-seg .chip'},
+  'look.ornaments': {step: 'look', focus: 'input[data-k="style.ornaments.scale"]'},
+  'look.sources': {step: 'look', focus: 'input[data-k="style.attribution"]'},
+};
+
+/** Ouvre l'étape et la section qui règlent l'élément, et lui donne le focus */
+export function inspect(e: JournalEntry): boolean {
+  const t = TARGETS[e.section]; if (!t) return false;
+  if (ui.framing) setFraming(false);   // quitter la Modification libère le panneau
+  showTab(t.step);
+  const pane = document.getElementById('tab-' + t.step)!;
+  const el = pane.querySelector<HTMLElement>(t.focus);
+  if (el) { openMoreAround(el); if (isSheet() && ui.sheet === 'peek') setSheet('half'); setTimeout(() => { panelScroll.to(el, 'center', true); el.focus({preventScroll: true}); }, 60); }
+  flash(e);
+  return true;
+}
+
+/** Contour bref de l'élément touché, posé sur l'aperçu */
+function flash(e: JournalEntry) {
+  const poster = document.getElementById('poster')!, cv = document.getElementById('cv-over') as HTMLCanvasElement;
+  const sx = poster.clientWidth / cv.width, sy = poster.clientHeight / cv.height, b = e.bbox;
+  const d = document.createElement('div'); d.className = 'inspect-flash'; d.setAttribute('aria-hidden', 'true');
+  Object.assign(d.style, {left: b.x1 * sx + 'px', top: b.y1 * sy + 'px', width: (b.x2 - b.x1) * sx + 'px', height: (b.y2 - b.y1) * sy + 'px'});
+  poster.append(d); setTimeout(() => d.remove(), 900);
+}
+
+const SLOP = 8, MAX_MS = 300;
+/** Le toucher qui vient d'inspecter ne doit pas ensuite « cliquer » sur ce qui apparaît sous le doigt (le verrou de Lecture rouvrirait la Modification) */
+let quietUntil = 0;
+/** Élément sous un point de l'écran (coordonnées client), ou null */
+export function entryAt(clientX: number, clientY: number): JournalEntry | null {
+  const poster = document.getElementById('poster')!, cv = document.getElementById('cv-over') as HTMLCanvasElement, r = poster.getBoundingClientRect();
+  if (!r.width || !r.height) return null;
+  return pickEntry(journalEntries.value, (clientX - r.left) * cv.width / r.width, (clientY - r.top) * cv.height / r.height);
+}
+
+/** Boutons posés sur l'aperçu, hors du toucher (pointer-events: none) : ordre de lecture = ordre du journal, libellés lisibles */
+function InspectLayer() {
+  revision.value;   // les libellés suivent les textes
+  const cv = document.getElementById('cv-over') as HTMLCanvasElement, W = cv.width || 1, H = cv.height || 1;
+  const text = (e: JournalEntry) => (['title', 'subtitle', 'dedication', 'names', 'date'] as const).includes(e.kind as never) ? (doc.texts as Record<string, string>)[e.kind] : '';
+  return <ul aria-label="Éléments de l’affiche">
+    {journalEntries.value.filter(e => TARGETS[e.section]).map((e, i) => <li key={e.key + i}>
+      <button type="button" class="inspect-hit" tabIndex={0} aria-label={labelOf(e, text(e))}
+        style={{left: e.bbox.x1 / W * 100 + '%', top: e.bbox.y1 / H * 100 + '%', width: (e.bbox.x2 - e.bbox.x1) / W * 100 + '%', height: (e.bbox.y2 - e.bbox.y1) / H * 100 + '%'}}
+        onClick={() => inspect(e)} />
+    </li>)}
+  </ul>;
+}
+
+export function initInspector(): void {
+  render(<InspectLayer />, document.getElementById('inspect-layer')!);
+  document.addEventListener('click', ev => { if (performance.now() < quietUntil) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
+  const poster = document.getElementById('poster')!;
+  let down: {id: number; x: number; y: number; t: number; moved: boolean; multi: boolean} | null = null, touches = 0;
+  poster.addEventListener('pointerdown', ev => {
+    if (ev.pointerType !== 'mouse') touches++;
+    if (down) { down.multi = true; return; }
+    down = {id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: performance.now(), moved: false, multi: touches > 1};
+  }, true);
+  poster.addEventListener('pointermove', ev => {
+    if (down && ev.pointerId === down.id && Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > SLOP) down.moved = true;
+  }, true);
+  const end = (ev: PointerEvent, cancelled: boolean) => {
+    if (ev.pointerType !== 'mouse') touches = Math.max(0, touches - 1);
+    if (!down || ev.pointerId !== down.id) return;
+    const d = down; down = null;
+    if (cancelled || d.moved || d.multi || performance.now() - d.t >= MAX_MS) return;
+    if (!ui.framing || ui.placing || ui.clean) return;   // inspecter : Modifier seulement, hors pose du repère
+    const e = entryAt(ev.clientX, ev.clientY); if (e && inspect(e)) quietUntil = performance.now() + 500;
+  };
+  poster.addEventListener('pointerup', ev => end(ev, false), true);
+  poster.addEventListener('pointercancel', ev => end(ev, true), true);
+}

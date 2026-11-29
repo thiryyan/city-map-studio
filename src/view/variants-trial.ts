@@ -36,7 +36,7 @@ async function mapsOf(doc: PosterDoc, W: number, H: number): Promise<HTMLCanvasE
   } finally { restore(); }
 }
 
-/** Rend `n` variantes (6 à 9) du document courant en vignettes de `w` px de large ; les pose dans #variantsTrial (caché) */
+/** Rend `n` variantes (6 à 9) du document courant en vignettes de `w` px de large ; les pose dans #variants-trial (caché) */
 export async function variantsTrial(n = 9, w = 300, mode: Mode = 'theme'){
   if(!workerAvailable()) throw new Error('Worker d\'export indisponible');
   const {keys, docs} = variantsOf(mode, n);
@@ -59,8 +59,8 @@ export async function variantsTrial(n = 9, w = 300, mode: Mode = 'theme'){
   const r = await variantsInWorker(docs, W, H, maps);
   const totalMs = Math.round(performance.now() - t0);
   po?.disconnect();
-  let box = document.getElementById('variantsTrial');
-  if(!box){ box = document.createElement('div'); box.id = 'variantsTrial'; box.hidden = true; document.body.appendChild(box); }
+  let box = document.getElementById('variants-trial');
+  if(!box){ box = document.createElement('div'); box.id = 'variants-trial'; box.hidden = true; document.body.appendChild(box); }
   box.replaceChildren(...r.bitmaps.map((bm, i) => { const c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; c.title = keys[i];
     c.getContext('2d')!.drawImage(bm, 0, 0); bm.close(); return c; }));
   const res = {mode, engine: ui.engine, n: docs.length, size: [W, H], keys, gpuRenders, gpuMs, workerMs: r.workerMs, perMs: r.perMs, totalMs,

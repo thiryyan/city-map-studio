@@ -148,6 +148,10 @@ export type Place = NonNullable<PosterDoc['places']['place2']>;
 /** Point d'une position libre, en fraction ({x, y} de 0 à 1) */
 export type Pt = v.InferOutput<typeof PtSchema>;
 export type IllusText = PosterDoc['style']['typography']['illusText'];
+/** Position et présentation des deux blocs de texte : champs communs aux trois types d'affiche (`zone` : Carte + illustration seulement) */
+export interface PosBag { pos: string; free: IllusText['free']; fpos: string; ffree: IllusText['ffree']; deco: IllusText['deco']; ftpl: IllusText['ftpl']; zone?: IllusText['mix']['zone'] }
+/** Style des textes résolu pour le type d'affiche : valeurs « auto » remplacées, '' = aucun */
+export interface TextStyle { vint: boolean; color: string; shadow: string; outline: string; off: number }
 export type Illustration = PosterDoc['illustration'];
 
 /** Document complet de valeurs par défaut */

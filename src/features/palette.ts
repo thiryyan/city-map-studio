@@ -1,16 +1,17 @@
 /* City Map Studio — Couleurs d'après une image (#77) (#118, issu de features.ts). */
-import {$, h, setSeg, toast} from '../core/dom.js';
+import {toast} from '../core/dom.js';
+import {imagePalette} from '../core/ui-signals.js';
 import {Colors} from '../content/config.js';
-import {changed} from '../view/preview.js';
+import {changed, drawTexture} from '../view/preview.js';
 import {contrast, lum, mix} from '../core/color.js';
 import {cmpSnap, noteChange} from './compare.js';
-import {refreshColors} from '../core/port.js';
+import {emit} from '../core/events.js';
 import {update} from '../core/doc/store.js';
 import {IMG} from '../core/illustration-state.js';
 import {ready} from '../render/illustration-image.js';
 // ---------- Couleurs d'après une image : photo ou illustration importée (#77) ----------
 // L'image est lue et réduite sur l'appareil (aucune adresse ni envoi) ; seules ses couleurs sont gardées.
-// Une seule entrée, onglet Style, pour les trois types d'affiche : la même palette donne la version claire ou sombre.
+// Une seule entrée, étape L\u2019allure, pour les trois types d'affiche : la même palette donne la version claire ou sombre.
 /** Couleurs dominantes (k-moyennes, 6 groupes, départ aux quantiles de luminance : résultat reproductible) : [{hex, n}] */
 function paletteOf(D: ArrayLike<number>, K=6): {hex: string; n: number}[] {
   const px: number[][]=[]; for(let i=0;i<D.length;i+=4) if(D[i+3]>=128) px.push([D[i],D[i+1],D[i+2]]);
@@ -50,9 +51,7 @@ const palette = (() => {
   function setImagePalette(pal: {hex: string; n: number}[], src: string){
     if(!pal || !pal.length){ toast('Aucune couleur exploitable dans cette image.',true); return; }
     photoPal=pal; photoSrc=src;
-    const sw=$('photoSw'); sw.textContent=''; pal.forEach(p=>sw.append(h('i',{style:{background:p.hex}})));
-    $('photoNote').textContent=src==='illus' ? 'Couleurs tirées de l\'illustration importée : papier, textes et carte s\'y accordent.' : 'La photo reste sur votre appareil : seules ses couleurs sont gardées.';
-    $('photoPal').hidden=false; apply('light');
+    imagePalette.value={hex:pal.map(p=>p.hex),src:src==='illus'?'illus':'photo',mode:'light'}; apply('light');
   }
   async function importPhotoPalette(file: Blob){
     let bmp: ImageBitmap;
@@ -63,14 +62,14 @@ const palette = (() => {
   /** Palette de l'illustration importée (modes illustrés) */
   function illusPalette(){
     const im=(ready() ? IMG().prev : null);
-    if(!im){ toast('Importez d\'abord votre illustration (onglet Illustration, étape Image).',true); return; }
+    if(!im){ toast('Importez d\'abord votre illustration (étape L\u2019allure, section Illustration, étape Image).',true); return; }
     setImagePalette(paletteOfImage(im,im.width,im.height),'illus');
   }
   function apply(v: string){
     if(!photoPal) return;
     const before=cmpSnap();
-    update(_s=>(_s.style.colors=photoTheme(photoPal!,v==='dark') as typeof _s.style.colors)); setSeg('photoSeg',v);
-    noteChange(before,{theme:true}); refreshColors(); changed({all:true,cards:true});
+    update(_s=>(_s.style.colors=photoTheme(photoPal!,v==='dark') as typeof _s.style.colors)); imagePalette.value=imagePalette.value && {...imagePalette.value,mode:v==='dark'?'dark':'light'};
+    noteChange(before,{theme:true}); drawTexture(); emit('colors:changed'); changed({all:true,cards:true});
     toast((photoSrc==='illus' ? 'Couleurs tirées de l\'illustration' : 'Palette de la photo appliquée')+' · « Annuler » pour revenir');
   }
   return {fromFile:importPhotoPalette, fromIllus:illusPalette, apply};

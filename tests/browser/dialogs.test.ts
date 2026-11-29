@@ -1,11 +1,12 @@
 // Fenêtres modales, écran d'attente et accord préalable (src/core/doc/state.ts) : ce qui exige un vrai DOM.
 import {afterEach, beforeEach, describe, expect, test, vi} from 'vitest';
+import {consentOn} from '../../src/core/ui-signals.js';
 import {consent, grantConsent, needConsent, refuseConsent, updateConsentInfo} from '../../src/services/consent.js';
 import {closeDialog, dlgCancel, initDialogs, openDialog, setBusy} from '../../src/ui/dialogs.js';
 
 beforeEach(() => {
-  document.body.innerHTML = `<div id="app"><button id="opener">ouvrir</button></div><div id="busy"><p id="busyTxt"></p></div>
-    <p id="consentInfo"></p><dialog id="consent" class="modal"><button>ok</button></dialog><dialog id="other" class="modal"></dialog>`;
+  document.body.innerHTML = `<div id="app"><button id="opener">ouvrir</button></div><div id="busy"><p id="busy-text"></p></div>
+    <p id="consent-info"></p><dialog id="consent" class="modal"><button>ok</button></dialog><dialog id="other" class="modal"></dialog>`;
   localStorage.removeItem('cms:consent');
 });
 afterEach(() => { document.body.innerHTML = ''; });
@@ -35,7 +36,7 @@ describe('écran d\'attente', () => {
   test('rend la page inerte, annonce le texte, puis rend le focus', () => {
     const opener = document.getElementById('opener')!; opener.focus();
     setBusy(true, 'Export…');
-    expect(document.getElementById('busyTxt')!.textContent).toBe('Export…');
+    expect(document.getElementById('busy-text')!.textContent).toBe('Export…');
     expect(document.getElementById('busy')!.classList.contains('show')).toBe(true);
     expect((document.getElementById('app') as HTMLElement).inert).toBe(true);
     expect(document.getElementById('busy')!.getAttribute('aria-busy')).toBe('true');
@@ -60,7 +61,6 @@ describe('accord préalable aux services tiers', () => {
     expect(grantConsent()).toBe(next);
     expect(localStorage.getItem('cms:consent')).toBe('1');
     updateConsentInfo();
-    expect(document.getElementById('consentInfo')!.textContent).toContain('Services cartographiques autorisés');
-    expect(document.querySelector('#consentInfo button')!.textContent).toBe('Retirer l\'accord');
+    expect(consentOn.value).toBe(true);   // la ligne d'état est un composant (src/ui/about.tsx) lu sur ce signal
   });
 });
