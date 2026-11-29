@@ -23,11 +23,8 @@ const OFM_URL = 'https://tiles.openfreemap.org/planet';
 // Attribution déclarée sur la source du style (texte statique ; affichée sous l'aperçu par #mapCredit, la carte n'ayant pas de contrôle d'attribution)
 const OFM_ATTRIBUTION = 'OpenFreeMap © OpenMapTiles · Données © contributeurs OpenStreetMap';
 const ML_VERSION = '4.7.1';
-// lib/ : copie embarquée dans le dépôt (BSD-3, cf. lib/LICENSE-maplibre-gl.txt) ; les CDN restent en secours
-// Empreintes SRI des fichiers 4.7.1 (identiques au paquet npm et à lib/) : un CDN qui servirait un autre contenu est refusé.
-// À recalculer à chaque changement de version : openssl dgst -sha384 -binary lib/maplibre-gl.js | base64
-const ML_SRI = {js:'sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj', css:'sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V'};
-const ML_CDNS = ['lib/',`https://unpkg.com/maplibre-gl@${ML_VERSION}/dist/`,`https://cdn.jsdelivr.net/npm/maplibre-gl@${ML_VERSION}/dist/`,`https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/${ML_VERSION}/`];
+// lib/ : copie embarquée dans le dépôt (BSD-3, cf. lib/LICENSE-maplibre-gl.txt), seule source de MapLibre (aucun CDN : CSP script-src 'self')
+const ML_BASE = 'lib/';
 const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 // Stockage local : toutes les clés de cette version commencent par « cms3. » et sa base IndexedDB s'appelle « cms3 »
 // (#100). La version classique (racine du site, même origine) garde « cityMapStudio.* » : aucune des deux ne lit
@@ -152,4 +149,4 @@ const HW_CLASS: Record<string, string> = {motorway:'motorway',motorway_link:'mot
   unclassified:'minor',service:'service',footway:'path',path:'path',cycleway:'path',steps:'path',track:'path',pedestrian:'path'};
 const WATERWAY_W: Record<string, number> = {river:3,canal:2,stream:0.8};
 
-export {AMBIANCES, CANVAS_MAX_PX, COLOR_LABELS, DUOS, EXPORT_MAX_DPI, FONTS, FONT_CATS, FONT_LIST, FORMATS, GL_TILE_MAX, GOLD, HW_CLASS, LAYOUTS, MARKERS, MARKER_BASE, MARKER_COLORS, ML_CDNS, ML_SRI, ML_VERSION, NOMINATIM, OCCASIONS, OFM_ATTRIBUTION, OFM_URL, PRESETS, REF_W, ROADS, TEXTURES, THEMES, THEME_CATS, WATERWAY_W};
+export {AMBIANCES, CANVAS_MAX_PX, COLOR_LABELS, DUOS, EXPORT_MAX_DPI, FONTS, FONT_CATS, FONT_LIST, FORMATS, GL_TILE_MAX, GOLD, HW_CLASS, LAYOUTS, MARKERS, MARKER_BASE, MARKER_COLORS, ML_BASE, ML_VERSION, NOMINATIM, OCCASIONS, OFM_ATTRIBUTION, OFM_URL, PRESETS, REF_W, ROADS, TEXTURES, THEMES, THEME_CATS, WATERWAY_W};

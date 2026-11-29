@@ -18,7 +18,7 @@ import {build} from '../core/build.js';
 import {geocoder} from '../services/geocoder.js';
 import {ready} from '../render/illustration-image.js';
 import {pwa} from '../services/pwa.js';
-import {mlCdn, mlLib, osmData, setOsmData} from '../map/map-state.js';
+import {mlSource, mlLib, osmData, setOsmData} from '../map/map-state.js';
 import {needConsent} from '../services/consent.js';
 import {saveState} from '../storage/documents.js';
 import {doc, setEngineValue, ui} from '../core/doc/state.js';
@@ -76,13 +76,11 @@ async function exportPoster(){
 // ---------- Contexte d'exécution ----------
 const ENV = (()=>{
   let framed=false; try{ framed = window.self!==window.top; }catch(e){ framed=true; }
-  const proto=location.protocol;
-  return {framed, proto, http:/^https?:$/.test(proto), blocked:false};
+  return {framed, blocked:false};
 })();
 function showEnvWarning(){
   const w=$('envWarn'); let msg=null;   // [titre en gras, explication]
-  if(ENV.framed) msg=['Page ouverte dans un aperçu intégré.','Ces aperçus (messageries, assistants, visionneuses) bloquent le réseau et les téléchargements : les cartes ne peuvent pas se charger. Ouvrez le fichier directement dans Chrome, ou utilisez le moteur « Fichier ».'];
-  else if(!ENV.http && ENV.proto!=='file:') msg=['Page ouverte depuis une visionneuse ('+ENV.proto.replace(':','')+').','Si les cartes ne se chargent pas, ouvrez le fichier dans Chrome ou utilisez le moteur « Fichier ».'];
+  if(ENV.framed) msg=['Page ouverte dans un aperçu intégré.','Ces aperçus (messageries, assistants, visionneuses) bloquent le réseau et les téléchargements : les cartes ne peuvent pas se charger. Ouvrez le site directement dans Chrome, ou utilisez le moteur « Fichier ».'];
   if(navigator.onLine===false) msg=['Appareil hors ligne.','Utilisez le moteur « Fichier » avec des données déjà téléchargées.'];
   w.hidden=!msg; w.replaceChildren(...(msg ? [h('b',{},msg[0]),' '+msg[1]] : []));
 }
@@ -101,11 +99,11 @@ async function runDiagnostics(){
   const box=$('diag'); box.textContent=''; $('bDiag').disabled=true;
   const line=(label: string)=>{ const d=h('div',{},h('span',{className:'wt'},'…'),h('span',{},label),h('small')); box.appendChild(d); return d; };
   const set=(d: HTMLElement,r: Probe)=>{ d.children[0].className=r.ok?'ok':'ko'; d.children[0].textContent=r.ok?'✓':'✗'; d.children[2].textContent=r.info+(r.ms?` · ${r.ms} ms`:''); };
-  const env=line('Contexte'); set(env,{ok:!ENV.framed&&navigator.onLine!==false, info:(ENV.framed?'aperçu intégré (sandbox) · ':'')+ENV.proto+(navigator.onLine===false?' · hors ligne':'')});
+  const env=line('Contexte'); set(env,{ok:!ENV.framed&&navigator.onLine!==false, info:(ENV.framed?'aperçu intégré (sandbox) · ':'')+location.protocol.replace(':','')+(navigator.onLine===false?' · hors ligne':'')});
   // Version : celle de la page, et celle du cache hors ligne si elle diffère (mise à jour pas encore appliquée)
   const ver=line('Version'), B=build, swv=await pwa.version();
   set(ver,{ok:!swv || swv===B.version, info:B.label(B.version)+(swv && swv!==B.version ? ' · copie hors ligne : '+B.label(swv)+' → « Mettre à jour » ou rechargez la page' : swv ? ' · copie hors ligne à jour' : ' · sans copie hors ligne')});
-  const lib=line('Librairie MapLibre'); set(lib,{ok:mlLib==='ok', info: mlLib==='ok'?('chargée'+(mlCdn?' via '+mlCdn:'')):mlLib==='loading'?'chargement en cours':'aucun CDN joignable'});
+  const lib=line('Librairie MapLibre'); set(lib,{ok:mlLib==='ok', info: mlLib==='ok'?('chargée'+(mlSource?' · '+mlSource:'')):mlLib==='loading'?'chargement en cours':'copie locale (lib/) introuvable'});
   const tests: [string, (s: AbortSignal)=>Promise<Probe>, number?][]=[
     ['Tuiles OpenFreeMap', s=>fetch(OFM_URL,{signal:s}).then(async r=>({ok:r.ok&&!!(await r.json()).tiles,status:r.status}))],
     // État du service : ne consomme pas de recherche. Si la réponse n'est pas lisible par la page (en-tête CORS absent de

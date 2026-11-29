@@ -13,7 +13,7 @@ import {ui} from '../core/doc/state.js';
 function giveConsent(){
   const next=grantConsent();
   (async()=>{
-    if(mlLib==='fail'||mlLib==='local-fail'){ await loadMaplibre(); updateEngineUI(); }
+    if(mlLib==='fail'){ await loadMaplibre(); updateEngineUI(); }
     if(next) next();
     maybeWelcome();
     if(ui.engine==='maplibre') renderMap(true);                              // la carte s'affiche dans tous les cas

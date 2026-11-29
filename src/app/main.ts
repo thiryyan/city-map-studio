@@ -1,7 +1,5 @@
-/* City Map Studio — Démarrage.
- * Module ES (#102), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs). */
-// Ordre d'exécution des modules : celui des anciens scripts classiques (aucun import vers un fichier postérieur :
-// registre late de src/core/cms.ts), donc chaque fichier s'exécute après ceux dont il dépend
+/* City Map Studio — Démarrage : point d'entrée de l'application (module ES réuni en un seul script par le build, scripts/build.mjs).
+ * Chaque module importe ce dont il dépend (couches : scripts/check-layers.mjs) ; l'ordre ci-dessous est celui d'exécution. */
 import {TEST_HOOKS} from '../core/cms.js';
 import '../core/cms.js';
 import '../content/config.js';
@@ -71,7 +69,7 @@ import {routeModule} from '../features/route.js';
 import {init as initIllustration} from '../ui/illustration.js';
 import {pwa} from '../services/pwa.js';
 import {ready} from '../render/illustration-image.js';
-import {consent, needConsent, updateConsentInfo} from '../services/consent.js';
+import {consent, updateConsentInfo} from '../services/consent.js';
 import {dlgCancel, initDialogs} from '../ui/dialogs.js';
 import {mlLib, mlMap, osmData} from '../map/map-state.js';
 import {doc, rawDoc, savedEngine, setEngineValue, ui} from '../core/doc/state.js';
@@ -103,10 +101,9 @@ async function boot(){
   const ok=await loadMaplibre();
   updateEngineUI();
   if(ok){ if(ui.engine==='maplibre') renderMap(true); }
-  else if(mlLib==='local-fail'){ if(ui.engine==='maplibre') needConsent(); }
   else if(ui.engine==='maplibre'){
     toast('Librairie cartographique injoignable : passez au moteur « Fichier » ou lancez le diagnostic.',true);
-    setStatus('MapLibre injoignable (aucun CDN accessible)','err');
+    setStatus('MapLibre injoignable (copie locale introuvable)','err');
     showBanner(true,'Carte indisponible','Diagnostiquer',runDiagnostics);
   }
   // Ouverture mesurée jusqu'à la carte GPU affichée (engines.ts) ; sans elle, jusqu'au premier aperçu

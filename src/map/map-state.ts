@@ -29,8 +29,8 @@ export interface MlMap {
 export interface MlLib { Map: new (options: Record<string, unknown>) => MlMap }
 
 let mlMap: MlMap | null = null, osmData: OsmData | null = null;   // carte MapLibre, données OSM importées
-let mlLib = 'loading', mlCdn = '', mlFailMsg = '';                 // état de la librairie MapLibre
+let mlLib = 'loading', mlSource = '', mlFailMsg = '';                 // état de la librairie MapLibre
 const setMlMap = (v: MlMap | null) => { mlMap = v; }, setOsmData = (v: OsmData | null) => { osmData = v; };
-const setMlLib = (v: string) => { mlLib = v; }, setMlCdn = (v: string) => { mlCdn = v; }, setMlFailMsg = (v: string) => { mlFailMsg = v; };
+const setMlLib = (v: string) => { mlLib = v; }, setMlSource = (v: string) => { mlSource = v; }, setMlFailMsg = (v: string) => { mlFailMsg = v; };
 
-export {mlCdn, mlFailMsg, mlLib, mlMap, osmData, setMlCdn, setMlFailMsg, setMlLib, setMlMap, setOsmData};
+export {mlSource, mlFailMsg, mlLib, mlMap, osmData, setMlSource, setMlFailMsg, setMlLib, setMlMap, setOsmData};

@@ -5,8 +5,7 @@ import {TEST_HOOKS} from '../core/cms.js';
 import {applySheet} from '../core/port.js';
 import {build} from '../core/build.js';
 import {ui} from '../core/doc/state.js';
-/** Application installable et utilisable hors ligne : manifeste et service worker (sw.js), seulement en http(s).
- *  En file://, le navigateur refuse les deux (simple bruit dans la console) : rien n'est déclaré.
+/** Application installable et utilisable hors ligne : manifeste et service worker (sw.js), seulement en http(s) (le site est toujours servi en http ou https).
  *  Désactivé pendant les tests (?test), sauf demande explicite (?test&sw) : le cache fausserait le réseau simulé.
  *  Mises à jour (issue #65) : un nouveau worker attend ; un bandeau propose « Mettre à jour », jamais de rechargement
  *  sans accord (export ou import en cours). Vérification au démarrage et au retour au premier plan, au plus une fois par heure. */
@@ -18,7 +17,7 @@ const pwa = (() => {
     $('updBanner').classList.toggle('show',!!on);
     if(ui.sheet==='peek') applySheet();
   }
-  /** Version servie par le worker actif (copie hors ligne) ; null sans worker, hors ligne sans réponse, ou en file:// */
+  /** Version servie par le worker actif (copie hors ligne) ; null sans worker, hors ligne sans réponse, */
   function version(): Promise<string | null> {
     const c=sw() && sw()!.controller;
     if(!c) return Promise.resolve(null);

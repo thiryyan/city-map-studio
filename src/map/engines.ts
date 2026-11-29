@@ -14,8 +14,8 @@ export type {Extent, Feature, OsmData} from '../core/osm-types.js';
 import type {Extent, Feature, OsmData} from '../core/osm-types.js';
 import {perf} from '../core/perf.js';
 import {maplibre} from './maplibre-loader.js';
-import {consent, needConsent} from '../services/consent.js';
-import {type MlMap, mlFailMsg, mlLib, mlMap, osmData, setMlCdn, setMlFailMsg, setMlLib, setMlMap} from './map-state.js';
+import {needConsent} from '../services/consent.js';
+import {type MlMap, mlFailMsg, mlLib, mlMap, osmData, setMlSource, setMlFailMsg, setMlLib, setMlMap} from './map-state.js';
 import {saveState} from '../storage/documents.js';
 import {doc, ui} from '../core/doc/state.js';
 /** Vue avec son repère ; style MapLibre (objets et expressions JSON, non typés) */
@@ -174,16 +174,16 @@ function buildStyle(k: number, scale=k/(doc.style.stroke*zoomFactor(doc.places.z
   if(fx.riso) L.push(...water('-plate',[RISO[0]*scale,RISO[1]*scale]));   // plaque d'eau décalée, par-dessus (fondu approché par l'opacité)
   return {version:8,sources:{omt:{type:'vector',url:OFM_URL,attribution:OFM_ATTRIBUTION}},layers:L};
 }
-/** Charge MapLibre (src/map/maplibre-loader.ts) et reporte son état dans mlLib / mlCdn */
+/** Charge MapLibre (src/map/maplibre-loader.ts) et reporte son état dans mlLib / mlSource */
 async function loadMaplibre(){
   if(mlLib!=='ok') setMlLib('loading');
-  const ok=await maplibre.load({consent});
-  setMlLib(maplibre.state); setMlCdn(maplibre.source);
+  const ok=await maplibre.load();
+  setMlLib(maplibre.state); setMlSource(maplibre.source);
   return ok;
 }
 /** Librairie arrivée après l'échec de toutes les sources (réseau lent) : la carte est relancée */
 addEventListener('cms:maplibre-ready',()=>{
-  setMlLib('ok'); setMlCdn(maplibre.source); setMlFailMsg(''); showBanner(false); updateEngineUI();
+  setMlLib('ok'); setMlSource(maplibre.source); setMlFailMsg(''); showBanner(false); updateEngineUI();
   if(ui.engine==='maplibre') renderMap(true);
 });
 function mlFail(msg: string){
@@ -201,7 +201,7 @@ function initMaplibre(){
   let map: MlMap;
   try{
     mlStyledW=w;
-    map=new maplibre.lib.Map({container:'mlMap',style:liveStyle(w),center:[doc.places.center.lon,doc.places.center.lat],zoom:mlZoom(w),
+    map=new maplibre.lib!.Map({container:'mlMap',style:liveStyle(w),center:[doc.places.center.lon,doc.places.center.lat],zoom:mlZoom(w),
       attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:0,fadeDuration:0,renderWorldCopies:false});
     setMlMap(map);
   }catch(e){ console.error(e); setMlMap(null); return false; }
@@ -289,7 +289,7 @@ function mlSnapshot(cssW: number,cssH: number,pr: number,center: LatLon,view: Ma
     const finish=(warn: boolean)=>{ if(done) return; done=true;
       try{ draw(map.getCanvas(),map); cleanup(); resolve(warn); } catch(e){ cleanup(); reject(e); } };
     try{
-      map=new maplibre.lib.Map({container:div,style:buildStyle(doc.style.stroke*zoomFactor(view.zoom),1,pr,view),center:[center.lon,center.lat],zoom:view.zoom,
+      map=new maplibre.lib!.Map({container:div,style:buildStyle(doc.style.stroke*zoomFactor(view.zoom),1,pr,view),center:[center.lon,center.lat],zoom:view.zoom,
         pixelRatio:pr,interactive:false,preserveDrawingBuffer:true,fadeDuration:0,attributionControl:false,renderWorldCopies:false,maxCanvasSize:[8192,8192]});
     }catch(e){ fail(e); return; }
     map.on('styleimagemissing',(e: {id: string})=>onImageMissing(map,e));
