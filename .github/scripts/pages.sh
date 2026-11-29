@@ -3,10 +3,9 @@
 #
 #   racine       = branche `main`, construite par scripts/build.mjs
 #   /classique/  = branche `classique` (version d'origine, figée par l'étiquette v1-classique ; ni évolution ni tests)
-#   /nouvelle/   = renvoi vers la racine, et service worker qui se retire (installations de l'Horizon 0 ; retiré à la porte 2)
 #   /pr-N/       = préversion de la pull request N (supprimée à sa fermeture)
 #
-# Chaque appel republie la racine, /classique/ et /nouvelle/ depuis leurs branches, puis ajoute ou retire la préversion demandée.
+# Chaque appel republie la racine et /classique/ depuis leurs branches, puis ajoute ou retire la préversion demandée.
 # Les autres préversions déjà publiées sont conservées. Seuls les fichiers servis sont copiés (ni tests, ni docs).
 #
 # Variables :
@@ -58,29 +57,6 @@ patch_classic_sw() {
   grep -q "CACHE = " "$f" && ! grep -q "caches.open(VERSION)" "$f" || { echo "✗ sw.js de la version classique : adaptation incomplète" >&2; exit 1; }
 }
 
-# Ancienne adresse /nouvelle/ : renvoi vers la racine (adresse, paramètres et lien partagé #a=… conservés) ; le
-# service worker installé à cette adresse est remplacé par un worker qui efface ses caches et se retire
-write_redirect() {
-  mkdir -p "$1"
-  cat > "$1/index.html" <<'HTML'
-<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="0; url=../"><title>City Map Studio</title>
-<script>location.replace('../'+location.search+location.hash)</script></head>
-<body><p>City Map Studio est maintenant à l'adresse habituelle : <a href="../">ouvrir l'application</a>.</p></body></html>
-HTML
-  cat > "$1/sw.js" <<'JS'
-// Ancienne adresse /nouvelle/ (#104) : efface les caches de ce dossier, se retire et renvoie les pages vers la racine
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil((async () => {
-  const scope = new URL(self.registration.scope).pathname;
-  for (const k of await caches.keys()) if (k.endsWith('@' + scope)) await caches.delete(k);
-  await self.registration.unregister();
-  for (const c of await self.clients.matchAll({type: 'window'})) c.navigate(new URL('../', self.registration.scope).href);
-})()));
-JS
-}
-
 clone_branch classique "$work/classique"
 clone_branch main "$work/main"
 
@@ -93,13 +69,12 @@ else
 fi
 pages="$work/pages"
 
-# Racine : tout est remplacé, sauf l'historique git, /classique/, /nouvelle/ et les préversions
-find "$pages" -mindepth 1 -maxdepth 1 ! -name .git ! -name classique ! -name nouvelle ! -name 'pr-*' -exec rm -rf {} +
-rm -rf "$pages/classique" "$pages/nouvelle"
+# Racine : tout est remplacé, sauf l'historique git, /classique/ et les préversions (l'ancienne redirection /nouvelle/ disparaît)
+find "$pages" -mindepth 1 -maxdepth 1 ! -name .git ! -name classique ! -name 'pr-*' -exec rm -rf {} +
+rm -rf "$pages/classique"
 copy_site "$work/main" "$pages"
 copy_site "$work/classique" "$pages/classique"
 patch_classic_sw "$pages/classique"
-write_redirect "$pages/nouvelle"
 
 if [ -n "${PR:-}" ]; then
   [[ "$PR" =~ ^[0-9]+$ ]] || { echo "✗ numéro de pull request invalide : $PR" >&2; exit 1; }

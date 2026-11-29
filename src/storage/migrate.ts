@@ -4,22 +4,22 @@
  * 2. affiche en cours (cms3.affiche) et Mes affiches (cms3.saves) converties en PosterDoc dans « documents » ;
  *    les préférences ont déjà été reprises sous « cms:* » au chargement ;
  * 3. images de l'ancienne base « cms3 » recopiées dans « images » (celles qui manquent).
- * Rien n'est effacé : la version publiée et les préversions partagent l'origine, et la version publiée d'avant la
- * fusion du lot 1 lit encore cms3.* ; l'effacement des clés cms3.* et de la base cms3 vient à la porte 2.
+ * 4. depuis 2.0.0 (porte 2) : une fois la copie brute vérifiée dans « legacy » et les images recopiées, les clés cms3.*
+ *    et la base cms3 sont effacées (aussi chez qui avait déjà été repris par une préversion). La copie « legacy » est
+ *    gardée jusqu'à 2.1.0. Sans IndexedDB, rien n'est effacé.
  * Les données de la version classique (cityMapStudio.*) ne sont jamais lues ni modifiées. */
-import {LEGACY, legacyChanged} from '../core/prefs.js';
+import {LEGACY, LEGACY_MARK, legacyChanged} from '../core/prefs.js';
 import {parseDoc, toDoc} from '../core/doc/poster-doc.js';
-import {dbGet, dbPut, idb} from './db.js';
+import {dbGet, dbKeys, dbPut, idb} from './db.js';
 
 const LEGACY_DOC = LEGACY + 'affiche', LEGACY_SAVES = LEGACY + 'saves', OLD_DB = 'cms3';
 
 async function migrateLegacy(): Promise<void> {
-  if (!legacyChanged) return;
   let keys: string[] = [];
   try { keys = Object.keys(localStorage).filter(k => k.startsWith(LEGACY)); } catch (e) {}
-  if (keys.length) {
-    const items: Record<string, string | null> = {};
-    for (const k of keys) items[k] = localStorage.getItem(k);
+  const items: Record<string, string | null> = {};
+  for (const k of keys) items[k] = localStorage.getItem(k);
+  if (legacyChanged && keys.length) {
     const at = new Date().toISOString();
     await dbPut('legacy', 'localStorage@' + at, {at, items});
     if (items[LEGACY_DOC]) { try { await dbPut('documents', 'current', toDoc(parseDoc(JSON.parse(items[LEGACY_DOC]!)))); } catch (e) {} }
@@ -27,11 +27,25 @@ async function migrateLegacy(): Promise<void> {
       try { const list = JSON.parse(items[LEGACY_SAVES]!); if (Array.isArray(list)) await dbPut('documents', 'saves', {list}); } catch (e) {}
     }
   }
-  await copyOldImages();
+  const oldDb = await copyOldImages();
+  await eraseLegacy(keys, items, oldDb);
 }
 
-/** Images de la base « cms3 » (avant le #118) qui manquent recopiées ; base d'origine laissée intacte */
-async function copyOldImages(){
+/** Effacement des données d'avant le #118 (2.0.0) : clés cms3.* seulement si une copie brute identique est dans « legacy »
+ *  (écrite au besoin), base cms3 seulement après la recopie de ses images. Toute erreur laisse les données en place. */
+async function eraseLegacy(keys: string[], items: Record<string, string | null>, oldDb: boolean){
+  if (keys.length) {
+    const copies = await Promise.all((await dbKeys('legacy')).map(k => dbGet<{items?: Record<string, string | null>}>('legacy', k)));
+    const same = (c?: {items?: Record<string, string | null>}) => !!c?.items && keys.every(k => c.items![k] === items[k]);
+    if (!copies.some(same)) { const at = new Date().toISOString(); await dbPut('legacy', 'localStorage@' + at, {at, items}); }
+    for (const k of keys) localStorage.removeItem(k);
+    localStorage.removeItem(LEGACY_MARK);
+  }
+  if (oldDb) await new Promise<void>(res => { try { const rq = indexedDB.deleteDatabase(OLD_DB); rq.onsuccess = rq.onerror = rq.onblocked = () => res(); } catch (e) { res(); } });
+}
+
+/** Images de la base « cms3 » (avant le #118) qui manquent recopiées ; renvoie vrai si la base existe et a été lue en entier */
+async function copyOldImages(): Promise<boolean> {
   const exists = typeof indexedDB.databases === 'function'
     ? (await indexedDB.databases().catch(() => [])).some(d => d.name === OLD_DB) : false;
   if (exists) {
@@ -49,6 +63,7 @@ async function copyOldImages(){
     });
     for (const [k, v] of recs) if (!(await dbGet('images', String(k)))) await idb('images', 'readwrite', s => { s.put(v, k); });
   }
+  return exists;
 }
 
 export {migrateLegacy};

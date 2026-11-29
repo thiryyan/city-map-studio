@@ -1,4 +1,4 @@
-// Préférences de l'appareil : reprise des données d'avant le #118 (cms3.*), jamais effacées avant la porte 2.
+// Préférences de l'appareil : reprise des données d'avant le #118 (cms3.*) ; ce module ne les efface pas (src/storage/migrate.ts s'en charge, testé par le parcours 9).
 import {beforeEach, describe, expect, test, vi} from 'vitest';
 
 async function fresh() { vi.resetModules(); return import('../../src/core/prefs.js'); }
