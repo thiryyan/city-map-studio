@@ -46,7 +46,7 @@ function DateField({shown, value}: {shown: boolean; value: string}) {
       <label class="btn datebtn" title="Choisir dans le calendrier">
         <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.7" /><path d="M3 8.5h14M7 2.5v4M13 2.5v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
         <span class="xl2">Calendrier</span>
-        <input type="date" id="dateIn" ref={cal} aria-label="Choisir la date dans le calendrier" onFocus={prime} onPointerDown={prime}
+        <input type="date" id="date-in" ref={cal} aria-label="Choisir la date dans le calendrier" onFocus={prime} onPointerDown={prime}
           onChange={e => { const t = frDate((e.currentTarget as HTMLInputElement).value); if (!t) return; update(s => (s.texts.date = t)); update(s => (s.style.typography.show.date = true)); changed(); toast('Date : ' + t); }} />
       </label></div>
   </LineField>;
@@ -60,7 +60,7 @@ function DepNote({text, label, onClick}: {text: string; label: string; onClick: 
 /** Note d'ajustement : lignes réduites pour tenir dans l'affiche, avec le raccourci vers deux lignes pour la dédicace */
 function FitNote() {
   const {fit, twoLines} = fitState.value, ks = Object.keys(fit);
-  return <p class="fitnote" id="fitNote" aria-live="polite">
+  return <p class="fitnote" id="fit-note" aria-live="polite">
     {ks.length ? `↘ Réduit pour tenir dans l'affiche : ${ks.map(k => `${FIT_NAMES[k]} (${Math.round(fit[k] * 100)} %)`).join(', ')}. Raccourcissez le texte ou baissez une autre taille.` : ''}
     {twoLines && <> <button type="button" class="lnk" onClick={() => setDedWrap('two-lines')}>Passer la dédicace sur deux lignes</button></>}
   </p>;
@@ -72,7 +72,7 @@ function LineSize({k, name, label, value}: {k: Line; name: string; label: string
   return <div class="tsz"><span>{name}</span>
     <input type="range" data-k={`style.typography.textScale.${k}`} min={60} max={150} step={5} aria-label={label} value={value}
       onInput={e => setField(`style.typography.textScale.${k}`, parseFloat((e.currentTarget as HTMLInputElement).value))} />
-    <output id={`oTs-${k}`} class={f ? 'shrunk' : ''} title={f ? `Réduit à ${Math.round(f * 100)} % pour tenir dans l'affiche` : ''}>{value} %{f ? ' ↘' : ''}</output></div>;
+    <output id={`out-ts-${k}`} class={f ? 'shrunk' : ''} title={f ? `Réduit à ${Math.round(f * 100)} % pour tenir dans l'affiche` : ''}>{value} %{f ? ' ↘' : ''}</output></div>;
 }
 
 const SIZES: [Line, string, string][] = [['title', 'Titre', 'Taille du titre'], ['subtitle', 'Sous-titre', 'Taille du sous-titre'], ['dedication', 'Dédicace', 'Taille de la dédicace'],
@@ -92,7 +92,7 @@ function LineOrder({show}: {show: Record<string, boolean>}) {
     [o[i], o[j]] = [o[j], o[i]]; update(s => (s.style.typography.lineOrder = o)); moved.current = {k, d}; changed();
   };
   return <>
-    <ol class="lorder" id="lineOrderList" aria-labelledby="hOrder" ref={box}>
+    <ol class="lorder" id="line-order-list" aria-labelledby="h-order" ref={box}>
       {O.map((k, i) => {
         const off = show[k] === false, name = LINE_NAMES[k];
         return <li key={k} class={off ? 'off' : ''}><span>{name + (off ? ' (masquée)' : '')}</span>
@@ -101,7 +101,7 @@ function LineOrder({show}: {show: Record<string, boolean>}) {
       })}
     </ol>
     <div class="row end" hidden={!doc.style.typography.lineOrder}>
-      <button class="lnk" id="bOrderReset" type="button" onClick={() => { update(s => (s.style.typography.lineOrder = null)); changed(); toast('Lignes dans l’ordre du gabarit · « Annuler » pour revenir'); }}>Ordre du gabarit</button></div>
+      <button class="lnk" id="btn-order-reset" type="button" onClick={() => { update(s => (s.style.typography.lineOrder = null)); changed(); toast('Lignes dans l’ordre du gabarit · « Annuler » pour revenir'); }}>Ordre du gabarit</button></div>
   </>;
 }
 
@@ -130,10 +130,10 @@ export function StepStory() {
   const T = parts.texts.value, S = parts.style.value, Ty = S.typography, show = Ty.show as Record<string, boolean>, scale = Ty.textScale as Record<string, number>;
   parts.places.value; revision.value;   // le texte des coordonnées suit le repère
   return <>
-    <h2 class="sec step-head" id="hStory">L’histoire <small>Que célébrez-vous ?</small></h2>
-    <p class="sublbl" id="kindLbl">Type d'affiche</p>
+    <h2 class="sec step-head" id="h-story">L’histoire <small>Que célébrez-vous ?</small></h2>
+    <p class="sublbl" id="kind-label">Type d'affiche</p>
     <KindPicker />
-    <h3 id="hLines">Vos textes</h3>
+    <h3 id="h-lines">Vos textes</h3>
     <p class="hint">Cochez les lignes à afficher : un texte décoché est conservé.</p>
     <p class="sublbl">En-tête</p>
     <LineField k="title" label="Titre (ville)" shown={show.title} value={T.title} />
@@ -143,34 +143,34 @@ export function StepStory() {
     <LineField k="names" label="Noms" shown={show.names} value={T.names} />
     <DateField shown={show.date} value={T.date} />
     <FitNote />
-    <p class="sublbl" id="occLbl">Partir d'un modèle</p>
-    <div class="chips" id="occasions" role="group" aria-labelledby="occLbl">
+    <p class="sublbl" id="occ-label">Partir d'un modèle</p>
+    <div class="chips" id="occasions" role="group" aria-labelledby="occ-label">
       {OCCASIONS.map(([k, n]) => <button type="button" class="chip" key={k} onClick={() => applyOccasion(k)}>{n}</button>)}
     </div>
     <Notes />
     <MoreSettings step="story" detail="tailles, ordre, coordonnées" forceOpen={moreActive('story')}>
-      <div class="slider" id="hTextSize"><label for="sTsAll">Taille de tous les textes</label><output id="oTsAll">{Ty.textScaleAll} %</output>
-        <input type="range" id="sTsAll" data-k="style.typography.textScaleAll" min={70} max={140} step={5} value={Ty.textScaleAll}
+      <div class="slider" id="h-text-size"><label for="slider-ts-all">Taille de tous les textes</label><output id="out-ts-all">{Ty.textScaleAll} %</output>
+        <input type="range" id="slider-ts-all" data-k="style.typography.textScaleAll" min={70} max={140} step={5} value={Ty.textScaleAll}
           onInput={e => setField('style.typography.textScaleAll', parseFloat((e.currentTarget as HTMLInputElement).value))} /></div>
-      <div class="row end"><button class="lnk" id="bTsReset" type="button" onClick={() => {
+      <div class="row end"><button class="lnk" id="btn-ts-reset" type="button" onClick={() => {
         update(s => (s.style.typography.textScale = {...DEFAULT_DOC.style.typography.textScale})); update(s => (s.style.typography.textScaleAll = DEFAULT_DOC.style.typography.textScaleAll));
         changed(); toast('Tailles des textes rétablies'); }}>Tailles par défaut</button></div>
-      <h3 id="hLineSizes">Taille de chaque ligne</h3>
+      <h3 id="h-line-sizes">Taille de chaque ligne</h3>
       <p class="hint">Un texte trop long est réduit pour tenir dans la largeur (↘).</p>
       {SIZES.map(([k, n, l]) => <LineSize key={k} k={k} name={n} label={l} value={scale[k]} />)}
-      <h3 id="hLineOpts">Dédicace et coordonnées</h3>
-      <p class="sublbl" id="dedWrapLbl">Coupure de la dédicace</p>
-      <Segmented id="dedWrapSeg" label="Retour à la ligne de la dédicace" value={Ty.dedWrap} onChange={v => setDedWrap(v)}
+      <h3 id="h-line-opts">Dédicace et coordonnées</h3>
+      <p class="sublbl" id="ded-wrap-label">Coupure de la dédicace</p>
+      <Segmented id="ded-wrap-seg" label="Retour à la ligne de la dédicace" value={Ty.dedWrap} onChange={v => setDedWrap(v)}
         options={[{value: 'auto', label: 'Auto', title: 'Deux lignes si, sur une seule, la dédicace devait être trop réduite'}, {value: 'one-line', label: 'Une ligne'}, {value: 'two-lines', label: 'Deux lignes'}]} />
       <LineField k="coords" label="Coordonnées (vide : celles du repère)" shown={show.coords} value={T.coordsManual}>
         <input type="text" id="coordsManual" data-k="texts.coordsManual" aria-label="Coordonnées affichées" placeholder={coordText()} value={T.coordsManual}
           onInput={e => setField('texts.coordsManual', (e.currentTarget as HTMLInputElement).value)} />
       </LineField>
       <p class="sublbl">Format des coordonnées</p>
-      <Segmented id="coordSeg" label="Format des coordonnées" value={Ty.coordFormat}
+      <Segmented id="coord-seg" label="Format des coordonnées" value={Ty.coordFormat}
         onChange={v => { update(s => (s.style.typography.coordFormat = v)); changed(); }}
         options={[{value: 'decimal', label: 'Décimal'}, {value: 'dms', label: 'Degrés ° ′ ″'}]} />
-      <h3 id="hOrder">Ordre des lignes</h3>
+      <h3 id="h-order">Ordre des lignes</h3>
       <p class="hint">Gabarits à cartouche (Cadre, Fondu, Médaillon, Cœur, Arche, Polaroid, Ciel, Lettres) : les lignes suivent cet ordre. Affiches illustrées et blocs posés sur l'affiche : l'ordre s'applique dans chaque bloc (titre et sous-titre ; dédicace, noms, date et coordonnées, ces deux dernières sur une même ligne).</p>
       <LineOrder show={show} />
     </MoreSettings>

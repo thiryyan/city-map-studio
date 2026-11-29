@@ -102,7 +102,7 @@ export function removeImage(){
 export function redraw(){ if(IS.rafU) return; IS.rafU=requestAnimationFrame(()=>{ IS.rafU=0; drawUnder(); scheduleOver(); exportState(); placeHit(); }); }
 /** Vignette : zone de prise au-dessus de la carte, pour déplacer l'illustration sans déplacer la carte */
 export function placeHit(){
-  const hit=$('illusHit'), on=doc.kind==='map-illustration' && doc.illustration.mix.compo==='vignette' && ready() && ui.posterCss.w>0;
+  const hit=$('illustration-hit'), on=doc.kind==='map-illustration' && doc.illustration.mix.compo==='vignette' && ready() && ui.posterCss.w>0;
   hit.hidden=!on; if(!on) return;
   const r=geom(doc,ui.posterCss.w,ui.posterCss.h).illus!;
   Object.assign(hit.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px',borderRadius:`${r.w/2}px ${r.w/2}px 0 0`});
@@ -129,8 +129,8 @@ export function syncLayer(){
   const il=layer()==='illus', app=$('app');
   app.dataset.layer=layer(); app.classList.toggle('illusready',ready());
   const set=(id: string,x: string)=>{ const e=$(id); e.title=x; e.setAttribute('aria-label',x); };
-  set('bZoomIn',il?'Agrandir l\u2019illustration':'Zoom avant'); set('bZoomOut',il?'Réduire l\u2019illustration':'Zoom arrière');
-  set('bToMarker',il?'Recentrer l\u2019illustration':'Centrer sur le repère');
+  set('btn-zoom-in',il?'Agrandir l\u2019illustration':'Zoom avant'); set('btn-zoom-out',il?'Réduire l\u2019illustration':'Zoom arrière');
+  set('btn-to-marker',il?'Recentrer l\u2019illustration':'Centrer sur le repère');
   emit('layer:synced');   // sélecteur « Que déplacer ? » et indication de la Modification (editIntent)
 }
 export function setLayer(v: string,quiet?: boolean){
@@ -155,13 +155,13 @@ export function bound(ox: number,oy: number,z: number,snap: boolean){
   const lx=Math.max(0.5,Math.abs(ex)), ly=Math.max(0.5,Math.abs(ey));
   return {ox:clamp(ox,-lx,lx), oy:clamp(oy,-ly,ly)};
 }
-export function badge(z: number){ const b=$('zoomBadge'); b.textContent=Math.round(z)+' %'; b.hidden=false; clearTimeout(IS.badgeT); IS.badgeT=setTimeout(()=>{ b.hidden=true; },900); }
+export function badge(z: number){ const b=$('zoom-badge'); b.textContent=Math.round(z)+' %'; b.hidden=false; clearTimeout(IS.badgeT); IS.badgeT=setTimeout(()=>{ b.hidden=true; },900); }
 export function recenter(){ if(!ready()) return; update(_s=>Object.assign(_s.illustration,{ox:0,oy:0})); redraw(); saveState(); }
 export function exportState(){
   syncLayer();
   const off=doc.kind!=='map' && !ready();
   { const t=off?'Importez d’abord votre illustration (étape L\u2019allure)':''; const c=exportBlocked.peek(); if(c.off!==off || c.title!==t) exportBlocked.value={off,title:t}; }
-  const own=/illustration/i.test($('stTxt').textContent);   // message posé par ce module (sinon : état de la carte, à laisser)
+  const own=/illustration/i.test($('st-text').textContent);   // message posé par ce module (sinon : état de la carte, à laisser)
   if(doc.kind==='map-illustration' && ready()){ if(own) setStatus('Prêt'); return; }
   if(doc.kind==='map'){ if(own) setStatus('Prêt'); return; }
   setStatus(ready() ? 'Prêt' : IS.loading ? 'Chargement de l\u2019illustration…' : IS.missing ? 'Illustration à réimporter' : 'Importez votre illustration pour exporter', ready() ? '' : IS.loading ? 'busy' : 'wait');
@@ -217,12 +217,12 @@ export function setMix(f: string,v: string){ update(()=>{ const was=doc.illustra
 export function init(){
   // Import : fichier, glisser-déposer (zone et aperçu), collage
   const dropOn=(el: HTMLElement)=>{
-    el.addEventListener('dragover',e=>{ if(doc.kind==='map') return; e.preventDefault(); $('illusDrop').classList.add('over'); });
-    el.addEventListener('dragleave',()=>$('illusDrop').classList.remove('over'));
-    el.addEventListener('drop',e=>{ if(doc.kind==='map') return; e.preventDefault(); $('illusDrop').classList.remove('over');
+    el.addEventListener('dragover',e=>{ if(doc.kind==='map') return; e.preventDefault(); $('illustration-drop').classList.add('over'); });
+    el.addEventListener('dragleave',()=>$('illustration-drop').classList.remove('over'));
+    el.addEventListener('drop',e=>{ if(doc.kind==='map') return; e.preventDefault(); $('illustration-drop').classList.remove('over');
       const f=e.dataTransfer?.files?.[0]; if(f){ if(ui.tab!=='look') showTab('look'); importFile(f); } });
   };
-  dropOn($('illusDrop')); dropOn(stage);
+  dropOn($('illustration-drop')); dropOn(stage);
   document.addEventListener('paste',e=>{
     if(doc.kind==='map' || (e.target as HTMLInputElement).matches?.('input[type=text],input[type=search],textarea')) return;
     const it=[...(e.clipboardData?.items||[])].find(i=>i.kind==='file' && i.type.startsWith('image/'));
@@ -254,7 +254,7 @@ export function init(){
   poster.addEventListener('pointerdown',e=>{
     if(!editing() || e.button>0 || (e.target as HTMLInputElement).closest('button')) return;
     // Carte + illustration : la vignette se prend par sa zone ; ailleurs, la carte (figée) ne compte pas
-    if(doc.kind==='map-illustration' && (doc.illustration.mix.compo==='vignette' ? (e.target as HTMLInputElement).id!=='illusHit' : (e.target as HTMLInputElement).closest('#slot'))) return;
+    if(doc.kind==='map-illustration' && (doc.illustration.mix.compo==='vignette' ? (e.target as HTMLInputElement).id!=='illustration-hit' : (e.target as HTMLInputElement).closest('#slot'))) return;
     e.preventDefault(); try{ poster.setPointerCapture(e.pointerId); }catch(_){} pts.set(e.pointerId,local(e));
     if(pts.size===1){ moved=false; t0=Date.now(); }
     base(); poster.classList.add('dragging');

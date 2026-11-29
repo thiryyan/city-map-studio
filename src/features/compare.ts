@@ -54,9 +54,9 @@ const COMPARE = (() => {
   const compareAvailable=()=>!!cmp && cmp.after===cmp.pick(doc,ui.comparing ? ui.cmpKeep : null);
   const themeName=(t: PosterDoc)=>THEMES[t.style.theme] && JSON.stringify(THEMES[t.style.theme].c)===JSON.stringify(t.style.colors) ? THEMES[t.style.theme].name : 'couleurs précédentes';
   function updateCompare(){
-    const b=$('bCompare'), ok=compareAvailable(), was=!b.hidden;
+    const b=$('btn-compare'), ok=compareAvailable(), was=!b.hidden;
     b.hidden=!ok; if(!ok) cmp=null;   // champs modifiés depuis : comparaison périmée
-    else { b.querySelector<HTMLElement>('.cmpTxt')!.textContent=cmp!.button; b.title=cmp!.button; }
+    else { b.querySelector<HTMLElement>('.cmp-text')!.textContent=cmp!.button; b.title=cmp!.button; }
     if(was!==ok && ui.sheet==='peek') applySheet();   // bouton dans le pied du panneau
   }
   on('state:saved',updateCompare);
@@ -66,14 +66,14 @@ const COMPARE = (() => {
     if(on){ commitHistory(0); ui.cmpKeep={}; for(const k of cmp!.keys){ ui.cmpKeep[k]=getPath(doc,k); update(_s=>setPath(_s,k,JSON.parse(JSON.stringify(cmp!.vals[k])))); } }
     else { const keep=ui.cmpKeep as Record<string, unknown>; update(_s=>{ for(const k of Object.keys(keep)) setPath(_s,k,keep[k]); }); ui.cmpKeep=null; }
     ui.comparing=on;
-    const b=$('bCompare'); b.setAttribute('aria-pressed',String(on)); b.classList.toggle('on',on);
-    const badge=$('cmpBadge'); badge.hidden=!on; if(on) badge.textContent=cmp!.badge;
+    const b=$('btn-compare'); b.setAttribute('aria-pressed',String(on)); b.classList.toggle('on',on);
+    const badge=$('cmp-badge'); badge.hidden=!on; if(on) badge.textContent=cmp!.badge;
     // rendu seulement : rien n'est enregistré (saveState est inactif pendant la comparaison)
     ui.snap=null; layoutPreview(); drawUnder(); drawTexture(); mlRestyle(); renderMap(false); scheduleOver();
     loadFonts().then(()=>scheduleOver());
   }
   function initCompare(){
-    const b=$('bCompare'), stop=()=>compareBefore(false);
+    const b=$('btn-compare'), stop=()=>compareBefore(false);
     b.addEventListener('pointerdown',e=>{ if(e.button) return; e.preventDefault(); b.setPointerCapture(e.pointerId); compareBefore(true); });
     b.addEventListener('pointerup',stop); b.addEventListener('pointercancel',stop); b.addEventListener('lostpointercapture',stop);
     b.addEventListener('keydown',e=>{ if((e.key===' '||e.key==='Enter') && !e.repeat){ e.preventDefault(); compareBefore(true); } });

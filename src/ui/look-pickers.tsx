@@ -63,9 +63,9 @@ export function ThemeBox() {
   const open = useRef<HTMLDetailsElement>(null);
   useEffect(() => { try { if (localStorage.getItem('cms:themeOpen') === '1' && open.current) open.current.open = true; } catch (_) { /* sans localStorage */ } }, []);
   return <>
-    <details class="adv" id="themeBox" ref={open} onToggle={e => { try { (e.currentTarget as HTMLDetailsElement).open ? localStorage.setItem('cms:themeOpen', '1') : localStorage.removeItem('cms:themeOpen'); } catch (_) { /* sans localStorage */ } }}>
-      <summary><span>Thème</span><small id="themeCur">{THEMES[st.theme]?.name || ''}</small></summary>
-      <div class="chips fcats" id="themeCats" role="group" aria-label="Catégories de thèmes">
+    <details class="adv" id="theme-box" ref={open} onToggle={e => { try { (e.currentTarget as HTMLDetailsElement).open ? localStorage.setItem('cms:themeOpen', '1') : localStorage.removeItem('cms:themeOpen'); } catch (_) { /* sans localStorage */ } }}>
+      <summary><span>Thème</span><small id="theme-cur">{THEMES[st.theme]?.name || ''}</small></summary>
+      <div class="chips fcats" id="theme-cats" role="group" aria-label="Catégories de thèmes">
         {THEME_CATS.map(([k, n]) => <button type="button" key={k} data-v={k} class={'chip' + (k === cat ? ' on' : '')} aria-pressed={k === cat} onClick={() => setCat(k)}>{n}</button>)}
       </div>
       <div class="themes" id="themes" role="group" aria-label="Thèmes">
@@ -84,7 +84,7 @@ function ContrastWarn() {
   if (contrast(c.roadMajor, c.land) < 3) w.push('les rues principales ressortent peu sur la terre');
   if (contrast(c.text, c.paper) < 4.5) w.push('le texte manque de contraste avec le papier');
   if (contrast(c.marker, c.land) < 1.8) w.push('le repère se distingue mal de la carte');
-  return <p class="fitnote" id="contrastWarn" aria-live="polite">{w.length ? `⚠ À l'impression, ${w.join(' ; ')}.` : ''}</p>;
+  return <p class="fitnote" id="contrast-warn" aria-live="polite">{w.length ? `⚠ À l'impression, ${w.join(' ; ')}.` : ''}</p>;
 }
 
 export function Textures() {
@@ -121,7 +121,7 @@ export function Duos() {
         onClick={() => { update(s => (s.style.typography.illusText.style = 'vintage')); emit('state:synced'); void picked(); }}>
         <span class="t" style={{fontFamily: FONTS.bebas.fam}}>{title}</span><span class="d" style={{fontFamily: FONTS[ty.font].fam}}>{x}</span><small>Vintage</small></button>
     </div>
-    <p class="hint" id="titleAuto" aria-live="polite" hidden={!auto}>{auto ? `Titre automatique : ${doc.kind === 'map' ? 'police choisie sur une carte (Vintage sur une affiche illustrée)' : 'Vintage sur une affiche illustrée (police choisie sur une carte)'}. Touchez une police ou Vintage pour le fixer dans les trois types d’affiche.` : ''}</p>
+    <p class="hint" id="title-auto" aria-live="polite" hidden={!auto}>{auto ? `Titre automatique : ${doc.kind === 'map' ? 'police choisie sur une carte (Vintage sur une affiche illustrée)' : 'Vintage sur une affiche illustrée (police choisie sur une carte)'}. Touchez une police ou Vintage pour le fixer dans les trois types d’affiche.` : ''}</p>
   </>;
 }
 
@@ -135,19 +135,19 @@ export function Fonts() {
     <button type="button" role="radio" data-v={v} data-cat={c} class={on ? 'on' : ''} aria-checked={on} hidden={hide(c)} onClick={onClick}>
       <span class="smp" style={SAMPLE(v === '*vintage' ? 'bebas' : v)}>{sample}</span><small>{label}</small></button>;
   return <>
-    <h3 id="hFonts">Polices</h3>
-    <div class="chips fcats" id="fontCats" role="group" aria-label="Catégories de polices">
+    <h3 id="h-fonts">Polices</h3>
+    <div class="chips fcats" id="font-cats" role="group" aria-label="Catégories de polices">
       {FONT_CATS.map(([k, n]) => <button type="button" key={k} class={'chip' + (k === cat ? ' on' : '')} aria-pressed={k === cat} onClick={() => setCat(k)}>{n}</button>)}
     </div>
     <p class="sublbl">Police du titre</p>
-    <div class="fonts" id="fontTitleSeg" role="radiogroup" aria-label="Police du titre">
+    <div class="fonts" id="font-title-seg" role="radiogroup" aria-label="Police du titre">
       <FBtn v="*vintage" sample={title} on={curTitle === '*vintage'} label="Vintage" onClick={() => { update(s => (s.style.typography.illusText.style = 'vintage')); emit('state:synced'); void picked(); }} />
       <FBtn v="" sample="= texte" on={curTitle === ''} label="Comme le texte" onClick={() => { update(s => (s.style.typography.fontTitle = '')); update(s => (s.style.typography.illusText.style = 'font')); void picked(); }} />
       {FONT_LIST.map(([k, n, c]) => <FBtn key={k} v={k} c={c} sample={title} on={curTitle === k} label={n}
         onClick={() => { update(s => (s.style.typography.fontTitle = k === doc.style.typography.font ? '' : k)); update(s => (s.style.typography.illusText.style = 'font')); void picked(); }} />)}
     </div>
     <p class="sublbl">Police du texte</p>
-    <div class="fonts" id="fontSeg" role="radiogroup" aria-label="Police du texte">
+    <div class="fonts" id="font-seg" role="radiogroup" aria-label="Police du texte">
       {FONT_LIST.map(([k, n, c]) => <FBtn key={k} v={k} c={c} sample={x} on={ty.font === k} label={n}
         onClick={() => { if (!doc.style.typography.fontTitle && FONTS[k].script) update(s => (s.style.typography.fontTitle = doc.style.typography.font)); update(s => (s.style.typography.font = k)); if (doc.style.typography.fontTitle === k) update(s => (s.style.typography.fontTitle = '')); void picked(); }} />)}
     </div>
@@ -169,12 +169,12 @@ export function MarkerColors() {
   return <>
     <h3>Couleur</h3>
     <div class="row">
-      <div class="chips grow" id="mColors">
+      <div class="chips grow" id="m-colors">
         {chips.map(([n, v, t]) => { const on = !any && (v === 'auto' ? themeMarker() === mk : v.toUpperCase() === mk); any = any || on;
           return <button type="button" key={v} data-v={v} title={t || n} class={'chip' + (on ? ' on' : '')} aria-pressed={on}
             onClick={() => { update(s => (s.style.colors.marker = v === 'auto' ? themeMarker() : v)); colorsApplied(); changed({cards: true}); }}>{n}</button>; })}
       </div>
-      <ColorField bare id="mColor" label="Couleur personnalisée du repère" value={parts.style.value.colors.marker}
+      <ColorField bare id="m-color" label="Couleur personnalisée du repère" value={parts.style.value.colors.marker}
         onChange={v => { update(s => (s.style.colors.marker = v.toUpperCase())); colorChanged('marker'); }} />
     </div>
   </>;

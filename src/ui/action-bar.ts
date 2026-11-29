@@ -18,10 +18,10 @@ const actionBar = (() => {
   /** Onglet visible qui suit l'onglet courant ; null sur le dernier */
   function next(){ const t=tabs(), i=t.indexOf(ui.tab); return i>=0 && i<t.length-1 ? t[i+1] : null; }
   function update(){
-    const b=$('bNext'), n=next(), exp=!n;
+    const b=$('btn-next'), n=next(), exp=!n;
     const pre=exp ? '' : 'Suivant : ', txt=exp ? 'Exporter' : SHORT[n!];   // « Suivant : » quand la barre est assez large (CSS)
-    if($('bNextTxt').textContent!==txt) $('bNextTxt').textContent=txt;
-    $('bNextPre').textContent=pre;
+    if($('btn-next-text').textContent!==txt) $('btn-next-text').textContent=txt;
+    $('btn-next-pre').textContent=pre;
     b.setAttribute('aria-label', exp ? 'Exporter l\'affiche HD' : 'Étape suivante : '+NAMES[n!]);
     b.disabled=exp && exportBlocked.value.off; b.dataset.act=exp?'export':'next';
   }
@@ -32,7 +32,7 @@ const actionBar = (() => {
     showTab(n); document.querySelector<HTMLElement>('.tabbody')!.scrollTop=0;
   }
   function init(){
-    $('bNext').onclick=go;
+    $('btn-next').onclick=go;
     on('tab:shown',update); on('state:synced',update); on('state:saved',update);
     effect(()=>{ exportBlocked.value; update(); });
     update();

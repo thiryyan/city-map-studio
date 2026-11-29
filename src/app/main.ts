@@ -97,7 +97,7 @@ async function boot(){
   initWelcome(!!stored.doc);
   makeReactive(ui); makeReactive(IS);   // champs lisibles comme des signals (src/core/reactive.ts)
   mountStory(); mountKindNote(); mountPlace(); mountLook(); mountObject(); mountAbout(); mountPickers(); mountIllustration(); mountTextLayout(); buildUI(); bindFields(); initInspector(); initIllustration(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
-  $('bConsentYes').onclick=giveConsent; $('bConsentFile').onclick=declineConsent; updateConsentInfo();
+  $('btn-consent-yes').onclick=giveConsent; $('btn-consent-file').onclick=declineConsent; updateConsentInfo();
   dlgCancel.consent=declineConsent; initDialogs();
   showEnvWarning();
   forgetSavedEngine();   // le moteur n'est plus une préférence : le moteur GPU démarre à chaque ouverture (#126)

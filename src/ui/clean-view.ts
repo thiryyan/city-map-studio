@@ -27,7 +27,7 @@ const cleanView = (() => {
     if(ui.clean) return;
     setPlacing(false); setFraming(false);
     before=ui.sheet; ui.clean=true; base=null; app.classList.add('clean'); applySheet(); goFull();
-    const x=$('cleanExit'); x.hidden=false; x.classList.remove('hinted'); void x.offsetWidth; x.classList.add('hinted');
+    const x=$('clean-exit'); x.hidden=false; x.classList.remove('hinted'); void x.offsetWidth; x.classList.add('hinted');
     try{ history.pushState({cmsClean:1},''); pushed=true; }catch(e){ pushed=false; }
     x.focus({preventScroll:true});
   }
@@ -35,11 +35,11 @@ const cleanView = (() => {
   function exit(fromHistory: boolean){
     if(!ui.clean) return;
     resetZoom();
-    ui.clean=false; app.classList.remove('clean'); $('cleanExit').hidden=true; leaveFull();
+    ui.clean=false; app.classList.remove('clean'); $('clean-exit').hidden=true; leaveFull();
     if(before) setSheet(before); before=null;
     if(pushed && !fromHistory){ pushed=false; try{ if(history.state?.cmsClean) history.back(); }catch(e){} }
     pushed=false;
-    $('bClean').focus({preventScroll:true});
+    $('btn-clean').focus({preventScroll:true});
   }
   // ---------- Loupe (#90) : pincer, double toucher, molette ou + / − agrandissent l'affiche jusqu'à × 4 ; un rendu net
   // (composePoster, au plus à la taille d'export) remplace l'aperçu agrandi. Hors zoom, un toucher (simple) ramène aux réglages.
@@ -55,7 +55,7 @@ const cleanView = (() => {
   function apply(){
     const on=z>1.001, p=poster();
     p.style.transformOrigin='0 0'; p.style.transform=on ? `translate(${tx}px,${ty}px) scale(${z})` : '';
-    app.classList.toggle('zoomed',on); $('cleanZoom').hidden=!on;
+    app.classList.toggle('zoomed',on); $('clean-zoom').hidden=!on;
     if(on) sharpen();
   }
   /** Bornes : l'affiche agrandie couvre l'écran dans le sens où elle le dépasse, et reste centrée dans l'autre */
@@ -76,7 +76,7 @@ const cleanView = (() => {
   /** Rendu net de l'affiche entière, une fois par passage en Aperçu (rien ne change pendant ce mode) */
   async function sharpen(){
     if(sharpUrl || busy) return;
-    busy=true; const my=gen, badge=$('zoomSharpBadge'); badge.hidden=false;
+    busy=true; const my=gen, badge=$('zoom-sharp-badge'); badge.hidden=false;
     try{
       const spec=exportSpec(), W=Math.min(spec.W,Math.round(base!.w*(window.devicePixelRatio||1)*ZMAX)), H=Math.round(W*spec.H/spec.W);
       const r=await composePoster(W,H);
@@ -89,11 +89,11 @@ const cleanView = (() => {
   }
   function resetZoom(){
     gen++; busy=false; z=1; tx=ty=0; base=null; pts.clear(); clearTimeout(tapT);
-    poster().style.transform=''; app.classList.remove('zoomed'); $('cleanZoom').hidden=true; $('zoomSharpBadge').hidden=true;
+    poster().style.transform=''; app.classList.remove('zoomed'); $('clean-zoom').hidden=true; $('zoom-sharp-badge').hidden=true;
     $('zoomSharp')?.remove(); if(sharpUrl){ URL.revokeObjectURL(sharpUrl); sharpUrl=''; }
   }
   function initZoom(){
-    const el=$('cleanExit'), loc=(e: PointerEvent | WheelEvent)=>({x:e.clientX-base!.sx, y:e.clientY-base!.sy});
+    const el=$('clean-exit'), loc=(e: PointerEvent | WheelEvent)=>({x:e.clientX-base!.sx, y:e.clientY-base!.sy});
     el.addEventListener('pointerdown',e=>{
       if(!base) measure();
       el.setPointerCapture(e.pointerId); pts.set(e.pointerId,loc(e));
@@ -127,12 +127,12 @@ const cleanView = (() => {
       e.preventDefault();
     });
     el.addEventListener('click',e=>{ if(e.detail===0) exit(false); });   // le pointeur est traité par pointerup (simple ou double toucher)
-    $('bZoomFit').onclick=()=>{ zoomAt(1); el.focus({preventScroll:true}); };
-    $('bZoomExit').onclick=()=>exit(false);
+    $('btn-zoom-fit').onclick=()=>{ zoomAt(1); el.focus({preventScroll:true}); };
+    $('btn-zoom-exit').onclick=()=>exit(false);
     addEventListener('resize',()=>{ if(ui.clean && z>1.001){ const k=z; measure(); z=1; tx=ty=0; zoomAt(k); } else base=null; });
   }
   function init(){
-    $('bClean').onclick=enter;
+    $('btn-clean').onclick=enter;
     initZoom();
     addEventListener('popstate',()=>{ if(ui.clean) exit(true); });
     addEventListener('keydown',e=>{ if(e.key==='Escape' && ui.clean){ e.preventDefault(); exit(false); } });

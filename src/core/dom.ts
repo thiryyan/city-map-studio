@@ -20,10 +20,10 @@ function pressed(b: Element,on: boolean){ b.classList.toggle('on',on); b.setAttr
 /** Ligne d'état (voyant sur la scène) : « Prêt » réduit à la pastille ; un message sans gravité s'efface après 4 s ;
  *  chargement, attente et erreur restent écrits tant qu'ils durent. */
 function setStatus(t: string,kind?: string,detail?: string){
-  $('stTxt').textContent=t; $('stPill').title=$('stTxt').title=detail?t+' — '+detail:t; $('stDot').className='dot'+(kind?' '+kind:'');
+  $('st-text').textContent=t; $('st-pill').title=$('st-text').title=detail?t+' — '+detail:t; $('st-dot').className='dot'+(kind?' '+kind:'');
   const ready=!kind && /^Prêt/.test(t); clearTimeout(statusT);
-  $('stPill').classList.toggle('quiet',ready);
-  if(!kind && !ready) statusT=setTimeout(()=>$('stPill').classList.add('quiet'),4000);
+  $('st-pill').classList.toggle('quiet',ready);
+  if(!kind && !ready) statusT=setTimeout(()=>$('st-pill').classList.add('quiet'),4000);
 }
 let toastT=0, statusT=0;
 /** Message bref ; `action` {label,fn} ajoute un bouton (ex. « Annuler » après un réglage) et prolonge l'affichage. */

@@ -104,7 +104,7 @@ function dataExtent(d: OsmData): Extent | null {
 }
 /** Bandeau du moteur Fichier : invite à importer tant qu'aucune donnée n'est chargée */
 function checkDataBanner(){
-  if(ui.engine==='file') showBanner(!osmData,'Aucun fichier importé','Importer',()=>$('fileIn').click());
+  if(ui.engine==='file') showBanner(!osmData,'Aucun fichier importé','Importer',()=>$('file-in').click());
 }
 /** Identifiant d'un motif MapLibre : contient tout ce qu'il faut pour le recréer à la demande (styleimagemissing) */
 const patId=(kind: string,N: number,scale: number,pr: number,a: string,b: string)=>`pat:${kind}:${(N*scale).toFixed(3)}:${pr.toFixed(3)}:${a}:${b}`;
@@ -201,7 +201,7 @@ function initMaplibre(){
   let map: MlMap;
   try{
     mlStyledW=w;
-    map=new maplibre.lib!.Map({container:'mlMap',style:liveStyle(w),center:[doc.places.center.lon,doc.places.center.lat],zoom:mlZoom(w),
+    map=new maplibre.lib!.Map({container:'ml-map',style:liveStyle(w),center:[doc.places.center.lon,doc.places.center.lat],zoom:mlZoom(w),
       attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:0,fadeDuration:0,renderWorldCopies:false});
     setMlMap(map);
   }catch(e){ console.error(e); setMlMap(null); return false; }

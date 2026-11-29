@@ -43,7 +43,7 @@ async function exportPoster(){
   setBusy(true,'Chargement des polices…'); let show=false, resultView: ExportResult | null=null;
   try{
     const spec=exportSpec(), {W:EW,H:EH,dpi}=spec, pdf=doc.output.fileType==='pdf';
-    const say=(t: string)=>{ $('busyTxt').textContent=t; };
+    const say=(t: string)=>{ $('busy-text').textContent=t; };
     let out: ExportOut | null=null;
     if(workerAvailable()){   // composition et encodage hors du fil principal (Worker d'export, #119)
       try{ out=await exportInWorker(say); }

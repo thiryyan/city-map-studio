@@ -50,9 +50,9 @@ const palette = (() => {
   function setImagePalette(pal: {hex: string; n: number}[], src: string){
     if(!pal || !pal.length){ toast('Aucune couleur exploitable dans cette image.',true); return; }
     photoPal=pal; photoSrc=src;
-    const sw=$('photoSw'); sw.textContent=''; pal.forEach(p=>sw.append(h('i',{style:{background:p.hex}})));
-    $('photoNote').textContent=src==='illus' ? 'Couleurs tirées de l\'illustration importée : papier, textes et carte s\'y accordent.' : 'La photo reste sur votre appareil : seules ses couleurs sont gardées.';
-    $('photoPal').hidden=false; apply('light');
+    const sw=$('photo-sw'); sw.textContent=''; pal.forEach(p=>sw.append(h('i',{style:{background:p.hex}})));
+    $('photo-note').textContent=src==='illus' ? 'Couleurs tirées de l\'illustration importée : papier, textes et carte s\'y accordent.' : 'La photo reste sur votre appareil : seules ses couleurs sont gardées.';
+    $('photo-pal').hidden=false; apply('light');
   }
   async function importPhotoPalette(file: Blob){
     let bmp: ImageBitmap;
@@ -69,7 +69,7 @@ const palette = (() => {
   function apply(v: string){
     if(!photoPal) return;
     const before=cmpSnap();
-    update(_s=>(_s.style.colors=photoTheme(photoPal!,v==='dark') as typeof _s.style.colors)); setSeg('photoSeg',v);
+    update(_s=>(_s.style.colors=photoTheme(photoPal!,v==='dark') as typeof _s.style.colors)); setSeg('photo-seg',v);
     noteChange(before,{theme:true}); drawTexture(); emit('colors:changed'); changed({all:true,cards:true});
     toast((photoSrc==='illus' ? 'Couleurs tirées de l\'illustration' : 'Palette de la photo appliquée')+' · « Annuler » pour revenir');
   }

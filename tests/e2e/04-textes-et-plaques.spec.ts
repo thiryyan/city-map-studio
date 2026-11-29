@@ -5,7 +5,7 @@ test('textes : saisie, affichage, taille, date ; plaque du titre en mode Illustr
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
   const st = <T,>(expr: string) => page.evaluate(`(()=>{const st=__cms.doc; return ${expr}})()`) as Promise<T>;
-  const label = () => page.locator('#cvOver').getAttribute('aria-label');
+  const label = () => page.locator('#cv-over').getAttribute('aria-label');
 
   // Saisie : chaque champ met l'état à jour, et l'affiche (son libellé accessible) reprend le texte
   await tab(page, 'story');
@@ -37,7 +37,7 @@ test('textes : saisie, affichage, taille, date ; plaque du titre en mode Illustr
 
   // Taille de tous les textes (curseur) : borne et enregistrée
   await more(page, 'story');
-  await page.locator('#sTsAll').fill('130');
+  await page.locator('#slider-ts-all').fill('130');
   await expect.poll(() => st('st.style.typography.textScaleAll')).toBe(130);
 
   // Ordre des lignes : monter / descendre, puis retour à l'ordre du gabarit
@@ -56,27 +56,27 @@ test('textes : saisie, affichage, taille, date ; plaque du titre en mode Illustr
   expect(await st('st.texts.date')).toBe('Le 1er juillet 2023');
 
   // Mode Illustration : le titre prend une plaque (cartouche) ; ses réglages de fond et de trait deviennent accessibles
-  await page.locator('#tb-story').click(); await page.locator('#modeSeg [data-v=illustration]').click();
+  await page.locator('#tb-story').click(); await page.locator('#mode-seg [data-v=illustration]').click();
   await tab(page, 'look'); await more(page, 'look');
-  await page.locator('#tDecoSeg button', {hasText: /cartouche/i}).first().click();
+  await page.locator('#t-deco-seg button', {hasText: /cartouche/i}).first().click();
   await expect.poll(() => st('st.style.typography.illusText.deco.title')).toBe('cartouche');
-  await expect(page.locator('#bPlateOpts')).toBeVisible();
-  await page.locator('#bPlateOpts').click();
-  await page.locator('#plateLineSeg [data-v=double]').click();
+  await expect(page.locator('#btn-plate-opts')).toBeVisible();
+  await page.locator('#btn-plate-opts').click();
+  await page.locator('#plate-line-seg [data-v=double]').click();
   await expect.poll(() => st('st.style.typography.illusText.plate.line')).toBe('double');
-  await page.locator('#sPlateAlpha').fill('0.5');
+  await page.locator('#slider-plate-alpha').fill('0.5');
   await expect.poll(() => st('st.style.typography.illusText.plate.alpha')).toBeCloseTo(0.5, 1);
 
   // Position du titre (grille), ombre, contour et couleur des lettres : composants de la mise en page
-  await page.locator('#tPosSeg [data-v=top-right]').click();
+  await page.locator('#t-pos-seg [data-v=top-right]').click();
   await expect.poll(() => st('st.style.typography.illusText.pos')).toBe('top-right');
-  await expect(page.locator('#tPosSeg [data-v=top-right]')).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('#swShadow [data-v="#2C2A29"]').click();
+  await expect(page.locator('#t-pos-seg [data-v=top-right]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#sw-shadow [data-v="#2C2A29"]').click();
   await expect.poll(() => st('st.style.typography.illusText.shadow')).toBe('#2C2A29');
-  await expect(page.locator('#sShadowOff')).toBeVisible();   // le décalage n'apparaît qu'avec une ombre
-  await page.locator('#swShadow [data-v=""]').click();
-  await expect(page.locator('#sShadowOff')).toBeHidden();
-  await page.locator('#swText [data-v="#FFFFFF"]').click();
+  await expect(page.locator('#slider-shadow-off')).toBeVisible();   // le décalage n'apparaît qu'avec une ombre
+  await page.locator('#sw-shadow [data-v=""]').click();
+  await expect(page.locator('#slider-shadow-off')).toBeHidden();
+  await page.locator('#sw-text [data-v="#FFFFFF"]').click();
   await expect.poll(() => st('st.style.typography.illusText.color')).toBe('#FFFFFF');
   expect(pageErrors).toEqual([]);
 });

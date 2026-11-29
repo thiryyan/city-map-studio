@@ -49,7 +49,7 @@ function Cities() {
   const city = nearestPlace(pl.center);
   return <>
     <h3>Villes</h3>
-    <Where id="cityTxt" pt={pl.center} sub={p => p.sub || 'Ville choisie'} />
+    <Where id="city-text" pt={pl.center} sub={p => p.sub || 'Ville choisie'} />
     <div class="chips" id="presets">
       {PRESETS.map(p => <button type="button" class={'chip' + (city && city.preset === p ? ' on' : '')} aria-pressed={!!city && city.preset === p} key={p[0]}
         onClick={() => { const [, lat, lon, z, title, sub] = p;
@@ -57,7 +57,7 @@ function Cities() {
           emit('state:synced'); setOsmData(null); goTo(lat, lon, z); redrawAll(); }}>{p[0]}</button>)}
     </div>
     <h3>Lieu de rencontre</h3>
-    <Where id="markerTxt" pt={pl.marker} sub={p => city && p.name === city.name ? 'Dans la ville affichée' : 'Hors de la ville affichée'} />
+    <Where id="marker-text" pt={pl.marker} sub={p => city && p.name === city.name ? 'Dans la ville affichée' : 'Hors de la ville affichée'} />
   </>;
 }
 
@@ -66,9 +66,9 @@ function Cities() {
 /** Lieu édité (gabarit Deux lieux) */
 function EditedPlace() {
   const active = parts.places.value.active || 0;
-  return <div id="placeBox" hidden={parts.style.value.layout !== 'diptych'}>
+  return <div id="place-box" hidden={parts.style.value.layout !== 'diptych'}>
     <h3>Lieu édité</h3>
-    <Segmented id="placeSeg" label="Lieu édité" value={String(active) as '0' | '1'} onChange={v => setActivePlace(+v)} options={[{value: '0', label: 'Lieu 1'}, {value: '1', label: 'Lieu 2'}]} />
+    <Segmented id="place-seg" label="Lieu édité" value={String(active) as '0' | '1'} onChange={v => setActivePlace(+v)} options={[{value: '0', label: 'Lieu 1'}, {value: '1', label: 'Lieu 2'}]} />
     <p class="hint">Gabarit « Deux lieux » : la recherche, le repère et le cadrage s'appliquent au lieu choisi. Touchez aussi l'autre carte de l'affiche pour passer d'un lieu à l'autre.</p>
   </div>;
 }
@@ -82,20 +82,20 @@ function DepNote({text, label, onClick}: {text: string; label: string; onClick: 
 function RouteBox() {
   const route = parts.places.value.route, rs = parts.style.value.routeStyle, shown = route?.show !== false;
   const note = parts.style.value.layout === 'diptych' && !!route?.pts?.length && shown;
-  return <div id="routeBox" hidden={!route}>
-    <p class="hint" id="routeInfo">{route ? `${route.name || 'Itinéraire'} · ${route.pts.length} points` : ''}</p>
-    <Toggle id="routeShow" label="Afficher l'itinéraire" checked={shown}
+  return <div id="route-box" hidden={!route}>
+    <p class="hint" id="route-info">{route ? `${route.name || 'Itinéraire'} · ${route.pts.length} points` : ''}</p>
+    <Toggle id="route-show" label="Afficher l'itinéraire" checked={shown}
       onChange={v => { if (doc.places.route) { update(s => (s.places.route!.show = v)); changed(); } }} />
     {note && <DepNote text="Le gabarit « Deux lieux » n'affiche pas l'itinéraire." label="Passer au gabarit Souvenir" onClick={() => setLayout('souvenir')} />}
     {shown && <>
       <Segmented id="routeColor" label="Couleur de l'itinéraire" value={rs.color} onChange={v => { update(s => (s.style.routeStyle.color = v)); changed(); }}
         options={[{value: 'marker', label: 'Couleur du repère'}, {value: 'road-major', label: 'Rues'}, {value: 'frame', label: 'Filets'}]} />
-      <Slider id="routeW" outId="oRouteW" label="Épaisseur" min={0.5} max={3} step={0.25} value={rs.width} format={v => '× ' + v}
+      <Slider id="route-w" outId="out-route-w" label="Épaisseur" min={0.5} max={3} step={0.25} value={rs.width} format={v => '× ' + v}
         onInput={v => { update(s => (s.style.routeStyle.width = v)); changed(); }} />
-      <Toggle id="routeDash" label="Pointillés" checked={!!rs.dash} onChange={v => { update(s => (s.style.routeStyle.dash = v)); changed(); }} />
+      <Toggle id="route-dash" label="Pointillés" checked={!!rs.dash} onChange={v => { update(s => (s.style.routeStyle.dash = v)); changed(); }} />
     </>}
-    <div class="row mt8"><button class="btn grow" type="button" id="bFitRoute" onClick={fitRoute}>Cadrer sur l'itinéraire</button>
-      <button class="btn" type="button" id="bDelRoute" onClick={() => { update(s => (s.places.route = null)); changed(); toast('Itinéraire retiré · « Annuler » pour le retrouver'); }}>Retirer</button></div>
+    <div class="row mt8"><button class="btn grow" type="button" id="btn-fit-route" onClick={fitRoute}>Cadrer sur l'itinéraire</button>
+      <button class="btn" type="button" id="btn-del-route" onClick={() => { update(s => (s.places.route = null)); changed(); toast('Itinéraire retiré · « Annuler » pour le retrouver'); }}>Retirer</button></div>
   </div>;
 }
 
@@ -103,13 +103,13 @@ function RouteBox() {
 function SkyBox() {
   const sky = parts.places.value.sky, opt = parts.style.value.sky as Record<string, boolean>;
   const skyField = (k: string, v: boolean) => { update(s => { (s.style.sky as Record<string, boolean>)[k] = v; }); drawUnder(); saveState(); };
-  return <div class="layoutonly"><div id="skyBox" hidden={parts.style.value.layout !== 'sky'}>
-    <h3 id="hSky">Ciel du jour J</h3>
+  return <div class="layoutonly"><div id="sky-box" hidden={parts.style.value.layout !== 'sky'}>
+    <h3 id="h-sky">Ciel du jour J</h3>
     <p class="hint">Les étoiles visibles au-dessus du repère, à la date et à l'heure choisies.</p>
-    <label class="f" for="skyWhen">Date et heure (heure locale du lieu)</label>
-    <input type="datetime-local" id="skyWhen" class="dt" value={sky.when} onChange={e => { update(s => (s.places.sky.when = (e.currentTarget as HTMLInputElement).value)); drawUnder(); saveState(); }} />
-    <label class="f" for="skyTz">Fuseau horaire du lieu</label>
-    <select id="skyTz" class="sel" value={String(sky.tz)}
+    <label class="f" for="sky-when">Date et heure (heure locale du lieu)</label>
+    <input type="datetime-local" id="sky-when" class="dt" value={sky.when} onChange={e => { update(s => (s.places.sky.when = (e.currentTarget as HTMLInputElement).value)); drawUnder(); saveState(); }} />
+    <label class="f" for="sky-tz">Fuseau horaire du lieu</label>
+    <select id="sky-tz" class="sel" value={String(sky.tz)}
       onChange={e => { const v = (e.currentTarget as HTMLSelectElement).value; update(s => (s.places.sky.tz = v === 'auto' ? 'auto' : +v)); drawUnder(); saveState(); }}>
       {TZ.map(([v, n]) => <option value={v} key={v}>{n}</option>)}
     </select>
@@ -122,7 +122,7 @@ function SkyBox() {
 function MultiToggles() {
   const pl = parts.places.value, extras = (pl.markers2 || []).length > 0 && parts.style.value.layout !== 'diptych';
   return <>
-    <p class="hint" id="placesHint" hidden={parts.style.value.layout !== 'diptych'}>Le gabarit « Deux lieux » n'affiche qu'un repère par carte.</p>
+    <p class="hint" id="places-hint" hidden={parts.style.value.layout !== 'diptych'}>Le gabarit « Deux lieux » n'affiche qu'un repère par carte.</p>
     {extras && <>
       <Toggle dataK="places.numbered" label="Numéroter les lieux (légende sous la carte)" checked={!!pl.numbered} onChange={v => setField('places.numbered', v)} />
       <Toggle dataK="places.linkMarkers" label="Relier les lieux par un trait" checked={!!pl.linkMarkers} onChange={v => setField('places.linkMarkers', v)} />
@@ -134,35 +134,35 @@ export function StepPlace() {
   const pl = parts.places.value, st = parts.style.value;
   revision.value;
   return <>
-    <h2 class="sec step-head" id="hPlace">Le lieu <small>Où cela s’est-il passé ?</small></h2>
+    <h2 class="sec step-head" id="h-place">Le lieu <small>Où cela s’est-il passé ?</small></h2>
     <EditedPlace />
     <PlaceSearch />
     <Cities />
     <MarkerCommands />
     <h3 class="maponly">Cadrage</h3>
-    <Slider class="maponly" id="zoom" outId="oZoom" label="Zoom" min={10} max={18} step={0.1} value={pl.zoom} format={v => v.toFixed(1)} onInput={setZoom} />
-    <div class="maponly" id="markerSection">
-      <h3 id="hMarker">Style du repère</h3>
+    <Slider class="maponly" id="zoom" outId="out-zoom" label="Zoom" min={10} max={18} step={0.1} value={pl.zoom} format={v => v.toFixed(1)} onInput={setZoom} />
+    <div class="maponly" id="marker-section">
+      <h3 id="h-marker">Style du repère</h3>
       <MarkerCards />
-      <Segmented id="fillSeg" label="Remplissage du repère" value={st.markerFill ? '1' : '0'} onChange={v => { update(s => (s.style.markerFill = v === '1')); changed({cards: true}); }}
+      <Segmented id="fill-seg" label="Remplissage du repère" value={st.markerFill ? '1' : '0'} onChange={v => { update(s => (s.style.markerFill = v === '1')); changed({cards: true}); }}
         options={[{value: '1', label: 'Plein'}, {value: '0', label: 'Contour'}]} />
-      <Slider id="sMSize" outId="oMSize" dataK="style.markerSize" label="Taille" min={10} max={300} step={5} value={st.markerSize} format={v => v + ' %'} onInput={v => setField('style.markerSize', v)} />
-      <Slider id="sMOp" outId="oMOp" dataK="style.markerOpacity" label="Opacité" min={0.2} max={1} step={0.05} value={st.markerOpacity} format={v => Math.round(v * 100) + ' %'} onInput={v => setField('style.markerOpacity', v)} />
+      <Slider id="slider-msize" outId="out-msize" dataK="style.markerSize" label="Taille" min={10} max={300} step={5} value={st.markerSize} format={v => v + ' %'} onInput={v => setField('style.markerSize', v)} />
+      <Slider id="slider-mop" outId="out-mop" dataK="style.markerOpacity" label="Opacité" min={0.2} max={1} step={0.05} value={st.markerOpacity} format={v => Math.round(v * 100) + ' %'} onInput={v => setField('style.markerOpacity', v)} />
       <MarkerColors />
     </div>
     <MoreSettings step="place" detail="lieux multiples, itinéraire, ciel du jour J" forceOpen={moreActive('place')}>
-      <div class="maponly" id="multiSection">
-        <h3 id="hPlaces">Plusieurs lieux</h3>
+      <div class="maponly" id="multi-section">
+        <h3 id="h-places">Plusieurs lieux</h3>
         <p class="hint">Jusqu'à trois lieux sur la même carte : rencontre, mariage, maison…</p>
         <MultiToggles />
         <PlacesList />
       </div>
-      <div id="labelsBox" hidden={st.layout !== 'diptych'}>
+      <div id="labels-box" hidden={st.layout !== 'diptych'}>
         <p class="sublbl">Deux lieux</p>
-        <label class="f" for="label1In">Légende du lieu 1</label><input type="text" id="label1In" data-k="texts.label1" value={parts.texts.value.label1} onInput={e => setField('texts.label1', (e.currentTarget as HTMLInputElement).value)} />
-        <label class="f" for="label2In">Légende du lieu 2</label><input type="text" id="label2In" data-k="texts.label2" value={parts.texts.value.label2} onInput={e => setField('texts.label2', (e.currentTarget as HTMLInputElement).value)} />
+        <label class="f" for="label1-in">Légende du lieu 1</label><input type="text" id="label1-in" data-k="texts.label1" value={parts.texts.value.label1} onInput={e => setField('texts.label1', (e.currentTarget as HTMLInputElement).value)} />
+        <label class="f" for="label2-in">Légende du lieu 2</label><input type="text" id="label2-in" data-k="texts.label2" value={parts.texts.value.label2} onInput={e => setField('texts.label2', (e.currentTarget as HTMLInputElement).value)} />
       </div>
-      <div class="maponly" id="routeSection">
+      <div class="maponly" id="route-section">
         <RouteImport />
         <RouteBox />
       </div>

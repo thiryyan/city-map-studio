@@ -27,10 +27,10 @@ export const TARGETS: Record<string, {step: StepId; focus: string}> = {
   'story.coords': {step: 'story', focus: '#coordsManual'},
   'place.marker': {step: 'place', focus: '#marks .card.on, #marks .card'},
   'place.frame': {step: 'place', focus: '#zoom'},
-  'place.sky': {step: 'place', focus: '#skyWhen'},
-  'place.places': {step: 'place', focus: '#bAddPlace'},
-  'look.illustration': {step: 'look', focus: '#illusSection button, #illusSection input'},
-  'look.plates': {step: 'look', focus: '#tDecoSeg .chip.on, #tDecoSeg .chip'},
+  'place.sky': {step: 'place', focus: '#sky-when'},
+  'place.places': {step: 'place', focus: '#btn-add-place'},
+  'look.illustration': {step: 'look', focus: '#illustration-section button, #illustration-section input'},
+  'look.plates': {step: 'look', focus: '#t-deco-seg .chip.on, #t-deco-seg .chip'},
   'look.ornaments': {step: 'look', focus: 'input[data-k="style.ornaments.scale"]'},
   'look.sources': {step: 'look', focus: 'input[data-k="style.attribution"]'},
 };
@@ -49,7 +49,7 @@ export function inspect(e: JournalEntry): boolean {
 
 /** Contour bref de l'élément touché, posé sur l'aperçu */
 function flash(e: JournalEntry) {
-  const poster = document.getElementById('poster')!, cv = document.getElementById('cvOver') as HTMLCanvasElement;
+  const poster = document.getElementById('poster')!, cv = document.getElementById('cv-over') as HTMLCanvasElement;
   const sx = poster.clientWidth / cv.width, sy = poster.clientHeight / cv.height, b = e.bbox;
   const d = document.createElement('div'); d.className = 'inspect-flash'; d.setAttribute('aria-hidden', 'true');
   Object.assign(d.style, {left: b.x1 * sx + 'px', top: b.y1 * sy + 'px', width: (b.x2 - b.x1) * sx + 'px', height: (b.y2 - b.y1) * sy + 'px'});
@@ -61,7 +61,7 @@ const SLOP = 8, MAX_MS = 300;
 let quietUntil = 0;
 /** Élément sous un point de l'écran (coordonnées client), ou null */
 export function entryAt(clientX: number, clientY: number): JournalEntry | null {
-  const poster = document.getElementById('poster')!, cv = document.getElementById('cvOver') as HTMLCanvasElement, r = poster.getBoundingClientRect();
+  const poster = document.getElementById('poster')!, cv = document.getElementById('cv-over') as HTMLCanvasElement, r = poster.getBoundingClientRect();
   if (!r.width || !r.height) return null;
   return pickEntry(journalEntries.value, (clientX - r.left) * cv.width / r.width, (clientY - r.top) * cv.height / r.height);
 }
@@ -69,7 +69,7 @@ export function entryAt(clientX: number, clientY: number): JournalEntry | null {
 /** Boutons posés sur l'aperçu, hors du toucher (pointer-events: none) : ordre de lecture = ordre du journal, libellés lisibles */
 function InspectLayer() {
   revision.value;   // les libellés suivent les textes
-  const cv = document.getElementById('cvOver') as HTMLCanvasElement, W = cv.width || 1, H = cv.height || 1;
+  const cv = document.getElementById('cv-over') as HTMLCanvasElement, W = cv.width || 1, H = cv.height || 1;
   const text = (e: JournalEntry) => (['title', 'subtitle', 'dedication', 'names', 'date'] as const).includes(e.kind as never) ? (doc.texts as Record<string, string>)[e.kind] : '';
   return <ul aria-label="Éléments de l’affiche">
     {journalEntries.value.filter(e => TARGETS[e.section]).map((e, i) => <li key={e.key + i}>

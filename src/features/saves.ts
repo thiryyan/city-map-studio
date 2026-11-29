@@ -149,7 +149,7 @@ export const savesState=signal<Save[]>([]);
 export const replaceAsk=signal<string|null>(null);
 function renderSaves(){ savesState.value=loadSaves(); }
 /** Mes affiches : section Sauvegarde de l'onglet Export (nom proposé, liste à jour, champ du nom sélectionné) */
-function openSaves(){ saveNameDraft.value=defaultSaveName(); renderSaves(); showTab('object'); setTimeout(()=>{ panelScroll.to(document.getElementById('savesTitle')); document.getElementById('saveName')?.focus({preventScroll:true}); },50); }
+function openSaves(){ saveNameDraft.value=defaultSaveName(); renderSaves(); showTab('object'); setTimeout(()=>{ panelScroll.to(document.getElementById('saves-title')); document.getElementById('save-name')?.focus({preventScroll:true}); },50); }
 function initSaves(){
   renderSaves();
   on('tab:export',()=>{ if(!saveNameDraft.value.trim()) saveNameDraft.value=defaultSaveName(); renderSaves(); });

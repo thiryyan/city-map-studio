@@ -47,21 +47,21 @@ function setLayout(k: string,quiet?: boolean){
   ui.snap=null; bumpThumbs(); updateLayoutUI(); layoutPreview(); saveState();
   if(!quiet && k==='diptych') toast('Deux lieux : touchez la seconde carte pour la cadrer et y placer son repère');
 }
-function setOrient(v: string){ update(_s=>(_s.output.orientation=v as PosterDoc['output']['orientation'])); setSeg('orientSeg',v); ui.snap=null; bumpThumbs(); layoutPreview(); saveState(); }
+function setOrient(v: string){ update(_s=>(_s.output.orientation=v as PosterDoc['output']['orientation'])); setSeg('orient-seg',v); ui.snap=null; bumpThumbs(); layoutPreview(); saveState(); }
 /** Format d'impression : le rapport de l'affiche peut changer (50 × 70 cm) ; aperçu et vignettes suivent */
-function setFormat(v: string){ update(_s=>(_s.output.format=v)); setSeg('formatSeg',v); ui.snap=null; bumpThumbs(); layoutPreview(); saveState(); }
+function setFormat(v: string){ update(_s=>(_s.output.format=v)); setSeg('format-seg',v); ui.snap=null; bumpThumbs(); layoutPreview(); saveState(); }
 /** Retour à la ligne de la dédicace : la carte peut céder de la hauteur (geom), d'où la mise en page complète */
-function setDedWrap(v: string){ update(_s=>(_s.style.typography.dedWrap=v as PosterDoc['style']['typography']['dedWrap'])); setSeg('dedWrapSeg',v); ui.snap=null; bumpThumbs(); layoutPreview(); saveState(); }
-function setFileType(v: string){ update(_s=>(_s.output.fileType=v as PosterDoc['output']['fileType'])); setSeg('fileSeg',v); saveState(); }
+function setDedWrap(v: string){ update(_s=>(_s.style.typography.dedWrap=v as PosterDoc['style']['typography']['dedWrap'])); setSeg('ded-wrap-seg',v); ui.snap=null; bumpThumbs(); layoutPreview(); saveState(); }
+function setFileType(v: string){ update(_s=>(_s.output.fileType=v as PosterDoc['output']['fileType'])); setSeg('file-seg',v); saveState(); }
 /** Sections visibles selon le gabarit */
 function updateLayoutUI(){
   const L=doc.style.layout;
   // Marge et contour (#77) : en Carte, selon le gabarit ; en Carte + illustration, médaillon (contour) et vignette (marge)
   const mix=doc.kind==='map-illustration', cp=doc.illustration.mix?.compo;
-  $('ringTog').hidden=mix ? cp!=='medallion' : !['medallion','heart','arch'].includes(L);
-  $('marginBox').hidden=mix && cp!=='vignette';
-  $('mixFormH').hidden=$('mixFormHint').hidden=mix && cp!=='medallion' && cp!=='vignette';
-  $('mixFormHint').textContent=cp==='medallion' ? 'Médaillon : trait autour de la forme de la carte.' : cp==='vignette' ? 'Vignette : marge autour de la carte et de sa bande de texte.' : '';
+  $('ring-tog').hidden=mix ? cp!=='medallion' : !['medallion','heart','arch'].includes(L);
+  $('margin-box').hidden=mix && cp!=='vignette';
+  $('mix-form-h').hidden=$('mix-form-hint').hidden=mix && cp!=='medallion' && cp!=='vignette';
+  $('mix-form-hint').textContent=cp==='medallion' ? 'Médaillon : trait autour de la forme de la carte.' : cp==='vignette' ? 'Vignette : marge autour de la carte et de sa bande de texte.' : '';
 }
 // Demandes du port (src/core/port.ts) réalisées ici
 onUi('setDedWrap', setDedWrap);

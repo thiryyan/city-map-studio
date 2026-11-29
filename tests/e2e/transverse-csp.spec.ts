@@ -9,7 +9,7 @@ test('aucune violation de la CSP sur un parcours complet', async ({page, pageErr
   await page.route('**/*', r => new URL(r.request().url()).hostname === '127.0.0.1' ? r.continue()
     : r.fulfill({status: 503, body: '', headers: {'Access-Control-Allow-Origin': '*'}}));   // services en panne : les requêtes partent, la CSP les laisse partir
   await openApp(page, {welcomed: true});
-  await page.locator('#bConsentYes').click();                        // accord : MapLibre (worker blob:) démarre
+  await page.locator('#btn-consent-yes').click();                        // accord : MapLibre (worker blob:) démarre
   await page.waitForFunction(() => (window as any).__cms.mlLib === 'ok', null, {timeout: 20000});
   await useFileEngine(page);
   for (const tab of ['look', 'place', 'story', 'object']) await page.evaluate(t => (window as any).__cms.showTab(t), tab);
@@ -17,13 +17,13 @@ test('aucune violation de la CSP sur un parcours complet', async ({page, pageErr
   await page.waitForFunction(() => !!(window as any).SKY_DATA, null, {timeout: 20000});
   await page.evaluate(() => (window as any).__cms.setLayout('souvenir'));
   await page.evaluate(() => (window as any).__cms.showTab('object')); await more(page, 'object');
-  const [dl] = await Promise.all([page.waitForEvent('download', {timeout: 60000}), page.locator('#bExport').click()]);
+  const [dl] = await Promise.all([page.waitForEvent('download', {timeout: 60000}), page.locator('#btn-export').click()]);
   expect(dl.suggestedFilename()).toMatch(/\.png$/);
-  await page.locator('#resClose').click();
-  await page.locator('#bMockup').click(); await page.locator('#mockClose').click();
+  await page.locator('#result-close').click();
+  await page.locator('#btn-mockup').click(); await page.locator('#mock-close').click();
   await page.evaluate(() => (window as any).__cms.showTab('place'));
   await about(page);
-  await page.locator('#bDiag').click();   // requêtes vers chaque service autorisé
+  await page.locator('#btn-diag').click();   // requêtes vers chaque service autorisé
   await page.waitForTimeout(1500);
   expect(await page.evaluate(() => (window as any).__csp), 'violations de la CSP').toEqual([]);
   expect(logs).toEqual([]);

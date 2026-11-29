@@ -46,37 +46,37 @@ const changesPanel = (() => {
   interface Group { id: string; tab: string; at: string; name: string; step?: string; sec?: string[]; on?: (s: PosterDoc)=>boolean;
     items: (s: PosterDoc)=>Item[]; reset: (o: PosterDoc)=>void }
   const GROUPS: Group[]=[
-    {id:'marker', tab:'place', at:'hMarker', name:'Repère', items:s=>[
+    {id:'marker', tab:'place', at:'h-marker', name:'Repère', items:s=>[
       s.style.markerStyle!==D.style.markerStyle && `« ${nm(MARKERS,s.style.markerStyle)} »`, s.style.markerFill!==D.style.markerFill && 'contour seul',
       s.style.markerSize!==D.style.markerSize && 'taille '+pct(s.style.markerSize), s.style.markerOpacity!==D.style.markerOpacity && 'opacité '+pct(s.style.markerOpacity*100),
       !!s.places.markerLabel && 'nom du lieu'],
       reset:o=>{ copy(o.style,['markerStyle','markerFill','markerSize','markerOpacity'],D.style); copy(o.places,['markerLabel'],D.places); }},
-    {id:'places', tab:'place', at:'hPlaces', sec:['more-place'], name:'Plusieurs lieux', on:s=>s.style.layout!=='diptych', items:s=>[
+    {id:'places', tab:'place', at:'h-places', sec:['more-place'], name:'Plusieurs lieux', on:s=>s.style.layout!=='diptych', items:s=>[
       s.places.markers2.length>0 && (s.places.markers2.length+1)+' lieux', s.places.numbered && 'numérotés', s.places.linkMarkers && 'reliés'],
       reset:o=>copy(o.places,['markers2','numbered','linkMarkers'],D.places)},
-    {id:'route', tab:'place', at:'hRoute', sec:['more-place'], name:'Itinéraire', items:s=>[
+    {id:'route', tab:'place', at:'h-route', sec:['more-place'], name:'Itinéraire', items:s=>[
       !!s.places.route && ('GPX actif'+(s.places.route.name?` « ${s.places.route.name} »`:'')+(s.places.route.show===false?' (masqué)':'')),
       !same(s.style.routeStyle,D.style.routeStyle) && 'style du tracé'],
       reset:o=>{ copy(o.places,['route'],D.places); copy(o.style,['routeStyle'],D.style); }},
-    {id:'illusCrop', tab:'look', at:'hIllusCrop', step:'image', name:'Cadrage de l\'image', items:s=>[
+    {id:'illusCrop', tab:'look', at:'h-illustration-crop', step:'image', name:'Cadrage de l\'image', items:s=>[
       s.illustration.fit!==D.illustration.fit && 'image entière', s.illustration.zoom!==D.illustration.zoom && 'zoom '+pct(s.illustration.zoom),
       !!(s.illustration.ox||s.illustration.oy) && 'image déplacée'],
       reset:o=>copy(o.illustration,['fit','zoom','ox','oy'],D.illustration)},
-    {id:'illusFx', tab:'look', at:'hIllusFx', step:'image', name:'Retouches de l\'image', items:s=>[
+    {id:'illusFx', tab:'look', at:'h-illustration-fx', step:'image', name:'Retouches de l\'image', items:s=>[
       !!s.illustration.bright && 'luminosité '+signed(s.illustration.bright), !!s.illustration.contrast && 'contraste '+signed(s.illustration.contrast),
       !!s.illustration.satur && 'saturation '+signed(s.illustration.satur),
       s.illustration.vintage!==D.illustration.vintage && 'filtre vintage '+(s.illustration.vintage==='light'?'léger':'marqué'),
       s.illustration.grain && lab('illustration.grain'), s.illustration.flat && lab('illustration.flat'), s.illustration.upscale && lab('illustration.upscale')],
       reset:o=>copy(o.illustration,['bright','contrast','satur','vintage','grain','flat','upscale'],D.illustration)},
     // Onglet Textes (#88) : duos, Vintage et couleur des lettres en vue ; polices détaillées, ombre, tailles par ligne… dans Plus de réglages
-    {id:'typo', tab:'look', at:'hTypo', name:'Typographie', items:s=>{ const d=duoOf(s); return [
+    {id:'typo', tab:'look', at:'h-typo', name:'Typographie', items:s=>{ const d=duoOf(s); return [
       d && d[0]!==duoOf(D)?.[0] && `duo « ${d[1]} »`, s.style.typography.illusText.style!==D.style.typography.illusText.style && (s.style.typography.illusText.style==='vintage' ? 'titre Vintage' : 'police du titre fixée'),
       s.style.typography.illusText.color!==D.style.typography.illusText.color && 'couleur des lettres']; },
       reset:o=>{ copy(o.style.typography,['font','fontTitle'],D.style.typography); copy(o.style.typography.illusText,['style','color'],D.style.typography.illusText); }},
-    {id:'fonts', tab:'look', at:'hFonts', sec:['more-look'], name:'Polices', items:s=>duoOf(s) ? [] : [
+    {id:'fonts', tab:'look', at:'h-fonts', sec:['more-look'], name:'Polices', items:s=>duoOf(s) ? [] : [
       s.style.typography.fontTitle!==D.style.typography.fontTitle && 'police du titre', s.style.typography.font!==D.style.typography.font && 'police du texte'],
       reset:o=>copy(o.style.typography,['font','fontTitle'],D.style.typography)},
-    {id:'textFx', tab:'look', at:'hTextFx', sec:['more-look'], name:'Ombre et contour', items:s=>[
+    {id:'textFx', tab:'look', at:'h-text-fx', sec:['more-look'], name:'Ombre et contour', items:s=>[
       s.style.typography.illusText.shadow!==D.style.typography.illusText.shadow && 'ombre', s.style.typography.illusText.outline!==D.style.typography.illusText.outline && 'contour', s.style.typography.illusText.off!==D.style.typography.illusText.off && 'décalage de l\'ombre'],
       reset:o=>copy(o.style.typography.illusText,['shadow','outline','off'],D.style.typography.illusText)},
     {id:'textPos', tab:'look', at:'hTextPos', sec:['more-look'], name:'Positions des textes', items:s=>{ const p=tpos(s), d=dpos(s); return [
@@ -85,45 +85,45 @@ const changesPanel = (() => {
       !!p.zone && !same(p.zone,d.zone) && 'textes posés sur la carte ou sur toute l\'affiche',   // Carte + illustration (#86)
       !same(p.deco,d.deco) && 'présentation des textes', (p.ftpl||'classic')!==d.ftpl && 'mise en forme des lignes du bas'];  },
       reset:o=>{ const p=tpos(o), d=dpos(o); copy(p,['pos','free','fpos','ffree','deco','ftpl',...(p.zone?['zone']:[])],d); }},
-    {id:'textMore', tab:'look', at:'hPlate', sec:['more-look'], name:'Plaques (fond et trait) et ordre des lignes', items:s=>[
+    {id:'textMore', tab:'look', at:'h-plate', sec:['more-look'], name:'Plaques (fond et trait) et ordre des lignes', items:s=>[
       !same(s.style.typography.illusText.plate,D.style.typography.illusText.plate) && 'plaques (fond, opacité, trait ou éloignement)', !!s.style.typography.lineOrder && 'ordre des lignes'],
       reset:o=>{ o.style.typography.illusText.plate=structuredClone(D.style.typography.illusText.plate); o.style.typography.lineOrder=null; }},
-    {id:'textSize', tab:'story', at:'hTextSize', sec:['more-story'], name:'Taille de tous les textes', items:s=>[s.style.typography.textScaleAll!==D.style.typography.textScaleAll && 'tous les textes à '+pct(s.style.typography.textScaleAll)],
+    {id:'textSize', tab:'story', at:'h-text-size', sec:['more-story'], name:'Taille de tous les textes', items:s=>[s.style.typography.textScaleAll!==D.style.typography.textScaleAll && 'tous les textes à '+pct(s.style.typography.textScaleAll)],
       reset:o=>copy(o.style.typography,['textScaleAll'],D.style.typography)},
-    {id:'lineSizes', tab:'story', at:'hLineSizes', sec:['more-story'], name:'Taille de chaque ligne', items:s=>{
+    {id:'lineSizes', tab:'story', at:'h-line-sizes', sec:['more-story'], name:'Taille de chaque ligne', items:s=>{
       const n=keysOf(D.style.typography.textScale).filter(k=>s.style.typography.textScale[k]!==D.style.typography.textScale[k]).length;
       return [n>0 && (n>1 ? n+' lignes redimensionnées' : '1 ligne redimensionnée')]; },
       reset:o=>copy(o.style.typography,['textScale'],D.style.typography)},
-    {id:'lines', tab:'story', at:'hLines', name:'Lignes', items:s=>{ const off=keysOf(D.style.typography.show).filter(k=>s.style.typography.show[k]!==D.style.typography.show[k]); return [
+    {id:'lines', tab:'story', at:'h-lines', name:'Lignes', items:s=>{ const off=keysOf(D.style.typography.show).filter(k=>s.style.typography.show[k]!==D.style.typography.show[k]); return [
       off.length>0 && (off.length>1?'masquées : ':'masquée : ')+off.map(k=>LINES[k]||k).join(', '), !!s.texts.coordsManual && 'coordonnées saisies à la main']; },
       reset:o=>{ copy(o.style.typography,['show'],D.style.typography); copy(o.texts,['coordsManual'],D.texts); }},
-    {id:'lineOpts', tab:'story', at:'hLineOpts', sec:['more-story'], name:'Dédicace et coordonnées', items:s=>[
+    {id:'lineOpts', tab:'story', at:'h-line-opts', sec:['more-story'], name:'Dédicace et coordonnées', items:s=>[
       s.style.typography.dedWrap!==D.style.typography.dedWrap && 'coupure de la dédicace imposée', s.style.typography.coordFormat!==D.style.typography.coordFormat && 'coordonnées en degrés, minutes, secondes'],
       reset:o=>copy(o.style.typography,['coordFormat','dedWrap'],D.style.typography)},
-    {id:'paper', tab:'look', at:'hPaper', sec:['more-look'], name:'Papier et dorure', items:s=>[
+    {id:'paper', tab:'look', at:'h-paper', sec:['more-look'], name:'Papier et dorure', items:s=>[
       s.style.texture!==D.style.texture && `papier « ${nm(TEXTURES,s.style.texture)} »`, s.style.folds && lab('style.folds'),
       s.kind!=='map' && s.illustration.paper && lab('illustration.paper'), s.style.effects.foil && lab('style.effects.foil')],
       reset:o=>{ copy(o.style,['texture','folds'],D.style); o.illustration.paper=D.illustration.paper; o.style.effects.foil=D.style.effects.foil; }},
-    {id:'colors', tab:'look', at:'colorsBox', on:onMap, sec:['more-look','colorsBox'], name:'Couleurs', items:s=>{
+    {id:'colors', tab:'look', at:'colors-box', on:onMap, sec:['more-look','colors-box'], name:'Couleurs', items:s=>{
       const t=THEMES[s.style.theme], n=t ? keysOf(s.style.colors).filter(k=>s.style.colors[k]!==(t.c as unknown as Record<string,string>)[k as string]).length : 0;
       return [n>0 && (n>1 ? n+' teintes personnalisées' : '1 teinte personnalisée')+(t?` (thème « ${t.name} »)`:'')]; },
       reset:o=>{ const t=THEMES[o.style.theme]; if(t) o.style.colors={...t.c}; }},
-    {id:'fx', tab:'look', at:'hFx', on:onMap, sec:['more-look'], name:'Effets de tracé', items:s=>[
+    {id:'fx', tab:'look', at:'h-fx', on:onMap, sec:['more-look'], name:'Effets de tracé', items:s=>[
       ...FX.map(k=>s.style.effects[k] && lab('style.effects.'+k)), (s.style.effects.halo||s.style.effects.quarter) && s.style.focusRadius!==D.style.focusRadius && 'rayon '+pct(s.style.focusRadius)],
       reset:o=>{ for(const k of FX) o.style.effects[k]=D.style.effects[k]; o.style.focusRadius=D.style.focusRadius; }},
-    {id:'orn', tab:'look', at:'hOrn', on:onMap, sec:['more-look'], name:'Ornements', items:s=>keysOf(D.style.ornaments).map(k=>s.style.ornaments[k]!==D.style.ornaments[k] && lab('style.ornaments.'+k)),
+    {id:'orn', tab:'look', at:'h-orn', on:onMap, sec:['more-look'], name:'Ornements', items:s=>keysOf(D.style.ornaments).map(k=>s.style.ornaments[k]!==D.style.ornaments[k] && lab('style.ornaments.'+k)),
       reset:o=>copy(o.style,['ornaments'],D.style)},
-    {id:'sky', tab:'place', at:'hSky', on:s=>onMap(s) && s.style.layout==='sky', sec:['more-place'], name:'Ciel du jour J', items:s=>[
+    {id:'sky', tab:'place', at:'h-sky', on:s=>onMap(s) && s.style.layout==='sky', sec:['more-place'], name:'Ciel du jour J', items:s=>[
       !!s.places.sky.when && 'ciel du '+fmtWhen(s.places.sky.when), s.places.sky.tz!=='auto' && 'fuseau choisi',
       (['lines','grid','moon','planets','milky'] as const).some(k=>s.style.sky[k]!==D.style.sky[k]) && 'options du ciel'],
       reset:o=>{ copy(o.style,['sky'],D.style); copy(o.places,['sky'],D.places); }},
-    {id:'trace', tab:'look', at:'hTrace', on:onMap, sec:['more-look'], name:'Tracé, calques et mise en page', items:s=>[
+    {id:'trace', tab:'look', at:'h-trace', on:onMap, sec:['more-look'], name:'Tracé, calques et mise en page', items:s=>[
       s.style.stroke!==D.style.stroke && 'trait '+pct(s.style.stroke*100), s.style.waterScale!==D.style.waterScale && 'eau '+pct(s.style.waterScale*100),
       ...keysOf(D.style.layers).map(k=>s.style.layers[k]!==D.style.layers[k] && `sans « ${lab('style.layers.'+k)} »`),
       s.style.margin!==D.style.margin && 'marge '+String(s.style.margin).replace('.',',')+' %', s.style.ring!==D.style.ring && 'sans contour de la forme',
       s.style.attribution!==D.style.attribution && 'mention des sources abrégée'],
       reset:o=>copy(o.style,['stroke','waterScale','layers','margin','ring','attribution'],D.style)},
-    {id:'export', tab:'object', at:'hRender', name:'Rendu', items:s=>[
+    {id:'export', tab:'object', at:'h-render', name:'Rendu', items:s=>[
       s.output.format!==D.output.format && nm(FORMATS,s.output.format), s.output.orientation!==D.output.orientation && !(s.kind==='map-illustration' && s.illustration.mix.compo==='side-by-side') && 'paysage',
       s.output.fileType!==D.output.fileType && 'document PDF'],
       reset:o=>{ copy(o.output,['format','fileType'],D.output); if(!(o.kind==='map-illustration' && o.illustration.mix.compo==='side-by-side')) o.output.orientation=D.output.orientation; }},
@@ -141,7 +141,7 @@ const changesPanel = (() => {
   }
   function reveal(g: Group){
     showTab(g.tab); if(isSheet() && ui.sheet==='peek') setSheet('half');
-    if(g.step) document.querySelector<HTMLElement>(`#illusStepSeg [data-v="${g.step}"]`)?.click();
+    if(g.step) document.querySelector<HTMLElement>(`#illustration-step-seg [data-v="${g.step}"]`)?.click();
     const el=$(g.at); if(!el) return;
     for(let d=el.closest('details'); d; d=d.parentElement!.closest('details')) d.open=true;
     if(el instanceof HTMLDetailsElement) el.open=true;
@@ -203,7 +203,7 @@ function initSheet(){
   $('panel').addEventListener('focusout',()=>{ clearTimeout(restoreT); restoreT=setTimeout(()=>{
     if(before!=null && !document.activeElement?.matches?.('input[type=text],input[type=search]')){ setSheet(before); before=null; } },200); });
   $('shield').onclick=e=>editIntent.enterAt(e.clientX,e.clientY);   // la zone touchée (carte ou illustration) donne le choix de départ
-  $('bEdit').onclick=()=>setFraming(!ui.framing);
+  $('btn-edit').onclick=()=>setFraming(!ui.framing);
   editIntent.init();
   TWO_COL.addEventListener('change',()=>{ setFraming(false); setPlacing(false); ui.sheetBefore=null; setSheet(ui.sheet); stageMode(); });
   cleanView.init();

@@ -43,7 +43,7 @@ async function decodeShare(t: string){
   return parseDoc(o);   // PosterDoc, ou état nu d'un lien d'avant #118
 }
 async function shareLink(){
-  try{ const {url,dropped}=await encodeShare(); shareUrl.value=url; setTimeout(()=>(document.getElementById('shareOut') as HTMLInputElement | null)?.select(),30);
+  try{ const {url,dropped}=await encodeShare(); shareUrl.value=url; setTimeout(()=>(document.getElementById('share-out') as HTMLInputElement | null)?.select(),30);
     let ok=false; try{ await navigator.clipboard.writeText(url); ok=true; }catch(e){}
     toast((ok?'Lien copié':'Copiez le lien affiché')+(dropped?' · itinéraire non inclus (trop long)':'')+(doc.illustration.img?' · l\'illustration n\'est pas dans le lien : le destinataire devra l\'importer':'')); }
   catch(e){ toast('Lien impossible : '+(e as Error).message,true); }

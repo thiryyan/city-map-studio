@@ -13,10 +13,10 @@ const KINDS: [string, string, preact.JSX.Element][] = [
 ];
 const NAMES: Record<string, string> = {map: 'Carte', illustration: 'Illustration', 'map-illustration': 'Carte + illustration'};
 
-/** Les trois boutons (id `modeSeg` conservé pour les parcours) */
+/** Les trois boutons (id `mode-seg` conservé pour les parcours) */
 export function KindPicker() {
   parts.style.value; revision.value;
-  return <div class="modes" id="modeSeg" role="group" aria-label="Type d'affiche">
+  return <div class="modes" id="mode-seg" role="group" aria-label="Type d'affiche">
     {KINDS.map(([v, label, icon]) => <button type="button" key={v} data-v={v} class={doc.kind === v ? 'on' : ''} aria-pressed={doc.kind === v} onClick={() => setMode(v)}>{icon}{label}</button>)}
   </div>;
 }
@@ -24,7 +24,7 @@ export function KindPicker() {
 /** Rappel du type courant, en tête de l'étape 3 */
 export function KindNote() {
   parts.style.value; revision.value;
-  return <p class="kindnote"><span>Type d'affiche : <b>{NAMES[doc.kind]}</b></span> <button type="button" class="lnk" id="bKindChange" onClick={() => { showTab('story'); requestAnimationFrame(() => document.getElementById('modeSeg')?.querySelector<HTMLElement>('.on')?.focus()); }}>Changer</button></p>;
+  return <p class="kindnote"><span>Type d'affiche : <b>{NAMES[doc.kind]}</b></span> <button type="button" class="lnk" id="btn-kind-change" onClick={() => { showTab('story'); requestAnimationFrame(() => document.getElementById('mode-seg')?.querySelector<HTMLElement>('.on')?.focus()); }}>Changer</button></p>;
 }
 
 export function mountKindNote(): void { render(<KindNote />, document.getElementById('kind-note-root')!); }

@@ -17,7 +17,7 @@ import {joinPos, splitPos} from '../core/position.js';
 import {textWarn} from '../core/illustration-signals.js';
 
 export function noteLayout(ctx: Ctx, PW: number, PH: number, B: Record<string, HitSource | null>, avoid?: Rect | null){
-  if(ctx.canvas!==$<HTMLCanvasElement>('cvOver')) return;   // seulement l'aperçu (ni l'export, ni les vignettes)
+  if(ctx.canvas!==$<HTMLCanvasElement>('cv-over')) return;   // seulement l'aperçu (ni l'export, ni les vignettes)
   const fr=(r: Rect)=>({x:r.x/PW, y:r.y/PH, w:r.w/PW, h:r.h/PH});
   IS.hitInfo={};
   for(const k of ['title','foot']){ const b=B?.[k]; IS.hitInfo[k]=b ? {...fr(b.rect),area:fr(b.area),kind:b.kind,fixed:!!b.fixed,env:b.env,onMap:!!b.onMap} : null; }
@@ -35,7 +35,7 @@ hooks.note=noteLayout;   // le rendu (src/render/illustration-draw.ts) signale l
 export function placeHits(){
   const P=ui.posterCss;
   for(const k of ['title','foot']){
-    const el=$(k==='title'?'hitTitle':'hitFoot'), r=IS.hitInfo?.[k];
+    const el=$(k==='title'?'hit-title':'hit-foot'), r=IS.hitInfo?.[k];
     el.hidden=!r; if(!r) continue;
     const pad=6, w=r.w*P.w+2*pad, h=Math.max(44,r.h*P.h+2*pad), cy=(r.y+r.h/2)*P.h;
     Object.assign(el.style,{left:(r.x*P.w-pad)+'px',top:(cy-h/2)+'px',width:w+'px',height:h+'px'});
@@ -55,7 +55,7 @@ export function snapToPreset(k: string){return update(()=>{
     if(k==='title'){ T.pos=joinPos(splitPos(T.pos)[0],col); T.free=null; } else { T.fpos=joinPos(T.fpos==='auto' ? 'bottom' : splitPos(T.fpos)[0],col); T.ffree=null; }
     return;
   }
-  const cv=$<HTMLCanvasElement>('cvOver'), ctx=cv.getContext('2d')!, A=I.area, W=A.w*cv.width, H=A.h*cv.height, U=Math.min(cv.width,cv.height);
+  const cv=$<HTMLCanvasElement>('cv-over'), ctx=cv.getContext('2d')!, A=I.area, W=A.w*cv.width, H=A.h*cv.height, U=Math.min(cv.width,cv.height);
   type Over=Partial<PosBag & TextStyle>; const cands: [string,Over][]=k==='title' ? C.POSITIONS.map((p: string): [string,Over]=>[p,{free:null,pos:p}]) : [...(doc.kind==='map' ? [] : [['auto',{ffree:null,fpos:'auto'}] as [string,Over]]),...C.POSITIONS.map((p: string): [string,Over]=>[p,{ffree:null,fpos:p}])];   // Carte : « Auto » = gabarit, pas une cible
   for(const [,over] of cands){
     const b=textLayout(ctx,W,H,U,over,I.env)[k as keyof TextBlocks]; if(!b) continue;
@@ -65,7 +65,7 @@ export function snapToPreset(k: string){return update(()=>{
 export function initHits(){
   let tdrag: {k: string; id: number; x: number; y: number; c: {x: number; y: number}; moved: boolean} | null=null;
   for(const k of ['title','foot']){
-    const el=$(k==='title'?'hitTitle':'hitFoot');
+    const el=$(k==='title'?'hit-title':'hit-foot');
     el.addEventListener('pointerdown',e=>{
       if(e.button>0 || !IS.hitInfo?.[k]) return;
       e.preventDefault(); e.stopPropagation(); el.focus({preventScroll:true});

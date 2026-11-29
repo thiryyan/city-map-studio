@@ -26,7 +26,7 @@ import {saveState} from '../storage/documents.js';
 import {doc, ui} from '../core/doc/state.js';
 import {Place} from '../core/doc/schema.js';
 // ---------- Aperçu ----------
-const cvU=$<HTMLCanvasElement>('cvUnder'), cvO=$<HTMLCanvasElement>('cvOver'), cvT=$<HTMLCanvasElement>('cvTex'), vecC=$<HTMLCanvasElement>('vecCanvas'), slot=$<HTMLDivElement>('slot'), poster=$<HTMLDivElement>('poster'), stage=$<HTMLDivElement>('stage');
+const cvU=$<HTMLCanvasElement>('cv-under'), cvO=$<HTMLCanvasElement>('cv-over'), cvT=$<HTMLCanvasElement>('cv-tex'), vecC=$<HTMLCanvasElement>('vec-canvas'), slot=$<HTMLDivElement>('slot'), poster=$<HTMLDivElement>('poster'), stage=$<HTMLDivElement>('stage');
 function layoutPreview(){
   const SW=stage.clientWidth, SH=stage.clientHeight, small=innerWidth<900;
   const pad = small ? (SH<260 ? 8 : 14) : 36, FAB=54;
@@ -43,14 +43,14 @@ function layoutPreview(){
   ui.posterCss={w,h}; ui.dpr=Math.min(window.devicePixelRatio||1,3);
   poster.style.width=w+'px'; poster.style.height=h+'px';
   // Sources de la carte : juste sous l'affiche, alignées sur son bord droit (hors de l'affiche, dans la marge de la scène)
-  Object.assign($('mapCredit').style,{left:poster.offsetLeft+'px',width:w+'px',top:(poster.offsetTop+h+2)+'px'});
+  Object.assign($('map-credit').style,{left:poster.offsetLeft+'px',width:w+'px',top:(poster.offsetTop+h+2)+'px'});
   for(const cv of [cvU,cvO,cvT]) surface.fit(cv,w*ui.dpr,h*ui.dpr);   // chaque couche est entièrement redessinée ensuite
   const G=geom(doc,w,h), g=G.map; ui.slotCss=g; ui.geomCss=G;
   const clip=g.shape && g.shape!=='circle' ? `path('${shapeD(g.shape,g.w,g.h)}')` : '';
   Object.assign(slot.style,{left:g.x+'px',top:g.y+'px',width:g.w+'px',height:g.h+'px',clipPath:clip});
   slot.classList.toggle('circle',!!g.circle);
   // Deux lieux : la vue non éditée est une image figée ; la toucher la rend éditable
-  const other=G.rects ? G.rects[1-(doc.places.active||0)] : null, ps=$('placeSwitch');
+  const other=G.rects ? G.rects[1-(doc.places.active||0)] : null, ps=$('place-switch');
   ps.hidden=!other; if(other){ Object.assign(ps.style,{left:other.x+'px',top:other.y+'px',width:other.w+'px',height:other.h+'px'}); ps.querySelector('span')!.textContent=`Modifier le lieu ${2-(doc.places.active||0)}`; ps.classList.toggle('mini',other.w<170); }
   if(G.sky) ensureSky();
   drawTexture();
@@ -159,9 +159,9 @@ function dedWrapsOnce(){
 let rafO=0, rafM=0;
 function scheduleOver(){ if(!rafO) rafO=requestAnimationFrame(()=>{rafO=0;drawOver()}); }
 function renderMap(viewChanged?: boolean){
-  if(doc.kind==='illustration'){ $('mlMap').hidden=true; vecC.hidden=true; mlKeepAlive(false); scheduleOver(); return; }   // pas de carte : aucune requête de tuiles
+  if(doc.kind==='illustration'){ $('ml-map').hidden=true; vecC.hidden=true; mlKeepAlive(false); scheduleOver(); return; }   // pas de carte : aucune requête de tuiles
   const isML = ui.engine==='maplibre';
-  $('mlMap').hidden = !isML;
+  $('ml-map').hidden = !isML;
   vecC.hidden = isML;
   mlKeepAlive(isML);
   if(isML){ if(!mlMap) initMaplibre(); if(viewChanged) mlUpdateView(); if(mlLib==='loading') setStatus('Chargement de la librairie MapLibre…','busy'); }
@@ -276,7 +276,7 @@ async function openMockup(){
   if(ui.engine==='maplibre' && !needConsent(()=>openMockup())) return;
   if(ui.engine!=='maplibre' && !osmData){ toast('Chargez d\'abord la carte (menu « À propos et dépannage »).',true); return; }
   setBusy(true,'Préparation de l\'aperçu…'); let ok=false;
-  try{ const d=posterDims(), k=1100/Math.max(d.W,d.H); mock.poster=(await composePoster(Math.round(d.W*k),Math.round(d.H*k),t=>{ $('busyTxt').textContent=t; })).canvas;
+  try{ const d=posterDims(), k=1100/Math.max(d.W,d.H); mock.poster=(await composePoster(Math.round(d.W*k),Math.round(d.H*k),t=>{ $('busy-text').textContent=t; })).canvas;
     drawMockup(); ok=true; }
   catch(e){ console.error(e); toast('Aperçu impossible : '+((e as Error).message||e),true); }
   finally{ setBusy(false); }
@@ -284,7 +284,7 @@ async function openMockup(){
 }
 function drawMockup(){
   const P=mock.poster; if(!P) return;
-  const land=P.width>P.height, SW=land?1800:1400, SH=land?1350:1750, cv=$<HTMLCanvasElement>('mockCv'); cv.width=SW; cv.height=SH; const c=cv.getContext('2d')!;
+  const land=P.width>P.height, SW=land?1800:1400, SH=land?1350:1750, cv=$<HTMLCanvasElement>('mock-cv'); cv.width=SW; cv.height=SH; const c=cv.getContext('2d')!;
   const wall=WALLS[mock.wall][1];
   c.fillStyle=wall; c.fillRect(0,0,SW,SH);
   let g=c.createLinearGradient(0,0,0,SH); g.addColorStop(0,'rgba(255,255,255,0.10)'); g.addColorStop(0.7,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,0.12)'); c.fillStyle=g; c.fillRect(0,0,SW,SH);
@@ -303,12 +303,12 @@ function drawMockup(){
   if(mat){ c.fillStyle='#F7F5F0'; c.fillRect(ox+fw,oy+fw,ow-2*fw,oh-2*fw); c.strokeStyle='rgba(0,0,0,0.18)'; c.lineWidth=2; c.strokeRect(ox+fw+mat-1,oy+fw+mat-1,pw+2,ph+2); }
   c.drawImage(P,ox+fw+mat,oy+fw+mat,pw,ph);
   g=c.createLinearGradient(ox,oy,ox+ow,oy+oh); g.addColorStop(0,'rgba(255,255,255,0.10)'); g.addColorStop(0.45,'rgba(255,255,255,0)'); c.fillStyle=g; c.fillRect(ox+fw,oy+fw,ow-2*fw,oh-2*fw);
-  document.querySelectorAll<HTMLElement>('#mockWalls .chip').forEach((b,i)=>b.classList.toggle('on',i===mock.wall));
-  document.querySelectorAll<HTMLElement>('#mockFrames .chip').forEach((b,i)=>b.classList.toggle('on',i===mock.frame));
-  $('mockMat').checked=mock.mat;
+  document.querySelectorAll<HTMLElement>('#mock-walls .chip').forEach((b,i)=>b.classList.toggle('on',i===mock.wall));
+  document.querySelectorAll<HTMLElement>('#mock-frames .chip').forEach((b,i)=>b.classList.toggle('on',i===mock.frame));
+  $('mock-mat').checked=mock.mat;
 }
 function downloadMockup(){
-  $<HTMLCanvasElement>('mockCv').toBlob(b=>{ if(!b) return; const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`apercu-au-mur-${slug(doc.texts.title)}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); },'image/png');
+  $<HTMLCanvasElement>('mock-cv').toBlob(b=>{ if(!b) return; const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`apercu-au-mur-${slug(doc.texts.title)}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); },'image/png');
 }
 
 // Demandes du port (src/core/port.ts) réalisées ici

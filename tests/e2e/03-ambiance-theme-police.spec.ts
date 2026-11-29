@@ -20,15 +20,15 @@ test('ambiance, thème et police changent l\'affiche et s\'annulent', async ({pa
   const p1 = await poster(page); expect(p1).not.toBe(p0);
 
   // Thème : section dépliée, filtre par catégorie (Sombres), puis choix d'une pastille
-  await page.locator('#themeBox > summary').click();
-  await page.locator('#themeCats .chip', {hasText: 'Sombres'}).click();
+  await page.locator('#theme-box > summary').click();
+  await page.locator('#theme-cats .chip', {hasText: 'Sombres'}).click();
   const dark = page.locator('#themes .theme:visible'); expect(await dark.count()).toBeGreaterThan(0);
   await expect(page.locator('#themes .theme[data-v=night]')).toBeVisible();
   await page.locator('#themes .theme[data-v=night]').click();
   await expect.poll(() => st('st.style.theme')).toBe('night');
   expect(await st('st.style.colors.land === __cms.THEMES.night.c.land')).toBe(true);
   const p2 = await poster(page); expect(p2).not.toBe(p1);
-  await page.locator('#themeCats .chip', {hasText: 'Tous'}).click();
+  await page.locator('#theme-cats .chip', {hasText: 'Tous'}).click();
 
   // Gabarit
   await page.locator('#layouts .card[data-v=heart]').click();
@@ -36,8 +36,8 @@ test('ambiance, thème et police changent l\'affiche et s\'annulent', async ({pa
 
   // Polices : L'allure › Plus de réglages ; catégorie Manuscrites, puis une police
   await more(page, 'look');
-  await page.locator('#fontCats .chip', {hasText: 'Manuscrites'}).click();
-  const script = page.locator('#fontSeg button:visible').first(); await expect(script).toBeVisible();
+  await page.locator('#font-cats .chip', {hasText: 'Manuscrites'}).click();
+  const script = page.locator('#font-seg button:visible').first(); await expect(script).toBeVisible();
   const key = await script.getAttribute('data-v');
   await script.click();
   await expect.poll(() => st('st.style.typography.font')).toBe(key);
@@ -45,21 +45,21 @@ test('ambiance, thème et police changent l\'affiche et s\'annulent', async ({pa
 
   // Annuler ×N : retour à l'état de départ, affiche identique
   for (let i = 0; i < 12 && await st<string>('JSON.stringify([st.style.theme, st.style.typography.font, st.style.layout])') !== start; i++) {
-    await page.locator('#bUndo').click(); await page.waitForTimeout(150);
+    await page.locator('#btn-undo').click(); await page.waitForTimeout(150);
   }
   expect(await st('JSON.stringify([st.style.theme, st.style.typography.font, st.style.layout])')).toBe(start);
   expect(await poster(page)).toBe(p0);
-  await expect(page.locator('#bRedo')).toBeEnabled();
+  await expect(page.locator('#btn-redo')).toBeEnabled();
 
   // Vignettes des sélecteurs (ambiances, gabarits) dessinées à l'affichage de l'étape ; repères à l'étape Le lieu
   await tab(page, 'look');
   await expect.poll(() => page.evaluate(() => new Set([...document.querySelectorAll<HTMLCanvasElement>('#ambiances canvas')].map(c => c.toDataURL())).size)).toBe(13);
   await expect.poll(() => page.evaluate(() => new Set([...document.querySelectorAll<HTMLCanvasElement>('#layouts canvas')].map(c => c.toDataURL())).size)).toBeGreaterThan(8);
   await expect(page.locator('#duos [role=radio][aria-checked=true]')).toHaveCount(1);
-  await expect(page.locator('#themeBox #themeCur')).not.toBeEmpty();
+  await expect(page.locator('#theme-box #theme-cur')).not.toBeEmpty();
   await tab(page, 'place');
   await expect.poll(() => page.evaluate(() => new Set([...document.querySelectorAll<HTMLCanvasElement>('#marks canvas')].map(c => c.toDataURL())).size)).toBeGreaterThan(5);
-  await expect(page.locator('#mColors .chip.on')).toHaveCount(1);
+  await expect(page.locator('#m-colors .chip.on')).toHaveCount(1);
 
   // Réglages de la carte (composants de L'allure) : effet, calque masqué et note « Sans effet » avec son bouton
   await tab(page, 'look'); await more(page, 'look');
@@ -75,9 +75,9 @@ test('ambiance, thème et police changent l\'affiche et s\'annulent', async ({pa
 
   // Inspecteur : en Modifier, un toucher court sur le titre ouvre L'histoire, section Titre (champ du titre au focus)
   await tab(page, 'object');
-  await page.locator('#bEdit').click(); await page.waitForTimeout(600);   // le panneau se réduit, l'affiche s'agrandit
+  await page.locator('#btn-edit').click(); await page.waitForTimeout(600);   // le panneau se réduit, l'affiche s'agrandit
   const at = await page.evaluate(() => {
-    const e = (window as any).__cms.journal.find((x: any) => x.kind === 'title'), cv = document.getElementById('cvOver') as HTMLCanvasElement, r = document.getElementById('poster')!.getBoundingClientRect();
+    const e = (window as any).__cms.journal.find((x: any) => x.kind === 'title'), cv = document.getElementById('cv-over') as HTMLCanvasElement, r = document.getElementById('poster')!.getBoundingClientRect();
     return {x: r.left + (e.bbox.x1 + e.bbox.x2) / 2 * r.width / cv.width, y: r.top + (e.bbox.y1 + e.bbox.y2) / 2 * r.height / cv.height, section: e.section};
   });
   expect(at.section).toBe('story.title');

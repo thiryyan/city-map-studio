@@ -15,7 +15,7 @@ const pwa = (() => {
   let reg: ServiceWorkerRegistration | null=null, last=0, wanted=false, refreshing=false, checks=0;
   const sw=()=>('serviceWorker' in navigator) ? navigator.serviceWorker : null;
   function showUpdate(on: boolean){
-    $('updBanner').classList.toggle('show',!!on);
+    $('upd-banner').classList.toggle('show',!!on);
     if(ui.sheet==='peek') applySheet();
   }
   /** Version servie par le worker actif (copie hors ligne) ; null sans worker, hors ligne sans réponse, */
@@ -59,7 +59,7 @@ const pwa = (() => {
     const l=h('link',{rel:'manifest',href:'manifest.webmanifest'}); document.head.appendChild(l);
     const on=!TEST_HOOKS || /[?&]sw(?:[=&]|$)/.test(location.search);
     if(!on || !sw()) return;
-    $('bUpdate').onclick=apply; $('bUpdLater').onclick=()=>showUpdate(false);
+    $('btn-update').onclick=apply; $('btn-upd-later').onclick=()=>showUpdate(false);
     const hadController=!!sw()!.controller;
     sw()!.addEventListener('controllerchange',()=>{
       showVersion();

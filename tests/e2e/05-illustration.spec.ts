@@ -16,24 +16,24 @@ test('type d\'affiche : les quatre étapes restent, les sections suivent le type
   const shown = (id: string) => page.locator('#' + id).isVisible();
   await tab(page, 'place');
   expect(await steps()).toEqual(['L’histoire', 'Le lieu', 'L’allure', 'L’objet']);
-  expect(await shown('markerSection')).toBe(true);   // Carte : repère
-  await page.locator('#tb-story').click(); await page.locator('#modeSeg [data-v=illustration]').click();
+  expect(await shown('marker-section')).toBe(true);   // Carte : repère
+  await page.locator('#tb-story').click(); await page.locator('#mode-seg [data-v=illustration]').click();
   expect(await steps()).toEqual(['L’histoire', 'Le lieu', 'L’allure', 'L’objet']);
-  await tab(page, 'place'); expect(await shown('markerSection')).toBe(false);   // sans carte : pas de repère
-  await tab(page, 'look'); expect(await shown('illusSection')).toBe(true);
-  await page.locator('#tb-story').click(); await page.locator('#modeSeg [data-v=map-illustration]').click();
-  await tab(page, 'place'); expect(await shown('markerSection')).toBe(true);
-  await tab(page, 'look'); expect(await shown('illusSection')).toBe(true);
-  await page.locator('#tb-story').click(); await page.locator('#modeSeg [data-v=illustration]').click();
+  await tab(page, 'place'); expect(await shown('marker-section')).toBe(false);   // sans carte : pas de repère
+  await tab(page, 'look'); expect(await shown('illustration-section')).toBe(true);
+  await page.locator('#tb-story').click(); await page.locator('#mode-seg [data-v=map-illustration]').click();
+  await tab(page, 'place'); expect(await shown('marker-section')).toBe(true);
+  await tab(page, 'look'); expect(await shown('illustration-section')).toBe(true);
+  await page.locator('#tb-story').click(); await page.locator('#mode-seg [data-v=illustration]').click();
   await expect(page.getByRole('tab', {name: 'L’histoire'})).toHaveAttribute('aria-selected', 'true');   // l'étape active est conservée (le type se choisit à l'étape 1)
   // Rappel du type à l'étape 3, avec « Changer » qui ramène au choix (#130, option C)
   await tab(page, 'look');
   await expect(page.locator('#kind-note-root')).toContainText('Illustration');
-  await page.locator('#bKindChange').click();
+  await page.locator('#btn-kind-change').click();
   await expect(page.getByRole('tab', {name: 'L’histoire'})).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('#modeSeg [data-v=illustration]')).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('#tb-story').click(); await page.locator('#modeSeg [data-v=map]').click();
-  await tab(page, 'look'); expect(await shown('illusSection')).toBe(false);
+  await expect(page.locator('#mode-seg [data-v=illustration]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#tb-story').click(); await page.locator('#mode-seg [data-v=map]').click();
+  await tab(page, 'look'); expect(await shown('illustration-section')).toBe(false);
   expect(await page.evaluate(() => (window as any).__cms.doc.texts.title)).toBe('Blois');   // le changement de type ne perd rien
   expect(pageErrors).toEqual([]);
 });
@@ -45,26 +45,26 @@ test('illustration : prompt, import, qualité, cadrage aux gestes, conservée ap
   const illus = () => st<number[]>('[st.illustration.zoom, Math.round(st.illustration.ox*1000)/1000, Math.round(st.illustration.oy*1000)/1000]');
 
   // Type d'affiche : Illustration ; le prompt à donner à une IA suit la ville et le format
-  await page.locator('#tb-story').click(); await page.locator('#modeSeg [data-v=illustration]').click();
+  await page.locator('#tb-story').click(); await page.locator('#mode-seg [data-v=illustration]').click();
   await expect.poll(() => st('st.kind')).toBe('illustration');
   await tab(page, 'look');
-  await expect(page.locator('#promptOut')).toHaveValue(/illustration de BLOIS/);
-  await page.locator('#langSeg [data-v=en]').click();
-  await expect(page.locator('#promptOut')).toHaveValue(/^ABSOLUTE RULE/);
-  await page.locator('#langSeg [data-v=fr]').click();
+  await expect(page.locator('#prompt-out')).toHaveValue(/illustration de BLOIS/);
+  await page.locator('#lang-seg [data-v=en]').click();
+  await expect(page.locator('#prompt-out')).toHaveValue(/^ABSOLUTE RULE/);
+  await page.locator('#lang-seg [data-v=fr]').click();
 
   // Import de l'image : étape « Image », fichier PNG
-  await page.locator('#bToImage').click();
+  await page.locator('#btn-to-image').click();
   const png = Buffer.from(await makePng(page));
-  await page.locator('#illusIn').setInputFiles({name: 'blois.png', mimeType: 'image/png', buffer: png});
+  await page.locator('#illustration-in').setInputFiles({name: 'blois.png', mimeType: 'image/png', buffer: png});
   await page.waitForFunction(() => (window as any).__cms.illusReady(), null, {timeout: 15000});
-  await expect(page.locator('#illusName')).toContainText('blois.png');
+  await expect(page.locator('#illustration-name')).toContainText('blois.png');
   expect(await st('st.illustration.img.w')).toBe(900); expect(await st('/^[0-9a-f]{64}$/.test(st.illustration.img.ref)')).toBe(true);
-  await expect(page.locator('#illusQuality')).toBeVisible();
+  await expect(page.locator('#illustration-quality')).toBeVisible();
 
   // Cadrage : Modification, glisser déplace l'image, pincer la rapetisse (30 % au plus petit)
-  await page.locator('#bEdit').tap();
-  await expect(page.locator('#illusFrame')).toBeVisible();
+  await page.locator('#btn-edit').tap();
+  await expect(page.locator('#illustration-frame')).toBeVisible();
   const p = (await page.locator('#poster').boundingBox())!, cx = p.x + p.width / 2, cy = p.y + p.height / 2;
   await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + 60, cy, {steps: 8}); await page.mouse.up();
   const moved = await illus(); expect(moved[1]).toBeGreaterThan(0.05); expect(moved[0]).toBe(100);
@@ -78,14 +78,14 @@ test('illustration : prompt, import, qualité, cadrage aux gestes, conservée ap
   await expect.poll(async () => (await illus())[0]).toBeLessThan(70);
   await pinch(30, 0.2); await expect.poll(async () => (await illus())[0]).toBe(30);
   await pinch(20, 12); await expect.poll(async () => (await illus())[0]).toBe(300);
-  await page.locator('#bEdit').tap();
+  await page.locator('#btn-edit').tap();
 
   // Carte + illustration : même image, composition « Haut / bas »
-  await page.locator('#tb-story').click(); await page.locator('#modeSeg [data-v=map-illustration]').click();
+  await page.locator('#tb-story').click(); await page.locator('#mode-seg [data-v=map-illustration]').click();
   await tab(page, 'look');
-  await page.locator('#illusStepSeg [data-v=compo]').click();   // la composition se choisit à l'étape « Composition »
+  await page.locator('#illustration-step-seg [data-v=compo]').click();   // la composition se choisit à l'étape « Composition »
   await page.evaluate(() => (window as any).__cms.setSheet('full'));   // panneau déployé pour atteindre les choix
-  await page.locator('#compoSeg [data-v=stacked]').click();
+  await page.locator('#compo-seg [data-v=stacked]').click();
   await expect.poll(() => st('[st.kind, st.illustration.mix.compo]')).toEqual(['map-illustration', 'stacked']);
 
   // Rechargement : l'image revient de la mémoire de l'appareil (IndexedDB), sans la réimporter

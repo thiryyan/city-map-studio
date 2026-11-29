@@ -25,22 +25,22 @@ function Render() {
     + (pdf ? " Document PDF à la taille exacte d'impression (image JPEG haute qualité)." : ' Image PNG sans perte.')
     + (e.key === '10x15' ? ' Tirage photo : sans marge de fond perdu, au format exact de 10 × 15 cm.' : '');
   return <>
-    <h2 class="sec" id="hRender">Rendu</h2>
+    <h2 class="sec" id="h-render">Rendu</h2>
     <h3>Format d'impression</h3>
-    <Segmented id="formatSeg" label="Format d'impression" value={o.format} onChange={setFormat}
+    <Segmented id="format-seg" label="Format d'impression" value={o.format} onChange={setFormat}
       options={[{value: 'a4', label: 'A4'}, {value: 'a3', label: 'A3'}, {value: '50x70', label: '50 × 70 cm'}, {value: '10x15', label: '10 × 15 cm'}]} />
     <h3>Orientation</h3>
-    <Segmented id="orientSeg" label="Orientation" value={o.orientation} onChange={setOrient} options={[{value: 'portrait', label: 'Portrait'}, {value: 'landscape', label: 'Paysage'}]} />
+    <Segmented id="orient-seg" label="Orientation" value={o.orientation} onChange={setOrient} options={[{value: 'portrait', label: 'Portrait'}, {value: 'landscape', label: 'Paysage'}]} />
     <h3>Fichier exporté</h3>
-    <Segmented id="fileSeg" label="Fichier exporté" value={o.fileType} onChange={setFileType} options={[{value: 'png', label: 'Image PNG'}, {value: 'pdf', label: 'Document PDF'}]} />
-    <p class="hint" id="formatHint" aria-live="polite">{hint}</p>
+    <Segmented id="file-seg" label="Fichier exporté" value={o.fileType} onChange={setFileType} options={[{value: 'png', label: 'Image PNG'}, {value: 'pdf', label: 'Document PDF'}]} />
+    <p class="hint" id="format-hint" aria-live="polite">{hint}</p>
   </>;
 }
 
 
 const Preview = hosted(<>
   <h2 class="sec">Aperçu</h2>
-  <button class="btn wide mt8" type="button" id="bMockup">Voir l'affiche au mur</button>
+  <button class="btn wide mt8" type="button" id="btn-mockup">Voir l'affiche au mur</button>
 </>);
 
 /** Bouton d'export : les dimensions annoncées suivent le format ; l'état « bloqué » et le résultat viennent de src/ui/object-panels.tsx */
@@ -57,7 +57,7 @@ function ExportSection() {
 
 export function StepObject() {
   return <>
-    <h2 class="sec step-head" id="hObject">L’objet <small>Que voulez-vous en faire ?</small></h2>
+    <h2 class="sec step-head" id="h-object">L’objet <small>Que voulez-vous en faire ?</small></h2>
     <Render />
     <Review />
     <Preview />

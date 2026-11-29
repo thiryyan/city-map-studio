@@ -44,7 +44,7 @@ export function openAdvanced(scroll?: boolean){ if(scroll) openDialog('about'); 
 // ---------- Historique : annuler / rétablir ----------
 on('state:saved',()=>{ recordHistory(); });
    // émis par saveState (state.ts)
-export function updateHistUI(){ $('bUndo').disabled=!hist.past.length; $('bRedo').disabled=!hist.future.length; }
+export function updateHistUI(){ $('btn-undo').disabled=!hist.past.length; $('btn-redo').disabled=!hist.future.length; }
 on('history:changed', updateHistUI);
    // piles modifiées (src/core/doc/history.ts)
 // Instantané appliqué (annuler, rétablir, relecture des réglages) : interface, aperçu et vue resynchronisés
@@ -58,10 +58,10 @@ export function redo(){ compareBefore(false); if(!hist.future.length) return; hi
 export function buildUI(){
   installSliderGuard(undo);
   mountSteps(showTab); initMoreSections();
-  $('bAbout').onclick=()=>openDialog('about'); $('aboutClose').onclick=()=>closeDialog('about');
+  $('btn-about').onclick=()=>openDialog('about'); $('about-close').onclick=()=>closeDialog('about');
   // ma position (géolocalisation de l'appareil, demandée par le navigateur)
   // annuler / rétablir
-  $('bUndo').onclick=undo; $('bRedo').onclick=redo;
+  $('btn-undo').onclick=undo; $('btn-redo').onclick=redo;
   addEventListener('keydown',e=>{
     if(!(e.ctrlKey||e.metaKey) || e.altKey) return;
     if((e.target as HTMLInputElement).matches?.('input[type=text],input[type=search],textarea')) return;   // laisser l'annulation native des champs
@@ -71,24 +71,24 @@ export function buildUI(){
   });
   // orientation
   // deux lieux
-  $('placeSwitch').onclick=()=>setActivePlace(1-(doc.places.active||0));
+  $('place-switch').onclick=()=>setActivePlace(1-(doc.places.active||0));
   // plusieurs lieux, itinéraire, aperçu au mur, lien
-  $('bMockup').onclick=openMockup; $('mockClose').onclick=()=>closeDialog('mockup'); $('mockDl').onclick=downloadMockup;
-  WALLS.forEach(([n],i)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=n; b.onclick=()=>{ mock.wall=i; drawMockup(); }; $('mockWalls').appendChild(b); });
-  FRAMES.forEach(([n],i)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent='Cadre '+n.toLowerCase(); b.onclick=()=>{ mock.frame=i; drawMockup(); }; $('mockFrames').appendChild(b); });
-  $('mockMat').onchange=e=>{ mock.mat=(e.target as HTMLInputElement).checked; drawMockup(); };
-  $('welClose').onclick=()=>{ closeWelcome(); toast('Les ambiances restent proposées dans l\'étape L\'allure'); };
+  $('btn-mockup').onclick=openMockup; $('mock-close').onclick=()=>closeDialog('mockup'); $('mock-dl').onclick=downloadMockup;
+  WALLS.forEach(([n],i)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=n; b.onclick=()=>{ mock.wall=i; drawMockup(); }; $('mock-walls').appendChild(b); });
+  FRAMES.forEach(([n],i)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent='Cadre '+n.toLowerCase(); b.onclick=()=>{ mock.frame=i; drawMockup(); }; $('mock-frames').appendChild(b); });
+  $('mock-mat').onchange=e=>{ mock.mat=(e.target as HTMLInputElement).checked; drawMockup(); };
+  $('wel-close').onclick=()=>{ closeWelcome(); toast('Les ambiances restent proposées dans l\'étape L\'allure'); };
   initCompare();
-  $('photoIn').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) palette.fromFile(f); (e.target as HTMLInputElement).value=''; };
-  $('bPalIllus').onclick=()=>palette.fromIllus();
-  document.querySelectorAll<HTMLElement>('#photoSeg button').forEach(b=>b.onclick=()=>palette.apply(b.dataset.v!));
+  $('photo-in').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) palette.fromFile(f); (e.target as HTMLInputElement).value=''; };
+  $('btn-pal-illustration').onclick=()=>palette.fromIllus();
+  document.querySelectorAll<HTMLElement>('#photo-seg button').forEach(b=>b.onclick=()=>palette.apply(b.dataset.v!));
   document.querySelectorAll<HTMLElement>('[data-gold]').forEach(b=>b.onclick=()=>{ update(_s=>(_s.style.colors[b.dataset.gold!]=GOLD)); drawTexture(); emit('colors:changed'); changed({all:true,cards:true}); toast('Touche d\'or appliquée'); });
   // segments
   // Boutons flottants : ils agissent sur le calque cadré, carte ou illustration (#77)
   const onIllus=()=>layer()==='illus';
-  $('bZoomIn').onclick=()=>onIllus() ? zoomBy(10) : setZoom(doc.places.zoom+0.5); $('bZoomOut').onclick=()=>onIllus() ? zoomBy(-10) : setZoom(doc.places.zoom-0.5);
-  $('bToMarker').onclick=()=>onIllus() ? recenter() : goTo(doc.places.marker.lat,doc.places.marker.lon);
-  $('fileIn').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) importFile(f); (e.target as HTMLInputElement).value=''; };
+  $('btn-zoom-in').onclick=()=>onIllus() ? zoomBy(10) : setZoom(doc.places.zoom+0.5); $('btn-zoom-out').onclick=()=>onIllus() ? zoomBy(-10) : setZoom(doc.places.zoom-0.5);
+  $('btn-to-marker').onclick=()=>onIllus() ? recenter() : goTo(doc.places.marker.lat,doc.places.marker.lon);
+  $('file-in').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) importFile(f); (e.target as HTMLInputElement).value=''; };
 }
 /** Rétablit tous les réglages par défaut (lieu, cadrage, gabarit, thème, couleurs, repère, textes, calques).
  *  Sont conservés : l'accord aux services tiers et les données déjà importées. */

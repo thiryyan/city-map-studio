@@ -17,7 +17,7 @@ const safeZone = (() => {
   /** Bande de sécurité en px pour une affiche de largeur w px (le format donne la largeur en mm, orientation comprise) */
   const inset=(w: number)=>MM/exportSpec().mm[0]*w;
   function layout(){
-    const g=$('safeGuide'); g.hidden=!on; if(!on) return;
+    const g=$('safe-guide'); g.hidden=!on; if(!on) return;
     const i=inset(ui.posterCss.w)+'px'; Object.assign(g.style,{top:i,left:i,right:i,bottom:i});
   }
   function check(boxes: {k: string; x1: number; y1: number; x2: number; y2: number}[] | null,W: number,H: number){
@@ -34,11 +34,11 @@ const safeZone = (() => {
           +(smallAttr?' Sur ce petit format, la mention des sources reste dans la marge basse : imprimez « sans marge » (papier photo) ou confiez le tirage à un laboratoire photo.':'');
     }
     if(msg===prev) return; prev=msg;
-    const n=$('safeWarn'); n.textContent=msg; n.className=warn?'fitnote':'hint';
+    const n=$('safe-warn'); n.textContent=msg; n.className=warn?'fitnote':'hint';
   }
   function init(){
-    $('safeTog').checked=on;
-    $('safeTog').onchange=e=>{ on=ui.safeOn=(e.target as HTMLInputElement).checked; try{ on ? localStorage.setItem(KEY,'1') : localStorage.removeItem(KEY); }catch(_){} layout(); scheduleOver(); };
+    $('safe-tog').checked=on;
+    $('safe-tog').onchange=e=>{ on=ui.safeOn=(e.target as HTMLInputElement).checked; try{ on ? localStorage.setItem(KEY,'1') : localStorage.removeItem(KEY); }catch(_){} layout(); scheduleOver(); };
     layout();
   }
   onUi('safeLayout',layout); onUi('safeCheck',check);

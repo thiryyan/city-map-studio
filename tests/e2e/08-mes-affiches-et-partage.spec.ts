@@ -9,41 +9,41 @@ test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien parta
   await tab(page, 'object'); await more(page, 'object');
 
   // Liste vide : message, sauvegarde complète désactivée ; nom proposé : titre et noms
-  await expect(page.locator('#savesEmpty')).toBeVisible();
-  await expect(page.locator('#bSavesBackup')).toBeDisabled();
-  await expect(page.locator('#saveName')).toHaveValue('Blois · Alice & Mathias');
+  await expect(page.locator('#saves-empty')).toBeVisible();
+  await expect(page.locator('#btn-saves-backup')).toBeDisabled();
+  await expect(page.locator('#save-name')).toHaveValue('Blois · Alice & Mathias');
 
   // Enregistrer une affiche (elle devient une affiche nommée, toujours ouverte), puis une copie sous un autre nom : la copie devient
   // l'affiche en cours. Chaque affiche a son enregistrement : modifier la copie ne touche pas la première. Un nom déjà pris (casse ignorée) : mise à jour.
-  await page.locator('#saveName').fill('Carte ancienne'); await page.locator('#saveForm button[type=submit]').click();
-  await expect(page.locator('#savesList .save')).toHaveCount(1);
-  expect(await page.evaluate(() => (document.querySelector('#savesList img') as HTMLImageElement).src.startsWith('data:image/jpeg'))).toBe(true);
-  await page.locator('#saveName').fill('Nuit à Lyon'); await page.locator('#saveName').press('Enter');
-  await expect(page.locator('#savesList .save')).toHaveCount(2);
+  await page.locator('#save-name').fill('Carte ancienne'); await page.locator('#save-form button[type=submit]').click();
+  await expect(page.locator('#saves-list .save')).toHaveCount(1);
+  expect(await page.evaluate(() => (document.querySelector('#saves-list img') as HTMLImageElement).src.startsWith('data:image/jpeg'))).toBe(true);
+  await page.locator('#save-name').fill('Nuit à Lyon'); await page.locator('#save-name').press('Enter');
+  await expect(page.locator('#saves-list .save')).toHaveCount(2);
   await page.waitForTimeout(2600);   // l'état chargé est le point de départ de l'historique : calme de 2,5 s après le démarrage
   await tab(page, 'story'); await page.locator('input[data-k="texts.title"]').fill('Lyon');
   expect(await st('st.texts.title')).toBe('Lyon');
   await page.waitForTimeout(700);   // enregistrement différé de l'affiche en cours (« Nuit à Lyon »)
   await tab(page, 'object'); await more(page, 'object');
-  await page.locator('#saveName').fill('nuit à lyon'); await page.locator('#saveForm button[type=submit]').click();
-  await expect(page.locator('#savesList .save')).toHaveCount(2);
+  await page.locator('#save-name').fill('nuit à lyon'); await page.locator('#save-form button[type=submit]').click();
+  await expect(page.locator('#saves-list .save')).toHaveCount(2);
 
   // Restaurer la première : elle devient l'affiche en cours, avec son titre d'origine (Blois)
-  await page.locator('#savesList button[aria-label="Restaurer « Carte ancienne »"]').click();
+  await page.locator('#saves-list button[aria-label="Restaurer « Carte ancienne »"]').click();
   await expect.poll(() => st('st.texts.title')).toBe('Blois');
-  await expect(page.locator('#savesList')).toBeVisible();
+  await expect(page.locator('#saves-list')).toBeVisible();
   // Historique propre à chaque affiche : rien à annuler sur « Carte ancienne » ; sur « Nuit à Lyon », Annuler ramène le titre à Blois
-  await expect(page.locator('#bUndo')).toBeDisabled();
-  await page.locator('#savesList button[aria-label="Restaurer « nuit à lyon »"]').click();
+  await expect(page.locator('#btn-undo')).toBeDisabled();
+  await page.locator('#saves-list button[aria-label="Restaurer « nuit à lyon »"]').click();
   await expect.poll(() => st('st.texts.title')).toBe('Lyon');
-  await expect(page.locator('#bUndo')).toBeEnabled();
-  await page.locator('#bUndo').click();
+  await expect(page.locator('#btn-undo')).toBeEnabled();
+  await page.locator('#btn-undo').click();
   await expect.poll(() => st('st.texts.title')).toBe('Blois');
-  await page.locator('#savesList button[aria-label="Restaurer « Carte ancienne »"]').click();
+  await page.locator('#saves-list button[aria-label="Restaurer « Carte ancienne »"]').click();
   await expect.poll(() => st('st.texts.title')).toBe('Blois');
 
   // Sauvegarde complète : un fichier JSON qui contient les deux affiches
-  const [backup] = await Promise.all([page.waitForEvent('download'), page.locator('#bSavesBackup').click()]);
+  const [backup] = await Promise.all([page.waitForEvent('download'), page.locator('#btn-saves-backup').click()]);
   const json = JSON.parse(readFileSync((await backup.path())!, 'utf8'));
   expect(JSON.stringify(json)).toContain('Carte ancienne'); expect(JSON.stringify(json)).toContain('nuit à lyon');   // mise à jour sous le nom saisi en dernier
 
@@ -51,13 +51,13 @@ test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien parta
   await page.waitForTimeout(500);
   await page.reload(); await page.waitForFunction(() => (window as any).__cms?.doc);
   await tab(page, 'object'); await more(page, 'object');
-  await expect(page.locator('#savesList .save')).toHaveCount(2);
+  await expect(page.locator('#saves-list .save')).toHaveCount(2);
 
   // Supprimer : en deux temps (le premier toucher demande confirmation)
-  const del = page.locator('#savesList button[aria-label="Supprimer « Carte ancienne »"]');
-  await del.click(); await expect(del).toHaveText('Supprimer ?'); await expect(page.locator('#savesList .save')).toHaveCount(2);
+  const del = page.locator('#saves-list button[aria-label="Supprimer « Carte ancienne »"]');
+  await del.click(); await expect(del).toHaveText('Supprimer ?'); await expect(page.locator('#saves-list .save')).toHaveCount(2);
   await del.click();
-  await expect(page.locator('#savesList .save')).toHaveCount(1);
+  await expect(page.locator('#saves-list .save')).toHaveCount(1);
 
   // Lien partagé : l'affiche est encodée dans l'adresse ; une autre session l'ouvre telle quelle, sans proposition d'ambiance
   await tab(page, 'story'); await page.locator('input[data-k="texts.title"]').fill('Chambord');
@@ -68,7 +68,7 @@ test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien parta
   await other.route('**/*', r => new URL(r.request().url()).hostname === '127.0.0.1' ? r.continue() : r.abort());
   await other.goto(url); await other.reload();
   await other.waitForFunction(() => (window as any).__cms?.doc?.texts?.title === 'Chambord', null, {timeout: 20000});
-  await expect(other.locator('#welStrip')).toBeHidden();
+  await expect(other.locator('#wel-strip')).toBeHidden();
   expect(pageErrors).toEqual([]);
 });
 
@@ -84,8 +84,8 @@ test('L\'objet : tout l\'essentiel est visible sans « Plus de réglages »', as
   await expect(page.getByLabel(/Afficher la zone de sécurité/)).toBeVisible();
   await expect(page.getByRole('button', {name: 'Télécharger l\'affiche en cours'})).toBeVisible();
   await expect(page.getByLabel('Ouvrir un fichier')).toBeAttached();
-  await expect(page.locator('#bExport')).toBeVisible();
-  await expect(page.locator('#changesList')).toBeAttached();   // relecture
+  await expect(page.locator('#btn-export')).toBeVisible();
+  await expect(page.locator('#changes-list')).toBeAttached();   // relecture
   expect(pageErrors).toEqual([]);
 });
 
@@ -95,32 +95,32 @@ test('relecture : réglage modifié listé, réinitialisé par partie ; « Tout 
   await tab(page, 'look'); await more(page, 'look');
   await page.getByLabel('Eau hachurée').check();
   await tab(page, 'object');
-  const item = page.locator('#changesList li', {hasText: 'Effets de tracé'});
+  const item = page.locator('#changes-list li', {hasText: 'Effets de tracé'});
   await expect(item).toContainText('Eau hachurée');
   await item.getByRole('button', {name: 'Réinitialiser : Effets de tracé'}).click();
   await expect(item).toHaveCount(0);
   expect(await page.evaluate(() => (window as any).__cms.doc.style.effects.hatch)).toBe(false);
-  await expect(page.locator('#changesEmpty')).toBeVisible();
-  await page.locator('#bReset').click();
-  await expect(page.locator('#bReset')).toHaveText('Confirmer ?');
-  await page.locator('#bReset').click();
-  await expect(page.locator('#bReset')).toHaveText('Tout réinitialiser');
+  await expect(page.locator('#changes-empty')).toBeVisible();
+  await page.locator('#btn-reset').click();
+  await expect(page.locator('#btn-reset')).toHaveText('Confirmer ?');
+  await page.locator('#btn-reset').click();
+  await expect(page.locator('#btn-reset')).toHaveText('Tout réinitialiser');
   expect(pageErrors).toEqual([]);
 });
 
 test('Mes affiches : remplacer une autre affiche demande confirmation', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
   await tab(page, 'object');
-  const save = async (n: string) => { await page.locator('#saveName').fill(n); await page.locator('#saveForm button[type=submit]').click(); };
+  const save = async (n: string) => { await page.locator('#save-name').fill(n); await page.locator('#save-form button[type=submit]').click(); };
   await save('Un'); await save('Deux');   // « Deux » est une copie, désormais en cours
-  await expect(page.locator('#savesList .save')).toHaveCount(2);
+  await expect(page.locator('#saves-list .save')).toHaveCount(2);
   await save('un');   // le nom d'une AUTRE affiche : rien n'est remplacé sans accord
-  await expect(page.locator('#replaceAsk')).toBeVisible();
-  await expect(page.locator('#savesList .save')).toHaveCount(2);
-  await page.locator('#bReplaceNo').click(); await expect(page.locator('#replaceAsk')).toHaveCount(0);
-  await expect(page.locator('#savesList .save')).toHaveCount(2);
-  await save('un'); await page.locator('#bReplaceYes').click();
-  await expect(page.locator('#replaceAsk')).toHaveCount(0);
-  await expect(page.locator('#savesList .save')).toHaveCount(2);   // « Deux » a pris la place de « Un » : toujours deux affiches, et le nom saisi est repris
+  await expect(page.locator('#replace-ask')).toBeVisible();
+  await expect(page.locator('#saves-list .save')).toHaveCount(2);
+  await page.locator('#btn-replace-no').click(); await expect(page.locator('#replace-ask')).toHaveCount(0);
+  await expect(page.locator('#saves-list .save')).toHaveCount(2);
+  await save('un'); await page.locator('#btn-replace-yes').click();
+  await expect(page.locator('#replace-ask')).toHaveCount(0);
+  await expect(page.locator('#saves-list .save')).toHaveCount(2);   // « Deux » a pris la place de « Un » : toujours deux affiches, et le nom saisi est repris
   expect(pageErrors).toEqual([]);
 });

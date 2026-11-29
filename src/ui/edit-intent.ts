@@ -81,14 +81,14 @@ const editIntent = (() => {
   /** Invitation visible en Lecture, aux premières utilisations ; « Modifier » inactif quand rien ne peut bouger
    *  (Illustration sans image importée) */
   function hint(){
-    const none=!ui.framing && !available().some(v=>v!=='text'), e=$('bEdit');
+    const none=!ui.framing && !available().some(v=>v!=='text'), e=$('btn-edit');
     if(!ui.framing){ e.disabled=none; e.title=none ? 'Importez d\u2019abord votre illustration (onglet Illustration)' : 'Modifier l\'affiche : déplacer la carte, l\'illustration, les textes, poser le repère'; }
-    const h=$('shieldHint'), on=!ui.framing && uses()<HINT_USES;
+    const h=$('shield-hint'), on=!ui.framing && uses()<HINT_USES;
     h.hidden=!on; if(on) h.querySelector('b')!.textContent=isSheet() ? 'Toucher pour modifier' : 'Cliquer pour modifier';
   }
   /** Contour de la zone de l'illustration (celle de la composition) quand « Illustration » est choisi */
   function frame(){
-    const r=ui.geomCss?.illus, f=$('illusFrame'); if(!r) return;
+    const r=ui.geomCss?.illus, f=$('illustration-frame'); if(!r) return;
     Object.assign(f.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});
   }
   /** Affichage : choix proposés, choix actif (radio ARIA), indication en haut de la scène. Un choix devenu impossible
@@ -103,22 +103,22 @@ const editIntent = (() => {
       return was!==shown;
     }
     const H=matchMedia('(pointer:coarse)').matches ? HINT_TOUCH : HINT_MOUSE;
-    const hint = ui.intent==='mark' ? $('placeHint').textContent : H[ui.intent] || H.map;
+    const hint = ui.intent==='mark' ? $('place-hint').textContent : H[ui.intent] || H.map;
     if(bar) app.dataset.intent=ui.intent; else delete app.dataset.intent;
     if(bar && ui.intent==='illus') frame();
     const s=(bar?'1':'0')+a.join()+ui.intent+hint;
     if(s===sig) return false; sig=s;
-    document.querySelectorAll<HTMLElement>('#intentSeg button').forEach(b=>{
+    document.querySelectorAll<HTMLElement>('#intent-seg button').forEach(b=>{
       const v=b.dataset.v!, on=a.includes(v), cur=on && v===ui.intent; b.hidden=!on; b.setAttribute('aria-checked',String(cur)); b.tabIndex=cur ? 0 : -1;
     });
-    if(bar && $('frameTxt').textContent!==hint) $('frameTxt').textContent=hint;
-    $('intentBar').hidden=!bar; shown=!!bar;
+    if(bar && $('frame-text').textContent!==hint) $('frame-text').textContent=hint;
+    $('intent-bar').hidden=!bar; shown=!!bar;
     return was!==bar;
   }
   /** Pour les tests et la console : ouvre la Modification sur un choix */
   function open(v: string){ if(!ui.framing) setFraming(true); if(v && v!==ui.intent) set(v); }
   function init(){
-    const seg=$('intentSeg');
+    const seg=$('intent-seg');
     seg.addEventListener('click',e=>{ const b=(e.target as HTMLInputElement).closest('button'); if(b && !b.hidden) set(b.dataset.v!); });
     seg.addEventListener('keydown',e=>{   // motif ARIA des boutons radio : flèches, Début, Fin
       const bs=[...seg.querySelectorAll<HTMLElement>('button:not([hidden])')], i=bs.findIndex(x=>x.dataset.v===ui.intent);

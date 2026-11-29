@@ -35,54 +35,54 @@
 <div id="app">
   <section id="stage">
     <div id="poster">
-      <canvas id="cvUnder" aria-hidden="true"></canvas>
-      <div id="slot"><div id="mlMap"></div><canvas id="vecCanvas" tabindex="0" role="application" aria-roledescription="carte" aria-label="Carte. Flèches : déplacer (Maj : plus loin). Plus et moins : zoomer. Entrée : placer le repère au centre en mode placement."></canvas></div>
-      <canvas id="cvOver" role="img" aria-label="Aperçu de l'affiche"></canvas>
+      <canvas id="cv-under" aria-hidden="true"></canvas>
+      <div id="slot"><div id="ml-map"></div><canvas id="vec-canvas" tabindex="0" role="application" aria-roledescription="carte" aria-label="Carte. Flèches : déplacer (Maj : plus loin). Plus et moins : zoomer. Entrée : placer le repère au centre en mode placement."></canvas></div>
+      <canvas id="cv-over" role="img" aria-label="Aperçu de l'affiche"></canvas>
       <div id="inspect-layer"></div>
-      <div class="illushit" id="illusHit" hidden aria-hidden="true"></div>
-      <div class="texthit" id="hitTitle" tabindex="0" role="button" hidden aria-label="Titre de l'affiche : glisser pour le déplacer, ou flèches (Maj : plus loin) ; Origine : revenir à la grille"></div>
-      <div class="texthit" id="hitFoot" tabindex="0" role="button" hidden aria-label="Lignes du bas (dédicace, noms, date, coordonnées) : glisser pour les déplacer, ou flèches (Maj : plus loin) ; Origine : placement automatique"></div>
-      <canvas id="cvTex" hidden aria-hidden="true"></canvas>
-      <div class="cmpbadge" id="cmpBadge" role="status" hidden></div>
-      <div class="safeguide" id="safeGuide" aria-hidden="true" hidden></div>
-      <button class="shield placeSwitch" id="placeSwitch" type="button" hidden><span>Modifier le lieu 2</span></button>
+      <div class="illushit" id="illustration-hit" hidden aria-hidden="true"></div>
+      <div class="texthit" id="hit-title" tabindex="0" role="button" hidden aria-label="Titre de l'affiche : glisser pour le déplacer, ou flèches (Maj : plus loin) ; Origine : revenir à la grille"></div>
+      <div class="texthit" id="hit-foot" tabindex="0" role="button" hidden aria-label="Lignes du bas (dédicace, noms, date, coordonnées) : glisser pour les déplacer, ou flèches (Maj : plus loin) ; Origine : placement automatique"></div>
+      <canvas id="cv-tex" hidden aria-hidden="true"></canvas>
+      <div class="cmpbadge" id="cmp-badge" role="status" hidden></div>
+      <div class="safeguide" id="safe-guide" aria-hidden="true" hidden></div>
+      <button class="shield place-switch" id="place-switch" type="button" hidden><span>Modifier le lieu 2</span></button>
       <!-- Lecture (par défaut) : rien ne bouge sur l'affiche ; ce verrou, sur toute l'affiche, ouvre la Modification -->
-      <button class="shield" id="shield" type="button" aria-label="Modifier l'affiche" hidden><span id="shieldHint" hidden>✎ <b>Toucher pour modifier</b></span></button>
-      <div class="illusframe" id="illusFrame" aria-hidden="true"></div>
+      <button class="shield" id="shield" type="button" aria-label="Modifier l'affiche" hidden><span id="shield-hint" hidden>✎ <b>Toucher pour modifier</b></span></button>
+      <div class="illusframe" id="illustration-frame" aria-hidden="true"></div>
     </div>
     <!-- Sources de la carte : sous l'affiche, hors de celle-ci (l'affiche porte sa propre mention, identique à l'export) -->
-    <p class="mapcredit" id="mapCredit">Données © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span id="mcOmt"> · © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a></span></p>
-    <div class="stpill quiet" id="stPill"><i class="dot" id="stDot" aria-hidden="true"></i><span id="stTxt">Prêt</span></div>
+    <p class="mapcredit" id="map-credit">Données © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span id="mc-omt"> · © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a></span></p>
+    <div class="stpill quiet" id="st-pill"><i class="dot" id="st-dot" aria-hidden="true"></i><span id="st-text">Prêt</span></div>
     <div class="fab">
-      <button id="bZoomIn" title="Zoom avant" aria-label="Zoom avant"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 3v12M3 9h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-      <button id="bZoomOut" title="Zoom arrière" aria-label="Zoom arrière"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 9h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-      <button id="bToMarker" title="Centrer sur le repère" aria-label="Centrer sur le repère"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10" r="1.8" fill="currentColor"/><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3" stroke="currentColor" stroke-width="1.8"/></svg></button>
+      <button id="btn-zoom-in" title="Zoom avant" aria-label="Zoom avant"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 3v12M3 9h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <button id="btn-zoom-out" title="Zoom arrière" aria-label="Zoom arrière"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 9h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <button id="btn-to-marker" title="Centrer sur le repère" aria-label="Centrer sur le repère"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10" r="1.8" fill="currentColor"/><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3" stroke="currentColor" stroke-width="1.8"/></svg></button>
     </div>
-    <button class="cleanexit" id="cleanExit" type="button" aria-label="Revenir aux réglages ; pincer, double toucher, molette ou touches + et − pour zoomer" hidden><span>Toucher pour revenir aux réglages · pincer ou double toucher pour zoomer</span></button>
-    <div class="cleanzoom" id="cleanZoom" hidden>
-      <span class="zsharp" id="zoomSharpBadge" role="status" aria-live="polite" hidden>Mise au net…</span>
-      <button class="btn sm" type="button" id="bZoomFit">Ajuster à l'écran</button>
-      <button class="btn sm" type="button" id="bZoomExit">Revenir aux réglages</button>
+    <button class="cleanexit" id="clean-exit" type="button" aria-label="Revenir aux réglages ; pincer, double toucher, molette ou touches + et − pour zoomer" hidden><span>Toucher pour revenir aux réglages · pincer ou double toucher pour zoomer</span></button>
+    <div class="cleanzoom" id="clean-zoom" hidden>
+      <span class="zsharp" id="zoom-sharp-badge" role="status" aria-live="polite" hidden>Mise au net…</span>
+      <button class="btn sm" type="button" id="btn-zoom-fit">Ajuster à l'écran</button>
+      <button class="btn sm" type="button" id="btn-zoom-exit">Revenir aux réglages</button>
     </div>
     <div class="stagebar">
-      <div class="placehint" id="placeHint">Touchez la carte pour placer le repère</div>
-      <div class="framebar" id="frameBar" role="status"><span id="frameTxt">Glissez · pincez pour zoomer</span></div>
-      <div class="zoombadge" id="zoomBadge" role="status" hidden></div>
+      <div class="placehint" id="place-hint">Touchez la carte pour placer le repère</div>
+      <div class="framebar" id="frame-bar" role="status"><span id="frame-text">Glissez · pincez pour zoomer</span></div>
+      <div class="zoombadge" id="zoom-badge" role="status" hidden></div>
     </div>
   </section>
 
   <aside id="panel">
     <button class="grab" id="grab" type="button" aria-label="Agrandir le panneau des réglages"><i></i></button>
     <div class="brand">City Map Studio<small>Atelier d'affiches cartographiques</small></div>
-    <div class="banner" id="banner" role="status"><span id="bannerTxt"></span><button class="btn sm on" id="bBanner" type="button" hidden></button></div>
-    <div class="banner" id="updBanner" role="status"><span>Nouvelle version disponible</span><button class="btn sm on" id="bUpdate" type="button">Mettre à jour</button><button class="btn sm" id="bUpdLater" type="button" aria-label="Plus tard">✕</button></div>
+    <div class="banner" id="banner" role="status"><span id="banner-text"></span><button class="btn sm on" id="btn-banner" type="button" hidden></button></div>
+    <div class="banner" id="upd-banner" role="status"><span>Nouvelle version disponible</span><button class="btn sm on" id="btn-update" type="button">Mettre à jour</button><button class="btn sm" id="btn-upd-later" type="button" aria-label="Plus tard">✕</button></div>
     <div id="stepbar"></div>
     <div class="tabbody">
       <!-- Premier lancement (#59) : proposition d'ambiance non bloquante, fermée d'un toucher ; ne revient plus une fois fermée ou utilisée -->
-      <section class="welstrip" id="welStrip" aria-labelledby="welTitle" hidden>
-        <div class="welhead"><h2 id="welTitle">Essayer une ambiance</h2><button class="btn sm" type="button" id="welClose" aria-label="Fermer la proposition d'ambiance">✕</button></div>
+      <section class="welstrip" id="wel-strip" aria-labelledby="wel-title" hidden>
+        <div class="welhead"><h2 id="wel-title">Essayer une ambiance</h2><button class="btn sm" type="button" id="wel-close" aria-label="Fermer la proposition d'ambiance">✕</button></div>
         <p class="hint">Thème, polices, gabarit, repère et papier assortis, en un toucher ; tout reste modifiable, et « Annuler » revient en arrière.</p>
-        <div class="fonts ambs" id="welAmb" role="group" aria-label="Ambiances proposées"></div>
+        <div class="fonts ambs" id="wel-amb" role="group" aria-label="Ambiances proposées"></div>
       </section>
       <div class="tab on" id="tab-story" role="tabpanel" aria-labelledby="tb-story">
         <div id="story-root"></div>
@@ -93,23 +93,23 @@
         <div class="nextstep" data-next-step="place"></div>
       </div>
       <div class="tab" id="tab-look" role="tabpanel" aria-labelledby="tb-look">
-        <h2 class="sec step-head" id="hLook">L’allure <small>À quoi doit-elle ressembler ?</small></h2>
+        <h2 class="sec step-head" id="h-look">L’allure <small>À quoi doit-elle ressembler ?</small></h2>
 <div id="kind-note-root"></div>
-<div class="illusonly" id="illusSection"><div id="illustration-root"></div></div>
+<div class="illusonly" id="illustration-section"><div id="illustration-root"></div></div>
 <!-- Emplacement réservé aux Variantes (lot 3) -->
-<div id="variantsSlot" hidden></div>
+<div id="variants-slot" hidden></div>
         <h3>Ambiances</h3>
         <p class="hint">Un toucher pour un ensemble assorti (thème, polices, gabarit, repère, papier) ; tout reste modifiable ensuite.</p>
         <div id="look-ambiances-root"></div>
         <div id="look-theme-root"></div>
           <div class="layoutonly">
           <details class="adv fold" id="fold-layout" open>
-            <summary><span id="hLayout">Gabarit</span></summary>
+            <summary><span id="h-layout">Gabarit</span></summary>
             <div id="look-layouts-root"></div>
           </details>
           </div>
         <details class="adv fold" id="fold-typo" open>
-          <summary><span id="hTypo">Typographie</span></summary>
+          <summary><span id="h-typo">Typographie</span></summary>
           <p class="hint">Les duos accordent la police du titre et celle du texte ; Vintage met le titre en capitales condensées.</p>
           <div id="look-duos-root"></div>
         </details>
@@ -118,18 +118,18 @@
         <!-- Couleurs d'après une image (#77) : une seule entrée pour les trois types d'affiche, depuis l'illustration importée ou une photo -->
         <h3>Couleurs d'après une image</h3>
         <div class="row">
-          <button class="btn grow illusonly" type="button" id="bPalIllus">L'illustration</button>
-          <label class="btn grow">Une photo<input type="file" id="photoIn" accept="image/*" hidden></label>
+          <button class="btn grow illusonly" type="button" id="btn-pal-illustration">L'illustration</button>
+          <label class="btn grow">Une photo<input type="file" id="photo-in" accept="image/*" hidden></label>
         </div>
-        <div id="photoPal" hidden>
-          <div class="pal" id="photoSw" aria-hidden="true"></div>
-          <div class="seg" id="photoSeg" role="group" aria-label="Version de la palette"><button data-v="light" type="button">Claire</button><button data-v="dark" type="button">Sombre</button></div>
-          <p class="hint" id="photoNote"></p>
+        <div id="photo-pal" hidden>
+          <div class="pal" id="photo-sw" aria-hidden="true"></div>
+          <div class="seg" id="photo-seg" role="group" aria-label="Version de la palette"><button data-v="light" type="button">Claire</button><button data-v="dark" type="button">Sombre</button></div>
+          <p class="hint" id="photo-note"></p>
         </div>
-        <h3 id="hPaper">Papier</h3>
+        <h3 id="h-paper">Papier</h3>
         <div id="look-textures-root"></div>
         <div id="look-paper-root"></div>
-<div class="maponly" id="mapLookSection"><div id="look-map-root"></div></div>
+<div class="maponly" id="map-look-section"><div id="look-map-root"></div></div>
         <div id="look-textlayout-root"></div>
         <div id="look-fonts-root"></div>
           <div id="look-textfx-root"></div>
@@ -139,41 +139,41 @@
       <div class="tab" id="tab-object" role="tabpanel" aria-labelledby="tb-object">
         <div id="object-root"></div>
       </div>
-    <div class="aboutlink"><button class="lnk" id="bAbout" type="button">À propos et dépannage</button></div>
+    <div class="aboutlink"><button class="lnk" id="btn-about" type="button">À propos et dépannage</button></div>
     </div>
     <!-- Barre d'actions (toujours visible, panneau réduit compris) : aperçu, historique, comparaison, étape suivante ou export -->
     <div class="foot">
       <!-- Que déplacer ? (mobile, mode Cadrer) : un seul choix à la fois ; ce qui n'est pas choisi ne bouge pas -->
-      <div class="intentbar" id="intentBar" hidden>
-        <div class="iseg" id="intentSeg" role="radiogroup" aria-label="Que déplacer sur l'affiche ?"><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="map" aria-label="Carte" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5l5-2 6 2 5-2v12l-5 2-6-2-5 2zM7 3v12M13 5v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Carte</span></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="mark" aria-label="Repère" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17.5S3.5 12.6 3.5 7.6A3.6 3.6 0 0 1 10 5.4a3.6 3.6 0 0 1 6.5 2.2c0 5-6.5 9.9-6.5 9.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Repère</span></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="illus" aria-label="Illustration" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13" cy="7" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 15l5-5 4 4 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="tl">Illustration</span><span class="ts" aria-hidden="true">Illus.</span></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="text" aria-label="Textes" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M10 5v11M7 16h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Textes</span></button></div>
+      <div class="intentbar" id="intent-bar" hidden>
+        <div class="iseg" id="intent-seg" role="radiogroup" aria-label="Que déplacer sur l'affiche ?"><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="map" aria-label="Carte" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5l5-2 6 2 5-2v12l-5 2-6-2-5 2zM7 3v12M13 5v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Carte</span></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="mark" aria-label="Repère" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17.5S3.5 12.6 3.5 7.6A3.6 3.6 0 0 1 10 5.4a3.6 3.6 0 0 1 6.5 2.2c0 5-6.5 9.9-6.5 9.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Repère</span></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="illus" aria-label="Illustration" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13" cy="7" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 15l5-5 4 4 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="tl">Illustration</span><span class="ts" aria-hidden="true">Illus.</span></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="text" aria-label="Textes" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M10 5v11M7 16h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Textes</span></button></div>
       </div>
       <div class="actbar" role="toolbar" aria-label="Actions">
-        <button class="abtn" id="bClean" type="button" title="Voir l'affiche seule" aria-label="Voir l'affiche seule"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.8 10S5 4.5 10 4.5 18.2 10 18.2 10 15 15.5 10 15.5 1.8 10 1.8 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="al">Aperçu</span></button>
-        <button class="abtn edit" id="bEdit" type="button" aria-pressed="false" title="Modifier l'affiche : déplacer la carte, l'illustration, les textes, poser le repère"><svg class="ie" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1-4L13.5 3.5a2.1 2.1 0 0 1 3 3L7 16l-4 1zM12 5l3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><svg class="id" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="al" id="bEditTxt">Modifier</span></button>
-        <button class="abtn" type="button" id="bUndo" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h9a5 5 0 0 1 0 10H8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button class="abtn" type="button" id="bRedo" aria-label="Rétablir" title="Rétablir (Ctrl+Maj+Z)" disabled><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="m13 4 4 4-4 4M17 8H8a5 5 0 0 0 0 10h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button class="abtn compare" id="bCompare" type="button" aria-pressed="false" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16" stroke="currentColor" stroke-width="1.8"/><rect x="2.5" y="4" width="15" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 5h6.5v10H3.5z" fill="currentColor" opacity=".35"/></svg><span class="al" aria-hidden="true">Comparer</span><span class="sr-only cmpTxt">Maintenir pour comparer</span></button>
-        <button class="btn pri abnext" id="bNext" type="button"><span><span class="nxp" id="bNextPre">Suivant : </span><span id="bNextTxt">Repère</span></span><svg class="nxa" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="abtn" id="btn-clean" type="button" title="Voir l'affiche seule" aria-label="Voir l'affiche seule"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.8 10S5 4.5 10 4.5 18.2 10 18.2 10 15 15.5 10 15.5 1.8 10 1.8 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="al">Aperçu</span></button>
+        <button class="abtn edit" id="btn-edit" type="button" aria-pressed="false" title="Modifier l'affiche : déplacer la carte, l'illustration, les textes, poser le repère"><svg class="ie" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1-4L13.5 3.5a2.1 2.1 0 0 1 3 3L7 16l-4 1zM12 5l3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><svg class="id" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="al" id="btn-edit-text">Modifier</span></button>
+        <button class="abtn" type="button" id="btn-undo" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h9a5 5 0 0 1 0 10H8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="abtn" type="button" id="btn-redo" aria-label="Rétablir" title="Rétablir (Ctrl+Maj+Z)" disabled><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="m13 4 4 4-4 4M17 8H8a5 5 0 0 0 0 10h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="abtn compare" id="btn-compare" type="button" aria-pressed="false" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16" stroke="currentColor" stroke-width="1.8"/><rect x="2.5" y="4" width="15" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 5h6.5v10H3.5z" fill="currentColor" opacity=".35"/></svg><span class="al" aria-hidden="true">Comparer</span><span class="sr-only cmp-text">Maintenir pour comparer</span></button>
+        <button class="btn pri abnext" id="btn-next" type="button"><span><span class="nxp" id="btn-next-pre">Suivant : </span><span id="btn-next-text">Repère</span></span><svg class="nxa" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
     </div>
   </aside>
 </div>
-<dialog class="modal sheet" id="about" aria-labelledby="aboutTitle"><div class="box" id="about-root"></div></dialog>
-<dialog class="modal sheet" id="consent" aria-labelledby="consentTitle"><div class="box">
-  <h2 id="consentTitle">Afficher la carte ?</h2>
+<dialog class="modal sheet" id="about" aria-labelledby="about-title"><div class="box" id="about-root"></div></dialog>
+<dialog class="modal sheet" id="consent" aria-labelledby="consent-title"><div class="box">
+  <h2 id="consent-title">Afficher la carte ?</h2>
   <p>Le fond de carte vient d'<b>OpenFreeMap</b> : l'afficher lui transmet votre adresse IP. Rien d'autre n'est envoyé, ni cookie ni mesure d'audience.</p>
   <details><summary>En savoir plus</summary><p>La recherche d'adresse (<b>Nominatim</b>), utilisée seulement à votre demande, reçoit aussi votre adresse IP. Les pistes Wikipédia de l'étape L'allure, désactivées par défaut, ne sont demandées qu'à votre demande, avec ce même accord. Votre choix est mémorisé dans ce navigateur et reste modifiable dans « À propos et dépannage ».</p></details>
-  <div class="row"><button class="btn pri" id="bConsentYes" type="button" autofocus>Afficher la carte</button><button class="btn" id="bConsentFile" type="button">Travailler hors ligne</button></div>
+  <div class="row"><button class="btn pri" id="btn-consent-yes" type="button" autofocus>Afficher la carte</button><button class="btn" id="btn-consent-file" type="button">Travailler hors ligne</button></div>
 </div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="busy" role="status" aria-live="polite"><div class="spin" aria-hidden="true"></div><div id="busyTxt">Génération de l'affiche…</div></div>
+<div id="busy" role="status" aria-live="polite"><div class="spin" aria-hidden="true"></div><div id="busy-text">Génération de l'affiche…</div></div>
 <dialog class="modal" id="mockup" aria-label="Aperçu au mur"><div class="box">
-  <canvas id="mockCv"></canvas>
-  <div class="chips" id="mockWalls" aria-label="Couleur du mur"></div>
-  <div class="chips" id="mockFrames" aria-label="Cadre"></div>
-  <label class="tog">Passe-partout<input type="checkbox" id="mockMat"></label>
-  <div class="row"><button class="btn pri" type="button" id="mockDl">Télécharger l'aperçu</button></div>
-  <button class="btn" type="button" id="mockClose">Fermer</button>
+  <canvas id="mock-cv"></canvas>
+  <div class="chips" id="mock-walls" aria-label="Couleur du mur"></div>
+  <div class="chips" id="mock-frames" aria-label="Cadre"></div>
+  <label class="tog">Passe-partout<input type="checkbox" id="mock-mat"></label>
+  <div class="row"><button class="btn pri" type="button" id="mock-dl">Télécharger l'aperçu</button></div>
+  <button class="btn" type="button" id="mock-close">Fermer</button>
 </div></dialog>
 
 <!-- Application : module ES (src/app/main.ts), réuni en un script par le build (scripts/build.mjs) ; site servi en http(s), GitHub Pages compris -->

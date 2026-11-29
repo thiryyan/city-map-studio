@@ -18,9 +18,9 @@ export function Review() {
   const L = changesPanel.list(), [sure, setSure] = useState(false), timer = useRef(0);
   const label = (id: string) => STEPS.find(s => s.id === id)?.label ?? id;
   return <>
-    <h2 class="sec" id="hChanges">Relecture : ce qui a changé</h2>
-    <p class="hint" id="changesHint">Réglages qui s'écartent des valeurs par défaut, par partie (le lieu, le cadrage et vos textes ne sont jamais comptés). « Voir » ouvre le réglage ; « Réinitialiser » ne rétablit que cette partie, et « Annuler » revient en arrière.</p>
-    <ul class="changes" id="changesList" aria-labelledby="hChanges">
+    <h2 class="sec" id="h-changes">Relecture : ce qui a changé</h2>
+    <p class="hint" id="changes-hint">Réglages qui s'écartent des valeurs par défaut, par partie (le lieu, le cadrage et vos textes ne sont jamais comptés). « Voir » ouvre le réglage ; « Réinitialiser » ne rétablit que cette partie, et « Annuler » revient en arrière.</p>
+    <ul class="changes" id="changes-list" aria-labelledby="h-changes">
       {L.map(({g, items}) => <li key={g.id}>
         <div class="cg"><span class="ctab">{label(g.tab)}</span><b>{g.name}</b><small>{items.join(' · ')}</small></div>
         <div class="acts">
@@ -28,8 +28,8 @@ export function Review() {
           <button type="button" class="btn sm" data-reset={g.id} aria-label={'Réinitialiser : ' + g.name} onClick={() => changesPanel.reset(g.id)}>Réinitialiser</button></div>
       </li>)}
     </ul>
-    <p class="hint" id="changesEmpty" hidden={L.length > 0}>Aucun réglage modifié : l'affiche suit les valeurs par défaut.</p>
-    <button class={'btn wide' + (sure ? ' confirm' : '')} id="bReset" type="button" title="Revenir à tous les réglages par défaut, lieu et textes compris"
+    <p class="hint" id="changes-empty" hidden={L.length > 0}>Aucun réglage modifié : l'affiche suit les valeurs par défaut.</p>
+    <button class={'btn wide' + (sure ? ' confirm' : '')} id="btn-reset" type="button" title="Revenir à tous les réglages par défaut, lieu et textes compris"
       onClick={() => { clearTimeout(timer.current); if (!sure) { setSure(true); timer.current = window.setTimeout(() => setSure(false), 4000); return; } setSure(false); resetAll(); }}>{sure ? 'Confirmer ?' : 'Tout réinitialiser'}</button>
   </>;
 }
@@ -37,8 +37,8 @@ export function Review() {
 /** Bouton d'export : bloqué tant que l'illustration n'est pas importée */
 export function ExportButton({dims, dpi}: {dims: string; dpi: string}) {
   const b = exportBlocked.value;
-  return <button class="btn pri" id="bExport" type="button" disabled={b.off} title={b.title || undefined} onClick={() => { void exportPoster(); }}>
-    <span>Exporter l'affiche HD<span class="xl" id="exportDims">&nbsp;· {dims}</span><span class="nw" id="exportDpi">&nbsp;· {dpi}</span></span></button>;
+  return <button class="btn pri" id="btn-export" type="button" disabled={b.off} title={b.title || undefined} onClick={() => { void exportPoster(); }}>
+    <span>Exporter l'affiche HD<span class="xl" id="export-dims">&nbsp;· {dims}</span><span class="nw" id="export-dpi">&nbsp;· {dpi}</span></span></button>;
 }
 
 /** Résultat de l'export : aperçu, informations, téléchargement, partage */
@@ -46,12 +46,12 @@ export function ExportResultView() {
   const r = exportResult.value, dl = useRef<HTMLAnchorElement>(null);
   useEffect(() => { if (r) { dl.current?.focus({preventScroll: true}); document.getElementById('result')?.scrollIntoView?.({block: 'nearest'}); } }, [r?.href]);
   return <div class="result" id="result" hidden={!r} role="region" aria-label="Affiche exportée">
-    <img id="resImg" alt="Aperçu de l'affiche exportée" src={r?.img} />
-    <div class="hint" id="resInfo">{r?.info}</div>
+    <img id="result-img" alt="Aperçu de l'affiche exportée" src={r?.img} />
+    <div class="hint" id="result-info">{r?.info}</div>
     <div class="hint">Si le téléchargement ne démarre pas, faites un appui long sur l'image puis « Enregistrer l'image ».</div>
-    <div class="row"><a class="btn pri" id="resDl" ref={dl} href={r?.href} download={r?.name}>Télécharger</a>
-      <button class="btn" id="resShare" type="button" hidden={!r?.share} onClick={() => r?.share?.()}>Partager</button></div>
-    <button class="btn sm" id="resClose" type="button" onClick={() => { exportResult.value = null; document.getElementById('bExport')?.focus(); }}>Masquer l'aperçu</button>
+    <div class="row"><a class="btn pri" id="result-dl" ref={dl} href={r?.href} download={r?.name}>Télécharger</a>
+      <button class="btn" id="result-share" type="button" hidden={!r?.share} onClick={() => r?.share?.()}>Partager</button></div>
+    <button class="btn sm" id="result-close" type="button" onClick={() => { exportResult.value = null; document.getElementById('btn-export')?.focus(); }}>Masquer l'aperçu</button>
   </div>;
 }
 
@@ -75,18 +75,18 @@ function SaveItem({e}: {e: ReturnType<typeof savesState.peek>[number]}) {
 export function Saves() {
   const list = savesState.value, name = saveNameDraft.value, ask = replaceAsk.value;
   return <>
-    <h2 class="sec" id="savesTitle">Mes affiches</h2>
+    <h2 class="sec" id="saves-title">Mes affiches</h2>
     <p class="hint">Enregistrez la configuration de l'affiche (lieu, cadrage, textes, style, effets) pour la retrouver plus tard. Les affiches restent dans ce navigateur ; téléchargez-les en fichier pour les garder ailleurs ou les ouvrir sur un autre appareil. Les données importées (moteur Fichier) ne sont pas incluses.</p>
-    <form id="saveForm" class="row" onSubmit={e => { e.preventDefault(); void saveCurrent(name); }}>
-      <input type="text" id="saveName" class="grow" maxLength={80} aria-label="Nom de l'affiche à enregistrer" placeholder="Nom de l'affiche" autocomplete="off" value={name}
+    <form id="save-form" class="row" onSubmit={e => { e.preventDefault(); void saveCurrent(name); }}>
+      <input type="text" id="save-name" class="grow" maxLength={80} aria-label="Nom de l'affiche à enregistrer" placeholder="Nom de l'affiche" autocomplete="off" value={name}
         onInput={e => { saveNameDraft.value = (e.currentTarget as HTMLInputElement).value; replaceAsk.value = null; }} />
       <button class="btn pri" type="submit">Enregistrer</button></form>
-    {ask && <div class="depnote" role="alertdialog" aria-labelledby="replaceMsg" id="replaceAsk"><span id="replaceMsg">Une autre affiche s'appelle déjà « {ask} ». La remplacer par l'affiche en cours ?</span>
-      <button type="button" class="btn sm on" id="bReplaceYes" onClick={() => { void saveCurrent(ask, true); }}>Remplacer</button>
-      <button type="button" class="btn sm" id="bReplaceNo" onClick={() => { replaceAsk.value = null; }}>Annuler</button></div>}
-    {list.length >= SAVES_MAX - 5 && <p class="hint" id="savesLimit" role="status">{list.length >= SAVES_MAX ? `Limite atteinte : ${SAVES_MAX} affiches. Supprimez-en une pour en enregistrer une autre.` : `${list.length} affiches sur ${SAVES_MAX} : la limite approche. Téléchargez ou supprimez celles dont vous n'avez plus besoin.`}</p>}
-    <ul class="saves" id="savesList" aria-label="Affiches enregistrées">{list.map(e => <SaveItem key={e.id} e={e} />)}</ul>
-    <p class="hint" id="savesEmpty" hidden={list.length > 0}>Aucune affiche enregistrée pour l'instant. Astuce : Ctrl + S (⌘ + S) enregistre l'affiche en cours.</p>
+    {ask && <div class="depnote" role="alertdialog" aria-labelledby="replace-msg" id="replace-ask"><span id="replace-msg">Une autre affiche s'appelle déjà « {ask} ». La remplacer par l'affiche en cours ?</span>
+      <button type="button" class="btn sm on" id="btn-replace-yes" onClick={() => { void saveCurrent(ask, true); }}>Remplacer</button>
+      <button type="button" class="btn sm" id="btn-replace-no" onClick={() => { replaceAsk.value = null; }}>Annuler</button></div>}
+    {list.length >= SAVES_MAX - 5 && <p class="hint" id="saves-limit" role="status">{list.length >= SAVES_MAX ? `Limite atteinte : ${SAVES_MAX} affiches. Supprimez-en une pour en enregistrer une autre.` : `${list.length} affiches sur ${SAVES_MAX} : la limite approche. Téléchargez ou supprimez celles dont vous n'avez plus besoin.`}</p>}
+    <ul class="saves" id="saves-list" aria-label="Affiches enregistrées">{list.map(e => <SaveItem key={e.id} e={e} />)}</ul>
+    <p class="hint" id="saves-empty" hidden={list.length > 0}>Aucune affiche enregistrée pour l'instant. Astuce : Ctrl + S (⌘ + S) enregistre l'affiche en cours.</p>
   </>;
 }
 
@@ -96,18 +96,18 @@ export function FilesAndShare() {
   void doc;
   return <>
     <h3>Zone de sécurité</h3>
-    <label class="tog">Afficher la zone de sécurité (5 mm du bord, imprimante de bureau)<input type="checkbox" id="safeTog" /></label>
-    <p class="hint" id="safeWarn" aria-live="polite"></p>
+    <label class="tog">Afficher la zone de sécurité (5 mm du bord, imprimante de bureau)<input type="checkbox" id="safe-tog" /></label>
+    <p class="hint" id="safe-warn" aria-live="polite"></p>
     <h3>Fichier de configuration</h3>
-    <div class="row"><button class="btn grow" type="button" id="bCfgExport" onClick={() => { void downloadConfig(null); }}>Télécharger l'affiche en cours</button>
-      <label class="btn grow">Ouvrir un fichier<input type="file" id="cfgIn" accept=".json,application/json" hidden onChange={e => { const t = e.currentTarget as HTMLInputElement; if (t.files?.[0]) void importConfigFile(t.files[0]); t.value = ''; }} /></label></div>
-    <button class="btn wide" type="button" id="bSavesBackup" disabled={!list.length} onClick={() => { void downloadBackup(); }}>Sauvegarder toutes mes affiches dans un fichier</button>
-    <label class="tog">Inclure les illustrations dans les fichiers<input type="checkbox" id="cfgImg" checked={includeImages.value} onChange={e => { includeImages.value = (e.currentTarget as HTMLInputElement).checked; }} /></label>
+    <div class="row"><button class="btn grow" type="button" id="btn-cfg-export" onClick={() => { void downloadConfig(null); }}>Télécharger l'affiche en cours</button>
+      <label class="btn grow">Ouvrir un fichier<input type="file" id="cfg-in" accept=".json,application/json" hidden onChange={e => { const t = e.currentTarget as HTMLInputElement; if (t.files?.[0]) void importConfigFile(t.files[0]); t.value = ''; }} /></label></div>
+    <button class="btn wide" type="button" id="btn-saves-backup" disabled={!list.length} onClick={() => { void downloadBackup(); }}>Sauvegarder toutes mes affiches dans un fichier</button>
+    <label class="tog">Inclure les illustrations dans les fichiers<input type="checkbox" id="cfg-img" checked={includeImages.value} onChange={e => { includeImages.value = (e.currentTarget as HTMLInputElement).checked; }} /></label>
     <p class="hint">Les affiches illustrées gardent leur image dans ce navigateur. Incluse dans le fichier, elle voyage avec lui (fichier plus lourd) ; sinon, il faudra la réimporter sur un autre appareil. Le lien partagé ne contient jamais l'image.</p>
     <h3>Partager par lien</h3>
-    <button class="btn wide" type="button" id="bShare" onClick={() => { void shareLink(); }}>Copier le lien de l'affiche</button>
-    <div id="shareBox" hidden={!url}><input type="text" id="shareOut" readOnly aria-label="Lien de l'affiche" value={url} /><p class="hint">Le lien contient le lieu, les textes et les réglages, encodés dans l'adresse : rien n'est envoyé à un serveur. Partagez-le seulement avec des personnes de confiance.</p></div>
+    <button class="btn wide" type="button" id="btn-share" onClick={() => { void shareLink(); }}>Copier le lien de l'affiche</button>
+    <div id="share-box" hidden={!url}><input type="text" id="share-out" readOnly aria-label="Lien de l'affiche" value={url} /><p class="hint">Le lien contient le lieu, les textes et les réglages, encodés dans l'adresse : rien n'est envoyé à un serveur. Partagez-le seulement avec des personnes de confiance.</p></div>
     {/* Emplacement réservé aux Séries (lot 3) */}
-    <div id="seriesSlot" hidden></div>
+    <div id="series-slot" hidden></div>
   </>;
 }

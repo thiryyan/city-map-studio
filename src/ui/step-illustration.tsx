@@ -42,24 +42,24 @@ const COMPOS: [string, string, string, preact.ComponentChildren][] = [
 /** Choix de la composition et réglages de ses formes */
 function Compo(_: {rev: number}) {
   const M = parts.illustration.value.mix;
-  return <div id="illusCompo" hidden={IS.step !== 'compo'}>
+  return <div id="illustration-compo" hidden={IS.step !== 'compo'}>
     <h3>Composition</h3>
-    <div class="compos" id="compoSeg" role="group" aria-label="Composition de l'affiche">
+    <div class="compos" id="compo-seg" role="group" aria-label="Composition de l'affiche">
       {COMPOS.map(([k, n, d, ico]) => <button type="button" key={k} data-v={k} class={M.compo === k ? 'on' : ''} aria-pressed={M.compo === k} onClick={() => setMix('compo', k)}>{ico}{n}<small>{d}</small></button>)}
     </div>
-    <div id="hbOpts" hidden={M.compo !== 'stacked'}>
+    <div id="hb-opts" hidden={M.compo !== 'stacked'}>
       <h3>Partage de l'affiche</h3>
-      <Segmented id="mixSplitSeg" label="Part de l'illustration" value={M.split} onChange={v => setMix('split', v)} options={[{value: 'half', label: 'Moitié · moitié'}, {value: 'two-thirds', label: 'Deux tiers · un tiers'}]} />
+      <Segmented id="mix-split-seg" label="Part de l'illustration" value={M.split} onChange={v => setMix('split', v)} options={[{value: 'half', label: 'Moitié · moitié'}, {value: 'two-thirds', label: 'Deux tiers · un tiers'}]} />
     </div>
-    <div id="medOpts" hidden={M.compo !== 'medallion'}>
+    <div id="med-opts" hidden={M.compo !== 'medallion'}>
       <h3>Forme de la carte</h3>
-      <Segmented id="mixShapeSeg" label="Forme de la carte" value={M.shape} onChange={v => setMix('shape', v)} options={[{value: 'circle', label: 'Rond'}, {value: 'heart', label: 'Cœur'}, {value: 'arch', label: 'Arche'}]} />
+      <Segmented id="mix-shape-seg" label="Forme de la carte" value={M.shape} onChange={v => setMix('shape', v)} options={[{value: 'circle', label: 'Rond'}, {value: 'heart', label: 'Cœur'}, {value: 'arch', label: 'Arche'}]} />
       <h3>Position de la carte</h3>
-      <Segmented id="mixPosSeg" label="Position de la carte" value={M.pos} onChange={v => setMix('pos', v)} options={[{value: 'top', label: 'Haut'}, {value: 'middle', label: 'Centre'}, {value: 'bottom', label: 'Bas'}]} />
+      <Segmented id="mix-pos-seg" label="Position de la carte" value={M.pos} onChange={v => setMix('pos', v)} options={[{value: 'top', label: 'Haut'}, {value: 'middle', label: 'Centre'}, {value: 'bottom', label: 'Bas'}]} />
     </div>
-    <div class="cur mt10"><b>Transmis au prompt</b><span class="mono" id="compoPrompt">{'« ' + compoLine(doc) + ' »'}</span></div>
+    <div class="cur mt10"><b>Transmis au prompt</b><span class="mono" id="compo-prompt">{'« ' + compoLine(doc) + ' »'}</span></div>
     <p class="hint">Couleurs de la carte d'après l'illustration : étape L'allure, « Couleurs d'après une image ». Dans l'autre sens, la palette « Thème de l'affiche » de l'étape Prompt transmet à l'IA les couleurs de la carte.</p>
-    <button class="btn wide mt8" type="button" id="bToPrompt" onClick={() => setStep('prompt')}>Étape suivante : le prompt</button>
+    <button class="btn wide mt8" type="button" id="btn-to-prompt" onClick={() => setStep('prompt')}>Étape suivante : le prompt</button>
   </div>;
 }
 
@@ -75,49 +75,49 @@ function Prompt(_: {rev: number}) {
   const T = posOf(), d = exportSpec(), copy = async () => {
     const msg = 'Prompt copié : collez-le dans ChatGPT ou Gemini';
     try { await navigator.clipboard.writeText(text); toast(msg); }
-    catch (_) { const o = document.getElementById('promptOut') as HTMLTextAreaElement; o.focus(); o.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (__) { /* refusé */ }
+    catch (_) { const o = document.getElementById('prompt-out') as HTMLTextAreaElement; o.focus(); o.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (__) { /* refusé */ }
       toast(ok ? msg : 'Copie refusée par le navigateur : le prompt est sélectionné, copiez-le (Ctrl + C)', !ok); }
   };
-  return <div id="illusPrompt" hidden={IS.step !== 'prompt'}>
+  return <div id="illustration-prompt" hidden={IS.step !== 'prompt'}>
     <p class="hint">L'illustration est créée par l'IA de votre choix (ChatGPT, Gemini…) : l'application rédige la demande, vous l'y collez, puis vous importez l'image obtenue à l'étape 2.</p>
     <h3>Pistes à proposer à l'IA <small class="opt">facultatif</small></h3>
-    <div class="chips" id="pisteChips" role="group" aria-label="Pistes">
+    <div class="chips" id="lead-chips" role="group" aria-label="Pistes">
       <button type="button" class={'chip' + (!P.hints.length ? ' on' : '')} aria-pressed={!P.hints.length} onClick={() => setHints([])}>L’IA propose</button>
       {P.hints.map(p => <button type="button" key={p} class="chip on" aria-pressed="true" aria-label={`Retirer la piste « ${p} »`} onClick={() => setHints(P.hints.filter(x => x !== p))}>{p}<span class="x" aria-hidden="true"> ✕</span></button>)}
     </div>
-    <button class="btn wide mt8" type="button" id="bScanPistes" disabled={pistesBusy.value} onClick={scanPistes}>{ICON_SCAN}<span>{pistesBusy.value ? 'Lecture de la carte…' : 'Trouver des pistes dans la carte'}</span></button>
-    <div class="chips mt8" id="pisteSugg" role="group" aria-label="Pistes trouvées dans la carte" hidden={!sug.length}>
+    <button class="btn wide mt8" type="button" id="btn-scan-leads" disabled={pistesBusy.value} onClick={scanPistes}>{ICON_SCAN}<span>{pistesBusy.value ? 'Lecture de la carte…' : 'Trouver des pistes dans la carte'}</span></button>
+    <div class="chips mt8" id="lead-sugg" role="group" aria-label="Pistes trouvées dans la carte" hidden={!sug.length}>
       {sug.map(x => <button type="button" key={x} class="chip" aria-label={`Ajouter la piste « ${x} »`}
         onClick={() => { if (P.hints.length < C.PISTES_MAX && !P.hints.includes(x)) setHints([...P.hints, x]); else toast(`${C.PISTES_MAX} pistes au plus`, true); }}>{'+ ' + x}</button>)}
     </div>
     <p class="hint">Monuments, cours d'eau, sommets et paysages autour du lieu, lus dans la carte (avec le moteur Fichier : dans les données importées). Touchez une piste pour l'ajouter.</p>
-    <label class="tog mt8">Chercher aussi dans Wikipédia<input type="checkbox" id="wikiOn" checked={IS.wikiOn}
+    <label class="tog mt8">Chercher aussi dans Wikipédia<input type="checkbox" id="wiki-on" checked={IS.wikiOn}
       onChange={e => { const on = (e.currentTarget as HTMLInputElement).checked;
         if (!on) { wiki.cancel(); setWiki(false); return; }
         if (needConsent(() => setWiki(true))) setWiki(true); else (e.currentTarget as HTMLInputElement).checked = false; }} /></label>
-    <div id="wikiBox" hidden={!IS.wikiOn}>
-      <button class="btn wide mt6" type="button" id="bWikiPistes" disabled={!online || IS.wikiBusy} onClick={scanWiki}>{ICON_WIKI}<span>{IS.wikiBusy ? 'Recherche dans Wikipédia…' : 'Lieux remarquables (Wikipédia)'}</span></button>
-      <p class="hint" id="wikiHint" aria-live="polite">{IS.wikiBusy ? 'Recherche en cours (10 s au plus)…' : !online ? 'Hors ligne : la recherche Wikipédia reviendra avec le réseau ; les pistes de la carte restent disponibles.' : 'Articles de Wikipédia situés autour du lieu, classés par notoriété.'}</p>
+    <div id="wiki-box" hidden={!IS.wikiOn}>
+      <button class="btn wide mt6" type="button" id="btn-wiki-leads" disabled={!online || IS.wikiBusy} onClick={scanWiki}>{ICON_WIKI}<span>{IS.wikiBusy ? 'Recherche dans Wikipédia…' : 'Lieux remarquables (Wikipédia)'}</span></button>
+      <p class="hint" id="wiki-hint" aria-live="polite">{IS.wikiBusy ? 'Recherche en cours (10 s au plus)…' : !online ? 'Hors ligne : la recherche Wikipédia reviendra avec le réseau ; les pistes de la carte restent disponibles.' : 'Articles de Wikipédia situés autour du lieu, classés par notoriété.'}</p>
     </div>
-    <p class="hint" id="wikiPriv">Option désactivée par défaut. Activée, elle envoie à Wikipédia (fr.wikipedia.org) les seules coordonnées du lieu, avec votre adresse IP ; les lieux les plus connus alentour sont proposés comme pistes.</p>
-    <form class="row mt8" id="pisteForm" autocomplete="off" onSubmit={e => { e.preventDefault(); const v = draft.replace(/\s+/g, ' ').trim().slice(0, 80);
+    <p class="hint" id="wiki-priv">Option désactivée par défaut. Activée, elle envoie à Wikipédia (fr.wikipedia.org) les seules coordonnées du lieu, avec votre adresse IP ; les lieux les plus connus alentour sont proposés comme pistes.</p>
+    <form class="row mt8" id="lead-form" autocomplete="off" onSubmit={e => { e.preventDefault(); const v = draft.replace(/\s+/g, ' ').trim().slice(0, 80);
       if (v && !P.hints.includes(v) && P.hints.length < C.PISTES_MAX) setHints([...P.hints, v]); setDraft(''); }}>
-      <input class="grow" type="text" id="pisteIn" maxLength={80} enterkeyhint="done" aria-label="Ajouter une piste" placeholder="Château, port, vignobles…" value={draft} disabled={P.hints.length >= C.PISTES_MAX} onInput={e => setDraft((e.currentTarget as HTMLInputElement).value)} />
+      <input class="grow" type="text" id="lead-in" maxLength={80} enterkeyhint="done" aria-label="Ajouter une piste" placeholder="Château, port, vignobles…" value={draft} disabled={P.hints.length >= C.PISTES_MAX} onInput={e => setDraft((e.currentTarget as HTMLInputElement).value)} />
       <button class="btn" type="submit">Ajouter</button></form>
     <h3>Moment de la journée</h3>
-    <Segmented id="momentSeg" wrap label="Moment de la journée" value={P.moment} onChange={v => set('moment', v)} options={C.MOMENTS.map(([k, n]) => ({value: k, label: n}))} />
+    <Segmented id="moment-seg" wrap label="Moment de la journée" value={P.moment} onChange={v => set('moment', v)} options={C.MOMENTS.map(([k, n]) => ({value: k, label: n}))} />
     <h3>Saison</h3>
-    <Segmented id="saisonSeg" wrap label="Saison" value={P.season} onChange={v => set('season', v)} options={C.SEASONS.map(([k, n]) => ({value: k, label: n}))} />
+    <Segmented id="season-seg" wrap label="Saison" value={P.season} onChange={v => set('season', v)} options={C.SEASONS.map(([k, n]) => ({value: k, label: n}))} />
     <h3>Palette</h3>
-    <Segmented id="paletteSeg" label="Palette" value={P.palette} onChange={v => set('palette', v)} options={[{value: 'ai', label: "Proposée par l'IA"}, {value: 'theme', label: "Thème de l'affiche"}, {value: 'photo', label: "D'une photo"}]} />
+    <Segmented id="palette-seg" label="Palette" value={P.palette} onChange={v => set('palette', v)} options={[{value: 'ai', label: "Proposée par l'IA"}, {value: 'theme', label: "Thème de l'affiche"}, {value: 'photo', label: "D'une photo"}]} />
     <h3>Langue du prompt</h3>
-    <Segmented id="langSeg" label="Langue du prompt" value={P.lang} onChange={v => set('lang', v)} options={[{value: 'fr', label: 'Français'}, {value: 'en', label: 'English'}]} />
-    <p class="hint" id="promptInfo" aria-live="polite">{shown ? `Format demandé : ${d.name} ${doc.output.orientation === 'landscape' ? 'paysage' : 'portrait'} · zone du titre : ${POS_NAMES[titleRC(T)[0]]}, ${COL_NAMES[titleRC(T)[1]]} (étape L’allure, Mise en page).` : ''}</p>
-    <h3><label for="promptOut">Prompt</label></h3>
-    <textarea id="promptOut" class="prompt" readOnly rows={8} value={text}></textarea>
-    <button class="btn pri wide mt8" id="bCopyPrompt" type="button" onClick={copy}>{ICON_COPY}Copier le prompt</button>
+    <Segmented id="lang-seg" label="Langue du prompt" value={P.lang} onChange={v => set('lang', v)} options={[{value: 'fr', label: 'Français'}, {value: 'en', label: 'English'}]} />
+    <p class="hint" id="prompt-info" aria-live="polite">{shown ? `Format demandé : ${d.name} ${doc.output.orientation === 'landscape' ? 'paysage' : 'portrait'} · zone du titre : ${POS_NAMES[titleRC(T)[0]]}, ${COL_NAMES[titleRC(T)[1]]} (étape L’allure, Mise en page).` : ''}</p>
+    <h3><label for="prompt-out">Prompt</label></h3>
+    <textarea id="prompt-out" class="prompt" readOnly rows={8} value={text}></textarea>
+    <button class="btn pri wide mt8" id="btn-copy-prompt" type="button" onClick={copy}>{ICON_COPY}Copier le prompt</button>
     <p class="hint">Collez-le dans ChatGPT ou Gemini et répondez à ses questions. L'IA doit livrer une image sans aucun texte ni marge : le titre est posé ensuite par l'application.</p>
-    <button class="btn wide mt8" type="button" id="bToImage" onClick={() => { setStep('image'); setTimeout(() => panelScroll.to(document.getElementById('illusDrop'), 'nearest'), 30); }}>J'ai mon image : l'importer</button>
+    <button class="btn wide mt8" type="button" id="btn-to-image" onClick={() => { setStep('image'); setTimeout(() => panelScroll.to(document.getElementById('illustration-drop'), 'nearest'), 30); }}>J'ai mon image : l'importer</button>
   </div>;
 }
 
@@ -137,40 +137,40 @@ function Image(_: {rev: number}) {
   const field = (k: string, v: unknown, el?: HTMLInputElement) => applyField(k, v, el);
   const sgn = (v: number) => (v > 0 ? '+' : '') + v;
   const set = (patch: Record<string, unknown>) => { update(s => Object.assign(s.illustration, patch)); redraw(); saveState(); };
-  return <div id="illusImage" hidden={IS.step !== 'image'}>
-    <div class="drop" id="illusDrop" hidden={has}>
+  return <div id="illustration-image" hidden={IS.step !== 'image'}>
+    <div class="drop" id="illustration-drop" hidden={has}>
       <p class="kbonly"><b>Glissez votre image ici</b><br />ou collez-la (Ctrl + V) · PNG, JPEG ou WebP</p>
       <p class="touchonly"><b>Importez l'image obtenue</b><br />copiée dans votre IA, ou enregistrée dans vos photos · PNG, JPEG ou WebP</p>
-      <div class="droprow"><button class="btn" type="button" id="bIllusPaste" hidden={!canRead} onClick={pasteImage}>{ICON_PASTE}Coller l'image</button>
-        <label class="btn">Choisir un fichier<input type="file" id="illusIn" accept={FILE_TYPES} hidden onChange={e => { const t = e.currentTarget as HTMLInputElement; if (t.files?.[0]) void importFile(t.files[0]); t.value = ''; }} /></label></div>
+      <div class="droprow"><button class="btn" type="button" id="btn-illustration-paste" hidden={!canRead} onClick={pasteImage}>{ICON_PASTE}Coller l'image</button>
+        <label class="btn">Choisir un fichier<input type="file" id="illustration-in" accept={FILE_TYPES} hidden onChange={e => { const t = e.currentTarget as HTMLInputElement; if (t.files?.[0]) void importFile(t.files[0]); t.value = ''; }} /></label></div>
     </div>
-    <div class="illusfile" id="illusFile" hidden={!has}>
-      <img id="illusThumb" alt="Miniature de l'illustration importée" src={src || undefined} />
-      <div class="grow"><span id="illusName">{img?.name}</span><small id="illusInfo">{img ? `${img.w} × ${img.h} px · ${Math.max(1, Math.round(img.size / 1024)).toLocaleString('fr-FR')} Ko` : ''}</small></div>
-      <label class="btn sm">Remplacer<input type="file" id="illusIn2" accept={FILE_TYPES} hidden onChange={e => { const t = e.currentTarget as HTMLInputElement; if (t.files?.[0]) void importFile(t.files[0]); t.value = ''; }} /></label>
-      <button class="btn sm" type="button" id="bIllusDel" aria-label="Retirer l'image" onClick={removeImage}>✕</button>
+    <div class="illusfile" id="illustration-file" hidden={!has}>
+      <img id="illustration-thumb" alt="Miniature de l'illustration importée" src={src || undefined} />
+      <div class="grow"><span id="illustration-name">{img?.name}</span><small id="illustration-info">{img ? `${img.w} × ${img.h} px · ${Math.max(1, Math.round(img.size / 1024)).toLocaleString('fr-FR')} Ko` : ''}</small></div>
+      <label class="btn sm">Remplacer<input type="file" id="illustration-in2" accept={FILE_TYPES} hidden onChange={e => { const t = e.currentTarget as HTMLInputElement; if (t.files?.[0]) void importFile(t.files[0]); t.value = ''; }} /></label>
+      <button class="btn sm" type="button" id="btn-illustration-del" aria-label="Retirer l'image" onClick={removeImage}>✕</button>
     </div>
-    <p class="fitnote" id="illusMissing" role="status" hidden={!(IS.missing && want)}>{IS.missing && want ? `Illustration introuvable dans ce navigateur : « ${want.name} » (${want.w} × ${want.h} px). Réimportez-la : elle a pu être effacée par le navigateur, ou l’affiche vient d’un autre appareil.` : ''}</p>
-    <p class="fitnote" id="illusErr" role="alert">{illusError.value}</p>
-    <div id="illusTools" hidden={!has}>
+    <p class="fitnote" id="illustration-missing" role="status" hidden={!(IS.missing && want)}>{IS.missing && want ? `Illustration introuvable dans ce navigateur : « ${want.name} » (${want.w} × ${want.h} px). Réimportez-la : elle a pu être effacée par le navigateur, ou l’affiche vient d’un autre appareil.` : ''}</p>
+    <p class="fitnote" id="illustration-err" role="alert">{illusError.value}</p>
+    <div id="illustration-tools" hidden={!has}>
       <h3>Qualité d'impression</h3>
-      <ul class="quality" id="illusQuality" aria-label="Qualité d'impression par format">
+      <ul class="quality" id="illustration-quality" aria-label="Qualité d'impression par format">
         {q.map(f => <li key={f.key} class={'q ' + f.grade + (f.key === cur ? ' cur' : '')}><span class="qi" aria-hidden="true">{icon[f.grade]}</span><b>{f.name}</b>
           <span>{`${GRADES[f.grade]} · ${f.dpi} ppp${I.upscale ? ' (lissée ×2)' : ''}${f.key === cur ? ' · format choisi' : ''}`}</span></li>)}
       </ul>
       <Toggle dataK="illustration.upscale" label="Agrandir ×2 dans le navigateur" checked={!!I.upscale} onChange={(v, el) => field('illustration.upscale', v, el)} />
-      <p class="hint" id="illusRatio">{img ? (I.fit === 'cover' ? (pct > 1 ? `Recadrage automatique : ${pct} % de l'image hors de l'affiche.` : 'Proportions de l’image conformes à l’affiche.')
+      <p class="hint" id="illustration-ratio">{img ? (I.fit === 'cover' ? (pct > 1 ? `Recadrage automatique : ${pct} % de l'image hors de l'affiche.` : 'Proportions de l’image conformes à l’affiche.')
         : (pct > 1 ? `Image entière : bandes de ${pct} % de la couleur du fond.` : 'Proportions de l’image conformes à l’affiche.')) + ' Agrandir ne crée pas de détails : pour un grand format, demandez à l’IA sa plus haute résolution.' : ''}</p>
-      <h3 id="hIllusCrop">Cadrage</h3>
-      <Segmented id="illusFitSeg" label="Cadrage de l'image" value={I.fit} onChange={v => set({fit: v, ox: 0, oy: 0})} options={[{value: 'cover', label: "Remplir l'affiche"}, {value: 'contain', label: 'Image entière'}]} />
-      <Slider id="sIllusZoom" outId="oIllusZoom" dataK="illustration.zoom" label="Zoom" min={30} max={300} step={5} value={I.zoom} format={v => v + ' %'} onInput={v => field('illustration.zoom', v)} />
-      <div class="row"><p class="hint grow">Glissez l'image sur l'aperçu pour la déplacer.</p><button class="btn sm" type="button" id="bIllusCenter" onClick={recenter}>Recentrer</button></div>
-      <h3 id="hIllusFx">Retouches</h3>
-      <Slider id="sIllusBright" outId="oIllusBright" dataK="illustration.bright" label="Luminosité" min={-50} max={50} value={I.bright} format={sgn} onInput={v => field('illustration.bright', v)} />
-      <Slider id="sIllusContrast" outId="oIllusContrast" dataK="illustration.contrast" label="Contraste" min={-50} max={50} value={I.contrast} format={sgn} onInput={v => field('illustration.contrast', v)} />
-      <Slider id="sIllusSatur" outId="oIllusSatur" dataK="illustration.satur" label="Saturation" min={-50} max={50} value={I.satur} format={sgn} onInput={v => field('illustration.satur', v)} />
+      <h3 id="h-illustration-crop">Cadrage</h3>
+      <Segmented id="illustration-fit-seg" label="Cadrage de l'image" value={I.fit} onChange={v => set({fit: v, ox: 0, oy: 0})} options={[{value: 'cover', label: "Remplir l'affiche"}, {value: 'contain', label: 'Image entière'}]} />
+      <Slider id="slider-illustration-zoom" outId="out-illustration-zoom" dataK="illustration.zoom" label="Zoom" min={30} max={300} step={5} value={I.zoom} format={v => v + ' %'} onInput={v => field('illustration.zoom', v)} />
+      <div class="row"><p class="hint grow">Glissez l'image sur l'aperçu pour la déplacer.</p><button class="btn sm" type="button" id="btn-illustration-center" onClick={recenter}>Recentrer</button></div>
+      <h3 id="h-illustration-fx">Retouches</h3>
+      <Slider id="slider-illustration-bright" outId="out-illustration-bright" dataK="illustration.bright" label="Luminosité" min={-50} max={50} value={I.bright} format={sgn} onInput={v => field('illustration.bright', v)} />
+      <Slider id="slider-illustration-contrast" outId="out-illustration-contrast" dataK="illustration.contrast" label="Contraste" min={-50} max={50} value={I.contrast} format={sgn} onInput={v => field('illustration.contrast', v)} />
+      <Slider id="slider-illustration-satur" outId="out-illustration-satur" dataK="illustration.satur" label="Saturation" min={-50} max={50} value={I.satur} format={sgn} onInput={v => field('illustration.satur', v)} />
       <h3>Filtre vintage</h3>
-      <Segmented id="illusVintageSeg" label="Filtre vintage" value={I.vintage} onChange={v => set({vintage: v})} options={[{value: 'none', label: 'Aucun'}, {value: 'light', label: 'Léger'}, {value: 'strong', label: 'Marqué'}]} />
+      <Segmented id="illustration-vintage-seg" label="Filtre vintage" value={I.vintage} onChange={v => set({vintage: v})} options={[{value: 'none', label: 'Aucun'}, {value: 'light', label: 'Léger'}, {value: 'strong', label: 'Marqué'}]} />
       <Toggle dataK="illustration.grain" label="Grain" checked={!!I.grain} onChange={(v, el) => field('illustration.grain', v, el)} />
       <Toggle dataK="illustration.flat" label="Aplats (couleurs réduites)" checked={!!I.flat} onChange={(v, el) => field('illustration.flat', v, el)} />
     </div>
@@ -181,7 +181,7 @@ export function IllustrationSection() {
   const rev = revision.value;   // état de l'illustration (IS) et réglages dépendants du type d'affiche ; passé aux blocs pour qu'ils se redessinent
   const sub = IS.step;
   return <>
-    <Segmented id="illusStepSeg" label="Étape de l'illustration" value={sub} onChange={v => setStep(v)}
+    <Segmented id="illustration-step-seg" label="Étape de l'illustration" value={sub} onChange={v => setStep(v)}
       options={[{value: 'compo', label: 'Composition', class: 'mixonly'}, {value: 'prompt', label: 'Prompt'}, {value: 'image', label: 'Image'}]} />
     <Compo rev={rev} /><Prompt rev={rev} /><Image rev={rev} />
   </>;

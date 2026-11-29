@@ -10,46 +10,46 @@ test('itinéraire : prompt, GPX collé, contrôles, fichier', async ({page, page
   await useFileEngine(page);
   const st = <T,>(expr: string) => page.evaluate(`(()=>{const st=__cms.doc; return ${expr}})()`) as Promise<T>;
   await tab(page, 'place'); await more(page, 'place');
-  await page.locator('#routeAi').evaluate(d => { (d as HTMLDetailsElement).open = true; });
+  await page.locator('#route-ai').evaluate(d => { (d as HTMLDetailsElement).open = true; });
 
   // Prompt : suit la ville, le type de parcours et la langue
-  await expect(page.locator('#routePromptOut')).toHaveValue(/affiche souvenir de BLOIS/);
-  await page.locator('#rpKind button[data-v=bike]').click();
-  await expect(page.locator('#routePromptOut')).toHaveValue(/trajet à vélo/);
-  await page.locator('#rpLang button[data-v=en]').click();
-  await expect(page.locator('#routePromptOut')).toHaveValue(/keepsake poster of BLOIS/);
+  await expect(page.locator('#route-prompt-out')).toHaveValue(/affiche souvenir de BLOIS/);
+  await page.locator('#rp-kind button[data-v=bike]').click();
+  await expect(page.locator('#route-prompt-out')).toHaveValue(/trajet à vélo/);
+  await page.locator('#rp-lang button[data-v=en]').click();
+  await expect(page.locator('#route-prompt-out')).toHaveValue(/keepsake poster of BLOIS/);
 
   // Un texte sans GPX : message clair, l'affiche ne change pas
-  await page.locator('#gpxText').fill('Désolé, je ne peux pas générer de fichier GPX.');
-  await page.locator('#bGpxImport').click();
+  await page.locator('#gpx-text').fill('Désolé, je ne peux pas générer de fichier GPX.');
+  await page.locator('#btn-gpx-import').click();
   await expect(page.locator('#toast')).toContainText('aucun bloc GPX');
   expect(await st('st.places.route')).toBeNull();
 
   // La réponse complète d'une IA, collée telle quelle : importée, tracé affiché
-  await page.locator('#gpxText').fill(REPLY);
-  await page.locator('#bGpxImport').click();
+  await page.locator('#gpx-text').fill(REPLY);
+  await page.locator('#btn-gpx-import').click();
   await expect.poll(() => st('st.places.route && st.places.route.pts.length')).toBe(40);
   expect(await st('st.places.route.show')).toBe(true);
   expect(await st('st.places.route.wpts.map(w => w.name)')).toEqual(['Départ']);
-  await expect(page.locator('#routeBox')).toBeVisible();
-  await expect(page.locator('#routeWarn')).toBeHidden();
+  await expect(page.locator('#route-box')).toBeVisible();
+  await expect(page.locator('#route-warn')).toBeHidden();
 
   // Réglages du tracé : épaisseur et pointillés
-  await page.locator('#routeDash').check();
+  await page.locator('#route-dash').check();
   await expect.poll(() => st('st.style.routeStyle.dash')).toBe(true);
 
   // Contrôle de vraisemblance : tracé à 50 km du lieu → avertissement
-  await page.locator('#gpxText').fill(trk([[47.5861, 1.3359], [47.9, 1.9]]));
-  await page.locator('#bGpxImport').click();
-  await expect(page.locator('#routeWarn')).toBeVisible();
-  await expect(page.locator('#routeWarn')).toContainText(/loin|ligne droite/);
+  await page.locator('#gpx-text').fill(trk([[47.5861, 1.3359], [47.9, 1.9]]));
+  await page.locator('#btn-gpx-import').click();
+  await expect(page.locator('#route-warn')).toBeVisible();
+  await expect(page.locator('#route-warn')).toContainText(/loin|ligne droite/);
 
   // Fichier .gpx importé par le sélecteur de fichier
-  await page.locator('#gpxIn').setInputFiles({name: 'balade.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(trk(near))});
+  await page.locator('#gpx-in').setInputFiles({name: 'balade.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(trk(near))});
   await expect.poll(() => st('st.places.route && st.places.route.pts.length')).toBe(40);
 
   // Supprimer le tracé
-  await page.locator('#bDelRoute').click();
+  await page.locator('#btn-del-route').click();
   await expect.poll(() => st('st.places.route')).toBeNull();
 
   // Lieux multiples : ajouter, nommer, retirer ; le bouton se désactive à trois lieux

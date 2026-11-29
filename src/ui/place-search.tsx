@@ -29,19 +29,19 @@ export function PlaceSearch() {
   useEffect(() => { if (v.focus) list.current?.querySelector('button')?.focus(); }, [v.focus]);
   const warn = envWarning.value;
   return <>
-    <div class="warn" id="envWarn" hidden={!warn}>{warn && <><b>{warn[0]}</b>{' ' + warn[1]}</>}</div>
+    <div class="warn" id="env-warn" hidden={!warn}>{warn && <><b>{warn[0]}</b>{' ' + warn[1]}</>}</div>
     <h3>Rechercher une adresse ou une ville</h3>
-    <form class="row" id="searchForm" autocomplete="off" onSubmit={e => { e.preventDefault(); if (!text.trim()) { document.getElementById('q')?.focus(); return; } submit(text); }}>
+    <form class="row" id="search-form" autocomplete="off" onSubmit={e => { e.preventDefault(); if (!text.trim()) { document.getElementById('q')?.focus(); return; } submit(text); }}>
       <input class="grow" type="search" id="q" placeholder="Ex. : Château de Blois" enterkeyhint="search" aria-label="Adresse ou ville" value={text} onInput={e => setText((e.currentTarget as HTMLInputElement).value)} />
       <button class="btn" type="submit" disabled={v.busy}>Chercher</button>
     </form>
-    {'geolocation' in navigator && <button class="btn wide mt8" id="bGeo" type="button" disabled={geoBusy.value} onClick={locateMe}>{GPS}Ma position actuelle</button>}
+    {'geolocation' in navigator && <button class="btn wide mt8" id="btn-geo" type="button" disabled={geoBusy.value} onClick={locateMe}>{GPS}Ma position actuelle</button>}
     <ul class="results" id="results" aria-label="Résultats de la recherche" aria-busy={v.busy ? 'true' : undefined} ref={list}
       onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeResults(); document.getElementById('q')?.focus(); } }}>
       {v.msg && <li class="msg">{v.msg}</li>}
       {v.items.map((it, i) => <Result key={it.key + i} it={it} id={`res-${i}`} />)}
     </ul>
-    <p class="sr-only" id="resultsStatus" role="status" aria-live="polite">{v.status}</p>
+    <p class="sr-only" id="results-status" role="status" aria-live="polite">{v.status}</p>
   </>;
 }
 
@@ -51,11 +51,11 @@ export function MarkerCommands() {
   return <>
     <p class="hint pureillus">Affiche illustrée : le lieu donne le titre, les coordonnées inscrites et les pistes du prompt (aucune carte n'est affichée).</p>
     <div class="row mt8 maponly">
-      <button class={'btn grow' + (on ? ' on' : '')} id="bPlace2" type="button" onClick={() => setPlacing(!ui.placing)}>Placer le repère sur la carte</button>
-      <button class="btn" id="bMarkerCenter" type="button" onClick={() => setMarker(doc.places.center.lat, doc.places.center.lon)}>Au centre</button>
+      <button class={'btn grow' + (on ? ' on' : '')} id="btn-place2" type="button" onClick={() => setPlacing(!ui.placing)}>Placer le repère sur la carte</button>
+      <button class="btn" id="btn-marker-center" type="button" onClick={() => setMarker(doc.places.center.lat, doc.places.center.lon)}>Au centre</button>
     </div>
-    <form class="row mt8" id="markerForm" autocomplete="off" onSubmit={e => { e.preventDefault(); placeMarkerFromInput(draft); }}>
-      <input class="grow" type="text" id="markerIn" inputmode="text" enterkeyhint="done" aria-label="Coordonnées du lieu de rencontre" placeholder="Coordonnées : 47.5861, 1.3359"
+    <form class="row mt8" id="marker-form" autocomplete="off" onSubmit={e => { e.preventDefault(); placeMarkerFromInput(draft); }}>
+      <input class="grow" type="text" id="marker-in" inputmode="text" enterkeyhint="done" aria-label="Coordonnées du lieu de rencontre" placeholder="Coordonnées : 47.5861, 1.3359"
         value={draft} onInput={e => { markerDraft.value = (e.currentTarget as HTMLInputElement).value; }} />
       <button class="btn" type="submit">Placer</button>
     </form>
