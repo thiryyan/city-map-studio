@@ -5,9 +5,8 @@
  * src/services/consent.ts ; les liens de la carte dans src/map/map-state.ts ; l'enregistrement dans src/storage/documents.ts. */
 import {TEST_HOOKS} from '../cms.js';
 import {defaultDoc, type PosterDoc} from './schema.js';
+import type {Engine, UiState} from '../ui-state.js';
 
-/** Donnée d'interface posée en cours de route par les autres modules */
-type UiState = Record<string, any>;
 const SHARE_MAX_CHARS = 64*1024, SHARE_MAX_BYTES = 512*1024;
 
 // ---------- Garde du magasin (#118) ----------
@@ -37,10 +36,9 @@ function writeState<R>(fn: () => R): R { writing++; try { return fn(); } finally
 const rawDoc: PosterDoc = defaultDoc();   // affiche enregistrée relue avant le démarrage (src/storage/documents.ts)
 const doc: PosterDoc = TEST_HOOKS ? guard(rawDoc) : rawDoc;
 
-/** Moteur cartographique : réglage de l'appareil (localStorage cms:engine), pas de l'affiche */
-type Engine = 'maplibre' | 'file';
 /** État de l'interface, non enregistré */
-const ui: UiState = {engine: 'maplibre' as Engine, intent:'map', clean:false, inkSink:null, comparing:false, cmpKeep:null, placing:false, framing:false, sheet:'half', sheetBefore:null, tab:'lieu', posterCss:{w:0,h:0}, dpr:1, slotCss:{x:0,y:0,w:0,h:0}, safeOn:false};
+const ui: UiState = {engine: 'maplibre', intent: 'map', clean: false, inkSink: null, comparing: false, cmpKeep: null, placing: false, placeIdx: 0, framing: false, sheet: 'half', sheetBefore: null, tab: 'lieu',
+  posterCss: {w: 0, h: 0}, dpr: 1, slotCss: {x: 0, y: 0, w: 0, h: 0}, geomCss: null, snap: null, thumb: false, textFx: null, textHide: null, glLost: false, safeOn: false};
 
 const ENGINE_KEY = 'cms:engine';
 /** Change le moteur cartographique de l'appareil (conservé dans localStorage, hors du document) */

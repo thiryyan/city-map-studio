@@ -4,10 +4,10 @@
  * par ce module. Sur la page principale, ils suivent l'état vivant (useLive) ; dans un Worker, chaque rendu les reçoit avec
  * sa scène (withScene), sans état global partagé avec la page. */
 
-
-import {PosterDoc} from './doc/schema.js';
-/** Réglages d'un rendu : vignette, relevé d'emprise (zone de sécurité), style des textes du mode Carte */
-export type RenderUi = Record<string, any>;
+import type {PosterDoc} from './doc/schema.js';
+import type {RenderUi} from './ui-state.js';
+/** Réglages d'un rendu : vignette, relevé d'emprise (zone de sécurité), style des textes du mode Carte, moteur (src/core/ui-state.ts) */
+export type {RenderUi};
 
 /** Document de l'affiche et réglages du rendu en cours (liaisons vivantes : les modules les lisent à chaque appel) */
 export let doc: PosterDoc = undefined as unknown as PosterDoc;

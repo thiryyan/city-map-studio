@@ -14,6 +14,7 @@ import {draw as drawIllus, drawMapTexts, drawMix} from './illustration-draw.js';
 import {mapMoved, textStyle} from './illustration-text.js';
 import {drawMarkers} from './poster-marker.js';
 import {attributionText, drawHalo, drawOrnaments} from './poster-ornaments.js';
+import {type TextFx} from '../core/ui-state.js';
 // ---------- Gabarit « Lettres » : le nom de la ville découpé dans la carte ----------
 // La carte n'apparaît pleinement qu'à travers les lettres du titre ; ailleurs, un voile de papier la laisse deviner.
 const TYPO_ROWS=['subtitle','coords','dedication','names','date','legend'];
@@ -95,7 +96,7 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
 
   // Filets & textes : style des textes (#74) ; blocs sortis du gabarit (#75) retirés de celui-ci, dessinés à la fin
   const mv=mapMoved();
-  ui.textFx={...textStyle()};
+  ui.textFx={...textStyle()} as TextFx;
   ui.textHide=new Set([...(mv.title?['title','subtitle']:[]),...(mv.foot?['dedication','names','date','coords']:[])]);
   if(lay==='souvenir' && !g.land){
     const yH=m+0.061*U, inner=W-2*m;

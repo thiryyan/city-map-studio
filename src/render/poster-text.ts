@@ -54,7 +54,7 @@ export const ink = {
   box(ctx: Ctx,k: string,x1: number,y1: number,x2: number,y2: number){
     const m=ctx.getTransform(), P=[[x1,y1],[x2,y1],[x1,y2],[x2,y2]].map(([x,y])=>[m.a*x+m.c*y+m.e, m.b*x+m.d*y+m.f]);
     const xs=P.map(p=>p[0]), ys=P.map(p=>p[1]);
-    ui.inkSink.push({k, x1:Math.min(...xs), y1:Math.min(...ys), x2:Math.max(...xs), y2:Math.max(...ys)});
+    ui.inkSink!.push({k, x1:Math.min(...xs), y1:Math.min(...ys), x2:Math.max(...xs), y2:Math.max(...ys)});
   }
 };
 /** Mode Carte : style des textes de l'affiche (#74) appliqué aux lignes du gabarit pendant leur dessin (ui.textFx, posé par
