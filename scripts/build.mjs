@@ -38,6 +38,7 @@ const workerName = `js/render.worker.${hash(workerCode).slice(0, 10)}.js`;
 const bundle = async () => (await build({
   entryPoints: [path.join(SRC, 'src/app/main.ts')], bundle: true, format: 'iife', write: false, metafile: true,
   minify: MIN, target: 'es2020', legalComments: 'none', charset: 'utf8',
+  jsx: 'automatic', jsxImportSource: 'preact',
   define: {__RENDER_WORKER__: JSON.stringify(workerName)}
 })).outputFiles[0].text;
 let js = await bundle();

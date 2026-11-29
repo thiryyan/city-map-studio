@@ -11,7 +11,7 @@ for (const f of FORMATS) for (const type of ['png', 'pdf'] as const) {
   test(`export ${f.key} en ${type.toUpperCase()}`, async ({page, pageErrors}) => {
     await openApp(page, {consent: true, welcomed: true});
     await useFileEngine(page);
-    await tab(page, 'export');
+    await tab(page, 'object');
     await page.locator(`#formatSeg [data-v="${f.key}"]`).click();
     await page.locator(`#fileSeg [data-v=${type}]`).click();
     await expect(page.locator('#exportDims')).toContainText(`${f.w} × ${f.h} px`);

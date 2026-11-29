@@ -198,7 +198,7 @@ export async function scanPistes(){
     toast(list.length ? `${list.length} piste${list.length>1?'s':''} trouvée${list.length>1?'s':''} dans la carte : touchez-les pour les ajouter`
       : 'Aucune piste nommée autour du lieu : dézoomez la carte ou ajoutez vos pistes', !list.length); };
   if(ui.engine==='file'){
-    if(!osmData){ toast('Importez d\u2019abord un fichier de données (onglet Lieu, section Avancé)',true); return; }
+    if(!osmData){ toast('Importez d\u2019abord un fichier de données (menu « À propos et dépannage »)',true); return; }
     done(rankPistes((osmData.named||[]).map((x: any)=>{ const c=osmPiste(x.t); return c && {...c, d:distKm(x,center)}; }))); return;
   }
   if(!needConsent(()=>scanPistes())) return;

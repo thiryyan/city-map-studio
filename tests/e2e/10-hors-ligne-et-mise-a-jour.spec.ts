@@ -3,7 +3,7 @@
 import {createServer, type Server} from 'node:http';
 import {readFileSync, statSync} from 'node:fs';
 import {extname, join, resolve} from 'node:path';
-import {expect, OSM, test as base} from './support.js';
+import {expect, OSM, tab, test as base} from './support.js';
 
 const ROOT = resolve('dist');
 const TYPES: Record<string, string> = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json',
@@ -67,7 +67,7 @@ test('hors ligne : l\'application démarre depuis le cache et exporte ; mise à 
   await page.waitForFunction(() => typeof (window as any).__cms === 'object' && document.title.startsWith('City Map Studio'), null, {timeout: 20000});
   await page.evaluate(osm => { const c = (window as any).__cms; c.setEngine('file', true); c.importText(osm, 'osm.json'); }, OSM);
   await page.waitForFunction(() => !!(window as any).__cms.osmData);
-  await page.locator('#tabs [data-tab=export]').click();
+  await tab(page, 'object');
   const [download] = await Promise.all([page.waitForEvent('download', {timeout: 60000}), page.locator('#bExport').click()]);
   expect(download.suggestedFilename()).toMatch(/300dpi\.png$/);
   await context.setOffline(false);

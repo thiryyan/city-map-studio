@@ -5,7 +5,7 @@ import {setStatus} from '../core/dom.js';
 import {loadMaplibre} from '../map/engines.js';
 import {renderMap} from '../view/preview.js';
 import {maybeWelcome} from './welcome.js';
-import {openAdvanced, setEngine, updateEngineUI} from './panel.js';
+import {setEngine, updateEngineUI} from './panel.js';
 import {grantConsent, refuseConsent} from '../services/consent.js';
 import {mlLib, osmData} from '../map/map-state.js';
 import {ui} from '../core/doc/state.js';
@@ -21,8 +21,8 @@ function giveConsent(){
 }
 function declineConsent(){
   refuseConsent();
-  setEngine('file',true); openAdvanced(true); maybeWelcome();   // consigne d'import : ligne d'état et section Avancé
-  if(!osmData) setStatus('Hors ligne · importez un fichier de données (onglet Lieu)','wait');
+  setEngine('file',true); maybeWelcome();   // consigne d'import : ligne d'état (le fichier s'importe dans « À propos et dépannage »)
+  if(!osmData) setStatus('Hors ligne · importez un fichier de données (menu « À propos et dépannage »)','wait');
 }
 
 export {declineConsent, giveConsent};

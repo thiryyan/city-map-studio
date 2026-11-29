@@ -67,7 +67,7 @@ export function initHits(){
     el.addEventListener('pointerdown',e=>{
       if(e.button>0 || !IS.hitInfo?.[k]) return;
       e.preventDefault(); e.stopPropagation(); el.focus({preventScroll:true});
-      if(IS.hitInfo[k].fixed){ toast('Titre en arc : il suit la forme de la carte. Placez-le au-dessus ou au-dessous avec la grille (onglet Textes).'); return; }
+      if(IS.hitInfo[k].fixed){ toast('Titre en arc : il suit la forme de la carte. Placez-le au-dessus ou au-dessous avec la grille (étape L\u2019allure, Mise en page).'); return; }
       el.setPointerCapture(e.pointerId);
       tdrag={k,id:e.pointerId,x:e.clientX,y:e.clientY,c:centerOf(k),moved:false}; el.classList.add('dragging');
     });

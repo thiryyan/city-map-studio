@@ -1,5 +1,5 @@
 // Parcours 3 : ambiance, thème, police : chaque choix change l'affiche, et « Annuler » rétablit l'état.
-import {expect, openApp, tab, test, useFileEngine} from './support.js';
+import {more, expect, openApp, tab, test, useFileEngine} from './support.js';
 
 /** Empreinte de l'affiche composée (petite taille) : change dès qu'un pixel change */
 const poster = (page: import('@playwright/test').Page) => page.evaluate(async () => {
@@ -14,7 +14,7 @@ test('ambiance, thème et police changent l\'affiche et s\'annulent', async ({pa
   const p0 = await poster(page), start = await st<string>('JSON.stringify([st.style.theme, st.style.typography.font, st.style.layout])');
 
   // Style › ambiance : applique thème, gabarit, repère et papier d'un coup
-  await tab(page, 'style');
+  await tab(page, 'look');
   await page.locator('#ambiances [data-v=voyage]').click();
   await expect.poll(() => st('[st.style.theme, st.style.layout, st.style.markerStyle, st.style.texture]')).toEqual(['terracotta', 'travel', 'pin', 'kraft']);
   const p1 = await poster(page); expect(p1).not.toBe(p0);
@@ -34,9 +34,8 @@ test('ambiance, thème et police changent l\'affiche et s\'annulent', async ({pa
   await page.locator('#layouts .card[data-v=heart]').click();
   await expect.poll(() => st('st.style.layout')).toBe('heart');
 
-  // Polices : onglet Textes › Plus de réglages ; catégorie Manuscrites, puis une police
-  await tab(page, 'textes');
-  await page.locator('#textMore > summary').click();
+  // Polices : L'allure › Plus de réglages ; catégorie Manuscrites, puis une police
+  await more(page, 'look');
   await page.locator('#fontCats .chip', {hasText: 'Manuscrites'}).click();
   const script = page.locator('#fontSeg button:visible').first(); await expect(script).toBeVisible();
   const key = await script.getAttribute('data-v');

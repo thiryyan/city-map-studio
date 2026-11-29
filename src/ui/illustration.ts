@@ -25,7 +25,7 @@ import {buildPrompt, compoLine, refresh, scanPistes, scanWiki} from '../features
 import {loadSaves} from '../features/saves.js';
 import {initHits, placeHits} from './illustration-hits.js';
 import {posOf, titleRC} from '../render/illustration-text.js';
-import {COL_NAMES, DECO_NAMES, DECO_TIPS, MORE_KEY, POS_ARROWS, POS_NAMES, SW_FILL, SW_OUTLINE, SW_PLATE, SW_SHADOW, SW_TEXT, TPL_NAMES, TPL_TIPS, setDeco, setPos, setTpl, setZone, swatches, syncDecos, syncMoreOpen, syncOrder, syncPlate, syncText} from './illustration-text.js';
+import {COL_NAMES, DECO_NAMES, DECO_TIPS, POS_ARROWS, POS_NAMES, SW_FILL, SW_OUTLINE, SW_PLATE, SW_SHADOW, SW_TEXT, TPL_NAMES, TPL_TIPS, setDeco, setPos, setTpl, setZone, swatches, syncDecos, syncOrder, syncPlate, syncText} from './illustration-text.js';
 import {IS} from '../core/illustration-state.js';
 import {emit, on} from '../core/events.js';
 import {wiki} from '../services/wikipedia.js';
@@ -172,7 +172,7 @@ export function recenter(){ if(!ready()) return; update(_s=>Object.assign(_s.ill
 export function exportState(){
   syncLayer();
   const off=doc.kind!=='map' && !ready();
-  for(const id of ['bExport']){ const b=$(id); if(b){ b.disabled=off; b.title=off?'Importez d’abord votre illustration (onglet Illustration)':''; } }
+  for(const id of ['bExport']){ const b=$(id); if(b){ b.disabled=off; b.title=off?'Importez d’abord votre illustration (étape L\u2019allure)':''; } }
   const own=/illustration/i.test($('stTxt').textContent);   // message posé par ce module (sinon : état de la carte, à laisser)
   if(doc.kind==='map-illustration' && ready()){ if(own) setStatus('Prêt'); return; }
   if(doc.kind==='map'){ if(own) setStatus('Prêt'); return; }
@@ -182,20 +182,17 @@ export function setMode(v: string){
   if(!(C.KINDS as readonly string[]).includes(v) || doc.kind===v) return;
   update(_s=>(_s.kind=v as typeof _s.kind)); if(v==='map-illustration' && !ready()) IS.step='compo';
   applyMode(); sync();
-  if(v==='illustration' && ui.tab==='lieu') showTab('illus');   // le parcours continue par le prompt
+  if(v==='illustration' && ui.tab==='place') showTab('look');   // le parcours continue par le prompt
   layoutPreview(); refreshCards(); loadFonts().then(()=>scheduleOver());
   if(v!=='illustration') updateEngineUI();
   saveState();
   toast(({illustration:'Affiche illustrée : créez le prompt, puis importez votre image', 'map-illustration':'Carte + illustration : choisissez la composition, puis créez le prompt', map:'Affiche cartographique'} as Record<string, string>)[v]!);
 }
 export function applyMode(){
-  const m=doc.kind, ill=m==='illustration';
+  const m=doc.kind;
   $('app').dataset.mode=m; setSeg('modeSeg',m);
   // Parcours selon le type : Carte = Lieu, Repère, Textes… ; Illustration = Lieu, Illustration, Textes… (sans repère : pas de carte) ;
   // mixte = tout. Le lieu reste modifiable en Illustration (#77) : il donne le titre, les coordonnées et les pistes du prompt.
-  $('tb-lieu').hidden=false; $('tb-repere').hidden=ill; $('tb-illus').hidden=m==='map';
-  if(ill && ui.tab==='repere') showTab('illus');
-  if(m==='map' && ui.tab==='illus') showTab('lieu');
   if(m!=='map-illustration' && IS.step==='compo') IS.step='prompt';
   exportState(); placeHit(); applyFade(); if(m==='map'){ IS.hitInfo=null; } placeHits();
 }
@@ -222,7 +219,7 @@ export function syncPrompt(){
 export function updatePrompt(){
   const o=$('promptOut'), t=buildPrompt(doc); if(o.value!==t) o.value=t;
   const T=posOf(), d=exportSpec();
-  $('promptInfo').textContent=`Format demandé : ${d.name} ${doc.output.orientation==='landscape'?'paysage':'portrait'} · zone du titre : ${POS_NAMES[titleRC(T)[0]]}, ${COL_NAMES[titleRC(T)[1]]} (onglet Textes).`;
+  $('promptInfo').textContent=`Format demandé : ${d.name} ${doc.output.orientation==='landscape'?'paysage':'portrait'} · zone du titre : ${POS_NAMES[titleRC(T)[0]]}, ${COL_NAMES[titleRC(T)[1]]} (étape L\u2019allure, Mise en page).`;
 }
 export function syncImage(){
   const I=doc.illustration, has=ready(), want=I.img;
@@ -275,7 +272,7 @@ export function init(){
     el.addEventListener('dragover',e=>{ if(doc.kind==='map') return; e.preventDefault(); $('illusDrop').classList.add('over'); });
     el.addEventListener('dragleave',()=>$('illusDrop').classList.remove('over'));
     el.addEventListener('drop',e=>{ if(doc.kind==='map') return; e.preventDefault(); $('illusDrop').classList.remove('over');
-      const f=e.dataTransfer?.files?.[0]; if(f){ if(ui.tab!=='illus') showTab('illus'); importFile(f); } });
+      const f=e.dataTransfer?.files?.[0]; if(f){ if(ui.tab!=='look') showTab('look'); importFile(f); } });
   };
   dropOn($('illusDrop')); dropOn(stage);
   // Coller l'image (#57) : lecture du presse-papiers au toucher seulement (geste requis par iOS et Android), même chemin que le fichier
@@ -297,7 +294,7 @@ export function init(){
   document.addEventListener('paste',e=>{
     if(doc.kind==='map' || (e.target as HTMLInputElement).matches?.('input[type=text],input[type=search],textarea')) return;
     const it=[...(e.clipboardData?.items||[])].find(i=>i.kind==='file' && i.type.startsWith('image/'));
-    if(it){ e.preventDefault(); if(ui.tab!=='illus') showTab('illus'); importFile(it.getAsFile()); }
+    if(it){ e.preventDefault(); if(ui.tab!=='look') showTab('look'); importFile(it.getAsFile()); }
   });
   $('bIllusDel').onclick=removeImage;
   document.querySelectorAll<HTMLElement>('#illusFitSeg button').forEach(b=>b.onclick=()=>{ update(_s=>Object.assign(_s.illustration,{fit:b.dataset.v,ox:0,oy:0})); syncImage(); redraw(); saveState(); });
@@ -312,7 +309,7 @@ export function init(){
   on('colors:changed',syncText);   // thème : couleur que donne « Auto »
   on('layout:changed',()=>{ syncDecos(); syncOrder(); });   // gabarit, composition : présentations possibles (arc), zones (#86), ordre du gabarit
   on('state:saved',()=>syncOrder());   // lignes masquées ou affichées
-  on('state:saved',()=>{ if(doc.kind!=='map' && ui.tab==='illus' && IS.step==='prompt') updatePrompt(); });
+  on('state:saved',()=>{ if(doc.kind!=='map' && ui.tab==='look' && IS.step==='prompt') updatePrompt(); });
   // Modification, choix « Illustration » : un doigt déplace l'image, deux doigts l'agrandissent ou la réduisent autour
   // d'eux, double toucher la remet ajustée ; molette (ordinateur) autour du pointeur. En Lecture, rien ne bouge.
   type Pt2 = {x: number; y: number};
@@ -399,11 +396,8 @@ export function init(){
     if(!auto) b.style.background=hex; b.onclick=()=>setPlate('fill',hex); $('swPlateFill').append(b); }
   { const i=h('input',{type:'color','aria-label':'Autre couleur du fond'}); i.oninput=()=>setPlate('fill',i.value.toUpperCase()); $('swPlateFill').append(h('label',{className:'sw custom',title:'Autre couleur'},i)); }
   // depuis la carte d'un bloc : ouvrir les réglages du fond et du trait
-  $('bPlateOpts').onclick=()=>{ $<HTMLDetailsElement>('textMore').open=true; panelScroll.to($('hPlate'),'start',true); };
+  $('bPlateOpts').onclick=()=>{ $<HTMLDetailsElement>('more-look').open=true; panelScroll.to($('hPlate'),'start',true); };
   $('bOrderReset').onclick=()=>{ update(_s=>(_s.style.typography.lineOrder=null)); syncOrder(); changed(); toast('Lignes dans l\u2019ordre du gabarit · « Annuler » pour revenir'); };
-  try{ if(localStorage.getItem(MORE_KEY)==='1') $<HTMLDetailsElement>('textMore').open=true; }catch(e){}
-  $<HTMLDetailsElement>('textMore').addEventListener('input',syncMoreOpen); $<HTMLDetailsElement>('textMore').addEventListener('click',e=>{ if(!(e.target as HTMLInputElement).closest('summary')) setTimeout(syncMoreOpen); });
-  $<HTMLDetailsElement>('textMore').addEventListener('toggle',()=>{ if(IS.moreAuto){ IS.moreAuto=false; return; } try{ $<HTMLDetailsElement>('textMore').open ? localStorage.setItem(MORE_KEY,'1') : localStorage.removeItem(MORE_KEY); }catch(e){} });
   // Présentation et zone des blocs (#86)
   for(const v of C.FOOT_TEMPLATES){ const b=h('button',{type:'button',className:'chip',dataset:{v},title:TPL_TIPS[v]},TPL_NAMES[v]); b.onclick=()=>setTpl(v); $('fTplSeg').append(b); }
   for(const [k,seg,list] of [['title','tDecoSeg',C.DECOS],['foot','fDecoSeg',C.FOOT_DECOS]] as [string,string,readonly string[]][])
@@ -412,7 +406,7 @@ export function init(){
   refresh.prompt=syncPrompt; refresh.wiki=syncWiki;   // rappels de la couche des pistes
   initHits();
   sync();
-  if(doc.kind==='illustration' && ui.tab==='lieu') showTab('illus');   // reprise d'une affiche illustrée : son étape principale
+  if(doc.kind==='illustration' && ui.tab==='story') showTab('look');   // reprise d'une affiche illustrée : son étape principale
   setTimeout(()=>collect().catch(()=>{}),2000);   // images orphelines (affiches supprimées, autre image importée)
 }
 /** Supprime les images que plus rien n'utilise (affiche en cours, Mes affiches) */

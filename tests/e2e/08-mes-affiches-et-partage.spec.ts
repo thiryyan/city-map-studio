@@ -1,12 +1,12 @@
 // Parcours 8 : Mes affiches (enregistrer, restaurer, supprimer, sauvegarde complète) et lien partagé.
 import {readFileSync} from 'node:fs';
-import {expect, openApp, tab, test, useFileEngine} from './support.js';
+import {expect, more, openApp, tab, test, useFileEngine} from './support.js';
 
 test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien partagé', async ({page, context, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
   const st = <T,>(expr: string) => page.evaluate(`(()=>{const st=__cms.doc; return ${expr}})()`) as Promise<T>;
-  await tab(page, 'export');
+  await tab(page, 'object'); await more(page, 'object');
 
   // Liste vide : message, sauvegarde complète désactivée ; nom proposé : titre et noms
   await expect(page.locator('#savesEmpty')).toBeVisible();
@@ -21,10 +21,10 @@ test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien parta
   await page.locator('#saveName').fill('Nuit à Lyon'); await page.locator('#saveName').press('Enter');
   await expect(page.locator('#savesList .save')).toHaveCount(2);
   await page.waitForTimeout(2600);   // l'état chargé est le point de départ de l'historique : calme de 2,5 s après le démarrage
-  await tab(page, 'textes'); await page.locator('input[data-k="texts.title"]').fill('Lyon');
+  await tab(page, 'story'); await page.locator('input[data-k="texts.title"]').fill('Lyon');
   expect(await st('st.texts.title')).toBe('Lyon');
   await page.waitForTimeout(700);   // enregistrement différé de l'affiche en cours (« Nuit à Lyon »)
-  await tab(page, 'export');
+  await tab(page, 'object'); await more(page, 'object');
   await page.locator('#saveName').fill('nuit à lyon'); await page.locator('#saveForm button[type=submit]').click();
   await expect(page.locator('#savesList .save')).toHaveCount(2);
 
@@ -50,7 +50,7 @@ test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien parta
   // Persistance : les affiches survivent à un rechargement
   await page.waitForTimeout(500);
   await page.reload(); await page.waitForFunction(() => (window as any).__cms?.doc);
-  await tab(page, 'export');
+  await tab(page, 'object'); await more(page, 'object');
   await expect(page.locator('#savesList .save')).toHaveCount(2);
 
   // Supprimer : en deux temps (le premier toucher demande confirmation)
@@ -60,7 +60,7 @@ test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien parta
   await expect(page.locator('#savesList .save')).toHaveCount(1);
 
   // Lien partagé : l'affiche est encodée dans l'adresse ; une autre session l'ouvre telle quelle, sans proposition d'ambiance
-  await tab(page, 'textes'); await page.locator('input[data-k="texts.title"]').fill('Chambord');
+  await tab(page, 'story'); await page.locator('input[data-k="texts.title"]').fill('Chambord');
   const url = await page.evaluate(async () => (await (window as any).__cms.encodeShare()).url as string);
   expect(url).toContain('#');
   const other = await context.newPage();

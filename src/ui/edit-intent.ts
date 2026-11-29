@@ -38,7 +38,7 @@ const editIntent = (() => {
   /** Choix de départ : placement en cours, onglet Repère ou Illustration, zone touchée, calque cadré */
   function initial(a: string[]){
     if(ui.placing && a.includes('mark')) return 'mark';
-    const v=({repere:'mark',illus:'illus'} as Record<string, string>)[ui.tab];
+    const v=ui.tab==='look' && doc.kind==='illustration' ? 'illus' : undefined;
     if(v && a.includes(v)) return v;
     if(pending && a.includes(pending)) return pending;
     return layer()==='illus' && a.includes('illus') ? 'illus' : fallback(a);

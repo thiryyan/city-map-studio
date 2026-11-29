@@ -1,5 +1,5 @@
 // Parcours 6 : itinéraire : prompt pour une IA, GPX collé tel que répondu (texte autour, bloc de code), contrôle de vraisemblance, fichier .gpx.
-import {expect, openApp, tab, test, useFileEngine} from './support.js';
+import {expect, more, openApp, tab, test, useFileEngine} from './support.js';
 
 const trk = (pts: [number, number][]) => `<gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1"><wpt lat="${pts[0][0]}" lon="${pts[0][1]}"><name>Départ</name></wpt><trk><trkseg>${pts.map(([a, o]) => `<trkpt lat="${a}" lon="${o}"/>`).join('')}</trkseg></trk></gpx>`;
 const near: [number, number][] = Array.from({length: 40}, (_, i) => [47.5861 + i * 0.0002, 1.3359 + i * 0.0002]);
@@ -9,7 +9,7 @@ test('itinéraire : prompt, GPX collé, contrôles, fichier', async ({page, page
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
   const st = <T,>(expr: string) => page.evaluate(`(()=>{const st=__cms.doc; return ${expr}})()`) as Promise<T>;
-  await tab(page, 'repere');
+  await tab(page, 'place'); await more(page, 'place');
   await page.locator('#routeAi').evaluate(d => { (d as HTMLDetailsElement).open = true; });
 
   // Prompt : suit la ville, le type de parcours et la langue

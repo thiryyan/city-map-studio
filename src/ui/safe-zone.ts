@@ -30,7 +30,7 @@ const safeZone = (() => {
       const list=out.length>1?out.slice(0,-1).join(', ')+' et '+out[out.length-1]:out[0];
       msg = !warn ? 'Textes et repères dans la zone imprimable.'
         : `⚠ Trop près du bord pour une imprimante de bureau : ${list}.`
-          +(rest.length?' Augmentez la marge (onglet Style) ou réduisez la taille de ces textes.':'')
+          +(rest.length?' Augmentez la marge (étape L\u2019allure) ou réduisez la taille de ces textes.':'')
           +(smallAttr?' Sur ce petit format, la mention des sources reste dans la marge basse : imprimez « sans marge » (papier photo) ou confiez le tirage à un laboratoire photo.':'');
     }
     if(msg===prev) return; prev=msg;

@@ -10,7 +10,7 @@ import {IMG} from '../core/illustration-state.js';
 import {ready} from '../render/illustration-image.js';
 // ---------- Couleurs d'après une image : photo ou illustration importée (#77) ----------
 // L'image est lue et réduite sur l'appareil (aucune adresse ni envoi) ; seules ses couleurs sont gardées.
-// Une seule entrée, onglet Style, pour les trois types d'affiche : la même palette donne la version claire ou sombre.
+// Une seule entrée, étape L\u2019allure, pour les trois types d'affiche : la même palette donne la version claire ou sombre.
 /** Couleurs dominantes (k-moyennes, 6 groupes, départ aux quantiles de luminance : résultat reproductible) : [{hex, n}] */
 function paletteOf(D: ArrayLike<number>, K=6): {hex: string; n: number}[] {
   const px: number[][]=[]; for(let i=0;i<D.length;i+=4) if(D[i+3]>=128) px.push([D[i],D[i+1],D[i+2]]);
@@ -63,7 +63,7 @@ const palette = (() => {
   /** Palette de l'illustration importée (modes illustrés) */
   function illusPalette(){
     const im=(ready() ? IMG().prev : null);
-    if(!im){ toast('Importez d\'abord votre illustration (onglet Illustration, étape Image).',true); return; }
+    if(!im){ toast('Importez d\'abord votre illustration (étape L\u2019allure, section Illustration, étape Image).',true); return; }
     setImagePalette(paletteOfImage(im,im.width,im.height),'illus');
   }
   function apply(v: string){

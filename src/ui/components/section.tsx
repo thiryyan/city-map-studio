@@ -1,0 +1,34 @@
+/* City Map Studio — Section et « Plus de réglages » (lot 2 H2, #126).
+ * Section : un titre et son contenu essentiel. MoreSettings : le reste de l'étape, replié par défaut ; l'état est mémorisé
+ * par appareil (cms:more:<étape>) et la section s'ouvre d'office (sans mémoriser) quand `forceOpen` est vrai, par exemple
+ * lorsqu'un réglage qu'elle contient s'écarte des valeurs par défaut : aucun effet appliqué n'est caché. */
+import type {ComponentChildren} from 'preact';
+import {useEffect, useRef} from 'preact/hooks';
+import {readMore, writeMore} from '../more-memory.js';
+
+export function Section({id, title, hint, children}: {id?: string; title: string; hint?: string; children?: ComponentChildren}) {
+  return <section class="block" aria-labelledby={id ? `${id}-title` : undefined}>
+    <h3 id={id ? `${id}-title` : undefined}>{title}</h3>
+    {hint && <p class="hint">{hint}</p>}
+    {children}
+  </section>;
+}
+
+export function MoreSettings({step, summary = 'Plus de réglages', detail, count, forceOpen, children}:
+  {step: string; summary?: string; detail?: string; count?: number; forceOpen?: boolean; children?: ComponentChildren}) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  const auto = useRef(false);
+  useEffect(() => {
+    const d = ref.current; if (!d) return;
+    if (readMore(step)) d.open = true;
+  }, [step]);
+  useEffect(() => {
+    const d = ref.current; if (d && forceOpen && !d.open) { auto.current = true; d.open = true; }
+  }, [forceOpen]);
+  return <details class="adv" id={`more-${step}`} ref={ref}
+    onToggle={e => { if (auto.current) { auto.current = false; return; } writeMore(step, (e.currentTarget as HTMLDetailsElement).open); }}>
+    <summary><span>{summary}</span>{detail && <small>{detail}</small>}
+      {!!count && <b class="chg">{count > 1 ? `${count} modifiés` : '1 modifié'}</b>}</summary>
+    {children}
+  </details>;
+}

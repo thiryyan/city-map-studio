@@ -1,5 +1,5 @@
 // Parcours 4 : textes et plaques : saisie des lignes, affichage, taille, date, puis plaque (cartouche) du titre en mode Illustration.
-import {expect, openApp, tab, test, useFileEngine} from './support.js';
+import {more, expect, openApp, tab, test, useFileEngine} from './support.js';
 
 test('textes : saisie, affichage, taille, date ; plaque du titre en mode Illustration', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
@@ -8,7 +8,7 @@ test('textes : saisie, affichage, taille, date ; plaque du titre en mode Illustr
   const label = () => page.locator('#cvOver').getAttribute('aria-label');
 
   // Saisie : chaque champ met l'état à jour, et l'affiche (son libellé accessible) reprend le texte
-  await tab(page, 'textes');
+  await tab(page, 'story');
   await page.locator('input[data-k="texts.title"]').fill('Périgueux');
   await page.locator('input[data-k="texts.subtitle"]').fill('Dordogne');
   await page.locator('input[data-k="texts.dedication"]').fill('Pour toujours, ici et ailleurs');
@@ -36,7 +36,7 @@ test('textes : saisie, affichage, taille, date ; plaque du titre en mode Illustr
   expect(drawn).toMatch(/l[ée]a & tom/i);
 
   // Taille de tous les textes (curseur) : borne et enregistrée
-  await page.locator('#textMore > summary').click();
+  await more(page, 'story');
   await page.locator('#sTsAll').fill('130');
   await expect.poll(() => st('st.style.typography.textScaleAll')).toBe(130);
 
@@ -45,7 +45,7 @@ test('textes : saisie, affichage, taille, date ; plaque du titre en mode Illustr
 
   // Mode Illustration : le titre prend une plaque (cartouche) ; ses réglages de fond et de trait deviennent accessibles
   await page.locator('#modeSeg [data-v=illustration]').click();
-  await tab(page, 'textes');
+  await tab(page, 'look'); await more(page, 'look');
   await page.locator('#tDecoSeg button', {hasText: /cartouche/i}).first().click();
   await expect.poll(() => st('st.style.typography.illusText.deco.title')).toBe('cartouche');
   await expect(page.locator('#bPlateOpts')).toBeVisible();

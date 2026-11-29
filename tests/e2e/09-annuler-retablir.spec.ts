@@ -11,11 +11,11 @@ test('annuler et rétablir survivent à un rechargement', async ({page, pageErro
   await expect(page.locator('#bUndo')).toBeDisabled(); await expect(page.locator('#bRedo')).toBeDisabled();
 
   // Trois réglages successifs, chacun une étape d'historique
-  await tab(page, 'style');
+  await tab(page, 'look');
   await page.locator('#ambiances [data-v=nuit]').click();
   await expect.poll(() => st('st.style.theme')).toBe('neon');
   await page.waitForTimeout(1700);   // l'ambiance fige son étape, puis un temps de calme (1,5 s) absorbe les recentrages de la carte
-  await tab(page, 'textes'); await page.locator('input[data-k="texts.title"]').fill('Tours'); await page.waitForTimeout(500);
+  await tab(page, 'story'); await page.locator('input[data-k="texts.title"]').fill('Tours'); await page.waitForTimeout(500);
   await page.locator('input[data-k="texts.subtitle"]').fill('Indre-et-Loire'); await page.waitForTimeout(500);
   await expect(page.locator('#bUndo')).toBeEnabled();
 

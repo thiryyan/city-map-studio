@@ -5,13 +5,12 @@ import {$, h, pressed, setSeg, toast} from '../core/dom.js';
 import {replaceState, update} from '../core/doc/store.js';
 import {clamp} from '../core/geo/geo.js';
 import {mlRestyle, mlZoom} from '../map/engines.js';
-import {changed, downloadMockup, drawMockup, drawTexture, drawUnder, FIT_NAMES, FRAMES, layoutPreview, mock, openMockup, panelScroll, redrawAll, renderMap, scheduleOver, setActivePlace, WALLS} from '../view/preview.js';
+import {changed, downloadMockup, drawMockup, drawTexture, drawUnder, FIT_NAMES, FRAMES, layoutPreview, mock, openMockup, redrawAll, renderMap, scheduleOver, setActivePlace, WALLS} from '../view/preview.js';
 import {applySnap, commitHistory, hist, recordHistory} from '../core/doc/history.js';
 import {setPlacing, showBanner} from './shell.js';
 import {loadFonts} from '../render/fonts.js';
 import {addPlace, goTo, setMarker} from '../features/places.js';
 import {cmpSnap, COMPARE, compareBefore, initCompare, noteChange, updateCompare} from '../features/compare.js';
-import {isSheet, setFraming, setSheet} from './sheet.js';
 import {AMBIANCES, COLOR_LABELS, DUOS, FONTS, FONT_CATS, FONT_LIST, GOLD, LAYOUTS, MARKERS, MARKER_COLORS, OCCASIONS, PRESETS, TEXTURES, THEMES, THEME_CATS} from '../content/config.js';
 import {frDate, isoFromFr} from '../core/text.js';
 import {applyAmbiance, applyOccasion, setDedWrap, setFileType, setFormat, setLayout, setOrient, updateContrast, updateExportLabel, updateLayoutUI} from '../features/presets.js';
@@ -21,7 +20,11 @@ import {closeWelcome} from './welcome.js';
 import {exportPoster, importFile, runDiagnostics} from '../features/export.js';
 import {thumb} from '../view/thumbnails.js';
 import {drawMarker} from '../render/poster.js';
-import {closeDialog, onUi} from '../core/port.js';
+import {closeDialog, onUi, openDialog} from '../core/port.js';
+import {isStep, step} from './state.js';
+import {mountSteps} from './step-bar.js';
+import {initMoreSections} from './more-sections.js';
+import {installSliderGuard} from './slider-guard.js';
 import {placeMarkerFromInput, stepUiScale, updateMarkerTxt} from './panel-coords.js';
 import {closeResults, locateMe, search} from './panel-search.js';
 import {emit, on} from '../core/events.js';
@@ -36,17 +39,18 @@ import {doc, setEngineValue, type Engine, ui} from '../core/doc/state.js';
 import {DEFAULT_DOC, defaultDoc} from '../core/doc/schema.js';
 export function syncZoomUI(){ $('zoom').value=doc.places.zoom.toFixed(1); $('oZoom').textContent=doc.places.zoom.toFixed(1); }
 function setZoom(z: number){ update(_s=>(_s.places.zoom=clamp(z,10,18))); syncZoomUI(); if(mlMap&&ui.engine==='maplibre'&&doc.kind!=='illustration'){ mlMap.easeTo({zoom:mlZoom(ui.slotCss.w),duration:250}); } else renderMap(); saveState(); }
-/** Affiche un onglet (état ARIA, focus clavier). Le panneau coulissant n'est pas modifié. */
+/** Affiche une étape (signal `step`, focus clavier). Le panneau coulissant n'est pas modifié. */
 export function showTab(name: string, focus?: boolean){
-  document.querySelectorAll<HTMLElement>('#tabs button').forEach(x=>{ const on=x.dataset.tab===name; x.classList.toggle('on',on); x.setAttribute('aria-selected',String(on)); x.tabIndex=on?0:-1; if(on&&focus) x.focus(); });
+  const id=isStep(name) ? name : 'story'; name=id;
+  step.value=id;
   document.querySelectorAll<HTMLElement>('.tab').forEach(t=>t.classList.toggle('on',t.id==='tab-'+name));
+  if(focus) document.getElementById('tb-'+name)?.focus();
   ui.tab=name; drawCards(name);
-  if(name==='export') emit('tab:export');   // Mes affiches : nom proposé, liste à jour (features.ts)
+  if(name==='object') emit('tab:export');   // Mes affiches : nom proposé, liste à jour (features.ts)
   emit('tab:shown',name);   // barre d'actions : étape suivante ou export
 }
-/** Section « Avancé » de l'onglet Lieu : ouverte à la demande, mémorisée ; ouverte d'office quand elle devient utile */
-const ADV_KEY='cms:advOpen';
-export function openAdvanced(scroll?: boolean){ const d=$<HTMLDetailsElement>('adv'); if(!d.open) d.open=true; if(scroll){ showTab('lieu'); setTimeout(()=>panelScroll.to(d,'start',true),60); } }
+/** « À propos et dépannage » (moteur, connexion, diagnostic…) : ouvert à la demande */
+export function openAdvanced(scroll?: boolean){ if(scroll) openDialog('about'); }
 /** Aperçu des polices : chaque carte montre le titre saisi */
 export function updateFontSamples(){
   const t=(doc.texts.title||'').trim()||'Blois', x=(doc.texts.names||'').trim()||(doc.texts.dedication||'').trim()||'Aa';
@@ -69,69 +73,9 @@ on('history:applied', (d: {viewChanged: boolean})=>{
 export function undo(){ compareBefore(false); if(!hist.past.length) return; cancelSave(); recordHistory(); if(!hist.past.length) return; hist.future.push(hist.cur!); applySnap(hist.past.pop()!); toast('Modification annulée'); }
 export function redo(){ compareBefore(false); if(!hist.future.length) return; hist.past.push(hist.cur!); applySnap(hist.future.pop()!); toast('Modification rétablie'); }
 export function buildUI(){
-// ---------- Sliders du panneau : pas de réglage accidentel en faisant défiler (#92) ----------
-  // Au toucher, un slider du panneau n'obéit que si le doigt se pose sur sa poignée ; ailleurs (piste), le geste
-  // sert au défilement et toute valeur qu'il aurait provoquée est annulée. Souris et clavier : inchangés.
-  // Un réglage abouti propose « Annuler » (historique existant).
-  const SLIDER_GRAB=26;   // px autour du centre de la poignée
-  const sliderGuard=()=>{
-  const inPanel=(el: EventTarget | null): el is HTMLInputElement=>!!(el instanceof Element && el.matches('input[type=range]') && el.closest('#panel'));
-  let guard: {el: HTMLInputElement; v: string} | null=null;   // {el,v}
-  document.addEventListener('touchstart',e=>{
-    const el=e.target; guard=null; if(!inPanel(el)) return;
-    const r=el.getBoundingClientRect(), mn=+el.min||0, mx=+el.max||100, f=mx>mn?(+el.value-mn)/(mx-mn):0, th=20;
-    const x=r.left+th/2+f*(r.width-th), t=e.touches[0];
-    if(Math.abs(t.clientX-x)>SLIDER_GRAB) guard={el,v:el.value};
-  },{capture:true,passive:true});
-  const end=()=>{ if(guard){ guard.el.value=guard.v; guard=null; } };
-  document.addEventListener('touchend',e=>{ if(guard){ e.preventDefault(); end(); } },{capture:true,passive:false});   // pas de saut au toucher de la piste
-  document.addEventListener('touchcancel',end,{capture:true});
-  document.addEventListener('input',e=>{ if(guard && e.target===guard.el){ e.stopImmediatePropagation(); guard.el.value=guard.v; } },true);
-  document.addEventListener('change',e=>{ if(guard && e.target===guard.el) e.stopImmediatePropagation(); },true);
-  // « Annuler » après un réglage
-  let v0=new WeakMap<HTMLInputElement, string>();
-  const note=(e: Event)=>{ const t=e.target; if(inPanel(t) && !guard) v0.set(t,t.value); };
-  document.addEventListener('pointerdown',note,true); document.addEventListener('keydown',note,true);
-  document.addEventListener('change',e=>{
-    const el=e.target; if(!inPanel(el) || !v0.has(el) || v0.get(el)===el.value) return;
-    v0.delete(el);
-    const lab=document.querySelector<HTMLElement>(`label[for="${el.id}"]`)?.textContent || el.getAttribute('aria-label') || 'Réglage';
-    toast(`${lab} modifié`,false,{label:'Annuler',fn:undo});
-  });
-  };
-  sliderGuard();
-  // onglets
-  document.querySelectorAll<HTMLElement>('#tabs button').forEach(b=>b.onclick=()=>{
-    if(isSheet()){
-      if(ui.framing) setFraming(false);
-      if(ui.sheet==='peek') setSheet('half');
-      else if(b.classList.contains('on')) setSheet(ui.sheet==='full'?'half':'full');
-    }
-    showTab(b.dataset.tab!);
-  });
-  // clavier : flèches, Début, Fin (motif ARIA des onglets)
-  $('tabs').addEventListener('keydown',e=>{
-    const bs=[...document.querySelectorAll<HTMLElement>('#tabs button:not([hidden])')], i=bs.findIndex(x=>x.classList.contains('on'));
-    const j={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:bs.length-1}[e.key]; if(j==null) return;
-    e.preventDefault(); showTab(bs[(j+bs.length)%bs.length].dataset.tab!,true);
-  });
-  // parcours guidé : Lieu → Repère → Textes → Style → Exporter
-  document.querySelectorAll<HTMLElement>('[data-next]').forEach(b=>b.onclick=()=>{ showTab(b.dataset.next!); document.querySelector<HTMLElement>('.tabbody')!.scrollTop=0; if(isSheet()&&ui.sheet==='peek') setSheet('half'); });
-  $('bNextExport').onclick=()=>{ showTab('export'); document.querySelector<HTMLElement>('.tabbody')!.scrollTop=0; if(isSheet()&&ui.sheet==='peek') setSheet('half'); };
-  // section Avancé
-  try{ if(localStorage.getItem(ADV_KEY)==='1') $<HTMLDetailsElement>('adv').open=true; }catch(e){}
-  $<HTMLDetailsElement>('adv').addEventListener('toggle',()=>{ try{ $<HTMLDetailsElement>('adv').open ? localStorage.setItem(ADV_KEY,'1') : localStorage.removeItem(ADV_KEY); }catch(e){} });
-  // Onglet Style, « Plus de réglages » : mémorisée, et ouverte d'office si un réglage avancé diffère du défaut (aucun effet appliqué n'est caché)
-  const MORE_KEY='cms:styleMoreOpen'; let moreAuto=false;   // locaux : pas de nouveaux noms globaux
-  function moreActive(){
-    const D=DEFAULT_DOC.style, diff=(a: Record<string, unknown>,b: Record<string, unknown>)=>Object.keys(b).some(k=>a?.[k]!==b[k]);
-    return diff(doc.style.effects,D.effects)||diff(doc.style.ornaments,D.ornaments)||diff(doc.style.layers,D.layers)||doc.style.stroke!==D.stroke||doc.style.waterScale!==D.waterScale||doc.style.attribution!==D.attribution;
-  }
-  function syncMore(){ const d=$<HTMLDetailsElement>('styleMore'); if(moreActive() && !d.open){ moreAuto=true; d.open=true; } }
-  // section « Plus de réglages » de l'onglet Style : état mémorisé ; ouverte d'office (sans mémoriser) quand un réglage qu'elle contient est actif
-  try{ if(localStorage.getItem(MORE_KEY)==='1') $<HTMLDetailsElement>('styleMore').open=true; }catch(e){}
-  $<HTMLDetailsElement>('styleMore').addEventListener('toggle',()=>{ if(moreAuto){ moreAuto=false; return; } try{ $<HTMLDetailsElement>('styleMore').open ? localStorage.setItem(MORE_KEY,'1') : localStorage.removeItem(MORE_KEY); }catch(e){} });
-  $<HTMLDetailsElement>('styleMore').addEventListener('input',syncMore); on('state:synced',syncMore); syncMore();
+  installSliderGuard(undo);
+  mountSteps(showTab); initMoreSections();
+  $('bAbout').onclick=()=>openDialog('about'); $('aboutClose').onclick=()=>closeDialog('about');
   // date : calendrier natif
   $('dateIn').addEventListener('focus',()=>{ const v=isoFromFr(doc.texts.date); if(v) $('dateIn').value=v; });
   $('dateIn').addEventListener('pointerdown',()=>{ const v=isoFromFr(doc.texts.date); if(v) $('dateIn').value=v; });
@@ -216,7 +160,7 @@ export function buildUI(){
   FRAMES.forEach(([n],i)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent='Cadre '+n.toLowerCase(); b.onclick=()=>{ mock.frame=i; drawMockup(); }; $('mockFrames').appendChild(b); });
   $('mockMat').onchange=e=>{ mock.mat=(e.target as HTMLInputElement).checked; drawMockup(); };
   $('bShare').onclick=shareLink;
-  $('welClose').onclick=()=>{ closeWelcome(); toast('Les ambiances restent proposées dans l\'onglet Style'); };
+  $('welClose').onclick=()=>{ closeWelcome(); toast('Les ambiances restent proposées dans l\'étape L\'allure'); };
   // thèmes
   const th=$('themes');
   Object.entries(THEMES).forEach(([k,t])=>{
@@ -367,17 +311,17 @@ export function refreshCards(){
   document.querySelectorAll<HTMLElement>('#themes .theme').forEach(d=>pressed(d,d.dataset.v===doc.style.theme)); $('themeCur').textContent=THEMES[doc.style.theme]?.name||'';
   updateCompare();
   document.querySelectorAll<HTMLElement>('#marks .card').forEach(d=>pressed(d,d.dataset.v===doc.style.markerStyle));
-  cardsDirty.add('style'); cardsDirty.add('repere');
+  cardsDirty.add('look'); cardsDirty.add('place');
   if(!rafCards) rafCards=requestAnimationFrame(()=>{ rafCards=0; drawCards(ui.tab); });
   syncOutputs();
 }
 function drawCards(tab: string){
   if(!cardsDirty.delete(tab)) return;
-  if(tab==='style'){
+  if(tab==='look'){
     document.querySelectorAll<HTMLElement>('#layouts .card').forEach(d=>thumb(d.querySelector('canvas')!,{'style.layout':d.dataset.v}));
     document.querySelectorAll<HTMLElement>('#ambiances button').forEach(d=>{ const p=AMBIANCES.find(a=>a[0]===d.dataset.v)![2];
       thumb(d.querySelector('canvas')!,{'style.layout':p.layout,'style.colors':THEMES[p.theme].c,'style.typography.font':p.font,'style.typography.fontTitle':p.fontTitle,'style.markerStyle':p.markerStyle}); });
-  } else if(tab==='repere'){
+  } else if(tab==='place'){
     const col = doc.style.colors.marker.toUpperCase()==='#FFFFFF' ? '#999' : doc.style.colors.marker;
     document.querySelectorAll<HTMLElement>('#marks .card').forEach(d=>{ const cv=d.querySelector('canvas'), ctx=cv!.getContext('2d')!; ctx.fillStyle='#fff'; ctx.fillRect(0,0,96,96);
       drawMarker(ctx,48,d.dataset.v==='pin'?72:50,d.dataset.v==='pin'?42:58,{style:d.dataset.v,color:col,fill:doc.style.markerFill,opacity:1,facet:'#fff'}); });
@@ -397,7 +341,7 @@ export function setEngine(v: string,quiet?: boolean){
   setEngineValue(v as Engine); setSeg('engineSeg',v); updateEngineUI(); setPlacing(false); showBanner(false);
   if(v!=='maplibre') openAdvanced();
   hist.quietUntil=Date.now()+1500;   // le moteur n'entre pas dans l'historique ; ses recentrages non plus
-  if(v==='file'){ renderMap(true); if(!osmData && !quiet) toast('Importez un fichier de données (onglet Lieu).'); }
+  if(v==='file'){ renderMap(true); if(!osmData && !quiet) toast('Importez un fichier de données (menu « À propos et dépannage »).'); }
   else { setMlFailMsg(''); renderMap(true); mlRestyle(); }
   saveState();
 }

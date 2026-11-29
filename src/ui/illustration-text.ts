@@ -1,16 +1,14 @@
 /* City Map Studio — Interface des textes des modes illustrés : présentations, ornements, zones, ordre des lignes (extrait de features/illustration.ts, #119). */
-import {DUOS} from '../content/config.js';
-import {DEFAULT_DOC} from '../core/doc/schema.js';
 import {$, h, pressed, setSeg, toast} from '../core/dom.js';
 import {update} from '../core/doc/store.js';
 import {changed, scheduleOver} from '../view/preview.js';
 import {syncFonts} from '../core/port.js';
 import {Opts} from '../core/illustration-state.js';
 import {arcShape, decoOf, decoWhy, mapMoved, posOf, textStyle, zoneOf} from '../render/illustration-text.js';
-import {IS} from '../core/illustration-state.js';
 import {currentOrder} from '../core/order.js';
 import {saveState} from '../storage/documents.js';
 import {doc} from '../core/doc/state.js';
+import {syncMore} from './more-sections.js';
 import {PosterDoc} from '../core/doc/schema.js';
 
 // ---------- Interface ----------
@@ -32,16 +30,6 @@ export const DECO_HINTS: Record<string, string>={arc:'Le titre suit la forme de 
 export const SW_FILL=[['auto','Auto : couleur du papier'],['#F3EAD8','Crème'],['#D9CDB5','Sable'],['#FFFFFF','Blanc'],['#24365A','Bleu nuit'],['#2C2A29','Encre'],['#B5654B','Terracotta'],['#C5A059','Or']];
 export const SW_PLATE=[['auto','Auto : encre de la plaque (couleur papier sur la capsule, couleur des lettres pour les filets)'],['#24365A','Bleu nuit'],['#2C2A29','Encre'],['#B5654B','Terracotta'],['#C5A059','Or'],['#F3EAD8','Crème'],['#FFFFFF','Blanc']];
 export const LINE_NAMES: Record<string, string>={title:'Titre',subtitle:'Sous-titre',coords:'Coordonnées',dedication:'Dédicace',names:'Noms',date:'Date'};
-export const MORE_KEY='cms:textMoreOpen';
-/** Un réglage de « Plus de réglages » diffère du défaut : polices hors duo, ombre, contour, tailles par ligne, coupure de la
- *  dédicace, format des coordonnées, trait des plaques, ordre des lignes (#88). La section s'ouvre alors d'office. */
-export function moreActive(){
-  const D=DEFAULT_DOC.style.typography, T: Opts=doc.style.typography.illusText, J=JSON.stringify;
-  const duo=DUOS.some(([,,ft,fx])=>fx===doc.style.typography.font && (doc.style.typography.fontTitle||doc.style.typography.font)===ft);
-  return (!duo && (doc.style.typography.font!==D.font || doc.style.typography.fontTitle!==D.fontTitle)) || ['shadow','outline','off'].some(k=>T[k]!==(D.illusText as Opts)[k])
-    || Object.keys(D.textScale).some(k=>doc.style.typography.textScale[k]!==D.textScale[k]) || doc.style.typography.dedWrap!==D.dedWrap || doc.style.typography.coordFormat!==D.coordFormat
-    || J(T.plate)!==J(D.illusText.plate) || !!doc.style.typography.lineOrder;
-}
 /** Ordre des lignes : liste numérotée, boutons Monter et Descendre (le focus suit la ligne déplacée) */
 export function syncOrder(focus?: {k: string; d: number}){
   const O=currentOrder(doc), box=$('lineOrderList'), sig=JSON.stringify([O,O.map((k: string)=>doc.style.typography.show[k]===false)]);
@@ -71,10 +59,8 @@ export function syncPlate(){
   $('swPlate').querySelectorAll('button').forEach(b=>pressed(b,b.dataset.v===P.color));
   const cu=$('swPlate').querySelector('input'); if(cu){ const own=P.color!=='auto' && !SW_PLATE.some(([x])=>x===P.color); cu.parentElement!.classList.toggle('on',own); if(own) cu.value=P.color; }
   $('sPlateW').closest<HTMLElement>('.slider')!.hidden=P.line==='none'; $('swPlate').closest<HTMLElement>('.swrow')!.hidden=P.line==='none';
-  syncMoreOpen();
+  syncMore();
 }
-/** « Plus de réglages » : ouverte d'office (sans mémoriser) quand un de ses réglages est actif ; aucun réglage appliqué n'est caché */
-export function syncMoreOpen(){ const d=$<HTMLDetailsElement>('textMore'); if(moreActive() && !d.open){ IS.moreAuto=true; d.open=true; } }
 // Gabarits du bloc du bas (#90)
 export const TPL_NAMES: Record<string, string>={classic:'Classique',stack:'Empilé',line:'Ligne unique',souvenir:'Souvenir',notebook:'Carnet',columns:'Colonnes'};
 export const TPL_TIPS: Record<string, string>={classic:'Lignes empilées : dédicace, noms, date · coordonnées',stack:'Une ligne par information, les unes sous les autres : dédicace, noms, date, coordonnées',line:'Tout sur une ligne : dédicace · noms · date · coordonnées',

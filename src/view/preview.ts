@@ -135,7 +135,7 @@ function describePoster(){
   const d=`Aperçu de l'affiche, gabarit ${lay}, thème ${th}, ${doc.output.orientation==='landscape'?'paysage':'portrait'}${txt?' : '+txt:''}`;
   if(cvO.getAttribute('aria-label')!==d) cvO.setAttribute('aria-label',d);
 }
-/** Signale dans l'onglet Textes les lignes réduites automatiquement pour tenir dans l'affiche */
+/** Signale dans l'étape L'histoire les lignes réduites automatiquement pour tenir dans l'affiche */
 const FIT_NAMES: Record<string, string>={title:'titre',subtitle:'sous-titre',coords:'coordonnées',dedication:'dédicace',names:'noms',date:'date'};
 let fitPrev='';
 function showFit(fit: Record<string, number>){
@@ -276,7 +276,7 @@ const FRAMES=[['Chêne','oak'],['Noir','#1B1B1B'],['Blanc','#F4F4F2'],['Doré','
 const mock: {wall: number; frame: number; mat: boolean; poster: HTMLCanvasElement | null}={wall:0,frame:0,mat:true,poster:null};
 async function openMockup(){
   if(ui.engine==='maplibre' && !needConsent(()=>openMockup())) return;
-  if(ui.engine!=='maplibre' && !osmData){ toast('Chargez d\'abord la carte (onglet Lieu, section Avancé).',true); return; }
+  if(ui.engine!=='maplibre' && !osmData){ toast('Chargez d\'abord la carte (menu « À propos et dépannage »).',true); return; }
   setBusy(true,'Préparation de l\'aperçu…'); let ok=false;
   try{ const d=posterDims(), k=1100/Math.max(d.W,d.H); mock.poster=(await composePoster(Math.round(d.W*k),Math.round(d.H*k),t=>{ $('busyTxt').textContent=t; })).canvas;
     drawMockup(); ok=true; }

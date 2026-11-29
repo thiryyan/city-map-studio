@@ -1,5 +1,5 @@
 // Parcours 2 : recherche et lieu, gestes sur la carte (Lecture, puis Modification : glisser, zoomer, poser le repère).
-import {BLOIS, expect, openApp, test, useFileEngine} from './support.js';
+import {BLOIS, expect, openApp, tab, test, useFileEngine} from './support.js';
 
 const PARIS = [{lat: '48.8582599', lon: '2.2945006', name: 'Tour Eiffel', display_name: 'Tour Eiffel, Paris, France', type: 'attraction', importance: 0.9}];
 
@@ -13,6 +13,7 @@ test('recherche d\'un lieu : résultats, choix, repère et centre déplacés', a
   });
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
+  await tab(page, 'place');
   await page.locator('#q').fill('Tour Eiffel'); await page.locator('#q').press('Enter');
   const first = page.locator('#results .res button').first();
   await expect(first).toBeVisible();

@@ -474,3 +474,10 @@ details.adv>summary .chg{flex:none;font-size:.75rem;font-weight:600;color:var(--
 #app[data-intent=illus] .illusframe{display:block}
 .zoombadge{pointer-events:none;background:#1e1e23e6;color:var(--txt);border:1px solid var(--acc);border-radius:999px;padding:4px 12px;font-size:.8125rem;font-weight:600}
 #app.clean .illusframe,#app.clean .zoombadge{display:none!important}
+
+/* Quatre étapes (lot 2 H2, #126) */
+#stepbar{display:contents}
+h2.step-head small{display:block;color:var(--mut);font-weight:400;font-size:.8125rem;letter-spacing:0}
+.nextstep:empty{display:none}
+.aboutlink{display:flex;justify-content:center;padding:6px 0 18px}
+.block{margin:0}

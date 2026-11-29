@@ -34,7 +34,7 @@ async function exportOnPage(spec: ReturnType<typeof exportSpec>,pdf: boolean,say
 let lastUrl: string | null=null, lastImgUrl: string | null=null;
 async function exportPoster(){
   const illus=doc.kind==='illustration';   // affiche illustrée : aucune carte, donc ni accord réseau ni données
-  if(doc.kind!=='map' && !ready()){ toast('Importez d\'abord votre illustration (onglet Illustration, étape 2).',true); return; }
+  if(doc.kind!=='map' && !ready()){ toast('Importez d\'abord votre illustration (étape L\u2019allure, section Illustration).',true); return; }
   if(!illus && ui.engine==='maplibre' && !needConsent(()=>exportPoster())) return;
   if(!illus && ui.engine!=='maplibre' && !osmData){ toast('Importez d\'abord un fichier de données.',true); return; }
   if(!illus && ui.engine==='maplibre' && ui.glLost){ toast('Carte GPU momentanément indisponible (mémoire graphique) : réessayez dans un instant.',true); return; }
@@ -70,7 +70,7 @@ async function exportPoster(){
     console.error(e); toast('Échec de l\'export : '+((e as Error).message||e),true);
   }finally{ setBusy(false); }
   // Résultat dans l'onglet Export : aperçu, informations, téléchargement, partage
-  if(show){ showTab('export'); $('result').hidden=false; panelScroll.to($('result'),'nearest'); $('resDl').focus({preventScroll:true}); }
+  if(show){ showTab('object'); $('result').hidden=false; panelScroll.to($('result'),'nearest'); $('resDl').focus({preventScroll:true}); }
 }
 
 // ---------- Contexte d'exécution ----------

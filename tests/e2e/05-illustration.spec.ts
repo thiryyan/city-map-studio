@@ -9,20 +9,25 @@ const makePng = (page: import('@playwright/test').Page) => page.evaluate(async (
   const b: Blob = await new Promise(r => c.toBlob(b => r(b!), 'image/png')); return [...new Uint8Array(await b.arrayBuffer())];
 });
 
-test('type d\'affiche : les onglets suivent le type, l\'onglet actif et les textes sont conservés', async ({page, pageErrors}) => {
+test('type d\'affiche : les quatre étapes restent, les sections suivent le type, l\'étape active et les textes sont conservés', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
-  const tabs = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#tabs button:not([hidden])')].map(b => b.dataset.tab));
-  expect(await tabs()).toEqual(['lieu', 'repere', 'textes', 'style', 'export']);
+  const steps = () => page.getByRole('tab').allTextContents();
+  const shown = (id: string) => page.locator('#' + id).isVisible();
+  await tab(page, 'place');
+  expect(await steps()).toEqual(['L’histoire', 'Le lieu', 'L’allure', 'L’objet']);
+  expect(await shown('markerSection')).toBe(true);   // Carte : repère
   await page.locator('#modeSeg [data-v=illustration]').click();
-  expect(await tabs()).toEqual(['lieu', 'illus', 'textes', 'style', 'export']);
+  expect(await steps()).toEqual(['L’histoire', 'Le lieu', 'L’allure', 'L’objet']);
+  await tab(page, 'place'); expect(await shown('markerSection')).toBe(false);   // sans carte : pas de repère
+  await tab(page, 'look'); expect(await shown('illusSection')).toBe(true);
   await page.locator('#modeSeg [data-v=map-illustration]').click();
-  expect(await tabs()).toEqual(['lieu', 'repere', 'illus', 'textes', 'style', 'export']);
-  await tab(page, 'style');
+  await tab(page, 'place'); expect(await shown('markerSection')).toBe(true);
+  await tab(page, 'look'); expect(await shown('illusSection')).toBe(true);
   await page.locator('#modeSeg [data-v=illustration]').click();
-  expect(await page.evaluate(() => (document.querySelector('#tabs .on') as HTMLElement).dataset.tab)).toBe('style');   // l'onglet actif est conservé s'il existe
+  await expect(page.getByRole('tab', {name: 'L’allure'})).toHaveAttribute('aria-selected', 'true');   // l'étape active est conservée
   await page.locator('#modeSeg [data-v=map]').click();
-  expect(await tabs()).toEqual(['lieu', 'repere', 'textes', 'style', 'export']);
+  await tab(page, 'look'); expect(await shown('illusSection')).toBe(false);
   expect(await page.evaluate(() => (window as any).__cms.doc.texts.title)).toBe('Blois');   // le changement de type ne perd rien
   expect(pageErrors).toEqual([]);
 });
@@ -36,7 +41,7 @@ test('illustration : prompt, import, qualité, cadrage aux gestes, conservée ap
   // Type d'affiche : Illustration ; le prompt à donner à une IA suit la ville et le format
   await page.locator('#modeSeg [data-v=illustration]').click();
   await expect.poll(() => st('st.kind')).toBe('illustration');
-  await tab(page, 'illus');
+  await tab(page, 'look');
   await expect(page.locator('#promptOut')).toHaveValue(/illustration de BLOIS/);
   await page.locator('#langSeg [data-v=en]').click();
   await expect(page.locator('#promptOut')).toHaveValue(/^ABSOLUTE RULE/);
@@ -71,7 +76,7 @@ test('illustration : prompt, import, qualité, cadrage aux gestes, conservée ap
 
   // Carte + illustration : même image, composition « Haut / bas »
   await page.locator('#modeSeg [data-v=map-illustration]').click();
-  await tab(page, 'illus');
+  await tab(page, 'look');
   await page.locator('#illusStepSeg [data-v=compo]').click();   // la composition se choisit à l'étape « Composition »
   await page.evaluate(() => (window as any).__cms.setSheet('full'));   // panneau déployé pour atteindre les choix
   await page.locator('#compoSeg [data-v=stacked]').click();
