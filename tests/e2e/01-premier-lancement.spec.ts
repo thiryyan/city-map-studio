@@ -10,7 +10,7 @@ test('premier lancement : accord seul d\'abord, puis ambiance, annulation, mémo
   await expect(page.locator('#wel-strip')).toBeHidden();
 
   // « Travailler hors ligne » : demande fermée, moteur Fichier, état signalé en orange
-  await page.locator('#btn-consent-file').click();
+  await page.getByRole('button', {name: 'Travailler hors ligne'}).click();
   await expect(page.locator('dialog[open]')).toHaveCount(0);
   expect(await page.evaluate(() => (window as any).__cms.ui.engine)).toBe('file');
   await expect(page.locator('#st-dot')).toHaveClass(/wait/);
@@ -37,17 +37,17 @@ test('premier lancement : accord seul d\'abord, puis ambiance, annulation, mémo
   await expect.poll(() => page.evaluate(() => (window as any).__cms.doc.style.layout)).toBe('souvenir');
 
   // Fermer la proposition ; au rechargement, plus de proposition (l'accord, lui, est redemandé hors ligne)
-  await page.locator('#wel-close').click();
+  await page.getByRole('button', {name: /Fermer la proposition d.ambiance/}).click();
   await expect(page.locator('#wel-strip')).toBeHidden();
   await page.reload();
-  if (await page.locator('#consent.show').isVisible({timeout: 3000}).catch(() => false)) await page.locator('#btn-consent-file').click();
+  if (await page.locator('#consent.show').isVisible({timeout: 3000}).catch(() => false)) await page.getByRole('button', {name: 'Travailler hors ligne'}).click();
   await expect(page.locator('#wel-strip')).toBeHidden();
   expect(pageErrors).toEqual([]);
 });
 
 test('accord donné : mémorisé après rechargement, retirable', async ({page, external}) => {
   await openApp(page, {welcomed: true});
-  await page.locator('#btn-consent-yes').click();
+  await page.getByRole('button', {name: 'Afficher la carte', exact: true}).click();
   await expect(page.locator('#consent')).not.toHaveClass(/show/);
   expect(await page.evaluate(() => (window as any).__cms.consent)).toBe(true);
   await expect.poll(() => [...new Set(external)], {message: 'la carte contacte alors OpenFreeMap'}).toContain('tiles.openfreemap.org');

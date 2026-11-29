@@ -8,13 +8,13 @@ test('aperçu au mur : mur, cadre et passe-partout ; couleurs d\'après une phot
   await tab(page, 'look'); await more(page, 'look');
   await expect(page.locator('#photo-pal')).toBeHidden();
   const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d')!; x.fillStyle = '#c0392b'; x.fillRect(0, 0, 8, 16); x.fillStyle = '#2c3e50'; x.fillRect(8, 0, 8, 16); return c.toDataURL('image/png').split(',')[1]; });
-  await page.locator('#photo-in').setInputFiles({name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64')});
+  await page.getByLabel('Une photo').setInputFiles({name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64')});
   await expect(page.locator('#photo-pal')).toBeVisible();
   await expect(page.locator('#photo-sw i').first()).toBeVisible();
-  await expect(page.locator('#photo-seg [data-v=light]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('group', {name: 'Version de la palette'}).getByRole('button', {name: 'Claire'})).toHaveAttribute('aria-pressed', 'true');
   const light = await page.evaluate(() => (window as any).__cms.doc.style.colors.paper);
-  await page.locator('#photo-seg [data-v=dark]').click();
-  await expect(page.locator('#photo-seg [data-v=dark]')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('group', {name: 'Version de la palette'}).getByRole('button', {name: 'Sombre'}).click();
+  await expect(page.getByRole('group', {name: 'Version de la palette'}).getByRole('button', {name: 'Sombre'})).toHaveAttribute('aria-pressed', 'true');
   expect(await page.evaluate(() => (window as any).__cms.doc.style.colors.paper)).not.toBe(light);
 
   // Aperçu au mur : la fenêtre s'ouvre, le mur et le cadre choisis sont marqués, le passe-partout suit la case
@@ -26,10 +26,10 @@ test('aperçu au mur : mur, cadre et passe-partout ; couleurs d\'après une phot
   await expect(page.locator('#mock-walls .chip').nth(2)).toHaveClass(/\bon\b/);
   await page.locator('#mock-frames .chip', {hasText: 'Cadre noir'}).click();
   await expect(page.locator('#mock-frames .chip.on')).toHaveText('Cadre noir');
-  await expect(page.locator('#mock-mat')).toBeChecked();
-  await page.locator('#mock-mat').uncheck();
-  await expect(page.locator('#mock-mat')).not.toBeChecked();
-  await page.locator('#mock-close').click();
+  await expect(page.getByRole('checkbox', {name: 'Passe-partout'})).toBeChecked();
+  await page.getByRole('checkbox', {name: 'Passe-partout'}).uncheck();
+  await expect(page.getByRole('checkbox', {name: 'Passe-partout'})).not.toBeChecked();
+  await page.getByRole('dialog', {name: 'Aperçu au mur'}).getByRole('button', {name: 'Fermer'}).click();
   await expect(page.locator('#mockup')).toHaveJSProperty('open', false);
   expect(pageErrors).toEqual([]);
 });

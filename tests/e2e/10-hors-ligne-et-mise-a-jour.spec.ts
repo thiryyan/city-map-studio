@@ -50,10 +50,10 @@ test('hors ligne : l\'application démarre depuis le cache et exporte ; mise à 
   site.deploy();
   await page.evaluate(() => (window as any).__cms.pwa.check(Date.now() + 7200e3));
   await expect(page.locator('#upd-banner')).toHaveClass(/show/, {timeout: 20000});
-  await expect(page.locator('#btn-update')).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Mettre à jour'})).toBeVisible();
   let loads = 0; page.on('load', () => loads++);
   await page.evaluate(() => { (window as any).__avant = 1; });
-  await page.locator('#btn-update').click();
+  await page.getByRole('button', {name: 'Mettre à jour'}).click();
   await expect.poll(() => loads, {timeout: 20000}).toBe(1);   // un rechargement, et un seul
   await page.waitForFunction(() => ((document.getElementById('app-version')?.dataset.sw) || '').includes('deploy'), null, {timeout: 20000});
   await page.waitForTimeout(1500); expect(loads).toBe(1);

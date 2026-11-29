@@ -49,9 +49,9 @@ test('illustration : prompt, import, qualité, cadrage aux gestes, conservée ap
   await expect.poll(() => st('st.kind')).toBe('illustration');
   await tab(page, 'look');
   await expect(page.locator('#prompt-out')).toHaveValue(/illustration de BLOIS/);
-  await page.locator('#lang-seg [data-v=en]').click();
+  await page.getByRole('group', {name: 'Langue du prompt'}).getByRole('button', {name: 'English'}).click();
   await expect(page.locator('#prompt-out')).toHaveValue(/^ABSOLUTE RULE/);
-  await page.locator('#lang-seg [data-v=fr]').click();
+  await page.getByRole('group', {name: 'Langue du prompt'}).getByRole('button', {name: 'Français'}).click();
 
   // Import de l'image : étape « Image », fichier PNG
   await page.locator('#btn-to-image').click();

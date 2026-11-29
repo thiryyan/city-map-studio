@@ -10,40 +10,40 @@ test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien parta
 
   // Liste vide : message, sauvegarde complète désactivée ; nom proposé : titre et noms
   await expect(page.locator('#saves-empty')).toBeVisible();
-  await expect(page.locator('#btn-saves-backup')).toBeDisabled();
+  await expect(page.getByRole('button', {name: 'Sauvegarder toutes mes affiches dans un fichier'})).toBeDisabled();
   await expect(page.getByRole('textbox', {name: /^Nom de l.affiche à enregistrer/})).toHaveValue('Blois · Alice & Mathias');
 
   // Enregistrer une affiche (elle devient une affiche nommée, toujours ouverte), puis une copie sous un autre nom : la copie devient
   // l'affiche en cours. Chaque affiche a son enregistrement : modifier la copie ne touche pas la première. Un nom déjà pris (casse ignorée) : mise à jour.
   await page.getByRole('textbox', {name: /^Nom de l.affiche à enregistrer/}).fill('Carte ancienne'); await page.getByRole('button', {name: 'Enregistrer', exact: true}).click();
-  await expect(page.locator('#saves-list .save')).toHaveCount(1);
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(1);
   expect(await page.evaluate(() => (document.querySelector('#saves-list img') as HTMLImageElement).src.startsWith('data:image/jpeg'))).toBe(true);
   await page.getByRole('textbox', {name: /^Nom de l.affiche à enregistrer/}).fill('Nuit à Lyon'); await page.getByRole('textbox', {name: /^Nom de l.affiche à enregistrer/}).press('Enter');
-  await expect(page.locator('#saves-list .save')).toHaveCount(2);
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
   await page.waitForTimeout(2600);   // l'état chargé est le point de départ de l'historique : calme de 2,5 s après le démarrage
   await tab(page, 'story'); await page.locator('input[data-k="texts.title"]').fill('Lyon');
   expect(await st('st.texts.title')).toBe('Lyon');
   await page.waitForTimeout(700);   // enregistrement différé de l'affiche en cours (« Nuit à Lyon »)
   await tab(page, 'object'); await more(page, 'object');
   await page.getByRole('textbox', {name: /^Nom de l.affiche à enregistrer/}).fill('nuit à lyon'); await page.getByRole('button', {name: 'Enregistrer', exact: true}).click();
-  await expect(page.locator('#saves-list .save')).toHaveCount(2);
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
 
   // Restaurer la première : elle devient l'affiche en cours, avec son titre d'origine (Blois)
-  await page.locator('#saves-list button[aria-label="Restaurer « Carte ancienne »"]').click();
+  await page.getByRole('button', {name: 'Restaurer « Carte ancienne »'}).click();
   await expect.poll(() => st('st.texts.title')).toBe('Blois');
   await expect(page.getByRole('list', {name: 'Affiches enregistrées'})).toBeVisible();
   // Historique propre à chaque affiche : rien à annuler sur « Carte ancienne » ; sur « Nuit à Lyon », Annuler ramène le titre à Blois
   await expect(page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'})).toBeDisabled();
-  await page.locator('#saves-list button[aria-label="Restaurer « nuit à lyon »"]').click();
+  await page.getByRole('button', {name: 'Restaurer « nuit à lyon »'}).click();
   await expect.poll(() => st('st.texts.title')).toBe('Lyon');
   await expect(page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'})).toBeEnabled();
   await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'}).click();
   await expect.poll(() => st('st.texts.title')).toBe('Blois');
-  await page.locator('#saves-list button[aria-label="Restaurer « Carte ancienne »"]').click();
+  await page.getByRole('button', {name: 'Restaurer « Carte ancienne »'}).click();
   await expect.poll(() => st('st.texts.title')).toBe('Blois');
 
   // Sauvegarde complète : un fichier JSON qui contient les deux affiches
-  const [backup] = await Promise.all([page.waitForEvent('download'), page.locator('#btn-saves-backup').click()]);
+  const [backup] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', {name: 'Sauvegarder toutes mes affiches dans un fichier'}).click()]);
   const json = JSON.parse(readFileSync((await backup.path())!, 'utf8'));
   expect(JSON.stringify(json)).toContain('Carte ancienne'); expect(JSON.stringify(json)).toContain('nuit à lyon');   // mise à jour sous le nom saisi en dernier
 
@@ -51,13 +51,13 @@ test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien parta
   await page.waitForTimeout(500);
   await page.reload(); await page.waitForFunction(() => (window as any).__cms?.doc);
   await tab(page, 'object'); await more(page, 'object');
-  await expect(page.locator('#saves-list .save')).toHaveCount(2);
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
 
   // Supprimer : en deux temps (le premier toucher demande confirmation)
-  const del = page.locator('#saves-list button[aria-label="Supprimer « Carte ancienne »"]');
-  await del.click(); await expect(del).toHaveText('Supprimer ?'); await expect(page.locator('#saves-list .save')).toHaveCount(2);
+  const del = page.getByRole('button', {name: 'Supprimer « Carte ancienne »'});
+  await del.click(); await expect(del).toHaveText('Supprimer ?'); await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
   await del.click();
-  await expect(page.locator('#saves-list .save')).toHaveCount(1);
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(1);
 
   // Lien partagé : l'affiche est encodée dans l'adresse ; une autre session l'ouvre telle quelle, sans proposition d'ambiance
   await tab(page, 'story'); await page.locator('input[data-k="texts.title"]').fill('Chambord');
@@ -113,14 +113,14 @@ test('Mes affiches : remplacer une autre affiche demande confirmation', async ({
   await tab(page, 'object');
   const save = async (n: string) => { await page.getByRole('textbox', {name: /^Nom de l.affiche à enregistrer/}).fill(n); await page.getByRole('button', {name: 'Enregistrer', exact: true}).click(); };
   await save('Un'); await save('Deux');   // « Deux » est une copie, désormais en cours
-  await expect(page.locator('#saves-list .save')).toHaveCount(2);
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
   await save('un');   // le nom d'une AUTRE affiche : rien n'est remplacé sans accord
   await expect(page.locator('#replace-ask')).toBeVisible();
-  await expect(page.locator('#saves-list .save')).toHaveCount(2);
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
   await page.getByRole('alertdialog').getByRole('button', {name: 'Annuler'}).click(); await expect(page.locator('#replace-ask')).toHaveCount(0);
-  await expect(page.locator('#saves-list .save')).toHaveCount(2);
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
   await save('un'); await page.getByRole('button', {name: 'Remplacer', exact: true}).click();
   await expect(page.locator('#replace-ask')).toHaveCount(0);
-  await expect(page.locator('#saves-list .save')).toHaveCount(2);   // « Deux » a pris la place de « Un » : toujours deux affiches, et le nom saisi est repris
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);   // « Deux » a pris la place de « Un » : toujours deux affiches, et le nom saisi est repris
   expect(pageErrors).toEqual([]);
 });

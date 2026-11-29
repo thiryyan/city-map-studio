@@ -20,14 +20,14 @@ test('itinéraire : prompt, GPX collé, contrôles, fichier', async ({page, page
   await expect(page.locator('#route-prompt-out')).toHaveValue(/keepsake poster of BLOIS/);
 
   // Un texte sans GPX : message clair, l'affiche ne change pas
-  await page.locator('#gpx-text').fill('Désolé, je ne peux pas générer de fichier GPX.');
-  await page.locator('#btn-gpx-import').click();
+  await page.getByRole('textbox', {name: /^GPX à coller/}).fill('Désolé, je ne peux pas générer de fichier GPX.');
+  await page.getByRole('button', {name: 'Importer le GPX collé'}).click();
   await expect(page.locator('#toast')).toContainText('aucun bloc GPX');
   expect(await st('st.places.route')).toBeNull();
 
   // La réponse complète d'une IA, collée telle quelle : importée, tracé affiché
-  await page.locator('#gpx-text').fill(REPLY);
-  await page.locator('#btn-gpx-import').click();
+  await page.getByRole('textbox', {name: /^GPX à coller/}).fill(REPLY);
+  await page.getByRole('button', {name: 'Importer le GPX collé'}).click();
   await expect.poll(() => st('st.places.route && st.places.route.pts.length')).toBe(40);
   expect(await st('st.places.route.show')).toBe(true);
   expect(await st('st.places.route.wpts.map(w => w.name)')).toEqual(['Départ']);
@@ -39,8 +39,8 @@ test('itinéraire : prompt, GPX collé, contrôles, fichier', async ({page, page
   await expect.poll(() => st('st.style.routeStyle.dash')).toBe(true);
 
   // Contrôle de vraisemblance : tracé à 50 km du lieu → avertissement
-  await page.locator('#gpx-text').fill(trk([[47.5861, 1.3359], [47.9, 1.9]]));
-  await page.locator('#btn-gpx-import').click();
+  await page.getByRole('textbox', {name: /^GPX à coller/}).fill(trk([[47.5861, 1.3359], [47.9, 1.9]]));
+  await page.getByRole('button', {name: 'Importer le GPX collé'}).click();
   await expect(page.locator('#route-warn')).toBeVisible();
   await expect(page.locator('#route-warn')).toContainText(/loin|ligne droite/);
 

@@ -36,7 +36,7 @@ for (const f of FORMATS) for (const type of ['png', 'pdf'] as const) {
     }
     // Résultat : aperçu, taille, boutons ; fermeture
     await expect(page.locator('#result')).toBeVisible();
-    await page.locator('#result-close').click();
+    await page.getByRole('button', {name: /Masquer l.aperçu/}).click();
     await expect(page.locator('#result')).toBeHidden();
     expect(pageErrors).toEqual([]);
   });

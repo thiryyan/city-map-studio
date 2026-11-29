@@ -14,7 +14,7 @@ test('recherche d\'un lieu : résultats, choix, repère et centre déplacés', a
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
   await tab(page, 'place');
-  await page.locator('#q').fill('Tour Eiffel'); await page.locator('#q').press('Enter');
+  await page.getByRole('searchbox', {name: 'Adresse ou ville'}).fill('Tour Eiffel'); await page.getByRole('searchbox', {name: 'Adresse ou ville'}).press('Enter');
   const first = page.locator('#results .res button').first();
   await expect(first).toBeVisible();
   await expect(page.locator('#results')).toContainText('Tour Eiffel');
