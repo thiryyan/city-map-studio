@@ -8,6 +8,7 @@ import {composeForExport, panelScroll, renderMap} from '../view/preview.js';
 import {type ExportOut, exportInWorker, workerAvailable} from '../view/export-worker.js';
 import {variantsTrial} from '../view/variants-trial.js';
 import {$, h, setStatus, toast} from '../core/dom.js';
+import {envWarning} from '../core/ui-signals.js';
 import {netMsg} from '../services/network.js';
 import {slug} from '../core/text.js';
 import {onUi, openAdvanced, setBusy, showBanner, showTab} from '../core/port.js';
@@ -79,10 +80,10 @@ const ENV = (()=>{
   return {framed, blocked:false};
 })();
 function showEnvWarning(){
-  const w=$('envWarn'); let msg=null;   // [titre en gras, explication]
+  let msg: string[] | null=null;   // [titre en gras, explication]
   if(ENV.framed) msg=['Page ouverte dans un aperçu intégré.','Ces aperçus (messageries, assistants, visionneuses) bloquent le réseau et les téléchargements : les cartes ne peuvent pas se charger. Ouvrez le site directement dans Chrome, ou utilisez le moteur « Fichier ».'];
   if(navigator.onLine===false) msg=['Appareil hors ligne.','Utilisez le moteur « Fichier » avec des données déjà téléchargées.'];
-  w.hidden=!msg; w.replaceChildren(...(msg ? [h('b',{},msg[0]),' '+msg[1]] : []));
+  envWarning.value=msg;   // affiché par l'étape Le lieu (src/ui/place-search.tsx)
 }
 
 // ---------- Diagnostic réseau ----------

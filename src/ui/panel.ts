@@ -9,7 +9,7 @@ import {changed, downloadMockup, drawMockup, drawTexture, FRAMES, layoutPreview,
 import {applySnap, commitHistory, hist, recordHistory} from '../core/doc/history.js';
 import {setPlacing, showBanner} from './shell.js';
 import {loadFonts} from '../render/fonts.js';
-import {addPlace, goTo, setMarker} from '../features/places.js';
+import {addPlace, goTo} from '../features/places.js';
 import {compareBefore, initCompare, updateCompare} from '../features/compare.js';
 import {GOLD} from '../content/config.js';
 import {updateLayoutUI} from '../features/presets.js';
@@ -22,10 +22,8 @@ import {isStep, step} from './state.js';
 import {mountSteps} from './step-bar.js';
 import {initMoreSections} from './more-sections.js';
 import {installSliderGuard} from './slider-guard.js';
-import {placeMarkerFromInput, stepUiScale} from './panel-coords.js';
-import {closeResults, locateMe, search} from './panel-search.js';
+import {markerDraft, stepUiScale} from './panel-coords.js';
 import {emit, on} from '../core/events.js';
-import {geocoder} from '../services/geocoder.js';
 import {palette} from '../features/palette.js';
 import {layer, recenter, zoomBy} from './illustration.js';
 import {mlLib, mlMap, osmData, setMlFailMsg} from '../map/map-state.js';
@@ -64,7 +62,6 @@ export function buildUI(){
   mountSteps(showTab); initMoreSections();
   $('bAbout').onclick=()=>openDialog('about'); $('aboutClose').onclick=()=>closeDialog('about');
   // ma position (géolocalisation de l'appareil, demandée par le navigateur)
-  if('geolocation' in navigator){ $('bGeo').hidden=false; $('bGeo').onclick=locateMe; }
   // annuler / rétablir
   $('bUndo').onclick=undo; $('bRedo').onclick=redo;
   addEventListener('keydown',e=>{
@@ -95,17 +92,11 @@ export function buildUI(){
   // Boutons flottants : ils agissent sur le calque cadré, carte ou illustration (#77)
   const onIllus=()=>layer()==='illus';
   $('bZoomIn').onclick=()=>onIllus() ? zoomBy(10) : setZoom(doc.places.zoom+0.5); $('bZoomOut').onclick=()=>onIllus() ? zoomBy(-10) : setZoom(doc.places.zoom-0.5);
-  $('bPlace2').onclick=()=>setPlacing(!ui.placing);
-  $('markerForm').onsubmit=e=>{ e.preventDefault(); placeMarkerFromInput(); };
-  $('bMarkerCenter').onclick=()=>setMarker(doc.places.center.lat,doc.places.center.lon);
   $('bToMarker').onclick=()=>onIllus() ? recenter() : goTo(doc.places.marker.lat,doc.places.marker.lon);
   $('bDiag').onclick=runDiagnostics;
   $('bReset').onclick=askReset;
   $('bUiSmaller').onclick=()=>stepUiScale(-1); $('bUiLarger').onclick=()=>stepUiScale(1);
   $('fileIn').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) importFile(f); (e.target as HTMLInputElement).value=''; };
-  const submitSearch=geocoder.debounceSubmit((q: string)=>search(q),300);
-  $('searchForm').onsubmit=e=>{ e.preventDefault(); submitSearch($('q').value); };
-  $('results').addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); closeResults(); } });
   $('bExport').onclick=exportPoster;
   $('resClose').onclick=()=>{ $('result').hidden=true; $('bExport').focus(); };
 }
@@ -127,7 +118,7 @@ export function resetAll(){
   cancelSave(); recordHistory();   // modification en attente : étape distincte
   const fresh=defaultDoc();
   replaceState(fresh);
-  setPlacing(false); $('markerIn').value='';
+  setPlacing(false); markerDraft.value='';
   emit('state:synced'); layoutPreview();
   loadFonts().then(()=>scheduleOver());
   setEngine(ui.engine); goTo(doc.places.center.lat,doc.places.center.lon,doc.places.zoom);

@@ -27,6 +27,7 @@ import {setField} from './field.js';
 import {moreActive} from './more-sections.js';
 import {setZoom} from './panel.js';
 import {MarkerCards, MarkerColors} from './look-pickers.js';
+import {MarkerCommands, PlaceSearch} from './place-search.js';
 
 /** Balisage hébergé : rendu une seule fois ; les modules impératifs y écrivent par identifiant, sans que Preact y touche */
 class Once extends Component<{children?: ComponentChildren}> { shouldComponentUpdate() { return false; } render() { return this.props.children; } }
@@ -36,33 +37,8 @@ const TZ = [['auto', 'Celui de cet appareil'], ...Array.from({length: 53}, (_, i
   const m = -720 + 30 * i, h = Math.trunc(Math.abs(m) / 60), mi = Math.abs(m) % 60;
   return [String(m), `UTC${m < 0 ? '−' : '+'}${h}${mi ? ':' + String(mi).padStart(2, '0') : ''}`];
 })];
-const GPS = <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="1.8" /><circle cx="10" cy="10" r="2.2" fill="currentColor" /><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3" stroke="currentColor" stroke-width="1.8" /></svg>;
 const CLIP = <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="11.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M6 3V2h4v1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>;
 const COPY = <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>;
-
-const SearchBlock = hosted(<>
-  <div class="warn" id="envWarn" hidden></div>
-  <h3>Rechercher une adresse ou une ville</h3>
-  <form class="row" id="searchForm" autocomplete="off">
-    <input class="grow" type="search" id="q" placeholder="Ex. : Château de Blois" enterkeyhint="search" aria-label="Adresse ou ville" />
-    <button class="btn" type="submit">Chercher</button>
-  </form>
-  <button class="btn wide mt8" id="bGeo" type="button" hidden>{GPS}Ma position actuelle</button>
-  <ul class="results" id="results" aria-label="Résultats de la recherche"></ul>
-  <p class="sr-only" id="resultsStatus" role="status" aria-live="polite"></p>
-</>);
-const MarkerCommands = hosted(<>
-  <p class="hint pureillus">Affiche illustrée : le lieu donne le titre, les coordonnées inscrites et les pistes du prompt (aucune carte n'est affichée).</p>
-  <div class="row mt8 maponly">
-    <button class="btn grow" id="bPlace2" type="button">Placer le repère sur la carte</button>
-    <button class="btn" id="bMarkerCenter" type="button">Au centre</button>
-  </div>
-  <form class="row mt8" id="markerForm" autocomplete="off">
-    <input class="grow" type="text" id="markerIn" inputmode="text" enterkeyhint="done" aria-label="Coordonnées du lieu de rencontre" placeholder="Coordonnées : 47.5861, 1.3359" />
-    <button class="btn" type="submit">Placer</button>
-  </form>
-  <p class="hint">Décimal (47.5861, 1.3359 · 47,5861 ; 1,3359), DMS (47° 35′ 10″ N, 1° 20′ 09″ E) ou lien Google Maps / OpenStreetMap. La carte se recentre si le point sort du cadre.</p>
-</>);
 
 /** Ville affichée ou lieu de rencontre : nom de la ville connue la plus proche, puis les coordonnées */
 function Where({id, pt, sub}: {id: string; pt: {lat: number; lon: number}; sub: (p: NearPlace) => string}) {
@@ -192,7 +168,7 @@ export function StepPlace() {
   return <>
     <h2 class="sec step-head" id="hPlace">Le lieu <small>Où cela s’est-il passé ?</small></h2>
     <EditedPlace />
-    <SearchBlock />
+    <PlaceSearch />
     <Cities />
     <MarkerCommands />
     <h3 class="maponly">Cadrage</h3>

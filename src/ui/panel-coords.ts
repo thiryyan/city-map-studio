@@ -53,13 +53,16 @@ export function parseCoords(input: string){
   if(lat==null||lon==null||!isFinite(lat)||!isFinite(lon)||Math.abs(lat)>85||Math.abs(lon)>180) throw new Error('Coordonnées hors limites (latitude ±85°, longitude ±180°).');
   return {lat,lon};
 }
-export function placeMarkerFromInput(){
-  let c; try{ c=parseCoords($('markerIn').value); }catch(e){ toast((e as Error).message,true); return; }
+/** Coordonnées saisies pour le lieu de rencontre (champ de l'étape Le lieu) */
+export const markerDraft=signal('');
+/** Place le repère aux coordonnées saisies ; vide le champ en cas de succès */
+export function placeMarkerFromInput(text: string){
+  let c; try{ c=parseCoords(text); }catch(e){ toast((e as Error).message,true); return; }
   setMarker(c.lat,c.lon);
   const g=geom(doc,posterDims().W,posterDims().H), v=viewBounds(doc.places,g.map.h/g.map.w,0);
   const out=c.lat<v.s||c.lat>v.n||c.lon<v.w||c.lon>v.e;
   if(out) goTo(c.lat,c.lon);
-  $('markerIn').value=''; $('markerIn').blur();
+  markerDraft.value=''; (document.activeElement as HTMLElement | null)?.blur?.();
   toast('Repère placé'+(out?' · carte recentrée':''));
 }
 /** Villes choisies par la recherche (nom, « région • pays », point choisi), gardées dans ce navigateur : 30 au plus, les plus récentes d'abord ;

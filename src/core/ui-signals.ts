@@ -5,3 +5,5 @@ import type {Engine} from './ui-state.js';
 export const engineSignal = signal<Engine>('maplibre');
 /** 'loading' | 'ok' | 'fail' */
 export const mlLibSignal = signal<string>('loading');
+/** Avertissement d'environnement (page intégrée, hors ligne) : [titre en gras, explication] ou null */
+export const envWarning = signal<string[] | null>(null);

@@ -1,0 +1,2 @@
+/* City Map Studio — Icônes en ligne partagées par les composants d'étape. */
+export const GPS = <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="1.8" /><circle cx="10" cy="10" r="2.2" fill="currentColor" /><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3" stroke="currentColor" stroke-width="1.8" /></svg>;
