@@ -10,9 +10,10 @@
     "dev": "node scripts/build.mjs && python3 -m http.server -d dist 8000",
     "typecheck": "tsc -p .",
     "test": "python3 tests/run_all.py",
-    "unit": "vitest run --project node",
     "test:render": "vitest run --project browser",
-    "test:refs": "VITE_UPDATE_REFS=1 vitest run --project browser tests/browser/references.test.ts"
+    "test:refs": "VITE_UPDATE_REFS=1 vitest run --project browser tests/browser/references.test.ts tests/browser/matrix.test.ts",
+    "test:node": "vitest run --project node",
+    "coverage": "vitest run --coverage --coverage.reporter=text-summary --coverage.reporter=json-summary"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
