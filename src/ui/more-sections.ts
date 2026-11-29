@@ -40,7 +40,16 @@ export function syncMore(): void {
 export function openMoreAround(el: Element | null): void {
   for (let d = el?.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.open = true;
 }
+/** Gabarit et Typographie (étape 3) : ouverts par défaut, repliables ; seul l'état replié est mémorisé par appareil (cms:fold:<id>) */
+function initFolds(): void {
+  for (const d of document.querySelectorAll<HTMLDetailsElement>('details.fold')) {
+    const k = 'cms:fold:' + d.id;
+    try { if (localStorage.getItem(k) === '0') d.open = false; } catch (_) { /* sans localStorage */ }
+    d.addEventListener('toggle', () => { try { if (d.open) localStorage.removeItem(k); else localStorage.setItem(k, '0'); } catch (_) { /* sans localStorage */ } });
+  }
+}
 export function initMoreSections(): void {
+  initFolds();
   for (const d of sections()) {
     if (readMore(d.dataset.more!)) d.open = true;
     d.addEventListener('toggle', () => { if (auto) { auto = false; return; } writeMore(d.dataset.more!, d.open); });

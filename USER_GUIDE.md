@@ -115,7 +115,7 @@ retard sur la page, les deux sont affichées.
 | **Ordinateur** (≥ 900 px), **tablette ou téléphone en paysage** (≥ 560 px) | Deux colonnes : le panneau à gauche, l'affiche à droite. |
 
 Le **type d'affiche** (**Carte**, **Illustration** ou **Carte + illus.**) se choisit en tête de l'étape 1, **L'histoire**. À l'étape 3,
-**L'allure**, un rappel (« Type d'affiche : … · Changer ») ramène à ce choix.
+**L'allure** (où **Gabarit** et **Typographie** se replient d'un toucher sur leur titre), un rappel (« Type d'affiche : … · Changer ») ramène à ce choix.
 
 Le parcours tient en **quatre étapes**, qui racontent l'affiche au lieu de lister des réglages :
 

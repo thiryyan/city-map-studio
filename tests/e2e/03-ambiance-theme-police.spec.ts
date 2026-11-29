@@ -89,3 +89,20 @@ test('ambiance, thème et police changent l\'affiche et s\'annulent', async ({pa
   expect(await page.evaluate(() => (window as any).__cms.ui.framing)).toBe(false);   // la Modification est refermée : le panneau est libre
   expect(pageErrors).toEqual([]);
 });
+
+test('L\'allure : Gabarit et Typographie se replient, l\'état est gardé après rechargement', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  await tab(page, 'look');
+  for (const id of ['fold-layout', 'fold-typo']) await expect(page.locator(`#${id}`)).toHaveJSProperty('open', true);   // ouverts par défaut
+  await page.locator('#fold-typo > summary').click();
+  await expect(page.locator('#fold-typo')).toHaveJSProperty('open', false);
+  await expect(page.locator('#look-duos-root')).toBeHidden();
+  await expect(page.locator('#fold-layout')).toHaveJSProperty('open', true);
+  await page.reload();
+  await page.waitForFunction(() => !!(window as any).__cms?.doc && document.getElementById('poster'));
+  await tab(page, 'look');
+  await expect(page.locator('#fold-typo')).toHaveJSProperty('open', false);
+  await page.locator('#fold-typo > summary').click();
+  await expect(page.locator('#look-duos-root')).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
