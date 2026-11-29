@@ -11,7 +11,7 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 
 - [x] Aperçu de l'affiche (canevas sous-jacent, carte, canevas de dessus) — `poster`, `cv-under`, `ml-map`, `vec-canvas`, `cv-over`
 - [x] Carte focalisable au clavier : flèches (Maj : plus loin), + / − pour zoomer, Entrée pour placer le repère — `vec-canvas`
-- [x] Verrou de lecture : toucher l'affiche ouvre la Modification, indice « Toucher pour modifier » — `shield`, `shield-hint`
+- [x] Verrou de lecture : toucher l'affiche ouvre la Modification (l’indice « Toucher pour modifier » a été retiré : le bouton Modifier suffit) — `shield`
 - [x] Bascule « Modifier le lieu 2 » (gabarit Deux lieux) sur l'affiche — `place-switch`
 - [x] Glisser les textes : zone du titre et zone des lignes du bas (souris, toucher, clavier : flèches, Maj, Origine, Échap) — `hit-title`, `hit-foot`
 - [x] Glisser, pincer et recadrer l'illustration sur l'aperçu — `illustration-hit`, `illustration-frame`

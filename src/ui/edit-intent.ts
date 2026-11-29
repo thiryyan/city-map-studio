@@ -1,6 +1,6 @@
 /* City Map Studio — Lecture et Modification ; « Que déplacer ? » (#82) (#118, issu de features.ts). */
 import {$} from '../core/dom.js';
-import {app, isSheet, setFraming} from './sheet.js';
+import {app, setFraming} from './sheet.js';
 import {setPlacing} from './shell.js';
 import {on} from '../core/events.js';
 import {ready} from '../render/illustration-image.js';
@@ -9,8 +9,7 @@ import {IS} from '../core/illustration-state.js';
 import {doc, ui} from '../core/doc/state.js';
 // ---------- Lecture et Modification ; « Que déplacer ? » (#82) ----------
 // Lecture (par défaut, mobile et ordinateur) : rien ne bouge sur l'affiche, ni carte, ni illustration, ni textes. Le verrou
-// #shield couvre l'affiche ; le toucher (ou le bouton Modifier de la barre d'actions) ouvre la Modification. Une invitation
-// visible (« Toucher pour modifier ») s'affiche aux deux premières utilisations.
+// #shield couvre l'affiche ; le toucher (ou le bouton Modifier de la barre d'actions) ouvre la Modification.
 // Modification : un seul choix actif à la fois (Carte · Repère · Illustration · Textes, selon le type d'affiche) ; ce qui
 // est choisi reçoit les gestes, le reste est inerte (CSS `#app[data-intent]`, calque cadré de l'illustration (src/ui/illustration.ts), gestes de l'image
 // dans src/ui/illustration.ts). Choix de départ : onglet Repère ou Illustration, sinon la zone touchée (carte ou illustration), sinon le
@@ -20,9 +19,7 @@ const editIntent = (() => {
   const NAMES={map:'Carte',mark:'Repère',illus:'Illustration',text:'Textes'};
   const HINT_TOUCH: Record<string, string>={map:'Glissez · pincez pour zoomer', illus:'Glissez ou pincez l’illustration', text:'Glissez un texte pour le déplacer'};
   const HINT_MOUSE: Record<string, string>={map:'Glissez · molette pour zoomer', illus:'Glissez l’illustration · molette : taille', text:'Glissez un texte pour le déplacer'};
-  const USES_KEY='cms:editUses', HINT_USES=2;
   let sig='', shown=false, pending: string | null=null, prev='map';
-  const uses=()=>{ try{ return parseInt(localStorage.getItem(USES_KEY)||'',10)||0; }catch(e){ return HINT_USES; } };
   const illusReady=()=>!!ready();
   const hasText=()=>{ const h=IS.hitInfo; return !!(h && (h.title || h.foot)); };
   /** Choix proposés selon le type d'affiche : Illustration seule = image et textes ; sinon carte, repère, image (si importée), textes (s'il y a un bloc à déplacer) */
@@ -67,7 +64,6 @@ const editIntent = (() => {
   }
   /** Début de la Modification */
   function begin(){
-    try{ localStorage.setItem(USES_KEY,String(uses()+1)); }catch(e){}
     prev='map'; apply(initial(available()),true);
   }
   /** Fin de la Modification : le placement du repère lancé depuis le sélecteur se termine avec elle */
@@ -78,13 +74,11 @@ const editIntent = (() => {
     else if(ui.intent==='mark') ui.intent=fallback(available());
     sync(ui.framing);
   }
-  /** Invitation visible en Lecture, aux premières utilisations ; « Modifier » inactif quand rien ne peut bouger
+  /** « Modifier » inactif quand rien ne peut bouger
    *  (Illustration sans image importée) */
   function hint(){
     const none=!ui.framing && !available().some(v=>v!=='text'), e=$('btn-edit');
     if(!ui.framing){ e.disabled=none; e.title=none ? 'Importez d\u2019abord votre illustration (onglet Illustration)' : 'Modifier l\'affiche : déplacer la carte, l\'illustration, les textes, poser le repère'; }
-    const h=$('shield-hint'), on=!ui.framing && uses()<HINT_USES;
-    h.hidden=!on; if(on) h.querySelector('b')!.textContent=isSheet() ? 'Toucher pour modifier' : 'Cliquer pour modifier';
   }
   /** Contour de la zone de l'illustration (celle de la composition) quand « Illustration » est choisi */
   function frame(){
