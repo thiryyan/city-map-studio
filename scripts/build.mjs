@@ -3,10 +3,10 @@
 // Les sources sont des modules ES en TypeScript (src/app/main.ts et ses imports, #103 ; src/ par domaine, #118) : le navigateur ne les lit pas telles
 // quelles. Le build produit dist/, la version publiée :
 //   - les modules réunis par esbuild en un seul script classique js/app.<empreinte>.js (format IIFE), minifié : aucun
-//     nom global (seuls CMS, posé sur globalThis, et en mode ?test window.__cms et la façade de test de src/app/main.ts) ;
-//     dist/index.html s'ouvre donc aussi en file:// ;
+//     nom global (en mode ?test seulement : window.__cms et la façade de test de src/app/main.ts) ; le site est servi en http(s)
+//     (service worker, modules) : l'ouverture en file:// n'est plus prise en charge ;
 //   - css/app.css minifiée en css/app.<empreinte>.css ;
-//   - VERSION (sw.js) et CMS.build (src/core/cms.ts) générés, au format SemVer : <version de package.json>+<empreinte> ;
+//   - VERSION (sw.js) et la version de src/core/build.ts générées, au format SemVer : <version de package.json>+<empreinte> ;
 //   - liste APP de sw.js générée à partir des fichiers réellement publiés ;
 //   - lib/, icons/, manifeste et .nojekyll copiés.
 //
@@ -48,8 +48,8 @@ const cssSrc = await read('css/app.css');
 // 3. Version (SemVer, #118) : version de package.json + empreinte du contenu publié en métadonnée de build
 const pkg = JSON.parse(await read('package.json'));
 if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(pkg.version || '')) fail(`package.json : version « ${pkg.version} » non conforme à SemVer`);
-// CMS.build (src/core/cms.ts) vaut '0.0.0-dev' dans les sources : remplacé dans le script construit
-if ((js.match(/"0\.0\.0-dev"/g) || []).length !== 1) fail('CMS.build : version « 0.0.0-dev » introuvable (ou en double) dans le script construit');
+// La version de src/core/build.ts vaut '0.0.0-dev' dans les sources : remplacé dans le script construit
+if ((js.match(/"0\.0\.0-dev"/g) || []).length !== 1) fail('build.ts : version « 0.0.0-dev » introuvable (ou en double) dans le script construit');
 const contentHash = hash(js + cssSrc + html).slice(0, 7);
 const version = `${pkg.version}+${contentHash}`;
 const bundled = {code: js.replace('"0.0.0-dev"', JSON.stringify(version))};

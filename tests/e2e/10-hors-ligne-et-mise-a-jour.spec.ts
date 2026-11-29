@@ -58,7 +58,7 @@ test('hors ligne : l\'application démarre depuis le cache et exporte ; mise à 
   await page.waitForFunction(() => ((document.getElementById('appVersion')?.dataset.sw) || '').includes('deploy'), null, {timeout: 20000});
   await page.waitForTimeout(1500); expect(loads).toBe(1);
   expect(await page.evaluate(() => typeof (window as any).__avant)).toBe('undefined');
-  expect(await page.evaluate(() => (window as any).__cms.st.texts.title)).toBe('Mise à jour');
+  expect(await page.evaluate(() => (window as any).__cms.doc.texts.title)).toBe('Mise à jour');
   await expect(page.locator('#updBanner')).not.toHaveClass(/show/);
 
   // Hors ligne : rechargement servi par le cache, moteur Fichier, export d'une affiche

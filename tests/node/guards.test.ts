@@ -11,6 +11,7 @@ test.each([
   ['imports', 'imports hors règle (importer dans le bon sens, ou passer par un événement)'],
   ['late', 'appels par le registre « late »'],
   ['writes', 'écritures directes de l\'état hors du magasin (passer par update())'],
+  ['cms', 'occurrences du registre global « CMS. » (importer directement le module)'],
   ['big', 'fichiers source de plus de 40 Ko'],
 ])('couches : %s', (key, label) => {
   const items = report[key], cap = Number(MAX[key]);

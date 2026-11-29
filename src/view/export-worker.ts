@@ -2,14 +2,16 @@
  * La page prépare ce que seul le fil principal sait faire (polices de la page, cartes MapLibre rendues par le GPU), le Worker
  * (src/render/worker.ts) compose l'affiche, l'encode en PNG ou en PDF et renvoie le fichier. La page ne fait que transférer
  * des bitmaps : aucune tâche longue pendant la composition. Sans Worker module ni OffscreenCanvas, l'export reste sur le fil principal. */
-import {osmData, st} from '../core/doc/state.js';
-import type {PosterState} from '../content/config.js';
+
 import {exportSpec} from '../core/geo/geo.js';
 import {geom} from '../render/layout.js';
 import {IS} from '../core/illustration-state.js';
 import type {OsmData} from '../core/osm-types.js';
 import type {VariantsJob, WorkerJob, WorkerReply} from '../render/worker.js';
 import {prepareCompose} from './preview.js';
+import {osmData} from '../map/map-state.js';
+import {doc, ui} from '../core/doc/state.js';
+import {PosterDoc} from '../core/doc/schema.js';
 
 /** Résultat d'un export : fichier final, image JPEG du PDF (aperçu), avertissements */
 export type ExportOut = {blob: Blob; preview: Blob | null; warn: boolean; fontWarn: boolean; ms: number};
@@ -46,20 +48,20 @@ const bitmapOf = (c: CanvasImageSource) => createImageBitmap(c as ImageBitmapSou
 
 /** Compose et encode l'affiche dans le Worker ; rejette si le Worker échoue (l'appelant se replie sur le fil principal) */
 export async function exportInWorker(step: (t: string) => void): Promise<ExportOut> {
-  const spec = exportSpec(), {W, H, dpi} = spec, pdf = st.fileType === 'pdf';
+  const spec = exportSpec(), {W, H, dpi} = spec, pdf = doc.output.fileType === 'pdf';
   const {imgs, warn, fontWarn: pageFontWarn} = await prepareCompose(W, H, step);
   const w = start(), id = nextId++, transfer: Transferable[] = [];
   const maps = await Promise.all(imgs.map(async c => c ? await bitmapOf(c) : null));
   for(const c of imgs) if(c){ c.width = c.height = 0; }
   for(const m of maps) if(m) transfer.push(m);
-  const job: WorkerJob = {id, doc: JSON.parse(JSON.stringify(st)), W, H, pdf, dpi, mm: spec.mm, title: st.texts.title || 'Affiche', maps,
+  const job: WorkerJob = {id, doc: JSON.parse(JSON.stringify(doc)), W, H, engine: ui.engine, pdf, dpi, mm: spec.mm, title: doc.texts.title || 'Affiche', maps,
     osm: null, base: document.baseURI};
-  if(st.engine === 'file' && osmData){
+  if(ui.engine === 'file' && osmData){
     let oid = osmIds.get(osmData); if(oid === undefined){ oid = ++osmSeq; osmIds.set(osmData, oid); }
     job.osm = osmSent.has(oid) ? {id: oid} : {id: oid, data: osmData}; osmSent.add(oid);
   }
-  if(geom(st, W, H).sky && !skySent){ job.sky = {data: globalThis.SKY_DATA, mw: globalThis.SKY_MW}; skySent = true; }
-  if(st.mode !== 'map' && IS.img){
+  if(geom(doc, W, H).sky && !skySent){ job.sky = {data: globalThis.SKY_DATA, mw: globalThis.SKY_MW}; skySent = true; }
+  if(doc.kind !== 'map' && IS.img){
     const [full, prev] = await Promise.all([bitmapOf(IS.img.full), bitmapOf(IS.img.prev)]);
     job.illus = {full, prev, w: IS.img.w, h: IS.img.h, name: IS.img.name, size: IS.img.size, ref: IS.img.ref}; transfer.push(full, prev);
   }
@@ -71,11 +73,11 @@ export async function exportInWorker(step: (t: string) => void): Promise<ExportO
 
 /** Essai des Variantes : rend les documents en vignettes dans le Worker, avec leurs cartes MapLibre déjà rendues sur la page (moteur
  *  Vectoriel GPU) ou les données du moteur Fichier ; mesure le temps et l'occupation du fil principal (tâches longues, > 50 ms). */
-export async function variantsInWorker(docs: PosterState[], W: number, H: number, maps: (ImageBitmap | null)[][] = []){
+export async function variantsInWorker(docs: PosterDoc[], W: number, H: number, maps: (ImageBitmap | null)[][] = []){
   const w = start(), id = nextId++, t0 = performance.now(), long: number[] = [];
   const po = typeof PerformanceObserver !== 'undefined' ? new PerformanceObserver(l => { for(const e of l.getEntries()) long.push(Math.round(e.duration)); }) : null;
   try{ po?.observe({type: 'longtask'}); }catch(e){}
-  const job: VariantsJob = {id, docs, W, H, maps, osm: null, base: document.baseURI};
+  const job: VariantsJob = {id, docs, W, H, engine: ui.engine, maps, osm: null, base: document.baseURI};
   if(osmData){ let oid = osmIds.get(osmData); if(oid === undefined){ oid = ++osmSeq; osmIds.set(osmData, oid); } job.osm = osmSent.has(oid) ? {id: oid} : {id: oid, data: osmData}; osmSent.add(oid); }
   const tPost = performance.now();
   const r = await new Promise<Extract<WorkerReply, {type: 'variants'}>>((resolve, reject) => {

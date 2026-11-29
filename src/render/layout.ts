@@ -2,29 +2,30 @@
  * zone des textes selon le gabarit ; dépend de la mesure des textes du cartouche (src/render/poster.ts). */
 import {CART_ROWS, cartDed, souvenirFoot} from './poster-text.js';
 import {Geom, Rect, TextArea} from '../core/geo/geo.js';
-import {PosterState, illusConf} from '../content/config.js';
+import {COMPOSITIONS} from '../content/enums.js';
+import {PosterDoc} from '../core/doc/schema.js';
 // U : unité de mise en page = petit côté de l'affiche (2480 px à l'export A4, en portrait comme en paysage).
 // Renvoie : map (cadre de la carte interactive), places (une ou deux vues : {rect, view}), sky (disque du ciel),
 // text (zone du cartouche : cx, maxW, y0, avail, mode 'top' | 'bottom' | 'center').
-function geom(s: PosterState, W: number, H: number): Geom {
-  const U=Math.min(W,H), m=U*s.margin/100, land=W>H, lay=s.layout;
+function geom(s: PosterDoc, W: number, H: number): Geom {
+  const U=Math.min(W,H), m=U*s.style.margin/100, land=W>H, lay=s.style.layout;
   const below=(r: Rect, gap: number): TextArea=>{ const y0=r.y+r.h+gap*U; return {cx:W/2,maxW:W-2*m-0.04*U,y0,avail:H-y0-0.6*m-0.01*U,mode:'top'}; };
   const g={m,U,land,lay} as Geom;
-  // Mode Illustration : pas de carte (cadre vide, aucune vue) ; l'image couvre l'affiche (CMS.illus.draw)
-  if(s.mode==='illus'){ g.illus={x:0,y:0,w:W,h:H}; g.map={x:0,y:0,w:0,h:0}; g.places=[]; return g; }
+  // Mode Illustration : pas de carte (cadre vide, aucune vue) ; l'image couvre l'affiche (draw (src/render/illustration-draw.ts))
+  if(s.kind==='illustration'){ g.illus={x:0,y:0,w:W,h:H}; g.map={x:0,y:0,w:0,h:0}; g.places=[]; return g; }
   // Carte + illustration : médaillon (illustration pleine page, carte dans une forme) ou vignette (carte encadrée, illustration en arche)
-  if(s.mode==='mix'){
-    const M=s.mix||{}; g.mix=illusConf.COMPOS.includes(M.compo) ? M.compo : 'med';
+  if(s.kind==='map-illustration'){
+    const M=s.illustration.mix||{}; g.mix=(COMPOSITIONS as readonly string[]).includes(M.compo) ? M.compo : 'medallion';
     const gap=0.012*U;   // filet couleur papier entre illustration et carte
-    if(g.mix==='med'){
+    if(g.mix==='medallion'){
       const d=(land?H:W)*0.45, sh=M.shape||'circle', h=sh==='heart' ? d*0.92 : sh==='arch' ? d*1.2 : d;
-      const y=M.pos==='haut' ? H*0.24 : M.pos==='centre' ? (H-h)/2 : H-h-H*0.12;
+      const y=M.pos==='top' ? H*0.24 : M.pos==='middle' ? (H-h)/2 : H-h-H*0.12;
       g.illus={x:0,y:0,w:W,h:H}; g.map={x:(W-d)/2,y,w:d,h,shape:sh};
-    } else if(g.mix==='hb'){   // illustration en haut (moitié ou deux tiers), carte en bas
-      const f=M.split==='two' ? 2/3 : 0.5; g.illus={x:0,y:0,w:W,h:H*f}; g.map={x:0,y:H*f+gap,w:W,h:H-H*f-gap};
-    } else if(g.mix==='cote'){   // côte à côte (affiche en paysage) : illustration à gauche, carte à droite
+    } else if(g.mix==='stacked'){   // illustration en haut (moitié ou deux tiers), carte en bas
+      const f=M.split==='two-thirds' ? 2/3 : 0.5; g.illus={x:0,y:0,w:W,h:H*f}; g.map={x:0,y:H*f+gap,w:W,h:H-H*f-gap};
+    } else if(g.mix==='side-by-side'){   // côte à côte (affiche en paysage) : illustration à gauche, carte à droite
       const w=(W-gap)/2; g.illus={x:0,y:0,w,h:H}; g.map={x:w+gap,y:0,w,h:H};
-    } else if(g.mix==='fondu'){   // la carte émerge du bas de l'illustration (dégradé)
+    } else if(g.mix==='fade'){   // la carte émerge du bas de l'illustration (dégradé)
       g.illus={x:0,y:0,w:W,h:H}; g.map={x:0,y:H*0.58,w:W,h:H*0.42,fade:true};
     } else {
       const band=0.24*U; g.map={x:m,y:m,w:W-2*m,h:H-2*m-band};
@@ -32,8 +33,8 @@ function geom(s: PosterState, W: number, H: number): Geom {
       g.illus={x:W-m-pad-w,y:m+pad,w,h:w*1.34,shape:'arch'}; g.band={y:g.map.y+g.map.h,h:H-m-(g.map.y+g.map.h)};
     }
     // zone des textes : l'illustration (le haut de l'affiche pour le fondu) ; la vignette a sa bande
-    g.textArea=g.mix==='fondu' ? {x:0,y:0,w:W,h:H*0.58} : g.illus;
-    g.places=[{rect:g.map,view:s,main:true}]; g.map.circle=g.map.shape==='circle';
+    g.textArea=g.mix==='fade' ? {x:0,y:0,w:W,h:H*0.58} : g.illus;
+    g.places=[{rect:g.map,view:s.places,main:true}]; g.map.circle=g.map.shape==='circle';
     return g;
   }
   if(!land){
@@ -77,8 +78,8 @@ function geom(s: PosterState, W: number, H: number): Geom {
   // la place n'y est pas déjà (Souvenir : pied ; Cadre, Arche, Lettres : cartouche). Ailleurs, le cartouche a la marge nécessaire.
   if(lay==='souvenir' && !land){ const ex=souvenirFoot(W,U,m).extra*U; g.map.h-=ex; }
   else if(!land && g.text && ['classic','arch','typo'].includes(lay)){ const ex=cartDed(CART_ROWS,g.text.maxW/U).extra*U; g.map.h-=ex; g.text.y0-=ex; g.text.avail+=ex; }
-  if(g.rects){ g.map=g.rects[s.active||0]; g.places=[{rect:g.rects[s.active||0],view:s,main:true},{rect:g.rects[1-(s.active||0)],view:s.place2||s}]; }
-  else g.places=[{rect:g.map,view:s,main:true}];
+  if(g.rects){ g.map=g.rects[s.places.active||0]; g.places=[{rect:g.rects[s.places.active||0],view:s.places,main:true},{rect:g.rects[1-(s.places.active||0)],view:s.places.place2||s.places}]; }
+  else g.places=[{rect:g.map,view:s.places,main:true}];
   g.map.circle=g.map.shape==='circle';
   return g;
 }

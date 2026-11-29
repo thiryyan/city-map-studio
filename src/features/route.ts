@@ -1,4 +1,4 @@
-/* City Map Studio — Itinéraire préparé avec une IA externe (issue #85), espace CMS.route.
+/* City Map Studio — Itinéraire préparé avec une IA externe (issue #85), espace routeModule.
  * Module ES (#102), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs).
  *
  * Comme pour l'illustration : l'application rédige le prompt (buildRoutePrompt), l'utilisateur le colle dans son IA (ChatGPT,
@@ -7,17 +7,20 @@
  * du lieu de l'affiche ou fait de longs tronçons rectilignes (étapes reliées en ligne droite).
  * Fonctions pures testées sans navigateur : tests/unit/route.test.mjs.
  */
-import type {PosterState, Route} from '../content/config.js';
-import {saveState, st, ui} from '../core/doc/state.js';
+
 import {ratio, viewBounds} from '../core/geo/geo.js';
 import {changed} from '../view/preview.js';
 import {$, h, setSeg, toast} from '../core/dom.js';
 import {fitRoute, parseGpx, renderRoute} from './gpx.js';
 import {update as updateDoc} from '../core/doc/store.js';
+import {on} from '../core/events.js';
+import {saveState} from '../storage/documents.js';
+import {doc, ui} from '../core/doc/state.js';
+import {PosterDoc, Route} from '../core/doc/schema.js';
 /** Emprise {s, w, n, e} (degrés) */
 type Bounds = {s: number; w: number; n: number; e: number};
 type Kind = 'walk' | 'bike' | 'car' | 'trip';
-CMS.define('route', () => {
+const routeModule = (() => {
   // ---------- Fonctions pures ----------
   const KINDS=['walk','bike','car','trip'], STEPS_MAX=10, EXTRA_MAX=400;
   /** Seuils du contrôle : distance au lieu principal (km), tronçon rectiligne (km), emprise de la carte vérifiée ou non */
@@ -29,9 +32,9 @@ CMS.define('route', () => {
     const ends=[...t.matchAll(/<\/gpx\s*>/gi)], starts=[...t.matchAll(/<gpx[\s>]/gi)];
     if(!starts.length) throw new Error('aucun bloc GPX trouvé dans le texte collé');
     if(!ends.length) throw new Error('GPX incomplet (balise </gpx> absente) : la réponse de l’IA a peut-être été coupée');
-    const end=ends[ends.length-1], e=end.index+end[0].length, st=[...starts].reverse().find(m=>m.index<end.index);
-    if(!st) throw new Error('GPX incomplet (balise <gpx> absente)');
-    return '<?xml version="1.0" encoding="UTF-8"?>\n'+t.slice(st.index,e).trim();
+    const end=ends[ends.length-1], e=end.index+end[0].length, doc=[...starts].reverse().find(m=>m.index<end.index);
+    if(!doc) throw new Error('GPX incomplet (balise <gpx> absente)');
+    return '<?xml version="1.0" encoding="UTF-8"?>\n'+t.slice(doc.index,e).trim();
   }
 
   const distKm=(a: number[],b: number[])=>{   // haversine (km) entre [lat, lon]
@@ -40,14 +43,14 @@ CMS.define('route', () => {
     return 2*R*Math.asin(Math.min(1,Math.sqrt(x)));
   };
   /** Emprise de la carte de l'affiche {s, w, n, e} : cadre de la carte de l'aperçu (gabarit, format), à défaut celui de l'affiche entière */
-  function mapBounds(s: PosterState): Bounds {
+  function mapBounds(s: PosterDoc): Bounds {
     const r=typeof ui==='object' && ui?.slotCss?.w>0 ? ui.slotCss : null;
-    return viewBounds({center:s.center, zoom:s.zoom}, r ? r.h/r.w : ratio(s));
+    return viewBounds({center:s.places.center, zoom:s.places.zoom}, r ? r.h/r.w : ratio(s.output));
   }
   /** Lieux de l'affiche proposés comme étapes : lieu principal puis lieux supplémentaires {name, lat, lon} */
-  function placesOf(s: PosterState, lang='fr'){
-    const en=lang==='en', out=[{name:(s.markerLabel||'').trim()||(en?'Main place':'Lieu principal'), lat:s.marker.lat, lon:s.marker.lon}];
-    (s.markers2||[]).forEach((p,i)=>out.push({name:(p.label||'').trim()||(en?`Place ${i+2}`:`Lieu ${i+2}`), lat:p.lat, lon:p.lon}));
+  function placesOf(s: PosterDoc, lang='fr'){
+    const en=lang==='en', out=[{name:(s.places.markerLabel||'').trim()||(en?'Main place':'Lieu principal'), lat:s.places.marker.lat, lon:s.places.marker.lon}];
+    (s.places.markers2||[]).forEach((p,i)=>out.push({name:(p.label||'').trim()||(en?`Place ${i+2}`:`Lieu ${i+2}`), lat:p.lat, lon:p.lon}));
     return out;
   }
   const f6=(v: number)=>(+v).toFixed(6);
@@ -104,11 +107,11 @@ CMS.define('route', () => {
       fallback:'FALLBACK: if you cannot follow the streets, put only the stops in a <rte> (one <rtept lat="…" lon="…"><name>…</name></rtept> per stop); I will join them.'}
   };
   /** Prompt pour l'IA externe : ville, lieux cochés avec leurs coordonnées, type de parcours, emprise, déroulement et format */
-  function buildRoutePrompt(s: PosterState, o: Partial<PosterState['routePrompt']>=s.routePrompt){
+  function buildRoutePrompt(s: PosterDoc, o: Partial<PosterDoc['places']['routePrompt']>=s.places.routePrompt){
     const lang=o.lang==='en'?'en':'fr', L=L10N[lang], kind=(KINDS.includes(o.kind as string)?o.kind:'walk') as Kind;
     const title=(s.texts.title||'').trim(), area=(s.texts.subtitle||'').trim();
     const where=title ? title.toUpperCase()+(area?` (${area})`:'') : L.city;
-    const places=placesOf(s,lang).filter((_,i)=>!(o.off||[]).includes(i)), extra=String(o.extra||'').replace(/\s+/g,' ').trim().slice(0,EXTRA_MAX);
+    const places=placesOf(s,lang).filter((_,i)=>!((o.off||[]) as number[]).includes(i)), extra=String(o.extra||'').replace(/\s+/g,' ').trim().slice(0,EXTRA_MAX);
     const b=mapBounds(s), data=[L.kind[kind]];
     if(places.length) data.push(L.places+'\n'+places.map((p,i)=>`  ${i+1}. ${p.name} : ${f6(p.lat)}, ${f6(p.lon)}`).join('\n'));
     else if(extra) data.push(L.noPlace);
@@ -122,8 +125,8 @@ CMS.define('route', () => {
   /** Contrôle de vraisemblance d'un tracé [[lat, lon], …] : [{code:'far'|'straight', km}] (vide si rien à signaler).
    *  far : un point à plus de LIMITS.far km du lieu principal, ou (balade, vélo) hors de l'emprise de la carte élargie de moitié ;
    *  straight : deux points consécutifs à plus de LIMITS.gap km (étapes reliées en ligne droite). */
-  function routeChecks(pts: unknown, s: PosterState, kind: string=s.routePrompt?.kind){
-    const Lm=LIMITS[kind as Kind]||LIMITS.walk, out: {code: 'far' | 'straight'; km: number}[]=[], m=[s.marker.lat,s.marker.lon];
+  function routeChecks(pts: unknown, s: PosterDoc, kind: string=s.places.routePrompt?.kind){
+    const Lm=LIMITS[kind as Kind]||LIMITS.walk, out: {code: 'far' | 'straight'; km: number}[]=[], m=[s.places.marker.lat,s.places.marker.lon];
     if(!Array.isArray(pts) || pts.length<2) return out;
     let far=0, out_=false, gap=0;
     const b=mapBounds(s), pw=(b.e-b.w)/2, ph=(b.n-b.s)/2;
@@ -139,17 +142,17 @@ CMS.define('route', () => {
 
   // ---------- Interface (onglet Repère, section Itinéraire) ----------
   const KIND_NAMES=[['walk','Balade à pied'],['bike','Vélo'],['car','Voiture / road trip'],['trip','Plusieurs villes']];
-  const P=()=>st.routePrompt;
+  const P=()=>doc.places.routePrompt;
   function syncPlaces(){
-    const box=$('rpPlaces'), list=placesOf(st);
+    const box=$('rpPlaces'), list=placesOf(doc);
     box.replaceChildren(...list.map((p,i)=>{
-      const c=h('input',{type:'checkbox',checked:!(P().off||[]).includes(i)});
-      c.onchange=()=>{ const off=new Set(P().off); c.checked ? off.delete(i) : off.add(i); updateDoc(()=>{ P().off=[...off].sort(); }); update(); saveState(); };
+      const c=h('input',{type:'checkbox',checked:!(P().off as number[]||[]).includes(i)});
+      c.onchange=()=>{ const off=new Set<number>(P().off); c.checked ? off.delete(i) : off.add(i); updateDoc(()=>{ P().off=[...off].sort() as (0|1|2)[]; }); update(); saveState(); };
       return h('label',{className:'tog'},`${p.name} · ${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`,c);
     }));
   }
   function update(){
-    const o=$('routePromptOut'), t=buildRoutePrompt(st); if(o.value!==t) o.value=t;
+    const o=$('routePromptOut'), t=buildRoutePrompt(doc); if(o.value!==t) o.value=t;
   }
   function sync(){
     setSeg('rpKind',P().kind); setSeg('rpLoop',P().loop?'1':'0'); setSeg('rpLang',P().lang);
@@ -162,7 +165,7 @@ CMS.define('route', () => {
     const msg=[far && `Une partie du tracé est loin du lieu de l'affiche (jusqu'à ${km(far.km)} km) : vérifiez les étapes.`,
       str && `Le tracé relie des étapes en ligne droite (tronçon de ${km(str.km)} km) : l'IA n'a pas suivi les rues.`].filter(Boolean).join(' ');
     $('routeWarn').textContent=msg; $('routeWarn').hidden=false;
-    toast(msg, true, str && !st.routeStyle.dash ? {label:'Pointillés', fn:()=>{ updateDoc(_s=>(_s.routeStyle.dash=true)); renderRoute(); changed(); }} : undefined);
+    toast(msg, true, str && !doc.style.routeStyle.dash ? {label:'Pointillés', fn:()=>{ updateDoc(_s=>(_s.style.routeStyle.dash=true)); renderRoute(); changed(); }} : undefined);
   }
   /** Import d'un texte GPX (fichier, ou collé : extractGpx) ; en cas d'erreur, l'affiche n'est pas modifiée.
    *  Le contrôle porte sur les points lus avant simplification, et sur le lieu et l'emprise d'avant le recadrage (fitRoute) */
@@ -170,16 +173,16 @@ CMS.define('route', () => {
     let route: Route; const info: {raw?: [number, number][]}={};
     try{ route=parseGpx(pasted ? extractGpx(txt) : txt, info); }
     catch(e){ toast((pasted ? 'Collage GPX impossible : ' : 'Import GPX impossible : ')+(e as Error).message,true); return false; }
-    const issues=routeChecks(info.raw||route.pts, st, P().kind);
-    updateDoc(_s=>(_s.route=route)); $('routeWarn').hidden=true; renderRoute(); fitRoute(); changed();
+    const issues=routeChecks(info.raw||route.pts, doc, P().kind);
+    updateDoc(_s=>(_s.places.route=route)); $('routeWarn').hidden=true; renderRoute(); fitRoute(); changed();
     if(issues.length) warn(issues);
     else toast(`Itinéraire importé · ${route.pts.length} points`+(route.wpts?.length ? ` · ${route.wpts.length} étapes` : ''));
     return true;
   }
   function init(){
-    for(const [k,n] of KIND_NAMES){ const b=h('button',{type:'button',dataset:{v:k}},n); b.onclick=()=>{ updateDoc(()=>{ P().kind=k; }); sync(); saveState(); }; $('rpKind').append(b); }
+    for(const [k,n] of KIND_NAMES){ const b=h('button',{type:'button',dataset:{v:k}},n); b.onclick=()=>{ updateDoc(()=>{ P().kind=k as Kind; }); sync(); saveState(); }; $('rpKind').append(b); }
     document.querySelectorAll<HTMLElement>('#rpLoop button').forEach(b=>b.onclick=()=>{ updateDoc(()=>{ P().loop=b.dataset.v==='1'; }); sync(); saveState(); });
-    document.querySelectorAll<HTMLElement>('#rpLang button').forEach(b=>b.onclick=()=>{ updateDoc(()=>{ P().lang=b.dataset.v!; }); sync(); saveState(); });
+    document.querySelectorAll<HTMLElement>('#rpLang button').forEach(b=>b.onclick=()=>{ updateDoc(()=>{ P().lang=b.dataset.v as 'fr'|'en'; }); sync(); saveState(); });
     $('rpExtra').oninput=e=>{ updateDoc(()=>{ P().extra=(e.target as HTMLInputElement).value.slice(0,EXTRA_MAX); }); update(); saveState(); };
     $('routeAi').addEventListener('toggle',()=>{ if($<HTMLDetailsElement>('routeAi').open) sync(); });
     $('bCopyRoute').onclick=async()=>{
@@ -200,8 +203,10 @@ CMS.define('route', () => {
     $('bGpxImport').onclick=()=>{ const t=$('gpxText').value;
       if(!t.trim()){ toast('Collez d’abord le GPX (ou toute la réponse de l’IA) dans la zone de texte',true); $('gpxText').focus(); return; }
       if(importGpxText(t,true)) $('gpxText').value=''; };
-    CMS.on('state:saved',()=>{ if($<HTMLDetailsElement>('routeAi').open) sync(); });   // lieux, textes ou cadrage modifiés : prompt à jour
+    on('state:saved',()=>{ if($<HTMLDetailsElement>('routeAi').open) sync(); });   // lieux, textes ou cadrage modifiés : prompt à jour
     sync();
   }
   return {init, sync, extractGpx, buildRoutePrompt, routeChecks, mapBounds, placesOf, importGpxText, KINDS, EXTRA_MAX};
-});
+})();
+
+export {routeModule};

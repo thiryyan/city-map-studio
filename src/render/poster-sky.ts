@@ -1,5 +1,5 @@
 /* City Map Studio — Rendu de l'affiche : carte du ciel du jour J (Voie lactée, planètes, Lune) (extrait de render/poster.ts, #119). */
-import {st, ui} from '../core/scene.js';
+import {doc, ui} from '../core/scene.js';
 import {D2R, type Rect} from '../core/geo/geo.js';
 import {lum} from '../core/color.js';
 import {Ctx, Planet} from './poster-types.js';
@@ -10,7 +10,7 @@ import {paint} from './poster-paint.js';
 /** Chargement des données du ciel à la demande : rappels posés par l'application (src/view/sky-loader.ts) ; le rendu lit SKY_DATA et SKY_MW s'ils sont présents */
 export const skyLoaders = {sky: (): void => {}, milkyWay: (): void => {}};
 /** Instant observé, en ms UTC : date et heure locales du lieu, fuseau choisi (« auto » : celui de l'appareil à cette date) */
-export function skyTime(s=st.sky){
+export function skyTime(s=doc.places.sky){
   const m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(s?.when||''); if(!m) return null;
   const [y,mo,d,h,mi]=m.slice(1).map(Number);
   const tz = s.tz==='auto' || s.tz==null ? -new Date(y,mo-1,d,h,mi).getTimezoneOffset() : +s.tz;
@@ -72,35 +72,35 @@ function drawMoon(ctx: Ctx,x: number,y: number,rad: number,frac: number,toSun: n
   ctx.fill(); ctx.restore();
 }
 export function drawSky(ctx: Ctx, r: Rect, U: number){
-  const c=st.colors, dark=lum(c.paper)<0.3, R=r.w/2, cx=r.x+R, cy=r.y+R;
+  const c=doc.style.colors, dark=lum(c.paper)<0.3, R=r.w/2, cx=r.x+R, cy=r.y+R;
   const bg=dark?c.land:c.text, ink=dark?c.text:c.paper;
   ctx.save(); ctx.fillStyle=bg; ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.fill(); ctx.clip();
   const ms=skyTime(), S=globalThis.SKY_DATA;
   if(ms!=null && S){
-    const {lat,lon}=st.marker;
+    const {lat,lon}=doc.places.marker;
     // projection stéréographique centrée sur le zénith : horizon = bord du disque, nord en haut, est à gauche
     const P=(ra: number,dec: number)=>{ const a=altAz(ra,dec,lat,lon,ms), q=Math.tan((90-Math.max(a.alt,-75))*D2R/2)*R, z=a.az*D2R; return {x:cx-q*Math.sin(z), y:cy-q*Math.cos(z), alt:a.alt}; };
-    if(st.sky.milky){   // Voie lactée : cinq niveaux superposés, du plus diffus au plus dense
+    if(doc.style.sky.milky){   // Voie lactée : cinq niveaux superposés, du plus diffus au plus dense
       if(globalThis.SKY_MW){ ctx.save(); ctx.fillStyle=ink; ctx.globalAlpha=0.055;
         for(const lvl of SKY_MW!){ ctx.beginPath(); for(const ring of lvl){ for(let i=0;i<ring.length;i+=2){ const p=P(ring[i],ring[i+1]); i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); } ctx.closePath(); } ctx.fill('evenodd'); }
         ctx.restore(); }
       else if(!ui.thumb) skyLoaders.milkyWay();
     }
     ctx.strokeStyle=ink;
-    if(st.sky.grid){ ctx.globalAlpha=0.18; ctx.lineWidth=U*0.0008;
+    if(doc.style.sky.grid){ ctx.globalAlpha=0.18; ctx.lineWidth=U*0.0008;
       for(const a of [30,60]){ const q=Math.tan((90-a)*D2R/2)*R; ctx.beginPath(); ctx.arc(cx,cy,q,0,7); ctx.stroke(); }
       for(let k=0;k<8;k++){ const z=k*Math.PI/4; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx-R*Math.sin(z),cy-R*Math.cos(z)); ctx.stroke(); } }
-    if(st.sky.lines){ ctx.globalAlpha=0.5; ctx.lineWidth=U*0.0011; ctx.beginPath();
+    if(doc.style.sky.lines){ ctx.globalAlpha=0.5; ctx.lineWidth=U*0.0011; ctx.beginPath();
       for(const l of S.lines){ let prev=null; for(const [ra,dec] of l){ const p=P(ra,dec); if(prev && (p.alt>-15 || prev.alt>-15)){ ctx.moveTo(prev.x,prev.y); ctx.lineTo(p.x,p.y); } prev=p; } }
       ctx.stroke(); }
     ctx.globalAlpha=1; ctx.fillStyle=ink;
     for(const [ra,dec,mag] of S.stars){ const p=P(ra,dec); if(p.alt<0) continue;
       const rr=U*0.0016*Math.max(0.6,(6.2-mag)*0.75); ctx.beginPath(); ctx.arc(p.x,p.y,rr,0,7); ctx.fill(); }
-    if(st.sky.planets) for(const pl of planetsAt(ms)){ const p=P(pl.ra,pl.dec); if(p.alt<0) continue;
+    if(doc.style.sky.planets) for(const pl of planetsAt(ms)){ const p=P(pl.ra,pl.dec); if(p.alt<0) continue;
       const rr=U*0.0016*Math.max(0.6,(6.2-pl.mag)*0.75);
       ctx.beginPath(); ctx.arc(p.x,p.y,rr,0,7); ctx.fill(); ctx.save(); ctx.strokeStyle=ink; ctx.lineWidth=U*0.0007; ctx.beginPath(); ctx.arc(p.x,p.y,rr*2.1,0,7); ctx.stroke(); ctx.restore();
       drawText(ctx,pl.name,p.x+rr*2.6,p.y+U*0.003,{size:U*0.0095,italic:true,align:'left',color:ink}); }
-    if(st.sky.moon){ const ml=moonSun(ms), p=P(ml.moon.ra,ml.moon.dec);
+    if(doc.style.sky.moon){ const ml=moonSun(ms), p=P(ml.moon.ra,ml.moon.dec);
       if(p.alt>-1){ const s=P(ml.sun.ra,ml.sun.dec); drawMoon(ctx,p.x,p.y,U*0.014,ml.frac,Math.atan2(s.y-p.y,s.x-p.x),ink,bg); } }
   } else if(!S && !ui.thumb) skyLoaders.sky();
   ctx.restore();

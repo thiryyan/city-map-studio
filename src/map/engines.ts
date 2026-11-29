@@ -3,7 +3,6 @@
 import {FX_CROSS, FX_DOTS, FX_HATCH, GLOW, OUTLINE_W, PENCIL, PENCIL_ALPHA, PENCIL_W, QUARTER_W, RISO, RISO_ALPHA, VEC_CACHE_MAX, VEC_CELL, WL_GAP, WL_N, WL_W, drawVectors, fxInk, hatchTile, patTile, vecCache, wlAlpha} from '../render/vectors.js';
 import {TEST_HOOKS} from '../core/cms.js';
 import {GL_TILE_MAX, HW_CLASS, OFM_ATTRIBUTION, OFM_URL, REF_W, ROADS, WATERWAY_W} from '../content/config.js';
-import {consent, mlFailMsg, mlLib, mlMap, needConsent, osmData, saveState, setMlCdn, setMlFailMsg, setMlLib, setMlMap, st, ui} from '../core/doc/state.js';
 import {focusRadius, imerc, type LatLon, merc, type View, worldSize, zoomFactor} from '../core/geo/geo.js';
 import {$, setStatus} from '../core/dom.js';
 import {netMsg} from '../services/network.js';
@@ -13,11 +12,17 @@ import {update} from '../core/doc/store.js';
 type LL = {lat: number; lon: number};
 export type {Extent, Feature, OsmData} from '../core/osm-types.js';
 import type {Extent, Feature, OsmData} from '../core/osm-types.js';
+import {perf} from '../core/perf.js';
+import {maplibre} from './maplibre-loader.js';
+import {needConsent} from '../services/consent.js';
+import {type MlMap, mlFailMsg, mlLib, mlMap, osmData, setMlSource, setMlFailMsg, setMlLib, setMlMap} from './map-state.js';
+import {saveState} from '../storage/documents.js';
+import {doc, ui} from '../core/doc/state.js';
 /** Vue avec son repère ; style MapLibre (objets et expressions JSON, non typés) */
 type MapView = View & {marker: LatLon};
 type Json = any;
-// Module CMS.engines : tout ce fichier lui est privé, sauf les fonctions reprises en fin de fichier (utilisées par les autres fichiers ou par les tests).
-const ENGINES = CMS.define('engines', () => {
+// Module engines : tout ce fichier lui est privé, sauf les fonctions reprises en fin de fichier (utilisées par les autres fichiers ou par les tests).
+const ENGINES = (() => {
 // ---------- Données OSM + Canvas (moteur Fichier) ----------
 function toPts(geo: (LL | null)[]){const a: number[][]=[];for(const p of geo) if(p) a.push([p.lon,merc(p.lat)]);return a}   // points null (hors cadre) ignorés
 /** Coupe une géométrie aux points null (points hors de la zone extraite) */
@@ -79,7 +84,7 @@ function parseOsm(json: {elements?: any[]}): OsmData {
   }
   d.count=[d.water,d.waterLines,d.parks,d.buildings,d.rails,...Object.values(d.roads)].reduce((a,x)=>a+x.length,0);
   d.extent=dataExtent(d);
-  // Éléments nommés (monuments, cours d'eau, sommets…) et paysages : pistes pour le prompt des modes illustrés (CMS.illus)
+  // Éléments nommés (monuments, cours d'eau, sommets…) et paysages : pistes pour le prompt des modes illustrés (l'illustration (src/ui/illustration.ts))
   const KEEP=['name','name:fr','historic','amenity','tourism','man_made','waterway','natural','landuse','leisure','building','water','place'];
   d.named=[];
   for(const el of json.elements||[]){
@@ -99,7 +104,7 @@ function dataExtent(d: OsmData): Extent | null {
 }
 /** Bandeau du moteur Fichier : invite à importer tant qu'aucune donnée n'est chargée */
 function checkDataBanner(){
-  if(st.engine==='file') showBanner(!osmData,'Aucun fichier importé','Importer',()=>$('fileIn').click());
+  if(ui.engine==='file') showBanner(!osmData,'Aucun fichier importé','Importer',()=>$('fileIn').click());
 }
 /** Identifiant d'un motif MapLibre : contient tout ce qu'il faut pour le recréer à la demande (styleimagemissing) */
 const patId=(kind: string,N: number,scale: number,pr: number,a: string,b: string)=>`pat:${kind}:${(N*scale).toFixed(3)}:${pr.toFixed(3)}:${a}:${b}`;
@@ -120,12 +125,12 @@ function focusPolygon(view: MapView){
  *  live : carte interactive ({off : zoom de la carte − zoom de l'affiche}). Avec live, les épaisseurs suivent le zoom de la carte
  *  par des expressions (interpolation exponentielle de base √2 entre les paliers 12 et 16 = zoomFactor, borné entre 0,5 et 2,
  *  exact pour toute épaisseur affine en k) : les gestes ne reconstruisent plus le style. Sans live, valeurs figées (exports). */
-function buildStyle(k: number, scale=k/(st.stroke*zoomFactor(st.zoom)), pr=window.devicePixelRatio||1, view: MapView=st, live: {off: number} | null=null){
-  const c=st.colors, L: Json[]=[], fx=st.fx||{}, kz=k/zoomFactor(view.zoom);
+function buildStyle(k: number, scale=k/(doc.style.stroke*zoomFactor(doc.places.zoom)), pr=window.devicePixelRatio||1, view: MapView=doc.places, live: {off: number} | null=null){
+  const c=doc.style.colors, L: Json[]=[], fx=doc.style.effects||{}, kz=k/zoomFactor(view.zoom);
   /** Valeur dépendant de l'épaisseur K : f(K) figée, ou expression de zoom */
   const Z=(f: (K: number)=>Json): Json=>live ? ['interpolate',['exponential',Math.SQRT2],['zoom'],12+live.off,f(kz*0.5),16+live.off,f(kz*2)] : f(k);
   const ZA=(f: (K: number)=>Json)=>live ? Z(K=>['literal',f(K)]) : f(k);   // tableau de nombres (line-translate) : littéral dans une expression
-  const wkOf=(K: number)=>K/st.stroke*st.waterMult;
+  const wkOf=(K: number)=>K/doc.style.stroke*doc.style.waterScale;
   const lineGeom=['in',['geometry-type'],['literal',['LineString','MultiLineString']]];
   const wwFilter=['in',['get','class'],['literal',['river','canal','stream']]], wwWidth=(add=0)=>Z((K: number)=>{ const wk=wkOf(K); return ['match',['get','class'],'river',3*wk+add,'canal',2*wk+add,0.8*wk+add]; });
   const waterFilter=['!=',['coalesce',['get','intermittent'],0],1];
@@ -136,7 +141,7 @@ function buildStyle(k: number, scale=k/(st.stroke*zoomFactor(st.zoom)), pr=windo
       L.push({id:`waterline-${i}`,type:'line',source:'omt','source-layer':'water',filter:waterFilter,layout:{'line-join':'round'},paint:{...p,'line-gap-width':gap}});
       L.push({id:`waterwayline-${i}`,type:'line',source:'omt','source-layer':'waterway',filter:wwFilter,layout:{'line-cap':'round','line-join':'round'},paint:{...p,'line-gap-width':wwWidth(gap)}}); }
   }
-  if(st.layers.parks){
+  if(doc.style.layers.parks){
     const paint = fx.parkHatch ? {'fill-pattern':patId('cross',FX_CROSS,scale,pr,c.park,c.land)} : {'fill-color':c.park,'fill-antialias':false};
     L.push({id:'landcover',type:'fill',source:'omt','source-layer':'landcover',filter:['in',['get','class'],['literal',['grass','wood']]],paint});
     L.push({id:'park',type:'fill',source:'omt','source-layer':'park',paint});
@@ -147,10 +152,10 @@ function buildStyle(k: number, scale=k/(st.stroke*zoomFactor(st.zoom)), pr=windo
     {id:'water'+id,type:'fill',source:'omt','source-layer':'water',filter:waterFilter,
       paint:{...(fx.hatch ? {'fill-pattern':patId('hatch',FX_HATCH,scale,pr,c.water,c.land)} : {'fill-color':c.water}),...(tr?{'fill-translate':tr,'fill-opacity':RISO_ALPHA}:{})}}];
   if(!fx.riso) L.push(...water(''));
-  if(st.layers.buildings) L.push(fx.outline
+  if(doc.style.layers.buildings) L.push(fx.outline
     ? {id:'building',type:'line',source:'omt','source-layer':'building',paint:{'line-color':c.roadMinor,'line-width':Z((K: number)=>OUTLINE_W*K),'line-opacity':0.8}}
     : {id:'building',type:'fill',source:'omt','source-layer':'building',paint:fx.dots ? {'fill-pattern':patId('dots',FX_DOTS,scale,pr,c.building,c.land)} : {'fill-color':c.building,'fill-antialias':false}});
-  if(st.layers.rail) L.push({id:'rail',type:'line',source:'omt','source-layer':'transportation',filter:['all',lineGeom,['==',['get','class'],'rail']],
+  if(doc.style.layers.rail) L.push({id:'rail',type:'line',source:'omt','source-layer':'transportation',filter:['all',lineGeom,['==',['get','class'],'rail']],
     paint:{'line-color':c.rail,'line-width':Z((K: number)=>0.8*K),'line-dasharray':[3,2]}});
   const tunnel=(a: number)=>['case',['==',['get','brunnel'],'tunnel'],0.4*a,a];
   const roads=(pre: string,color: string | null,wMul: number,extra?: Json[])=>{ for(const [cls,w,col] of ROADS){
@@ -169,54 +174,56 @@ function buildStyle(k: number, scale=k/(st.stroke*zoomFactor(st.zoom)), pr=windo
   if(fx.riso) L.push(...water('-plate',[RISO[0]*scale,RISO[1]*scale]));   // plaque d'eau décalée, par-dessus (fondu approché par l'opacité)
   return {version:8,sources:{omt:{type:'vector',url:OFM_URL,attribution:OFM_ATTRIBUTION}},layers:L};
 }
-/** Charge MapLibre (src/map/maplibre-loader.ts) et reporte son état dans mlLib / mlCdn */
+/** Charge MapLibre (src/map/maplibre-loader.ts) et reporte son état dans mlLib / mlSource */
 async function loadMaplibre(){
   if(mlLib!=='ok') setMlLib('loading');
-  const ok=await CMS.maplibre.load({consent});
-  setMlLib(CMS.maplibre.state); setMlCdn(CMS.maplibre.source);
+  const ok=await maplibre.load();
+  setMlLib(maplibre.state); setMlSource(maplibre.source);
   return ok;
 }
 /** Librairie arrivée après l'échec de toutes les sources (réseau lent) : la carte est relancée */
 addEventListener('cms:maplibre-ready',()=>{
-  setMlLib('ok'); setMlCdn(CMS.maplibre.source); setMlFailMsg(''); showBanner(false); updateEngineUI();
-  if(st.engine==='maplibre') renderMap(true);
+  setMlLib('ok'); setMlSource(maplibre.source); setMlFailMsg(''); showBanner(false); updateEngineUI();
+  if(ui.engine==='maplibre') renderMap(true);
 });
 function mlFail(msg: string){
   if(mlFailMsg) return; setMlFailMsg(msg);
   setStatus(msg,'err');
-  if(st.engine==='maplibre') showBanner(true,'Carte indisponible','Diagnostiquer',runDiagnostics);
+  if(ui.engine==='maplibre') showBanner(true,'Carte indisponible','Diagnostiquer',runDiagnostics);
 }
-const mlK = (cssW: number) => cssW/REF_W*st.stroke*zoomFactor(st.zoom);
-const mlZoom = (cssW: number) => st.zoom + Math.log2(cssW/REF_W);
+const mlK = (cssW: number) => cssW/REF_W*doc.style.stroke*zoomFactor(doc.places.zoom);
+const mlZoom = (cssW: number) => doc.places.zoom + Math.log2(cssW/REF_W);
 let mlSync=false;
 function initMaplibre(){
   if(mlMap || mlLib!=='ok') return !!mlMap;
   if(!needConsent()){ setStatus('Carte en attente de votre accord','wait'); return false; }
   const w=ui.slotCss.w||300;
+  let map: MlMap;
   try{
     mlStyledW=w;
-    setMlMap(new CMS.maplibre.lib.Map({container:'mlMap',style:liveStyle(w),center:[st.center.lon,st.center.lat],zoom:mlZoom(w),
-      attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:0,fadeDuration:0,renderWorldCopies:false}));
+    map=new maplibre.lib!.Map({container:'mlMap',style:liveStyle(w),center:[doc.places.center.lon,doc.places.center.lat],zoom:mlZoom(w),
+      attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:0,fadeDuration:0,renderWorldCopies:false});
+    setMlMap(map);
   }catch(e){ console.error(e); setMlMap(null); return false; }
-  mlMap.touchZoomRotate.disableRotation(); mlMap.keyboard.disableRotation();
+  map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
   // carte masquée (mode Illustration) : cadre de largeur nulle, le zoom ne doit pas en être déduit
-  mlMap.on('move',()=>{ if(mlSync || st.mode==='illus' || !(ui.slotCss.w>0)) return; const cc=mlMap.getCenter(); update(_s=>(_s.center={lat:cc.lat,lon:cc.lng})); update(_s=>(_s.zoom=mlMap.getZoom()-Math.log2(ui.slotCss.w/REF_W))); scheduleOver(); syncZoomUI(); });
-  mlMap.on('styleimagemissing',(e: {id: string})=>onImageMissing(mlMap,e));
+  map.on('move',()=>{ if(mlSync || doc.kind==='illustration' || !(ui.slotCss.w>0)) return; const cc=map.getCenter(); update(_s=>(_s.places.center={lat:cc.lat,lon:cc.lng})); update(_s=>(_s.places.zoom=map.getZoom()-Math.log2(ui.slotCss.w/REF_W))); scheduleOver(); syncZoomUI(); });
+  map.on('styleimagemissing',(e: {id: string})=>onImageMissing(map,e));
   // Fin de geste : les épaisseurs suivent le zoom par expressions ; seul le disque du quartier (rayon en px de l'affiche) est recalculé
-  mlMap.on('moveend',()=>{ mlUpdateQuarter(); saveState(); });
-  mlMap.on('click',(e: Json)=>{ if(ui.placing){ placeAt(e.lngLat.lat,e.lngLat.lng); } });
+  map.on('moveend',()=>{ mlUpdateQuarter(); saveState(); });
+  map.on('click',(e)=>{ if(ui.placing){ placeAt(e.lngLat.lat,e.lngLat.lng); } });
   // Perte du contexte WebGL (mémoire graphique saturée, onglet en arrière-plan sur mobile) : MapLibre le rétablit seul,
   // l'interface le signale et l'export attend
-  mlMap.on('webglcontextlost',()=>{ ui.glLost=true; if(st.engine==='maplibre') setStatus('Carte GPU suspendue (mémoire graphique) : rétablissement…','wait'); });
-  mlMap.on('webglcontextrestored',()=>{ ui.glLost=false; mlRestyle(); if(st.engine==='maplibre') setStatus('Prêt · Vectoriel GPU (OpenFreeMap)'); });
+  map.on('webglcontextlost',()=>{ ui.glLost=true; if(ui.engine==='maplibre') setStatus('Carte GPU suspendue (mémoire graphique) : rétablissement…','wait'); });
+  map.on('webglcontextrestored',()=>{ ui.glLost=false; mlRestyle(); if(ui.engine==='maplibre') setStatus('Prêt · Vectoriel GPU (OpenFreeMap)'); });
   // Messages du moteur GPU seulement quand il est actif : sinon ils écraseraient l'état du moteur Fichier
-  mlMap.on('dataloading',()=>{ if(st.engine==='maplibre') setStatus('Chargement des tuiles…','busy'); });
-  mlMap.on('idle',()=>{ if(st.engine==='maplibre') setStatus('Prêt · Vectoriel GPU (OpenFreeMap)'); CMS.perf.ready('carte GPU affichée'); CMS.perf.end('reglage','carte'); });
+  map.on('dataloading',()=>{ if(ui.engine==='maplibre') setStatus('Chargement des tuiles…','busy'); });
+  map.on('idle',()=>{ if(ui.engine==='maplibre') setStatus('Prêt · Vectoriel GPU (OpenFreeMap)'); perf.ready('carte GPU affichée'); perf.end('reglage','carte'); });
   let gotTiles=false;
-  mlMap.on('data',(e: Json)=>{ if(e.dataType==='source' && e.sourceId==='omt' && e.isSourceLoaded){ gotTiles=true; if(mlFailMsg){ setMlFailMsg(''); showBanner(false); } } });
-  mlMap.on('error',(e: Json)=>{ const m=(e&&e.error&&e.error.message)||''; console.warn('MapLibre',m);
+  map.on('data',(e)=>{ if(e.dataType==='source' && e.sourceId==='omt' && e.isSourceLoaded){ gotTiles=true; if(mlFailMsg){ setMlFailMsg(''); showBanner(false); } } });
+  map.on('error',(e)=>{ const m=(e&&e.error&&e.error.message)||''; console.warn('MapLibre',m);
     if(!gotTiles && /fetch|network|AJAX|status|blocked|Load failed|CORS/i.test(m)) mlFail('Tuiles OpenFreeMap inaccessibles ('+netMsg(e.error)+')'); });
-  setTimeout(()=>{ if(!gotTiles && mlMap && st.engine==='maplibre') mlFail('Les tuiles OpenFreeMap ne se chargent pas (15 s).'); },15000);
+  setTimeout(()=>{ if(!gotTiles && mlMap && ui.engine==='maplibre') mlFail('Les tuiles OpenFreeMap ne se chargent pas (15 s).'); },15000);
   return true;
 }
 /** Moteur Fichier : la carte MapLibre (contexte WebGL, mémoire GPU) est libérée après ML_RELEASE_MS, recréée au retour */
@@ -227,26 +234,26 @@ function mlKeepAlive(active: boolean){
   if(!mlMap || mlReleaseT) return;
   const ms=(typeof TEST_HOOKS!=='undefined' && TEST_HOOKS && globalThis.__cmsTestConfig?.mlRelease) || ML_RELEASE_MS;
   mlReleaseT=setTimeout(()=>{ mlReleaseT=0;
-    if(st.engine==='maplibre' || !mlMap) return;
+    if(ui.engine==='maplibre' || !mlMap) return;
     try{ mlMap.remove(); }catch(e){ console.warn('MapLibre',e); }
     setMlMap(null); ui.glLost=false;
   },ms);
 }
 function mlUpdateView(){
   if(!mlMap) return;
-  mlSync=true; mlMap.resize(); mlMap.jumpTo({center:[st.center.lon,st.center.lat],zoom:mlZoom(ui.slotCss.w)}); mlSync=false;
+  mlSync=true; mlMap.resize(); mlMap.jumpTo({center:[doc.places.center.lon,doc.places.center.lat],zoom:mlZoom(ui.slotCss.w)}); mlSync=false;
   if(Math.abs(ui.slotCss.w-mlStyledW)>0.5) mlRestyle();   // cadre redimensionné : l'écart de zoom des expressions a changé
   else mlUpdateQuarter();
 }
 /** Style de la carte interactive pour un cadre de w px CSS (épaisseurs en expressions de zoom) */
-const liveStyle=(w: number)=>buildStyle(mlK(w),w/REF_W,undefined,st,{off:Math.log2(w/REF_W)});
+const liveStyle=(w: number)=>buildStyle(mlK(w),w/REF_W,undefined,doc.places,{off:Math.log2(w/REF_W)});
 let mlStyledW=0, mlQuarterKey='';
 function mlRestyle(){ if(!mlMap) return; mlStyledW=ui.slotCss.w; mlQuarterKey=''; mlMap.setStyle(liveStyle(mlStyledW)); }
 /** Quartier en relief : filtre `within` mis à jour sur place quand le zoom ou le repère change (pas de setStyle) */
 function mlUpdateQuarter(){
-  if(!mlMap || !st.fx?.quarter) return;
-  const key=JSON.stringify([st.zoom.toFixed(4),st.marker,st.focusR]); if(key===mlQuarterKey) return; mlQuarterKey=key;
-  const poly=focusPolygon(st);
+  if(!mlMap || !doc.style.effects?.quarter) return;
+  const key=JSON.stringify([doc.places.zoom.toFixed(4),doc.places.marker,doc.style.focusRadius]); if(key===mlQuarterKey) return; mlQuarterKey=key;
+  const poly=focusPolygon(doc.places);
   for(const l of mlMap.getStyle()?.layers||[]) if(l.id.startsWith('quarter-')) mlMap.setFilter(l.id,[...l.filter.slice(0,-1),['within',poly]]);
 }
 /** Côté maximal d'un canevas WebGL sur cet appareil (GL_TILE_MAX au plus : limite courante des mobiles) */
@@ -282,7 +289,7 @@ function mlSnapshot(cssW: number,cssH: number,pr: number,center: LatLon,view: Ma
     const finish=(warn: boolean)=>{ if(done) return; done=true;
       try{ draw(map.getCanvas(),map); cleanup(); resolve(warn); } catch(e){ cleanup(); reject(e); } };
     try{
-      map=new CMS.maplibre.lib.Map({container:div,style:buildStyle(st.stroke*zoomFactor(view.zoom),1,pr,view),center:[center.lon,center.lat],zoom:view.zoom,
+      map=new maplibre.lib!.Map({container:div,style:buildStyle(doc.style.stroke*zoomFactor(view.zoom),1,pr,view),center:[center.lon,center.lat],zoom:view.zoom,
         pixelRatio:pr,interactive:false,preserveDrawingBuffer:true,fadeDuration:0,attributionControl:false,renderWorldCopies:false,maxCanvasSize:[8192,8192]});
     }catch(e){ fail(e); return; }
     map.on('styleimagemissing',(e: {id: string})=>onImageMissing(map,e));
@@ -302,7 +309,7 @@ function mlSnapshot(cssW: number,cssH: number,pr: number,center: LatLon,view: Ma
 async function mlQuery<T>(view: MapView, fn: (map: Json)=>T): Promise<T | undefined> {
   let out: T | undefined; await mlSnapshot(900,900,1,view.center,view,(_cv,map)=>{ out=fn(map); }); return out;
 }
-async function renderMaplibreOffscreen(wPx: number,hPx: number,view: MapView=st){
+async function renderMaplibreOffscreen(wPx: number,hPx: number,view: MapView=doc.places){
   const pr=wPx/REF_W, out=document.createElement('canvas'); out.width=wPx; out.height=hPx; const o=out.getContext('2d')!;
   const max=glMax(), B=Math.ceil(8*pr), nx=Math.ceil(wPx/(max-2*B-4*pr)), ny=Math.ceil(hPx/(max-2*B-4*pr));
   if(nx*ny===1){   // cas courant (A4) : une seule carte, étirée au pixel près
@@ -327,8 +334,8 @@ async function renderMaplibreOffscreen(wPx: number,hPx: number,view: MapView=st)
 }
 
 return {stitch, normalizeElements, parseOsm, vecCache, VEC_CACHE_MAX, VEC_CELL, drawVectors, checkDataBanner, patTile, hatchTile, buildStyle, loadMaplibre, mlZoom, initMaplibre, mlKeepAlive, mlUpdateView, mlRestyle, renderMaplibreOffscreen, setGlMaxTest, mlQuery};
-});
-const {stitch, parseOsm, checkDataBanner, buildStyle, loadMaplibre, mlZoom, initMaplibre, mlKeepAlive, mlUpdateView, mlRestyle, renderMaplibreOffscreen, setGlMaxTest} = ENGINES;
+})();
+const {stitch, parseOsm, checkDataBanner, buildStyle, loadMaplibre, mlZoom, initMaplibre, mlKeepAlive, mlUpdateView, mlRestyle, renderMaplibreOffscreen, setGlMaxTest, mlQuery} = ENGINES;
 
 
-export {buildStyle, checkDataBanner, drawVectors, hatchTile, initMaplibre, loadMaplibre, mlKeepAlive, mlRestyle, mlUpdateView, mlZoom, parseOsm, patTile, renderMaplibreOffscreen, setGlMaxTest, stitch, VEC_CACHE_MAX, vecCache};
+export {mlQuery, buildStyle, checkDataBanner, drawVectors, hatchTile, initMaplibre, loadMaplibre, mlKeepAlive, mlRestyle, mlUpdateView, mlZoom, parseOsm, patTile, renderMaplibreOffscreen, setGlMaxTest, stitch, VEC_CACHE_MAX, vecCache};

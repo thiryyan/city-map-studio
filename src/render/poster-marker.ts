@@ -1,6 +1,6 @@
 /* City Map Studio — Rendu de l'affiche : repères vectoriels, itinéraire, repères multiples (extrait de render/poster.ts, #119). */
 import {ink} from './poster-text.js';
-import {st, ui} from '../core/scene.js';
+import {doc, ui} from '../core/scene.js';
 import {project, type Rect} from '../core/geo/geo.js';
 import {MARKER_BASE} from '../content/config.js';
 import {Ctx, MapView, Opts} from './poster-types.js';
@@ -20,7 +20,7 @@ function markerPath(ctx: Ctx, style: string){
     ctx.bezierCurveTo(0.38,0.52,1.0,0.2,1.0,-0.3);
     ctx.bezierCurveTo(1.0,-0.95,0.15,-0.85,0,-0.42);
     ctx.closePath();
-  } else if(style==='heartGeo'){
+  } else if(style==='heart-geo'){
     const P=[[0,-0.42],[0.32,-0.86],[0.78,-0.8],[1,-0.36],[0.8,0.12],[0,0.92],[-0.8,0.12],[-1,-0.36],[-0.78,-0.8],[-0.32,-0.86]];
     P.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)); ctx.closePath();
   } else if(style==='pin'){
@@ -72,7 +72,7 @@ export function drawMarker(ctx: Ctx, x: number, y: number, size: number, o: Opts
     markerPath(ctx,st_);
     if(fill){ ctx.fill(); }
     else { ctx.lineWidth=0.1; ctx.stroke(); }
-    if(st_==='heartGeo'){ // facettes
+    if(st_==='heart-geo'){ // facettes
       const F=[[[0,-0.42],[0,0.92]],[[0,-0.42],[-0.5,-0.32]],[[-0.32,-0.86],[-0.5,-0.32]],[[-0.78,-0.8],[-0.5,-0.32]],[[-1,-0.36],[-0.5,-0.32]],[[-0.8,0.12],[-0.5,-0.32]],[[-0.5,-0.32],[0,0.92]],
                [[0,-0.42],[0.5,-0.32]],[[0.32,-0.86],[0.5,-0.32]],[[0.78,-0.8],[0.5,-0.32]],[[1,-0.36],[0.5,-0.32]],[[0.8,0.12],[0.5,-0.32]],[[0.5,-0.32],[0,0.92]]];
       ctx.strokeStyle = fill ? (o.facet||'#ffffff') : ink; ctx.globalAlpha = o.opacity*(fill?0.55:0.8); ctx.lineWidth=fill?0.035:0.045;
@@ -82,31 +82,31 @@ export function drawMarker(ctx: Ctx, x: number, y: number, size: number, o: Opts
   }
   ctx.restore();
 }
-export function markerOpts(){return {style:st.markerStyle, color:st.colors.marker, fill:st.markerFill, opacity:st.markerOpacity, facet:st.colors.paper}}
+export function markerOpts(){return {style:doc.style.markerStyle, color:doc.style.colors.marker, fill:doc.style.markerFill, opacity:doc.style.markerOpacity, facet:doc.style.colors.paper}}
 /** Pastille numérotée (lieux multiples) */
 function drawBadge(ctx: Ctx, x: number, y: number, n: number, d: number){
-  ctx.save(); ctx.fillStyle=st.colors.marker; ctx.strokeStyle=st.colors.paper; ctx.lineWidth=d*0.12;
+  ctx.save(); ctx.fillStyle=doc.style.colors.marker; ctx.strokeStyle=doc.style.colors.paper; ctx.lineWidth=d*0.12;
   ctx.beginPath(); ctx.arc(x,y,d/2,0,7); ctx.fill(); ctx.stroke();
-  ctx.fillStyle=st.colors.paper; ctx.font=`600 ${d*0.62}px Montserrat, Arial, sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillStyle=doc.style.colors.paper; ctx.font=`600 ${d*0.62}px Montserrat, Arial, sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
   ctx.fillText(String(n),x,y+d*0.04); ctx.restore();
 }
 /** Tracé d'un itinéraire (GPX ou lieux reliés) dans un cadre de carte */
 function drawRoute(ctx: Ctx, pts: number[][], r: Rect, view: MapView, U: number, dashed: boolean){
   if(!pts || pts.length<2) return;
-  const rs=st.routeStyle||{};
-  ctx.save(); ctx.strokeStyle=(st.colors as Record<string, string>)[rs.color]||st.colors.marker; ctx.lineWidth=U*0.0035*(rs.width||1); ctx.lineJoin='round'; ctx.lineCap='round'; ctx.globalAlpha=0.92;
+  const rs=doc.style.routeStyle, ROUTE_INK={marker:'marker','road-major':'roadMajor',frame:'frame'} as const;
+  ctx.save(); ctx.strokeStyle=doc.style.colors[ROUTE_INK[rs.color]]||doc.style.colors.marker; ctx.lineWidth=U*0.0035*(rs.width||1); ctx.lineJoin='round'; ctx.lineCap='round'; ctx.globalAlpha=0.92;
   if(dashed) ctx.setLineDash([U*0.012,U*0.009]);
   ctx.beginPath(); pts.forEach(([la,lo],i)=>{ const p=project(la,lo,r,view); i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); }); ctx.stroke(); ctx.restore();
 }
 /** Repère principal, lieux supplémentaires numérotés et itinéraires d'une vue */
 export function drawMarkers(ctx: Ctx, r: Rect, view: MapView, U: number, W: number, main: boolean){
-  const size=W*MARKER_BASE*st.markerSize/100*(U/W), extra=(main && st.layout!=='diptych') ? (st.markers2||[]) : [];
-  if(main && st.layout!=='diptych'){
-    if(st.route?.pts?.length && st.route.show!==false) drawRoute(ctx,st.route.pts,r,view,U,!!st.routeStyle?.dash);
-    if(st.linkMarkers && extra.length) drawRoute(ctx,[[view.marker.lat,view.marker.lon],...extra.map(p=>[p.lat,p.lon])],r,view,U,true);
+  const size=W*MARKER_BASE*doc.style.markerSize/100*(U/W), extra=(main && doc.style.layout!=='diptych') ? (doc.places.markers2||[]) : [];
+  if(main && doc.style.layout!=='diptych'){
+    if(doc.places.route?.pts?.length && doc.places.route.show!==false) drawRoute(ctx,doc.places.route.pts,r,view,U,!!doc.style.routeStyle?.dash);
+    if(doc.places.linkMarkers && extra.length) drawRoute(ctx,[[view.marker.lat,view.marker.lon],...extra.map(p=>[p.lat,p.lon])],r,view,U,true);
   }
   const pts=[view.marker,...extra];
   pts.forEach((p,i)=>{ const q=project(p.lat,p.lon,r,view), s=i?size*0.75:size; drawMarker(ctx,q.x,q.y,s,markerOpts());
     if(ui.inkSink && q.x>=r.x && q.x<=r.x+r.w && q.y>=r.y && q.y<=r.y+r.h) ink.box(ctx,'marker',q.x-s/2,q.y-s/2,q.x+s/2,q.y+s/2);
-    if(st.numbered && extra.length){ const s=(i?size*0.75:size); drawBadge(ctx,q.x+s*0.55,q.y-s*0.55,i+1,Math.max(U*0.026,s*0.38)); } });
+    if(doc.places.numbered && extra.length){ const s=(i?size*0.75:size); drawBadge(ctx,q.x+s*0.55,q.y-s*0.55,i+1,Math.max(U*0.026,s*0.38)); } });
 }

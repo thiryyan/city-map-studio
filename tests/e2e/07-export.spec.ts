@@ -47,9 +47,12 @@ for (const f of FORMATS) for (const type of ['png', 'pdf'] as const) {
 test('essai des Variantes depuis la page de mesures : deux mesures, aucune tâche longue en moteur Fichier', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
+  // L'import des données déclenche l'enregistrement différé (300 ms), l'historique (400 ms) et la relecture des réglages : ces tâches de fond,
+  // sur un exécuteur lent, croisent la fenêtre mesurée et comptent comme tâches longues de l'essai. On laisse la page se calmer d'abord.
+  await page.waitForTimeout(1500);
   await page.locator('#bPerfVariants').evaluate((b: HTMLButtonElement) => b.click());
   await page.waitForFunction(() => document.querySelectorAll('#variantsTrial canvas').length === 9 && !(document.getElementById('bPerfVariants') as HTMLButtonElement).disabled, null, {timeout: 30000});
-  const text = await page.evaluate(() => (window as any).CMS.perfUI.text() as string);
+  const text = await page.evaluate(() => (window as any).__cms.perfText() as string);
   expect(text).toMatch(/Variantes, une carte par thème : .*9 vignettes 300 × 424, moteur Fichier.*0 tâche\(s\) longue\(s\)/);
   expect(text).toMatch(/Variantes, carte partagée \(polices\) : .*9 vignettes/);
   expect(pageErrors).toEqual([]);

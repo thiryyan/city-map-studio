@@ -42,7 +42,7 @@ export async function prefs(page: Page, p: {consent?: boolean; welcomed?: boolea
 export async function openApp(page: Page, p: {consent?: boolean; welcomed?: boolean; hash?: string} = {}) {
   await prefs(page, p);
   await page.goto('/index.html?test' + (p.hash || ''));
-  await page.waitForFunction(() => !!(window as any).__cms?.st && document.getElementById('poster'), null, {timeout: 20000});
+  await page.waitForFunction(() => !!(window as any).__cms?.doc && document.getElementById('poster'), null, {timeout: 20000});
 }
 /** Moteur Fichier : la ville de test (tests/fixtures/osm.json), sans réseau */
 export async function useFileEngine(page: Page) {
@@ -50,6 +50,6 @@ export async function useFileEngine(page: Page) {
   await page.waitForFunction(() => !!(window as any).__cms.osmData, null, {timeout: 10000});
 }
 /** Lit une valeur de l'état de l'affiche */
-export const state = <T = unknown>(page: Page, expr: string) => page.evaluate(`(()=>{ const st=__cms.st; return ${expr}; })()`) as Promise<T>;
+export const state = <T = unknown>(page: Page, expr: string) => page.evaluate(`(()=>{ const st=__cms.doc; return ${expr}; })()`) as Promise<T>;
 /** Page mobile : la feuille de réglages pleine hauteur, onglet donné */
 export const tab = async (page: Page, name: string) => { await page.locator(`#tabs [data-tab=${name}]`).click(); };

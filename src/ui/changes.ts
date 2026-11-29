@@ -1,14 +1,22 @@
 /* City Map Studio — Réglages modifiés : pastilles, comptes et relecture (#118, issu de features.ts). */
 import {$, h, toast} from '../core/dom.js';
-import {DEFAULT_STATE, DUOS, FORMATS, MARKERS, PosterState, TEXTURES, THEMES} from '../content/config.js';
-import {applySnap, hist, HIST_MAX, recordHistory} from '../core/doc/history.js';
+import {DUOS, FORMATS, MARKERS, TEXTURES, THEMES} from '../content/config.js';
+import {DEFAULT_DOC} from '../core/doc/schema.js';
+import {applySnap, hist, recordHistory, trimHistory} from '../core/doc/history.js';
 import {app, applySheet, isSheet, setFraming, setSheet, sheetHeights, stageMode, TWO_COL} from './sheet.js';
 import {keysOf} from '../core/cms.js';
-import {saveT, st, ui} from '../core/doc/state.js';
 import {setPlacing} from './shell.js';
 import {compareBefore} from '../features/compare.js';
 import {showTab} from './panel.js';
 import {snapshotDoc} from '../core/doc/store.js';
+import {on} from '../core/events.js';
+import {panelScroll} from '../view/preview.js';
+import {editIntent} from './edit-intent.js';
+import {cleanView} from './clean-view.js';
+import {posOf} from '../render/illustration-text.js';
+import {doc, ui} from '../core/doc/state.js';
+import {PosterDoc} from '../core/doc/schema.js';
+import {cancelSave} from '../storage/documents.js';
 // ---------- Réglages modifiés : pastilles, comptes et relecture (évolutions 5 et 7) ----------
 // Une seule table de parties : chacune dit quels réglages s'écartent des valeurs par défaut (DEFAULT_STATE ; pour les
 // couleurs, la palette du thème choisi) et sait les rétablir. Le lieu, le cadrage, les textes saisis, le type d'affiche, le
@@ -16,8 +24,8 @@ import {snapshotDoc} from '../core/doc/store.js';
 // type d'affiche courant (onglet visible, condition `on`). Affichage : pastille sur l'onglet (avec description pour les
 // lecteurs d'écran), compte dans le titre des sections repliables (sec), liste de l'onglet Export avec « Voir » et
 // « Réinitialiser ». Une réinitialisation partielle passe par l'historique : « Annuler » revient en arrière.
-CMS.define('changes', () => {
-  const D=DEFAULT_STATE, J=JSON.stringify, same=(a: unknown,b: unknown)=>J(a)===J(b);
+const changesPanel = (() => {
+  const D=DEFAULT_DOC, J=JSON.stringify, same=(a: unknown,b: unknown)=>J(a)===J(b);
   /** Nom court d'un réglage : texte de son étiquette, sans la précision entre parenthèses */
   const lab=(k: string)=>{ const el=document.querySelector<HTMLElement>(`[data-k="${k}"]`), l=el && el.closest('label');
     return l ? [...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').replace(/\s*\(.*$/,'').trim() || k : k; };
@@ -25,104 +33,104 @@ CMS.define('changes', () => {
   const pct=(v: number)=>Math.round(v)+' %', signed=(v: number)=>(v>0?'+':'')+v;
   const LINES: Record<string, string>={title:'titre',subtitle:'sous-titre',coords:'coordonnées',dedication:'dédicace',names:'noms',date:'date'};
   const TABS: Record<string, string>={lieu:'Lieu',repere:'Repère',illus:'Illustration',textes:'Textes',style:'Style',export:'Export'};
-  const tpos=(s: PosterState)=>CMS.illus.posOf(s);
-  const duoOf=(s: PosterState)=>DUOS.find(([,,ft,fx])=>fx===s.font && (s.fontTitle||s.font)===ft);   // duo de polices choisi, s'il y en a un   // CMS.illus : chargé après ce fichier, lu à l'usage
-  const dpos=(s: PosterState): Record<string, any>=>s.mode==='map' ? D.illusText.map : s.mode==='mix' ? D.illusText.mix : D.illusText;
-  const onMap=(s: PosterState)=>s.mode!=='illus';
+  const tpos=(s: PosterDoc)=>posOf(s);
+  const duoOf=(s: PosterDoc)=>DUOS.find(([,,ft,fx])=>fx===s.style.typography.font && (s.style.typography.fontTitle||s.style.typography.font)===ft);   // duo de polices choisi, s'il y en a un   // l'illustration (src/ui/illustration.ts) : chargé après ce fichier, lu à l'usage
+  const dpos=(s: PosterDoc): Record<string, any>=>s.kind==='map' ? D.style.typography.illusText.map : s.kind==='map-illustration' ? D.style.typography.illusText.mix : D.style.typography.illusText;
+  const onMap=(s: PosterDoc)=>s.kind!=='illustration';
   /** Copie des valeurs par défaut (objets de l'état, indexés par nom de champ) */
-  const copy=(o: Record<string, any>,keys: string[],src: Record<string, any>=D)=>{ for(const k of keys) o[k]=structuredClone(src[k]); };
+  const copy=(o: Record<string, any>,keys: string[],src: Record<string, any>)=>{ for(const k of keys) o[k]=structuredClone(src[k]); };
   const fmtWhen=(w: string)=>{ const m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)$/.exec(w); return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}` : w; };
-  const FX=keysOf(D.fx).filter(k=>k!=='foil');   // la dorure est réglée avec le papier
+  const FX=keysOf(D.style.effects).filter(k=>k!=='foil');   // la dorure est réglée avec le papier
   /** Parties : id, onglet, ancre (id), nom, sections repliables (sec), condition (on), écarts (items), réinitialisation (reset) */
   type Item = string | false | null | undefined | 0 | '';
-  interface Group { id: string; tab: string; at: string; name: string; step?: string; sec?: string[]; on?: (s: PosterState)=>boolean;
-    items: (s: PosterState)=>Item[]; reset: (o: PosterState & Record<string, any>)=>void }
+  interface Group { id: string; tab: string; at: string; name: string; step?: string; sec?: string[]; on?: (s: PosterDoc)=>boolean;
+    items: (s: PosterDoc)=>Item[]; reset: (o: PosterDoc)=>void }
   const GROUPS: Group[]=[
     {id:'marker', tab:'repere', at:'hMarker', name:'Repère', items:s=>[
-      s.markerStyle!==D.markerStyle && `« ${nm(MARKERS,s.markerStyle)} »`, s.markerFill!==D.markerFill && 'contour seul',
-      s.markerSize!==D.markerSize && 'taille '+pct(s.markerSize), s.markerOpacity!==D.markerOpacity && 'opacité '+pct(s.markerOpacity*100),
-      !!s.markerLabel && 'nom du lieu'],
-      reset:o=>copy(o,['markerStyle','markerFill','markerSize','markerOpacity','markerLabel'])},
-    {id:'places', tab:'repere', at:'hPlaces', name:'Plusieurs lieux', on:s=>s.layout!=='diptych', items:s=>[
-      s.markers2.length>0 && (s.markers2.length+1)+' lieux', s.numbered && 'numérotés', s.linkMarkers && 'reliés'],
-      reset:o=>copy(o,['markers2','numbered','linkMarkers'])},
+      s.style.markerStyle!==D.style.markerStyle && `« ${nm(MARKERS,s.style.markerStyle)} »`, s.style.markerFill!==D.style.markerFill && 'contour seul',
+      s.style.markerSize!==D.style.markerSize && 'taille '+pct(s.style.markerSize), s.style.markerOpacity!==D.style.markerOpacity && 'opacité '+pct(s.style.markerOpacity*100),
+      !!s.places.markerLabel && 'nom du lieu'],
+      reset:o=>{ copy(o.style,['markerStyle','markerFill','markerSize','markerOpacity'],D.style); copy(o.places,['markerLabel'],D.places); }},
+    {id:'places', tab:'repere', at:'hPlaces', name:'Plusieurs lieux', on:s=>s.style.layout!=='diptych', items:s=>[
+      s.places.markers2.length>0 && (s.places.markers2.length+1)+' lieux', s.places.numbered && 'numérotés', s.places.linkMarkers && 'reliés'],
+      reset:o=>copy(o.places,['markers2','numbered','linkMarkers'],D.places)},
     {id:'route', tab:'repere', at:'hRoute', name:'Itinéraire', items:s=>[
-      !!s.route && ('GPX actif'+(s.route.name?` « ${s.route.name} »`:'')+(s.route.show===false?' (masqué)':'')),
-      !same(s.routeStyle,D.routeStyle) && 'style du tracé'],
-      reset:o=>copy(o,['route','routeStyle'])},
+      !!s.places.route && ('GPX actif'+(s.places.route.name?` « ${s.places.route.name} »`:'')+(s.places.route.show===false?' (masqué)':'')),
+      !same(s.style.routeStyle,D.style.routeStyle) && 'style du tracé'],
+      reset:o=>{ copy(o.places,['route'],D.places); copy(o.style,['routeStyle'],D.style); }},
     {id:'illusCrop', tab:'illus', at:'hIllusCrop', step:'image', name:'Cadrage de l\'image', items:s=>[
-      s.illus.fit!==D.illus.fit && 'image entière', s.illus.zoom!==D.illus.zoom && 'zoom '+pct(s.illus.zoom),
-      !!(s.illus.ox||s.illus.oy) && 'image déplacée'],
-      reset:o=>copy(o.illus,['fit','zoom','ox','oy'],D.illus)},
+      s.illustration.fit!==D.illustration.fit && 'image entière', s.illustration.zoom!==D.illustration.zoom && 'zoom '+pct(s.illustration.zoom),
+      !!(s.illustration.ox||s.illustration.oy) && 'image déplacée'],
+      reset:o=>copy(o.illustration,['fit','zoom','ox','oy'],D.illustration)},
     {id:'illusFx', tab:'illus', at:'hIllusFx', step:'image', name:'Retouches de l\'image', items:s=>[
-      !!s.illus.bright && 'luminosité '+signed(s.illus.bright), !!s.illus.contrast && 'contraste '+signed(s.illus.contrast),
-      !!s.illus.satur && 'saturation '+signed(s.illus.satur),
-      s.illus.vintage!==D.illus.vintage && 'filtre vintage '+(s.illus.vintage==='light'?'léger':'marqué'),
-      s.illus.grain && lab('illus.grain'), s.illus.flat && lab('illus.flat'), s.illus.upscale && lab('illus.upscale')],
-      reset:o=>copy(o.illus,['bright','contrast','satur','vintage','grain','flat','upscale'],D.illus)},
+      !!s.illustration.bright && 'luminosité '+signed(s.illustration.bright), !!s.illustration.contrast && 'contraste '+signed(s.illustration.contrast),
+      !!s.illustration.satur && 'saturation '+signed(s.illustration.satur),
+      s.illustration.vintage!==D.illustration.vintage && 'filtre vintage '+(s.illustration.vintage==='light'?'léger':'marqué'),
+      s.illustration.grain && lab('illustration.grain'), s.illustration.flat && lab('illustration.flat'), s.illustration.upscale && lab('illustration.upscale')],
+      reset:o=>copy(o.illustration,['bright','contrast','satur','vintage','grain','flat','upscale'],D.illustration)},
     // Onglet Textes (#88) : duos, Vintage et couleur des lettres en vue ; polices détaillées, ombre, tailles par ligne… dans Plus de réglages
     {id:'typo', tab:'textes', at:'hTypo', name:'Typographie', items:s=>{ const d=duoOf(s); return [
-      d && d[0]!==duoOf(D)?.[0] && `duo « ${d[1]} »`, s.illusText.style!==D.illusText.style && (s.illusText.style==='vintage' ? 'titre Vintage' : 'police du titre fixée'),
-      s.illusText.color!==D.illusText.color && 'couleur des lettres']; },
-      reset:o=>{ copy(o,['font','fontTitle']); copy(o.illusText,['style','color'],D.illusText); }},
+      d && d[0]!==duoOf(D)?.[0] && `duo « ${d[1]} »`, s.style.typography.illusText.style!==D.style.typography.illusText.style && (s.style.typography.illusText.style==='vintage' ? 'titre Vintage' : 'police du titre fixée'),
+      s.style.typography.illusText.color!==D.style.typography.illusText.color && 'couleur des lettres']; },
+      reset:o=>{ copy(o.style.typography,['font','fontTitle'],D.style.typography); copy(o.style.typography.illusText,['style','color'],D.style.typography.illusText); }},
     {id:'fonts', tab:'textes', at:'hFonts', sec:['textMore'], name:'Polices', items:s=>duoOf(s) ? [] : [
-      s.fontTitle!==D.fontTitle && 'police du titre', s.font!==D.font && 'police du texte'],
-      reset:o=>copy(o,['font','fontTitle'])},
+      s.style.typography.fontTitle!==D.style.typography.fontTitle && 'police du titre', s.style.typography.font!==D.style.typography.font && 'police du texte'],
+      reset:o=>copy(o.style.typography,['font','fontTitle'],D.style.typography)},
     {id:'textFx', tab:'textes', at:'hTextFx', sec:['textMore'], name:'Ombre et contour', items:s=>[
-      s.illusText.shadow!==D.illusText.shadow && 'ombre', s.illusText.outline!==D.illusText.outline && 'contour', s.illusText.off!==D.illusText.off && 'décalage de l\'ombre'],
-      reset:o=>copy(o.illusText,['shadow','outline','off'],D.illusText)},
+      s.style.typography.illusText.shadow!==D.style.typography.illusText.shadow && 'ombre', s.style.typography.illusText.outline!==D.style.typography.illusText.outline && 'contour', s.style.typography.illusText.off!==D.style.typography.illusText.off && 'décalage de l\'ombre'],
+      reset:o=>copy(o.style.typography.illusText,['shadow','outline','off'],D.style.typography.illusText)},
     {id:'textPos', tab:'textes', at:'hTextPos', name:'Positions des textes', items:s=>{ const p=tpos(s), d=dpos(s); return [
       (p.free || p.pos!==d.pos) && (p.free ? 'titre placé à la main' : 'titre déplacé'),
       (p.ffree || p.fpos!==d.fpos) && (p.ffree ? 'lignes du bas placées à la main' : 'lignes du bas déplacées'),
       !!p.zone && !same(p.zone,d.zone) && 'textes posés sur la carte ou sur toute l\'affiche',   // Carte + illustration (#86)
-      !same(p.deco,d.deco) && 'présentation des textes', (p.ftpl||'classique')!==d.ftpl && 'mise en forme des lignes du bas'];  },
+      !same(p.deco,d.deco) && 'présentation des textes', (p.ftpl||'classic')!==d.ftpl && 'mise en forme des lignes du bas'];  },
       reset:o=>{ const p=tpos(o), d=dpos(o); copy(p,['pos','free','fpos','ffree','deco','ftpl',...(p.zone?['zone']:[])],d); }},
     {id:'textMore', tab:'textes', at:'hPlate', sec:['textMore'], name:'Plaques (fond et trait) et ordre des lignes', items:s=>[
-      !same(s.illusText.plate,D.illusText.plate) && 'plaques (fond, opacité, trait ou éloignement)', !!s.lineOrder && 'ordre des lignes'],
-      reset:o=>{ o.illusText.plate=structuredClone(D.illusText.plate); o.lineOrder=null; }},
-    {id:'textSize', tab:'textes', at:'hTextSize', name:'Taille de tous les textes', items:s=>[s.textScaleAll!==D.textScaleAll && 'tous les textes à '+pct(s.textScaleAll)],
-      reset:o=>copy(o,['textScaleAll'])},
+      !same(s.style.typography.illusText.plate,D.style.typography.illusText.plate) && 'plaques (fond, opacité, trait ou éloignement)', !!s.style.typography.lineOrder && 'ordre des lignes'],
+      reset:o=>{ o.style.typography.illusText.plate=structuredClone(D.style.typography.illusText.plate); o.style.typography.lineOrder=null; }},
+    {id:'textSize', tab:'textes', at:'hTextSize', name:'Taille de tous les textes', items:s=>[s.style.typography.textScaleAll!==D.style.typography.textScaleAll && 'tous les textes à '+pct(s.style.typography.textScaleAll)],
+      reset:o=>copy(o.style.typography,['textScaleAll'],D.style.typography)},
     {id:'lineSizes', tab:'textes', at:'hLineSizes', sec:['textMore'], name:'Taille de chaque ligne', items:s=>{
-      const n=keysOf(D.textScale).filter(k=>s.textScale[k]!==D.textScale[k]).length;
+      const n=keysOf(D.style.typography.textScale).filter(k=>s.style.typography.textScale[k]!==D.style.typography.textScale[k]).length;
       return [n>0 && (n>1 ? n+' lignes redimensionnées' : '1 ligne redimensionnée')]; },
-      reset:o=>copy(o,['textScale'])},
-    {id:'lines', tab:'textes', at:'hLines', name:'Lignes', items:s=>{ const off=keysOf(D.show).filter(k=>s.show[k]!==D.show[k]); return [
-      off.length>0 && (off.length>1?'masquées : ':'masquée : ')+off.map(k=>LINES[k]||k).join(', '), !!s.coordsManual && 'coordonnées saisies à la main']; },
-      reset:o=>copy(o,['show','coordsManual'])},
+      reset:o=>copy(o.style.typography,['textScale'],D.style.typography)},
+    {id:'lines', tab:'textes', at:'hLines', name:'Lignes', items:s=>{ const off=keysOf(D.style.typography.show).filter(k=>s.style.typography.show[k]!==D.style.typography.show[k]); return [
+      off.length>0 && (off.length>1?'masquées : ':'masquée : ')+off.map(k=>LINES[k]||k).join(', '), !!s.texts.coordsManual && 'coordonnées saisies à la main']; },
+      reset:o=>{ copy(o.style.typography,['show'],D.style.typography); copy(o.texts,['coordsManual'],D.texts); }},
     {id:'lineOpts', tab:'textes', at:'hLineOpts', sec:['textMore'], name:'Dédicace et coordonnées', items:s=>[
-      s.dedWrap!==D.dedWrap && 'coupure de la dédicace imposée', s.coordFormat!==D.coordFormat && 'coordonnées en degrés, minutes, secondes'],
-      reset:o=>copy(o,['coordFormat','dedWrap'])},
+      s.style.typography.dedWrap!==D.style.typography.dedWrap && 'coupure de la dédicace imposée', s.style.typography.coordFormat!==D.style.typography.coordFormat && 'coordonnées en degrés, minutes, secondes'],
+      reset:o=>copy(o.style.typography,['coordFormat','dedWrap'],D.style.typography)},
     {id:'paper', tab:'style', at:'hPaper', name:'Papier et dorure', items:s=>[
-      s.texture!==D.texture && `papier « ${nm(TEXTURES,s.texture)} »`, s.folds && lab('folds'),
-      s.mode!=='map' && s.illus.paper && lab('illus.paper'), s.fx.foil && lab('fx.foil')],
-      reset:o=>{ copy(o,['texture','folds']); o.illus.paper=D.illus.paper; o.fx.foil=D.fx.foil; }},
+      s.style.texture!==D.style.texture && `papier « ${nm(TEXTURES,s.style.texture)} »`, s.style.folds && lab('style.folds'),
+      s.kind!=='map' && s.illustration.paper && lab('illustration.paper'), s.style.effects.foil && lab('style.effects.foil')],
+      reset:o=>{ copy(o.style,['texture','folds'],D.style); o.illustration.paper=D.illustration.paper; o.style.effects.foil=D.style.effects.foil; }},
     {id:'colors', tab:'style', at:'colorsBox', sec:['styleMore','colorsBox'], on:onMap, name:'Couleurs', items:s=>{
-      const t=THEMES[s.theme], n=t ? keysOf(s.colors).filter(k=>s.colors[k]!==t.c[k]).length : 0;
+      const t=THEMES[s.style.theme], n=t ? keysOf(s.style.colors).filter(k=>s.style.colors[k]!==(t.c as unknown as Record<string,string>)[k as string]).length : 0;
       return [n>0 && (n>1 ? n+' teintes personnalisées' : '1 teinte personnalisée')+(t?` (thème « ${t.name} »)`:'')]; },
-      reset:o=>{ const t=THEMES[o.theme]; if(t) o.colors={...t.c}; }},
+      reset:o=>{ const t=THEMES[o.style.theme]; if(t) o.style.colors={...t.c}; }},
     {id:'fx', tab:'style', at:'hFx', sec:['styleMore'], on:onMap, name:'Effets de tracé', items:s=>[
-      ...FX.map(k=>s.fx[k] && lab('fx.'+k)), (s.fx.halo||s.fx.quarter) && s.focusR!==D.focusR && 'rayon '+pct(s.focusR)],
-      reset:o=>{ for(const k of FX) o.fx[k]=D.fx[k]; o.focusR=D.focusR; }},
-    {id:'orn', tab:'style', at:'hOrn', sec:['styleMore'], on:onMap, name:'Ornements', items:s=>keysOf(D.orn).map(k=>s.orn[k]!==D.orn[k] && lab('orn.'+k)),
-      reset:o=>copy(o,['orn'])},
-    {id:'sky', tab:'style', at:'hSky', sec:['styleMore'], on:s=>onMap(s) && s.layout==='sky', name:'Ciel du jour J', items:s=>[
-      !!s.sky.when && 'ciel du '+fmtWhen(s.sky.when), s.sky.tz!=='auto' && 'fuseau choisi',
-      (['lines','grid','moon','planets','milky'] as const).some(k=>s.sky[k]!==D.sky[k]) && 'options du ciel'],
-      reset:o=>copy(o,['sky'])},
+      ...FX.map(k=>s.style.effects[k] && lab('style.effects.'+k)), (s.style.effects.halo||s.style.effects.quarter) && s.style.focusRadius!==D.style.focusRadius && 'rayon '+pct(s.style.focusRadius)],
+      reset:o=>{ for(const k of FX) o.style.effects[k]=D.style.effects[k]; o.style.focusRadius=D.style.focusRadius; }},
+    {id:'orn', tab:'style', at:'hOrn', sec:['styleMore'], on:onMap, name:'Ornements', items:s=>keysOf(D.style.ornaments).map(k=>s.style.ornaments[k]!==D.style.ornaments[k] && lab('style.ornaments.'+k)),
+      reset:o=>copy(o.style,['ornaments'],D.style)},
+    {id:'sky', tab:'style', at:'hSky', sec:['styleMore'], on:s=>onMap(s) && s.style.layout==='sky', name:'Ciel du jour J', items:s=>[
+      !!s.places.sky.when && 'ciel du '+fmtWhen(s.places.sky.when), s.places.sky.tz!=='auto' && 'fuseau choisi',
+      (['lines','grid','moon','planets','milky'] as const).some(k=>s.style.sky[k]!==D.style.sky[k]) && 'options du ciel'],
+      reset:o=>{ copy(o.style,['sky'],D.style); copy(o.places,['sky'],D.places); }},
     {id:'trace', tab:'style', at:'hTrace', sec:['styleMore'], on:onMap, name:'Tracé, calques et mise en page', items:s=>[
-      s.stroke!==D.stroke && 'trait '+pct(s.stroke*100), s.waterMult!==D.waterMult && 'eau '+pct(s.waterMult*100),
-      ...keysOf(D.layers).map(k=>s.layers[k]!==D.layers[k] && `sans « ${lab('layers.'+k)} »`),
-      s.margin!==D.margin && 'marge '+String(s.margin).replace('.',',')+' %', s.ring!==D.ring && 'sans contour de la forme',
-      s.attribution!==D.attribution && 'mention des sources abrégée'],
-      reset:o=>copy(o,['stroke','waterMult','layers','margin','ring','attribution'])},
+      s.style.stroke!==D.style.stroke && 'trait '+pct(s.style.stroke*100), s.style.waterScale!==D.style.waterScale && 'eau '+pct(s.style.waterScale*100),
+      ...keysOf(D.style.layers).map(k=>s.style.layers[k]!==D.style.layers[k] && `sans « ${lab('style.layers.'+k)} »`),
+      s.style.margin!==D.style.margin && 'marge '+String(s.style.margin).replace('.',',')+' %', s.style.ring!==D.style.ring && 'sans contour de la forme',
+      s.style.attribution!==D.style.attribution && 'mention des sources abrégée'],
+      reset:o=>copy(o.style,['stroke','waterScale','layers','margin','ring','attribution'],D.style)},
     {id:'export', tab:'export', at:'hRender', name:'Rendu', items:s=>[
-      s.format!==D.format && nm(FORMATS,s.format), s.orient!==D.orient && !(s.mode==='mix' && s.mix.compo==='cote') && 'paysage',
-      s.fileType!==D.fileType && 'document PDF'],
-      reset:o=>{ copy(o,['format','fileType']); if(!(o.mode==='mix' && o.mix.compo==='cote')) o.orient=D.orient; }},
+      s.output.format!==D.output.format && nm(FORMATS,s.output.format), s.output.orientation!==D.output.orientation && !(s.kind==='map-illustration' && s.illustration.mix.compo==='side-by-side') && 'paysage',
+      s.output.fileType!==D.output.fileType && 'document PDF'],
+      reset:o=>{ copy(o.output,['format','fileType'],D.output); if(!(o.kind==='map-illustration' && o.illustration.mix.compo==='side-by-side')) o.output.orientation=D.output.orientation; }},
   ];
   const tabOn=(t: string)=>{ const b=$('tb-'+t); return !!b && !b.hidden; };
   /** Parties modifiées dans le contexte courant : [{g, items}] */
-  function list(s=st){
+  function list(s=doc){
     const out: {g: Group; items: string[]}[]=[];
     for(const g of GROUPS){
       if(!tabOn(g.tab) || (g.on && !g.on(s))) continue;
@@ -136,14 +144,14 @@ CMS.define('changes', () => {
     const el=$(g.at); if(!el) return;
     for(let d=el.closest('details'); d; d=d.parentElement!.closest('details')) d.open=true;
     if(el instanceof HTMLDetailsElement) el.open=true;
-    setTimeout(()=>CMS.panelScroll.to(el,'start',true),60);
+    setTimeout(()=>panelScroll.to(el,'start',true),60);
   }
   function reset(id: string){
     const g=GROUPS.find(x=>x.id===id); if(!g) return false;
-    compareBefore(false); clearTimeout(saveT); recordHistory();
-    const {engine,...o}=snapshotDoc(); g.reset(o as PosterState);
+    compareBefore(false); cancelSave(); recordHistory();
+    const o=snapshotDoc(); g.reset(o);
     const s=JSON.stringify(o); if(s===hist.cur) return false;
-    hist.past.push(hist.cur!); if(hist.past.length>HIST_MAX) hist.past.shift(); hist.future=[];
+    hist.past.push(hist.cur!); hist.future=[]; trimHistory();
     applySnap(s); hist.quietUntil=Date.now()+1500;
     toast(`${g.name} : réglages par défaut rétablis · « Annuler » pour revenir en arrière`);
     update(); return true;
@@ -183,13 +191,13 @@ CMS.define('changes', () => {
       b.appendChild(h('i',{className:'tbd',hidden:true,'aria-hidden':'true'}));
       $('panel').appendChild(h('span',{id:'tbdesc-'+b.dataset.tab,hidden:true}));
     });
-    CMS.on('state:saved',schedule); CMS.on('state:synced',schedule); CMS.on('tab:shown',schedule);
+    on('state:saved',schedule); on('state:synced',schedule); on('tab:shown',schedule);
     $('panel').addEventListener('input',schedule); $('panel').addEventListener('click',schedule);
     new MutationObserver(schedule).observe($('tabs'),{subtree:true,attributes:true,attributeFilter:['hidden']});
     update();
   }
   return {init, update, list, reset, groups:GROUPS.map(g=>g.id)};
-});
+})();
 function initSheet(){
   const g=$('grab'); let drag: {y: number; h: number; moved: boolean} | null=null, dragged=false;
   g.addEventListener('pointerdown',e=>{ if(!isSheet()) return; g.setPointerCapture(e.pointerId);
@@ -213,15 +221,15 @@ function initSheet(){
   let restoreT=0, before: string | null=null;
   $('panel').addEventListener('focusin',e=>{ if(!isSheet() || !(e.target as HTMLInputElement).matches('input[type=text],input[type=search]')) return;
     clearTimeout(restoreT); if(before==null && ui.sheet!=='full'){ before=ui.sheet; setSheet('full'); }
-    setTimeout(()=>CMS.panelScroll.to(e.target,'nearest'),50); });
+    setTimeout(()=>panelScroll.to(e.target as Element,'nearest'),50); });
   $('panel').addEventListener('focusout',()=>{ clearTimeout(restoreT); restoreT=setTimeout(()=>{
     if(before!=null && !document.activeElement?.matches?.('input[type=text],input[type=search]')){ setSheet(before); before=null; } },200); });
-  $('shield').onclick=e=>CMS.intent.enterAt(e.clientX,e.clientY);   // la zone touchée (carte ou illustration) donne le choix de départ
+  $('shield').onclick=e=>editIntent.enterAt(e.clientX,e.clientY);   // la zone touchée (carte ou illustration) donne le choix de départ
   $('bEdit').onclick=()=>setFraming(!ui.framing);
-  CMS.intent.init();
+  editIntent.init();
   TWO_COL.addEventListener('change',()=>{ setFraming(false); setPlacing(false); ui.sheetBefore=null; setSheet(ui.sheet); stageMode(); });
-  CMS.clean.init();
+  cleanView.init();
   setSheet('half'); stageMode();
 }
 
-export {initSheet};
+export {changesPanel, initSheet};

@@ -2,48 +2,52 @@
 import {$} from '../core/dom.js';
 import {app, isSheet, setFraming} from './sheet.js';
 import {setPlacing} from './shell.js';
-import {st, ui} from '../core/doc/state.js';
+import {on} from '../core/events.js';
+import {ready} from '../render/illustration-image.js';
+import {layer, setLayer} from './illustration.js';
+import {IS} from '../core/illustration-state.js';
+import {doc, ui} from '../core/doc/state.js';
 // ---------- Lecture et Modification ; « Que déplacer ? » (#82) ----------
 // Lecture (par défaut, mobile et ordinateur) : rien ne bouge sur l'affiche, ni carte, ni illustration, ni textes. Le verrou
 // #shield couvre l'affiche ; le toucher (ou le bouton Modifier de la barre d'actions) ouvre la Modification. Une invitation
 // visible (« Toucher pour modifier ») s'affiche aux deux premières utilisations.
 // Modification : un seul choix actif à la fois (Carte · Repère · Illustration · Textes, selon le type d'affiche) ; ce qui
-// est choisi reçoit les gestes, le reste est inerte (CSS `#app[data-intent]`, calque cadré de CMS.illus, gestes de l'image
+// est choisi reçoit les gestes, le reste est inerte (CSS `#app[data-intent]`, calque cadré de l'illustration (src/ui/illustration.ts), gestes de l'image
 // dans src/ui/illustration.ts). Choix de départ : onglet Repère ou Illustration, sinon la zone touchée (carte ou illustration), sinon le
 // calque cadré. « Textes » n'est jamais choisi d'office : c'est un interrupteur (un second toucher revient au choix d'avant).
 // Le choix reste hors de l'état de l'affiche (pas d'historique, pas d'enregistrement).
-CMS.define('intent', () => {
+const editIntent = (() => {
   const NAMES={map:'Carte',mark:'Repère',illus:'Illustration',text:'Textes'};
   const HINT_TOUCH: Record<string, string>={map:'Glissez · pincez pour zoomer', illus:'Glissez ou pincez l’illustration', text:'Glissez un texte pour le déplacer'};
   const HINT_MOUSE: Record<string, string>={map:'Glissez · molette pour zoomer', illus:'Glissez l’illustration · molette : taille', text:'Glissez un texte pour le déplacer'};
   const USES_KEY='cms:editUses', HINT_USES=2;
   let sig='', shown=false, pending: string | null=null, prev='map';
   const uses=()=>{ try{ return parseInt(localStorage.getItem(USES_KEY)||'',10)||0; }catch(e){ return HINT_USES; } };
-  const illusReady=()=>!!CMS.illus?.ready?.();
-  const hasText=()=>{ const h=CMS.illus?.hitInfo; return !!(h && (h.title || h.foot)); };
+  const illusReady=()=>!!ready();
+  const hasText=()=>{ const h=IS.hitInfo; return !!(h && (h.title || h.foot)); };
   /** Choix proposés selon le type d'affiche : Illustration seule = image et textes ; sinon carte, repère, image (si importée), textes (s'il y a un bloc à déplacer) */
   function available(){
-    const m=st.mode, a: string[]=[];
-    if(m!=='illus') a.push('map','mark');
+    const m=doc.kind, a: string[]=[];
+    if(m!=='illustration') a.push('map','mark');
     if(m!=='map' && illusReady()) a.push('illus');
     if(hasText()) a.push('text');
     return a;
   }
   /** Choix par défaut : jamais « Textes » */
-  const fallback=(a: string[])=>st.mode==='illus' && a.includes('illus') ? 'illus' : a.includes('map') ? 'map' : a.find((v: string)=>v!=='text') || 'map';
+  const fallback=(a: string[])=>doc.kind==='illustration' && a.includes('illus') ? 'illus' : a.includes('map') ? 'map' : a.find((v: string)=>v!=='text') || 'map';
   /** Choix de départ : placement en cours, onglet Repère ou Illustration, zone touchée, calque cadré */
   function initial(a: string[]){
     if(ui.placing && a.includes('mark')) return 'mark';
     const v=({repere:'mark',illus:'illus'} as Record<string, string>)[ui.tab];
     if(v && a.includes(v)) return v;
     if(pending && a.includes(pending)) return pending;
-    return CMS.illus?.layer?.()==='illus' && a.includes('illus') ? 'illus' : fallback(a);
+    return layer()==='illus' && a.includes('illus') ? 'illus' : fallback(a);
   }
   /** Applique le choix : calque cadré, placement du repère. quiet : sans bulle d'information */
   function apply(v: string,quiet: boolean){
     if(ui.intent!==v && ui.intent!=='text') prev=ui.intent;
     ui.intent=v;
-    if(st.mode==='mix' && v!=='text') CMS.illus.setLayer(v==='illus' ? 'illus' : 'map',quiet);   // Carte + illustration : calque cadré ; sinon il est imposé par le type d'affiche
+    if(doc.kind==='map-illustration' && v!=='text') setLayer(v==='illus' ? 'illus' : 'map',quiet);   // Carte + illustration : calque cadré ; sinon il est imposé par le type d'affiche
     const wantPlacing=v==='mark';
     if(wantPlacing!==ui.placing) setPlacing(wantPlacing,0);
     sync(ui.framing);
@@ -58,7 +62,7 @@ CMS.define('intent', () => {
   function enterAt(x: number,y: number){
     const P=$('poster').getBoundingClientRect(), G=ui.geomCss, px=x-P.left, py=y-P.top;
     const inR=(r?: {x: number; y: number; w: number; h: number})=>!!r && r.w>0 && px>=r.x && px<=r.x+r.w && py>=r.y && py<=r.y+r.h;
-    pending = st.mode==='illus' ? 'illus' : st.mode==='mix' && illusReady() && inR(G?.illus) && !inR(G?.map) ? 'illus' : 'map';
+    pending = doc.kind==='illustration' ? 'illus' : doc.kind==='map-illustration' && illusReady() && inR(G?.illus) && !inR(G?.map) ? 'illus' : 'map';
     setFraming(true); pending=null;
   }
   /** Début de la Modification */
@@ -122,9 +126,10 @@ CMS.define('intent', () => {
       e.preventDefault(); const b=bs[(j+bs.length)%bs.length]; set(b.dataset.v!); b.focus();
     });
     // les blocs de texte, l'illustration, le type d'affiche et la mise en page changent les choix possibles ou le contour
-    for(const ev of ['hits:placed','layer:synced','state:synced','layout:changed']) CMS.on(ev,()=>{ if(ui.framing){ sync(); if(ui.intent==='illus') frame(); } else hint(); });
+    for(const ev of ['hits:placed','layer:synced','state:synced','layout:changed'] as const) on(ev,()=>{ if(ui.framing){ sync(); if(ui.intent==='illus') frame(); } else hint(); });
     hint();
   }
   return {init, begin, end, placing, sync, set, open, enterAt, hint, available, NAMES};
-});
+})();
 
+export {editIntent};

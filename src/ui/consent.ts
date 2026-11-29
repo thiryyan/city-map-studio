@@ -2,19 +2,21 @@
  * L'accord lui-même (donné ou non, action en attente) reste dans l'état ; ici, ce qui suit la réponse : chargement de
  * la carte, action en attente, proposition d'ambiance, ou passage au moteur Fichier. */
 import {setStatus} from '../core/dom.js';
-import {grantConsent, mlLib, osmData, refuseConsent, st} from '../core/doc/state.js';
 import {loadMaplibre} from '../map/engines.js';
 import {renderMap} from '../view/preview.js';
 import {maybeWelcome} from './welcome.js';
 import {openAdvanced, setEngine, updateEngineUI} from './panel.js';
+import {grantConsent, refuseConsent} from '../services/consent.js';
+import {mlLib, osmData} from '../map/map-state.js';
+import {ui} from '../core/doc/state.js';
 
 function giveConsent(){
   const next=grantConsent();
   (async()=>{
-    if(mlLib==='fail'||mlLib==='local-fail'){ await loadMaplibre(); updateEngineUI(); }
+    if(mlLib==='fail'){ await loadMaplibre(); updateEngineUI(); }
     if(next) next();
     maybeWelcome();
-    if(st.engine==='maplibre') renderMap(true);                              // la carte s'affiche dans tous les cas
+    if(ui.engine==='maplibre') renderMap(true);                              // la carte s'affiche dans tous les cas
   })();
 }
 function declineConsent(){

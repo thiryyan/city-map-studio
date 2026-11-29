@@ -2,37 +2,46 @@
  * Module ES (#102), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs). */
 import {pdfFromJpeg, withDpi} from '../render/encode.js';
 import {OFM_URL, REF_W} from '../content/config.js';
-import {mlCdn, mlLib, needConsent, osmData, saveState, setBusy, setOsmData, st, ui} from '../core/doc/state.js';
 import {clamp, exportSpec} from '../core/geo/geo.js';
 import {parseOsm} from '../map/engines.js';
-import {composeForExport, renderMap} from '../view/preview.js';
+import {composeForExport, panelScroll, renderMap} from '../view/preview.js';
 import {type ExportOut, exportInWorker, workerAvailable} from '../view/export-worker.js';
 import {variantsTrial} from '../view/variants-trial.js';
 import {$, h, setSeg, setStatus, toast} from '../core/dom.js';
 import {netMsg} from '../services/network.js';
 import {slug} from '../core/text.js';
-import {onUi, openAdvanced, showBanner, showTab, syncZoomUI, updateEngineUI, updateMarkerTxt} from '../core/port.js';
+import {onUi, openAdvanced, setBusy, showBanner, showTab, syncZoomUI, updateEngineUI, updateMarkerTxt} from '../core/port.js';
 import {update} from '../core/doc/store.js';
-// Module CMS.export : tout ce fichier lui est privé, sauf les fonctions reprises en fin de fichier (utilisées par les autres fichiers).
-const EXPORT = CMS.define('export', () => {
+import {on} from '../core/events.js';
+import {perf} from '../core/perf.js';
+import {build} from '../core/build.js';
+import {geocoder} from '../services/geocoder.js';
+import {ready} from '../render/illustration-image.js';
+import {pwa} from '../services/pwa.js';
+import {mlSource, mlLib, osmData, setOsmData} from '../map/map-state.js';
+import {needConsent} from '../services/consent.js';
+import {saveState} from '../storage/documents.js';
+import {doc, setEngineValue, ui} from '../core/doc/state.js';
+// Module export : tout ce fichier lui est privé, sauf les fonctions reprises en fin de fichier (utilisées par les autres fichiers).
+const EXPORT = (() => {
 /** Repli : composition et encodage sur le fil principal (navigateur sans Worker module ni OffscreenCanvas, ou Worker en échec) */
 async function exportOnPage(spec: ReturnType<typeof exportSpec>,pdf: boolean,say: (t: string)=>void): Promise<ExportOut>{
   const t0=performance.now(), {W:EW,H:EH,dpi}=spec;
   const {blob:blob0,warn,fontWarn}=await composeForExport(EW,EH,pdf,say);
-  const blob=pdf ? pdfFromJpeg(new Uint8Array(await blob0.arrayBuffer()),EW,EH,spec.mm,st.texts.title||'Affiche') : await withDpi(blob0,dpi);
+  const blob=pdf ? pdfFromJpeg(new Uint8Array(await blob0.arrayBuffer()),EW,EH,spec.mm,doc.texts.title||'Affiche') : await withDpi(blob0,dpi);
   return {blob,preview:pdf?blob0:null,warn,fontWarn,ms:Math.round(performance.now()-t0)};
 }
 let lastUrl: string | null=null, lastImgUrl: string | null=null;
 async function exportPoster(){
-  const illus=st.mode==='illus';   // affiche illustrée : aucune carte, donc ni accord réseau ni données
-  if(st.mode!=='map' && !CMS.illus.ready()){ toast('Importez d\'abord votre illustration (onglet Illustration, étape 2).',true); return; }
-  if(!illus && st.engine==='maplibre' && !needConsent(()=>exportPoster())) return;
-  if(!illus && st.engine!=='maplibre' && !osmData){ toast('Importez d\'abord un fichier de données.',true); return; }
-  if(!illus && st.engine==='maplibre' && ui.glLost){ toast('Carte GPU momentanément indisponible (mémoire graphique) : réessayez dans un instant.',true); return; }
-  const t0=performance.now();   // mesure de l'export (CMS.perf) : jusqu'au fichier prêt
+  const illus=doc.kind==='illustration';   // affiche illustrée : aucune carte, donc ni accord réseau ni données
+  if(doc.kind!=='map' && !ready()){ toast('Importez d\'abord votre illustration (onglet Illustration, étape 2).',true); return; }
+  if(!illus && ui.engine==='maplibre' && !needConsent(()=>exportPoster())) return;
+  if(!illus && ui.engine!=='maplibre' && !osmData){ toast('Importez d\'abord un fichier de données.',true); return; }
+  if(!illus && ui.engine==='maplibre' && ui.glLost){ toast('Carte GPU momentanément indisponible (mémoire graphique) : réessayez dans un instant.',true); return; }
+  const t0=performance.now();   // mesure de l'export (perf) : jusqu'au fichier prêt
   setBusy(true,'Chargement des polices…'); let show=false;
   try{
-    const spec=exportSpec(), {W:EW,H:EH,dpi}=spec, pdf=st.fileType==='pdf';
+    const spec=exportSpec(), {W:EW,H:EH,dpi}=spec, pdf=doc.output.fileType==='pdf';
     const say=(t: string)=>{ $('busyTxt').textContent=t; };
     let out: ExportOut | null=null;
     if(workerAvailable()){   // composition et encodage hors du fil principal (Worker d'export, #119)
@@ -41,8 +50,8 @@ async function exportPoster(){
     }
     if(!out) out=await exportOnPage(spec,pdf,say);
     const {blob,preview:blob0,warn,fontWarn}=out;
-    CMS.perf.since('export-'+spec.key, t0, `${pdf?'PDF':'PNG'} ${EW} × ${EH} px`);
-    const name=`affiche-${illus?'illustration':'carte'}-${slug(st.texts.title)}${spec.key==='a4'?'':'-'+spec.key}-${dpi}dpi.${pdf?'pdf':'png'}`;
+    perf.since('export-'+spec.key, t0, `${pdf?'PDF':'PNG'} ${EW} × ${EH} px`);
+    const name=`affiche-${illus?'illustration':'carte'}-${slug(doc.texts.title)}${spec.key==='a4'?'':'-'+spec.key}-${dpi}dpi.${pdf?'pdf':'png'}`;
     if(lastUrl) URL.revokeObjectURL(lastUrl);
     if(lastImgUrl){ URL.revokeObjectURL(lastImgUrl); lastImgUrl=null; }
     lastUrl=URL.createObjectURL(blob);
@@ -61,19 +70,17 @@ async function exportPoster(){
     console.error(e); toast('Échec de l\'export : '+((e as Error).message||e),true);
   }finally{ setBusy(false); }
   // Résultat dans l'onglet Export : aperçu, informations, téléchargement, partage
-  if(show){ showTab('export'); $('result').hidden=false; CMS.panelScroll.to($('result'),'nearest'); $('resDl').focus({preventScroll:true}); }
+  if(show){ showTab('export'); $('result').hidden=false; panelScroll.to($('result'),'nearest'); $('resDl').focus({preventScroll:true}); }
 }
 
 // ---------- Contexte d'exécution ----------
 const ENV = (()=>{
   let framed=false; try{ framed = window.self!==window.top; }catch(e){ framed=true; }
-  const proto=location.protocol;
-  return {framed, proto, http:/^https?:$/.test(proto), blocked:false};
+  return {framed, blocked:false};
 })();
 function showEnvWarning(){
   const w=$('envWarn'); let msg=null;   // [titre en gras, explication]
-  if(ENV.framed) msg=['Page ouverte dans un aperçu intégré.','Ces aperçus (messageries, assistants, visionneuses) bloquent le réseau et les téléchargements : les cartes ne peuvent pas se charger. Ouvrez le fichier directement dans Chrome, ou utilisez le moteur « Fichier ».'];
-  else if(!ENV.http && ENV.proto!=='file:') msg=['Page ouverte depuis une visionneuse ('+ENV.proto.replace(':','')+').','Si les cartes ne se chargent pas, ouvrez le fichier dans Chrome ou utilisez le moteur « Fichier ».'];
+  if(ENV.framed) msg=['Page ouverte dans un aperçu intégré.','Ces aperçus (messageries, assistants, visionneuses) bloquent le réseau et les téléchargements : les cartes ne peuvent pas se charger. Ouvrez le site directement dans Chrome, ou utilisez le moteur « Fichier ».'];
   if(navigator.onLine===false) msg=['Appareil hors ligne.','Utilisez le moteur « Fichier » avec des données déjà téléchargées.'];
   w.hidden=!msg; w.replaceChildren(...(msg ? [h('b',{},msg[0]),' '+msg[1]] : []));
 }
@@ -92,20 +99,20 @@ async function runDiagnostics(){
   const box=$('diag'); box.textContent=''; $('bDiag').disabled=true;
   const line=(label: string)=>{ const d=h('div',{},h('span',{className:'wt'},'…'),h('span',{},label),h('small')); box.appendChild(d); return d; };
   const set=(d: HTMLElement,r: Probe)=>{ d.children[0].className=r.ok?'ok':'ko'; d.children[0].textContent=r.ok?'✓':'✗'; d.children[2].textContent=r.info+(r.ms?` · ${r.ms} ms`:''); };
-  const env=line('Contexte'); set(env,{ok:!ENV.framed&&navigator.onLine!==false, info:(ENV.framed?'aperçu intégré (sandbox) · ':'')+ENV.proto+(navigator.onLine===false?' · hors ligne':'')});
+  const env=line('Contexte'); set(env,{ok:!ENV.framed&&navigator.onLine!==false, info:(ENV.framed?'aperçu intégré (sandbox) · ':'')+location.protocol.replace(':','')+(navigator.onLine===false?' · hors ligne':'')});
   // Version : celle de la page, et celle du cache hors ligne si elle diffère (mise à jour pas encore appliquée)
-  const ver=line('Version'), B=CMS.build, swv=await CMS.pwa.version();
+  const ver=line('Version'), B=build, swv=await pwa.version();
   set(ver,{ok:!swv || swv===B.version, info:B.label(B.version)+(swv && swv!==B.version ? ' · copie hors ligne : '+B.label(swv)+' → « Mettre à jour » ou rechargez la page' : swv ? ' · copie hors ligne à jour' : ' · sans copie hors ligne')});
-  const lib=line('Librairie MapLibre'); set(lib,{ok:mlLib==='ok', info: mlLib==='ok'?('chargée'+(mlCdn?' via '+mlCdn:'')):mlLib==='loading'?'chargement en cours':'aucun CDN joignable'});
+  const lib=line('Librairie MapLibre'); set(lib,{ok:mlLib==='ok', info: mlLib==='ok'?('chargée'+(mlSource?' · '+mlSource:'')):mlLib==='loading'?'chargement en cours':'copie locale (lib/) introuvable'});
   const tests: [string, (s: AbortSignal)=>Promise<Probe>, number?][]=[
     ['Tuiles OpenFreeMap', s=>fetch(OFM_URL,{signal:s}).then(async r=>({ok:r.ok&&!!(await r.json()).tiles,status:r.status}))],
     // État du service : ne consomme pas de recherche. Si la réponse n'est pas lisible par la page (en-tête CORS absent de
     // /status, filtre de contenu…), un second appel sans lecture (no-cors) distingue un serveur joignable d'un réseau bloqué.
     ['Géocodage Nominatim', async s=>{
-      try{ const r=await fetch(CMS.geocoder.statusUrl(),{signal:s}); return {ok:r.ok,status:r.status}; }
+      try{ const r=await fetch(geocoder.statusUrl(),{signal:s}); return {ok:r.ok,status:r.status}; }
       catch(e){
         if(s.aborted) throw e;
-        const o=await fetch(CMS.geocoder.statusUrl(),{signal:s,mode:'no-cors',cache:'no-store'});   // échoue aussi si le serveur est injoignable
+        const o=await fetch(geocoder.statusUrl(),{signal:s,mode:'no-cors',cache:'no-store'});   // échoue aussi si le serveur est injoignable
         return {ok:true,info:o.type==='opaque' ? 'serveur joignable (état non lisible par la page)' : 'HTTP '+o.status};
       }
     }]
@@ -159,16 +166,16 @@ function importText(txt: string,name=''){
   if(!els) throw new Error('format non reconnu');
   const d=parseOsm({elements:els});
   if(!d.count || !d.extent) throw new Error('aucun objet cartographique exploitable');
-  d.source='file'; d.bounds=d.extent; d.layers=JSON.stringify(st.layers);
+  d.source='file'; d.bounds=d.extent; d.layers=JSON.stringify(doc.style.layers);
   setOsmData(d);
   // recadrage si la vue courante ne recoupe pas les données
-  const e=d.extent, inside=(st.center.lat>e.s&&st.center.lat<e.n&&st.center.lon>e.w&&st.center.lon<e.e);
+  const e=d.extent, inside=(doc.places.center.lat>e.s&&doc.places.center.lat<e.n&&doc.places.center.lon>e.w&&doc.places.center.lon<e.e);
   if(!inside){
     const sx=REF_W*360/Math.max(1e-6,e.e-e.w), z=Math.log2(sx/512);
-    const lat=(e.s+e.n)/2, lon=(e.w+e.e)/2; update(_s=>(_s.center={lat,lon})); update(_s=>(_s.zoom=clamp(z,10,18))); syncZoomUI();
-    const mk=st.marker; if(!(mk.lat>e.s&&mk.lat<e.n&&mk.lon>e.w&&mk.lon<e.e)){ update(_s=>(_s.marker={lat,lon})); updateMarkerTxt(); }
+    const lat=(e.s+e.n)/2, lon=(e.w+e.e)/2; update(_s=>(_s.places.center={lat,lon})); update(_s=>(_s.places.zoom=clamp(z,10,18))); syncZoomUI();
+    const mk=doc.places.marker; if(!(mk.lat>e.s&&mk.lat<e.n&&mk.lon>e.w&&mk.lon<e.e)){ update(_s=>(_s.places.marker={lat,lon})); updateMarkerTxt(); }
   }
-  if(st.engine!=='file'){ update(_s=>(_s.engine='file')); setSeg('engineSeg','file'); updateEngineUI(); }
+  if(ui.engine!=='file'){ setEngineValue('file'); setSeg('engineSeg','file'); updateEngineUI(); }
   showBanner(false); renderMap(true); saveState();
   setStatus(`Fichier ${name} importé · ${d.count.toLocaleString('fr-FR')} objets`);
   return d.count;
@@ -179,12 +186,12 @@ async function importFile(f: File){
 }
 
 return {exportPoster, exportOnPage, ENV, showEnvWarning, runDiagnostics, importText, importFile};
-});
+})();
 const {exportPoster, exportOnPage, ENV, showEnvWarning, runDiagnostics, importText, importFile} = EXPORT;
 
 // ---------- Mesures de performance : affichage et copie (#101) ----------
-CMS.define('perfUI', () => {
-  const P = CMS.perf, fmt = (ms: number) => ms >= 1000 ? `${(ms / 1000).toLocaleString('fr-FR', {maximumFractionDigits: 1})} s` : `${ms} ms`;
+const perfPanel = (() => {
+  const P = perf, fmt = (ms: number) => ms >= 1000 ? `${(ms / 1000).toLocaleString('fr-FR', {maximumFractionDigits: 1})} s` : `${ms} ms`;
   const budget = (k: string) => k === 'geste' ? `≤ ${P.BUDGET[k]} ms entre deux images` : k in P.BUDGET ? `budget ${fmt(P.BUDGET[k])}` : 'sans budget';
   const ORDER = Object.keys(P.LABEL);
   const rows = () => P.latest().sort((a, b) => ORDER.indexOf(a.k) - ORDER.indexOf(b.k));
@@ -198,13 +205,13 @@ CMS.define('perfUI', () => {
   };
   /** Texte copié : appareil, version, puis une ligne par mesure */
   const text = () => [
-    `City Map Studio ${CMS.build.label(CMS.build.version)} · ${new Date().toLocaleString('fr-FR')}`,
+    `City Map Studio ${build.label(build.version)} · ${new Date().toLocaleString('fr-FR')}`,
     `Appareil : ${navigator.userAgent}`,
     `Écran : ${screen.width} × ${screen.height}, densité ${devicePixelRatio}`,
     ...rows().map(m => `${P.ok(m) ? '✓' : '✗'} ${P.LABEL[m.k] || m.k} : ${fmt(m.ms)} (${budget(m.k)}${m.info ? ' · ' + m.info : ''})`)
   ].join('\n');
   const init = () => {
-    render(); CMS.on('perf:mesure', render);
+    render(); on('perf:mesure', render);
     $<HTMLButtonElement>('bPerfVariants').onclick = async e => {
       const b = e.currentTarget as HTMLButtonElement; b.disabled = true;
       try{ for(const mode of ['theme', 'font'] as const) await variantsTrial(9, 300, mode); toast('Essai des Variantes mesuré.'); }
@@ -215,11 +222,11 @@ CMS.define('perfUI', () => {
       .then(() => toast('Mesures copiées.'), () => toast('Copie impossible sur cet appareil.', true));
   };
   return {init, text};
-});
+})();
 
 // Demandes du port (src/core/port.ts) réalisées ici
 onUi('runDiagnostics', runDiagnostics);
 
 
 
-export {ENV, exportOnPage, exportPoster, importFile, importText, runDiagnostics, showEnvWarning};
+export {ENV, exportOnPage, exportPoster, importFile, importText, perfPanel, runDiagnostics, showEnvWarning};

@@ -2,11 +2,12 @@
  * Un seul objet (IS) tient les variables qui étaient locales à la fermeture du module d'origine ; les couches de rendu, de stockage,
  * de fonctions et d'interface le lisent sans se connaître entre elles. */
 import {type Ctx2D, createCanvas} from './canvas.js';
-import {CANVAS_MAX_PX, type PosterState} from '../content/config.js';
+import {CANVAS_MAX_PX} from '../content/config.js';
+import {PosterDoc} from './doc/schema.js';
 
-/** Contexte 2D ; réglages de l'illustration (st.illus) ; sacs d'options */
+/** Contexte 2D ; réglages de l'illustration (doc.illustration) ; sacs d'options */
 export type Ctx = Ctx2D;
-export type Illus = PosterState['illus'];
+export type Illus = PosterDoc['illustration'];
 export type Opts = Record<string, any>;
 /** Image importée : source ré-encodée, copie réduite (aperçu), dimensions, métadonnées, adresse locale (blob) */
 export type Img = {full: HTMLCanvasElement; prev: HTMLCanvasElement; w: number; h: number; name: string; size: number; ref: string; url: string | null};
@@ -22,7 +23,7 @@ export const MAX_PX=Math.min(36e6, CANVAS_MAX_PX*0.6);
 export const IMG=()=>IS.img!;
 /** Canevas de travail (page : élément canvas ; Worker : OffscreenCanvas, typé comme l'élément : mêmes méthodes utilisées) */
 export const canvasOf=(w: number,h: number)=>createCanvas(Math.max(1,Math.round(w)),Math.max(1,Math.round(h))) as HTMLCanvasElement;
-export const refOf=(s: {illus?: {img?: {ref: string} | null}} | null | undefined)=>s?.illus?.img?.ref||'';
+export const refOf=(s: {illustration?: {img?: {ref: string} | null}} | null | undefined)=>s?.illustration?.img?.ref||'';
 // ---------- Pistes Wikipédia (#46) : option désactivée par défaut, accord préalable, coordonnées du lieu seulement ----------
 export const WIKI_KEY='cms:wiki';
 

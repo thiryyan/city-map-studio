@@ -4,7 +4,7 @@ import {expect, openApp, tab, test, useFileEngine} from './support.js';
 test('textes : saisie, affichage, taille, date ; plaque du titre en mode Illustration', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
-  const st = <T,>(expr: string) => page.evaluate(`(()=>{const st=__cms.st; return ${expr}})()`) as Promise<T>;
+  const st = <T,>(expr: string) => page.evaluate(`(()=>{const st=__cms.doc; return ${expr}})()`) as Promise<T>;
   const label = () => page.locator('#cvOver').getAttribute('aria-label');
 
   // Saisie : chaque champ met l'état à jour, et l'affiche (son libellé accessible) reprend le texte
@@ -19,10 +19,10 @@ test('textes : saisie, affichage, taille, date ; plaque du titre en mode Illustr
   expect(await label()).toContain('Léa & Tom');
 
   // Afficher / masquer une ligne : le texte quitte l'affiche et revient
-  await page.locator('input[data-k="show.names"]').uncheck();
-  expect(await st('st.show.names')).toBe(false);
+  await page.locator('input[data-k="style.typography.show.names"]').uncheck();
+  expect(await st('st.style.typography.show.names')).toBe(false);
   await expect.poll(label).not.toContain('Léa & Tom');
-  await page.locator('input[data-k="show.names"]').check();
+  await page.locator('input[data-k="style.typography.show.names"]').check();
   await expect.poll(label).toContain('Léa & Tom');
 
   // Le texte est dessiné à la composition : le titre et les noms sortent bien sur l'affiche
@@ -38,21 +38,21 @@ test('textes : saisie, affichage, taille, date ; plaque du titre en mode Illustr
   // Taille de tous les textes (curseur) : borne et enregistrée
   await page.locator('#textMore > summary').click();
   await page.locator('#sTsAll').fill('130');
-  await expect.poll(() => st('st.textScaleAll')).toBe(130);
+  await expect.poll(() => st('st.style.typography.textScaleAll')).toBe(130);
 
   // Date : la saisie libre est conservée telle quelle
   expect(await st('st.texts.date')).toBe('Le 1er juillet 2023');
 
   // Mode Illustration : le titre prend une plaque (cartouche) ; ses réglages de fond et de trait deviennent accessibles
-  await page.locator('#modeSeg [data-v=illus]').click();
+  await page.locator('#modeSeg [data-v=illustration]').click();
   await tab(page, 'textes');
   await page.locator('#tDecoSeg button', {hasText: /cartouche/i}).first().click();
-  await expect.poll(() => st('st.illusText.deco.title')).toBe('cartouche');
+  await expect.poll(() => st('st.style.typography.illusText.deco.title')).toBe('cartouche');
   await expect(page.locator('#bPlateOpts')).toBeVisible();
   await page.locator('#bPlateOpts').click();
   await page.locator('#plateLineSeg [data-v=double]').click();
-  await expect.poll(() => st('st.illusText.plate.line')).toBe('double');
+  await expect.poll(() => st('st.style.typography.illusText.plate.line')).toBe('double');
   await page.locator('#sPlateAlpha').fill('0.5');
-  await expect.poll(() => st('st.illusText.plate.alpha')).toBeCloseTo(0.5, 1);
+  await expect.poll(() => st('st.style.typography.illusText.plate.alpha')).toBeCloseTo(0.5, 1);
   expect(pageErrors).toEqual([]);
 });

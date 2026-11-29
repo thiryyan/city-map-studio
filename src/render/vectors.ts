@@ -1,7 +1,7 @@
 /* City Map Studio — Tracé des vecteurs du moteur Fichier et effets de tracé (extrait de map/engines.ts, #119).
  * Dans le noyau de rendu : le même code trace l'aperçu, l'export et, dans un Worker, l'export hors du fil principal. */
 import {REF_W, ROADS, WATERWAY_W} from '../content/config.js';
-import {st} from '../core/scene.js';
+import {doc} from '../core/scene.js';
 import {focusRadius, merc, project, type Rect, worldSize, zoomFactor} from '../core/geo/geo.js';
 import {lum, mix, shade, tint} from '../core/color.js';
 import {context2d, createCanvas} from '../core/canvas.js';
@@ -43,10 +43,10 @@ export function vecPaths(data: OsmData,S: number): Paths {
   return P;
 }
 /** Vecteurs du moteur Fichier dans le cadre r, pour une vue {center, zoom} (par défaut la vue éditée) */
-export function drawVectors(ctx: Ctx, r: Rect, data: OsmData, view: MapView=st){
-  const c=st.colors, S=worldSize(r.w,view.zoom), cx=r.x+r.w/2, cy=r.y+r.h/2, lon0=view.center.lon, m0=merc(view.center.lat);
+export function drawVectors(ctx: Ctx, r: Rect, data: OsmData, view: MapView=doc.places){
+  const c=doc.style.colors, S=worldSize(r.w,view.zoom), cx=r.x+r.w/2, cy=r.y+r.h/2, lon0=view.center.lon, m0=merc(view.center.lat);
   const kx=S/360, ky=S/(2*Math.PI);
-  const k=r.w/REF_W*st.stroke*zoomFactor(view.zoom);
+  const k=r.w/REF_W*doc.style.stroke*zoomFactor(view.zoom);
   const P=vecPaths(data,S), tx=cx+(P.ox-lon0)*kx, ty=cy+(m0-P.oy)*ky;   // position de l'origine du cache dans le cadre
   // fenêtre visible en coordonnées (lon, merc) pour l'élagage des surfaces
   const vx0=lon0-(r.w/2)/kx, vx1=lon0+(r.w/2)/kx, vy0=m0-(r.h/2)/ky, vy1=m0+(r.h/2)/ky;
@@ -54,7 +54,7 @@ export function drawVectors(ctx: Ctx, r: Rect, data: OsmData, view: MapView=st){
   // carreaux visibles réunis en un seul tracé : un croisement entre deux carreaux n'est pas peint deux fois (passes transparentes)
   const visPath=(cells: Cell[])=>{ const path=new Path2D(); for(const f of cells) if(vis(f)) path.addPath(f.path); return path; };
   const strokeCells=(cells: Cell[])=>ctx.stroke(visPath(cells));
-  const fx=st.fx||{}, scale=r.w/REF_W, wk=k/st.stroke*st.waterMult;
+  const fx=doc.style.effects||{}, scale=r.w/REF_W, wk=k/doc.style.stroke*doc.style.waterScale;
   /** Motif fixé au cadre, pas aux données (pas N en px) */
   const pattern=(kind: string,N: number,a: string,b: string)=>{ const tile=patTile(kind,N*2,a,b), pat=ctx.createPattern(tile,'repeat')!;
     pat.setTransform(new DOMMatrix().translate(r.x-tx,r.y-ty).scale(N/tile.width)); return pat; };
@@ -69,18 +69,18 @@ export function drawVectors(ctx: Ctx, r: Rect, data: OsmData, view: MapView=st){
       ctx.strokeStyle=c.land; ctx.globalAlpha=1; ring(2*i*g-2*lw);
     }
   }
-  if(st.layers.parks){ ctx.fillStyle=fx.parkHatch ? pattern('cross',FX_CROSS*scale,c.park,c.land) : c.park; for(const f of P.parks) if(vis(f)) ctx.fill(f.path,'evenodd'); }
+  if(doc.style.layers.parks){ ctx.fillStyle=fx.parkHatch ? pattern('cross',FX_CROSS*scale,c.park,c.land) : c.park; for(const f of P.parks) if(vis(f)) ctx.fill(f.path,'evenodd'); }
   const drawWater=()=>{
     ctx.strokeStyle=c.water;
     for(const [cls,cells] of P.waterLines){ ctx.lineWidth=WATERWAY_W[cls]*wk; strokeCells(cells); }
     ctx.fillStyle=waterPaint; for(const f of P.water) if(vis(f)) ctx.fill(f.path,'evenodd');
   };
   if(!fx.riso) drawWater();
-  if(st.layers.buildings && data.buildings.length){
+  if(doc.style.layers.buildings && data.buildings.length){
     if(fx.outline){ ctx.save(); ctx.strokeStyle=c.roadMinor; ctx.lineWidth=OUTLINE_W*k; ctx.globalAlpha=0.8; strokeCells(P.buildings); ctx.restore(); }
     else { ctx.fillStyle=fx.dots ? pattern('dots',FX_DOTS*scale,c.building,c.land) : c.building; ctx.fill(visPath(P.buildings)); }
   }
-  if(st.layers.rail && data.rails.length){
+  if(doc.style.layers.rail && data.rails.length){
     ctx.strokeStyle=c.rail; ctx.lineWidth=0.8*k; ctx.setLineDash([3*k,2*k]); ctx.lineCap='butt';
     strokeCells(P.rails); ctx.setLineDash([]); ctx.lineCap='round';
   }
@@ -121,7 +121,7 @@ export const wlAlpha=(i: number)=>0.85*(1-(i-1)/WL_N);      // opacité de la li
 export const RISO=[2.6,-1.6], RISO_ALPHA=0.9;     // surimpression : décalage de la plaque « eau », opacité
 export const QUARTER_W=1.25;                      // quartier en relief : rues un peu plus épaisses
 /** Encre d'un effet : la teinte assombrie sur papier clair, éclaircie sur papier sombre */
-export const fxInk=(hex: string,f: number)=>lum(st.colors.land)<0.3 ? tint(hex,f) : shade(hex,f);
+export const fxInk=(hex: string,f: number)=>lum(doc.style.colors.land)<0.3 ? tint(hex,f) : shade(hex,f);
 /** Tuile de motif opaque, sans couture : 'hatch' (eau, traits à 45°), 'dots' (bâtiments), 'cross' (parcs, hachures croisées).
  *  a : couleur de l'élément (son encre en est tirée), b : fond (eau et bâtiments sur la terre, parcs sur leur couleur). */
 export function patTile(kind: string, T: number, a: string, b: string){

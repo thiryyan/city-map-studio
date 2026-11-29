@@ -1,4 +1,4 @@
-/* City Map Studio — Lieux remarquables de Wikipédia autour du lieu (recherche géographique), espace CMS.wiki (issue #46).
+/* City Map Studio — Lieux remarquables de Wikipédia autour du lieu (recherche géographique) (issue #46).
  * Module ES (#102), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs).
  *
  * Option désactivée par défaut (onglet Illustration, Pistes), soumise à l'accord préalable (needConsent) : aucune requête sans elle.
@@ -12,8 +12,7 @@
  * Erreurs typées : err.code ∈ TIMEOUT, RATE_LIMITED, NETWORK, HTTP, BAD_RESPONSE, ABORTED.
  */
 import {netMsg} from './network.js';
-(function (g: typeof globalThis) {
-  const CMS = g.CMS;   // src/core/cms.ts
+const wiki = (function (g: typeof globalThis) {
   const testCfg = /[?&]test(?:[=&]|$)/.test(g.location?.search ?? '') ? (g.__cmsTestConfig ?? {}) : {};
   const API = 'https://fr.wikipedia.org/w/api.php', TIMEOUT = testCfg.wikiTimeout ?? 10000, CACHE_MAX = 30, LIMIT = 100;
   /** Article validé (sanitize) */
@@ -107,8 +106,10 @@ import {netMsg} from './network.js';
     return entry.promise as Promise<Page[]>;
   }
 
-  CMS.define('wiki', () => ({
+  return {
     search, sanitize, rankWiki, requestUrl, API,
     cancel: () => current?.ctl.abort(),
-  }));
+  };
 })(globalThis);
+
+export {wiki};

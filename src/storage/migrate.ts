@@ -1,16 +1,19 @@
 /* City Map Studio — Reprise des données d'avant le #118 (clés localStorage « cms3.* », base « cms3 »).
  * Seulement si ces données ont changé depuis la dernière reprise (src/core/prefs.ts : legacyChanged) :
  * 1. copie brute de toutes les clés cms3.* dans le magasin « legacy » ;
- * 2. affiche en cours (cms3.affiche) et Mes affiches (cms3.saves) converties en PosterDoc dans « documents » ;
+ * 2. affiche en cours (cms3.affiche) et Mes affiches (cms3.saves) converties en PosterDoc v2, un enregistrement par affiche
+ *    dans « documents » (#125) ; l'affiche en cours reçoit un nom vide et l'identifiant cms:currentId ;
  *    les préférences ont déjà été reprises sous « cms:* » au chargement ;
  * 3. images de l'ancienne base « cms3 » recopiées dans « images » (celles qui manquent).
  * 4. depuis 2.0.0 (porte 2) : une fois la copie brute vérifiée dans « legacy » et les images recopiées, les clés cms3.*
  *    et la base cms3 sont effacées (aussi chez qui avait déjà été repris par une préversion). La copie « legacy » est
- *    gardée jusqu'à 2.1.0. Sans IndexedDB, rien n'est effacé.
+ *    gardée jusqu'à 2.0.1. Sans IndexedDB, rien n'est effacé.
  * Les données de la version classique (cityMapStudio.*) ne sont jamais lues ni modifiées. */
 import {LEGACY, LEGACY_MARK, legacyChanged} from '../core/prefs.js';
-import {parseDoc, toDoc} from '../core/doc/poster-doc.js';
+import {parseDoc} from '../core/doc/poster-doc.js';
+import {prefKey} from '../core/prefs.js';
 import {dbGet, dbKeys, dbPut, idb} from './db.js';
+import {newId} from './migrate-db.js';
 
 const LEGACY_DOC = LEGACY + 'affiche', LEGACY_SAVES = LEGACY + 'saves', OLD_DB = 'cms3';
 
@@ -22,9 +25,25 @@ async function migrateLegacy(): Promise<void> {
   if (legacyChanged && keys.length) {
     const at = new Date().toISOString();
     await dbPut('legacy', 'localStorage@' + at, {at, items});
-    if (items[LEGACY_DOC]) { try { await dbPut('documents', 'current', toDoc(parseDoc(JSON.parse(items[LEGACY_DOC]!)))); } catch (e) {} }
+    if (items[LEGACY_DOC]) {
+      try {
+        const id = newId();
+        await dbPut('documents', id, {id, name: '', savedAt: at, updatedAt: at, doc: parseDoc(JSON.parse(items[LEGACY_DOC]!))});
+        try { localStorage.setItem(prefKey('currentId'), id); } catch (e) {}
+      } catch (e) {}
+    }
     if (items[LEGACY_SAVES]) {
-      try { const list = JSON.parse(items[LEGACY_SAVES]!); if (Array.isArray(list)) await dbPut('documents', 'saves', {list}); } catch (e) {}
+      try {
+        const list = JSON.parse(items[LEGACY_SAVES]!);
+        for (const sv of Array.isArray(list) ? list : []) {
+          try {
+            const savedAt = Number.isFinite(Date.parse(sv.savedAt)) ? new Date(sv.savedAt).toISOString() : at;
+            const id = typeof sv.id === 'string' && /^[a-z0-9]{6,24}$/.test(sv.id) ? sv.id : newId();
+            await dbPut('documents', id, {id, name: String(sv.name || 'Sans titre').slice(0, 80), savedAt, updatedAt: savedAt,
+              ...(typeof sv.thumb === 'string' ? {thumbnail: sv.thumb} : {}), doc: parseDoc(sv.state)});
+          } catch (e) {}
+        }
+      } catch (e) {}
     }
   }
   const oldDb = await copyOldImages();

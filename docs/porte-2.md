@@ -15,7 +15,7 @@ Franchie le 29/11/2026 avec la version `2.0.0` (pull request #123). Suite : Hori
 ## Contenu de la version `2.0.0`
 
 - Version `2.0.0` (`package.json`) ; la CI pose l'étiquette `v2.0.0` à la publication de `main`.
-- Effacement des clés `cms3.*` et de la base `cms3` après copie vérifiée dans le magasin `legacy` (`src/storage/migrate.ts`, parcours 9) ; la copie `legacy` est gardée jusqu'à `2.1.0`.
+- Effacement des clés `cms3.*` et de la base `cms3` après copie vérifiée dans le magasin `legacy` (`src/storage/migrate.ts`, parcours 9) ; la copie `legacy` est gardée jusqu'à `2.0.1`.
 - Redirection `/nouvelle/` retirée de la publication (`.github/scripts/pages.sh`) : le dossier disparaît de `gh-pages` à la première publication de `main`.
 
 Après la fusion : fermer #120 et #117.

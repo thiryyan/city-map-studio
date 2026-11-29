@@ -1,7 +1,8 @@
-// Aides communes des tests de rendu en navigateur : polices réelles, ville de test, taille de composition.
+// Aides communes des tests de rendu en navigateur : polices réelles, ville de test, taille de composition, documents de référence.
 import fontsCss from '../../lib/fonts/fonts.css?raw';
-import {AMBIANCES, DEFAULT_STATE, FORMATS, THEMES, type PosterState} from '../../src/content/config.js';
-import {normState} from '../../src/core/doc/state.js';
+import {FORMATS} from '../../src/content/config.js';
+import {parseDoc} from '../../src/core/doc/poster-doc.js';
+import type {PosterDoc} from '../../src/core/doc/schema.js';
 import {loadFonts, registerFontFaces} from '../../src/render/fonts.js';
 import {composeInto} from '../../src/render/compose.js';
 import {parseOsm} from '../../src/map/engines.js';
@@ -9,11 +10,15 @@ import osmJson from '../fixtures/osm.json';
 
 export const W = 620, H = 877;   // taille de composition par défaut (A4 portrait)
 /** Taille de composition d'un document : petit côté `short`, proportions de son format et de son orientation (comme l'export) */
-export function sizeOf(doc: PosterState, short = 310): [number, number] {
-  const f = FORMATS.find(x => x[0] === doc.format) || FORMATS[0], long = Math.round(short * f[3] / f[2]);
-  return doc.orient === 'landscape' ? [long, short] : [short, long];
+export function sizeOf(doc: PosterDoc, short = 310): [number, number] {
+  const f = FORMATS.find(x => x[0] === doc.output.format) || FORMATS[0], long = Math.round(short * f[3] / f[2]);
+  return doc.output.orientation === 'landscape' ? [long, short] : [short, long];
 }
 export const osm = parseOsm(osmJson as {elements: unknown[]});
+
+/** Documents v1 des 57 affiches de référence (tests/fixtures/docs-v1/, enregistrés avec la version 2.0.0), lus comme le fait l'application : parseDoc les convertit en v2 */
+const fixtures = import.meta.glob('../fixtures/docs-v1/*.json', {eager: true, import: 'default'}) as Record<string, unknown>;
+export const referenceDocs = (): [string, PosterDoc][] => Object.entries(fixtures).map(([path, json]) => [path.replace(/^.*\/|\.json$/g, ''), parseDoc(json)]);
 
 const loadScript = (src: string) => new Promise<void>((ok, ko) => { const el = document.createElement('script'); el.src = src; el.onload = () => ok(); el.onerror = () => ko(new Error(src)); document.head.append(el); });
 let fontsDone: Promise<void> | null = null;
@@ -26,41 +31,16 @@ export function setupFonts(){
   return fontsDone;
 }
 
-/** État de départ des scénarios : réglages par défaut, moteur Fichier (données de tests/fixtures/osm.json) */
-export const baseState = (): PosterState => normState({...JSON.parse(JSON.stringify(DEFAULT_STATE)), engine: 'file'} as never);
-
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
-/** Applique un correctif : les objets se fusionnent un niveau plus bas, le reste remplace (comme l'ancien contrôle) */
-export function patched(base: PosterState, patch: Record<string, unknown>): PosterState {
-  const st = JSON.parse(JSON.stringify(base)) as Record<string, unknown>;
-  for (const [k, v] of Object.entries(patch)) st[k] = isObj(v) && isObj(st[k]) ? {...(st[k] as object), ...v} : v;
-  return normState(st as never);   // comme applyConfig : réglages bornés et complétés
-}
-
-/** Compose l'affiche à W × H dans un canevas de page, après chargement des polices utilisées */
-export async function compose(doc: PosterState, w = W, h = H, maps: CanvasImageSource[] = []): Promise<HTMLCanvasElement> {
+/** Compose l'affiche à W × H dans un canevas de page, après chargement des polices utilisées (moteur Fichier : données de tests/fixtures/osm.json) */
+export async function compose(doc: PosterDoc, w = W, h = H, maps: CanvasImageSource[] = []): Promise<HTMLCanvasElement> {
   await setupFonts();
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   const ctx = cv.getContext('2d', {willReadFrequently: true})!;
   const {useLive} = await import('../../src/core/scene.js');
   useLive(doc, {});
   await loadFonts();
-  composeInto(ctx, {doc, W: w, H: h, maps, osm});
+  composeInto(ctx, {doc, W: w, H: h, maps, osm, engine: 'file'});
   return cv;
-}
-
-
-/** Ambiance appliquée à un état (même effet que applyAmbiance, src/features/presets.ts : thème, polices, papier, plis,
- *  repère, effets, ornements, gabarit) ; les textes et le lieu sont conservés */
-export function withAmbiance(base: PosterState, key: string): PosterState {
-  const p = AMBIANCES.find(a => a[0] === key)![2], st = JSON.parse(JSON.stringify(base)) as Record<string, any>;
-  st.theme = p.theme; st.colors = {...THEMES[p.theme].c}; st.font = p.font; st.fontTitle = p.fontTitle;
-  st.illusText = {...st.illusText, style: 'auto'}; st.texture = p.texture; st.folds = !!p.folds;
-  st.markerStyle = p.markerStyle; st.fx = {...DEFAULT_STATE.fx, ...(p.fx || {})}; st.orn = {...DEFAULT_STATE.orn, ...(p.orn || {})};
-  st.layout = p.layout;
-  if (p.layout === 'diptych' && !st.place2) st.place2 = {center: {...st.center}, zoom: st.zoom, marker: {...st.marker}};
-  if (p.layout === 'sky' && !st.sky.when) st.sky = {...st.sky, when: '2023-09-23T22:00'};
-  return normState(st as never);
 }
 
 /** Image importée des affiches illustrées : dégradé de ciel à prairie et disque (même dessin que l'ancien contrôle) */
@@ -70,12 +50,9 @@ export function sampleIllustration(): HTMLCanvasElement {
   x.fillStyle = g; x.fillRect(0, 0, 900, 1270); x.fillStyle = '#8E3B2E'; x.beginPath(); x.arc(450, 640, 180, 0, 7); x.fill();
   return c;
 }
-const SAMPLE_REF = 'ab'.repeat(32);   // empreinte (64 chiffres hexadécimaux) : le format que normState exige
-/** Pose l'image comme le fait l'import et la déclare dans le document */
-export async function withIllustration(doc: PosterState): Promise<PosterState> {
-  const {IS} = await import('../../src/core/illustration-state.js'), full = sampleIllustration();
-  IS.img = {full, prev: full, w: full.width, h: full.height, name: 'jumelage.png', size: 1, ref: SAMPLE_REF, url: null};   // comme setImage (ui/illustration.ts), image sous la taille de l'aperçu
-  const d = JSON.parse(JSON.stringify(doc)); d.illus = {...d.illus, img: {name: 'jumelage.png', size: 1, ref: SAMPLE_REF, w: 900, h: 1270}};
-  return d;
+/** Pose l'image comme le fait l'import (le document déclare déjà l'image : empreinte, nom et dimensions de la fixture) */
+export async function withIllustration(doc: PosterDoc): Promise<PosterDoc> {
+  const {IS} = await import('../../src/core/illustration-state.js'), full = sampleIllustration(), ref = doc.illustration.img?.ref || 'ab'.repeat(32);
+  IS.img = {full, prev: full, w: full.width, h: full.height, name: 'jumelage.png', size: 1, ref, url: null};   // comme setImage (ui/illustration.ts), image sous la taille de l'aperçu
+  return doc;
 }
-

@@ -1,4 +1,4 @@
-/* City Map Studio — Client de géocodage Nominatim, espace CMS.geocoder.
+/* City Map Studio — Client de géocodage Nominatim.
  * Module ES (#102), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs).
  *
  * Politique d'usage (https://operations.osmfoundation.org/policies/nominatim/) : requêtes à la demande seulement
@@ -11,8 +11,7 @@
  */
 import {NOMINATIM} from '../content/config.js';
 import {netMsg} from './network.js';
-(function (g: typeof globalThis) {
-  const CMS = g.CMS;   // src/core/cms.ts
+const geocoder = (function (g: typeof globalThis) {
   const testCfg = /[?&]test(?:[=&]|$)/.test(g.location?.search ?? '') ? (g.__cmsTestConfig ?? {}) : {};
   const MIN_INTERVAL = testCfg.geoInterval ?? 1100, TIMEOUT = testCfg.geoTimeout ?? 10000, RETRY_DELAY = testCfg.geoRetry ?? 1500;
   const CACHE_MAX = 50, DEFAULT_COOLDOWN = 60000;
@@ -107,9 +106,11 @@ import {netMsg} from './network.js';
   /** Adresse de l'état du service (diagnostic : ne consomme pas de recherche) */
   const statusUrl = () => new URL('status?format=json', NOMINATIM).href;
 
-  CMS.define('geocoder', () => ({
+  return {
     search, debounceSubmit, statusUrl, sanitize,
     cancel: () => current?.ctl.abort(),
     get cooldownMs() { return Math.max(0, cooldownUntil - Date.now()); },
-  }));
+  };
 })(globalThis);
+
+export {geocoder};

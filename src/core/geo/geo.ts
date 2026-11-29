@@ -2,7 +2,7 @@
  * Module TypeScript (#103), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs). */
 import type {Ctx2D} from '../canvas.js';
 import {CANVAS_MAX_PX, EXPORT_MAX_DPI, FORMATS, REF_W} from '../../content/config.js';
-import {st, ui} from '../scene.js';
+import {doc, ui} from '../scene.js';
 /** État de l'affiche (src/core/doc/state.ts) */
 /** Rectangle en pixels ; une carte peut avoir une forme (cercle, cœur, arche) */
 export interface Rect { x: number; y: number; w: number; h: number; shape?: string | null; circle?: boolean; fade?: boolean }
@@ -20,8 +20,7 @@ export interface Geom {
 }
 export interface ExportSpec { key: string; name: string; dpi: number; W: number; H: number; mm: [number, number] }
 
-// Module CMS.geo : fonctions de projection, de format et de géométrie des gabarits (testées seules : tests/unit).
-// Tout ce fichier lui est privé, sauf les fonctions reprises en fin de fichier.
+// Fonctions de projection, de format et de géométrie des gabarits (testées seules : tests/node/geo.test.ts).
 const GEO = Object.freeze((() => {
 // ---------- Mathématiques ----------
 const D2R = Math.PI/180;
@@ -55,32 +54,32 @@ function dms(v: number, pos: string, neg: string): string {
 /** Texte d'une ligne de l'affiche, ou '' si la ligne est masquée */
 function textLine(k: string): string {
   if(k==='legend') return legendText();
-  if((st.show as Record<string, boolean>)[k]===false || (ui as {textHide?: Set<string>}).textHide?.has(k)) return '';   // ui.textHide : bloc sorti du gabarit (mode Carte, #75)
-  return k==='coords' ? coordText() : ((st.texts as Record<string, string>)[k]||'').trim();
+  if((doc.style.typography.show as Record<string, boolean>)[k]===false || (ui as {textHide?: Set<string>}).textHide?.has(k)) return '';   // ui.textHide : bloc sorti du gabarit (mode Carte, #75)
+  return k==='coords' ? coordText() : ((doc.texts as Record<string, string>)[k]||'').trim();
 }
 /** Légende des lieux numérotés : « 1 Rencontre · 2 Mariage » */
 function legendText(): string {
-  const ex=st.markers2||[]; if(!st.numbered || !ex.length || st.mode==='illus') return '';   // Illustration : ni carte ni repères
-  return [st.markerLabel,...ex.map((p: {label: string})=>p.label)].map((l: string, i: number)=>(l||'').trim()?`${i+1}  ${l.trim()}`:'').filter(Boolean).join('   ·   ');
+  const ex=doc.places.markers2||[]; if(!doc.places.numbered || !ex.length || doc.kind==='illustration') return '';   // Illustration : ni carte ni repères
+  return [doc.places.markerLabel,...ex.map((p: {label: string})=>p.label)].map((l: string, i: number)=>(l||'').trim()?`${i+1}  ${l.trim()}`:'').filter(Boolean).join('   ·   ');
 }
-function placeCoordText(mk: LatLon): string { return st.coordFormat==='dms' ? `${dms(mk.lat,'N','S')}, ${dms(mk.lon,'E','W')}` : `${mk.lat.toFixed(4)}, ${mk.lon.toFixed(4)}`; }
+function placeCoordText(mk: LatLon): string { return doc.style.typography.coordFormat==='dms' ? `${dms(mk.lat,'N','S')}, ${dms(mk.lon,'E','W')}` : `${mk.lat.toFixed(4)}, ${mk.lon.toFixed(4)}`; }
 function coordText(): string {
-  if(st.coordsManual.trim()) return st.coordsManual.trim();
-  const {lat,lon}=st.marker;
-  return st.coordFormat==='dms' ? `${dms(lat,'N','S')}, ${dms(lon,'E','W')}` : `${lat.toFixed(7)}, ${lon.toFixed(7)}`;
+  if(doc.texts.coordsManual.trim()) return doc.texts.coordsManual.trim();
+  const {lat,lon}=doc.places.marker;
+  return doc.style.typography.coordFormat==='dms' ? `${dms(lat,'N','S')}, ${dms(lon,'E','W')}` : `${lat.toFixed(7)}, ${lon.toFixed(7)}`;
 }
 
 /** Export d'un format : dimensions (px) selon l'orientation, résolution (DPI), taille d'impression (mm).
  *  300 DPI si le canevas tient dans CANVAS_MAX_PX, sinon la plus haute résolution qui tient (multiple de 10). */
-function exportSpec(s: {format: string, orient: string}=st): ExportSpec {
+function exportSpec(s: {format: string, orientation: string}=doc.output): ExportSpec {
   const [key,name,a,b]=(FORMATS.find(f=>f[0]===s.format)||FORMATS[0]) as [string, string, number, number];
   const dpi=Math.min(EXPORT_MAX_DPI, Math.floor(Math.sqrt(CANVAS_MAX_PX/(a*b/645.16))/10)*10);
   const w=Math.round(a/25.4*dpi), h=Math.round(b/25.4*dpi);
-  return s.orient==='landscape' ? {key,name,dpi,W:h,H:w,mm:[b,a]} : {key,name,dpi,W:w,H:h,mm:[a,b]};
+  return s.orientation==='landscape' ? {key,name,dpi,W:h,H:w,mm:[b,a]} : {key,name,dpi,W:w,H:h,mm:[a,b]};
 }
 /** Dimensions d'export (px) selon le format et l'orientation (A4 : 2480 × 3508) */
-function posterDims(s: {format: string, orient: string}=st): {W: number, H: number} { const e=exportSpec(s); return {W:e.W,H:e.H}; }
-function ratio(s: {format: string, orient: string}=st): number { const d=posterDims(s); return d.H/d.W; }
+function posterDims(s: {format: string, orientation: string}=doc.output): {W: number, H: number} { const e=exportSpec(s); return {W:e.W,H:e.H}; }
+function ratio(s: {format: string, orientation: string}=doc.output): number { const d=posterDims(s); return d.H/d.W; }
 
 // ---------- Géométrie des gabarits ----------
 /** Contour d'une forme de carte en coordonnées locales (0..w, 0..h), au format SVG (Path2D et clip-path CSS) */
@@ -106,10 +105,8 @@ function strokeShape(ctx: Ctx2D, r: Rect, o: number): void { const e={...r,x:r.x
 
 return {D2R, merc, imerc, clamp, zoomFactor, worldSize, project, unproject, viewBounds, dms, textLine, placeCoordText, coordText, exportSpec, posterDims, ratio, shapeD, clipMap, strokeShape};
 })());
-// Sous CMS.geo sur la page (fonctions testées seules) ; un Worker n'a pas de registre CMS : le rendu importe ce module directement
-if(typeof CMS!=='undefined') CMS.define('geo', () => GEO);
 const {D2R, merc, imerc, clamp, zoomFactor, worldSize, project, unproject, viewBounds, dms, textLine, placeCoordText, coordText, exportSpec, posterDims, ratio, shapeD, clipMap, strokeShape} = GEO;
 /** Rayon du halo et du quartier en relief, en px pour un cadre de largeur w */
-const focusRadius=(w: number)=>(st.focusR??30)/100*w;
+const focusRadius=(w: number)=>(doc.style.focusRadius??30)/100*w;
 
 export {clamp, clipMap, coordText, D2R, dms, exportSpec, focusRadius, imerc, merc, placeCoordText, posterDims, project, ratio, shapeD, strokeShape, textLine, unproject, viewBounds, worldSize, zoomFactor};

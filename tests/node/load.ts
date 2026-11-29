@@ -3,6 +3,7 @@
 const ROOT = new URL('../../', import.meta.url).pathname;
 
 export async function load(files: string[]) {
+  Object.assign(globalThis, await import('./support.js'), await import('../../src/core/doc/schema.js'), await import('../../src/core/doc/poster-doc.js'));
   for (const f of ['src/core/cms.ts', ...files]) Object.assign(globalThis, await import(/* @vite-ignore */ ROOT + f));
   return globalThis;
 }

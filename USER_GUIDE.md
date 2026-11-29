@@ -842,8 +842,11 @@ mur au choix (blanc cassé, sauge, terracotta, béton, nuit). L'image se téléc
 
 * **Enregistrer** : la configuration complète de l'affiche est gardée dans le navigateur, avec une vignette. Le nom
   proposé reprend le titre et les noms. **Ctrl + S** (⌘ + S) enregistre l'affiche en cours, depuis n'importe quel
-  onglet. Enregistrer sous un nom existant met à jour cette affiche. 40 affiches au plus.
-* **Restaurer** applique une affiche enregistrée ; « Annuler » ramène l'affiche en cours.
+  onglet. Enregistrer donne son nom à l'affiche en cours ; sous un nom existant, l'affiche du même nom est remplacée ;
+  sous un autre nom, l'affiche est copiée. 40 affiches au plus. Chaque affiche a son propre enregistrement et son
+  propre historique.
+* **Restaurer** ouvre une affiche enregistrée : elle devient l'affiche en cours, et « Annuler » revient sur ses propres
+  modifications. L'affiche quittée est gardée avec son historique (sous le nom proposé si elle n'en avait pas).
 * **⤓** télécharge le fichier d'une affiche ; **✕** la supprime (deux appuis : « Supprimer ? »).
 
 Une affiche enregistrée garde le lieu, le cadrage, les repères et l'itinéraire, les textes et leurs tailles, le
@@ -897,8 +900,8 @@ Noms des fichiers : `affiche-carte-blois-300dpi.png` en A4, `affiche-carte-blois
 ### 11.1. Annuler / Rétablir
 
 Jusqu'à 50 étapes, avec les boutons de la barre d'actions ou au clavier. Les changements rapprochés (moins de 300 ms)
-forment une seule étape. Le moteur cartographique n'entre pas dans l'historique, qui n'est pas conservé après un
-rechargement. Ambiances, modèles, restaurations, liens ouverts et réinitialisation s'annulent tous.
+forment une seule étape. Le moteur cartographique n'entre pas dans l'historique. Chaque affiche de Mes affiches garde le sien (au plus 50 étapes
+et 2 Mo), conservé après un rechargement. Ambiances, modèles, liens ouverts et réinitialisation s'annulent tous.
 
 ### 11.2. Maintenir pour comparer
 

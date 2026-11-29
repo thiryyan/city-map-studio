@@ -1,7 +1,6 @@
 /* City Map Studio — Zones de prise des textes (aperçu) : glisser, clavier, chevauchements (extrait de features/illustration.ts, #119). */
 import {$, toast} from '../core/dom.js';
-import {saveState, st, ui} from '../core/doc/state.js';
-import {type Pt, illusConf as C} from '../content/config.js';
+import * as C from '../content/enums.js';
 import {update} from '../core/doc/store.js';
 import {scheduleOver} from '../view/preview.js';
 import {clamp} from '../core/geo/geo.js';
@@ -9,6 +8,11 @@ import {Ctx, Opts} from '../core/illustration-state.js';
 import {posOf, textLayout} from '../render/illustration-text.js';
 import {syncText} from './illustration-text.js';
 import {IS, hooks} from '../core/illustration-state.js';
+import {emit} from '../core/events.js';
+import {saveState} from '../storage/documents.js';
+import {doc, ui} from '../core/doc/state.js';
+import {Pt} from '../core/doc/schema.js';
+import {joinPos, splitPos} from '../core/position.js';
 
 export function noteLayout(ctx: Ctx, PW: number, PH: number, B: Opts, avoid?: Opts | null){
   if(ctx.canvas!==$<HTMLCanvasElement>('cvOver')) return;   // seulement l'aperçu (ni l'export, ni les vignettes)
@@ -35,7 +39,7 @@ export function placeHits(){
     Object.assign(el.style,{left:(r.x*P.w-pad)+'px',top:(cy-h/2)+'px',width:w+'px',height:h+'px'});
     el.classList.toggle('fixed',r.fixed);
   }
-  CMS.emit('hits:placed');   // le choix « Textes » du mode Cadrer n'existe que s'il y a un bloc à déplacer
+  emit('hits:placed');   // le choix « Textes » du mode Cadrer n'existe que s'il y a un bloc à déplacer
 }
 export const setFree=(k: string,p: Pt | null)=>{update(()=>{ if(k==='title') posOf().free=p; else posOf().ffree=p; scheduleOver(); });};
 /** Centre actuel d'un bloc, en fraction de sa zone */
@@ -45,11 +49,12 @@ export function snapToPreset(k: string){return update(()=>{
   const T=posOf(), c=k==='title' ? T.free : T.ffree, I=IS.hitInfo?.[k]; if(!c || !I) return;
   if(I.kind==='band'){   // bande de la vignette : gauche, centre, droite
     const i=[0,0.5,1].findIndex(v=>Math.abs(c.x-v)<0.04); if(i<0) return;
-    if(k==='title'){ T.pos=T.pos[0]+'gcd'[i]; T.free=null; } else { T.fpos=(T.fpos==='auto'?'b':T.fpos[0])+'gcd'[i]; T.ffree=null; }
+    const col=(['left','center','right'] as const)[i];
+    if(k==='title'){ T.pos=joinPos(splitPos(T.pos)[0],col); T.free=null; } else { T.fpos=joinPos(T.fpos==='auto' ? 'bottom' : splitPos(T.fpos)[0],col); T.ffree=null; }
     return;
   }
   const cv=$<HTMLCanvasElement>('cvOver'), ctx=cv.getContext('2d')!, A=I.area, W=A.w*cv.width, H=A.h*cv.height, U=Math.min(cv.width,cv.height);
-  const cands=k==='title' ? C.POS.map((p: string)=>[p,{free:null,pos:p}]) : [...(st.mode==='map' ? [] : [['auto',{ffree:null,fpos:'auto'}]]),...C.POS.map((p: string)=>[p,{ffree:null,fpos:p}])];   // Carte : « Auto » = gabarit, pas une cible
+  const cands: [string,Opts][]=k==='title' ? C.POSITIONS.map((p: string): [string,Opts]=>[p,{free:null,pos:p}]) : [...(doc.kind==='map' ? [] : [['auto',{ffree:null,fpos:'auto'}] as [string,Opts]]),...C.POSITIONS.map((p: string): [string,Opts]=>[p,{ffree:null,fpos:p}])];   // Carte : « Auto » = gabarit, pas une cible
   for(const [,over] of cands){
     const b=textLayout(ctx,W,H,U,over,I.env)[k]; if(!b) continue;
     if(Math.hypot((b.rect.x+b.rect.w/2)/W-c.x,(b.rect.y+b.rect.h/2)/H-c.y)<0.04){ Object.assign(T,over); return; }
@@ -85,7 +90,7 @@ export function initHits(){
       if(d && IS.hitInfo[k].fixed) return;
       if(d){ const s=e.shiftKey?0.05:0.01, c=centerOf(k), T=posOf(), cur=(k==='title'?T.free:T.ffree)||c;
         setFree(k,{x:clamp(cur.x+d[0]*s,0,1),y:IS.hitInfo[k].kind==='band'?0.5:clamp(cur.y+d[1]*s,0,1)}); syncText(); saveState(); }
-      else if(e.key==='Home'){ update(()=>{ if(k==='title') Object.assign(posOf(),{free:null},st.mode==='map'?{pos:'auto'}:{}); else Object.assign(posOf(),{ffree:null,fpos:'auto'}); }); syncText(); scheduleOver(); saveState(); }
+      else if(e.key==='Home'){ update(()=>{ if(k==='title') Object.assign(posOf(),{free:null},doc.kind==='map'?{pos:'auto'}:{}); else Object.assign(posOf(),{ffree:null,fpos:'auto'}); }); syncText(); scheduleOver(); saveState(); }
       else if(e.key==='Escape') el.blur();
       else return;
       e.preventDefault();
