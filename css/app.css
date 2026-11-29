@@ -492,3 +492,17 @@ h2.step-head small{display:block;color:var(--mut);font-weight:400;font-size:.812
 .kindnote{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:2px 0 10px;font-size:.8125rem;color:var(--mut)}
 .kindnote b{color:var(--txt)}
 .modes{padding-left:0;padding-right:0}
+
+/* Variantes (#127) : grille 3 × 3 de vignettes au format de l'affiche */
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:8px}.vhead h3{margin:0}
+.vgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.vthumb{padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel2);cursor:pointer;overflow:hidden;aspect-ratio:1/1.414;display:flex;align-items:center;justify-content:center;transition:border-color .15s,transform .15s}
+.vgrid.land .vthumb{aspect-ratio:1.414/1}
+.vthumb canvas{display:block;width:100%;height:100%;object-fit:contain;opacity:0}
+.vthumb.ready canvas{opacity:1;transition:opacity .2s}
+.vthumb:disabled{cursor:default;background:linear-gradient(110deg,var(--panel2) 30%,#303037 50%,var(--panel2) 70%);background-size:200% 100%;animation:vshimmer 1.4s linear infinite}
+.vthumb:not(:disabled):hover,.vthumb:focus-visible{border-color:var(--acc)}
+.vthumb:not(:disabled):active{transform:scale(.97)}
+@keyframes vshimmer{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.vthumb:disabled{animation:none}.vthumb.ready canvas{transition:none}}
+.vgrid.big{gap:12px}

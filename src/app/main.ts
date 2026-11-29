@@ -33,6 +33,8 @@ import {mountKindNote} from '../ui/kind-picker.js';
 import {mountPlace} from '../ui/step-place.js';
 import {mountLook} from '../ui/step-look.js';
 import {mountObject} from '../ui/step-object.js';
+import {lastGrid, mountVariants, variantsState} from '../ui/step-variants.js';
+import {adoptVariant} from '../features/adopt-variant.js';
 import {mountPickers} from '../ui/look-pickers.js';
 import {mountIllustration} from '../ui/step-illustration.js';
 import {mountTextLayout} from '../ui/step-text-layout.js';
@@ -98,7 +100,7 @@ async function boot(){
   if(stored.doc) replaceState(stored.doc);
   initWelcome(!!stored.doc);
   makeReactive(ui); makeReactive(IS);   // champs lisibles comme des signals (src/core/reactive.ts)
-  mountStory(); mountKindNote(); mountPlace(); mountLook(); mountObject(); mountAbout(); mountWelcome(); mountImageColors(); mountDialogContents(); mountPickers(); mountIllustration(); mountTextLayout(); buildUI(); bindFields(); initInspector(); initIllustration(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
+  mountStory(); mountKindNote(); mountPlace(); mountLook(); mountVariants(); mountObject(); mountAbout(); mountWelcome(); mountImageColors(); mountDialogContents(); mountPickers(); mountIllustration(); mountTextLayout(); buildUI(); bindFields(); initInspector(); initIllustration(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
   updateConsentInfo();
   dlgCancel.consent=declineConsent; initDialogs();
   showEnvWarning();
@@ -125,7 +127,7 @@ async function boot(){
   if(!(ok && ui.engine==='maplibre' && consent)) requestAnimationFrame(()=>perf.ready(ui.engine==='file'?'moteur Fichier':'aperçu sans carte'));
   perf.watchFrames($('slot')); perfPanel.init();
   pwa.install();
-  if(TEST_HOOKS) window.__cms={get journal(){return journalEntries.value},entryAt,inspect,TARGETS,illusReady:ready,perfText:perfPanel.text,saved:savedCurrent,savedList,get mlMap(){return mlMap},buildStyle,hatchTile,get welcomeDone(){return welcomeDone},get ui(){return ui},setLayout,setOrient,setFormat,setFileType,setDedWrap,exportSpec,exportInWorker,exportOnPage,workerAvailable,variantsTrial,composeInto,dedLines,renderMaplibreOffscreen,set glMaxTest(v: number){setGlMaxTest(v)},applyAmbiance,applyOccasion,setActivePlace,parseGpx,fitRoute,encodeShare,decodeShare,altAz,skyTime,contrast,THEMES,FONTS,AMBIANCES,composePoster,posterDims,saveCurrent,loadSaves,restoreSave,importConfigFile,applyConfig,textureBase,placeAt,addPlace,undo,redo,get hist(){return hist},frDate,isoFromFr,showTab,setSheet,setFraming,doc:rawDoc,drawPoster,dms,geom,parseOsm,stitch,setEngine,exportPoster,importText,runDiagnostics,ENV,get osmData(){return osmData},get mlLib(){return mlLib},parseCoords,get consent(){return consent},resetAll,pwa};
+  if(TEST_HOOKS) window.__cms={variantsGrid:variantsState,lastGrid,adoptVariant,get journal(){return journalEntries.value},entryAt,inspect,TARGETS,illusReady:ready,perfText:perfPanel.text,saved:savedCurrent,savedList,get mlMap(){return mlMap},buildStyle,hatchTile,get welcomeDone(){return welcomeDone},get ui(){return ui},setLayout,setOrient,setFormat,setFileType,setDedWrap,exportSpec,exportInWorker,exportOnPage,workerAvailable,variantsTrial,composeInto,dedLines,renderMaplibreOffscreen,set glMaxTest(v: number){setGlMaxTest(v)},applyAmbiance,applyOccasion,setActivePlace,parseGpx,fitRoute,encodeShare,decodeShare,altAz,skyTime,contrast,THEMES,FONTS,AMBIANCES,composePoster,posterDims,saveCurrent,loadSaves,restoreSave,importConfigFile,applyConfig,textureBase,placeAt,addPlace,undo,redo,get hist(){return hist},frDate,isoFromFr,showTab,setSheet,setFraming,doc:rawDoc,drawPoster,dms,geom,parseOsm,stitch,setEngine,exportPoster,importText,runDiagnostics,ENV,get osmData(){return osmData},get mlLib(){return mlLib},parseCoords,get consent(){return consent},resetAll,pwa};
   // Façade de test (#102, lot 4b) : les noms que les tests utilisent directement, exposés sur window en mode ?test
   // seulement. Le site construit n'a plus aucun nom global (script enveloppé dans une fonction) : cette liste est la
   // seule dépendance des tests envers la portée de l'application, et suivra la conversion en modules ES.

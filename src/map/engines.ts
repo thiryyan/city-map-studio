@@ -279,19 +279,35 @@ const SNAP_TIMEOUT=45000;
  *  Échec immédiat si le contexte WebGL est perdu ou si le rendu échoue ; au bout de SNAP_TIMEOUT, la carte est livrée telle quelle (warn). */
 function mlSnapshot(cssW: number,cssH: number,pr: number,center: LatLon,view: MapView,draw: (cv: HTMLCanvasElement, map: Json)=>void){
   return gpuQueue(()=>new Promise<boolean>((resolve,reject)=>{
-    const div=document.createElement('div');
+    const rkey=`${cssW}x${cssH}@${pr}`;
+    let div: HTMLElement | null=null, map: Json=null, done=false, timer=0;
+    const kept=()=>reuse.on && map && map===reuse.map;   // carte conservée pour le rendu suivant (#127)
+    const cleanup=()=>{ clearTimeout(timer); if(kept()) return; try{ map?.remove(); }catch(_){} div?.remove(); };
+    const fail=(e: unknown)=>{ if(done) return; done=true; if(map && map===reuse.map) dropReuse(); cleanup(); reject(e); };
+    const finish=(warn: boolean)=>{ if(done) return; done=true;
+      try{ draw(map.getCanvas(),map); cleanup(); resolve(warn); } catch(e){ cleanup(); reject(e); } };
+    // Une carte déjà créée à la même taille : nouveau style et nouvelle vue au lieu d'un nouveau contexte WebGL
+    if(reuse.on && reuse.map && reuse.key===rkey){
+      map=reuse.map; div=reuse.div; reuseStats.reused++;
+      try{
+        map.once('idle',()=>finish(false));
+        map.setStyle(buildStyle(doc.style.stroke*zoomFactor(view.zoom),1,pr,view));
+        map.jumpTo({center:[center.lon,center.lat],zoom:view.zoom}); map.triggerRepaint();
+      }catch(e){ fail(e); return; }
+      timer=setTimeout(()=>finish(true),SNAP_TIMEOUT);
+      return;
+    }
+    if(reuse.on) dropReuse();
+    div=document.createElement('div');
     div.className='ml-offscreen';
     div.style.cssText=`position:fixed;left:-20000px;top:0;width:${cssW}px;height:${cssH}px;pointer-events:none`;
     document.body.appendChild(div);
-    let map: Json=null, done=false, timer=0;
-    const cleanup=()=>{ clearTimeout(timer); try{ map?.remove(); }catch(_){} div.remove(); };
-    const fail=(e: unknown)=>{ if(done) return; done=true; cleanup(); reject(e); };
-    const finish=(warn: boolean)=>{ if(done) return; done=true;
-      try{ draw(map.getCanvas(),map); cleanup(); resolve(warn); } catch(e){ cleanup(); reject(e); } };
     try{
       map=new maplibre.lib!.Map({container:div,style:buildStyle(doc.style.stroke*zoomFactor(view.zoom),1,pr,view),center:[center.lon,center.lat],zoom:view.zoom,
         pixelRatio:pr,interactive:false,preserveDrawingBuffer:true,fadeDuration:0,attributionControl:false,renderWorldCopies:false,maxCanvasSize:[8192,8192]});
     }catch(e){ fail(e); return; }
+    reuseStats.created++;
+    if(reuse.on){ reuse.map=map; reuse.div=div; reuse.key=rkey; }
     map.on('styleimagemissing',(e: {id: string})=>onImageMissing(map,e));
     map.on('webglcontextlost',()=>fail(new Error('contexte WebGL perdu (mémoire graphique saturée) : réessayez')));
     // Erreurs de rendu (pas celles d'une tuile ou d'une source : « idle » ou le délai tranchent)
@@ -299,6 +315,17 @@ function mlSnapshot(cssW: number,cssH: number,pr: number,center: LatLon,view: Ma
     map.once('idle',()=>finish(false));
     timer=setTimeout(()=>finish(true),SNAP_TIMEOUT);
   }));
+}
+// ---------- Carte conservée entre deux rendus (Variantes, #127) ----------
+/** Tant que la session est ouverte, une seule carte hors écran sert à tous les rendus de même taille (setStyle entre deux variantes) :
+ *  pas de nouveau contexte WebGL ni de tuiles rechargées. Fermée, la carte est détruite. */
+const reuse: {on: boolean; map: Json; div: HTMLElement | null; key: string}={on:false,map:null,div:null,key:''};
+const reuseStats={created:0,reused:0};
+function dropReuse(){ try{ reuse.map?.remove(); }catch(_){} reuse.div?.remove(); reuse.map=null; reuse.div=null; reuse.key=''; }
+/** Ouvre ou ferme la session de réutilisation ; renvoie le décompte (cartes créées, rendus réutilisés) depuis l'ouverture */
+function mlReuse(on: boolean){
+  if(on){ reuseStats.created=0; reuseStats.reused=0; reuse.on=true; return {...reuseStats}; }
+  reuse.on=false; const r={...reuseStats}; gpuQueue(async()=>{ dropReuse(); }); return r;
 }
 /** Rendu MapLibre hors écran à pleine résolution pour l'export.
  *  Au-delà du côté maximal d'un canevas WebGL (glMax : 4096 px sur la plupart des mobiles), la carte serait rendue
@@ -333,9 +360,9 @@ async function renderMaplibreOffscreen(wPx: number,hPx: number,view: MapView=doc
   return {canvas:out,warn};
 }
 
-return {stitch, normalizeElements, parseOsm, vecCache, VEC_CACHE_MAX, VEC_CELL, drawVectors, checkDataBanner, patTile, hatchTile, buildStyle, loadMaplibre, mlZoom, initMaplibre, mlKeepAlive, mlUpdateView, mlRestyle, renderMaplibreOffscreen, setGlMaxTest, mlQuery};
+return {stitch, normalizeElements, parseOsm, vecCache, VEC_CACHE_MAX, VEC_CELL, drawVectors, checkDataBanner, patTile, hatchTile, buildStyle, loadMaplibre, mlZoom, initMaplibre, mlKeepAlive, mlUpdateView, mlRestyle, renderMaplibreOffscreen, setGlMaxTest, mlQuery, mlReuse};
 })();
-const {stitch, parseOsm, checkDataBanner, buildStyle, loadMaplibre, mlZoom, initMaplibre, mlKeepAlive, mlUpdateView, mlRestyle, renderMaplibreOffscreen, setGlMaxTest, mlQuery} = ENGINES;
+const {stitch, parseOsm, checkDataBanner, buildStyle, loadMaplibre, mlZoom, initMaplibre, mlKeepAlive, mlUpdateView, mlRestyle, renderMaplibreOffscreen, setGlMaxTest, mlQuery, mlReuse} = ENGINES;
 
 
-export {mlQuery, buildStyle, checkDataBanner, drawVectors, hatchTile, initMaplibre, loadMaplibre, mlKeepAlive, mlRestyle, mlUpdateView, mlZoom, parseOsm, patTile, renderMaplibreOffscreen, setGlMaxTest, stitch, VEC_CACHE_MAX, vecCache};
+export {mlQuery, mlReuse, buildStyle, checkDataBanner, drawVectors, hatchTile, initMaplibre, loadMaplibre, mlKeepAlive, mlRestyle, mlUpdateView, mlZoom, parseOsm, patTile, renderMaplibreOffscreen, setGlMaxTest, stitch, VEC_CACHE_MAX, vecCache};

@@ -18,7 +18,7 @@ export type ExportOut = {blob: Blob; preview: Blob | null; warn: boolean; fontWa
 
 declare const __RENDER_WORKER__: string;   // adresse du Worker, posée par le build (scripts/build.mjs)
 const IDLE_MS = 30000;   // Worker libéré au repos : polices, données et images ne restent pas en mémoire (iOS)
-let worker: Worker | null = null, idleT = 0, nextId = 1, skySent = false, failed = false;
+let worker: Worker | null = null, idleT = 0, nextId = 1, skySent = false, failed = false, held = 0;
 const pending = new Map<number, {done: (r: Extract<WorkerReply, {type: 'done' | 'variants'}>) => void; fail: (e: Error) => void; step: (t: string) => void}>();
 const osmIds = new WeakMap<OsmData, number>(), osmSent = new Set<number>();
 let osmSeq = 0;
@@ -39,7 +39,7 @@ function start(){
     const r = e.data as WorkerReply, p = pending.get(r.id); if(!p) return;
     if(r.type === 'step') p.step(r.text);
     else { pending.delete(r.id); if(r.type === 'done' || r.type === 'variants') p.done(r); else if(r.type === 'error') p.fail(new Error(r.message));
-      clearTimeout(idleT); idleT = window.setTimeout(() => { if(!pending.size) stop(); }, IDLE_MS); }
+      clearTimeout(idleT); idleT = window.setTimeout(() => { if(!pending.size && !held) stop(); }, IDLE_MS); }
   };
   w.onerror = e => { failed = true; stop(new Error('Worker d\'export indisponible : ' + (e.message || 'erreur de chargement'))); };
   return w;
@@ -86,4 +86,43 @@ export async function variantsInWorker(docs: PosterDoc[], W: number, H: number, 
   });
   const back = performance.now(), total = Math.round(back - t0); await new Promise(res => setTimeout(res, 100)); po?.disconnect();
   return {bitmaps: r.bitmaps, perMs: r.perMs, workerMs: r.ms, totalMs: total, postMs: Math.round(back - tPost - r.ms), longTasks: long};
+}
+
+/** Garde le Worker (donc ses polices) pendant toute la durée de l'étape L'allure au lieu de 30 s (#127) ; `false` rend la main au minuteur */
+export function holdWorker(on: boolean){
+  held = Math.max(0, held + (on ? 1 : -1));
+  if(!held){ clearTimeout(idleT); idleT = window.setTimeout(() => { if(!pending.size && !held) stop(); }, IDLE_MS); }
+  else clearTimeout(idleT);
+}
+/** Données du moteur Fichier du travail : envoyées une fois par jeu de données, ensuite seulement l'identifiant */
+function osmJob(): VariantsJob['osm'] {
+  if(!osmData) return null;
+  let oid = osmIds.get(osmData); if(oid === undefined){ oid = ++osmSeq; osmIds.set(osmData, oid); }
+  const job = osmSent.has(oid) ? {id: oid} : {id: oid, data: osmData}; osmSent.add(oid); return job;
+}
+/** Précharge les polices des documents dans le Worker (étape L'allure ouverte) : la première vignette n'attend pas leur chargement */
+export async function warmWorker(docs: PosterDoc[]): Promise<void> {
+  if(!workerAvailable() || !docs.length) return;
+  const w = start(), id = nextId++;
+  await new Promise<void>((resolve, reject) => {
+    pending.set(id, {step: () => {}, fail: reject, done: () => resolve()});
+    w.postMessage({id, docs, W: 1, H: 1, engine: ui.engine, maps: [], osm: null, base: document.baseURI, warm: true} satisfies VariantsJob);
+  });
+}
+/** Compose des vignettes dans le Worker (sans mesure) ; les cartes MapLibre déjà rendues sont transférées, une liste par document */
+export async function thumbsInWorker(docs: PosterDoc[], W: number, H: number, maps: (ImageBitmap | null)[][]): Promise<ImageBitmap[]> {
+  const w = start(), id = nextId++, job: VariantsJob = {id, docs, W, H, engine: ui.engine, maps, osm: ui.engine === 'file' ? osmJob() : null, base: document.baseURI};
+  if(docs.some(d => geom(d, W, H).sky) && !skySent){ job.sky = {data: globalThis.SKY_DATA, mw: globalThis.SKY_MW}; skySent = true; }
+  if(docs.some(d => d.kind !== 'map') && IS.img){
+    const [full, prev] = await Promise.all([bitmapOf(IS.img.full), bitmapOf(IS.img.prev)]);
+    job.illus = {full, prev, w: IS.img.w, h: IS.img.h, name: IS.img.name, size: IS.img.size, ref: IS.img.ref};
+    const r = await post(w, id, job, [...maps.flat().filter((m): m is ImageBitmap => !!m), full, prev]); return r.bitmaps;
+  }
+  return (await post(w, id, job, maps.flat().filter((m): m is ImageBitmap => !!m))).bitmaps;
+}
+function post(w: Worker, id: number, job: VariantsJob, transfer: Transferable[]){
+  return new Promise<Extract<WorkerReply, {type: 'variants'}>>((resolve, reject) => {
+    pending.set(id, {step: () => {}, fail: reject, done: m => m.type === 'variants' ? resolve(m) : reject(new Error('réponse inattendue'))});
+    try{ w.postMessage(job, transfer); }catch(e){ pending.delete(id); reject(e as Error); }
+  });
 }
