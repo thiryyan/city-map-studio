@@ -20,11 +20,19 @@ npm ci && npm run dev   # construit dist/ puis le sert : http://localhost:8000
 ```
 Les sources (modules ES, en partie en TypeScript) passent par le build : `dist/` se sert en http, ou s'ouvre directement en `file://` (ni installable ni mis en cache alors).
 
+## Tests
+Une pyramide en TypeScript (Vitest sous Node et en navigateur, Playwright), sans Python :
+```bash
+npm test               # types, construction, Vitest (couverture ≥ 80 % de core et render), dix parcours mobiles : environ 45 s
+npm run test:refs      # régénère les 89 affiches de référence après un changement visuel voulu
+```
+Le détail (organisation, références d'image, CI) est dans le [dossier technique, § 9](docs/dossier-technique.md#9-tests-et-critères-dacceptation).
+
 ## Documentation
 - [Guide de l'utilisateur](USER_GUIDE.md) : toutes les fonctions, leurs options et des astuces.
 - [Dossier technique](docs/dossier-technique.md) : exigences, architecture, rendu, export et tests.
 - [Issues](https://github.com/thiryyan/city-map-studio/issues) : évolutions prévues et validations à mener.
-- [Contribuer](CONTRIBUTING.md) : règles de développement et commandes de test.
+- [Contribuer](CONTRIBUTING.md) : règles de développement, conventions et commandes de test.
 
 ## Licences
 - Code de l'application : [MIT](LICENSE) © Contributeurs de City Map Studio.
