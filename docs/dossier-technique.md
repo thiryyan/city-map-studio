@@ -871,7 +871,6 @@ Restent à valider (⏳), faute de pouvoir les automatiser :
 | Prompt | À éprouver sur ChatGPT et Gemini avec d'autres villes. |
 | Aperçu des liens | `https://thiryyan.github.io/city-map-studio/icons/og-image.jpg` suppose la publication à cette adresse ; à adapter en cas de domaine personnalisé. |
 
-### 9.4. Références d'image (#117, #118)
+### 9.4. Références d'image (#117, #118, #120)
 
-Entre deux portes, aucune validation manuelle : chaque pull request rend les 89 affiches de `tests/browser/references.test.ts` avec le site de sa branche de base et avec le sien, et les compare au pixel près. Ce test a remplacé, le 28/11/2026, le jumelage avec la version classique qui avait permis la bascule (#104) ; la version classique, figée, n'est plus testée.
-
+Entre deux portes, aucune validation manuelle : chaque pull request recompose les 89 affiches de `tests/browser/references.test.ts` et les compare, au pixel près, aux références versionnées (empreinte SHA-256 à 620 × 877 px, PNG demi-taille). Jusqu'au lot 2, la comparaison se faisait avec le site de la branche de base, reconstruit à chaque exécution (`tests/references.py`) ; au lot 3 les références ont été **figées** : elles ont d'abord été comparées une à une à l'application construite, puis versionnées, ce qui supprime la seconde construction de la CI. Le contrôle de parité avec la version classique, qui avait permis la bascule (#104), a été remplacé le 28/11/2026 ; la version classique, figée, n'est plus testée.
