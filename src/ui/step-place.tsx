@@ -6,7 +6,7 @@
  * Hébergé (balisage posé une seule fois, rempli par les modules existants qui gardent leurs identifiants) : recherche et résultats,
  * villes, texte et pose du repère, cartes et couleurs du repère, liste des lieux, import de l'itinéraire et prompt IA. */
 import {emit} from '../core/events.js';
-import {Component, render, type ComponentChildren} from 'preact';
+import {render} from 'preact';
 import {doc} from '../core/doc/state.js';
 import {parts, revision, update} from '../core/doc/store.js';
 import {toast} from '../core/dom.js';
@@ -28,17 +28,14 @@ import {moreActive} from './more-sections.js';
 import {setZoom} from './panel.js';
 import {MarkerCards, MarkerColors} from './look-pickers.js';
 import {MarkerCommands, PlaceSearch} from './place-search.js';
+import {PlacesList, RouteImport} from './route-panel.js';
 
 /** Balisage hébergé : rendu une seule fois ; les modules impératifs y écrivent par identifiant, sans que Preact y touche */
-class Once extends Component<{children?: ComponentChildren}> { shouldComponentUpdate() { return false; } render() { return this.props.children; } }
-const hosted = (jsx: ComponentChildren) => () => <Once>{jsx}</Once>;
 
 const TZ = [['auto', 'Celui de cet appareil'], ...Array.from({length: 53}, (_, i) => {
   const m = -720 + 30 * i, h = Math.trunc(Math.abs(m) / 60), mi = Math.abs(m) % 60;
   return [String(m), `UTC${m < 0 ? '−' : '+'}${h}${mi ? ':' + String(mi).padStart(2, '0') : ''}`];
 })];
-const CLIP = <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="11.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M6 3V2h4v1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>;
-const COPY = <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>;
 
 /** Ville affichée ou lieu de rencontre : nom de la ville connue la plus proche, puis les coordonnées */
 function Where({id, pt, sub}: {id: string; pt: {lat: number; lon: number}; sub: (p: NearPlace) => string}) {
@@ -64,36 +61,7 @@ function Cities() {
   </>;
 }
 
-const PlacesList = hosted(<>
-  <div id="mList" class="plist"></div>
-  <button class="btn wide mt6" type="button" id="bAddPlace">+ Ajouter un lieu</button>
-</>);
 
-const RouteImport = hosted(<>
-  <h3 id="hRoute">Itinéraire</h3>
-  <label class="btn wide">Importer un tracé GPX<input type="file" id="gpxIn" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden /></label>
-  <div class="row mt8"><button class="btn grow" type="button" id="bGpxPaste" hidden>{CLIP}Coller le GPX</button></div>
-  <textarea id="gpxText" class="prompt gpxtext mt8" rows={3} spellcheck={false} aria-label="GPX à coller (texte)" placeholder="… ou collez ici le GPX, ou toute la réponse de l'IA"></textarea>
-  <button class="btn wide mt6" type="button" id="bGpxImport">Importer le GPX collé</button>
-  <p class="hint" id="routeWarn" role="status" hidden></p>
-  <details class="adv" id="routeAi">
-    <summary><span>Préparer l'itinéraire avec une IA</span><small>pas de GPX ? décrivez les étapes</small></summary>
-    <p class="hint">L'application rédige le prompt ; collez-le dans ChatGPT ou Gemini, validez les étapes, puis rapportez le GPX (Coller le GPX).</p>
-    <h3>Type de parcours</h3>
-    <div class="seg wrap" id="rpKind" role="group" aria-label="Type de parcours"></div>
-    <h3>Étapes</h3>
-    <div id="rpPlaces" class="plist" role="group" aria-label="Lieux de l'affiche à reprendre comme étapes"></div>
-    <textarea id="rpExtra" class="prompt gpxtext plain mt8" rows={2} maxLength={400} aria-label="Autres étapes souhaitées" placeholder="Pont des Arts, puis le Marais, dîner rue…"></textarea>
-    <h3>Parcours</h3>
-    <div class="seg" id="rpLoop" role="group" aria-label="Boucle ou aller simple"><button data-v="0" type="button">Aller simple</button><button data-v="1" type="button">Boucle</button></div>
-    <h3>Langue du prompt</h3>
-    <div class="seg" id="rpLang" role="group" aria-label="Langue du prompt d'itinéraire"><button data-v="fr" type="button">Français</button><button data-v="en" type="button">English</button></div>
-    <h3><label for="routePromptOut">Prompt</label></h3>
-    <textarea id="routePromptOut" class="prompt" readonly rows={8}></textarea>
-    <button class="btn pri wide mt8" id="bCopyRoute" type="button">{COPY}Copier le prompt</button>
-    <p class="hint">Les tracés des IA restent approximatifs. Pour un tracé exact, préférez un calculateur d'itinéraire qui exporte un GPX (par exemple Komoot, Visorando, OpenRouteService, BRouter ou uMap), puis « Importer un tracé GPX ».</p>
-  </details>
-</>);
 
 /** Lieu édité (gabarit Deux lieux) */
 function EditedPlace() {

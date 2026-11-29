@@ -7,7 +7,6 @@ import {commitHistory} from '../core/doc/history.js';
 import {drawTexture, layoutPreview, redrawAll, scheduleOver} from '../view/preview.js';
 import {isoFromFr} from '../core/text.js';
 import {loadFonts} from '../render/fonts.js';
-import {renderPlaces} from './places.js';
 import {cmpSnap, noteChange} from './compare.js';
 import {onUi} from '../core/port.js';
 import {bumpThumbs} from '../core/thumbs.js';
@@ -63,7 +62,6 @@ function updateLayoutUI(){
   $('marginBox').hidden=mix && cp!=='vignette';
   $('mixFormH').hidden=$('mixFormHint').hidden=mix && cp!=='medallion' && cp!=='vignette';
   $('mixFormHint').textContent=cp==='medallion' ? 'Médaillon : trait autour de la forme de la carte.' : cp==='vignette' ? 'Vignette : marge autour de la carte et de sa bande de texte.' : '';
-  if($('mList')) renderPlaces();
 }
 // Demandes du port (src/core/port.ts) réalisées ici
 onUi('setDedWrap', setDedWrap);

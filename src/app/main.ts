@@ -76,7 +76,6 @@ import {perf} from '../core/perf.js';
 
 import {safeZone} from '../ui/safe-zone.js';
 import {actionBar} from '../ui/action-bar.js';
-import {routeModule} from '../features/route.js';
 import {init as initIllustration} from '../ui/illustration.js';
 import {pwa} from '../services/pwa.js';
 import {ready} from '../render/illustration-image.js';
@@ -93,7 +92,7 @@ async function boot(){
   const stored=await loadStorage();
   if(stored.doc) replaceState(stored.doc);
   initWelcome(!!stored.doc);
-  mountStory(); mountPlace(); mountLook(); mountObject(); mountAboutEngine(); mountPickers(); mountIllustration(); mountTextLayout(); buildUI(); bindFields(); initInspector(); initIllustration(); routeModule.init(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
+  mountStory(); mountPlace(); mountLook(); mountObject(); mountAboutEngine(); mountPickers(); mountIllustration(); mountTextLayout(); buildUI(); bindFields(); initInspector(); initIllustration(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
   $('bConsentYes').onclick=giveConsent; $('bConsentFile').onclick=declineConsent; updateConsentInfo();
   dlgCancel.consent=declineConsent; initDialogs();
   showEnvWarning();

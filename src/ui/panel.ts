@@ -9,11 +9,10 @@ import {changed, downloadMockup, drawMockup, drawTexture, FRAMES, layoutPreview,
 import {applySnap, commitHistory, hist, recordHistory} from '../core/doc/history.js';
 import {setPlacing, showBanner} from './shell.js';
 import {loadFonts} from '../render/fonts.js';
-import {addPlace, goTo} from '../features/places.js';
+import {goTo} from '../features/places.js';
 import {compareBefore, initCompare, updateCompare} from '../features/compare.js';
 import {GOLD} from '../content/config.js';
 import {updateLayoutUI} from '../features/presets.js';
-import {importGpx} from '../features/gpx.js';
 import {shareLink} from '../features/share.js';
 import {closeWelcome} from './welcome.js';
 import {exportPoster, importFile, runDiagnostics} from '../features/export.js';
@@ -75,8 +74,6 @@ export function buildUI(){
   // deux lieux
   $('placeSwitch').onclick=()=>setActivePlace(1-(doc.places.active||0));
   // plusieurs lieux, itinéraire, aperçu au mur, lien
-  $('bAddPlace').onclick=addPlace;
-  $('gpxIn').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) importGpx(f); (e.target as HTMLInputElement).value=''; };
   $('bMockup').onclick=openMockup; $('mockClose').onclick=()=>closeDialog('mockup'); $('mockDl').onclick=downloadMockup;
   WALLS.forEach(([n],i)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=n; b.onclick=()=>{ mock.wall=i; drawMockup(); }; $('mockWalls').appendChild(b); });
   FRAMES.forEach(([n],i)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent='Cadre '+n.toLowerCase(); b.onclick=()=>{ mock.frame=i; drawMockup(); }; $('mockFrames').appendChild(b); });

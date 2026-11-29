@@ -7,3 +7,5 @@ export const engineSignal = signal<Engine>('maplibre');
 export const mlLibSignal = signal<string>('loading');
 /** Avertissement d'environnement (page intégrée, hors ligne) : [titre en gras, explication] ou null */
 export const envWarning = signal<string[] | null>(null);
+/** Avertissement du contrôle de vraisemblance d'un itinéraire importé (texte ; vide = aucun) */
+export const routeWarning = signal('');

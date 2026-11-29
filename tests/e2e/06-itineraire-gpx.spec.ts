@@ -51,5 +51,17 @@ test('itinéraire : prompt, GPX collé, contrôles, fichier', async ({page, page
   // Supprimer le tracé
   await page.locator('#bDelRoute').click();
   await expect.poll(() => st('st.places.route')).toBeNull();
+
+  // Lieux multiples : ajouter, nommer, retirer ; le bouton se désactive à trois lieux
+  await tab(page, 'place'); await more(page, 'place');
+  const dropPin = () => page.evaluate(() => (window as any).__cms.placeAt(47.59, 1.34));   // l'ajout passe en pose du repère (panneau réduit) : on pose le lieu
+  await page.getByRole('button', {name: '+ Ajouter un lieu'}).click(); await dropPin();
+  await expect.poll(() => st('st.places.markers2.length')).toBe(1);
+  await page.getByLabel('Nom du lieu 2').fill('Mariage');
+  await expect.poll(() => st('st.places.markers2[0].label')).toBe('Mariage');
+  await page.getByRole('button', {name: '+ Ajouter un lieu'}).click(); await dropPin();
+  await expect(page.getByRole('button', {name: '+ Ajouter un lieu'})).toBeDisabled();
+  await page.getByRole('button', {name: 'Retirer le lieu 3'}).click();
+  await expect.poll(() => st('st.places.markers2.length')).toBe(1);
   expect(pageErrors).toEqual([]);
 });
