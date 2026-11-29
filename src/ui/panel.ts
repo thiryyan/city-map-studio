@@ -5,12 +5,12 @@ import {$, h, pressed, setSeg, toast} from '../core/dom.js';
 import {replaceState, update} from '../core/doc/store.js';
 import {clamp} from '../core/geo/geo.js';
 import {mlRestyle, mlZoom} from '../map/engines.js';
-import {changed, downloadMockup, drawMockup, drawTexture, drawUnder, FRAMES, layoutPreview, mock, openMockup, redrawAll, renderMap, scheduleOver, setActivePlace, WALLS} from '../view/preview.js';
+import {changed, downloadMockup, drawMockup, drawTexture, FRAMES, layoutPreview, mock, openMockup, redrawAll, renderMap, scheduleOver, setActivePlace, WALLS} from '../view/preview.js';
 import {applySnap, commitHistory, hist, recordHistory} from '../core/doc/history.js';
 import {setPlacing, showBanner} from './shell.js';
 import {loadFonts} from '../render/fonts.js';
 import {addPlace, goTo, setMarker} from '../features/places.js';
-import {cmpSnap, COMPARE, compareBefore, initCompare, noteChange, updateCompare} from '../features/compare.js';
+import {cmpSnap, compareBefore, initCompare, noteChange, updateCompare} from '../features/compare.js';
 import {AMBIANCES, COLOR_LABELS, DUOS, FONTS, FONT_CATS, FONT_LIST, GOLD, LAYOUTS, MARKERS, MARKER_COLORS, PRESETS, TEXTURES, THEMES, THEME_CATS} from '../content/config.js';
 import {applyAmbiance, setFileType, setFormat, setLayout, setOrient, updateContrast, updateExportLabel, updateLayoutUI} from '../features/presets.js';
 import {importGpx} from '../features/gpx.js';
@@ -31,7 +31,7 @@ import {geocoder} from '../services/geocoder.js';
 import {palette} from '../features/palette.js';
 import {layer, recenter, zoomBy} from './illustration.js';
 import {textStyle} from '../render/illustration-text.js';
-import {getPath, setPath} from '../core/path.js';
+import {getPath} from '../core/path.js';
 import {mlLib, mlMap, osmData, setMlFailMsg, setOsmData} from '../map/map-state.js';
 import {cancelSave, saveState} from '../storage/documents.js';
 import {doc, setEngineValue, type Engine, ui} from '../core/doc/state.js';
@@ -169,27 +169,6 @@ export function buildUI(){
   $('mColor').oninput=e=>{ update(_s=>(_s.style.colors.marker=(e.target as HTMLInputElement).value.toUpperCase())); colorChanged('marker'); };
   // segments
   document.querySelectorAll<HTMLElement>('#engineSeg button').forEach(b=>b.onclick=()=>setEngine(b.dataset.v!));
-  // champs liés data-k
-  document.querySelectorAll<HTMLInputElement>('[data-k]').forEach(el=>{
-    if(el.closest('#story-root,#place-root')) return;   // les étapes en composants gèrent leurs champs (src/ui/step-*.tsx)
-    const k=el.dataset.k!;
-    el.addEventListener('input',()=>{
-      const v = el.type==='checkbox' ? el.checked : el.type==='range' ? parseFloat(el.value) : el.value;
-      const cmpLabel=el.type==='checkbox' && /^style\.(effects|ornaments)\.|^style\.folds$/.test(k) ? COMPARE.fxLabel(el,k) : '', before=cmpLabel && cmpSnap();
-      update(_s=>setPath(_s,k,v)); syncOutputs();
-      if(cmpLabel) noteChange(before,cmpLabel);
-      if(k==='texts.title'||k==='texts.names'||k==='texts.dedication') updateFontSamples();
-      if(k.startsWith('places.sky.')||k.startsWith('style.sky.')){ drawUnder(); saveState(); return; }
-      if(k==='style.folds'){ drawTexture(); saveState(); return; }
-      if(k==='style.focusRadius'){ if(doc.style.effects.quarter) redrawAll(true); else changed(); return; }
-      if(k==='places.numbered'||k==='places.linkMarkers'){ changed(); return; }
-      if(k.startsWith('illustration.')||k.startsWith('style.typography.illusText.')){ emit('illus:input',k); return; }   // modes illustrés (src/ui/illustration.ts)
-      if(k.startsWith('style.layers.')||k.startsWith('style.effects.')){ ui.snap=null; redrawAll(true); }
-      else if(k==='style.margin'){ layoutPreview(); saveState(); }
-      else if(k==='style.stroke'||k==='style.waterScale'){ redrawAll(true); }
-      else { changed(); }
-    });
-  });
   // Boutons flottants : ils agissent sur le calque cadré, carte ou illustration (#77)
   const onIllus=()=>layer()==='illus';
   $('bZoomIn').onclick=()=>onIllus() ? zoomBy(10) : setZoom(doc.places.zoom+0.5); $('bZoomOut').onclick=()=>onIllus() ? zoomBy(-10) : setZoom(doc.places.zoom-0.5);
@@ -251,8 +230,6 @@ export function syncFonts(){
   updateFontSamples();
 }
 export function syncOutputs(){
-  $('oMargin').textContent=doc.style.margin+' %'; $('oStroke').textContent='× '+doc.style.stroke.toFixed(2); $('oWater').textContent='× '+doc.style.waterScale.toFixed(1);
-  $('oFocus').textContent=doc.style.focusRadius+' %';
 }
 /** Sélecteur de couleur : il émet un événement par mouvement du curseur ; le rendu complet (affiche, style MapLibre,
  *  vignettes) est regroupé en un seul passage par image. */

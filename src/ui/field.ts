@@ -1,12 +1,38 @@
-/* City Map Studio — Écriture d'un réglage depuis un composant d'étape (#126) : même chaîne que les champs liés du panneau
- * (écriture par update, valeurs lues, aperçu). */
+/* City Map Studio — Écriture d'un réglage depuis le panneau (#126).
+ * Une seule chaîne pour les champs liés du balisage (`data-k`) et pour les composants d'étape : écriture par update, valeurs lues,
+ * comparaison « avant / après » des effets, puis le rafraîchissement que le réglage demande (aperçu, texture, ciel, calques…). */
+import {cmpSnap, COMPARE, noteChange} from '../features/compare.js';
 import {update} from '../core/doc/store.js';
+import {doc, ui} from '../core/doc/state.js';
+import {emit} from '../core/events.js';
 import {setPath} from '../core/path.js';
-import {changed} from '../view/preview.js';
+import {saveState} from '../storage/documents.js';
+import {changed, drawTexture, drawUnder, layoutPreview, redrawAll} from '../view/preview.js';
 import {syncOutputs, updateFontSamples} from './panel.js';
 
-export function setField(k: string, v: unknown): void {
+/** Écrit le réglage `k` ; `el` (la case ou le curseur touché) donne l'étiquette de la comparaison pour les effets, ornements et plis */
+export function applyField(k: string, v: unknown, el?: HTMLInputElement): void {
+  const cmpLabel = el && el.type === 'checkbox' && /^style\.(effects|ornaments)\.|^style\.folds$/.test(k) ? COMPARE.fxLabel(el, k) : '', before = cmpLabel && cmpSnap();
   update(s => setPath(s, k, v)); syncOutputs();
+  if (cmpLabel) noteChange(before as ReturnType<typeof cmpSnap>, cmpLabel);
   if (k === 'texts.title' || k === 'texts.names' || k === 'texts.dedication') updateFontSamples();
-  changed();
+  if (k.startsWith('places.sky.') || k.startsWith('style.sky.')) { drawUnder(); saveState(); return; }
+  if (k === 'style.folds') { drawTexture(); saveState(); return; }
+  if (k === 'style.focusRadius') { if (doc.style.effects.quarter) redrawAll(true); else changed(); return; }
+  if (k === 'places.numbered' || k === 'places.linkMarkers') { changed(); return; }
+  if (k.startsWith('illustration.') || k.startsWith('style.typography.illusText.')) { emit('illus:input', k); return; }   // modes illustrés (src/ui/illustration.ts)
+  if (k.startsWith('style.layers.') || k.startsWith('style.effects.')) { ui.snap = null; redrawAll(true); }
+  else if (k === 'style.margin') { layoutPreview(); saveState(); }
+  else if (k === 'style.stroke' || k === 'style.waterScale') { redrawAll(true); }
+  else { changed(); }
+}
+/** Compatibilité des composants d'étape : écrit un réglage sans élément (pas de comparaison) */
+export const setField = (k: string, v: unknown) => applyField(k, v);
+
+/** Champs liés du balisage (`data-k`) qui ne sont pas dans un composant d'étape */
+export function bindFields(): void {
+  document.querySelectorAll<HTMLInputElement>('[data-k]').forEach(el => {
+    if (el.closest('#story-root,#place-root,#look-paper-root,#look-map-root')) return;   // les composants d'étape gèrent leurs champs
+    el.addEventListener('input', () => applyField(el.dataset.k!, el.type === 'checkbox' ? el.checked : el.type === 'range' ? parseFloat(el.value) : el.value, el));
+  });
 }

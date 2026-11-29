@@ -223,53 +223,8 @@
         </div>
         <h3 id="hPaper">Papier</h3>
         <div class="chips" id="textures"></div>
-        <label class="tog illusonly">Papier jauni sur l'illustration<input type="checkbox" data-k="illustration.paper"></label>
-        <label class="tog">Plis d'une carte dépliée<input type="checkbox" data-k="style.folds"></label>
-        <label class="tog">Dorure (reflets métalliques des textes, filets et repères)<input type="checkbox" data-k="style.effects.foil"></label>
-<div class="maponly" id="mapLookSection">
-          <!-- Marge et contour de la forme (#77) : gabarits de la Carte, et compositions de la Carte + illustration où ils agissent -->
-          <h3 class="mixonly" id="mixFormH">Mise en page</h3>
-          <div class="slider" id="marginBox"><label for="sMargin">Marge (passe-partout)</label><output id="oMargin"></output><input type="range" id="sMargin" data-k="style.margin" min="3" max="12" step="0.5"></div>
-          <label class="tog" id="ringTog">Contour de la forme<input type="checkbox" data-k="style.ring"></label>
-          <p class="hint mixonly" id="mixFormHint"></p>
-          <h3>Touche d'or</h3>
-          <div class="chips">
-            <button class="chip" data-gold="water">Fleuve</button>
-            <button class="chip" data-gold="roadMajor">Grands axes</button>
-            <button class="chip" data-gold="marker">Repère</button>
-            <button class="chip" data-gold="frame">Filets</button>
-          </div>
-          <h3 id="hTrace">Tracé</h3>
-          <div class="slider"><label for="sStroke">Épaisseur des rues</label><output id="oStroke"></output><input type="range" id="sStroke" data-k="style.stroke" min="0.5" max="2.5" step="0.05"></div>
-          <div class="slider"><label for="sWater">Mise en valeur des cours d'eau</label><output id="oWater"></output><input type="range" id="sWater" data-k="style.waterScale" min="0.5" max="3" step="0.1"></div>
-          <h3 id="hFx">Effets de tracé</h3>
-          <label class="tog">Eau hachurée<input type="checkbox" data-k="style.effects.hatch"></label>
-          <label class="tog">Bâtiments en contour<input type="checkbox" data-k="style.effects.outline"></label>
-          <label class="tog">Trait crayon (rues tracées deux fois, légèrement décalées)<input type="checkbox" data-k="style.effects.pencil"></label>
-          <label class="tog">Lueur (rues lumineuses, pour les thèmes sombres)<input type="checkbox" data-k="style.effects.glow"></label>
-          <label class="tog">Lignes d'eau gravées autour des rives<input type="checkbox" data-k="style.effects.waterlines"></label>
-          <label class="tog">Bâtiments pointillés<input type="checkbox" data-k="style.effects.dots"></label>
-          <label class="tog">Parcs hachurés<input type="checkbox" data-k="style.effects.parkHatch"></label>
-          <label class="tog">Surimpression riso (eau imprimée à part, décalée)<input type="checkbox" data-k="style.effects.riso"></label>
-          <h3>Autour du repère</h3>
-          <label class="tog">Halo du souvenir (la ville s'efface autour du lieu)<input type="checkbox" data-k="style.effects.halo"></label>
-          <label class="tog">Quartier en relief (rues proches à la couleur du repère)<input type="checkbox" data-k="style.effects.quarter"></label>
-          <div class="slider"><label for="sFocus">Rayon autour du repère</label><output id="oFocus"></output><input type="range" id="sFocus" data-k="style.focusRadius" min="10" max="60" step="1"></div>
-          <h3 id="hOrn">Ornements</h3>
-          <label class="tog">Échelle graphique<input type="checkbox" data-k="style.ornaments.scale"></label>
-          <label class="tog">Rose des vents<input type="checkbox" data-k="style.ornaments.compass"></label>
-          <label class="tog">Graduations (latitude et longitude)<input type="checkbox" data-k="style.ornaments.grid"></label>
-          <h3>Calques</h3>
-          <label class="tog">Parcs et espaces verts<input type="checkbox" data-k="style.layers.parks"></label>
-          <label class="tog">Bâtiments<input type="checkbox" data-k="style.layers.buildings"></label>
-          <label class="tog">Voies ferrées<input type="checkbox" data-k="style.layers.rail"></label>
-          <details class="adv" id="colorsBox">
-            <summary><span>Personnaliser les couleurs</span><small>12 teintes</small><b class="chg" id="chg-colorsBox" hidden></b></summary>
-            <div class="colors" id="colors"></div>
-          </details>
-          <label class="tog mt8">Mention complète des sources sur l'affiche<input type="checkbox" data-k="style.attribution"></label>
-          <p class="hint">« © OpenStreetMap » (et « © OpenMapTiles » avec le moteur Vectoriel GPU) reste toujours inscrit : les licences ODbL et CC-BY l'exigent.</p>
-</div>
+        <div id="look-paper-root"></div>
+<div class="maponly" id="mapLookSection"><div id="look-map-root"></div></div>
         <h3 id="hTextLayout">Mise en page</h3>
         <p class="hint">Sur la carte ou sur une illustration chargée, une plaque (cartouche, bandeau, étiquette, capsule, cachet) garde les lettres lisibles.</p>
         <div class="chips mb8" id="textPresets" role="group" aria-label="Mises en page prêtes"></div>

@@ -111,7 +111,7 @@ function EditedPlace() {
   </div>;
 }
 
-/** Note « Sans effet… » avec son bouton (même règle que src/ui/dependent-settings.ts) */
+/** Note « Sans effet… » avec son bouton (règle des réglages dépendants, § 6.1 du dossier technique) */
 function DepNote({text, label, onClick}: {text: string; label: string; onClick: () => void}) {
   return <p class="depnote"><span>{text} </span><button type="button" class="lnk" onClick={onClick}>{label}</button></p>;
 }

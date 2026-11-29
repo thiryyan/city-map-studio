@@ -105,7 +105,7 @@ function LineOrder({show}: {show: Record<string, boolean>}) {
   </>;
 }
 
-/** Notes sur les réglages empêchés par un autre choix (même règle que src/ui/dependent-settings.ts) */
+/** Notes sur les réglages empêchés par un autre choix (règle des réglages dépendants, § 6.1 du dossier technique) */
 function Notes() {
   revision.value;
   const T = doc.style.typography, lay = doc.style.layout, name = (LAYOUTS.find(x => x[0] === lay) || [, lay])[1] as string, map = doc.kind === 'map';

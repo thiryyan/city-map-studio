@@ -51,6 +51,18 @@ test('ambiance, thème et police changent l\'affiche et s\'annulent', async ({pa
   expect(await poster(page)).toBe(p0);
   await expect(page.locator('#bRedo')).toBeEnabled();
 
+  // Réglages de la carte (composants de L'allure) : effet, calque masqué et note « Sans effet » avec son bouton
+  await tab(page, 'look'); await more(page, 'look');
+  await page.getByLabel('Eau hachurée').check();
+  await expect.poll(() => st('st.style.effects.hatch')).toBe(true);
+  await page.locator('input[data-k="style.layers.buildings"]').uncheck();
+  await page.getByLabel('Bâtiments en contour').check();
+  await expect(page.getByText('Sans effet : le calque « Bâtiments » est masqué.')).toBeVisible();
+  await page.getByRole('button', {name: 'Afficher les bâtiments'}).click();
+  await expect.poll(() => st('st.style.layers.buildings')).toBe(true);
+  await page.getByLabel('Halo du souvenir').check();
+  await expect(page.getByLabel('Rayon autour du repère')).toBeVisible();   // le rayon n'apparaît qu'avec le halo ou le quartier
+
   // Inspecteur : en Modifier, un toucher court sur le titre ouvre L'histoire, section Titre (champ du titre au focus)
   await tab(page, 'object');
   await page.locator('#bEdit').click(); await page.waitForTimeout(600);   // le panneau se réduit, l'affiche s'agrandit
