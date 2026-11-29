@@ -23,15 +23,29 @@ import {cancelGrid, loadGrid, VariantGrid} from './step-variants.js';
 import {holdWorker} from '../view/export-worker.js';
 import {warmVariants} from '../features/variants-grid.js';
 import {generateVariants} from '../features/variants.js';
+import {addPlace, removePlace} from '../features/series-session.js';
+import {toast} from '../core/dom.js';
 
 type ExStep = 1 | 2 | 3 | 4;
 const isOpen = signal(false), exStep = signal<ExStep>(1), picked = signal('');
+/** « full » : les quatre gestes ; « add » : ajouter un lieu à la Série ouverte (lieu, puis titre et date) */
+const mode = signal<'full' | 'add'>('full');
+let added: string | null = null;
+const TITLES_ADD: Record<number, string> = {1: 'Où est ce nouveau lieu ?', 2: 'Titre et date de cette affiche'};
 const TITLES: Record<ExStep, string> = {1: 'Où cela s’est-il passé ?', 2: 'Quel titre, quelle date ?', 3: 'Laquelle vous plaît ?', 4: 'Prête à imprimer'};
 
 /** Ouvre le parcours (premier lancement, étape L'histoire) */
-export function openExpress(): void { exStep.value = 1; picked.value = ''; isOpen.value = true; openDialog('express'); }
+export function openExpress(m: 'full' | 'add' = 'full'): void {
+  if (m === 'add') { added = addPlace(); if (!added) return; } else added = null;
+  mode.value = m; exStep.value = 1; picked.value = ''; isOpen.value = true; openDialog('express');
+}
 /** « Plus tard » : ferme le parcours ; l'affiche garde ce qui a été fait, le parcours complet reprend */
-export function closeExpress(): void { cancelGrid(); isOpen.value = false; closeDialog('express'); }
+export function closeExpress(): void {
+  cancelGrid(); isOpen.value = false; closeDialog('express');
+  if (mode.value === 'add' && added) { removePlace(added); added = null; toast('Ajout annulé'); }   // « Annuler » : l'affiche ajoutée est retirée
+}
+/** Fin de l'ajout d'un lieu : l'affiche reste dans la Série */
+function finishAdd(): void { added = null; isOpen.value = false; closeDialog('express'); toast('Lieu ajouté à la Série'); }
 
 function Place() {
   const v = searchView.value, [text, setText] = useState(''), warn = envWarning.value;
@@ -84,16 +98,17 @@ function Output() {
 
 function Express() {
   if (!isOpen.value) return null;
-  const n = exStep.value;
+  const n = exStep.value, add = mode.value === 'add', total = add ? 2 : 4;
   return <div class="express-box">
-    <p class="ex-count" id="express-count">Geste {n} sur 4</p>
-    <div class="ex-dots" aria-hidden="true">{[1, 2, 3, 4].map(i => <i key={i} class={i <= n ? 'on' : ''} />)}</div>
-    <h2 id="express-title">{TITLES[n]}</h2>
+    <p class="ex-count" id="express-count">{add ? 'Lieu' : 'Geste'} {n} sur {total}</p>
+    <div class="ex-dots" aria-hidden="true">{Array.from({length: total}, (_, i) => <i key={i} class={i + 1 <= n ? 'on' : ''} />)}</div>
+    <h2 id="express-title">{add ? TITLES_ADD[n] : TITLES[n]}</h2>
     <div class="ex-body">{n === 1 ? <Place /> : n === 2 ? <Texts /> : n === 3 ? <Looks /> : <Output />}</div>
     <div class="ex-foot">
-      <button type="button" class="btn" id="ex-later" onClick={closeExpress}>Plus tard</button>
-      {n === 1 && <button type="button" class="btn pri" id="ex-next" onClick={() => { exStep.value = 2; }}>Garder le lieu actuel</button>}
-      {n === 2 && <button type="button" class="btn pri" id="ex-next" onClick={() => { exStep.value = 3; }}>Continuer</button>}
+      <button type="button" class="btn" id="ex-later" onClick={closeExpress}>{add ? 'Annuler' : 'Plus tard'}</button>
+      {n === 1 && <button type="button" class="btn pri" id="ex-next" onClick={() => { exStep.value = 2; }}>{add ? 'Garder ce lieu' : 'Garder le lieu actuel'}</button>}
+      {n === 2 && (add ? <button type="button" class="btn pri" id="ex-add" onClick={finishAdd}>Ajouter à la Série</button>
+      : <button type="button" class="btn pri" id="ex-next" onClick={() => { exStep.value = 3; }}>Continuer</button>)}
       {n === 3 && <button type="button" class="btn" id="ex-skip" onClick={() => { exStep.value = 4; }}>Passer</button>}
       {n === 4 && <button type="button" class="btn pri" id="ex-export" onClick={() => { closeExpress(); showTab('object'); void exportPoster(); }}>Exporter l’affiche</button>}
     </div>
@@ -105,9 +120,9 @@ export function mountExpress(): void {
   dlgCancel.express = closeExpress;
   render(<Express />, document.getElementById('express-root')!);
 }
-export const expressState = {isOpen, exStep, openExpress, closeExpress};
+export const expressState = {isOpen, exStep, mode, openExpress, closeExpress};
 
 /** Bouton « Créer en quatre gestes » (premier lancement, L'histoire) */
 export function ExpressButton({id, class: cls = 'btn wide'}: {id: string; class?: string}) {
-  return <button type="button" class={cls} id={id} onClick={openExpress}>Créer en quatre gestes</button>;
+  return <button type="button" class={cls} id={id} onClick={() => openExpress()}>Créer en quatre gestes</button>;
 }

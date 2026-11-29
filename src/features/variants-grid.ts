@@ -60,24 +60,30 @@ async function composeOnPage(d: PosterDoc, W: number, H: number, maps: HTMLCanva
 /** Précharge les polices du Worker pour les variantes d'un document (ouverture de l'étape L'allure) */
 export const warmVariants = (base: PosterDoc, variants: Variant[]) => warmWorker([base, ...variants.map(v => applyVariant(base, v))]).catch(() => {});
 
-/** Lance le rendu des vignettes ; `onThumb(i, bitmap)` reçoit chacune dès qu'elle est prête (le bitmap appartient à l'appelant) */
+/** Lance le rendu des vignettes des Variantes ; `onThumb(i, bitmap)` reçoit chacune dès qu'elle est prête (le bitmap appartient à l'appelant) */
 export function startGrid(base: PosterDoc, variants: Variant[], onThumb: (i: number, bm: ImageBitmap) => void, width = THUMB_W): GridRun {
+  return startThumbs(variants.map(v => applyVariant(base, v)), variants.map(v => v.needsOwnMap), base, onThumb, width, 'variantes-grille');
+}
+
+/** Rend des documents en vignettes, un par un, dans l'ordre : ceux qui partagent la carte de `shared` d'abord (une seule carte GPU), puis ceux
+ *  qui ont la leur (`own[i]`). Séries : chaque affiche a ses lieux, donc sa carte (`shared` = null, `own` partout vrai). */
+export function startThumbs(docs: PosterDoc[], own: boolean[], shared: PosterDoc | null, onThumb: (i: number, bm: ImageBitmap) => void, width = THUMB_W, perfKey = 'vignettes'): GridRun {
   let cancelled = false;
   const run = async (): Promise<GridStats> => {
-    const [W, H] = thumbSize(base, width), docs = variants.map(v => applyVariant(base, v));
-    const gpu = ui.engine === 'maplibre' && base.kind !== 'illustration', t0 = performance.now(), stats: GridStats = {thumbs: 0, firstMs: 0, totalMs: 0, gpuRenders: 0, mapsCreated: 0, mapsReused: 0, cancelled: false};
-    const order = [...variants.keys()].sort((a, b) => Number(variants[a].needsOwnMap) - Number(variants[b].needsOwnMap) || a - b);   // cartes partagées d'abord
-    let shared: HTMLCanvasElement[] | null = null;
+    const [W, H] = thumbSize(docs[0] ?? shared!, width);
+    const gpu = ui.engine === 'maplibre' && docs.some(d => d.kind !== 'illustration'), t0 = performance.now(), stats: GridStats = {thumbs: 0, firstMs: 0, totalMs: 0, gpuRenders: 0, mapsCreated: 0, mapsReused: 0, cancelled: false};
+    const order = [...docs.keys()].sort((a, b) => Number(own[a]) - Number(own[b]) || a - b);   // cartes partagées d'abord
+    let shareCvs: HTMLCanvasElement[] | null = null;
     if(gpu) mlReuse(true);
     try{
       for(const i of order){
         if(cancelled) break;
         let cvs: HTMLCanvasElement[] = [], maps: ImageBitmap[] = [];
-        if(gpu){
-          if(variants[i].needsOwnMap){ cvs = await mapsOf(docs[i], W, H); stats.gpuRenders += cvs.length; }
-          else{ if(!shared){ shared = await mapsOf(base, W, H); stats.gpuRenders += shared.length; } cvs = shared; }
-          if(cancelled){ release(variants[i].needsOwnMap ? cvs : null); break; }
-          maps = await toBitmaps(cvs); if(variants[i].needsOwnMap) release(cvs);
+        if(gpu && docs[i].kind !== 'illustration'){
+          if(own[i] || !shared){ cvs = await mapsOf(docs[i], W, H); stats.gpuRenders += cvs.length; }
+          else{ if(!shareCvs){ shareCvs = await mapsOf(shared, W, H); stats.gpuRenders += shareCvs.length; } cvs = shareCvs; }
+          if(cancelled){ release(own[i] || !shared ? cvs : null); break; }
+          maps = await toBitmaps(cvs); if(own[i] || !shared) release(cvs);
         }
         let bm: ImageBitmap;
         if(workerAvailable()) bm = (await thumbsInWorker([docs[i]], W, H, [maps]))[0];
@@ -87,11 +93,11 @@ export function startGrid(base: PosterDoc, variants: Variant[], onThumb: (i: num
         stats.thumbs++; onThumb(i, bm);
       }
     } finally {
-      release(shared);
+      release(shareCvs);
       if(gpu){ const r = mlReuse(false); stats.mapsCreated = r.created; stats.mapsReused = r.reused; }
     }
     stats.totalMs = Math.round(performance.now() - t0); stats.cancelled = cancelled;
-    if(!cancelled) perf.add('variantes-grille', stats.totalMs, `${stats.thumbs} vignettes ${W} × ${H}, première en ${stats.firstMs} ms, ${stats.gpuRenders} rendu(s) GPU (${stats.mapsCreated} carte(s) créée(s), ${stats.mapsReused} réutilisée(s))`);
+    if(!cancelled) perf.add(perfKey, stats.totalMs, `${stats.thumbs} vignettes ${W} × ${H}, première en ${stats.firstMs} ms, ${stats.gpuRenders} rendu(s) GPU (${stats.mapsCreated} carte(s) créée(s), ${stats.mapsReused} réutilisée(s))`);
     return stats;
   };
   return {cancel: () => { cancelled = true; }, done: run()};

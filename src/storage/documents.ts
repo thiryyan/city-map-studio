@@ -24,6 +24,9 @@ type HistRec = {id?: string; cur: string; past: string[]; future: string[]};
 const SAVES_MAX = 40;
 const records = new Map<string, PosterRecord>();   // miroir de « documents »
 let currentId = '', ready = false, histT = 0, saveT = 0;
+/** Série ouverte (#127) : tant qu'elle l'est, le document en cours est une affiche de la Série ; l'affiche courante de l'utilisateur n'est
+ *  ni écrasée ni enregistrée (la Série s'enregistre elle-même, src/storage/series.ts) et l'historique est rangé sous « series:<id> » */
+let slot = '';
 
 const readPref = (): string => { try { return localStorage.getItem(prefKey('currentId')) || ''; } catch { return ''; } };
 const writePref = (id: string) => { try { localStorage.setItem(prefKey('currentId'), id); } catch { /* sans localStorage */ } };
@@ -51,7 +54,7 @@ const currentRecord = (): PosterRecord | undefined => records.get(currentId);
 
 /** Enregistre l'affiche en cours (une seule écriture : son enregistrement) */
 function saveCurrent(){
-  if (!ready) return;
+  if (!ready || slot) return;
   const now = new Date().toISOString(), prev = records.get(currentId);
   const rec: PosterRecord = {id: currentId, name: prev?.name ?? '', savedAt: prev?.savedAt ?? now, updatedAt: now, ...(prev?.thumbnail ? {thumbnail: prev.thumbnail} : {}), doc: JSON.parse(JSON.stringify(doc))};
   records.set(currentId, rec);
@@ -126,6 +129,7 @@ function saveHistory(){
 }
 function flushHistory(){
   clearTimeout(histT);
+  if (slot) { if (hist.cur) { trimHistory(); dbPut('history', `series:${slot}`, histRecord(`series:${slot}`)).catch(() => {}); } return; }
   if (ready && currentId && hist.cur) { trimHistory(); dbPut('history', currentId, histRecord()).catch(() => {}); }
 }
 /** Historique relu, s'il correspond à l'affiche relue (sinon il est abandonné) */
@@ -144,10 +148,26 @@ on('state:save', saveState);
 on('state:commit', () => { cancelSave(); saveCurrent(); });
 on('history:changed', saveHistory);
 
+// ---------- Série ouverte (#127) ----------
+/** Entre dans une Série (`id`) ou en sort (''), après avoir enregistré l'affiche courante et son historique */
+function setSeriesSlot(id: string){ if (id && !slot) { saveCurrent(); flushHistory(); } else if (slot) flushHistory(); slot = id; }
+/** Historique rangé pour une Série, s'il existe */
+async function seriesHistory(id: string): Promise<HistRec | null> {
+  try { const h = await dbGet<HistRec>('history', `series:${id}`); return h && typeof h.cur === 'string' && Array.isArray(h.past) && Array.isArray(h.future) ? h : null; } catch { return null; }
+}
+/** Affiche courante de l'utilisateur et son historique, à reprendre en quittant une Série */
+async function currentPoster(): Promise<{doc: PosterDoc; history: HistRec | null} | null> {
+  const r = records.get(currentId); if (!r) return null;
+  let history: HistRec | null = null;
+  try { const h = await dbGet<HistRec>('history', currentId); if (h && typeof h.cur === 'string' && Array.isArray(h.past) && Array.isArray(h.future)) history = h; } catch { /* sans historique */ }
+  try { return {doc: parseDoc(r.doc), history}; } catch { return null; }
+}
+const inSeries = () => slot;
+
 /** Façade de test : dernier document enregistré de l'affiche en cours (JSON) */
 const savedCurrent = (): string | null => { const r = records.get(currentId); return r ? JSON.stringify(r.doc) : null; };
 /** Façade de test : affiches nommées */
 const savedList = (): PosterRecord[] => savedPosters();
 
-export {adoptHistory, cancelSave, copyCurrentAs, currentIdOf, currentRecord, deletePoster, flushHistory, loadStorage, nameCurrent, openPoster, posterById, putPoster, replacePosterWithCurrent, saveCurrent, savedCurrent, savedList, savedPosters, SAVES_MAX, saveState, swapHistory};
+export {currentPoster, inSeries, seriesHistory, setSeriesSlot, adoptHistory, cancelSave, copyCurrentAs, currentIdOf, currentRecord, deletePoster, flushHistory, loadStorage, nameCurrent, openPoster, posterById, putPoster, replacePosterWithCurrent, saveCurrent, savedCurrent, savedList, savedPosters, SAVES_MAX, saveState, swapHistory};
 export type {HistRec, PosterRecord};

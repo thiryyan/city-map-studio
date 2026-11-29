@@ -34,6 +34,8 @@ import {mountPlace} from '../ui/step-place.js';
 import {mountLook} from '../ui/step-look.js';
 import {mountObject} from '../ui/step-object.js';
 import {lastGrid, mountVariants, variantsState} from '../ui/step-variants.js';
+import {mountSeriesBar} from '../ui/series-panel.js';
+import {initSeries} from '../features/series-session.js';
 import {expressState, mountExpress} from '../ui/express.js';
 import {adoptVariant} from '../features/adopt-variant.js';
 import {mountPickers} from '../ui/look-pickers.js';
@@ -98,10 +100,11 @@ useLive(doc, ui);   // le rendu (src/render) suit l'état vivant : il ne lit rie
 async function boot(){
   // Affiche en cours, Mes affiches et historique relus d'IndexedDB (après la migration unique des données cms3.*, #118)
   const stored=await loadStorage();
+  await initSeries();   // Séries enregistrées (#127)
   if(stored.doc) replaceState(stored.doc);
   initWelcome(!!stored.doc);
   makeReactive(ui); makeReactive(IS);   // champs lisibles comme des signals (src/core/reactive.ts)
-  mountStory(); mountKindNote(); mountPlace(); mountLook(); mountVariants(); mountExpress(); mountObject(); mountAbout(); mountWelcome(); mountImageColors(); mountDialogContents(); mountPickers(); mountIllustration(); mountTextLayout(); buildUI(); bindFields(); initInspector(); initIllustration(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
+  mountStory(); mountKindNote(); mountPlace(); mountLook(); mountVariants(); mountExpress(); mountSeriesBar(); mountObject(); mountAbout(); mountWelcome(); mountImageColors(); mountDialogContents(); mountPickers(); mountIllustration(); mountTextLayout(); buildUI(); bindFields(); initInspector(); initIllustration(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
   updateConsentInfo();
   dlgCancel.consent=declineConsent; initDialogs();
   showEnvWarning();

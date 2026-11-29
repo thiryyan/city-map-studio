@@ -355,7 +355,7 @@ h3 .opt{text-transform:none;letter-spacing:0;font-weight:400}
 .posgrid button.on{border-color:var(--acc);color:var(--txt);box-shadow:inset 0 0 0 1px var(--acc)}
 #app[data-mode=illustration] #banner{display:none}   /* bandeau de la carte (injoignable, données) : sans objet sans carte */
 /* Carte + illustration : compositions, zone de prise de la vignette */
-.compos{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.compos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .compos button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);cursor:pointer;font-weight:500;min-height:44px}
 .compos button small{color:var(--mut);font-weight:400;font-size:.75rem;text-align:center}
 .compos button.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
@@ -517,3 +517,12 @@ dialog.modal.express .box{width:100%;max-width:560px;margin:0 auto;border-radius
 .ex-body{flex:1}.ex-body .f{display:flex;flex-direction:column;gap:4px;margin:10px 0}
 .ex-foot{display:flex;justify-content:space-between;gap:8px;padding-top:12px;position:sticky;bottom:0;background:var(--bg)}
 .ex-foot .pri{flex:1}
+
+/* Séries (#127) */
+.series-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 12px;background:#2a2418;border-bottom:1px solid var(--acc);font-size:.8125rem}
+.series-bar-t{flex:1 1 140px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.series-notice{flex:1 0 100%;margin:0;padding:4px 0 2px;color:var(--acc2)}
+.series-items{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.sitem{display:flex;flex-direction:column;gap:4px;align-items:stretch}.sitem .vthumb{width:100%}.sitem.on .vthumb{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.sname{font-size:.8125rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sname small{color:var(--mut)}
+.sbtns{display:flex;gap:4px;flex-wrap:wrap}.series-progress progress{width:100%;height:8px;margin:4px 0}
