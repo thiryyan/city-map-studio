@@ -41,6 +41,9 @@ describe('affiches de référence', () => {
       newHashes[s.name] = hash; await (commands as any).writeFixture(fileOf(s.name), cv.toDataURL('image/png').split(',')[1]);
       await (commands as any).writeFixture('refs/hashes.json', toBase64(JSON.stringify(newHashes, null, 1) + '\n')); return;
     }
+    // Écart : l'image obtenue est écrite dans refs/actual/ (ignorée par git ; artefact de la CI) pour la comparer à la référence
+    const dump = () => (commands as any).writeFixture(`refs/actual/${slug(s.name)}.png`, cv.toDataURL('image/png').split(',')[1]);
+    if (hash !== (hashes as Record<string, string>)[s.name]) await dump();
     expect(hash, `empreinte pleine taille de « ${s.name} » (${W} × ${H})`).toBe((hashes as Record<string, string>)[s.name]);
     const url = refs['./' + fileOf(s.name)];
     expect(url, `référence absente : ${fileOf(s.name)} (UPDATE_REFS=1 pour la créer)`).toBeTruthy();
@@ -49,6 +52,7 @@ describe('affiches de référence', () => {
     let differing = 0;
     for (let i = 0; i < want.data.length; i += 4)
       if (want.data[i] !== got.data[i] || want.data[i + 1] !== got.data[i + 1] || want.data[i + 2] !== got.data[i + 2] || want.data[i + 3] !== got.data[i + 3]) differing++;
+    if (differing) await dump();
     expect(differing, `${differing} pixels différents de ${fileOf(s.name)}`).toBe(0);
   });
 });
