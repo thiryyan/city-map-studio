@@ -158,24 +158,7 @@
     </div>
   </aside>
 </div>
-<dialog class="modal sheet" id="about" aria-labelledby="aboutTitle"><div class="box">
-  <h2 id="aboutTitle">À propos et dépannage</h2>
-          <div id="about-engine-root"></div>
-          <button class="btn wide mt10" id="bDiag" type="button">Diagnostiquer la connexion</button>
-          <p class="hint" id="consentInfo"></p>
-          <div class="diag" id="diag"></div>
-          <h3>Taille du texte de l'interface</h3>
-          <div class="row"><span class="uisz" role="group" aria-label="Taille du texte de l'interface"><button type="button" id="bUiSmaller" aria-label="Réduire le texte de l'interface">A−</button><button type="button" id="bUiLarger" aria-label="Agrandir le texte de l'interface">A+</button></span><span class="hint grow" id="uiScaleTxt">100 %</span></div>
-          <p class="hint">Propre à cet appareil ; « Réinitialiser » n'y touche pas.</p>
-          <p class="hint" id="appVersion">Version : –</p>
-          <h3>Mesures de performance</h3>
-          <p class="hint">Temps relevés sur cet appareil depuis l'ouverture de la page, comparés aux budgets de l'application. Rien n'est envoyé : copiez-les pour les partager.</p>
-          <div class="diag" id="perfOut" aria-live="polite"></div>
-          <button class="btn wide mt10" id="bPerfVariants" type="button">Essayer les Variantes (9 vignettes, deux fois)</button>
-          <button class="btn wide mt10" id="bPerfCopy" type="button">Copier les mesures</button>
-        <p class="credit">Données © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a> (ODbL) · Tuiles <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · Rendu MapLibre GL · Géocodage Nominatim</p>
-  <button class="btn wide mt10" id="aboutClose" type="button">Fermer</button>
-</div></dialog>
+<dialog class="modal sheet" id="about" aria-labelledby="aboutTitle"><div class="box" id="about-root"></div></dialog>
 <dialog class="modal sheet" id="consent" aria-labelledby="consentTitle"><div class="box">
   <h2 id="consentTitle">Afficher la carte ?</h2>
   <p>Le fond de carte vient d'<b>OpenFreeMap</b> : l'afficher lui transmet votre adresse IP. Rien d'autre n'est envoyé, ni cookie ni mesure d'audience.</p>
@@ -194,6 +177,6 @@
 </div></dialog>
 
 <!-- Application : module ES (src/app/main.ts), réuni en un script par le build (scripts/build.mjs) ; site servi en http(s), GitHub Pages compris -->
-<script src="js/app.5a319a38cf.js"></script>
+<script src="js/app.f84274d454.js"></script>
 </body>
 </html>
