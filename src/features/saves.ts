@@ -63,9 +63,11 @@ function saveThumb(){
 const defaultSaveName=()=>[doc.texts.title,doc.texts.names].map(s=>(s||'').trim()).filter(Boolean).join(' · ')||'Mon affiche';
 /** Enregistre l'affiche courante dans Mes affiches. Sans nom encore, elle reçoit celui-ci ; une affiche du même nom est remplacée
  *  par la courante (elle devient l'affiche courante, historique compris) ; sinon c'est une copie, désormais courante. */
-async function saveCurrent(name: string){
+async function saveCurrent(name: string, confirmed=false){
   name=(name||'').trim().slice(0,80)||defaultSaveName();
   const list=loadSaves(), same=list.find(x=>x.name.toLowerCase()===name.toLowerCase()), cur=currentRecord(), thumb=saveThumb();
+  if(same && same.id!==currentIdOf() && !confirmed){ replaceAsk.value=name; return false; }   // remplacer une autre affiche : confirmation d'abord
+  replaceAsk.value=null;
   if(!same && list.length>=SAVES_MAX){ toast(`${SAVES_MAX} affiches au plus : supprimez-en une d'abord`,true); return false; }
   try{
     if(same && same.id===currentIdOf()) await nameCurrent(name,thumb);
@@ -143,13 +145,15 @@ async function importConfigFile(file: File){
 const LAYOUT_NAME=(k: string)=>(LAYOUTS.find(l=>l[0]===k)||[,''])[1];
 /** Mes affiches enregistrées : signal lu par la liste de l'étape L'objet (src/ui/object-panels.tsx) */
 export const savesState=signal<Save[]>([]);
+/** Nom déjà pris par une autre affiche : le remplacement attend une confirmation (composant Saves) */
+export const replaceAsk=signal<string|null>(null);
 function renderSaves(){ savesState.value=loadSaves(); }
 /** Mes affiches : section Sauvegarde de l'onglet Export (nom proposé, liste à jour, champ du nom sélectionné) */
 function openSaves(){ saveNameDraft.value=defaultSaveName(); renderSaves(); showTab('object'); setTimeout(()=>{ panelScroll.to(document.getElementById('savesTitle')); document.getElementById('saveName')?.focus({preventScroll:true}); },50); }
 function initSaves(){
   renderSaves();
   on('tab:export',()=>{ if(!saveNameDraft.value.trim()) saveNameDraft.value=defaultSaveName(); renderSaves(); });
-  addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase()==='s'){ e.preventDefault(); void saveCurrent(defaultSaveName()); } });
+  addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase()==='s'){ e.preventDefault(); void saveCurrent(defaultSaveName()).then(ok=>{ if(!ok && replaceAsk.value) openSaves(); }); } });
 }
 
 export {BAK_MAX_BYTES, CFG_MAX_BYTES, configOf, defaultSaveName, deleteSave, downloadBackup, downloadConfig, downloadJson, importConfigFile, initSaves, LAYOUT_NAME, loadSaves, normSave, openSaves, renderSaves, restoreSave, saveCurrent, savedState, SAVES_MAX, saveThumb, THUMB_RE};

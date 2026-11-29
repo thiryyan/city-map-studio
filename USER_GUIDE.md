@@ -867,7 +867,7 @@ mur au choix (blanc cassé, sauge, terracotta, béton, nuit). L'image se téléc
 
 * **Enregistrer** : la configuration complète de l'affiche est gardée dans le navigateur, avec une vignette. Le nom
   proposé reprend le titre et les noms. **Ctrl + S** (⌘ + S) enregistre l'affiche en cours, depuis n'importe quel
-  onglet. Enregistrer donne son nom à l'affiche en cours ; sous un nom existant, l'affiche du même nom est remplacée ;
+  onglet. Enregistrer donne son nom à l'affiche en cours ; sous le nom d'une autre affiche, une confirmation est demandée avant de la remplacer ;
   sous un autre nom, l'affiche est copiée. 40 affiches au plus. Chaque affiche a son propre enregistrement et son
   propre historique.
 * **Restaurer** ouvre une affiche enregistrée : elle devient l'affiche en cours, et « Annuler » revient sur ses propres

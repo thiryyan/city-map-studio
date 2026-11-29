@@ -107,3 +107,20 @@ test('relecture : réglage modifié listé, réinitialisé par partie ; « Tout 
   await expect(page.locator('#bReset')).toHaveText('Tout réinitialiser');
   expect(pageErrors).toEqual([]);
 });
+
+test('Mes affiches : remplacer une autre affiche demande confirmation', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  await tab(page, 'object');
+  const save = async (n: string) => { await page.locator('#saveName').fill(n); await page.locator('#saveForm button[type=submit]').click(); };
+  await save('Un'); await save('Deux');   // « Deux » est une copie, désormais en cours
+  await expect(page.locator('#savesList .save')).toHaveCount(2);
+  await save('un');   // le nom d'une AUTRE affiche : rien n'est remplacé sans accord
+  await expect(page.locator('#replaceAsk')).toBeVisible();
+  await expect(page.locator('#savesList .save')).toHaveCount(2);
+  await page.locator('#bReplaceNo').click(); await expect(page.locator('#replaceAsk')).toHaveCount(0);
+  await expect(page.locator('#savesList .save')).toHaveCount(2);
+  await save('un'); await page.locator('#bReplaceYes').click();
+  await expect(page.locator('#replaceAsk')).toHaveCount(0);
+  await expect(page.locator('#savesList .save')).toHaveCount(2);   // « Deux » a pris la place de « Un » : toujours deux affiches, et le nom saisi est repris
+  expect(pageErrors).toEqual([]);
+});

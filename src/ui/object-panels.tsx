@@ -6,7 +6,7 @@ import {parts, revision} from '../core/doc/store.js';
 import {exportBlocked, exportResult, includeImages, saveNameDraft, shareUrl} from '../core/ui-signals.js';
 import {exportPoster} from '../features/export.js';
 import {shareLink} from '../features/share.js';
-import {LAYOUT_NAME, deleteSave, downloadBackup, downloadConfig, importConfigFile, restoreSave, saveCurrent, savesState} from '../features/saves.js';
+import {LAYOUT_NAME, deleteSave, downloadBackup, downloadConfig, importConfigFile, replaceAsk, restoreSave, saveCurrent, savesState, SAVES_MAX} from '../features/saves.js';
 import {THEMES} from '../content/config.js';
 import {changesPanel} from './changes.js';
 import {resetAll} from './panel.js';
@@ -73,14 +73,18 @@ function SaveItem({e}: {e: ReturnType<typeof savesState.peek>[number]}) {
 
 /** Mes affiches : enregistrer, restaurer, télécharger, supprimer ; fichier de configuration */
 export function Saves() {
-  const list = savesState.value, name = saveNameDraft.value;
+  const list = savesState.value, name = saveNameDraft.value, ask = replaceAsk.value;
   return <>
     <h2 class="sec" id="savesTitle">Mes affiches</h2>
     <p class="hint">Enregistrez la configuration de l'affiche (lieu, cadrage, textes, style, effets) pour la retrouver plus tard. Les affiches restent dans ce navigateur ; téléchargez-les en fichier pour les garder ailleurs ou les ouvrir sur un autre appareil. Les données importées (moteur Fichier) ne sont pas incluses.</p>
     <form id="saveForm" class="row" onSubmit={e => { e.preventDefault(); void saveCurrent(name); }}>
       <input type="text" id="saveName" class="grow" maxLength={80} aria-label="Nom de l'affiche à enregistrer" placeholder="Nom de l'affiche" autocomplete="off" value={name}
-        onInput={e => { saveNameDraft.value = (e.currentTarget as HTMLInputElement).value; }} />
+        onInput={e => { saveNameDraft.value = (e.currentTarget as HTMLInputElement).value; replaceAsk.value = null; }} />
       <button class="btn pri" type="submit">Enregistrer</button></form>
+    {ask && <div class="depnote" role="alertdialog" aria-labelledby="replaceMsg" id="replaceAsk"><span id="replaceMsg">Une autre affiche s'appelle déjà « {ask} ». La remplacer par l'affiche en cours ?</span>
+      <button type="button" class="btn sm on" id="bReplaceYes" onClick={() => { void saveCurrent(ask, true); }}>Remplacer</button>
+      <button type="button" class="btn sm" id="bReplaceNo" onClick={() => { replaceAsk.value = null; }}>Annuler</button></div>}
+    {list.length >= SAVES_MAX - 5 && <p class="hint" id="savesLimit" role="status">{list.length >= SAVES_MAX ? `Limite atteinte : ${SAVES_MAX} affiches. Supprimez-en une pour en enregistrer une autre.` : `${list.length} affiches sur ${SAVES_MAX} : la limite approche. Téléchargez ou supprimez celles dont vous n'avez plus besoin.`}</p>}
     <ul class="saves" id="savesList" aria-label="Affiches enregistrées">{list.map(e => <SaveItem key={e.id} e={e} />)}</ul>
     <p class="hint" id="savesEmpty" hidden={list.length > 0}>Aucune affiche enregistrée pour l'instant. Astuce : Ctrl + S (⌘ + S) enregistre l'affiche en cours.</p>
   </>;

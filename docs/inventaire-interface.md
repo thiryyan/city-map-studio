@@ -185,7 +185,7 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 - [x] Fichier exporté : PNG / PDF — `fileSeg`
 - [x] Exporter l'affiche HD (dimensions, DPI) — `bExport`, `exportDims`, `exportDpi`
 - [x] Résultat de l'export : aperçu, informations, Télécharger, Partager, Masquer — `result`, `resImg`, `resInfo`, `resDl`, `resShare`, `resClose`
-- [x] Mes affiches : nom, Enregistrer, liste (ouvrir, renommer, copier, supprimer), liste vide — `saveForm`, `saveName`, `savesList`, `savesEmpty`
+- [x] Mes affiches : nom, Enregistrer, liste (ouvrir, renommer, copier, supprimer), liste vide, confirmation avant de remplacer une autre affiche, avertissement à l'approche de la limite de 40 — `saveForm`, `saveName`, `savesList`, `savesEmpty`, `replaceAsk`, `savesLimit`
 
 ### Plus de réglages (P)
 
