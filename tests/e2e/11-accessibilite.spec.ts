@@ -42,6 +42,7 @@ test('accessibilité : noms accessibles, identifiants uniques, contraste, sur le
   const problems: string[] = [];
   for (const s of STEPS) {
     await page.locator(`#tb-${s}`).click();
+    await page.evaluate(n => document.querySelectorAll<HTMLDetailsElement>(`#tab-${n} details`).forEach(d => { d.open = true; }), s);   // contrôler aussi le contenu des sections repliables
     const found = await page.evaluate(audit);
     problems.push(...found.map(f => `[${s}] ${f}`));
   }

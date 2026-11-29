@@ -8,6 +8,7 @@ import {exportPoster} from '../features/export.js';
 import {shareLink} from '../features/share.js';
 import {LAYOUT_NAME, deleteSave, downloadBackup, downloadConfig, importConfigFile, replaceAsk, restoreSave, saveCurrent, savesState, SAVES_MAX} from '../features/saves.js';
 import {THEMES} from '../content/config.js';
+import {Fold} from './components/section.js';
 import {changesPanel} from './changes.js';
 import {resetAll} from './panel.js';
 import {STEPS} from './state.js';
@@ -17,8 +18,7 @@ export function Review() {
   parts.style.value; parts.places.value; parts.output.value; parts.illustration.value; revision.value;
   const L = changesPanel.list(), [sure, setSure] = useState(false), timer = useRef(0);
   const label = (id: string) => STEPS.find(s => s.id === id)?.label ?? id;
-  return <>
-    <h2 class="sec" id="h-changes">Relecture : ce qui a changé</h2>
+  return <Fold id="fold-review" headId="h-changes" title="Relecture : ce qui a changé" current={L.length ? `${L.length} partie${L.length > 1 ? 's' : ''} modifiée${L.length > 1 ? 's' : ''}` : 'Aucune modification'}>
     <p class="hint" id="changes-hint">Réglages qui s'écartent des valeurs par défaut, par partie (le lieu, le cadrage et vos textes ne sont jamais comptés). « Voir » ouvre le réglage ; « Réinitialiser » ne rétablit que cette partie, et « Annuler » revient en arrière.</p>
     <ul class="changes" id="changes-list" aria-labelledby="h-changes">
       {L.map(({g, items}) => <li key={g.id}>
@@ -31,7 +31,7 @@ export function Review() {
     <p class="hint" id="changes-empty" hidden={L.length > 0}>Aucun réglage modifié : l'affiche suit les valeurs par défaut.</p>
     <button class={'btn wide' + (sure ? ' confirm' : '')} id="btn-reset" type="button" title="Revenir à tous les réglages par défaut, lieu et textes compris"
       onClick={() => { clearTimeout(timer.current); if (!sure) { setSure(true); timer.current = window.setTimeout(() => setSure(false), 4000); return; } setSure(false); resetAll(); }}>{sure ? 'Confirmer ?' : 'Tout réinitialiser'}</button>
-  </>;
+  </Fold>;
 }
 
 /** Bouton d'export : bloqué tant que l'illustration n'est pas importée */
@@ -74,8 +74,7 @@ function SaveItem({e}: {e: ReturnType<typeof savesState.peek>[number]}) {
 /** Mes affiches : enregistrer, restaurer, télécharger, supprimer ; fichier de configuration */
 export function Saves() {
   const list = savesState.value, name = saveNameDraft.value, ask = replaceAsk.value;
-  return <>
-    <h2 class="sec" id="saves-title">Mes affiches</h2>
+  return <Fold id="fold-saves" headId="saves-title" title="Mes affiches" current={list.length ? `${list.length} enregistrée${list.length > 1 ? 's' : ''}` : 'Aucune'}>
     <p class="hint">Enregistrez la configuration de l'affiche (lieu, cadrage, textes, style, effets) pour la retrouver plus tard. Les affiches restent dans ce navigateur ; téléchargez-les en fichier pour les garder ailleurs ou les ouvrir sur un autre appareil. Les données importées (moteur Fichier) ne sont pas incluses.</p>
     <form id="save-form" class="row" onSubmit={e => { e.preventDefault(); void saveCurrent(name); }}>
       <input type="text" id="save-name" class="grow" maxLength={80} aria-label="Nom de l'affiche à enregistrer" placeholder="Nom de l'affiche" autocomplete="off" value={name}
@@ -87,7 +86,7 @@ export function Saves() {
     {list.length >= SAVES_MAX - 5 && <p class="hint" id="saves-limit" role="status">{list.length >= SAVES_MAX ? `Limite atteinte : ${SAVES_MAX} affiches. Supprimez-en une pour en enregistrer une autre.` : `${list.length} affiches sur ${SAVES_MAX} : la limite approche. Téléchargez ou supprimez celles dont vous n'avez plus besoin.`}</p>}
     <ul class="saves" id="saves-list" aria-label="Affiches enregistrées">{list.map(e => <SaveItem key={e.id} e={e} />)}</ul>
     <p class="hint" id="saves-empty" hidden={list.length > 0}>Aucune affiche enregistrée pour l'instant. Astuce : Ctrl + S (⌘ + S) enregistre l'affiche en cours.</p>
-  </>;
+  </Fold>;
 }
 
 /** Fichiers et lien partagé (Plus de réglages) : configuration de l'affiche en cours, sauvegarde complète, illustrations incluses, lien */

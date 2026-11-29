@@ -218,7 +218,7 @@ Aucun. Toute commande retirée est inscrite ici avec sa justification, puis vali
 
 Les commandes existent toutes ; ces écarts de **place** par rapport au tableau de l'issue (#126) sont connus, à valider ou à corriger avant la fusion :
 
-- Étape 3 : les sections « Gabarit » et « Typographie » sont repliables (ouvertes par défaut, état replié mémorisé).
+- Sections repliables, comme « Thème » (repliées par défaut, choix courant rappelé sur la ligne, état déplié mémorisé) : Gabarit et Typographie (étape 3), Style du repère (étape 2), Rendu, Relecture et Mes affiches (étape 4).
 - Type d'affiche (Carte, Illustration, Carte + illustration) : en tête de l'étape 1, avec rappel et « Changer » en tête de l'étape 3 (#130, option C choisie par le propriétaire).
 - Format : les quatre formats (A4, A3, 50 × 70 cm, 10 × 15 cm) et l'aperçu au mur sont visibles à l'étape 4 (décision du propriétaire), au lieu de « Plus de réglages ». Sous « Plus de réglages » : zone de sécurité affichée à l'écran, fichier de configuration, sauvegarde de toutes les affiches, illustrations dans les fichiers, partage par lien.
 - Illustration : retouches, filtre et qualité d'impression restent dans la section Illustration de l'étape 3 (essentiel), au lieu de « Plus de réglages ».

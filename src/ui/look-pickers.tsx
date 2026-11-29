@@ -18,6 +18,7 @@ import {loadFonts} from '../render/fonts.js';
 import {saveState} from '../storage/documents.js';
 import {changed, drawTexture, scheduleOver} from '../view/preview.js';
 import {thumb} from '../view/thumbnails.js';
+import {Fold} from './components/section.js';
 import {ChoiceGrid} from './components/choice-grid.js';
 import {ColorField} from './components/color-field.js';
 import {colorChanged} from './panel.js';
@@ -55,6 +56,12 @@ export function Layouts() {
   const cur = parts.style.value.layout;
   return <ChoiceGrid id="layouts" label="Gabarits" value={cur} onChange={setLayout}
     choices={LAYOUTS.map(([k, n]) => ({value: k, label: n, thumb: <Thumb on="look" draw={cv => thumb(cv, {'style.layout': k})} />}))} />;
+}
+
+/** Gabarit : section repliable, le gabarit courant rappelé sur la ligne */
+export function LayoutFold() {
+  const cur = parts.style.value.layout;
+  return <Fold id="fold-layout" headId="h-layout" title="Gabarit" current={(LAYOUTS.find(l => l[0] === cur) || [, cur])[1] as string}><Layouts /></Fold>;
 }
 
 /** Thème : section repliée par défaut (état mémorisé, cms:themeOpen), catégories et cartes de thèmes ; avertissement de contraste */
@@ -125,6 +132,17 @@ export function Duos() {
   </>;
 }
 
+/** Typographie : section repliable (duos de polices), le duo courant rappelé sur la ligne */
+export function TypoFold() {
+  const ty = parts.style.value.typography; revision.value;
+  const duo = DUOS.find(([, , ft, fx]) => fx === ty.font && (ty.fontTitle || ty.font) === ft);
+  const cur = textStyle().vint ? 'Vintage' : duo ? duo[1] : 'Personnalisée';
+  return <Fold id="fold-typo" headId="h-typo" title="Typographie" current={cur}>
+    <p class="hint">Les duos accordent la police du titre et celle du texte ; Vintage met le titre en capitales condensées.</p>
+    <Duos />
+  </Fold>;
+}
+
 /** Police du titre et du texte, par catégories */
 export function Fonts() {
   const ty = parts.style.value.typography, [cat, setCat] = useState(''); revision.value;
@@ -182,7 +200,7 @@ export function MarkerColors() {
 
 /** Monte les sélecteurs dans leurs emplacements (index.html) */
 export function mountPickers(): void {
-  for (const [id, C] of [['look-ambiances-root', Ambiances], ['look-theme-root', ThemeBox], ['look-layouts-root', Layouts], ['look-duos-root', Duos],
+  for (const [id, C] of [['look-ambiances-root', Ambiances], ['look-theme-root', ThemeBox], ['look-layouts-root', LayoutFold], ['look-duos-root', TypoFold],
     ['look-textures-root', Textures], ['look-fonts-root', Fonts]] as const)
     render(<C />, document.getElementById(id)!);
 }

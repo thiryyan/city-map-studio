@@ -34,3 +34,16 @@ export function MoreSettings({step, summary = 'Plus de réglages', detail, count
     {children}
   </details>;
 }
+
+/** Section repliable, comme « Thème » : repliée par défaut, le choix courant rappelé sur la ligne (`current`), état déplié mémorisé par
+ *  appareil (`cms:fold:<id>`, ou `memoryKey`). `headId` : identifiant du titre, cible des renvois de la relecture et de l'inspecteur
+ *  (qui rouvrent la section qui contient la cible). */
+export function Fold({id, title, current, headId, memoryKey, children}: {id: string; title: string; current?: string; headId?: string; memoryKey?: string; children?: ComponentChildren}) {
+  const ref = useRef<HTMLDetailsElement>(null), key = memoryKey ?? `cms:fold:${id}`;
+  useEffect(() => { try { if (localStorage.getItem(key) === '1' && ref.current) ref.current.open = true; } catch (_) { /* sans localStorage */ } }, []);
+  return <details class="adv fold" id={id} ref={ref}
+    onToggle={e => { try { (e.currentTarget as HTMLDetailsElement).open ? localStorage.setItem(key, '1') : localStorage.removeItem(key); } catch (_) { /* sans localStorage */ } }}>
+    <summary><span id={headId}>{title}</span>{current && <small id={`${id}-cur`}>{current}</small>}</summary>
+    {children}
+  </details>;
+}

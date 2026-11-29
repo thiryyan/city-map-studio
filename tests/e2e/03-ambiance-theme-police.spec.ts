@@ -90,19 +90,40 @@ test('ambiance, thème et police changent l\'affiche et s\'annulent', async ({pa
   expect(pageErrors).toEqual([]);
 });
 
-test('L\'allure : Gabarit et Typographie se replient, l\'état est gardé après rechargement', async ({page, pageErrors}) => {
+test('Sections repliables : repliées par défaut, choix rappelé sur la ligne, état gardé après rechargement', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
-  await tab(page, 'look');
-  for (const id of ['fold-layout', 'fold-typo']) await expect(page.locator(`#${id}`)).toHaveJSProperty('open', true);   // ouverts par défaut
+  await tab(page, 'look', {folded: true});
+  for (const id of ['fold-layout', 'fold-typo']) await expect(page.locator(`#${id}`)).toHaveJSProperty('open', false);   // comme « Thème »
+  await expect(page.locator('#fold-layout-cur')).not.toBeEmpty();   // le gabarit courant est rappelé sur la ligne
+  await expect(page.locator('#fold-typo-cur')).not.toBeEmpty();
+  await expect(page.locator('#look-duos-root .duos')).toBeHidden();
   await page.locator('#fold-typo > summary').click();
-  await expect(page.locator('#fold-typo')).toHaveJSProperty('open', false);
-  await expect(page.locator('#look-duos-root')).toBeHidden();
-  await expect(page.locator('#fold-layout')).toHaveJSProperty('open', true);
+  await expect(page.locator('#look-duos-root .duos')).toBeVisible();
+  // Le choix de la section ouverte se répercute sur son rappel
+  await page.locator('#fold-layout > summary').click();
+  const before = await page.locator('#fold-layout-cur').textContent();
+  await page.locator('#layouts button:not(.on)').first().click();
+  await expect(page.locator('#fold-layout-cur')).not.toHaveText(before!);
   await page.reload();
   await page.waitForFunction(() => !!(window as any).__cms?.doc && document.getElementById('poster'));
-  await tab(page, 'look');
-  await expect(page.locator('#fold-typo')).toHaveJSProperty('open', false);
-  await page.locator('#fold-typo > summary').click();
-  await expect(page.locator('#look-duos-root')).toBeVisible();
+  await tab(page, 'look', {folded: true});
+  await expect(page.locator('#fold-typo')).toHaveJSProperty('open', true);   // l'état déplié est mémorisé
+  // Étape 2 et étape 4
+  await tab(page, 'place', {folded: true});
+  await expect(page.locator('#fold-marker')).toHaveJSProperty('open', false);
+  await expect(page.locator('#fold-marker-cur')).not.toBeEmpty();
+  await tab(page, 'object', {folded: true});
+  for (const id of ['fold-render', 'fold-review', 'fold-saves']) await expect(page.locator(`#${id}`)).toHaveJSProperty('open', false);
+  await expect(page.locator('#fold-render-cur')).toContainText('A4');
+  await page.locator('#fold-render > summary').click();
+  await expect(page.locator('#format-seg')).toBeVisible();
+  // Une section repliée contenant la cible est rouverte : « Voir » (relecture) ouvre « Style du repère » à l'étape Le lieu
+  await tab(page, 'place'); await page.evaluate(() => { document.querySelector<HTMLElement>('#marks .card[data-v=pin]')!.click(); });
+  await expect.poll(() => page.evaluate(() => (window as any).__cms.doc.style.markerStyle)).toBe('pin');
+  await page.evaluate(() => { (document.getElementById('fold-marker') as HTMLDetailsElement).open = false; });
+  await tab(page, 'object'); 
+  await page.getByRole('button', {name: /^Voir : Repère/}).click();
+  await expect(page.getByRole('tab', {name: 'Le lieu'})).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#fold-marker')).toHaveJSProperty('open', true);
   expect(pageErrors).toEqual([]);
 });

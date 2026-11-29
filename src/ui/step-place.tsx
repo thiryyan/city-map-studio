@@ -13,13 +13,13 @@ import {toast} from '../core/dom.js';
 import {fitRoute} from '../features/gpx.js';
 import {setLayout} from '../features/presets.js';
 import {goTo} from '../features/places.js';
-import {PRESETS} from '../content/config.js';
+import {MARKERS, PRESETS} from '../content/config.js';
 import {dms} from '../core/geo/geo.js';
 import {setOsmData} from '../map/map-state.js';
 import {nearestPlace, knownPlaces, type NearPlace} from './panel-coords.js';
 import {saveState} from '../storage/documents.js';
 import {changed, drawUnder, redrawAll, setActivePlace} from '../view/preview.js';
-import {MoreSettings} from './components/section.js';
+import {Fold, MoreSettings} from './components/section.js';
 import {Segmented} from './components/segmented.js';
 import {Slider} from './components/slider.js';
 import {Toggle} from './components/toggle.js';
@@ -142,13 +142,14 @@ export function StepPlace() {
     <h3 class="maponly">Cadrage</h3>
     <Slider class="maponly" id="zoom" outId="out-zoom" label="Zoom" min={10} max={18} step={0.1} value={pl.zoom} format={v => v.toFixed(1)} onInput={setZoom} />
     <div class="maponly" id="marker-section">
-      <h3 id="h-marker">Style du repère</h3>
-      <MarkerCards />
-      <Segmented id="fill-seg" label="Remplissage du repère" value={st.markerFill ? '1' : '0'} onChange={v => { update(s => (s.style.markerFill = v === '1')); changed({cards: true}); }}
-        options={[{value: '1', label: 'Plein'}, {value: '0', label: 'Contour'}]} />
-      <Slider id="slider-msize" outId="out-msize" dataK="style.markerSize" label="Taille" min={10} max={300} step={5} value={st.markerSize} format={v => v + ' %'} onInput={v => setField('style.markerSize', v)} />
-      <Slider id="slider-mop" outId="out-mop" dataK="style.markerOpacity" label="Opacité" min={0.2} max={1} step={0.05} value={st.markerOpacity} format={v => Math.round(v * 100) + ' %'} onInput={v => setField('style.markerOpacity', v)} />
-      <MarkerColors />
+      <Fold id="fold-marker" headId="h-marker" title="Style du repère" current={(MARKERS.find(m => m[0] === st.markerStyle) || [, st.markerStyle])[1] as string}>
+        <MarkerCards />
+        <Segmented id="fill-seg" label="Remplissage du repère" value={st.markerFill ? '1' : '0'} onChange={v => { update(s => (s.style.markerFill = v === '1')); changed({cards: true}); }}
+          options={[{value: '1', label: 'Plein'}, {value: '0', label: 'Contour'}]} />
+        <Slider id="slider-msize" outId="out-msize" dataK="style.markerSize" label="Taille" min={10} max={300} step={5} value={st.markerSize} format={v => v + ' %'} onInput={v => setField('style.markerSize', v)} />
+        <Slider id="slider-mop" outId="out-mop" dataK="style.markerOpacity" label="Opacité" min={0.2} max={1} step={0.05} value={st.markerOpacity} format={v => Math.round(v * 100) + ' %'} onInput={v => setField('style.markerOpacity', v)} />
+        <MarkerColors />
+      </Fold>
     </div>
     <MoreSettings step="place" detail="lieux multiples, itinéraire, ciel du jour J" forceOpen={moreActive('place')}>
       <div class="maponly" id="multi-section">

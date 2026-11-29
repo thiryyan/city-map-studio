@@ -9,7 +9,7 @@ import {EXPORT_MAX_DPI} from '../content/config.js';
 import {exportSpec} from '../core/geo/geo.js';
 import {parts} from '../core/doc/store.js';
 import {setFileType, setFormat, setOrient} from '../features/presets.js';
-import {MoreSettings} from './components/section.js';
+import {Fold, MoreSettings} from './components/section.js';
 import {Segmented} from './components/segmented.js';
 import {ExportButton, ExportResultView, FilesAndShare, Review, Saves} from './object-panels.js';
 
@@ -24,8 +24,8 @@ function Render() {
     + (e.dpi < EXPORT_MAX_DPI ? ' — résolution abaissée pour rester dans la limite de mémoire des images de cet appareil ; amplement suffisante vue à distance.' : '.')
     + (pdf ? " Document PDF à la taille exacte d'impression (image JPEG haute qualité)." : ' Image PNG sans perte.')
     + (e.key === '10x15' ? ' Tirage photo : sans marge de fond perdu, au format exact de 10 × 15 cm.' : '');
-  return <>
-    <h2 class="sec" id="h-render">Rendu</h2>
+  const fmt = ({a4: 'A4', a3: 'A3', '50x70': '50 × 70 cm', '10x15': '10 × 15 cm'} as Record<string, string>)[o.format] ?? o.format;
+  return <Fold id="fold-render" headId="h-render" title="Rendu" current={`${fmt} · ${o.orientation === 'landscape' ? 'Paysage' : 'Portrait'} · ${pdf ? 'PDF' : 'PNG'}`}>
     <h3>Format d'impression</h3>
     <Segmented id="format-seg" label="Format d'impression" value={o.format} onChange={setFormat}
       options={[{value: 'a4', label: 'A4'}, {value: 'a3', label: 'A3'}, {value: '50x70', label: '50 × 70 cm'}, {value: '10x15', label: '10 × 15 cm'}]} />
@@ -34,7 +34,7 @@ function Render() {
     <h3>Fichier exporté</h3>
     <Segmented id="file-seg" label="Fichier exporté" value={o.fileType} onChange={setFileType} options={[{value: 'png', label: 'Image PNG'}, {value: 'pdf', label: 'Document PDF'}]} />
     <p class="hint" id="format-hint" aria-live="polite">{hint}</p>
-  </>;
+  </Fold>;
 }
 
 
