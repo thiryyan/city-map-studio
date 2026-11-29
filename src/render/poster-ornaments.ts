@@ -1,6 +1,6 @@
 /* City Map Studio — Rendu de l'affiche : halo du souvenir, ornements cartographiques (échelle, rose des vents, graduations), mention des sources (extrait de render/poster.ts, #119). */
 import {D2R, focusRadius, project, unproject, worldSize, type Rect, type View} from '../core/geo/geo.js';
-import {st} from '../core/scene.js';
+import {doc, ui} from '../core/scene.js';
 import {Ctx, MapView} from './poster-types.js';
 import {hexA, paint} from './poster-paint.js';
 import {drawText} from './poster-text.js';
@@ -8,7 +8,7 @@ import {drawText} from './poster-text.js';
 // ---------- Autour du repère ----------
 /** Halo du souvenir : la ville se dissout dans le papier en s'éloignant du lieu */
 export function drawHalo(ctx: Ctx, r: Rect, view: MapView){
-  const q=project(view.marker.lat,view.marker.lon,r,view), R=focusRadius(r.w), pc=hexA(st.colors.paper);
+  const q=project(view.marker.lat,view.marker.lon,r,view), R=focusRadius(r.w), pc=hexA(doc.style.colors.paper);
   const g=ctx.createRadialGradient(q.x,q.y,R*0.8,q.x,q.y,R*2.6);
   g.addColorStop(0,pc(0)); g.addColorStop(0.45,pc(0.6)); g.addColorStop(1,pc(0.95));
   ctx.fillStyle=g; ctx.fillRect(r.x,r.y,r.w,r.h);
@@ -20,9 +20,9 @@ const NICE_MIN=[0.25,0.5,1,2,5,10,15,30,60,120];
 /** Mètres par pixel au centre d'une vue (cadre de largeur w) */
 export const metersPerPx=(view: View,w: number)=>40075016.686*Math.cos(view.center.lat*D2R)/worldSize(w,view.zoom);
 /** Plaque de papier semi-opaque sous un ornement (lisible sur la carte) */
-function plate(ctx: Ctx,x: number,y: number,w: number,h: number){ ctx.save(); ctx.fillStyle=hexA(st.colors.paper)(0.86); ctx.fillRect(x,y,w,h); ctx.restore(); }
+function plate(ctx: Ctx,x: number,y: number,w: number,h: number){ ctx.save(); ctx.fillStyle=hexA(doc.style.colors.paper)(0.86); ctx.fillRect(x,y,w,h); ctx.restore(); }
 export function drawOrnaments(ctx: Ctx, r: Rect, view: MapView, U: number, first: boolean){
-  const o=st.orn||{}, c=st.colors, ink=paint(c.text); if(!o.scale && !o.compass && !o.grid) return;
+  const o=doc.style.ornaments||{}, c=doc.style.colors, ink=paint(c.text); if(!o.scale && !o.compass && !o.grid) return;
   const sh=r.shape, cx=r.x+r.w/2;
   if(o.grid) drawGraticule(ctx,r,view,U,!sh);
   if(o.scale){
@@ -44,7 +44,7 @@ export function drawOrnaments(ctx: Ctx, r: Rect, view: MapView, U: number, first
 }
 /** Rose des vents à huit pointes, nord marqué */
 function drawCompass(ctx: Ctx,x: number,y: number,R: number,U: number){
-  const c=st.colors, ink=paint(c.text);
+  const c=doc.style.colors, ink=paint(c.text);
   ctx.save(); ctx.fillStyle=hexA(c.paper)(0.86); ctx.beginPath(); ctx.arc(x,y,R*1.42,0,7); ctx.fill();
   ctx.strokeStyle=ink; ctx.lineWidth=0.0008*U; ctx.lineJoin='round';
   ctx.beginPath(); ctx.arc(x,y,R*0.62,0,7); ctx.stroke(); ctx.beginPath(); ctx.arc(x,y,R*1.12,0,7); ctx.stroke();
@@ -61,7 +61,7 @@ const dmsShort=(v: number,pos: string,neg: string)=>{ const a=Math.abs(v), d=Mat
 /** Graduations : méridiens et parallèles à pas rond, fins et pâles ; repères et valeurs au bord d'un cadre rectangulaire */
 function drawGraticule(ctx: Ctx,r: Rect,view: MapView,U: number,ticks: boolean){
   const nw=unproject(r.x,r.y,r,view), se=unproject(r.x+r.w,r.y+r.h,r,view), span=(se.lon-nw.lon)*60;
-  const step=NICE_MIN.find(s=>span/s<=5)||120, deg=step/60, c=st.colors, fs=0.0095*U, tl=0.012*U;
+  const step=NICE_MIN.find(s=>span/s<=5)||120, deg=step/60, c=doc.style.colors, fs=0.0095*U, tl=0.012*U;
   const lons=[], lats=[];
   for(let v=Math.ceil(nw.lon/deg)*deg; v<se.lon; v+=deg) lons.push(v);
   for(let v=Math.ceil(se.lat/deg)*deg; v<nw.lat; v+=deg) lats.push(v);
@@ -79,10 +79,10 @@ function drawGraticule(ctx: Ctx,r: Rect,view: MapView,U: number,ticks: boolean){
   for(const v of lats){ const y=project(v,view.center.lon,r,view).y; drawText(ctx,dmsShort(v,'N','S'),r.x+tl+0.004*U,y-0.004*U,{size:fs,align:'left',color:c.text}); }
 }
 
-/** Mention de l'affiche : minimale (toujours), complète si st.attribution */
+/** Mention de l'affiche : minimale (toujours), complète si doc.style.attribution */
 export function attributionText(sky: boolean){
-  const gpu=st.engine==='maplibre';
-  if(!st.attribution) return '© OpenStreetMap'+(gpu?' · © OpenMapTiles':'');
+  const gpu=ui.engine==='maplibre';
+  if(!doc.style.attribution) return '© OpenStreetMap'+(gpu?' · © OpenMapTiles':'');
   return '© contributeurs OpenStreetMap'+(gpu?' · OpenFreeMap © OpenMapTiles':'')+(sky?' · Ciel : d3-celestial (XHIP)':'');
 }
 

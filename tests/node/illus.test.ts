@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { load, ev } from './load.js';
 
 const ctx = await load(['src/content/config.ts', 'src/map/maplibre-loader.ts', 'src/services/geocoder.ts', 'src/core/doc/state.ts', 'src/core/geo/geo.ts', 'src/render/layout.ts', 'src/core/scene.ts', 'src/core/scene.ts', 'src/core/illustration-state.ts', 'src/render/illustration-image.ts', 'src/render/illustration-text.ts', 'src/render/illustration-draw.ts', 'src/storage/illustration-images.ts', 'src/features/illustration-prompt.ts', 'src/ui/illustration-hits.ts', 'src/ui/illustration-text.ts', 'src/ui/illustration.ts']);
-ev(ctx, 'useLive(st, ui)');   // le rendu suit l'état vivant (src/render/scene.ts, #119)
+ev(ctx, 'useLive(doc, ui)');   // le rendu suit l'état vivant (src/render/scene.ts, #119)
 const J = (expr: string): any => JSON.parse(JSON.stringify(ev(ctx, expr)));
-const S = (patch: string) => `Object.assign(structuredClone(DEFAULT_STATE), ${patch})`;
+const S = (patch: string) => `D(${patch})`;
 
 test('qualité d\'impression : 1696 × 2528 px → A4 bonne, A3 juste, 50 × 70 insuffisante', () => {
   const q = J(`quality(${S('{}')},1696,2528)`);
@@ -14,11 +14,11 @@ test('qualité d\'impression : 1696 × 2528 px → A4 bonne, A3 juste, 50 × 70 
 });
 
 test('qualité : zoom (ppp divisés), image entière (côté le moins contraint), agrandissement ×2 (lissage crédité)', () => {
-  const z = J(`quality(${S("{illus:{...DEFAULT_STATE.illus,zoom:200}}")},1696,2528)`);
+  const z = J(`quality(${S('{illustration:{zoom:200}}')},1696,2528)`);
   assert.equal(z[0].dpi, 103);
-  const c = J(`quality(${S("{illus:{...DEFAULT_STATE.illus,fit:'contain'}}")},1696,2528)`);
+  const c = J(`quality(${S("{illustration:{fit:'contain'}}")},1696,2528)`);
   assert.equal(c[0].dpi, 216);
-  const u = J(`quality(${S("{illus:{...DEFAULT_STATE.illus,upscale:true}}")},1696,2528)`);
+  const u = J(`quality(${S('{illustration:{upscale:true}}')},1696,2528)`);
   assert.deepEqual(u.map(f => f.grade), ['ok', 'ok', 'bad', 'ok']);
 });
 
@@ -38,7 +38,7 @@ test('placement : remplir, contenir, zoom et décalage', () => {
 });
 
 test('retouches : neutres par défaut, luminosité, aplats', () => {
-  const px = (I: string, rgb: string) => J(`Array.from(processPixels(new Uint8ClampedArray([${rgb},255]), adjust({...DEFAULT_STATE.illus, ...${I}})).slice(0,3))`);
+  const px = (I: string, rgb: string) => J(`Array.from(processPixels(new Uint8ClampedArray([${rgb},255]), adjust({...DEFAULT_DOC.illustration, ...${I}})).slice(0,3))`);
   assert.deepEqual(px('{}', '10,128,250'), [10, 128, 250]);
   assert.deepEqual(px('{bright:50}', '100,100,100'), [150, 150, 150]);
   assert.deepEqual(px('{flat:true}', '30,100,240'), [51, 102, 255]);
@@ -53,7 +53,7 @@ test('prompt : interdictions, ville, format, zone du titre, choix imposés, pist
   assert.match(p, /portrait, proportions 1:1,414 \(A4\)/);
   assert.match(p, /EN HAUT \(environ 25 %/);
   assert.match(p, /moment de la journée, saison ou événement, palette/);
-  const q = ev(ctx, `buildPrompt(${S("{orient:'landscape',format:'50x70',illusText:{...DEFAULT_STATE.illusText,pos:'bd'},illus:{...DEFAULT_STATE.illus,prompt:{pistes:['Château royal','La Loire'],moment:'nuit',saison:'hiver',palette:'photo',lang:'fr'}}}")})`);
+  const q = ev(ctx, `buildPrompt(${S("{output:{orientation:'landscape',format:'50x70'},style:{typography:{illusText:{pos:'bottom-right'}}},illustration:{prompt:{hints:['Château royal','La Loire'],moment:'night',season:'winter',palette:'photo',lang:'fr'}}}")})`);
   assert.match(q, /paysage, proportions 7:5/);
   assert.match(q, /4000 px/);
   assert.match(q, /EN BAS \(environ 25 % de la hauteur\), plutôt à droite/);
@@ -61,39 +61,40 @@ test('prompt : interdictions, ville, format, zone du titre, choix imposés, pist
   assert.match(q, /IMPOSÉ : moment de la journée : nuit ; saison : hiver ; je te fournirai une photo/);
   assert.match(q, /en partant des pistes ci-dessus/);
   assert.match(q, /questions : éléments à inclure ou à éviter, point de vue\./);
-  const e = ev(ctx, `buildPrompt(${S("{illus:{...DEFAULT_STATE.illus,prompt:{...DEFAULT_STATE.illus.prompt,lang:'en',moment:'couchant'}}}")})`);
+  const e = ev(ctx, `buildPrompt(${S("{illustration:{prompt:{lang:'en',moment:'sunset'}}}")})`);
   assert.match(e, /^ABSOLUTE RULE/);
   assert.match(e, /FIXED: time of day: sunset\./);
   assert.match(e, /portrait, aspect ratio 1:1\.414 \(A4\)/);
 });
 
 test('prompt sans titre : « la ville choisie »', () => {
-  const p = ev(ctx, `buildPrompt(${S("{texts:{...DEFAULT_STATE.texts,title:'  '}}")})`);
+  const p = ev(ctx, `buildPrompt(${S("{texts:{title:'  '}}")})`);
   assert.match(p, /illustration de la ville choisie,/);
 });
 
-test('normState : mode et réglages de l\'illustration validés', () => {
-  const n = J(`normState({mode:'illus',illus:{zoom:150,ox:5,bright:-80,prompt:{pistes:['  Port   de pêche ','Port de pêche',7]}},illusText:{pos:'bd',shadow:'',color:'#abcdef'}})`);
-  assert.equal(n.mode, 'illus');
-  assert.equal(n.illus.zoom, 150); assert.equal(n.illus.ox, 1); assert.equal(n.illus.bright, -50);
-  assert.deepEqual(n.illus.prompt.pistes, ['Port de pêche']);
-  assert.equal(n.illusText.pos, 'bd'); assert.equal(n.illusText.shadow, ''); assert.equal(n.illusText.color, '#abcdef');
-  assert.equal(J("normState({})").mode, 'map');
+test('normDoc : type d\'affiche et réglages de l\'illustration validés', () => {
+  const n = J(`normDoc({kind:'illustration',illustration:{zoom:150,ox:0.5,bright:-30,prompt:{hints:['  Port   de pêche ','Port de pêche',7]}},style:{typography:{illusText:{pos:'bottom-right',shadow:'',color:'#abcdef'}}}})`);
+  assert.equal(n.kind, 'illustration');
+  assert.equal(n.illustration.zoom, 150); assert.equal(n.illustration.ox, 0.5); assert.equal(n.illustration.bright, -30);
+  assert.deepEqual(n.illustration.prompt.hints, ['Port de pêche']);
+  assert.equal(n.style.typography.illusText.pos, 'bottom-right'); assert.equal(n.style.typography.illusText.shadow, ''); assert.equal(n.style.typography.illusText.color, '#abcdef');
+  assert.equal(J('normDoc({})').kind, 'map');
+  assert.equal(J("normDoc({illustration:{bright:-80}})").illustration.bright, 0);   // hors bornes : valeur par défaut
 });
 
-test('normState : référence de l\'illustration (empreinte SHA-256) validée', () => {
+test('normDoc : référence de l\'illustration (empreinte SHA-256) validée', () => {
   const ok = 'ab'.repeat(32);
-  assert.deepEqual(J(`normState({illus:{img:{ref:'${ok}',name:'blois.png',w:1696.4,h:2528,extra:1}}}).illus.img`), { ref: ok, name: 'blois.png', w: 1696, h: 2528 });
+  assert.deepEqual(J(`normDoc({illustration:{img:{ref:'${ok}',name:'blois.png',w:1696.4,h:2528,extra:1}}}).illustration.img`), { ref: ok, name: 'blois.png', w: 1696, h: 2528 });
   for (const bad of ["{ref:'AB'.repeat(32)}", "{ref:'ab'.repeat(31)}", "{ref:'<script>'}", "'x'", '42'])
-    assert.equal(J(`normState({illus:{img:${bad}}}).illus.img`), null, bad);
-  assert.equal(J(`normState({illus:{img:{ref:'${ok}',name:'x'.repeat(500),w:-5,h:1e9}}}).illus.img.name.length`), 120);
-  assert.deepEqual(J(`(({w,h})=>[w,h])(normState({illus:{img:{ref:'${ok}',w:-5,h:1e9}}}).illus.img)`), [1, 100000]);
+    assert.equal(J(`normDoc({illustration:{img:${bad}}}).illustration.img`), null, bad);
+  assert.equal(J(`normDoc({illustration:{img:{ref:'${ok}',name:'x'.repeat(500),w:5,h:1000}}}).illustration.img.name.length`), 120);
+  assert.equal(J(`normDoc({illustration:{img:{ref:'${ok}',w:-5,h:1e9}}}).illustration.img`), null);   // dimensions hors bornes : pas d'image
 });
 
 test('Carte + illustration : prompt et zone de l\'illustration selon la composition', () => {
-  const med = S("{mode:'mix',mix:{compo:'med',shape:'arch',pos:'centre'}}"), vig = S("{mode:'mix',mix:{compo:'vig',shape:'circle',pos:'bas'}}");
+  const med = S("{kind:'map-illustration',illustration:{mix:{compo:'medallion',shape:'arch',pos:'middle'}}}"), vig = S("{kind:'map-illustration',illustration:{mix:{compo:'vignette',shape:'circle',pos:'bottom'}}}");
   const pm = ev(ctx, `buildPrompt(${med})`), pv = ev(ctx, `buildPrompt(${vig})`);
-  assert.match(ev(ctx, `buildPrompt(${S("{format:'10x15'}")})`), /FORMAT : portrait, proportions 2:3, dans la plus haute/);
+  assert.match(ev(ctx, `buildPrompt(${S("{output:{format:'10x15'}}")})`), /FORMAT : portrait, proportions 2:3, dans la plus haute/);
   assert.match(pm, /pour le titre\..*Laisser aussi une zone calme et peu détaillée au centre de l’image.*une arche d’environ 45 %/s);
   assert.match(pv, /petite vignette en forme d’arche/);
   assert.match(pv, /FORMAT : portrait, proportions 3:4/);

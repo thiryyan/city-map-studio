@@ -77,8 +77,8 @@
     <div class="banner" id="updBanner" role="status"><span>Nouvelle version disponible</span><button class="btn sm on" id="bUpdate" type="button">Mettre à jour</button><button class="btn sm" id="bUpdLater" type="button" aria-label="Plus tard">✕</button></div>
     <div class="modes top" id="modeSeg" role="group" aria-label="Type d'affiche">
       <button data-v="map" type="button"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5l5-2 6 2 5-2v12l-5 2-6-2-5 2zM7 3v12M13 5v12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Carte</button>
-      <button data-v="illus" type="button"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="13" cy="7" r="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 15l5-5 4 4 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Illustration</button>
-    <button data-v="mix" type="button"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 9l3-3 3 3 2-2 4 2.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="10" cy="13" r="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Carte + illus.</button>
+      <button data-v="illustration" type="button"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="13" cy="7" r="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 15l5-5 4 4 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Illustration</button>
+    <button data-v="map-illustration" type="button"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 9l3-3 3 3 2-2 4 2.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="10" cy="13" r="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Carte + illus.</button>
     </div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Étapes de création">
       <button data-tab="lieu" class="on" role="tab" id="tb-lieu" aria-controls="tab-lieu" aria-selected="true">Lieu</button>
@@ -166,21 +166,21 @@
         <div id="illusCompo" hidden>
           <h3>Composition</h3>
           <div class="compos" id="compoSeg" role="group" aria-label="Composition de l'affiche">
-            <button data-v="med" type="button"><span class="mini" aria-hidden="true"><i class="il full"></i><i class="mp med"></i></span>Médaillon<small>Illustration en pleine page, carte dans une forme</small></button>
-            <button data-v="vig" type="button"><span class="mini" aria-hidden="true"><i class="mp full"></i><i class="il vig"></i></span>Vignette<small>Carte encadrée, illustration en arche</small></button>
-            <button data-v="hb" type="button"><span class="mini" aria-hidden="true"><i class="il top"></i><i class="mp bot"></i></span>Haut / bas<small>Illustration en haut, carte en bas</small></button>
-            <button data-v="cote" type="button"><span class="mini land" aria-hidden="true"><i class="il left"></i><i class="mp right"></i></span>Côte à côte<small>Affiche en paysage</small></button>
-            <button data-v="fondu" type="button"><span class="mini" aria-hidden="true"><i class="il full"></i><i class="mp fade"></i></span>Fondu<small>La carte émerge de l'illustration</small></button>
+            <button data-v="medallion" type="button"><span class="mini" aria-hidden="true"><i class="il full"></i><i class="mp med"></i></span>Médaillon<small>Illustration en pleine page, carte dans une forme</small></button>
+            <button data-v="vignette" type="button"><span class="mini" aria-hidden="true"><i class="mp full"></i><i class="il vig"></i></span>Vignette<small>Carte encadrée, illustration en arche</small></button>
+            <button data-v="stacked" type="button"><span class="mini" aria-hidden="true"><i class="il top"></i><i class="mp bot"></i></span>Haut / bas<small>Illustration en haut, carte en bas</small></button>
+            <button data-v="side-by-side" type="button"><span class="mini land" aria-hidden="true"><i class="il left"></i><i class="mp right"></i></span>Côte à côte<small>Affiche en paysage</small></button>
+            <button data-v="fade" type="button"><span class="mini" aria-hidden="true"><i class="il full"></i><i class="mp fade"></i></span>Fondu<small>La carte émerge de l'illustration</small></button>
           </div>
           <div id="hbOpts">
             <h3>Partage de l'affiche</h3>
-            <div class="seg" id="mixSplitSeg" role="group" aria-label="Part de l'illustration"><button data-v="half" type="button">Moitié · moitié</button><button data-v="two" type="button">Deux tiers · un tiers</button></div>
+            <div class="seg" id="mixSplitSeg" role="group" aria-label="Part de l'illustration"><button data-v="half" type="button">Moitié · moitié</button><button data-v="two-thirds" type="button">Deux tiers · un tiers</button></div>
           </div>
           <div id="medOpts">
             <h3>Forme de la carte</h3>
             <div class="seg" id="mixShapeSeg" role="group" aria-label="Forme de la carte"><button data-v="circle" type="button">Rond</button><button data-v="heart" type="button">Cœur</button><button data-v="arch" type="button">Arche</button></div>
             <h3>Position de la carte</h3>
-            <div class="seg" id="mixPosSeg" role="group" aria-label="Position de la carte"><button data-v="haut" type="button">Haut</button><button data-v="centre" type="button">Centre</button><button data-v="bas" type="button">Bas</button></div>
+            <div class="seg" id="mixPosSeg" role="group" aria-label="Position de la carte"><button data-v="top" type="button">Haut</button><button data-v="middle" type="button">Centre</button><button data-v="bottom" type="button">Bas</button></div>
           </div>
           <div class="cur mt10"><b>Transmis au prompt</b><span class="mono" id="compoPrompt"></span></div>
           <p class="hint">Couleurs de la carte d'après l'illustration : onglet Style, « Couleurs d'après une image ». Dans l'autre sens, la palette « Thème de l'affiche » de l'étape Prompt transmet à l'IA les couleurs de la carte.</p>
@@ -205,7 +205,7 @@
           <h3>Saison</h3>
           <div class="seg wrap" id="saisonSeg" role="group" aria-label="Saison"></div>
           <h3>Palette</h3>
-          <div class="seg" id="paletteSeg" role="group" aria-label="Palette"><button data-v="ia" type="button">Proposée par l'IA</button><button data-v="theme" type="button">Thème de l'affiche</button><button data-v="photo" type="button">D'une photo</button></div>
+          <div class="seg" id="paletteSeg" role="group" aria-label="Palette"><button data-v="ai" type="button">Proposée par l'IA</button><button data-v="theme" type="button">Thème de l'affiche</button><button data-v="photo" type="button">D'une photo</button></div>
           <h3>Langue du prompt</h3>
           <div class="seg" id="langSeg" role="group" aria-label="Langue du prompt"><button data-v="fr" type="button">Français</button><button data-v="en" type="button">English</button></div>
           <p class="hint" id="promptInfo" aria-live="polite"></p>
@@ -233,20 +233,20 @@
           <div id="illusTools" hidden>
             <h3>Qualité d'impression</h3>
             <ul class="quality" id="illusQuality" aria-label="Qualité d'impression par format"></ul>
-            <label class="tog">Agrandir ×2 dans le navigateur<input type="checkbox" data-k="illus.upscale"></label>
+            <label class="tog">Agrandir ×2 dans le navigateur<input type="checkbox" data-k="illustration.upscale"></label>
             <p class="hint" id="illusRatio"></p>
             <h3 id="hIllusCrop">Cadrage</h3>
             <div class="seg" id="illusFitSeg" role="group" aria-label="Cadrage de l'image"><button data-v="cover" type="button">Remplir l'affiche</button><button data-v="contain" type="button">Image entière</button></div>
-            <div class="slider"><label for="sIllusZoom">Zoom</label><output id="oIllusZoom"></output><input type="range" id="sIllusZoom" data-k="illus.zoom" min="30" max="300" step="5"></div>
+            <div class="slider"><label for="sIllusZoom">Zoom</label><output id="oIllusZoom"></output><input type="range" id="sIllusZoom" data-k="illustration.zoom" min="30" max="300" step="5"></div>
             <div class="row"><p class="hint grow">Glissez l'image sur l'aperçu pour la déplacer.</p><button class="btn sm" type="button" id="bIllusCenter">Recentrer</button></div>
             <h3 id="hIllusFx">Retouches</h3>
-            <div class="slider"><label for="sIllusBright">Luminosité</label><output id="oIllusBright"></output><input type="range" id="sIllusBright" data-k="illus.bright" min="-50" max="50" step="1"></div>
-            <div class="slider"><label for="sIllusContrast">Contraste</label><output id="oIllusContrast"></output><input type="range" id="sIllusContrast" data-k="illus.contrast" min="-50" max="50" step="1"></div>
-            <div class="slider"><label for="sIllusSatur">Saturation</label><output id="oIllusSatur"></output><input type="range" id="sIllusSatur" data-k="illus.satur" min="-50" max="50" step="1"></div>
+            <div class="slider"><label for="sIllusBright">Luminosité</label><output id="oIllusBright"></output><input type="range" id="sIllusBright" data-k="illustration.bright" min="-50" max="50" step="1"></div>
+            <div class="slider"><label for="sIllusContrast">Contraste</label><output id="oIllusContrast"></output><input type="range" id="sIllusContrast" data-k="illustration.contrast" min="-50" max="50" step="1"></div>
+            <div class="slider"><label for="sIllusSatur">Saturation</label><output id="oIllusSatur"></output><input type="range" id="sIllusSatur" data-k="illustration.satur" min="-50" max="50" step="1"></div>
             <h3>Filtre vintage</h3>
             <div class="seg" id="illusVintageSeg" role="group" aria-label="Filtre vintage"><button data-v="none" type="button">Aucun</button><button data-v="light" type="button">Léger</button><button data-v="strong" type="button">Marqué</button></div>
-            <label class="tog">Grain<input type="checkbox" data-k="illus.grain"></label>
-            <label class="tog">Aplats (couleurs réduites)<input type="checkbox" data-k="illus.flat"></label>
+            <label class="tog">Grain<input type="checkbox" data-k="illustration.grain"></label>
+            <label class="tog">Aplats (couleurs réduites)<input type="checkbox" data-k="illustration.flat"></label>
           </div>
         </div>
         <button class="btn next" type="button" data-next="textes">Étape suivante : les textes<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -276,9 +276,9 @@
         </div>
         <h3 id="hPaper">Papier</h3>
         <div class="chips" id="textures"></div>
-        <label class="tog illusonly">Papier jauni sur l'illustration<input type="checkbox" data-k="illus.paper"></label>
-        <label class="tog">Plis d'une carte dépliée<input type="checkbox" data-k="folds"></label>
-        <label class="tog">Dorure (reflets métalliques des textes, filets et repères)<input type="checkbox" data-k="fx.foil"></label>
+        <label class="tog illusonly">Papier jauni sur l'illustration<input type="checkbox" data-k="illustration.paper"></label>
+        <label class="tog">Plis d'une carte dépliée<input type="checkbox" data-k="style.folds"></label>
+        <label class="tog">Dorure (reflets métalliques des textes, filets et repères)<input type="checkbox" data-k="style.effects.foil"></label>
         <details class="adv maponly" id="styleMore">
           <summary><span>Plus de réglages</span><small>gabarit, effets, calques, couleurs</small><b class="chg" id="chg-styleMore" hidden></b></summary>
           <div class="layoutonly">
@@ -287,8 +287,8 @@
           </div>
           <!-- Marge et contour de la forme (#77) : gabarits de la Carte, et compositions de la Carte + illustration où ils agissent -->
           <h3 class="mixonly" id="mixFormH">Mise en page</h3>
-          <div class="slider" id="marginBox"><label for="sMargin">Marge (passe-partout)</label><output id="oMargin"></output><input type="range" id="sMargin" data-k="margin" min="3" max="12" step="0.5"></div>
-          <label class="tog" id="ringTog">Contour de la forme<input type="checkbox" data-k="ring"></label>
+          <div class="slider" id="marginBox"><label for="sMargin">Marge (passe-partout)</label><output id="oMargin"></output><input type="range" id="sMargin" data-k="style.margin" min="3" max="12" step="0.5"></div>
+          <label class="tog" id="ringTog">Contour de la forme<input type="checkbox" data-k="style.ring"></label>
           <p class="hint mixonly" id="mixFormHint"></p>
           <div class="layoutonly">
           <div id="skyBox" hidden>
@@ -298,11 +298,11 @@
             <input type="datetime-local" id="skyWhen" class="dt">
             <label class="f" for="skyTz">Fuseau horaire du lieu</label>
             <select id="skyTz" class="sel"></select>
-            <label class="tog">Constellations<input type="checkbox" data-k="sky.lines"></label>
-            <label class="tog">Grille de repérage<input type="checkbox" data-k="sky.grid"></label>
-            <label class="tog">Lune et sa phase<input type="checkbox" data-k="sky.moon"></label>
-            <label class="tog">Planètes visibles<input type="checkbox" data-k="sky.planets"></label>
-            <label class="tog">Voie lactée<input type="checkbox" data-k="sky.milky"></label>
+            <label class="tog">Constellations<input type="checkbox" data-k="style.sky.lines"></label>
+            <label class="tog">Grille de repérage<input type="checkbox" data-k="style.sky.grid"></label>
+            <label class="tog">Lune et sa phase<input type="checkbox" data-k="style.sky.moon"></label>
+            <label class="tog">Planètes visibles<input type="checkbox" data-k="style.sky.planets"></label>
+            <label class="tog">Voie lactée<input type="checkbox" data-k="style.sky.milky"></label>
           </div>
           </div>
           <h3>Touche d'or</h3>
@@ -313,34 +313,34 @@
             <button class="chip" data-gold="frame">Filets</button>
           </div>
           <h3 id="hTrace">Tracé</h3>
-          <div class="slider"><label for="sStroke">Épaisseur des rues</label><output id="oStroke"></output><input type="range" id="sStroke" data-k="stroke" min="0.5" max="2.5" step="0.05"></div>
-          <div class="slider"><label for="sWater">Mise en valeur des cours d'eau</label><output id="oWater"></output><input type="range" id="sWater" data-k="waterMult" min="0.5" max="3" step="0.1"></div>
+          <div class="slider"><label for="sStroke">Épaisseur des rues</label><output id="oStroke"></output><input type="range" id="sStroke" data-k="style.stroke" min="0.5" max="2.5" step="0.05"></div>
+          <div class="slider"><label for="sWater">Mise en valeur des cours d'eau</label><output id="oWater"></output><input type="range" id="sWater" data-k="style.waterScale" min="0.5" max="3" step="0.1"></div>
           <h3 id="hFx">Effets de tracé</h3>
-          <label class="tog">Eau hachurée<input type="checkbox" data-k="fx.hatch"></label>
-          <label class="tog">Bâtiments en contour<input type="checkbox" data-k="fx.outline"></label>
-          <label class="tog">Trait crayon (rues tracées deux fois, légèrement décalées)<input type="checkbox" data-k="fx.pencil"></label>
-          <label class="tog">Lueur (rues lumineuses, pour les thèmes sombres)<input type="checkbox" data-k="fx.glow"></label>
-          <label class="tog">Lignes d'eau gravées autour des rives<input type="checkbox" data-k="fx.waterlines"></label>
-          <label class="tog">Bâtiments pointillés<input type="checkbox" data-k="fx.dots"></label>
-          <label class="tog">Parcs hachurés<input type="checkbox" data-k="fx.parkHatch"></label>
-          <label class="tog">Surimpression riso (eau imprimée à part, décalée)<input type="checkbox" data-k="fx.riso"></label>
+          <label class="tog">Eau hachurée<input type="checkbox" data-k="style.effects.hatch"></label>
+          <label class="tog">Bâtiments en contour<input type="checkbox" data-k="style.effects.outline"></label>
+          <label class="tog">Trait crayon (rues tracées deux fois, légèrement décalées)<input type="checkbox" data-k="style.effects.pencil"></label>
+          <label class="tog">Lueur (rues lumineuses, pour les thèmes sombres)<input type="checkbox" data-k="style.effects.glow"></label>
+          <label class="tog">Lignes d'eau gravées autour des rives<input type="checkbox" data-k="style.effects.waterlines"></label>
+          <label class="tog">Bâtiments pointillés<input type="checkbox" data-k="style.effects.dots"></label>
+          <label class="tog">Parcs hachurés<input type="checkbox" data-k="style.effects.parkHatch"></label>
+          <label class="tog">Surimpression riso (eau imprimée à part, décalée)<input type="checkbox" data-k="style.effects.riso"></label>
           <h3>Autour du repère</h3>
-          <label class="tog">Halo du souvenir (la ville s'efface autour du lieu)<input type="checkbox" data-k="fx.halo"></label>
-          <label class="tog">Quartier en relief (rues proches à la couleur du repère)<input type="checkbox" data-k="fx.quarter"></label>
-          <div class="slider"><label for="sFocus">Rayon autour du repère</label><output id="oFocus"></output><input type="range" id="sFocus" data-k="focusR" min="10" max="60" step="1"></div>
+          <label class="tog">Halo du souvenir (la ville s'efface autour du lieu)<input type="checkbox" data-k="style.effects.halo"></label>
+          <label class="tog">Quartier en relief (rues proches à la couleur du repère)<input type="checkbox" data-k="style.effects.quarter"></label>
+          <div class="slider"><label for="sFocus">Rayon autour du repère</label><output id="oFocus"></output><input type="range" id="sFocus" data-k="style.focusRadius" min="10" max="60" step="1"></div>
           <h3 id="hOrn">Ornements</h3>
-          <label class="tog">Échelle graphique<input type="checkbox" data-k="orn.scale"></label>
-          <label class="tog">Rose des vents<input type="checkbox" data-k="orn.compass"></label>
-          <label class="tog">Graduations (latitude et longitude)<input type="checkbox" data-k="orn.grid"></label>
+          <label class="tog">Échelle graphique<input type="checkbox" data-k="style.ornaments.scale"></label>
+          <label class="tog">Rose des vents<input type="checkbox" data-k="style.ornaments.compass"></label>
+          <label class="tog">Graduations (latitude et longitude)<input type="checkbox" data-k="style.ornaments.grid"></label>
           <h3>Calques</h3>
-          <label class="tog">Parcs et espaces verts<input type="checkbox" data-k="layers.parks"></label>
-          <label class="tog">Bâtiments<input type="checkbox" data-k="layers.buildings"></label>
-          <label class="tog">Voies ferrées<input type="checkbox" data-k="layers.rail"></label>
+          <label class="tog">Parcs et espaces verts<input type="checkbox" data-k="style.layers.parks"></label>
+          <label class="tog">Bâtiments<input type="checkbox" data-k="style.layers.buildings"></label>
+          <label class="tog">Voies ferrées<input type="checkbox" data-k="style.layers.rail"></label>
           <details class="adv" id="colorsBox">
             <summary><span>Personnaliser les couleurs</span><small>12 teintes</small><b class="chg" id="chg-colorsBox" hidden></b></summary>
             <div class="colors" id="colors"></div>
           </details>
-          <label class="tog mt8">Mention complète des sources sur l'affiche<input type="checkbox" data-k="attribution"></label>
+          <label class="tog mt8">Mention complète des sources sur l'affiche<input type="checkbox" data-k="style.attribution"></label>
           <p class="hint">« © OpenStreetMap » (et « © OpenMapTiles » avec le moteur Vectoriel GPU) reste toujours inscrit : les licences ODbL et CC-BY l'exigent.</p>
         </details>
         <button class="btn next" type="button" id="bNextExport">Étape suivante : l'export<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -352,8 +352,8 @@
         <div class="seg mt10" id="fillSeg">
           <button data-v="1">Plein</button><button data-v="0">Contour</button>
         </div>
-        <div class="slider"><label for="sMSize">Taille</label><output id="oMSize"></output><input type="range" id="sMSize" data-k="markerSize" min="10" max="300" step="5"></div>
-        <div class="slider"><label for="sMOp">Opacité</label><output id="oMOp"></output><input type="range" id="sMOp" data-k="markerOpacity" min="0.2" max="1" step="0.05"></div>
+        <div class="slider"><label for="sMSize">Taille</label><output id="oMSize"></output><input type="range" id="sMSize" data-k="style.markerSize" min="10" max="300" step="5"></div>
+        <div class="slider"><label for="sMOp">Opacité</label><output id="oMOp"></output><input type="range" id="sMOp" data-k="style.markerOpacity" min="0.2" max="1" step="0.05"></div>
         <h3>Couleur</h3>
         <div class="row">
           <div class="chips grow" id="mColors"></div>
@@ -364,8 +364,8 @@
         <p class="hint" id="placesHint" hidden>Le gabarit « Deux lieux » n'affiche qu'un repère par carte.</p>
         <div id="mList" class="plist"></div>
         <button class="btn wide mt6" type="button" id="bAddPlace">+ Ajouter un lieu</button>
-        <label class="tog">Numéroter les lieux (légende sous la carte)<input type="checkbox" data-k="numbered"></label>
-        <label class="tog">Relier les lieux par un trait<input type="checkbox" data-k="linkMarkers"></label>
+        <label class="tog">Numéroter les lieux (légende sous la carte)<input type="checkbox" data-k="places.numbered"></label>
+        <label class="tog">Relier les lieux par un trait<input type="checkbox" data-k="places.linkMarkers"></label>
         <h3 id="hRoute">Itinéraire</h3>
         <label class="btn wide">Importer un tracé GPX<input type="file" id="gpxIn" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden></label>
         <div class="row mt8"><button class="btn grow" type="button" id="bGpxPaste" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="11.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 3V2h4v1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Coller le GPX</button></div>
@@ -392,7 +392,7 @@
         <div id="routeBox" hidden>
           <p class="hint" id="routeInfo"></p>
           <label class="tog">Afficher l'itinéraire<input type="checkbox" id="routeShow"></label>
-          <div class="seg mt8" id="routeColor"><button data-v="marker" type="button">Couleur du repère</button><button data-v="roadMajor" type="button">Rues</button><button data-v="frame" type="button">Filets</button></div>
+          <div class="seg mt8" id="routeColor"><button data-v="marker" type="button">Couleur du repère</button><button data-v="road-major" type="button">Rues</button><button data-v="frame" type="button">Filets</button></div>
           <div class="slider"><label for="routeW">Épaisseur</label><output id="oRouteW"></output><input type="range" id="routeW" min="0.5" max="3" step="0.25"></div>
           <label class="tog">Pointillés<input type="checkbox" id="routeDash"></label>
           <div class="row mt8"><button class="btn grow" type="button" id="bFitRoute">Cadrer sur l'itinéraire</button><button class="btn" type="button" id="bDelRoute">Retirer</button></div>
@@ -406,15 +406,15 @@
         <h3 id="hLines">Vos textes</h3>
         <p class="hint">Cochez les lignes à afficher : un texte décoché est conservé.</p>
         <p class="sublbl">En-tête</p>
-        <label class="f show"><input type="checkbox" data-k="show.title" aria-label="Afficher le titre">Titre (ville)</label><input type="text" data-k="texts.title" aria-label="Titre">
-        <label class="f show"><input type="checkbox" data-k="show.subtitle" aria-label="Afficher le sous-titre">Sous-titre / région</label><input type="text" data-k="texts.subtitle" aria-label="Sous-titre">
+        <label class="f show"><input type="checkbox" data-k="style.typography.show.title" aria-label="Afficher le titre">Titre (ville)</label><input type="text" data-k="texts.title" aria-label="Titre">
+        <label class="f show"><input type="checkbox" data-k="style.typography.show.subtitle" aria-label="Afficher le sous-titre">Sous-titre / région</label><input type="text" data-k="texts.subtitle" aria-label="Sous-titre">
         <p class="sublbl">Bas de l'affiche</p>
-        <label class="f show"><input type="checkbox" data-k="show.dedication" aria-label="Afficher la dédicace">Dédicace</label><input type="text" data-k="texts.dedication" aria-label="Dédicace">
-        <label class="f show"><input type="checkbox" data-k="show.names" aria-label="Afficher les noms">Noms</label><input type="text" data-k="texts.names" aria-label="Noms">
-        <label class="f show"><input type="checkbox" data-k="show.date" aria-label="Afficher la date">Date</label>
+        <label class="f show"><input type="checkbox" data-k="style.typography.show.dedication" aria-label="Afficher la dédicace">Dédicace</label><input type="text" data-k="texts.dedication" aria-label="Dédicace">
+        <label class="f show"><input type="checkbox" data-k="style.typography.show.names" aria-label="Afficher les noms">Noms</label><input type="text" data-k="texts.names" aria-label="Noms">
+        <label class="f show"><input type="checkbox" data-k="style.typography.show.date" aria-label="Afficher la date">Date</label>
         <div class="row"><input class="grow" type="text" data-k="texts.date" aria-label="Date"><label class="btn datebtn" title="Choisir dans le calendrier"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 8.5h14M7 2.5v4M13 2.5v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="xl2">Calendrier</span><input type="date" id="dateIn" aria-label="Choisir la date dans le calendrier"></label></div>
-        <label class="f show"><input type="checkbox" data-k="show.coords" aria-label="Afficher les coordonnées">Coordonnées (vide : celles du repère)</label>
-        <input type="text" data-k="coordsManual" id="coordsManual" aria-label="Coordonnées affichées">
+        <label class="f show"><input type="checkbox" data-k="style.typography.show.coords" aria-label="Afficher les coordonnées">Coordonnées (vide : celles du repère)</label>
+        <input type="text" data-k="texts.coordsManual" id="coordsManual" aria-label="Coordonnées affichées">
         <div id="labelsBox" hidden>
           <p class="sublbl">Deux lieux</p>
           <label class="f" for="label1In">Légende du lieu 1</label><input type="text" id="label1In" data-k="texts.label1">
@@ -428,7 +428,7 @@
         <div class="chips mb8" id="textPresets" role="group" aria-label="Mises en page prêtes"></div>
         <section class="tcard" aria-labelledby="hTextPos">
           <h4 id="hTextPos">Titre et sous-titre</h4>
-          <div class="seg mixonly zseg" id="tZoneSeg" role="group" aria-label="Zone du titre"><button type="button" data-v="illus">Sur l'illustration</button><button type="button" data-v="map">Sur la carte</button><button type="button" data-v="poster">Toute l'affiche</button></div>
+          <div class="seg mixonly zseg" id="tZoneSeg" role="group" aria-label="Zone du titre"><button type="button" data-v="illustration">Sur l'illustration</button><button type="button" data-v="map">Sur la carte</button><button type="button" data-v="poster">Toute l'affiche</button></div>
           <div class="row layoutonly"><button class="chip" type="button" id="tLayBtn" aria-pressed="true">Dans le gabarit</button></div>
           <div class="posgrid mt8" id="tPosSeg" role="group" aria-label="Position du titre"></div>
           <p class="hint" id="tFreeNote"><span></span>Le titre se glisse aussi directement sur l'aperçu (aimanté sur ces positions et sur les axes du centre), ou au clavier (Tab puis flèches).<span class="illusonly"> La position est reprise dans le prompt : l'IA laisse cette zone calme.</span><span class="layoutonly"> Hors du gabarit, le titre et le sous-titre sont posés sur l'affiche, au-dessus de la carte ; leur place dans le gabarit reste vide. Gabarit Lettres : le titre forme la carte et reste en place.</span></p>
@@ -439,7 +439,7 @@
         <section class="tcard" aria-labelledby="hFootPos">
           <h4 id="hFootPos">Lignes du bas</h4>
           <p class="hint">Dédicace, noms, date et coordonnées, en un bloc.</p>
-          <div class="seg mixonly zseg mb8" id="fZoneSeg" role="group" aria-label="Zone des lignes du bas"><button type="button" data-v="illus">Sur l'illustration</button><button type="button" data-v="map">Sur la carte</button><button type="button" data-v="poster">Toute l'affiche</button></div>
+          <div class="seg mixonly zseg mb8" id="fZoneSeg" role="group" aria-label="Zone des lignes du bas"><button type="button" data-v="illustration">Sur l'illustration</button><button type="button" data-v="map">Sur la carte</button><button type="button" data-v="poster">Toute l'affiche</button></div>
           <div class="row"><button class="chip" type="button" id="fAutoBtn" aria-pressed="true">Auto : à l'opposé du titre</button></div>
           <div class="posgrid mt8" id="fPosSeg" role="group" aria-label="Position des lignes du bas"></div>
           <p class="hint" id="fFreeNote"><span></span>Ce bloc se glisse aussi sur l'aperçu.<span class="mixonly"> Vignette : titre et lignes se placent à gauche, au centre ou à droite de la bande.</span></p>
@@ -456,7 +456,7 @@
         <p class="hint">Les duos accordent la police du titre et celle du texte ; Vintage met le titre en capitales condensées.</p>
         <div class="fonts duos" id="duos" role="radiogroup" aria-label="Duo de polices"></div>
         <p class="hint" id="titleAuto" aria-live="polite" hidden></p>
-        <div class="slider" id="hTextSize"><label for="sTsAll">Taille de tous les textes</label><output id="oTsAll"></output><input type="range" id="sTsAll" data-k="textScaleAll" min="70" max="140" step="5"></div>
+        <div class="slider" id="hTextSize"><label for="sTsAll">Taille de tous les textes</label><output id="oTsAll"></output><input type="range" id="sTsAll" data-k="style.typography.textScaleAll" min="70" max="140" step="5"></div>
         <div class="row end"><button class="lnk" id="bTsReset" type="button">Tailles par défaut</button></div>
         <div class="swrow"><span id="swTextLbl">Lettres</span><div class="swatches" id="swText" role="group" aria-labelledby="swTextLbl"></div></div>
         <details class="adv" id="textMore">
@@ -471,29 +471,29 @@
           <h3 id="hTextFx">Ombre et contour</h3>
           <div class="swrow"><span id="swShadowLbl">Ombre</span><div class="swatches" id="swShadow" role="group" aria-labelledby="swShadowLbl"></div></div>
           <div class="swrow"><span id="swOutlineLbl">Contour</span><div class="swatches" id="swOutline" role="group" aria-labelledby="swOutlineLbl"></div></div>
-          <div class="slider"><label for="sShadowOff">Décalage de l'ombre</label><output id="oShadowOff"></output><input type="range" id="sShadowOff" data-k="illusText.off" min="1" max="12" step="1"></div>
+          <div class="slider"><label for="sShadowOff">Décalage de l'ombre</label><output id="oShadowOff"></output><input type="range" id="sShadowOff" data-k="style.typography.illusText.off" min="1" max="12" step="1"></div>
           <p class="hint">« Auto » suit le thème (onglet Style). Ombre et contour gardent les lettres lisibles sur une illustration ou sur la carte.</p>
           <h3 id="hLineSizes">Taille de chaque ligne</h3>
           <p class="hint">Un texte trop long est réduit pour tenir dans la largeur (↘).</p>
-          <div class="tsz"><span>Titre</span><input type="range" data-k="textScale.title" min="60" max="150" step="5" aria-label="Taille du titre"><output id="oTs-title"></output></div>
-          <div class="tsz"><span>Sous-titre</span><input type="range" data-k="textScale.subtitle" min="60" max="150" step="5" aria-label="Taille du sous-titre"><output id="oTs-subtitle"></output></div>
-          <div class="tsz"><span>Dédicace</span><input type="range" data-k="textScale.dedication" min="60" max="150" step="5" aria-label="Taille de la dédicace"><output id="oTs-dedication"></output></div>
-          <div class="tsz"><span>Noms</span><input type="range" data-k="textScale.names" min="60" max="150" step="5" aria-label="Taille des noms"><output id="oTs-names"></output></div>
-          <div class="tsz"><span>Date</span><input type="range" data-k="textScale.date" min="60" max="150" step="5" aria-label="Taille de la date"><output id="oTs-date"></output></div>
-          <div class="tsz"><span>Coordonnées</span><input type="range" data-k="textScale.coords" min="60" max="150" step="5" aria-label="Taille des coordonnées"><output id="oTs-coords"></output></div>
+          <div class="tsz"><span>Titre</span><input type="range" data-k="style.typography.textScale.title" min="60" max="150" step="5" aria-label="Taille du titre"><output id="oTs-title"></output></div>
+          <div class="tsz"><span>Sous-titre</span><input type="range" data-k="style.typography.textScale.subtitle" min="60" max="150" step="5" aria-label="Taille du sous-titre"><output id="oTs-subtitle"></output></div>
+          <div class="tsz"><span>Dédicace</span><input type="range" data-k="style.typography.textScale.dedication" min="60" max="150" step="5" aria-label="Taille de la dédicace"><output id="oTs-dedication"></output></div>
+          <div class="tsz"><span>Noms</span><input type="range" data-k="style.typography.textScale.names" min="60" max="150" step="5" aria-label="Taille des noms"><output id="oTs-names"></output></div>
+          <div class="tsz"><span>Date</span><input type="range" data-k="style.typography.textScale.date" min="60" max="150" step="5" aria-label="Taille de la date"><output id="oTs-date"></output></div>
+          <div class="tsz"><span>Coordonnées</span><input type="range" data-k="style.typography.textScale.coords" min="60" max="150" step="5" aria-label="Taille des coordonnées"><output id="oTs-coords"></output></div>
           <h3 id="hLineOpts">Dédicace et coordonnées</h3>
           <p class="sublbl" id="dedWrapLbl">Coupure de la dédicace</p>
-          <div class="seg mt6" id="dedWrapSeg" role="group" aria-label="Retour à la ligne de la dédicace"><button data-v="auto" type="button" title="Deux lignes si, sur une seule, la dédicace devait être trop réduite">Auto</button><button data-v="one" type="button">Une ligne</button><button data-v="two" type="button">Deux lignes</button></div>
+          <div class="seg mt6" id="dedWrapSeg" role="group" aria-label="Retour à la ligne de la dédicace"><button data-v="auto" type="button" title="Deux lignes si, sur une seule, la dédicace devait être trop réduite">Auto</button><button data-v="one-line" type="button">Une ligne</button><button data-v="two-lines" type="button">Deux lignes</button></div>
           <p class="sublbl">Format des coordonnées</p>
-          <div class="seg" id="coordSeg" role="group" aria-label="Format des coordonnées"><button data-v="dec" type="button">Décimal</button><button data-v="dms" type="button">Degrés ° ′ ″</button></div>
+          <div class="seg" id="coordSeg" role="group" aria-label="Format des coordonnées"><button data-v="decimal" type="button">Décimal</button><button data-v="dms" type="button">Degrés ° ′ ″</button></div>
           <h3 id="hPlate">Plaques : fond et trait</h3>
           <p class="hint">Fond : cartouche, bandeau et étiquette. Trait : ces trois plaques, la capsule et les filets art déco. Le cachet garde ses filets.</p>
           <div class="swrow"><span id="swPlateFillLbl">Fond</span><div class="swatches" id="swPlateFill" role="group" aria-labelledby="swPlateFillLbl"></div></div>
-          <div class="slider"><label for="sPlateAlpha">Opacité du fond</label><output id="oPlateAlpha"></output><input type="range" id="sPlateAlpha" data-k="illusText.plate.alpha" min="0" max="1" step="0.05"></div>
+          <div class="slider"><label for="sPlateAlpha">Opacité du fond</label><output id="oPlateAlpha"></output><input type="range" id="sPlateAlpha" data-k="style.typography.illusText.plate.alpha" min="0" max="1" step="0.05"></div>
           <p class="sublbl">Trait</p>
           <div class="seg wrap" id="plateLineSeg" role="group" aria-label="Style du trait"><button data-v="solid" type="button">Plein</button><button data-v="double" type="button">Double</button><button data-v="dashed" type="button">Tirets</button><button data-v="dotted" type="button">Pointillés</button><button data-v="none" type="button">Aucun</button></div>
-          <div class="slider"><label for="sPlateW">Épaisseur du trait</label><output id="oPlateW"></output><input type="range" id="sPlateW" data-k="illusText.plate.w" min="0.5" max="3" step="0.25"></div>
-          <div class="slider"><label for="sPlateGap">Éloignement du trait et du texte</label><output id="oPlateGap"></output><input type="range" id="sPlateGap" data-k="illusText.plate.gap" min="0.5" max="2.5" step="0.25"></div>
+          <div class="slider"><label for="sPlateW">Épaisseur du trait</label><output id="oPlateW"></output><input type="range" id="sPlateW" data-k="style.typography.illusText.plate.w" min="0.5" max="3" step="0.25"></div>
+          <div class="slider"><label for="sPlateGap">Éloignement du trait et du texte</label><output id="oPlateGap"></output><input type="range" id="sPlateGap" data-k="style.typography.illusText.plate.gap" min="0.5" max="2.5" step="0.25"></div>
           <div class="swrow"><span id="swPlateLbl">Couleur du trait</span><div class="swatches" id="swPlate" role="group" aria-labelledby="swPlateLbl"></div></div>
           <h3 id="hOrder">Ordre des lignes</h3>
           <p class="hint">Gabarits à cartouche (Cadre, Fondu, Médaillon, Cœur, Arche, Polaroid, Ciel, Lettres) : les lignes suivent cet ordre. Affiches illustrées et blocs posés sur l'affiche : l'ordre s'applique dans chaque bloc (titre et sous-titre ; dédicace, noms, date et coordonnées, ces deux dernières sur une même ligne).</p>

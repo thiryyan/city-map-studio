@@ -12,7 +12,7 @@ test('premier lancement : accord seul d\'abord, puis ambiance, annulation, mémo
   // « Travailler hors ligne » : demande fermée, moteur Fichier, état signalé en orange
   await page.locator('#bConsentFile').click();
   await expect(page.locator('dialog[open]')).toHaveCount(0);
-  expect(await page.evaluate(() => (window as any).__cms.st.engine)).toBe('file');
+  expect(await page.evaluate(() => (window as any).__cms.ui.engine)).toBe('file');
   await expect(page.locator('#stDot')).toHaveClass(/wait/);
   expect(external).toEqual([]);
 
@@ -25,11 +25,11 @@ test('premier lancement : accord seul d\'abord, puis ambiance, annulation, mémo
 
   // Choisir une ambiance l'applique, la marque, la mémorise ; « Annuler » revient au départ
   await page.locator('#welAmb [data-v=naissance]').click();
-  await expect.poll(() => page.evaluate(() => { const s = (window as any).__cms.st; return [s.theme, s.layout, s.markerStyle]; })).toEqual(['sauge', 'arch', 'feet']);
+  await expect.poll(() => page.evaluate(() => { const s = (window as any).__cms.doc; return [s.style.theme, s.style.layout, s.style.markerStyle]; })).toEqual(['sage', 'arch', 'feet']);
   await expect(page.locator('#welAmb [data-v=naissance]')).toHaveAttribute('aria-pressed', 'true');
   expect(await page.evaluate(() => localStorage.getItem('cms:welcomed'))).toBe('1');
   await page.locator('#bUndo').click();
-  await expect.poll(() => page.evaluate(() => (window as any).__cms.st.layout)).toBe('souvenir');
+  await expect.poll(() => page.evaluate(() => (window as any).__cms.doc.style.layout)).toBe('souvenir');
 
   // Fermer la proposition ; au rechargement, plus de proposition (l'accord, lui, est redemandé hors ligne)
   await page.locator('#welClose').click();

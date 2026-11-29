@@ -5,8 +5,8 @@ import { load, ev } from './load.js';
 
 const ctx = await load(['src/content/config.ts', 'src/map/maplibre-loader.ts', 'src/services/geocoder.ts', 'src/core/doc/state.ts', 'src/core/geo/geo.ts', 'src/features/route.ts']);
 const J = (expr: string): any => JSON.parse(JSON.stringify(ev(ctx, expr)));
-const S = (patch: string) => `Object.assign(structuredClone(DEFAULT_STATE), ${patch})`;
-const TWO = S("{markerLabel:'Rencontre', markers2:[{lat:47.5856,lon:1.3311,label:'Château'}], texts:{...DEFAULT_STATE.texts,date:'14 juin 2019'}}");
+const S = (patch: string) => `D(${patch})`;
+const TWO = S("{places:{markerLabel:'Rencontre', markers2:[{lat:47.5856,lon:1.3311,label:'Château'}]}, texts:{date:'14 juin 2019'}}");
 
 test('prompt : ville, lieux et coordonnées, type de parcours, emprise, déroulement, format strict', () => {
   const p = ev(ctx, `routeModule.buildRoutePrompt(${TWO})`);
@@ -43,7 +43,7 @@ test('prompt : réglages (lieu décoché, étapes libres, boucle, vélo, plusieu
   assert.match(e, /ONLY the XML, in a single code block/);
   assert.match(e, /1\. Rencontre : 47\.586100, 1\.335900/);
   // Le prompt suit l'état : zoom changé → emprise changée
-  const z = ev(ctx, `routeModule.buildRoutePrompt(${S('{zoom:12}')})`);
+  const z = ev(ctx, `routeModule.buildRoutePrompt(${S('{places:{zoom:12}}')})`);
   assert.notEqual(z, ev(ctx, `routeModule.buildRoutePrompt(${S('{}')})`));
 });
 
@@ -75,9 +75,10 @@ test('contrôle de vraisemblance : tracé loin du lieu, tronçons rectilignes, t
   assert.deepEqual(J(`routeModule.routeChecks([[47.5861,1.3359],[47.5861,1.3559]], ${S('{}')}, 'car')`), []);
 });
 
-test('état : routePrompt et étapes du GPX validés par normState', () => {
-  const n = J(`normState(${S("{routePrompt:{kind:'avion',loop:'oui',off:[0,0,7,2],extra:42,lang:'de'}, route:{name:'x',pts:[[47,1],[47.1,1.1]],wpts:[{lat:47,lon:1,name:'Départ'},{lat:999,lon:1}]}}")})`);
-  assert.deepEqual(n.routePrompt, { kind: 'walk', loop: false, off: [0, 2], extra: '', lang: 'fr' });
-  assert.deepEqual(n.route.wpts, [{ lat: 47, lon: 1, name: 'Départ' }]);
-  assert.equal(J(`normState(${S('{}')})`).route, null);
+test('document : routePrompt et étapes du GPX validés par le schéma', () => {
+  const patch = "{places:{routePrompt:{kind:'avion',loop:'oui',off:[0,0,7,2],extra:42,lang:'de'}, route:{name:'x',pts:[[47,1],[47.1,1.1]],wpts:[{lat:47,lon:1,name:'Départ'},{lat:999,lon:1}]}}}";
+  const n = J(`normDoc(raw(${patch}))`);
+  assert.deepEqual(n.places.routePrompt, { kind: 'walk', loop: false, off: [0, 2], extra: '', lang: 'fr' });
+  assert.deepEqual(n.places.route.wpts, [{ lat: 47, lon: 1, name: 'Départ' }]);
+  assert.equal(J(`D()`).places.route, null);
 });

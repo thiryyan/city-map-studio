@@ -2,9 +2,9 @@
 import {$} from '../core/dom.js';
 import {applySheet, isSheet, setSheet, stageMode} from './sheet.js';
 import {slot} from '../view/preview.js';
-import {ui} from '../core/doc/state.js';
 import {onUi} from '../core/port.js';
 import {editIntent} from './edit-intent.js';
+import {ui} from '../core/doc/state.js';
 // ---------- Interface ----------
 function showBanner(show: boolean,txt?: string,label?: string,action?: (()=>void) | null){
   $('banner').classList.toggle('show',!!show); if(txt) $('bannerTxt').textContent=txt;

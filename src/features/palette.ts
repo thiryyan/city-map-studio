@@ -69,7 +69,7 @@ const palette = (() => {
   function apply(v: string){
     if(!photoPal) return;
     const before=cmpSnap();
-    update(_s=>(_s.colors=photoTheme(photoPal!,v==='dark'))); setSeg('photoSeg',v);
+    update(_s=>(_s.style.colors=photoTheme(photoPal!,v==='dark') as typeof _s.style.colors)); setSeg('photoSeg',v);
     noteChange(before,{theme:true}); refreshColors(); changed({all:true,cards:true});
     toast((photoSrc==='illus' ? 'Couleurs tirées de l\'illustration' : 'Palette de la photo appliquée')+' · « Annuler » pour revenir');
   }

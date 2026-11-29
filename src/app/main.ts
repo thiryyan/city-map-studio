@@ -34,7 +34,6 @@ import '../ui/illustration.js';
 import '../features/export.js';
 import {AMBIANCES, FONTS, THEMES} from '../content/config.js';
 import {declineConsent, giveConsent} from '../ui/consent.js';
-import {V, consent, dlgCancel, initDialogs, mlLib, mlMap, needConsent, normState, osmData, rawState, st, ui, updateConsentInfo} from '../core/doc/state.js';
 import {exportInWorker, workerAvailable} from '../view/export-worker.js';
 import {composeInto} from '../render/compose.js';
 import {variantsTrial} from '../view/variants-trial.js';
@@ -61,7 +60,7 @@ import {initWelcome, maybeWelcome, welcomeDone} from '../ui/welcome.js';
 import {paletteOf, photoTheme} from '../features/palette.js';
 import {showBanner} from '../ui/shell.js';
 import {geom} from '../render/layout.js';
-import {replaceState, update} from '../core/doc/store.js';
+import {replaceState} from '../core/doc/store.js';
 import {adoptHistory, loadStorage, savedCurrent, savedList} from '../storage/documents.js';
 import {perf} from '../core/perf.js';
 
@@ -72,8 +71,14 @@ import {routeModule} from '../features/route.js';
 import {init as initIllustration} from '../ui/illustration.js';
 import {pwa} from '../services/pwa.js';
 import {ready} from '../render/illustration-image.js';
+import {consent, needConsent, updateConsentInfo} from '../services/consent.js';
+import {dlgCancel, initDialogs} from '../ui/dialogs.js';
+import {mlLib, mlMap, osmData} from '../map/map-state.js';
+import {doc, rawDoc, savedEngine, setEngineValue, ui} from '../core/doc/state.js';
+import {normDoc} from '../core/doc/schema.js';
+import {parseDoc} from '../core/doc/poster-doc.js';
 // ---------- Démarrage ----------
-useLive(st, ui);   // le rendu (src/render) suit l'état vivant : il ne lit rien d'autre (#119)
+useLive(doc, ui);   // le rendu (src/render) suit l'état vivant : il ne lit rien d'autre (#119)
 async function boot(){
   // Affiche en cours, Mes affiches et historique relus d'IndexedDB (après la migration unique des données cms3.*, #118)
   const stored=await loadStorage();
@@ -83,7 +88,7 @@ async function boot(){
   $('bConsentYes').onclick=giveConsent; $('bConsentFile').onclick=declineConsent; updateConsentInfo();
   dlgCancel.consent=declineConsent; initDialogs();
   showEnvWarning();
-  if(st.engine==='file') update(_s=>(_s.engine='maplibre'));   // un fichier importé n'est pas conservé entre deux sessions
+  if(savedEngine()==='file') setEngineValue('maplibre');   // un fichier importé n'est pas conservé entre deux sessions
   syncInputs();
   hist.cur=histSnap(); adoptHistory(stored.history);   // historique repris s'il correspond à l'affiche relue (#16)
   hist.quietUntil=Date.now()+2500; updateHistUI();   // l'état chargé est le point de départ des nouvelles étapes
@@ -97,24 +102,24 @@ async function boot(){
   document.fonts && document.fonts.ready.then(()=>{ scheduleOver(); refreshCards(); });
   const ok=await loadMaplibre();
   updateEngineUI();
-  if(ok){ if(st.engine==='maplibre') renderMap(true); }
-  else if(mlLib==='local-fail'){ if(st.engine==='maplibre') needConsent(); }
-  else if(st.engine==='maplibre'){
+  if(ok){ if(ui.engine==='maplibre') renderMap(true); }
+  else if(mlLib==='local-fail'){ if(ui.engine==='maplibre') needConsent(); }
+  else if(ui.engine==='maplibre'){
     toast('Librairie cartographique injoignable : passez au moteur « Fichier » ou lancez le diagnostic.',true);
     setStatus('MapLibre injoignable (aucun CDN accessible)','err');
     showBanner(true,'Carte indisponible','Diagnostiquer',runDiagnostics);
   }
   // Ouverture mesurée jusqu'à la carte GPU affichée (engines.ts) ; sans elle, jusqu'au premier aperçu
-  if(!(ok && st.engine==='maplibre' && consent)) requestAnimationFrame(()=>perf.ready(st.engine==='file'?'moteur Fichier':'aperçu sans carte'));
+  if(!(ok && ui.engine==='maplibre' && consent)) requestAnimationFrame(()=>perf.ready(ui.engine==='file'?'moteur Fichier':'aperçu sans carte'));
   perf.watchFrames($('slot')); perfPanel.init();
   pwa.install();
-  if(TEST_HOOKS) window.__cms={illusReady:ready,perfText:perfPanel.text,saved:savedCurrent,savedList,get mlMap(){return mlMap},buildStyle,hatchTile,get welcomeDone(){return welcomeDone},get ui(){return ui},setLayout,setOrient,setFormat,setFileType,setDedWrap,exportSpec,exportInWorker,exportOnPage,workerAvailable,variantsTrial,composeInto,dedLines,renderMaplibreOffscreen,set glMaxTest(v: number){setGlMaxTest(v)},applyAmbiance,applyOccasion,setActivePlace,parseGpx,fitRoute,encodeShare,decodeShare,altAz,skyTime,contrast,THEMES,FONTS,AMBIANCES,composePoster,posterDims,saveCurrent,loadSaves,restoreSave,importConfigFile,applyConfig,textureBase,placeAt,addPlace,undo,redo,get hist(){return hist},frDate,isoFromFr,showTab,setSheet,setFraming,st:rawState,drawPoster,dms,geom,parseOsm,stitch,setEngine,exportPoster,importText,runDiagnostics,ENV,get osmData(){return osmData},get mlLib(){return mlLib},parseCoords,get consent(){return consent},resetAll,pwa};
+  if(TEST_HOOKS) window.__cms={illusReady:ready,perfText:perfPanel.text,saved:savedCurrent,savedList,get mlMap(){return mlMap},buildStyle,hatchTile,get welcomeDone(){return welcomeDone},get ui(){return ui},setLayout,setOrient,setFormat,setFileType,setDedWrap,exportSpec,exportInWorker,exportOnPage,workerAvailable,variantsTrial,composeInto,dedLines,renderMaplibreOffscreen,set glMaxTest(v: number){setGlMaxTest(v)},applyAmbiance,applyOccasion,setActivePlace,parseGpx,fitRoute,encodeShare,decodeShare,altAz,skyTime,contrast,THEMES,FONTS,AMBIANCES,composePoster,posterDims,saveCurrent,loadSaves,restoreSave,importConfigFile,applyConfig,textureBase,placeAt,addPlace,undo,redo,get hist(){return hist},frDate,isoFromFr,showTab,setSheet,setFraming,doc:rawDoc,drawPoster,dms,geom,parseOsm,stitch,setEngine,exportPoster,importText,runDiagnostics,ENV,get osmData(){return osmData},get mlLib(){return mlLib},parseCoords,get consent(){return consent},resetAll,pwa};
   // Façade de test (#102, lot 4b) : les noms que les tests utilisent directement, exposés sur window en mode ?test
   // seulement. Le site construit n'a plus aucun nom global (script enveloppé dans une fonction) : cette liste est la
   // seule dépendance des tests envers la portée de l'application, et suivra la conversion en modules ES.
   if(TEST_HOOKS) Object.defineProperties(window, Object.fromEntries(Object.entries(Object.getOwnPropertyDescriptors({
-    $, h, pressed, toast, setStatus, V, normState, THEMES, CART_ROWS,
-    get st(){ return rawState; }, get consent(){ return consent; }, get foilCtx(){ return foilCtx; },
+    $, h, pressed, toast, setStatus, normDoc, parseDoc, THEMES, CART_ROWS,
+    get doc(){ return rawDoc; }, get consent(){ return consent; }, get foilCtx(){ return foilCtx; },
     lum, contrast, attributionText, parseCoords, encodeShare,
     changed, scheduleOver, layoutPreview, loadFonts, refreshColors, drawOver, drawUnder, drawOp, drawText,
     drawMarker, markerOpts, metersPerPx, patTile, moonSun, planetsAt, souvenirFoot, cartDed,

@@ -1,10 +1,11 @@
 /* City Map Studio — Itinéraire importé (GPX) : lecture, cadrage, liste (#118, issu de features.ts). */
 import {$, setSeg, toast} from '../core/dom.js';
-import {REF_W, Route} from '../content/config.js';
+import {REF_W} from '../content/config.js';
 import {clamp, imerc, merc} from '../core/geo/geo.js';
-import {st, ui} from '../core/doc/state.js';
 import {goTo} from './places.js';
 import {routeModule} from './route.js';
+import {doc, ui} from '../core/doc/state.js';
+import {Route} from '../core/doc/schema.js';
 // ---------- Itinéraire (GPX) ----------
 /** Simplification de Douglas-Peucker (tolérance en degrés) */
 function simplify(pts: [number, number][],tol: number): [number, number][] {
@@ -35,7 +36,7 @@ function parseGpx(txt: string,info: {raw?: [number, number][]}={}): Route {
 }
 async function importGpx(f: File){ routeModule.importGpxText(await f.text(),false); }
 function fitRoute(){
-  const pts=[...(st.route?.pts||[])]; if(pts.length<2) return;
+  const pts=[...(doc.places.route?.pts||[])]; if(pts.length<2) return;
   let y0=90,y1=-90,x0=180,x1=-180; for(const [a,b] of pts){ y0=Math.min(y0,a); y1=Math.max(y1,a); x0=Math.min(x0,b); x1=Math.max(x1,b); }
   const r=ui.slotCss, dl=Math.max(x1-x0,1e-6), dm=Math.max(merc(y1)-merc(y0),1e-9);
   const zx=Math.log2(0.82*360*REF_W/(512*dl)), zy=Math.log2(0.82*2*Math.PI*REF_W*(r.h/r.w)/(512*dm));
@@ -43,9 +44,9 @@ function fitRoute(){
   goTo(imerc((merc(y0)+merc(y1))/2),(x0+x1)/2,clamp(z,10,18));
 }
 function renderRoute(){
-  const r=st.route; $('routeBox').hidden=!r;
+  const r=doc.places.route; $('routeBox').hidden=!r;
   if(r){ $('routeInfo').textContent=`${r.name||'Itinéraire'} · ${r.pts.length} points`; $('routeShow').checked=r.show!==false; }
-  setSeg('routeColor',st.routeStyle.color); $('routeDash').checked=!!st.routeStyle.dash; $('routeW').value=String(st.routeStyle.width); $('oRouteW').textContent='× '+st.routeStyle.width;
+  setSeg('routeColor',doc.style.routeStyle.color); $('routeDash').checked=!!doc.style.routeStyle.dash; $('routeW').value=String(doc.style.routeStyle.width); $('oRouteW').textContent='× '+doc.style.routeStyle.width;
 }
 
 export {fitRoute, importGpx, parseGpx, renderRoute, simplify};

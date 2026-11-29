@@ -3,9 +3,9 @@ import {$, h, toast} from '../core/dom.js';
 import {applySheet} from './sheet.js';
 import {goTo, setMarker} from '../features/places.js';
 import {geom} from '../render/layout.js';
-import {st} from '../core/doc/state.js';
 import {coordText, dms, posterDims, viewBounds} from '../core/geo/geo.js';
 import {PRESETS} from '../content/config.js';
+import {doc} from '../core/doc/state.js';
 // ---------- Taille du texte de l'interface (A− / A+) ----------
 // Préférence d'affichage propre à l'appareil : hors de l'état de l'affiche, non concernée par « Réinitialiser ».
 const UI_SCALE_KEY='cms:uiScale', UI_SCALES=[0.875,1,1.125,1.25,1.375];
@@ -55,7 +55,7 @@ export function parseCoords(input: string){
 export function placeMarkerFromInput(){
   let c; try{ c=parseCoords($('markerIn').value); }catch(e){ toast((e as Error).message,true); return; }
   setMarker(c.lat,c.lon);
-  const g=geom(st,posterDims().W,posterDims().H), v=viewBounds(st,g.map.h/g.map.w,0);
+  const g=geom(doc,posterDims().W,posterDims().H), v=viewBounds(doc.places,g.map.h/g.map.w,0);
   const out=c.lat<v.s||c.lat>v.n||c.lon<v.w||c.lon>v.e;
   if(out) goTo(c.lat,c.lon);
   $('markerIn').value=''; $('markerIn').blur();
@@ -70,9 +70,9 @@ export function updateMarkerTxt(){
   const near=({lat,lon}: {lat: number; lon: number})=>{ let best: Near | null=null, bd=5; for(const p of all){ const dy=(lat-p.lat)*111.2, dx=(lon-p.lon)*111.2*Math.cos(lat*Math.PI/180), d=Math.hypot(dx,dy); if(d<bd){ bd=d; best=p; } } return best; };
   const show=(id: string,pt: {lat: number; lon: number},p: Near | null,sub: (p: Near)=>string)=>$(id).replaceChildren(h('b',{},p?p.name:'Autre lieu'),h('span',{className:'sr-only'},', '),h('small',{},p?sub(p):'Hors des villes proposées'),
     h('span',{className:'mono'},`${dms(pt.lat,'N','S')}  ·  ${dms(pt.lon,'E','W')}`));
-  const city=near(st.center), mk=near(st.marker);
-  show('cityTxt',st.center,city,p=>p.sub||'Ville choisie');
-  show('markerTxt',st.marker,mk,p=>city && p.name===city.name?'Dans la ville affichée':'Hors de la ville affichée');
+  const city=near(doc.places.center), mk=near(doc.places.marker);
+  show('cityTxt',doc.places.center,city,p=>p.sub||'Ville choisie');
+  show('markerTxt',doc.places.marker,mk,p=>city && p.name===city.name?'Dans la ville affichée':'Hors de la ville affichée');
   document.querySelectorAll<HTMLElement>('#presets .chip').forEach((b,i)=>{ const on=!!city && PRESETS[i]===city.preset; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
   $('coordsManual').placeholder=coordText();
 }

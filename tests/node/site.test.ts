@@ -11,10 +11,10 @@ const one = (dir: string, re: RegExp) => { const f = readdirSync(join(ROOT, dir)
 
 test('site construit présent', () => expect(existsSync(join(ROOT, 'index.html')), `site construit introuvable dans ${ROOT} : npm run build`).toBe(true));
 
-describe('budgets de poids (28/11/2026, environ 10 % au-dessus des tailles mesurées ; relever un budget se justifie dans la pull request)', () => {
+describe('budgets de poids (28/11/2026, environ 10 % au-dessus des tailles mesurées ; relever un budget se justifie dans la pull request ; script relevé de 330 à 350 Ko le 29/11/2026 : schéma PosterDoc v2, migrations et stockage par affiche, #125)', () => {
   // [fichier, brut max, compressé max] (Ko)
   const files: [() => string, number, number][] = [
-    [() => one('js', /^app\..+\.js$/), 330, 125], [() => one('css', /^app\..+\.css$/), 38, 9],
+    [() => one('js', /^app\..+\.js$/), 350, 135], [() => one('css', /^app\..+\.css$/), 38, 9],
     [() => 'index.html', 72, 18], [() => 'sw.js', 6, 3], [() => 'lib/maplibre-gl.js', 790, 210],
   ];
   test.each(files)('%#', (path, rawMax, gzMax) => {

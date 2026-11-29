@@ -22,7 +22,7 @@ function maybeWelcome(){
   AMBIANCES.forEach(([k,n])=>{ const b=h('button',{type:'button',dataset:{v:k},ariaPressed:'false'},h('canvas',{width:70,height:99}),h('small',{},n));
     b.onclick=()=>{ closeWelcome(false); applyAmbiance(k); box.querySelectorAll('button').forEach(x=>pressed(x,x===b)); }; box.appendChild(b); });
   const draw=()=>box.querySelectorAll('button').forEach(b=>{ const p=AMBIANCES.find(a=>a[0]===b.dataset.v)![2];
-    thumb(b.querySelector('canvas')!,{layout:p.layout,colors:THEMES[p.theme].c,font:p.font,fontTitle:p.fontTitle,markerStyle:p.markerStyle}); });
+    thumb(b.querySelector('canvas')!,{'style.layout':p.layout,'style.colors':THEMES[p.theme].c,'style.typography.font':p.font,'style.typography.fontTitle':p.fontTitle,'style.markerStyle':p.markerStyle}); });
   draw();
   // polices des ambiances : chargées une fois (fichiers locaux), puis vignettes redessinées
   Promise.all(AMBIANCES.flatMap(([,,p])=>[p.font,p.fontTitle].filter(Boolean)).flatMap(f=>FONTS[f].load).map(f=>document.fonts.load(f).catch(()=>0))).then(draw);

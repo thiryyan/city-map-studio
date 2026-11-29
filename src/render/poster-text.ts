@@ -1,7 +1,7 @@
 /* City Map Studio — Rendu de l'affiche : typographie, textes, dédicace, cartouche (extrait de render/poster.ts, #119). */
 import {context2d, createCanvas, fontFaces} from '../core/canvas.js';
 import {sortLines} from '../core/order.js';
-import {st, ui} from '../core/scene.js';
+import {doc, ui} from '../core/scene.js';
 import {FONTS} from '../content/config.js';
 import {textLine} from '../core/geo/geo.js';
 import {Ctx, GlyphFn, Opts, Row} from './poster-types.js';
@@ -11,9 +11,9 @@ import {paint} from './poster-paint.js';
  *  d'émotion (dédicace, noms, légendes des lieux) : sous-titre, coordonnées, date et légende prennent la police du titre. */
 const SCRIPT_KEYS=['dedication','names','label1','label2'];
 export function fontKey(role: string,key?: string){
-  if(role==='title') return st.fontTitle||st.font;
-  if(FONTS[st.font]?.script && !SCRIPT_KEYS.includes(key as string)) return (st.fontTitle && !FONTS[st.fontTitle]?.script) ? st.fontTitle : 'serif';
-  return st.font;
+  if(role==='title') return doc.style.typography.fontTitle||doc.style.typography.font;
+  if(FONTS[doc.style.typography.font]?.script && !SCRIPT_KEYS.includes(key as string)) return (doc.style.typography.fontTitle && !FONTS[doc.style.typography.fontTitle]?.script) ? doc.style.typography.fontTitle : 'serif';
+  return doc.style.typography.font;
 }
 export function fontOf(role: string,key?: string){ return FONTS[fontKey(role,key)]||FONTS.serif; }
 export function fontStr(size: number, o: Opts={}){const f=o.fk ? FONTS[o.fk] : fontOf(o.role,o.key); return `${o.italic&&!f.script?'italic ':''}${o.weight||f.weight||400} ${size*(f.scale||1)}px ${f.fam}`}
@@ -40,7 +40,7 @@ export function textW(ctx: Ctx, t: string, sp: number, size: number){
   return w + sp*size*Math.max(0,gs.length-1);
 }
 /** Facteur de taille d'une ligne de texte : réglage de la ligne × réglage global */
-export function tScale(k: string){ return ((st.textScale as Record<string, number>)?.[k]??100)/100 * (st.textScaleAll??100)/100; }
+export function tScale(k: string){ return ((doc.style.typography.textScale as Record<string, number>)?.[k]??100)/100 * (doc.style.typography.textScaleAll??100)/100; }
 /** Réductions automatiques relevées pendant le rendu de l'aperçu (clé de ligne → facteur appliqué < 1) */
 export let fitSink: Record<string, number> | null=null;
 export const setFitSink = (v: Record<string, number> | null) => { fitSink = v; };
@@ -128,14 +128,14 @@ function splitBalanced(ctx: Ctx,t: string){
     const w=Math.max(ctx.measureText(a).width,ctx.measureText(b).width); if(!best||w<best.w) best={a,b,w}; }
   return best;
 }
-/** Lignes de la dédicace (réglage st.dedWrap : 'auto' | 'one' | 'two'). sizeU, maxWU : taille et largeur disponible en U ;
+/** Lignes de la dédicace (réglage doc.style.typography.dedWrap : 'auto' | 'one-line' | 'two-lines'). sizeU, maxWU : taille et largeur disponible en U ;
  *  o.extraU : largeur occupée à côté sur la même ligne (noms du gabarit Souvenir). Renvoie {lines, w : ligne la plus longue (U)}. */
 export function dedLines(t: string,sizeU: number,maxWU: number,o: Opts={}){
   if(!t) return {lines:[],w:0};
-  const mode=st.dedWrap||'auto', fo={key:'dedication',italic:!!o.italic}, extra=o.extraU||0;
+  const mode=doc.style.typography.dedWrap||'auto', fo={key:'dedication',italic:!!o.italic}, extra=o.extraU||0;
   const key=[t,sizeU,maxWU,extra,mode,fontStr(1,fo)].join('|'); if(wrapCache.has(key)) return wrapCache.get(key);
   const w1=measU(t,sizeU,fo); let r={lines:[t],w:w1};
-  if(mode==='two' || (mode==='auto' && (w1+extra)*WRAP_AT>maxWU)){
+  if(mode==='two-lines' || (mode==='auto' && (w1+extra)*WRAP_AT>maxWU)){
     measCtx!.font=fontStr(sizeU*1000,fo); const sp=splitBalanced(measCtx!,t);
     if(sp && sp.w/1000<w1) r={lines:[sp.a,sp.b],w:sp.w/1000};
   }
@@ -184,12 +184,12 @@ export const POLA_ROWS: Row[]=[
  *  box : {cx, maxW, y0, avail, mode, rows} ; mode 'bottom' (Fondu : calé en bas, grandit vers le haut) ou 'center'.
  *  Si les tailles choisies dépassent la hauteur disponible, tout le bloc est réduit pour tenir. */
 export function drawCartouche(ctx: Ctx, U: number, box: Opts){
-  const c=st.colors, cx=box.cx, maxW=box.maxW, avail=box.avail;
+  const c=doc.style.colors, cx=box.cx, maxW=box.maxW, avail=box.avail;
   const rows=((box.rows||CART_ROWS) as Row[]).filter(([k])=>!(box.only && !box.only.includes(k)))
     .map(([k,d,o]): [string, number, Opts, string]=>[textLine(k),d,{...o,size:o.size*U,maxW:maxW*(o.narrow||1),key:k},k]).filter(([txt])=>txt);
   if(!rows.length) return;
   // Ordre des lignes choisi (Textes, Plus de réglages) : chaque ligne garde son style et son écart
-  const ord=sortLines(rows.map(r=>r[3]),st); rows.sort((a,b)=>ord.indexOf(a[3])-ord.indexOf(b[3]));
+  const ord=sortLines(rows.map(r=>r[3]),doc); rows.sort((a,b)=>ord.indexOf(a[3])-ord.indexOf(b[3]));
   // Taille choisie : la ligne grandit (ou rétrécit) et les interlignes suivent (≈ 0,8 × l'écart de corps de la ligne, 0,25 × celui de la précédente)
   let prevGrow=0;
   for(const r of rows){ const base=r[2].size, grow=base*(tScale(r[3])-1); r[2].size=base+grow; r[1]=Math.max(0.2*r[2].size/U, r[1]+(0.8*grow+0.25*prevGrow)/U); prevGrow=grow; }
@@ -210,7 +210,7 @@ export function drawCartouche(ctx: Ctx, U: number, box: Opts){
 }
 /** Gabarit « Affiche de voyage » : ville en très grand, alignée à gauche, informations en dessous */
 export function drawTravelText(ctx: Ctx, U: number, b: Opts){
-  const c=st.colors, x=b.x, R=b.x+b.w;
+  const c=doc.style.colors, x=b.x, R=b.x+b.w;
   let y=b.y+(b.h-0.37*U)/2+0.155*U; if(b.h>0.6*U) y=b.y+b.h-0.215*U;   // colonne paysage : bloc en bas
   drawText(ctx,textLine('title'),x,y,{size:0.15*U*tScale('title'),spacing:0.02,upper:true,role:'title',key:'title',align:'left',color:c.text,maxW:b.w});
   hline(ctx,x,R,y+0.035*U,0.003*U,c.frame);

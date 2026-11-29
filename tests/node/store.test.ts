@@ -1,16 +1,17 @@
-// Magasin de l'état (#118) : seul point d'écriture, révisions, instantanés, rendu avec un état temporaire.
+// Magasin du document (#118) : seul point d'écriture, révisions, instantanés, rendu avec un état temporaire.
 import {beforeEach, describe, expect, test} from 'vitest';
-import {DEFAULT_STATE} from '../../src/content/config.js';
-import {normState, st, ui} from '../../src/core/doc/state.js';
+import {defaultDoc} from '../../src/core/doc/schema.js';
 import {replaceState, revision, snapshotDoc, update, withState} from '../../src/core/doc/store.js';
+import {doc, ui} from '../../src/core/doc/state.js';
+import {D} from './support.js';
 
-beforeEach(() => { replaceState(normState(structuredClone(DEFAULT_STATE))); ui.thumb = false; });
+beforeEach(() => { replaceState(defaultDoc()); ui.thumb = false; });
 
 describe('update', () => {
-  test('modifie l\'état, rend la valeur de la recette et incrémente la révision', () => {
+  test('modifie le document, rend la valeur de la recette et incrémente la révision', () => {
     const r0 = revision.value;
-    expect(update(d => (d.zoom = 17))).toBe(17);
-    expect(st.zoom).toBe(17);
+    expect(update(d => (d.places.zoom = 17))).toBe(17);
+    expect(doc.places.zoom).toBe(17);
     expect(revision.value).toBe(r0 + 1);
   });
   test('une écriture sur un objet imbriqué est visible partout', () => {
@@ -20,36 +21,36 @@ describe('update', () => {
 });
 
 describe('snapshotDoc', () => {
-  test('copie indépendante : modifier la copie ou l\'état ne change pas l\'autre', () => {
+  test('copie indépendante : modifier la copie ou le document ne change pas l\'autre', () => {
     const s = snapshotDoc(); s.texts.title = 'Copie';
-    expect(st.texts.title).not.toBe('Copie');
+    expect(doc.texts.title).not.toBe('Copie');
     update(d => { d.texts.subtitle = 'Après'; });
     expect(s.texts.subtitle).not.toBe('Après');
   });
 });
 
 describe('replaceState', () => {
-  test('garde l\'identité de st, remplace tout, `extra` l\'emporte', () => {
-    const same = st, next = normState({texts: {title: 'Autre'}, zoom: 12}) as typeof st;
-    replaceState(next, {engine: 'file'});
-    expect(st).toBe(same);
-    expect(st.texts.title).toBe('Autre'); expect(st.zoom).toBe(12); expect(st.engine).toBe('file');
+  test('garde l\'identité de doc et remplace tout', () => {
+    const same = doc;
+    replaceState(D({texts: {title: 'Autre'}, places: {zoom: 12}}));
+    expect(doc).toBe(same);
+    expect(doc.texts.title).toBe('Autre'); expect(doc.places.zoom).toBe(12);
   });
 });
 
 describe('withState (vignettes)', () => {
-  test('applique le correctif le temps de la fonction puis rétablit l\'état à l\'identique, sans révision', () => {
-    const before = JSON.stringify(st), r0 = revision.value;
-    const seen = withState({theme: 'nuit', zoom: 9}, () => [st.theme, st.zoom, ui.thumb]);
-    expect(seen).toEqual(['nuit', 9, true]);
-    expect(JSON.stringify(st)).toBe(before); expect(ui.thumb).toBe(false);
+  test('applique le correctif (chemins pointés) le temps de la fonction puis rétablit le document à l\'identique, sans révision', () => {
+    const before = JSON.stringify(doc), r0 = revision.value;
+    const seen = withState({'style.theme': 'night', 'places.zoom': 9}, () => [doc.style.theme, doc.places.zoom, ui.thumb]);
+    expect(seen).toEqual(['night', 9, true]);
+    expect(JSON.stringify(doc)).toBe(before); expect(ui.thumb).toBe(false);
     expect(revision.value).toBe(r0);
   });
-  test('rétablit l\'état même si la fonction échoue ; refuse une fonction asynchrone', () => {
-    const z = st.zoom;
-    expect(() => withState({zoom: 5}, () => { throw new Error('boum'); })).toThrow('boum');
-    expect(st.zoom).toBe(z);
-    expect(() => withState({zoom: 5}, () => Promise.resolve(1) as never)).toThrow(/asynchrone interdite/);
-    expect(st.zoom).toBe(z);
+  test('rétablit le document même si la fonction échoue ; refuse une fonction asynchrone', () => {
+    const z = doc.places.zoom;
+    expect(() => withState({'places.zoom': 5}, () => { throw new Error('boum'); })).toThrow('boum');
+    expect(doc.places.zoom).toBe(z);
+    expect(() => withState({'places.zoom': 5}, () => Promise.resolve(1) as never)).toThrow(/asynchrone interdite/);
+    expect(doc.places.zoom).toBe(z);
   });
 });

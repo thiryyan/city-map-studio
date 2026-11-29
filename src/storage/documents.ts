@@ -1,49 +1,132 @@
-/* City Map Studio — Documents enregistrés (#118) : affiche en cours, Mes affiches, historique (#16).
- * Lecture au démarrage (loadStorage, avant boot) ; enregistrement à chaque « state:saved » (après 300 ms de calme,
- * src/core/doc/state.ts) et à chaque étape figée (« state:commit », src/core/doc/history.ts) ; historique enregistré
- * à chaque « history:changed ». Les écritures sont asynchrones ; un miroir synchrone (dernier contenu enregistré)
- * sert à Mes affiches et à la façade de test. Sans IndexedDB : la visite fonctionne, rien n'est gardé. */
-import type {PosterState} from '../content/config.js';
-import {parseDoc, toDoc} from '../core/doc/poster-doc.js';
-import {st} from '../core/doc/state.js';
-import {hist, histSnap} from '../core/doc/history.js';
-import {dbGet, dbPut} from './db.js';
+/* City Map Studio — Affiches enregistrées (#118, une affiche par enregistrement : #125) et historique (#16).
+ * Chaque affiche est un enregistrement {id, name, savedAt, updatedAt, thumbnail?, doc} du magasin « documents », clé = son
+ * identifiant (crypto.randomUUID()) ; son historique est dans « history », même clé. L'affiche en cours est désignée par la
+ * préférence cms:currentId : elle se modifie comme les autres (une seule écriture à la fois, celle de l'affiche en cours).
+ * Mes affiches = toutes les affiches nommées ; l'affiche en cours, tant qu'elle n'a pas de nom, n'y figure pas.
+ * Lecture au démarrage (loadStorage, avant boot) ; enregistrement différé à chaque « state:saved » (après 300 ms de calme)
+ * et immédiat à chaque étape figée (« state:commit », src/core/doc/history.ts) ; historique enregistré à chaque
+ * « history:changed ». Les écritures sont asynchrones ; un miroir synchrone (affiches lues ou écrites) sert à Mes affiches et à
+ * la façade de test. Sans IndexedDB : la visite fonctionne, rien n'est gardé. */
+import {parseDoc} from '../core/doc/poster-doc.js';
+import {defaultDoc, type PosterDoc} from '../core/doc/schema.js';
+import {doc, ui} from '../core/doc/state.js';
+import {hist, histSnap, trimHistory} from '../core/doc/history.js';
+import {emit, on} from '../core/events.js';
+import {prefKey} from '../core/prefs.js';
+import {dbDelete, dbGet, dbGetAll, dbPut} from './db.js';
 import {migrateLegacy} from './migrate.js';
-import {on} from '../core/events.js';
+import {newId} from './migrate-db.js';
 
-/** Historique enregistré : instantanés (JSON) de l'affiche en cours */
-type HistRec = {cur: string; past: string[]; future: string[]};
-const mirror: {current: string | null; saves: unknown[]} = {current: null, saves: []};
-let ready = false, histT = 0;
+/** Affiche enregistrée */
+interface PosterRecord { id: string; name: string; savedAt: string; updatedAt: string; thumbnail?: string; doc: PosterDoc }
+/** Historique enregistré : instantanés (JSON) du document de l'affiche */
+type HistRec = {id?: string; cur: string; past: string[]; future: string[]};
+const SAVES_MAX = 40;
+const records = new Map<string, PosterRecord>();   // miroir de « documents »
+let currentId = '', ready = false, histT = 0, saveT = 0;
 
-/** Ouvre le stockage, migre les données d'avant le #118, relit l'affiche en cours, Mes affiches et l'historique */
-async function loadStorage(): Promise<{doc: PosterState | null; history: HistRec | null}> {
-  let doc: PosterState | null = null, history: HistRec | null = null;
-  try { await migrateLegacy(); } catch (e) {}
-  try { const d = await dbGet('documents', 'current'); if (d) doc = parseDoc(d); } catch (e) { doc = null; }
-  try { const s = await dbGet<{list: unknown[]}>('documents', 'saves'); mirror.saves = Array.isArray(s?.list) ? s!.list : []; } catch (e) {}
-  try { const h = await dbGet<HistRec>('history', 'current'); if (h && typeof h.cur === 'string' && Array.isArray(h.past) && Array.isArray(h.future)) history = h; } catch (e) {}
-  if (doc) mirror.current = JSON.stringify(doc);
+const readPref = (): string => { try { return localStorage.getItem(prefKey('currentId')) || ''; } catch { return ''; } };
+const writePref = (id: string) => { try { localStorage.setItem(prefKey('currentId'), id); } catch { /* sans localStorage */ } };
+const isRecord = (r: unknown): r is PosterRecord => !!r && typeof r === 'object' && typeof (r as PosterRecord).id === 'string' && typeof (r as PosterRecord).doc === 'object';
+
+/** Ouvre le stockage, migre les données d'avant, relit les affiches et l'historique de l'affiche en cours */
+async function loadStorage(): Promise<{doc: PosterDoc | null; history: HistRec | null}> {
+  let current: PosterDoc | null = null, history: HistRec | null = null;
+  try { await migrateLegacy(); } catch (e) { /* les données restent en place */ }
+  try {
+    for (const r of await dbGetAll<PosterRecord>('documents')) if (isRecord(r)) records.set(r.id, r);
+    // Affiche en cours : celle de la préférence ; à défaut (préférence perdue), l'enregistrement le plus récent
+    const pref = readPref(), latest = [...records.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+    const rec = (pref && records.get(pref)) || latest;
+    if (rec) { try { current = parseDoc(rec.doc); currentId = rec.id; writePref(rec.id); } catch { current = null; } }
+  } catch (e) { current = null; }
+  if (!currentId) { currentId = newId(); writePref(currentId); }   // première visite : affiche neuve, enregistrée à la première modification
+  if (currentId) { try { const h = await dbGet<HistRec>('history', currentId); if (h && typeof h.cur === 'string' && Array.isArray(h.past) && Array.isArray(h.future)) history = h; } catch (e) { /* sans historique */ } }
   ready = true;
-  return {doc, history};
+  return {doc: current, history};
 }
-/** Enregistre l'affiche en cours (le moteur n'en fait pas partie à la relecture : normState le recalcule) */
+/** Affiche en cours : identifiant, enregistrement (créé au premier enregistrement) */
+const currentIdOf = () => currentId;
+const currentRecord = (): PosterRecord | undefined => records.get(currentId);
+
+/** Enregistre l'affiche en cours (une seule écriture : son enregistrement) */
 function saveCurrent(){
   if (!ready) return;
-  mirror.current = JSON.stringify(st);
-  dbPut('documents', 'current', toDoc(st)).catch(() => {});
+  const now = new Date().toISOString(), prev = records.get(currentId);
+  const rec: PosterRecord = {id: currentId, name: prev?.name ?? '', savedAt: prev?.savedAt ?? now, updatedAt: now, ...(prev?.thumbnail ? {thumbnail: prev.thumbnail} : {}), doc: JSON.parse(JSON.stringify(doc))};
+  records.set(currentId, rec);
+  dbPut('documents', currentId, rec).catch(() => {});
 }
-/** Mes affiches : liste brute enregistrée (chaque entrée est normalisée à la lecture, src/features/saves.ts) */
-const savedList = (): unknown[] => mirror.saves;
-/** Enregistre Mes affiches ; en cas d'échec (stockage plein ou indisponible), la liste précédente est rétablie */
-async function storeSavedList(list: unknown[]){
-  const prev = mirror.saves; mirror.saves = list;
-  try { await dbPut('documents', 'saves', {list}); } catch (e) { mirror.saves = prev; throw e; }
+/** Enregistrement différé de l'affiche en cours (300 ms de calme) ; inactif pendant une comparaison */
+function saveState(){ if (ui.comparing) return; clearTimeout(saveT); saveT = setTimeout(() => { emit('state:saved'); }, 300) as unknown as number; }
+/** Annule l'enregistrement différé en attente (l'appelant fige l'étape tout de suite) */
+function cancelSave(){ clearTimeout(saveT); }
+
+// ---------- Mes affiches ----------
+/** Affiches nommées, la plus récemment modifiée en tête */
+const savedPosters = (): PosterRecord[] => [...records.values()].filter(r => r.name).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+const posterById = (id: string): PosterRecord | undefined => records.get(id);
+/** Ajoute ou remplace une affiche (une seule écriture) ; lève une erreur si le stockage refuse */
+async function putPoster(rec: PosterRecord){
+  const prev = records.get(rec.id); records.set(rec.id, rec);
+  try { await dbPut('documents', rec.id, rec); } catch (e) { if (prev) records.set(rec.id, prev); else records.delete(rec.id); throw e; }
 }
+/** Supprime une affiche et son historique */
+async function deletePoster(id: string){
+  const prev = records.get(id); records.delete(id);
+  try { await dbDelete('documents', id); await dbDelete('history', id).catch(() => {}); } catch (e) { if (prev) records.set(id, prev); throw e; }
+}
+/** Nomme l'affiche en cours (elle entre dans Mes affiches) ; `thumbnail` : vignette */
+async function nameCurrent(name: string, thumbnail: string){
+  saveCurrent();
+  const rec = records.get(currentId)!; await putPoster({...rec, name, ...(thumbnail ? {thumbnail} : {})});
+}
+/** Copie de l'affiche en cours sous un autre nom, désormais l'affiche en cours ; l'historique suit la copie */
+async function copyCurrentAs(name: string, thumbnail: string){
+  saveCurrent(); flushHistory();
+  const now = new Date().toISOString(), id = newId();
+  const h = histRecord(id); await putPoster({id, name, savedAt: now, updatedAt: now, ...(thumbnail ? {thumbnail} : {}), doc: JSON.parse(JSON.stringify(doc))});
+  await dbPut('history', id, h).catch(() => {});
+  currentId = id; writePref(id);
+}
+/** Remplace l'affiche nommée `id` par l'affiche en cours (document et historique) ; elle devient l'affiche en cours et l'ancienne
+ *  affiche en cours, si elle n'avait pas de nom, est supprimée */
+async function replacePosterWithCurrent(id: string, thumbnail: string, name = ''){
+  const target = records.get(id); if (!target) return;
+  saveCurrent(); flushHistory();
+  const old = records.get(currentId), h = histRecord(id), now = new Date().toISOString();
+  await putPoster({...target, ...(name ? {name} : {}), updatedAt: now, ...(thumbnail ? {thumbnail} : {}), doc: JSON.parse(JSON.stringify(doc))});
+  await dbPut('history', id, h).catch(() => {});
+  if (old && !old.name && old.id !== id) await deletePoster(old.id).catch(() => {});
+  currentId = id; writePref(id);
+}
+/** Reprend l'affiche `id` à la place de l'affiche en cours : celle-ci est enregistrée (avec son historique) ; si elle n'a pas
+ *  de nom, elle reçoit `leaveName` et entre dans Mes affiches, sauf si elle est restée telle qu'à la création (supprimée).
+ *  Renvoie le document et l'historique de l'affiche reprise. */
+async function openPoster(id: string, leaveName: string): Promise<{doc: PosterDoc; history: HistRec | null} | null> {
+  const target = records.get(id); if (!target || id === currentId) return null;
+  const opened = parseDoc(target.doc);
+  saveCurrent(); flushHistory();
+  const old = records.get(currentId);
+  if (old && !old.name) {
+    if (JSON.stringify(old.doc) === JSON.stringify(defaultDoc())) { await deletePoster(old.id).catch(() => {}); }
+    else await putPoster({...old, name: leaveName.slice(0, 80) || 'Sans titre'}).catch(() => {});
+  }
+  currentId = id; writePref(id);
+  let history: HistRec | null = null;
+  try { const h = await dbGet<HistRec>('history', id); if (h && typeof h.cur === 'string' && Array.isArray(h.past) && Array.isArray(h.future)) history = h; } catch { /* sans historique */ }
+  return {doc: opened, history};
+}
+// ---------- Historique de l'affiche en cours ----------
+const histRecord = (id = currentId): HistRec => ({id, cur: hist.cur || histSnap(), past: hist.past, future: hist.future});
 /** Historique de l'affiche en cours, enregistré peu après chaque changement des piles */
 function saveHistory(){
   clearTimeout(histT);
-  histT = setTimeout(() => { if (ready && hist.cur) dbPut('history', 'current', {cur: hist.cur, past: hist.past, future: hist.future}).catch(() => {}); }, 400) as unknown as number;
+  histT = setTimeout(flushHistory, 400) as unknown as number;
+}
+function flushHistory(){
+  clearTimeout(histT);
+  if (ready && currentId && hist.cur) { trimHistory(); dbPut('history', currentId, histRecord()).catch(() => {}); }
 }
 /** Historique relu, s'il correspond à l'affiche relue (sinon il est abandonné) */
 function adoptHistory(h: HistRec | null){
@@ -51,12 +134,20 @@ function adoptHistory(h: HistRec | null){
   hist.past = h.past.slice(-50); hist.future = h.future.slice(-50); hist.cur = h.cur;
   return true;
 }
+/** Reprend l'historique de l'affiche qui vient de remplacer le document : le sien s'il correspond, sinon une page blanche */
+function swapHistory(h: HistRec | null){
+  hist.past = []; hist.future = []; hist.cur = histSnap(); hist.quietUntil = Date.now() + 2500;
+  adoptHistory(h);
+}
 on('state:saved', saveCurrent);
-on('state:commit', saveCurrent);
+on('state:save', saveState);
+on('state:commit', () => { cancelSave(); saveCurrent(); });
 on('history:changed', saveHistory);
 
-/** Façade de test : dernier état enregistré (JSON), comme l'ancienne clé cms3.affiche */
-const savedCurrent = () => mirror.current;
+/** Façade de test : dernier document enregistré de l'affiche en cours (JSON) */
+const savedCurrent = (): string | null => { const r = records.get(currentId); return r ? JSON.stringify(r.doc) : null; };
+/** Façade de test : affiches nommées */
+const savedList = (): PosterRecord[] => savedPosters();
 
-export {adoptHistory, loadStorage, saveCurrent, savedCurrent, savedList, storeSavedList};
-export type {HistRec};
+export {adoptHistory, cancelSave, copyCurrentAs, currentIdOf, currentRecord, deletePoster, flushHistory, loadStorage, nameCurrent, openPoster, posterById, putPoster, replacePosterWithCurrent, saveCurrent, savedCurrent, savedList, savedPosters, SAVES_MAX, saveState, swapHistory};
+export type {HistRec, PosterRecord};

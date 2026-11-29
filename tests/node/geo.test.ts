@@ -25,18 +25,18 @@ test('dms : arrondis et hémisphères', () => {
 });
 
 test('exportSpec : A4 300 DPI, paysage, grand format borné par CANVAS_MAX_PX', () => {
-  assert.deepEqual(J("exportSpec({...DEFAULT_STATE,format:'a4',orient:'portrait'})"), { key: 'a4', name: 'A4', dpi: 300, W: 2480, H: 3508, mm: [210, 297] });
-  const l = J("exportSpec({...DEFAULT_STATE,format:'a4',orient:'landscape'})");
+  assert.deepEqual(J("exportSpec(D({output:{format:'a4',orientation:'portrait'}}).output)"), { key: 'a4', name: 'A4', dpi: 300, W: 2480, H: 3508, mm: [210, 297] });
+  const l = J("exportSpec(D({output:{format:'a4',orientation:'landscape'}}).output)");
   assert.equal(l.W, 3508); assert.equal(l.H, 2480);
-  const big = J("exportSpec({...DEFAULT_STATE,format:'50x70'})");
+  const big = J("exportSpec(D({output:{format:'50x70'}}).output)");
   assert.ok(big.W * big.H <= ev(ctx, 'CANVAS_MAX_PX') && big.dpi <= 300 && big.dpi % 10 === 0);
 });
 
-test('normState : valeurs invalides remplacées, champs inconnus ignorés', () => {
-  const s = J("normState({zoom:'x', center:{lat:999,lon:0}, engine:'evil', colors:{land:'red'}, inject:'<script>'})");
-  const d = J('DEFAULT_STATE');
-  assert.equal(s.zoom, d.zoom); assert.deepEqual(s.center, d.center); assert.equal(s.engine, d.engine);
-  assert.equal(s.colors.land, d.colors.land); assert.equal('inject' in s, false);
+test('normDoc : valeurs invalides remplacées, champs inconnus ignorés', () => {
+  const s = J("normDoc({places:{zoom:'x', center:{lat:999,lon:0}}, engine:'evil', style:{colors:{land:'red'}}, inject:'<script>'})");
+  const d = J('DEFAULT_DOC');
+  assert.equal(s.places.zoom, d.places.zoom); assert.deepEqual(s.places.center, d.places.center);
+  assert.equal(s.style.colors.land, d.style.colors.land); assert.equal('inject' in s, false); assert.equal('engine' in s, false);
 });
 
 test('geocoder.sanitize : coordonnées invalides écartées, textes tronqués', () => {

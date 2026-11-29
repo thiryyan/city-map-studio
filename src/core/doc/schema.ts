@@ -1,0 +1,159 @@
+/* City Map Studio — Schéma PosterDoc version 2 (#125) : seule source des types, des valeurs par défaut et de la validation.
+ * Le type `PosterDoc` se déduit du schéma ; chaque champ porte sa valeur par défaut (`v.optional(…, défaut)`), ses bornes
+ * (`minValue`, `maxValue`) et ses listes (`picklist`). Un document invalide est corrigé champ par champ (parseLenient,
+ * ./lenient.ts), jamais rejeté en bloc. Découpage : le style se sépare des lieux et des textes, pour qu'une Série partage son
+ * style et fasse varier ses lieux et ses dates (lot 3) :
+ *   kind (partagé) · places · texts · style (partagé, avec style.typography) · illustration (image : non partagée) · output (partagé). */
+import * as v from 'valibot';
+import {FONTS, FORMATS, LAYOUTS, MARKERS, TEXTURES, THEMES, type Colors} from '../../content/config.js';
+import * as E from '../../content/enums.js';
+import {parseLenient} from './lenient.js';
+
+export const SCHEMA_VERSION = 2;
+
+// ---------- Briques ----------
+type Entries = v.ObjectEntries;
+const num = (def: number, min: number, max: number) => v.optional(v.pipe(v.number(), v.finite(), v.minValue(min), v.maxValue(max)), def);
+const bool = (def: boolean) => v.optional(v.boolean(), def);
+const str = (def: string, max = 200) => v.optional(v.pipe(v.string(), v.transform(s => s.slice(0, max))), def);
+const pick = <T extends readonly (string | number)[]>(list: T, def: T[number]) => v.optional(v.picklist(list), def);
+const hex = (def: string) => v.optional(v.pipe(v.string(), v.regex(/^#[0-9A-Fa-f]{6}$/)), def);
+/** Objet dont chaque champ porte son défaut : absent ou invalide, il se reconstruit entier */
+function obj<E extends Entries>(entries: E) {
+  const s = v.object(entries);
+  return v.optional(s, () => v.getDefaults(s) as unknown as v.InferOutput<typeof s>);
+}
+/** Point (projection de Mercator : latitude ±85,06°) */
+const LatLon = v.object({lat: v.pipe(v.number(), v.finite(), v.minValue(-85.06), v.maxValue(85.06)), lon: v.pipe(v.number(), v.finite(), v.minValue(-180), v.maxValue(180))});
+const latLon = (lat: number, lon: number) => v.optional(LatLon, {lat, lon});
+/** Position libre d'un bloc de texte : centre en fraction de la zone */
+const PtSchema = v.object({x: v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValue(1)), y: v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValue(1))});
+const free = v.optional(v.nullable(PtSchema), null);
+const keys = (a: readonly (readonly unknown[])[]) => a.map(x => x[0] as string);
+const POS = E.POSITIONS, POS_AUTO = ['auto', ...E.POSITIONS] as const;
+const hexOrAuto = (def: string) => v.optional(v.union([v.literal('auto'), v.pipe(v.string(), v.regex(/^#[0-9A-Fa-f]{6}$/))]), def);
+const hexOrNone = (def: string) => v.optional(v.union([v.literal(''), v.pipe(v.string(), v.regex(/^#[0-9A-Fa-f]{6}$/))]), def);
+const hexOrAutoOrNone = (def: string) => v.optional(v.union([v.literal('auto'), v.literal(''), v.pipe(v.string(), v.regex(/^#[0-9A-Fa-f]{6}$/))]), def);
+
+const SOUVENIR: Colors = THEMES.souvenir.c;
+const PLACE = {lat: 47.5861, lon: 1.3359};
+
+// ---------- lieux ----------
+const View = v.object({center: LatLon, zoom: num(14, 1, 22), marker: LatLon});
+const RouteSchema = v.object({
+  name: str(''),
+  pts: v.pipe(v.array(v.tuple([LatLon.entries.lat, LatLon.entries.lon])), v.transform(a => a.slice(0, 5000)), v.minLength(2)),
+  show: bool(true),
+  wpts: v.optional(v.pipe(v.array(v.object({lat: LatLon.entries.lat, lon: LatLon.entries.lon, name: str('', 80)})), v.transform(a => a.slice(0, 20)))),
+});
+const places = obj({
+  center: latLon(PLACE.lat, PLACE.lon), zoom: num(14, 1, 22), marker: latLon(PLACE.lat, PLACE.lon), markerLabel: str(''),
+  place2: v.optional(v.nullable(View), null), active: pick([0, 1] as const, 0),
+  markers2: v.optional(v.pipe(v.array(v.object({lat: LatLon.entries.lat, lon: LatLon.entries.lon, label: str('')})), v.transform(a => a.slice(0, 2))), []),
+  numbered: bool(false), linkMarkers: bool(false),
+  route: v.optional(v.nullable(RouteSchema), null),
+  routePrompt: obj({kind: pick(E.ROUTE_KINDS, 'walk'), loop: bool(false),
+    off: v.optional(v.pipe(v.array(v.picklist([0, 1, 2])), v.transform(a => [...new Set(a)].sort())), []), extra: str('', 400), lang: pick(E.LANGS, 'fr')}),
+  sky: obj({when: v.optional(v.union([v.literal(''), v.pipe(v.string(), v.regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/))]), ''),
+    tz: v.optional(v.union([v.literal('auto'), v.pipe(v.number(), v.finite(), v.minValue(-720), v.maxValue(840))]), 'auto')}),
+});
+
+// ---------- textes ----------
+const texts = obj({title: str('Blois'), subtitle: str('Val de Loire • France'), dedication: str('Là où tout a commencé'), names: str('Alice & Mathias'),
+  date: str('Le 23 septembre 2023'), label1: str('Notre rencontre'), label2: str('Notre mariage'), coordsManual: str('')});
+
+// ---------- style ----------
+const deco = () => obj({title: pick(E.DECOS, 'plain'), foot: pick(E.FOOT_DECOS, 'plain')});
+const illusText = obj({
+  style: pick(E.TEXT_STYLES, 'auto'), color: hexOrAuto('auto'), shadow: hexOrAutoOrNone('auto'), outline: hexOrNone(''), off: num(4, 1, 12),
+  pos: pick(POS, 'top-center'), free, fpos: pick(POS_AUTO, 'auto'), ffree: free, deco: deco(),
+  plate: obj({line: pick(E.PLATE_LINES, 'solid'), w: num(1, 0.5, 3), color: hexOrAuto('auto'), gap: num(1, 0.5, 2.5), fill: hexOrAuto('auto'), alpha: num(0.92, 0, 1)}),
+  ftpl: pick(E.FOOT_TEMPLATES, 'classic'),
+  map: obj({pos: pick(POS_AUTO, 'auto'), free, fpos: pick(POS_AUTO, 'auto'), ffree: free, deco: deco(), ftpl: pick(E.FOOT_TEMPLATES, 'classic')}),
+  mix: obj({pos: pick(POS, 'top-center'), free, fpos: pick(POS_AUTO, 'auto'), ffree: free, deco: deco(),
+    zone: obj({title: pick(E.ZONES, 'illustration'), foot: pick(E.ZONES, 'illustration')}), ftpl: pick(E.FOOT_TEMPLATES, 'classic')}),
+});
+const typography = obj({
+  font: pick(Object.keys(FONTS), 'serif'), fontTitle: pick(['', ...Object.keys(FONTS)], ''),
+  show: obj({title: bool(true), subtitle: bool(true), coords: bool(true), dedication: bool(true), names: bool(true), date: bool(true)}),
+  textScale: obj({title: num(100, 60, 150), subtitle: num(100, 60, 150), coords: num(100, 60, 150), dedication: num(100, 60, 150), names: num(100, 60, 150), date: num(100, 60, 150)}),
+  textScaleAll: num(100, 70, 140), coordFormat: pick(E.COORD_FORMATS, 'decimal'), dedWrap: pick(E.DED_WRAPS, 'auto'),
+  lineOrder: v.optional(v.nullable(v.pipe(v.array(v.string()), v.length(E.LINE_KEYS.length), v.check(a => E.LINE_KEYS.every(k => a.includes(k)), 'ordre incomplet'))), null),
+  illusText,
+});
+const style = obj({
+  layout: pick(keys(LAYOUTS), 'souvenir'), theme: pick(Object.keys(THEMES), 'souvenir'),
+  colors: obj({paper: hex(SOUVENIR.paper), land: hex(SOUVENIR.land), water: hex(SOUVENIR.water), park: hex(SOUVENIR.park), building: hex(SOUVENIR.building),
+    roadMajor: hex(SOUVENIR.roadMajor), roadMinor: hex(SOUVENIR.roadMinor), path: hex(SOUVENIR.path), rail: hex(SOUVENIR.rail), text: hex(SOUVENIR.text),
+    frame: hex(SOUVENIR.frame), marker: hex(SOUVENIR.marker)}),
+  margin: num(6.5, 3, 12), stroke: num(1, 0.5, 2.5), waterScale: num(1, 0.5, 3), ring: bool(true), attribution: bool(true),
+  layers: obj({parks: bool(true), buildings: bool(true), rail: bool(true)}),
+  texture: pick(keys(TEXTURES), 'none'), folds: bool(false),
+  effects: obj({hatch: bool(false), outline: bool(false), pencil: bool(false), glow: bool(false), waterlines: bool(false), dots: bool(false), parkHatch: bool(false),
+    riso: bool(false), halo: bool(false), quarter: bool(false), foil: bool(false)}),
+  focusRadius: num(30, 10, 60),
+  ornaments: obj({scale: bool(false), compass: bool(false), grid: bool(false)}),
+  markerStyle: pick(keys(MARKERS), 'heart'), markerFill: bool(true), markerSize: num(100, 10, 300), markerOpacity: num(1, 0.2, 1),
+  routeStyle: obj({color: pick(E.ROUTE_COLORS, 'marker'), width: num(1, 0.5, 3), dash: bool(false)}),
+  sky: obj({lines: bool(true), grid: bool(true), moon: bool(true), planets: bool(true), milky: bool(false)}),
+  typography,
+});
+
+// ---------- illustration ----------
+const Image = v.object({
+  ref: v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/)),
+  name: v.optional(v.pipe(v.string(), v.transform(s => s.slice(0, 120) || 'image')), 'image'),
+  w: v.pipe(v.number(), v.finite(), v.minValue(1), v.maxValue(100000), v.transform(Math.round)),
+  h: v.pipe(v.number(), v.finite(), v.minValue(1), v.maxValue(100000), v.transform(Math.round)),
+});
+const illustration = obj({
+  fit: pick(E.FITS, 'cover'), zoom: num(100, 30, 300), ox: num(0, -1, 1), oy: num(0, -1, 1),
+  bright: num(0, -50, 50), contrast: num(0, -50, 50), satur: num(0, -50, 50), vintage: pick(E.VINTAGE, 'none'),
+  grain: bool(false), paper: bool(false), flat: bool(false), upscale: bool(false),
+  img: v.optional(v.nullable(Image), null),
+  prompt: obj({
+    hints: v.optional(v.pipe(v.array(v.string()), v.transform(a => [...new Set(a.map(x => x.replace(/\s+/g, ' ').trim().slice(0, 80)).filter(Boolean))].slice(0, E.PISTES_MAX))), []),
+    moment: pick(E.MOMENTS.map(m => m[0]), 'any'), season: pick(E.SEASONS.map(m => m[0]), 'any'), palette: pick(E.PALETTES, 'ai'), lang: pick(E.LANGS, 'fr')}),
+  mix: obj({compo: pick(E.COMPOSITIONS, 'medallion'), shape: pick(E.SHAPES, 'circle'), pos: pick(E.MIX_POSITIONS, 'bottom'), split: pick(E.SPLITS, 'half')}),
+});
+
+// ---------- sortie ----------
+const output = obj({format: pick(keys(FORMATS), 'a4'), orientation: pick(E.ORIENTATIONS, 'portrait'), fileType: pick(E.FILE_TYPES, 'png')});
+
+/** Document d'affiche, version 2 */
+export const PosterDocSchema = v.object({
+  schemaVersion: v.optional(v.literal(SCHEMA_VERSION), SCHEMA_VERSION),
+  kind: pick(E.KINDS, 'map'), places, texts, style, illustration, output,
+});
+type Raw = v.InferOutput<typeof PosterDocSchema>;
+/** Objet à clés fixes lu aussi par nom de clé calculé (doc.texts[k], doc.style.effects[k]…) */
+type Dyn<T extends Record<string, unknown>> = T & {[k: string]: T[keyof T]};
+type RawStyle = Raw['style'];
+type RawTypo = RawStyle['typography'];
+/** Document d'affiche, version 2 (déduit du schéma ; les objets à clés fixes se lisent aussi par clé calculée) */
+export type PosterDoc = Omit<Raw, 'texts' | 'style'> & {
+  texts: Dyn<Raw['texts']>;
+  style: Omit<RawStyle, 'colors' | 'layers' | 'effects' | 'ornaments' | 'typography'> & {
+    colors: Dyn<RawStyle['colors']>; layers: Dyn<RawStyle['layers']>; effects: Dyn<RawStyle['effects']>; ornaments: Dyn<RawStyle['ornaments']>;
+    typography: Omit<RawTypo, 'show' | 'textScale'> & {show: Dyn<RawTypo['show']>; textScale: Dyn<RawTypo['textScale']>};
+  };
+};
+
+/** Parties du document partagées dans une Série (lot 3) : le style, le type d'affiche et la sortie */
+export type PosterStyle = PosterDoc['style'];
+export type PosterPlaces = PosterDoc['places'];
+export type Route = NonNullable<PosterDoc['places']['route']>;
+/** Autre vue du gabarit Deux lieux */
+export type Place = NonNullable<PosterDoc['places']['place2']>;
+/** Point d'une position libre, en fraction ({x, y} de 0 à 1) */
+export type Pt = v.InferOutput<typeof PtSchema>;
+export type IllusText = PosterDoc['style']['typography']['illusText'];
+export type Illustration = PosterDoc['illustration'];
+
+/** Document complet de valeurs par défaut */
+export const defaultDoc = (): PosterDoc => parseLenient(PosterDocSchema, {}) as PosterDoc;
+/** Lit un document v2 venu de l'extérieur : chaque champ invalide est corrigé (valeur par défaut) */
+export const normDoc = (input: unknown): PosterDoc => parseLenient(PosterDocSchema, input) as PosterDoc;
+
+/** Document de valeurs par défaut (lecture seule : comparaisons, réinitialisations) */
+export const DEFAULT_DOC: PosterDoc = defaultDoc();

@@ -1,10 +1,10 @@
 // Ordre des lignes de texte et fonctions pures sur les chaînes (dates, noms de fichier).
 import {describe, expect, test} from 'vitest';
-import {DEFAULT_STATE} from '../../src/content/config.js';
 import {LINE_KEYS, currentOrder, normLineOrder, sortLines} from '../../src/core/order.js';
 import {frDate, isoFromFr, slug} from '../../src/core/text.js';
+import {D} from './support.js';
 
-const S = (p: object) => ({...structuredClone(DEFAULT_STATE), ...p}) as typeof DEFAULT_STATE;
+const S = (p: {kind?: string; layout?: string; lineOrder: string[] | null}) => D({kind: p.kind ?? 'map', style: {layout: p.layout ?? 'souvenir', typography: {lineOrder: p.lineOrder}}});
 
 describe('ordre des lignes', () => {
   test('normLineOrder : permutation complète ou rien', () => {
@@ -20,9 +20,9 @@ describe('ordre des lignes', () => {
   });
   test('currentOrder : choisi, Polaroid, modes illustrés, par défaut', () => {
     expect(currentOrder(S({lineOrder: [...LINE_KEYS].reverse()}))).toEqual([...LINE_KEYS].reverse());
-    expect(currentOrder(S({mode: 'map', layout: 'polaroid', lineOrder: null}))[0]).toBe('dedication');
-    expect(currentOrder(S({mode: 'illus', lineOrder: null}))).toEqual(['title', 'subtitle', 'dedication', 'names', 'date', 'coords']);
-    expect(currentOrder(S({mode: 'map', layout: 'classic', lineOrder: null}))).toEqual(LINE_KEYS);
+    expect(currentOrder(S({kind: 'map', layout: 'polaroid', lineOrder: null}))[0]).toBe('dedication');
+    expect(currentOrder(S({kind: 'illustration', lineOrder: null}))).toEqual(['title', 'subtitle', 'dedication', 'names', 'date', 'coords']);
+    expect(currentOrder(S({kind: 'map', layout: 'classic', lineOrder: null}))).toEqual(LINE_KEYS);
   });
 });
 

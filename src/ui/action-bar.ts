@@ -1,9 +1,9 @@
 /* City Map Studio — Barre d'actions : étape suivante ou export (#118, issu de features.ts). */
 import {$} from '../core/dom.js';
 import {isSheet, setSheet} from './sheet.js';
-import {ui} from '../core/doc/state.js';
 import {showTab} from './panel.js';
 import {on} from '../core/events.js';
+import {ui} from '../core/doc/state.js';
 // ---------- Barre d'actions : étape suivante ou export ----------
 // Le bouton principal de la barre du bas mène à l'onglet visible suivant (même parcours que les boutons « Étape suivante »
 // des onglets) ; sur le dernier onglet, il lance l'export et suit l'état du bouton d'export (désactivé s'il l'est).

@@ -1,20 +1,21 @@
 /* City Map Studio — Interface : ma position et recherche d'un lieu (Nominatim) (extrait de ui/panel.ts, #119). */
 import {$, h, setStatus, toast} from '../core/dom.js';
 import {goTo, setMarker} from '../features/places.js';
-import {needConsent, st} from '../core/doc/state.js';
 import {PRESETS} from '../content/config.js';
 import {update} from '../core/doc/store.js';
 import {changed} from '../view/preview.js';
 import {syncInputs, updateFontSamples} from './panel.js';
 import {updateMarkerTxt} from './panel-coords.js';
 import {geocoder} from '../services/geocoder.js';
+import {needConsent} from '../services/consent.js';
+import {doc} from '../core/doc/state.js';
 // ---------- Ma position (géolocalisation de l'appareil) ----------
 export function locateMe(){
   if(window.isSecureContext===false){ toast('La position n\'est disponible que sur une page sécurisée (https).',true); return; }
   const b=$('bGeo'); b.disabled=true; setStatus('Recherche de votre position…','busy');
   navigator.geolocation.getCurrentPosition(pos=>{
     b.disabled=false; const {latitude:lat,longitude:lon,accuracy}=pos.coords;
-    setMarker(lat,lon); goTo(lat,lon,Math.max(st.zoom,15));
+    setMarker(lat,lon); goTo(lat,lon,Math.max(doc.places.zoom,15));
     setStatus('Prêt'); toast(`Repère placé sur votre position (précision ${Math.round(accuracy)} m)`);
   },err=>{
     b.disabled=false; setStatus('Position indisponible','err');
@@ -68,8 +69,8 @@ let autoTexts: Record<string, string>={title:'',subtitle:''};
 function followCity(it: Found){
   const city=placeName(it), sub=[it.region,it.country].filter(Boolean).join(' • ');
   if(!city) return '';
-  const free=(k: string,i: number)=>{ const v=(st.texts[k]||'').trim(); return !v || v===autoTexts[k] || PRESETS.some(p=>p[i]===v); };
-  const t=free('title',4) && st.texts.title!==city, s=!!sub && free('subtitle',5) && st.texts.subtitle!==sub;
+  const free=(k: string,i: number)=>{ const v=(doc.texts[k]||'').trim(); return !v || v===autoTexts[k] || PRESETS.some(p=>p[i]===v); };
+  const t=free('title',4) && doc.texts.title!==city, s=!!sub && free('subtitle',5) && doc.texts.subtitle!==sub;
   if(t){ update(_s=>(_s.texts.title=city)); autoTexts.title=city; }
   if(s){ update(_s=>(_s.texts.subtitle=sub)); autoTexts.subtitle=sub; }
   if(t||s){ syncInputs(); updateFontSamples(); changed(); }
@@ -84,7 +85,7 @@ function resultItem(it: Found){
     b.onclick=e=>{ fn(); if(e.detail===0) $('q').focus({preventScroll:true}); };   // activé au clavier : le focus revient au champ
     return b; };
   const remember=()=>updateMarkerTxt.remember(lat,lon,placeName(it),[it.region,it.country].filter(Boolean).join(' • '));
-  const b1=btn('Carte + repère',()=>{ remember(); update(_s=>(_s.marker={lat,lon})); updateMarkerTxt(); goTo(lat,lon); const t=followCity(it); searchMsg('');
+  const b1=btn('Carte + repère',()=>{ remember(); update(_s=>(_s.places.marker={lat,lon})); updateMarkerTxt(); goTo(lat,lon); const t=followCity(it); searchMsg('');
     $('resultsStatus').textContent='Carte centrée et repère placé.'+(t?` Titre : ${t}.`:''); if(t) toast('Titre : '+t); });
   const b2=btn('Repère seul',()=>{ remember(); setMarker(lat,lon); searchMsg(''); toast('Repère placé'); });
   return h('li',{className:'res'},t,h('div',{className:'row'},b1,b2));

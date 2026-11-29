@@ -2,7 +2,7 @@
  * hors du fil principal. La page lui envoie le document, les cartes MapLibre déjà rendues (ImageBitmap, transférées), les
  * données du moteur Fichier, l'illustration et les données du ciel ; il renvoie le fichier. Même code de rendu que la page
  * (src/render/compose.ts) : aperçu et export concordent. Aucun DOM, aucun état partagé avec la page. */
-import type {PosterState} from '../content/config.js';
+
 import {IS} from '../core/illustration-state.js';
 import type {OsmData} from '../core/osm-types.js';
 import {composeInto} from './compose.js';
@@ -10,10 +10,11 @@ import {context2d} from '../core/canvas.js';
 import {fontsReady, loadFonts, registerFontFaces} from './fonts.js';
 import {pdfFromJpeg, withDpi} from './encode.js';
 import {withScene} from '../core/scene.js';
+import {PosterDoc} from '../core/doc/schema.js';
 
 /** Travail demandé par la page */
 export type WorkerJob = {
-  id: number; doc: PosterState; W: number; H: number;
+  id: number; doc: PosterDoc; W: number; H: number; engine: 'maplibre' | 'file';
   /** Fichier voulu : PNG (résolution inscrite) ou PDF (JPEG dans une page) */
   pdf: boolean; dpi: number; mm: number[]; title: string;
   maps: (ImageBitmap | null)[];
@@ -26,7 +27,7 @@ export type WorkerJob = {
 };
 /** Essai des Variantes (#119, derrière ?test) : plusieurs documents rendus en vignettes, rendues en une fois */
 export type VariantsJob = {
-  id: number; docs: PosterState[]; W: number; H: number;
+  id: number; docs: PosterDoc[]; W: number; H: number; engine: 'maplibre' | 'file';
   /** Cartes MapLibre de chaque variante (une par lieu), rendues sur la page ; vide en moteur Fichier */
   maps: (ImageBitmap | null)[][]; osm: WorkerJob['osm']; sky?: WorkerJob['sky']; illus?: WorkerJob['illus']; base: string;
 };
@@ -47,7 +48,7 @@ function declareFonts(base: string){
 }
 
 /** Ressources communes : polices, ciel, données du moteur Fichier, illustration ; renvoie les données OSM du travail */
-async function prepare(job: {id: number; doc: PosterState; base: string; osm: WorkerJob['osm']; sky?: WorkerJob['sky']; illus?: WorkerJob['illus']}, step: (t: string) => void){
+async function prepare(job: {id: number; doc: PosterDoc; base: string; osm: WorkerJob['osm']; sky?: WorkerJob['sky']; illus?: WorkerJob['illus']}, step: (t: string) => void){
   step('Chargement des polices…'); await declareFonts(job.base);
   const scene = {doc: job.doc, ui: {}};
   await withScene(scene, () => loadFonts()); const fontWarn = !withScene(scene, () => fontsReady());
@@ -63,7 +64,7 @@ async function runVariants(job: VariantsJob){
   for(const doc of job.docs.slice(1)) await withScene({doc, ui: {}}, () => loadFonts());   // polices de chaque variante
   for(const [i, doc] of job.docs.entries()){
     const t = performance.now(), cv = new OffscreenCanvas(job.W, job.H);
-    composeInto(context2d(cv), {doc, W: job.W, H: job.H, maps: job.maps[i] || [], osm});
+    composeInto(context2d(cv), {doc, W: job.W, H: job.H, maps: job.maps[i] || [], osm, engine: job.engine});
     bitmaps.push(cv.transferToImageBitmap()); perMs.push(Math.round(performance.now() - t));
   }
   for(const m of job.maps.flat()) m?.close();
@@ -75,7 +76,7 @@ async function run(job: WorkerJob){
   const {fontWarn, osm} = await prepare(job, step);
   step('Composition de l\'affiche…');
   const cv = new OffscreenCanvas(job.W, job.H);
-  composeInto(context2d(cv), {doc: job.doc, W: job.W, H: job.H, maps: job.maps, osm});
+  composeInto(context2d(cv), {doc: job.doc, W: job.W, H: job.H, maps: job.maps, osm, engine: job.engine});
   for(const m of job.maps) m?.close();
   step(job.pdf ? 'Création du PDF…' : `Encodage PNG ${job.dpi} DPI…`);
   const blob0 = await cv.convertToBlob(job.pdf ? {type: 'image/jpeg', quality: 0.95} : {type: 'image/png'});

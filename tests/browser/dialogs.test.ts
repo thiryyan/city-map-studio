@@ -1,6 +1,7 @@
 // Fenêtres modales, écran d'attente et accord préalable (src/core/doc/state.ts) : ce qui exige un vrai DOM.
 import {afterEach, beforeEach, describe, expect, test, vi} from 'vitest';
-import {closeDialog, consent, dlgCancel, grantConsent, initDialogs, needConsent, openDialog, refuseConsent, setBusy, updateConsentInfo} from '../../src/core/doc/state.js';
+import {consent, grantConsent, needConsent, refuseConsent, updateConsentInfo} from '../../src/services/consent.js';
+import {closeDialog, dlgCancel, initDialogs, openDialog, setBusy} from '../../src/ui/dialogs.js';
 
 beforeEach(() => {
   document.body.innerHTML = `<div id="app"><button id="opener">ouvrir</button></div><div id="busy"><p id="busyTxt"></p></div>

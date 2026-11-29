@@ -5,7 +5,7 @@ import {expect, openApp, tab, test, useFileEngine} from './support.js';
 test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien partagé', async ({page, context, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
-  const st = <T,>(expr: string) => page.evaluate(`(()=>{const st=__cms.st; return ${expr}})()`) as Promise<T>;
+  const st = <T,>(expr: string) => page.evaluate(`(()=>{const st=__cms.doc; return ${expr}})()`) as Promise<T>;
   await tab(page, 'export');
 
   // Liste vide : message, sauvegarde complète désactivée ; nom proposé : titre et noms
@@ -13,23 +13,34 @@ test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien parta
   await expect(page.locator('#bSavesBackup')).toBeDisabled();
   await expect(page.locator('#saveName')).toHaveValue('Blois · Alice & Mathias');
 
-  // Enregistrer deux affiches, puis une troisième sous un nom déjà pris (casse ignorée) : mise à jour, pas de doublon
+  // Enregistrer une affiche (elle devient une affiche nommée, toujours ouverte), puis une copie sous un autre nom : la copie devient
+  // l'affiche en cours. Chaque affiche a son enregistrement : modifier la copie ne touche pas la première. Un nom déjà pris (casse ignorée) : mise à jour.
   await page.locator('#saveName').fill('Carte ancienne'); await page.locator('#saveForm button[type=submit]').click();
   await expect(page.locator('#savesList .save')).toHaveCount(1);
   expect(await page.evaluate(() => (document.querySelector('#savesList img') as HTMLImageElement).src.startsWith('data:image/jpeg'))).toBe(true);
-  await page.evaluate(() => { (window as any).__cms.st.texts.title; });
-  await tab(page, 'textes'); await page.locator('input[data-k="texts.title"]').fill('Lyon');
-  await tab(page, 'export');
   await page.locator('#saveName').fill('Nuit à Lyon'); await page.locator('#saveName').press('Enter');
   await expect(page.locator('#savesList .save')).toHaveCount(2);
+  await page.waitForTimeout(2600);   // l'état chargé est le point de départ de l'historique : calme de 2,5 s après le démarrage
+  await tab(page, 'textes'); await page.locator('input[data-k="texts.title"]').fill('Lyon');
+  expect(await st('st.texts.title')).toBe('Lyon');
+  await page.waitForTimeout(700);   // enregistrement différé de l'affiche en cours (« Nuit à Lyon »)
+  await tab(page, 'export');
   await page.locator('#saveName').fill('nuit à lyon'); await page.locator('#saveForm button[type=submit]').click();
   await expect(page.locator('#savesList .save')).toHaveCount(2);
 
-  // Restaurer la première : le titre revient à Blois
-  expect(await st('st.texts.title')).toBe('Lyon');
+  // Restaurer la première : elle devient l'affiche en cours, avec son titre d'origine (Blois)
   await page.locator('#savesList button[aria-label="Restaurer « Carte ancienne »"]').click();
   await expect.poll(() => st('st.texts.title')).toBe('Blois');
   await expect(page.locator('#savesList')).toBeVisible();
+  // Historique propre à chaque affiche : rien à annuler sur « Carte ancienne » ; sur « Nuit à Lyon », Annuler ramène le titre à Blois
+  await expect(page.locator('#bUndo')).toBeDisabled();
+  await page.locator('#savesList button[aria-label="Restaurer « nuit à lyon »"]').click();
+  await expect.poll(() => st('st.texts.title')).toBe('Lyon');
+  await expect(page.locator('#bUndo')).toBeEnabled();
+  await page.locator('#bUndo').click();
+  await expect.poll(() => st('st.texts.title')).toBe('Blois');
+  await page.locator('#savesList button[aria-label="Restaurer « Carte ancienne »"]').click();
+  await expect.poll(() => st('st.texts.title')).toBe('Blois');
 
   // Sauvegarde complète : un fichier JSON qui contient les deux affiches
   const [backup] = await Promise.all([page.waitForEvent('download'), page.locator('#bSavesBackup').click()]);
@@ -38,7 +49,7 @@ test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien parta
 
   // Persistance : les affiches survivent à un rechargement
   await page.waitForTimeout(500);
-  await page.reload(); await page.waitForFunction(() => (window as any).__cms?.st);
+  await page.reload(); await page.waitForFunction(() => (window as any).__cms?.doc);
   await tab(page, 'export');
   await expect(page.locator('#savesList .save')).toHaveCount(2);
 
@@ -56,7 +67,7 @@ test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien parta
   await other.addInitScript(() => { try { localStorage.setItem('cms:consent', '1'); } catch { /* indisponible */ } });
   await other.route('**/*', r => new URL(r.request().url()).hostname === '127.0.0.1' ? r.continue() : r.abort());
   await other.goto(url); await other.reload();
-  await other.waitForFunction(() => (window as any).__cms?.st?.texts?.title === 'Chambord', null, {timeout: 20000});
+  await other.waitForFunction(() => (window as any).__cms?.doc?.texts?.title === 'Chambord', null, {timeout: 20000});
   await expect(other.locator('#welStrip')).toBeHidden();
   expect(pageErrors).toEqual([]);
 });

@@ -14,28 +14,28 @@ test('type d\'affiche : les onglets suivent le type, l\'onglet actif et les text
   await useFileEngine(page);
   const tabs = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#tabs button:not([hidden])')].map(b => b.dataset.tab));
   expect(await tabs()).toEqual(['lieu', 'repere', 'textes', 'style', 'export']);
-  await page.locator('#modeSeg [data-v=illus]').click();
+  await page.locator('#modeSeg [data-v=illustration]').click();
   expect(await tabs()).toEqual(['lieu', 'illus', 'textes', 'style', 'export']);
-  await page.locator('#modeSeg [data-v=mix]').click();
+  await page.locator('#modeSeg [data-v=map-illustration]').click();
   expect(await tabs()).toEqual(['lieu', 'repere', 'illus', 'textes', 'style', 'export']);
   await tab(page, 'style');
-  await page.locator('#modeSeg [data-v=illus]').click();
+  await page.locator('#modeSeg [data-v=illustration]').click();
   expect(await page.evaluate(() => (document.querySelector('#tabs .on') as HTMLElement).dataset.tab)).toBe('style');   // l'onglet actif est conservé s'il existe
   await page.locator('#modeSeg [data-v=map]').click();
   expect(await tabs()).toEqual(['lieu', 'repere', 'textes', 'style', 'export']);
-  expect(await page.evaluate(() => (window as any).__cms.st.texts.title)).toBe('Blois');   // le changement de type ne perd rien
+  expect(await page.evaluate(() => (window as any).__cms.doc.texts.title)).toBe('Blois');   // le changement de type ne perd rien
   expect(pageErrors).toEqual([]);
 });
 
 test('illustration : prompt, import, qualité, cadrage aux gestes, conservée après rechargement', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
-  const st = <T,>(expr: string) => page.evaluate(`(()=>{const st=__cms.st; return ${expr}})()`) as Promise<T>;
-  const illus = () => st<number[]>('[st.illus.zoom, Math.round(st.illus.ox*1000)/1000, Math.round(st.illus.oy*1000)/1000]');
+  const st = <T,>(expr: string) => page.evaluate(`(()=>{const st=__cms.doc; return ${expr}})()`) as Promise<T>;
+  const illus = () => st<number[]>('[st.illustration.zoom, Math.round(st.illustration.ox*1000)/1000, Math.round(st.illustration.oy*1000)/1000]');
 
   // Type d'affiche : Illustration ; le prompt à donner à une IA suit la ville et le format
-  await page.locator('#modeSeg [data-v=illus]').click();
-  await expect.poll(() => st('st.mode')).toBe('illus');
+  await page.locator('#modeSeg [data-v=illustration]').click();
+  await expect.poll(() => st('st.kind')).toBe('illustration');
   await tab(page, 'illus');
   await expect(page.locator('#promptOut')).toHaveValue(/illustration de BLOIS/);
   await page.locator('#langSeg [data-v=en]').click();
@@ -48,7 +48,7 @@ test('illustration : prompt, import, qualité, cadrage aux gestes, conservée ap
   await page.locator('#illusIn').setInputFiles({name: 'blois.png', mimeType: 'image/png', buffer: png});
   await page.waitForFunction(() => (window as any).__cms.illusReady(), null, {timeout: 15000});
   await expect(page.locator('#illusName')).toContainText('blois.png');
-  expect(await st('st.illus.img.w')).toBe(900); expect(await st('/^[0-9a-f]{64}$/.test(st.illus.img.ref)')).toBe(true);
+  expect(await st('st.illustration.img.w')).toBe(900); expect(await st('/^[0-9a-f]{64}$/.test(st.illustration.img.ref)')).toBe(true);
   await expect(page.locator('#illusQuality')).toBeVisible();
 
   // Cadrage : Modification, glisser déplace l'image, pincer la rapetisse (30 % au plus petit)
@@ -70,17 +70,17 @@ test('illustration : prompt, import, qualité, cadrage aux gestes, conservée ap
   await page.locator('#bEdit').tap();
 
   // Carte + illustration : même image, composition « Haut / bas »
-  await page.locator('#modeSeg [data-v=mix]').click();
+  await page.locator('#modeSeg [data-v=map-illustration]').click();
   await tab(page, 'illus');
   await page.locator('#illusStepSeg [data-v=compo]').click();   // la composition se choisit à l'étape « Composition »
   await page.evaluate(() => (window as any).__cms.setSheet('full'));   // panneau déployé pour atteindre les choix
-  await page.locator('#compoSeg [data-v=hb]').click();
-  await expect.poll(() => st('[st.mode, st.mix.compo]')).toEqual(['mix', 'hb']);
+  await page.locator('#compoSeg [data-v=stacked]').click();
+  await expect.poll(() => st('[st.kind, st.illustration.mix.compo]')).toEqual(['map-illustration', 'stacked']);
 
   // Rechargement : l'image revient de la mémoire de l'appareil (IndexedDB), sans la réimporter
   await page.waitForTimeout(600);   // enregistrement différé de l'affiche
   await page.reload();
-  await page.waitForFunction(() => (window as any).__cms?.st && (window as any).__cms.illusReady(), null, {timeout: 20000});
-  expect(await st('[st.mode, st.illus.img.name]')).toEqual(['mix', 'blois.png']);
+  await page.waitForFunction(() => (window as any).__cms?.doc && (window as any).__cms.illusReady(), null, {timeout: 20000});
+  expect(await st('[st.kind, st.illustration.img.name]')).toEqual(['map-illustration', 'blois.png']);
   expect(pageErrors).toEqual([]);
 });

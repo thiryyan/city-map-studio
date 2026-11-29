@@ -1,10 +1,10 @@
 /* City Map Studio — Application installable et utilisable hors ligne : manifeste et service worker (sw.js).
  * Module ES, importé par src/app/main.ts (démarrage) et src/features/export.ts (diagnostic). */
 import {$, h} from '../core/dom.js';
-import {ui} from '../core/doc/state.js';
 import {TEST_HOOKS} from '../core/cms.js';
 import {applySheet} from '../core/port.js';
 import {build} from '../core/build.js';
+import {ui} from '../core/doc/state.js';
 /** Application installable et utilisable hors ligne : manifeste et service worker (sw.js), seulement en http(s).
  *  En file://, le navigateur refuse les deux (simple bruit dans la console) : rien n'est déclaré.
  *  Désactivé pendant les tests (?test), sauf demande explicite (?test&sw) : le cache fausserait le réseau simulé.

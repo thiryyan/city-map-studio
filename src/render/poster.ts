@@ -4,7 +4,7 @@
 import {context2d, createCanvas} from '../core/canvas.js';
 import {glyphs} from './poster-text.js';
 import {clipMap, placeCoordText, strokeShape, textLine, type Geom, type Rect} from '../core/geo/geo.js';
-import {st, ui} from '../core/scene.js';
+import {doc, ui} from '../core/scene.js';
 import {geom} from './layout.js';
 import {Ctx, GlyphFn, MapFn, MapView} from './poster-types.js';
 import {hexA, paint, setFoilCtx} from './poster-paint.js';
@@ -32,7 +32,7 @@ export function typoFit(ctx: Ctx, title: string, r: Rect){
   return {...best!,sp};
 }
 function drawLetters(ctx: Ctx, g: Geom){
-  const r=g.map, U=g.U, c=st.colors, t=(textLine('title')||'').toUpperCase();
+  const r=g.map, U=g.U, c=doc.style.colors, t=(textLine('title')||'').toUpperCase();
   const w=Math.max(1,Math.ceil(r.w)), h=Math.max(1,Math.ceil(r.h));
   const cv=createCanvas(w,h), m=context2d(cv);
   m.fillStyle=hexA(c.paper)(TYPO_VEIL); m.fillRect(0,0,w,h);
@@ -56,18 +56,18 @@ function drawLetters(ctx: Ctx, g: Geom){
 /** pass: 'under' (papier, ciel) | 'over' (tout ce qui est au-dessus de la carte) | 'all'.
  *  mapFn(ctx, rect, view, index) dessine la carte d'une vue (export : une ou deux vues). */
 export function drawPoster(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapFn){
-  setFoilCtx(st.fx?.foil ? {W,H,cache:new Map()} : null);   // dorure : dégradés propres à ce rendu
+  setFoilCtx(doc.style.effects?.foil ? {W,H,cache:new Map()} : null);   // dorure : dégradés propres à ce rendu
   try{ return drawPosterAt(ctx,W,H,pass,mapFn); } finally{ setFoilCtx(null); ui.textFx=null; ui.textHide=null; }
 }
 function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapFn){
-  const c=st.colors, g=geom(st,W,H), m=g.m, U=g.U, r=g.map;
+  const c=doc.style.colors, g=geom(doc,W,H), m=g.m, U=g.U, r=g.map;
   if(g.mix){ drawMix(ctx,W,H,pass,g,mapFn); return g; }   // carte + illustration (src/ui/illustration.ts)
   if(g.illus){ drawIllus(ctx,W,H,pass,g); return g; }   // modes illustrés : image importée et textes (src/ui/illustration.ts)
   if(pass!=='over'){ ctx.fillStyle=c.paper; ctx.fillRect(0,0,W,H); if(g.sky) drawSky(ctx,g.sky,U); }
   if(pass==='all' && mapFn) g.places.forEach((p,i)=>{ ctx.save(); clipMap(ctx,p.rect); ctx.fillStyle=c.land; ctx.fillRect(p.rect.x,p.rect.y,p.rect.w,p.rect.h); mapFn(ctx,p.rect,p.view,i); ctx.restore(); });
   if(pass==='under') return g;
 
-  const lay=st.layout;
+  const lay=doc.style.layout;
   // Fondu
   if(lay==='fade'){
     const pc=hexA(c.paper);
@@ -87,7 +87,7 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
     }
   }
   // Autour du repère et ornements, sous les repères
-  if(st.fx?.halo) for(const p of g.places){ ctx.save(); clipMap(ctx,p.rect); drawHalo(ctx,p.rect,p.view); ctx.restore(); }
+  if(doc.style.effects?.halo) for(const p of g.places){ ctx.save(); clipMap(ctx,p.rect); drawHalo(ctx,p.rect,p.view); ctx.restore(); }
   if(lay==='typo') drawLetters(ctx,g);
   g.places.forEach((p,i: number)=>{ ctx.save(); clipMap(ctx,p.rect); drawOrnaments(ctx,p.rect,p.view,U,i===0); ctx.restore(); });
   // Repères (et itinéraires) de chaque vue
@@ -124,11 +124,11 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
     }
   } else if(lay==='diptych'){
     drawText(ctx,textLine('title'),W/2,g.title!.y,{size:0.06*U*tScale('title'),spacing:0.15,upper:true,role:'title',key:'title',align:'center',color:c.text,maxW:W-2*m});
-    const views: MapView[]=[], A=st.active||0; views[A]=st; views[1-A]=st.place2||st;
+    const views: MapView[]=[], A=doc.places.active||0; views[A]=doc.places; views[1-A]=doc.places.place2||doc.places;
     g.rects!.forEach((rc,i: number)=>{ ctx.strokeStyle=paint(c.frame); ctx.lineWidth=0.0018*U; ctx.strokeRect(rc.x,rc.y,rc.w,rc.h);
       const lab=textLine('label'+(i+1)), co=placeCoordText(views[i].marker);
       drawText(ctx,lab,rc.x,g.labels![i],{size:0.03*U*tScale('dedication'),italic:true,key:'label'+(i+1),align:'left',color:c.text,maxW:rc.w*(co?0.6:1)});
-      if(st.show.coords!==false) drawText(ctx,co,rc.x+rc.w,g.labels![i],{size:0.015*U*tScale('coords'),spacing:0.08,align:'right',color:c.text,maxW:rc.w*(lab?0.38:1)}); });
+      if(doc.style.typography.show.coords!==false) drawText(ctx,co,rc.x+rc.w,g.labels![i],{size:0.015*U*tScale('coords'),spacing:0.08,align:'right',color:c.text,maxW:rc.w*(lab?0.38:1)}); });
     drawCartouche(ctx,U,{...g.text,rows:CART_ROWS,only:['subtitle','dedication','names','date']});
   } else if(g.box){
     drawTravelText(ctx,U,g.box);
@@ -137,7 +137,7 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
       ctx.strokeStyle=paint(c.frame);
       ctx.lineWidth=0.0025*U; const o1=0.014*U; ctx.strokeRect(r.x-o1,r.y-o1,r.w+2*o1,r.h+2*o1);
       ctx.lineWidth=0.0009*U; const o2=0.006*U; ctx.strokeRect(r.x-o2,r.y-o2,r.w+2*o2,r.h+2*o2);
-    } else if(['medallion','heart','arch'].includes(lay) && st.ring){
+    } else if(['medallion','heart','arch'].includes(lay) && doc.style.ring){
       ctx.strokeStyle=paint(c.frame); ctx.lineWidth=0.0022*U; strokeShape(ctx,r,0.014*U);
       ctx.lineWidth=0.0008*U; strokeShape(ctx,r,0.006*U);
     } else if(lay==='polaroid'){

@@ -1,32 +1,46 @@
-// PosterDoc (#118) : enveloppe versionnée, conversion de l'état nu d'avant le #118, versions futures refusées.
-import { test } from 'vitest';
-import assert from 'node:assert/strict';
-import { load, ev } from './load.js';
+// PosterDoc (#118, version 2 : #125) : document versionné, anciennes versions converties, versions futures refusées.
+import {describe, expect, test} from 'vitest';
+import {parseDoc, SCHEMA_VERSION, toDoc} from '../../src/core/doc/poster-doc.js';
+import {DEFAULT_DOC} from '../../src/core/doc/schema.js';
+import {D} from './support.js';
 
-const ctx = await load(['src/content/config.ts', 'src/core/doc/state.ts', 'src/core/doc/poster-doc.ts']);
-const J = (expr: string): any => JSON.parse(JSON.stringify(ev(ctx, expr)));
-
-test('toDoc : enveloppe { schemaVersion: 1, poster }, copie indépendante', () => {
-  const d = J("(()=>{ const s=normState({texts:{title:'Blois'}}); const d=toDoc(s); s.texts.title='Autre'; return d; })()");
-  assert.equal(d.schemaVersion, 1);
-  assert.equal(d.poster.texts.title, 'Blois');
+describe('toDoc / parseDoc (version 2)', () => {
+  test('toDoc : document de la version courante, copie indépendante', () => {
+    const s = D({texts: {title: 'Blois'}}), d = toDoc(s); s.texts.title = 'Autre';
+    expect(d.schemaVersion).toBe(SCHEMA_VERSION); expect(SCHEMA_VERSION).toBe(2);
+    expect(d.texts.title).toBe('Blois');
+  });
+  test('parseDoc : aller-retour sans perte', () => {
+    const s = D({style: {layout: 'classic', theme: 'night'}, texts: {title: 'Tours'}});
+    expect(parseDoc(JSON.parse(JSON.stringify(toDoc(s))))).toEqual(s);
+  });
+  test('parseDoc : valeurs forgées corrigées champ par champ, jamais rejetées en bloc', () => {
+    const s = parseDoc({schemaVersion: 2, texts: {title: 'Ancien'}, output: {format: 'A0'}, places: {zoom: 'x'}});
+    expect(s.texts.title).toBe('Ancien'); expect(s.output.format).toBe('a4'); expect(typeof s.places.zoom).toBe('number');
+  });
 });
 
-test('parseDoc : aller-retour sans perte', () => {
-  const same = ev(ctx, "(()=>{ const s=normState({layout:'classic', theme:'nuit', texts:{title:'Tours'}}); return JSON.stringify(parseDoc(toDoc(s)))===JSON.stringify(s); })()");
-  assert.equal(same, true);
+describe('versions antérieures', () => {
+  test('version 0 : état nu d\'avant #118 converti en version 2', () => {
+    const s = parseDoc({texts: {title: 'Ancien'}, format: 'A0', zoom: 'x', theme: 'nuit', mode: 'illus'});
+    expect(s.texts.title).toBe('Ancien'); expect(s.output.format).toBe('a4'); expect(s.style.theme).toBe('night'); expect(s.kind).toBe('illustration');
+    expect(s.schemaVersion).toBe(2);
+  });
+  test('version 1 : enveloppe { schemaVersion: 1, poster } convertie ; le moteur n\'est plus dans le document', () => {
+    const s = parseDoc({schemaVersion: 1, poster: {engine: 'file', layout: 'classic', waterMult: 2, orient: 'landscape', fx: {glow: true}, focusR: 40, orn: {scale: true}, coordFormat: 'dms'}});
+    expect(s.style.layout).toBe('classic'); expect(s.style.waterScale).toBe(2); expect(s.output.orientation).toBe('landscape');
+    expect(s.style.effects.glow).toBe(true); expect(s.style.focusRadius).toBe(40); expect(s.style.ornaments.scale).toBe(true);
+    expect(s.style.typography.coordFormat).toBe('dms'); expect((s as Record<string, unknown>).engine).toBeUndefined();
+  });
+  test('document par défaut v1 → les valeurs par défaut v2', () => { expect(parseDoc({schemaVersion: 1, poster: {}})).toEqual(DEFAULT_DOC); });
 });
 
-test('parseDoc : état nu (version 0) converti, valeurs forgées corrigées', () => {
-  const s = J("parseDoc({texts:{title:'Ancien'}, format:'A0', zoom:'x'})");
-  assert.equal(s.texts.title, 'Ancien');
-  assert.equal(s.format, 'a4');
-  assert.equal(typeof s.zoom, 'number');
-});
-
-test('parseDoc : version future refusée, enveloppe invalide refusée', () => {
-  assert.throws(() => ev(ctx, "parseDoc({schemaVersion:2, poster:{}})"), /version plus récente/);
-  assert.throws(() => ev(ctx, "parseDoc({schemaVersion:1, poster:'x'})"), /document invalide/);
-  assert.throws(() => ev(ctx, "parseDoc(null)"), /document invalide/);
-  assert.throws(() => ev(ctx, "parseDoc([1])"), /document invalide/);
+describe('refus', () => {
+  test('version future refusée avec le message actuel ; enveloppe invalide refusée', () => {
+    expect(() => parseDoc({schemaVersion: 3, poster: {}})).toThrow(/version plus récente/);
+    expect(() => parseDoc({schemaVersion: 1, poster: 'x'})).toThrow(/document invalide/);
+    expect(() => parseDoc({schemaVersion: 'x'})).toThrow(/document invalide/);
+    expect(() => parseDoc(null)).toThrow(/document invalide/);
+    expect(() => parseDoc([1])).toThrow(/document invalide/);
+  });
 });

@@ -1,13 +1,13 @@
 /* City Map Studio — Conservation des illustrations : IndexedDB (ou mémoire), empreinte, export et import avec les fichiers de configuration (extrait de features/illustration.ts, #119). */
 import {idb as idbStore} from './db.js';
 import {toast} from '../core/dom.js';
-import {V, st} from '../core/doc/state.js';
 import {MAX_PX, canvasOf, refOf} from '../core/illustration-state.js';
 import {IS} from '../core/illustration-state.js';
+import {doc} from '../core/doc/state.js';
 
 export const MAX_BYTES=40*1024*1024, MIN_SIDE=64, PREV_SIDE=1600;
 // ---------- Conservation : IndexedDB (images binaires), l'état ne garde qu'une référence ----------
-// update(_s=>(_s.illus.img = {ref, name, w, h})) : ref = empreinte SHA-256 du fichier importé (64 hexa). L'image ré-encodée (WebP,
+// update(_s=>(_s.illustration.img = {ref, name, w, h})) : ref = empreinte SHA-256 du fichier importé (64 hexa). L'image ré-encodée (WebP,
 // PNG si le navigateur n'encode pas le WebP) est rangée sous cette clé. Base commune « city-map-studio », magasin « images » (src/storage/db.ts, #118).
 // Sans IndexedDB (navigation privée stricte, stockage bloqué) : l'image n'est gardée que pendant la visite.
 export const REF_RE=/^[0-9a-f]{64}$/, DATA_RE=/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/]+=*$/;
@@ -35,7 +35,7 @@ export async function sha256(buf: ArrayBuffer){
 }
 /** Supprime les images que plus rien n'utilise (affiche en cours, Mes affiches) ; lancé au démarrage et après une suppression */
 export async function gc(listSaves: () => {state: Parameters<typeof refOf>[0]}[]){
-  const used=new Set([refOf(st),...listSaves().map(e=>refOf(e.state))].filter(Boolean));
+  const used=new Set([refOf(doc),...listSaves().map(e=>refOf(e.state))].filter(Boolean));
   for(const k of await store.keys()) if(!used.has(k)) await store.del(k);
 }
 export const blobToDataUrl=(b: Blob)=>new Promise<string>((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result as string); r.onerror=()=>rej(r.error); r.readAsDataURL(b); });
@@ -46,7 +46,7 @@ export async function exportImages(refs: string[]){
   return out;
 }
 // Fichiers de configuration et sauvegardes avec illustrations intégrées (src/features/features.ts) : version 2, limites propres
-export const FILE=Object.freeze({version:2, cfgMax:60*1024*1024, bakMax:400*1024*1024});
+export const FILE=Object.freeze({version:3, cfgMax:60*1024*1024, bakMax:400*1024*1024});
 /** Ajoute à un fichier les illustrations de ses affiches (include : case « Inclure les illustrations ») ; renvoie {o, note} */
 export async function attachImages(o: Record<string, unknown>, states: Parameters<typeof refOf>[0][], include: boolean){
   const refs=[...new Set(states.map(refOf).filter(Boolean))];
@@ -69,7 +69,7 @@ export async function importImages(images: unknown){
       try{
         if(bmp.width<MIN_SIDE || bmp.height<MIN_SIDE) throw new Error('image trop petite');
         const {full}=toCanvas(bmp);
-        await store.put(ref,{blob:await encode(full), w:full.width, h:full.height, name:V.str(o.name,'image',120), size:u8.length}); full.width=full.height=0;
+        await store.put(ref,{blob:await encode(full), w:full.width, h:full.height, name:(typeof o.name==='string' ? o.name.slice(0,120) : 'image'), size:u8.length}); full.width=full.height=0;
       }finally{ bmp.close?.(); }
       added++;
     }catch(e){ bad++; }

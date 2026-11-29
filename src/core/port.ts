@@ -29,6 +29,10 @@ interface UiCommands {
   placeAt: [lat: number, lon: number];
   setDedWrap: [v: string];
   runDiagnostics: [];
+  // Fenêtres modales (src/ui/dialogs.ts)
+  setBusy: [on: boolean, txt?: string];
+  openDialog: [id: string];
+  closeDialog: [id: string];
   // Zone de sécurité (src/ui/safe-zone.ts)
   safeLayout: [];
   safeCheck: [boxes: {k: string; x1: number; y1: number; x2: number; y2: number}[] | null, w: number, h: number];
@@ -60,8 +64,11 @@ const drawUnder = send('drawUnder');
 const placeAt = send('placeAt');
 const setDedWrap = send('setDedWrap');
 const runDiagnostics = send('runDiagnostics');
+const setBusy = send('setBusy');
+const openDialog = send('openDialog');
+const closeDialog = send('closeDialog');
 const safeLayout = send('safeLayout');
 const safeCheck = send('safeCheck');
 
-export {safeCheck, safeLayout, applySheet, drawUnder, onUi, openAdvanced, placeAt, refreshCards, refreshColors, renderMap, runDiagnostics, scheduleOver, setDedWrap, setPlacing, showBanner, showTab, syncFonts, syncInputs, syncOutputs, syncZoomUI, updateEngineUI, updateMarkerTxt};
+export {closeDialog, openDialog, setBusy, safeCheck, safeLayout, applySheet, drawUnder, onUi, openAdvanced, placeAt, refreshCards, refreshColors, renderMap, runDiagnostics, scheduleOver, setDedWrap, setPlacing, showBanner, showTab, syncFonts, syncInputs, syncOutputs, syncZoomUI, updateEngineUI, updateMarkerTxt};
 export type {UiCommands};

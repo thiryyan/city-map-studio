@@ -2,11 +2,11 @@
 import {$} from '../core/dom.js';
 import {app, isSheet, setFraming} from './sheet.js';
 import {setPlacing} from './shell.js';
-import {st, ui} from '../core/doc/state.js';
 import {on} from '../core/events.js';
 import {ready} from '../render/illustration-image.js';
 import {layer, setLayer} from './illustration.js';
 import {IS} from '../core/illustration-state.js';
+import {doc, ui} from '../core/doc/state.js';
 // ---------- Lecture et Modification ; « Que déplacer ? » (#82) ----------
 // Lecture (par défaut, mobile et ordinateur) : rien ne bouge sur l'affiche, ni carte, ni illustration, ni textes. Le verrou
 // #shield couvre l'affiche ; le toucher (ou le bouton Modifier de la barre d'actions) ouvre la Modification. Une invitation
@@ -27,14 +27,14 @@ const editIntent = (() => {
   const hasText=()=>{ const h=IS.hitInfo; return !!(h && (h.title || h.foot)); };
   /** Choix proposés selon le type d'affiche : Illustration seule = image et textes ; sinon carte, repère, image (si importée), textes (s'il y a un bloc à déplacer) */
   function available(){
-    const m=st.mode, a: string[]=[];
-    if(m!=='illus') a.push('map','mark');
+    const m=doc.kind, a: string[]=[];
+    if(m!=='illustration') a.push('map','mark');
     if(m!=='map' && illusReady()) a.push('illus');
     if(hasText()) a.push('text');
     return a;
   }
   /** Choix par défaut : jamais « Textes » */
-  const fallback=(a: string[])=>st.mode==='illus' && a.includes('illus') ? 'illus' : a.includes('map') ? 'map' : a.find((v: string)=>v!=='text') || 'map';
+  const fallback=(a: string[])=>doc.kind==='illustration' && a.includes('illus') ? 'illus' : a.includes('map') ? 'map' : a.find((v: string)=>v!=='text') || 'map';
   /** Choix de départ : placement en cours, onglet Repère ou Illustration, zone touchée, calque cadré */
   function initial(a: string[]){
     if(ui.placing && a.includes('mark')) return 'mark';
@@ -47,7 +47,7 @@ const editIntent = (() => {
   function apply(v: string,quiet: boolean){
     if(ui.intent!==v && ui.intent!=='text') prev=ui.intent;
     ui.intent=v;
-    if(st.mode==='mix' && v!=='text') setLayer(v==='illus' ? 'illus' : 'map',quiet);   // Carte + illustration : calque cadré ; sinon il est imposé par le type d'affiche
+    if(doc.kind==='map-illustration' && v!=='text') setLayer(v==='illus' ? 'illus' : 'map',quiet);   // Carte + illustration : calque cadré ; sinon il est imposé par le type d'affiche
     const wantPlacing=v==='mark';
     if(wantPlacing!==ui.placing) setPlacing(wantPlacing,0);
     sync(ui.framing);
@@ -62,7 +62,7 @@ const editIntent = (() => {
   function enterAt(x: number,y: number){
     const P=$('poster').getBoundingClientRect(), G=ui.geomCss, px=x-P.left, py=y-P.top;
     const inR=(r?: {x: number; y: number; w: number; h: number})=>!!r && r.w>0 && px>=r.x && px<=r.x+r.w && py>=r.y && py<=r.y+r.h;
-    pending = st.mode==='illus' ? 'illus' : st.mode==='mix' && illusReady() && inR(G?.illus) && !inR(G?.map) ? 'illus' : 'map';
+    pending = doc.kind==='illustration' ? 'illus' : doc.kind==='map-illustration' && illusReady() && inR(G?.illus) && !inR(G?.map) ? 'illus' : 'map';
     setFraming(true); pending=null;
   }
   /** Début de la Modification */
