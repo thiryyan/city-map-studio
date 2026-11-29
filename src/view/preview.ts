@@ -11,9 +11,12 @@ import {checkDataBanner, drawVectors, initMaplibre, mlKeepAlive, mlRestyle, mlUp
 import {$, h, setSeg, setStatus, toast} from '../core/dom.js';
 import {slug} from '../core/text.js';
 import {fontsReady, loadFonts} from '../render/fonts.js';
-import {placeAt, onUi, refreshCards, setDedWrap, syncOutputs, syncZoomUI, updateMarkerTxt} from '../core/port.js';
+import {placeAt, onUi, refreshCards, safeCheck, safeLayout, setDedWrap, syncOutputs, syncZoomUI, updateMarkerTxt} from '../core/port.js';
 import {geom} from '../render/layout.js';
 import {update} from '../core/doc/store.js';
+import {emit} from '../core/events.js';
+import {perf} from '../core/perf.js';
+import {ready} from '../render/illustration-image.js';
 // ---------- Aperçu ----------
 const cvU=$<HTMLCanvasElement>('cvUnder'), cvO=$<HTMLCanvasElement>('cvOver'), cvT=$<HTMLCanvasElement>('cvTex'), vecC=$<HTMLCanvasElement>('vecCanvas'), slot=$<HTMLDivElement>('slot'), poster=$<HTMLDivElement>('poster'), stage=$<HTMLDivElement>('stage');
 function layoutPreview(){
@@ -33,7 +36,7 @@ function layoutPreview(){
   poster.style.width=w+'px'; poster.style.height=h+'px';
   // Sources de la carte : juste sous l'affiche, alignées sur son bord droit (hors de l'affiche, dans la marge de la scène)
   Object.assign($('mapCredit').style,{left:poster.offsetLeft+'px',width:w+'px',top:(poster.offsetTop+h+2)+'px'});
-  for(const cv of [cvU,cvO,cvT]) CMS.surface.fit(cv,w*ui.dpr,h*ui.dpr);   // chaque couche est entièrement redessinée ensuite
+  for(const cv of [cvU,cvO,cvT]) surface.fit(cv,w*ui.dpr,h*ui.dpr);   // chaque couche est entièrement redessinée ensuite
   const G=geom(st,w,h), g=G.map; ui.slotCss=g; ui.geomCss=G;
   const clip=g.shape && g.shape!=='circle' ? `path('${shapeD(g.shape,g.w,g.h)}')` : '';
   Object.assign(slot.style,{left:g.x+'px',top:g.y+'px',width:g.w+'px',height:g.h+'px',clipPath:clip});
@@ -43,23 +46,23 @@ function layoutPreview(){
   ps.hidden=!other; if(other){ Object.assign(ps.style,{left:other.x+'px',top:other.y+'px',width:other.w+'px',height:other.h+'px'}); ps.querySelector('span')!.textContent=`Modifier le lieu ${2-(st.active||0)}`; ps.classList.toggle('mini',other.w<170); }
   if(G.sky) ensureSky();
   drawTexture();
-  CMS.surface.fit(vecC,g.w*ui.dpr,g.h*ui.dpr);
-  CMS.safe?.layout();
+  surface.fit(vecC,g.w*ui.dpr,g.h*ui.dpr);
+  safeLayout();
   drawUnder(); renderMap(true);
-  CMS.emit('layout:changed');   // contour de l'illustration en Modification (CMS.intent)
+  emit('layout:changed');   // contour de l'illustration en Modification (editIntent)
 }
 /** Amène un élément des réglages en vue en ne faisant défiler que la zone des réglages (.tabbody) : scrollIntoView
  *  fait aussi défiler les ancêtres, page comprise, et sortait l'affiche de l'écran sur mobile (accord refusé, #59). */
-CMS.define('panelScroll', () => ({
+const panelScroll = {
   to(el: Element | null | undefined, block: ScrollLogicalPosition='start', smooth=false){
     const tb=el?.closest?.('.tabbody'); if(!tb){ el?.scrollIntoView?.({block}); return; }
     const r=el!.getBoundingClientRect(), t=tb.getBoundingClientRect();
     const d = block==='nearest' ? (r.top<t.top ? r.top-t.top : r.bottom>t.bottom ? Math.min(r.bottom-t.bottom, r.top-t.top) : 0) : r.top-t.top-8;
     if(d) tb.scrollTo({top:tb.scrollTop+d, behavior:smooth?'smooth':'auto'});
   }
-}));
+};
 /** Surfaces de l'aperçu : redimensionnement sans réallocation inutile, suivi de la densité de pixels */
-CMS.define('surface', () => ({
+const surface = {
   /** Redimensionne un canevas seulement si sa taille change : réaffecter width / height l'efface et réalloue sa mémoire */
   fit(cv: HTMLCanvasElement,w: number,h: number){
     w=Math.max(1,Math.round(w)); h=Math.max(1,Math.round(h));
@@ -74,7 +77,7 @@ CMS.define('surface', () => ({
     arm();
     return ()=>mql?.removeEventListener('change',handler);
   }
-}));
+};
 function drawUnder(){
   const ctx=cvU.getContext('2d')!, g=drawPoster(ctx,cvU.width,cvU.height,'under');
   if(g.rects){   // vue figée du lieu non édité
@@ -112,9 +115,9 @@ function setActivePlace(i: number){
   layoutPreview(); if(mlMap) mlRestyle(); saveState();
   toast(`Lieu ${i+1} : cadrez la carte et placez son repère`);
 }
-function drawOver(){ const ctx=cvO.getContext('2d')!; ctx.clearRect(0,0,cvO.width,cvO.height); setFitSink({}); ui.inkSink=CMS.safe?.on?[]:null;
+function drawOver(){ const ctx=cvO.getContext('2d')!; ctx.clearRect(0,0,cvO.width,cvO.height); setFitSink({}); ui.inkSink=ui.safeOn?[]:null;
   const g=drawPoster(ctx,cvO.width,cvO.height,'over'); const fit=fitSink; setFitSink(null); showFit(fit!); describePoster();
-  CMS.safe?.check(ui.inkSink,cvO.width,cvO.height); ui.inkSink=null; CMS.perf.end('reglage','aperçu');
+  safeCheck(ui.inkSink,cvO.width,cvO.height); ui.inkSink=null; perf.end('reglage','aperçu');
   // Un texte peut déplacer la carte (dédicace passée sur deux lignes, ou revenue sur une) : son cadre est replacé
   // (comparaison en fraction de la hauteur : le canevas est arrondi au pixel, pas la taille CSS de l'affiche)
   const s=ui.slotCss, H=ui.posterCss.h, Hc=cvO.height;
@@ -122,7 +125,7 @@ function drawOver(){ const ctx=cvO.getContext('2d')!; ctx.clearRect(0,0,cvO.widt
 /** Texte de remplacement de l'aperçu (lecteurs d'écran) : gabarit, thème, orientation et textes affichés */
 function describePoster(){
   if(st.mode!=='map'){ const txt=['title','subtitle'].map(textLine).filter(Boolean).join(', ');
-    const d=`Aperçu de l'affiche ${st.mode==='mix'?'carte et illustration':'illustrée'}${CMS.illus.ready()?'':' (illustration à importer)'}${txt?' : '+txt:''}`; if(cvO.getAttribute('aria-label')!==d) cvO.setAttribute('aria-label',d); return; }
+    const d=`Aperçu de l'affiche ${st.mode==='mix'?'carte et illustration':'illustrée'}${ready()?'':' (illustration à importer)'}${txt?' : '+txt:''}`; if(cvO.getAttribute('aria-label')!==d) cvO.setAttribute('aria-label',d); return; }
   const lay=(LAYOUTS.find(l=>l[0]===st.layout)||[,''])[1], th=THEMES[st.theme]?.name||'personnalisé';
   const txt=['title','subtitle','dedication','names','date'].map(textLine).filter(Boolean).join(', ');
   const d=`Aperçu de l'affiche, gabarit ${lay}, thème ${th}, ${st.orient==='landscape'?'paysage':'portrait'}${txt?' : '+txt:''}`;
@@ -174,7 +177,7 @@ function redrawAll(restyle?: boolean){ drawUnder(); if(restyle) mlRestyle(); ren
 /** Après une modification de l'état : redessine ce qui en dépend, puis enregistre (différé, cf. saveState).
  *  Par défaut, la couche du dessus (textes, repères) ; cards : vignettes ; all : fond, carte et style MapLibre. */
 function changed(o: {all?: boolean; cards?: boolean}={}){
-  CMS.perf.start('reglage', o.all && st.engine==='maplibre' && mlMap ? 'carte' : '');   // mesuré jusqu'à l'aperçu (ou la carte GPU) redessiné
+  perf.start('reglage', o.all && st.engine==='maplibre' && mlMap ? 'carte' : '');   // mesuré jusqu'à l'aperçu (ou la carte GPU) redessiné
   if(o.cards) refreshCards();
   if(o.all) redrawAll(true);
   else { scheduleOver(); saveState(); }
@@ -312,4 +315,4 @@ onUi('scheduleOver', scheduleOver);
 onUi('drawUnder', drawUnder);
 
 
-export {FIT_NAMES, FRAMES, WALLS, applyTexture, changed, composeForExport, composePoster, prepareCompose, downloadMockup, drawMockup, drawOp, drawOver, drawTexture, drawUnder, layoutPreview, mock, openMockup, poster, redrawAll, renderMap, scheduleOver, setActivePlace, slot, stage, textureBase};
+export {panelScroll, surface, FIT_NAMES, FRAMES, WALLS, applyTexture, changed, composeForExport, composePoster, prepareCompose, downloadMockup, drawMockup, drawOp, drawOver, drawTexture, drawUnder, layoutPreview, mock, openMockup, poster, redrawAll, renderMap, scheduleOver, setActivePlace, slot, stage, textureBase};

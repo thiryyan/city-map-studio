@@ -1,35 +1,38 @@
-// Socle (src/core/cms.ts) : bus d'événements, définition unique des modules, libellé de version, mesures de performance.
+// Socle : bus d'événements typé, version de l'application, mesures de performance.
 import {beforeEach, describe, expect, test, vi} from 'vitest';
 import '../../src/core/cms.js';
+import {build} from '../../src/core/build.js';
+import {emit, on} from '../../src/core/events.js';
+import {perf} from '../../src/core/perf.js';
 
-describe('CMS.define / on / emit', () => {
-  test('un module n\'est défini qu\'une fois, figé', () => {
-    expect(() => CMS.define('build', () => ({}))).toThrow(/déjà défini/);
-    expect(Object.isFrozen(CMS.build)).toBe(true);
-  });
+describe('bus d\'événements', () => {
   test('abonnement, détail, désabonnement', () => {
-    const got: unknown[] = []; const off = CMS.on('t', d => got.push(d));
-    CMS.emit('t', 1); off(); CMS.emit('t', 2);
-    expect(got).toEqual([1]);
+    const got: unknown[] = []; const off = on('layer:synced', () => got.push('x'));
+    emit('layer:synced'); off(); emit('layer:synced');
+    expect(got).toEqual(['x']);
+  });
+  test('le détail arrive à l\'abonné', () => {
+    const seen = vi.fn(); const off = on('illus:loaded', seen);
+    emit('illus:loaded', true); off();
+    expect(seen).toHaveBeenCalledWith(true);
   });
 });
 
-describe('CMS.build.label', () => {
-  test('SemVer avec empreinte, SemVer seul, ancien format daté, autre', () => {
-    expect(CMS.build.label('2.0.0-alpha.2+3522713')).toBe('2.0.0-alpha.2 (3522713)');
-    expect(CMS.build.label('2.0.0')).toBe('2.0.0');
-    expect(CMS.build.label('cms-2026-11-28-3522713')).toBe('28/11/2026 (3522713)');
-    expect(CMS.build.label('cms-2026-11-28')).toBe('28/11/2026');
-    expect(CMS.build.label('x')).toBe('x'); expect(CMS.build.label('')).toBe('inconnue'); expect(CMS.build.label()).toBe('inconnue');
+describe('build.label', () => {
+  test('SemVer, ancien format daté, valeur inconnue', () => {
+    expect(build.label('2.0.0-alpha.2+3522713')).toBe('2.0.0-alpha.2 (3522713)');
+    expect(build.label('2.0.0')).toBe('2.0.0');
+    expect(build.label('cms-2026-11-28-3522713')).toBe('28/11/2026 (3522713)');
+    expect(build.label('cms-2026-11-28')).toBe('28/11/2026');
+    expect(build.label('x')).toBe('x'); expect(build.label('')).toBe('inconnue'); expect(build.label()).toBe('inconnue');
   });
 });
-
-describe('CMS.perf', () => {
-  const P = () => CMS.perf;
+describe('perf', () => {
+  const P = () => perf;
   beforeEach(() => vi.useFakeTimers());
 
   test('add : arrondi, détail, événement perf:mesure, journal borné à 200', () => {
-    const seen = vi.fn(); const off = CMS.on('perf:mesure', seen);
+    const seen = vi.fn(); const off = on('perf:mesure', seen);
     const m = P().add('reglage', 123.6, 'x'); off();
     expect(m).toMatchObject({k: 'reglage', ms: 124, info: 'x'}); expect(seen).toHaveBeenCalledWith(m);
     for (let i = 0; i < 250; i++) P().add('autre', i);

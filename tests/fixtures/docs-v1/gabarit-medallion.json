@@ -1,0 +1,218 @@
+{
+ "schemaVersion": 1,
+ "poster": {
+  "layout": "medallion",
+  "theme": "souvenir",
+  "colors": {
+   "paper": "#FFFFFF",
+   "land": "#F2F2F2",
+   "water": "#C9D9DE",
+   "park": "#E2E2E2",
+   "building": "#D8D8D8",
+   "roadMajor": "#111111",
+   "roadMinor": "#4A4A4A",
+   "path": "#8E8E8E",
+   "rail": "#9A9A9A",
+   "text": "#111111",
+   "frame": "#111111",
+   "marker": "#D0312D"
+  },
+  "center": {
+   "lat": 47.5861,
+   "lon": 1.3359
+  },
+  "zoom": 14,
+  "marker": {
+   "lat": 47.5861,
+   "lon": 1.3359
+  },
+  "markerStyle": "heart",
+  "markerFill": true,
+  "markerSize": 100,
+  "markerOpacity": 1,
+  "coordFormat": "dec",
+  "coordsManual": "",
+  "texts": {
+   "title": "Blois",
+   "subtitle": "Val de Loire • France",
+   "dedication": "Là où tout a commencé",
+   "names": "Alice & Mathias",
+   "date": "Le 23 septembre 2023",
+   "label1": "Notre rencontre",
+   "label2": "Notre mariage"
+  },
+  "show": {
+   "title": true,
+   "subtitle": true,
+   "coords": true,
+   "dedication": true,
+   "names": true,
+   "date": true
+  },
+  "textScale": {
+   "title": 100,
+   "subtitle": 100,
+   "coords": 100,
+   "dedication": 100,
+   "names": 100,
+   "date": 100
+  },
+  "textScaleAll": 100,
+  "font": "serif",
+  "margin": 6.5,
+  "stroke": 1,
+  "waterMult": 1,
+  "ring": true,
+  "attribution": true,
+  "layers": {
+   "parks": true,
+   "buildings": true,
+   "rail": true
+  },
+  "fontTitle": "",
+  "orient": "portrait",
+  "format": "a4",
+  "fileType": "png",
+  "dedWrap": "auto",
+  "lineOrder": null,
+  "texture": "none",
+  "markers2": [],
+  "markerLabel": "",
+  "numbered": false,
+  "linkMarkers": false,
+  "route": null,
+  "routeStyle": {
+   "color": "marker",
+   "width": 1,
+   "dash": false
+  },
+  "routePrompt": {
+   "kind": "walk",
+   "loop": false,
+   "off": [],
+   "extra": "",
+   "lang": "fr"
+  },
+  "active": 0,
+  "place2": {
+   "center": {
+    "lat": 47.59,
+    "lon": 1.34
+   },
+   "zoom": 14.5,
+   "marker": {
+    "lat": 47.59,
+    "lon": 1.34
+   }
+  },
+  "sky": {
+   "when": "2023-09-23T22:00",
+   "tz": 120,
+   "lines": true,
+   "grid": true,
+   "moon": true,
+   "planets": true,
+   "milky": false
+  },
+  "fx": {
+   "hatch": false,
+   "outline": false,
+   "pencil": false,
+   "glow": false,
+   "waterlines": false,
+   "dots": false,
+   "parkHatch": false,
+   "riso": false,
+   "halo": false,
+   "quarter": false,
+   "foil": false
+  },
+  "focusR": 30,
+  "orn": {
+   "scale": false,
+   "compass": false,
+   "grid": false
+  },
+  "folds": false,
+  "mode": "map",
+  "mix": {
+   "compo": "med",
+   "shape": "circle",
+   "pos": "bas",
+   "split": "half"
+  },
+  "illus": {
+   "fit": "cover",
+   "zoom": 100,
+   "ox": 0,
+   "oy": 0,
+   "bright": 0,
+   "contrast": 0,
+   "satur": 0,
+   "vintage": "none",
+   "grain": false,
+   "paper": false,
+   "flat": false,
+   "upscale": false,
+   "img": null,
+   "prompt": {
+    "pistes": [],
+    "moment": "any",
+    "saison": "any",
+    "palette": "ia",
+    "lang": "fr"
+   }
+  },
+  "illusText": {
+   "v": 2,
+   "style": "auto",
+   "color": "auto",
+   "shadow": "auto",
+   "outline": "",
+   "off": 4,
+   "pos": "hc",
+   "free": null,
+   "fpos": "auto",
+   "ffree": null,
+   "deco": {
+    "title": "libre",
+    "foot": "libre"
+   },
+   "plate": {
+    "line": "solid",
+    "w": 1,
+    "color": "auto",
+    "gap": 1,
+    "fill": "auto",
+    "alpha": 0.92
+   },
+   "ftpl": "classique",
+   "map": {
+    "pos": "auto",
+    "free": null,
+    "fpos": "auto",
+    "ffree": null,
+    "deco": {
+     "title": "libre",
+     "foot": "libre"
+    },
+    "ftpl": "classique"
+   },
+   "mix": {
+    "pos": "hc",
+    "free": null,
+    "fpos": "auto",
+    "ffree": null,
+    "deco": {
+     "title": "libre",
+     "foot": "libre"
+    },
+    "zone": {
+     "title": "illus",
+     "foot": "illus"
+    },
+    "ftpl": "classique"
+   }
+  }
+ }
+}

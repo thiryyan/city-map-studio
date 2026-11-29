@@ -20,8 +20,7 @@ export interface Geom {
 }
 export interface ExportSpec { key: string; name: string; dpi: number; W: number; H: number; mm: [number, number] }
 
-// Module CMS.geo : fonctions de projection, de format et de géométrie des gabarits (testées seules : tests/unit).
-// Tout ce fichier lui est privé, sauf les fonctions reprises en fin de fichier.
+// Fonctions de projection, de format et de géométrie des gabarits (testées seules : tests/node/geo.test.ts).
 const GEO = Object.freeze((() => {
 // ---------- Mathématiques ----------
 const D2R = Math.PI/180;
@@ -106,8 +105,6 @@ function strokeShape(ctx: Ctx2D, r: Rect, o: number): void { const e={...r,x:r.x
 
 return {D2R, merc, imerc, clamp, zoomFactor, worldSize, project, unproject, viewBounds, dms, textLine, placeCoordText, coordText, exportSpec, posterDims, ratio, shapeD, clipMap, strokeShape};
 })());
-// Sous CMS.geo sur la page (fonctions testées seules) ; un Worker n'a pas de registre CMS : le rendu importe ce module directement
-if(typeof CMS!=='undefined') CMS.define('geo', () => GEO);
 const {D2R, merc, imerc, clamp, zoomFactor, worldSize, project, unproject, viewBounds, dms, textLine, placeCoordText, coordText, exportSpec, posterDims, ratio, shapeD, clipMap, strokeShape} = GEO;
 /** Rayon du halo et du quartier en relief, en px pour un cadre de largeur w */
 const focusRadius=(w: number)=>(st.focusR??30)/100*w;

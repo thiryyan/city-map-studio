@@ -9,6 +9,7 @@ import {Ctx, Opts} from '../core/illustration-state.js';
 import {posOf, textLayout} from '../render/illustration-text.js';
 import {syncText} from './illustration-text.js';
 import {IS, hooks} from '../core/illustration-state.js';
+import {emit} from '../core/events.js';
 
 export function noteLayout(ctx: Ctx, PW: number, PH: number, B: Opts, avoid?: Opts | null){
   if(ctx.canvas!==$<HTMLCanvasElement>('cvOver')) return;   // seulement l'aperçu (ni l'export, ni les vignettes)
@@ -35,7 +36,7 @@ export function placeHits(){
     Object.assign(el.style,{left:(r.x*P.w-pad)+'px',top:(cy-h/2)+'px',width:w+'px',height:h+'px'});
     el.classList.toggle('fixed',r.fixed);
   }
-  CMS.emit('hits:placed');   // le choix « Textes » du mode Cadrer n'existe que s'il y a un bloc à déplacer
+  emit('hits:placed');   // le choix « Textes » du mode Cadrer n'existe que s'il y a un bloc à déplacer
 }
 export const setFree=(k: string,p: Pt | null)=>{update(()=>{ if(k==='title') posOf().free=p; else posOf().ffree=p; scheduleOver(); });};
 /** Centre actuel d'un bloc, en fraction de sa zone */

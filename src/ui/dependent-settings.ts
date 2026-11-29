@@ -4,11 +4,13 @@ import {LAYOUTS} from '../content/config.js';
 import {lum} from '../core/color.js';
 import {setLayout} from '../features/presets.js';
 import {st} from '../core/doc/state.js';
+import {on} from '../core/events.js';
+import {panelScroll} from '../view/preview.js';
 // ---------- Réglages dépendants d'un autre choix (issue #58) ----------
 // Une seule table, inventoriée dans le dossier technique (§ 6.1). Règle : un réglage qui n'a aucun sens dans le contexte
 // est masqué ; un réglage activé mais empêché par un autre choix reçoit une note d'une ligne et un bouton qui fait la bascule
 // (bascule annulable : elle passe par les mêmes chemins que l'interface, donc par l'historique).
-CMS.define('deps', () => {
+const dependentSettings = (() => {
   const tog=(k: string)=>document.querySelector<HTMLInputElement>(`[data-k="${k}"]`);
   const row=(k: string)=>tog(k)!.closest<HTMLElement>('label,.slider,.tsz');
   const setTog=(k: string,v: boolean)=>{ const el=tog(k); el!.checked=v; el!.dispatchEvent(new Event('input',{bubbles:true})); };
@@ -37,7 +39,7 @@ CMS.define('deps', () => {
       ()=>st.layers.buildings ? setTog('fx.outline',false) : setTog('layers.buildings',true)],
     ['glow', ()=>row('fx.glow'), ()=>st.fx.glow && lum(st.colors.paper)>=0.3,
       ()=>'Peu visible sur ce fond clair : la lueur est pensée pour les thèmes sombres.', 'Voir les thèmes sombres',
-      ()=>{ const c=document.querySelector<HTMLElement>('#themeCats [data-v=sombre]'); c!.click(); CMS.panelScroll.to($('themeCats'),'start',true); }],
+      ()=>{ const c=document.querySelector<HTMLElement>('#themeCats [data-v=sombre]'); c!.click(); panelScroll.to($('themeCats'),'start',true); }],
     ['subtitle', ()=>tog('texts.subtitle'), ()=>st.mode==='map' && st.show.subtitle && ['souvenir','polaroid'].includes(st.layout),
       ()=>`Le gabarit « ${layName(st.layout)} » n'affiche pas le sous-titre.`, 'Passer au gabarit Cadre', ()=>setLayout('classic')],
     ['route', ()=>$('routeShow').closest('label'), ()=>st.layout==='diptych' && !!st.route?.pts?.length && st.route.show!==false,
@@ -68,10 +70,11 @@ CMS.define('deps', () => {
       const n=h('p',{className:'depnote',id:'dep-'+id,hidden:true},h('span'),b);
       at()!.after(n); els[id]=n;
     }
-    CMS.on('state:saved',schedule); CMS.on('state:synced',schedule);
+    on('state:saved',schedule); on('state:synced',schedule);
     $('panel').addEventListener('input',schedule); $('panel').addEventListener('click',schedule);
     update();
   }
   return {init, update};
-});
+})();
 
+export {dependentSettings};

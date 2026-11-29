@@ -3,10 +3,11 @@ import {$} from '../core/dom.js';
 import {isSheet, setSheet} from './sheet.js';
 import {ui} from '../core/doc/state.js';
 import {showTab} from './panel.js';
+import {on} from '../core/events.js';
 // ---------- Barre d'actions : étape suivante ou export ----------
 // Le bouton principal de la barre du bas mène à l'onglet visible suivant (même parcours que les boutons « Étape suivante »
 // des onglets) ; sur le dernier onglet, il lance l'export et suit l'état du bouton d'export (désactivé s'il l'est).
-CMS.define('actbar', () => {
+const actionBar = (() => {
   const NAMES: Record<string, string>={lieu:'le lieu',repere:'le repère',illus:'l\'illustration',textes:'les textes',style:'le style',export:'l\'export'};
   const SHORT: Record<string, string>={lieu:'Lieu',repere:'Repère',illus:'Illustration',textes:'Textes',style:'Style',export:'Export'};
   const tabs=()=>[...document.querySelectorAll<HTMLElement>('#tabs button')].filter(b=>!b.hidden).map(b=>b.dataset.tab!);
@@ -28,11 +29,12 @@ CMS.define('actbar', () => {
   }
   function init(){
     $('bNext').onclick=go;
-    CMS.on('tab:shown',update); CMS.on('state:synced',update); CMS.on('state:saved',update);
+    on('tab:shown',update); on('state:synced',update); on('state:saved',update);
     new MutationObserver(update).observe($('bExport'),{attributes:true,attributeFilter:['disabled']});
     new MutationObserver(update).observe($('tabs'),{subtree:true,attributes:true,attributeFilter:['hidden']});
     update();
   }
   return {init, update, next};
-});
+})();
 
+export {actionBar};

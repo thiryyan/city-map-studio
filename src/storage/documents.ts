@@ -9,6 +9,7 @@ import {st} from '../core/doc/state.js';
 import {hist, histSnap} from '../core/doc/history.js';
 import {dbGet, dbPut} from './db.js';
 import {migrateLegacy} from './migrate.js';
+import {on} from '../core/events.js';
 
 /** Historique enregistré : instantanés (JSON) de l'affiche en cours */
 type HistRec = {cur: string; past: string[]; future: string[]};
@@ -50,9 +51,9 @@ function adoptHistory(h: HistRec | null){
   hist.past = h.past.slice(-50); hist.future = h.future.slice(-50); hist.cur = h.cur;
   return true;
 }
-CMS.on('state:saved', saveCurrent);
-CMS.on('state:commit', saveCurrent);
-CMS.on('history:changed', saveHistory);
+on('state:saved', saveCurrent);
+on('state:commit', saveCurrent);
+on('history:changed', saveHistory);
 
 /** Façade de test : dernier état enregistré (JSON), comme l'ancienne clé cms3.affiche */
 const savedCurrent = () => mirror.current;

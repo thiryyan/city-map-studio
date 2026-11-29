@@ -10,7 +10,7 @@ function geom(s: PosterState, W: number, H: number): Geom {
   const U=Math.min(W,H), m=U*s.margin/100, land=W>H, lay=s.layout;
   const below=(r: Rect, gap: number): TextArea=>{ const y0=r.y+r.h+gap*U; return {cx:W/2,maxW:W-2*m-0.04*U,y0,avail:H-y0-0.6*m-0.01*U,mode:'top'}; };
   const g={m,U,land,lay} as Geom;
-  // Mode Illustration : pas de carte (cadre vide, aucune vue) ; l'image couvre l'affiche (CMS.illus.draw)
+  // Mode Illustration : pas de carte (cadre vide, aucune vue) ; l'image couvre l'affiche (draw (src/render/illustration-draw.ts))
   if(s.mode==='illus'){ g.illus={x:0,y:0,w:W,h:H}; g.map={x:0,y:0,w:0,h:0}; g.places=[]; return g; }
   // Carte + illustration : médaillon (illustration pleine page, carte dans une forme) ou vignette (carte encadrée, illustration en arche)
   if(s.mode==='mix'){

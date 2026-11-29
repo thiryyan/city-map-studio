@@ -1,4 +1,4 @@
-/* City Map Studio — Chargement résilient de MapLibre GL JS (lib/ → unpkg → jsDelivr → cdnjs), espace CMS.maplibre.
+/* City Map Studio — Chargement résilient de MapLibre GL JS (lib/ → unpkg → jsDelivr → cdnjs).
  * Module ES (#102), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs).
  *
  * - Une seule promesse de chargement en cours ; une source en échec définitif (réseau, CSP, SRI, version) n'est pas retentée.
@@ -10,8 +10,7 @@
  * - CDN tiers seulement après l'accord préalable (load({consent:true})).
  */
 import {ML_CDNS, ML_SRI, ML_VERSION} from '../content/config.js';
-(function (g: typeof globalThis) {
-  const CMS = g.CMS;   // src/core/cms.ts
+const maplibre = (function (g: typeof globalThis) {
   const S = Object.freeze({ IDLE: 'idle', LOADING: 'loading', OK: 'ok', NEED_CONSENT: 'local-fail', FAIL: 'fail' } as const);
   type LoadState = typeof S[keyof typeof S];
   // Délais réglables par les tests seulement (adresse avec ?test et objet __cmsTestConfig posé avant le chargement)
@@ -117,8 +116,10 @@ import {ML_CDNS, ML_SRI, ML_VERSION} from '../content/config.js';
     return inflight;
   }
 
-  CMS.define('maplibre', () => ({
+  return {
     load, STATES: S,
     get state() { return state; }, get source() { return source; }, get lib() { return lib; }, get cssOk() { return cssOk; },
-  }));
+  };
 })(globalThis);
+
+export {maplibre};

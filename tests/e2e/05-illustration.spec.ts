@@ -46,7 +46,7 @@ test('illustration : prompt, import, qualité, cadrage aux gestes, conservée ap
   await page.locator('#bToImage').click();
   const png = Buffer.from(await makePng(page));
   await page.locator('#illusIn').setInputFiles({name: 'blois.png', mimeType: 'image/png', buffer: png});
-  await page.waitForFunction(() => (window as any).CMS.illus.ready(), null, {timeout: 15000});
+  await page.waitForFunction(() => (window as any).__cms.illusReady(), null, {timeout: 15000});
   await expect(page.locator('#illusName')).toContainText('blois.png');
   expect(await st('st.illus.img.w')).toBe(900); expect(await st('/^[0-9a-f]{64}$/.test(st.illus.img.ref)')).toBe(true);
   await expect(page.locator('#illusQuality')).toBeVisible();
@@ -80,7 +80,7 @@ test('illustration : prompt, import, qualité, cadrage aux gestes, conservée ap
   // Rechargement : l'image revient de la mémoire de l'appareil (IndexedDB), sans la réimporter
   await page.waitForTimeout(600);   // enregistrement différé de l'affiche
   await page.reload();
-  await page.waitForFunction(() => (window as any).__cms?.st && (window as any).CMS.illus.ready(), null, {timeout: 20000});
+  await page.waitForFunction(() => (window as any).__cms?.st && (window as any).__cms.illusReady(), null, {timeout: 20000});
   expect(await st('[st.mode, st.illus.img.name]')).toEqual(['mix', 'blois.png']);
   expect(pageErrors).toEqual([]);
 });

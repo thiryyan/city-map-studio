@@ -2,6 +2,7 @@
 import {$} from '../core/dom.js';
 import {ui} from '../core/doc/state.js';
 import {onUi} from '../core/port.js';
+import {editIntent} from './edit-intent.js';
 // ---------- Panneau coulissant et mode Cadrer (mobile portrait) ----------
 // Trois crans : « peek » (onglets + export, affiche presque plein écran), « half » (défaut), « full » (réglages, affiche en vignette).
 // Sur mobile, la carte est verrouillée : un toucher ouvre le mode Cadrer (glisser, pincer), « Terminer » le referme.
@@ -37,11 +38,11 @@ function stageMode(){
   $('bEditTxt').textContent=ui.framing ? 'Terminer' : 'Modifier';
   if(ui.framing) e.title='Terminer la modification';
   $('shield').hidden = ui.framing || ui.placing;
-  CMS.intent.hint();
-  if(CMS.intent.sync(ui.framing)) applySheet();   // le pied change de hauteur avec le sélecteur
+  editIntent.hint();
+  if(editIntent.sync(ui.framing)) applySheet();   // le pied change de hauteur avec le sélecteur
 }
 function setFraming(on: boolean){
-  on=!!on; if(on!==ui.framing){ ui.framing=on; if(on) CMS.intent.begin(); else CMS.intent.end(); }
+  on=!!on; if(on!==ui.framing){ ui.framing=on; if(on) editIntent.begin(); else editIntent.end(); }
   stageMode();
 }
 

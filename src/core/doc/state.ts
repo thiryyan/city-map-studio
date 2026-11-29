@@ -1,12 +1,12 @@
 /* City Map Studio — État de l'affiche : validation, chargement, enregistrement ; fenêtres modales ; accord préalable.
  * Module TypeScript (#103), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs). */
 import {TEST_HOOKS} from '../cms.js';
-import {LINE_KEYS, currentOrder, normLineOrder, sortLines} from '../order.js';
+import {normLineOrder} from '../order.js';
 import {type PosterState, type Route, DEFAULT_STATE, FONTS, illusConf, FORMATS, LAYOUTS, MARKERS, TEXTURES, THEMES} from '../../content/config.js';
+import {emit} from '../events.js';
 // ---------- Ordre des lignes de texte (Textes, Plus de réglages) ----------
 // st.lineOrder : null (ordre du gabarit) ou permutation de KEYS. Appliqué au cartouche des gabarits centrés et, dans
 // chaque bloc, aux mises en page des modes illustrés (titre et sous-titre ; dédicace, noms, date · coordonnées).
-CMS.define('order', () => ({KEYS: LINE_KEYS, norm: normLineOrder, sort: (keys: string[], s=st) => sortLines(keys, s), current: (s=st) => currentOrder(s)}));
 // ---------- Validation de l'état (lien partagé, localStorage) ----------
 // Un état venu de l'extérieur n'est jamais repris tel quel : seuls les champs connus sont lus, chacun est vérifié
 // (type, liste de valeurs, bornes) et remplacé par sa valeur par défaut s'il est invalide. Un lien forgé ne peut donc
@@ -58,7 +58,7 @@ function normState(src: unknown): PosterState {
     orient:V.oneOf(s.orient,['portrait','landscape'],D.orient),
     format:V.oneOf(s.format,keys(FORMATS),D.format), fileType:V.oneOf(s.fileType,['png','pdf'],D.fileType),
     dedWrap:V.oneOf(s.dedWrap,['auto','one','two'],D.dedWrap),
-    lineOrder:CMS.order.norm(s.lineOrder),
+    lineOrder:normLineOrder(s.lineOrder),
     texture:V.oneOf(s.texture,keys(TEXTURES),D.texture),
     markers2:(Array.isArray(s.markers2)?s.markers2:[]).map((p: Ext)=>{ const q=V.ll(p); return q && {...q,label:V.str(p.label,'')}; }).filter((m): m is LatLon & {label: string}=>!!m).slice(0,2),
     markerLabel:V.str(s.markerLabel,''), numbered:V.bool(s.numbered,D.numbered), linkMarkers:V.bool(s.linkMarkers,D.linkMarkers),
@@ -231,7 +231,7 @@ function loadState(): PosterState {
   return structuredClone(DEFAULT_STATE);   // affiche enregistrée relue avant le démarrage (src/storage/documents.ts)
 }
 let saveT=0;
-function saveState(){if(ui.comparing) return; clearTimeout(saveT);saveT=setTimeout(()=>{ CMS.emit('state:saved'); },300)}   // enregistré par src/storage/documents.ts
+function saveState(){if(ui.comparing) return; clearTimeout(saveT);saveT=setTimeout(()=>{ emit('state:saved'); },300)}   // enregistré par src/storage/documents.ts
 function getPath(o: unknown, p: string): any {return p.split('.').reduce((a: any,k)=>a?.[k],o)}
 function setPath(o: unknown, p: string, v: unknown){const ks=p.split('.');const last=ks.pop() as string;ks.reduce((a: any,k)=>a[k],o)[last]=v}
 

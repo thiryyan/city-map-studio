@@ -13,11 +13,13 @@ import {update} from '../core/doc/store.js';
 type LL = {lat: number; lon: number};
 export type {Extent, Feature, OsmData} from '../core/osm-types.js';
 import type {Extent, Feature, OsmData} from '../core/osm-types.js';
+import {perf} from '../core/perf.js';
+import {maplibre} from './maplibre-loader.js';
 /** Vue avec son repère ; style MapLibre (objets et expressions JSON, non typés) */
 type MapView = View & {marker: LatLon};
 type Json = any;
-// Module CMS.engines : tout ce fichier lui est privé, sauf les fonctions reprises en fin de fichier (utilisées par les autres fichiers ou par les tests).
-const ENGINES = CMS.define('engines', () => {
+// Module engines : tout ce fichier lui est privé, sauf les fonctions reprises en fin de fichier (utilisées par les autres fichiers ou par les tests).
+const ENGINES = (() => {
 // ---------- Données OSM + Canvas (moteur Fichier) ----------
 function toPts(geo: (LL | null)[]){const a: number[][]=[];for(const p of geo) if(p) a.push([p.lon,merc(p.lat)]);return a}   // points null (hors cadre) ignorés
 /** Coupe une géométrie aux points null (points hors de la zone extraite) */
@@ -79,7 +81,7 @@ function parseOsm(json: {elements?: any[]}): OsmData {
   }
   d.count=[d.water,d.waterLines,d.parks,d.buildings,d.rails,...Object.values(d.roads)].reduce((a,x)=>a+x.length,0);
   d.extent=dataExtent(d);
-  // Éléments nommés (monuments, cours d'eau, sommets…) et paysages : pistes pour le prompt des modes illustrés (CMS.illus)
+  // Éléments nommés (monuments, cours d'eau, sommets…) et paysages : pistes pour le prompt des modes illustrés (l'illustration (src/ui/illustration.ts))
   const KEEP=['name','name:fr','historic','amenity','tourism','man_made','waterway','natural','landuse','leisure','building','water','place'];
   d.named=[];
   for(const el of json.elements||[]){
@@ -172,13 +174,13 @@ function buildStyle(k: number, scale=k/(st.stroke*zoomFactor(st.zoom)), pr=windo
 /** Charge MapLibre (src/map/maplibre-loader.ts) et reporte son état dans mlLib / mlCdn */
 async function loadMaplibre(){
   if(mlLib!=='ok') setMlLib('loading');
-  const ok=await CMS.maplibre.load({consent});
-  setMlLib(CMS.maplibre.state); setMlCdn(CMS.maplibre.source);
+  const ok=await maplibre.load({consent});
+  setMlLib(maplibre.state); setMlCdn(maplibre.source);
   return ok;
 }
 /** Librairie arrivée après l'échec de toutes les sources (réseau lent) : la carte est relancée */
 addEventListener('cms:maplibre-ready',()=>{
-  setMlLib('ok'); setMlCdn(CMS.maplibre.source); setMlFailMsg(''); showBanner(false); updateEngineUI();
+  setMlLib('ok'); setMlCdn(maplibre.source); setMlFailMsg(''); showBanner(false); updateEngineUI();
   if(st.engine==='maplibre') renderMap(true);
 });
 function mlFail(msg: string){
@@ -195,7 +197,7 @@ function initMaplibre(){
   const w=ui.slotCss.w||300;
   try{
     mlStyledW=w;
-    setMlMap(new CMS.maplibre.lib.Map({container:'mlMap',style:liveStyle(w),center:[st.center.lon,st.center.lat],zoom:mlZoom(w),
+    setMlMap(new maplibre.lib.Map({container:'mlMap',style:liveStyle(w),center:[st.center.lon,st.center.lat],zoom:mlZoom(w),
       attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:0,fadeDuration:0,renderWorldCopies:false}));
   }catch(e){ console.error(e); setMlMap(null); return false; }
   mlMap.touchZoomRotate.disableRotation(); mlMap.keyboard.disableRotation();
@@ -211,7 +213,7 @@ function initMaplibre(){
   mlMap.on('webglcontextrestored',()=>{ ui.glLost=false; mlRestyle(); if(st.engine==='maplibre') setStatus('Prêt · Vectoriel GPU (OpenFreeMap)'); });
   // Messages du moteur GPU seulement quand il est actif : sinon ils écraseraient l'état du moteur Fichier
   mlMap.on('dataloading',()=>{ if(st.engine==='maplibre') setStatus('Chargement des tuiles…','busy'); });
-  mlMap.on('idle',()=>{ if(st.engine==='maplibre') setStatus('Prêt · Vectoriel GPU (OpenFreeMap)'); CMS.perf.ready('carte GPU affichée'); CMS.perf.end('reglage','carte'); });
+  mlMap.on('idle',()=>{ if(st.engine==='maplibre') setStatus('Prêt · Vectoriel GPU (OpenFreeMap)'); perf.ready('carte GPU affichée'); perf.end('reglage','carte'); });
   let gotTiles=false;
   mlMap.on('data',(e: Json)=>{ if(e.dataType==='source' && e.sourceId==='omt' && e.isSourceLoaded){ gotTiles=true; if(mlFailMsg){ setMlFailMsg(''); showBanner(false); } } });
   mlMap.on('error',(e: Json)=>{ const m=(e&&e.error&&e.error.message)||''; console.warn('MapLibre',m);
@@ -282,7 +284,7 @@ function mlSnapshot(cssW: number,cssH: number,pr: number,center: LatLon,view: Ma
     const finish=(warn: boolean)=>{ if(done) return; done=true;
       try{ draw(map.getCanvas(),map); cleanup(); resolve(warn); } catch(e){ cleanup(); reject(e); } };
     try{
-      map=new CMS.maplibre.lib.Map({container:div,style:buildStyle(st.stroke*zoomFactor(view.zoom),1,pr,view),center:[center.lon,center.lat],zoom:view.zoom,
+      map=new maplibre.lib.Map({container:div,style:buildStyle(st.stroke*zoomFactor(view.zoom),1,pr,view),center:[center.lon,center.lat],zoom:view.zoom,
         pixelRatio:pr,interactive:false,preserveDrawingBuffer:true,fadeDuration:0,attributionControl:false,renderWorldCopies:false,maxCanvasSize:[8192,8192]});
     }catch(e){ fail(e); return; }
     map.on('styleimagemissing',(e: {id: string})=>onImageMissing(map,e));
@@ -327,8 +329,8 @@ async function renderMaplibreOffscreen(wPx: number,hPx: number,view: MapView=st)
 }
 
 return {stitch, normalizeElements, parseOsm, vecCache, VEC_CACHE_MAX, VEC_CELL, drawVectors, checkDataBanner, patTile, hatchTile, buildStyle, loadMaplibre, mlZoom, initMaplibre, mlKeepAlive, mlUpdateView, mlRestyle, renderMaplibreOffscreen, setGlMaxTest, mlQuery};
-});
-const {stitch, parseOsm, checkDataBanner, buildStyle, loadMaplibre, mlZoom, initMaplibre, mlKeepAlive, mlUpdateView, mlRestyle, renderMaplibreOffscreen, setGlMaxTest} = ENGINES;
+})();
+const {stitch, parseOsm, checkDataBanner, buildStyle, loadMaplibre, mlZoom, initMaplibre, mlKeepAlive, mlUpdateView, mlRestyle, renderMaplibreOffscreen, setGlMaxTest, mlQuery} = ENGINES;
 
 
-export {buildStyle, checkDataBanner, drawVectors, hatchTile, initMaplibre, loadMaplibre, mlKeepAlive, mlRestyle, mlUpdateView, mlZoom, parseOsm, patTile, renderMaplibreOffscreen, setGlMaxTest, stitch, VEC_CACHE_MAX, vecCache};
+export {mlQuery, buildStyle, checkDataBanner, drawVectors, hatchTile, initMaplibre, loadMaplibre, mlKeepAlive, mlRestyle, mlUpdateView, mlZoom, parseOsm, patTile, renderMaplibreOffscreen, setGlMaxTest, stitch, VEC_CACHE_MAX, vecCache};

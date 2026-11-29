@@ -4,7 +4,7 @@
  * L'application ne génère pas l'image : elle rédige un prompt pour l'IA de l'utilisateur (ChatGPT, Gemini…), qui pose
  * ses questions puis livre une illustration sans texte ni marge ; l'image importée est cadrée, retouchée, et le titre
  * est posé par drawPoster (aperçu et export identiques). L'image reste dans le navigateur ; seules les pistes peuvent, à la
- * demande et après accord, lire les tuiles de la carte ou interroger Wikipédia (option désactivée par défaut, CMS.wiki).
+ * demande et après accord, lire les tuiles de la carte ou interroger Wikipédia (option désactivée par défaut, wiki).
  * L'image n'est pas dans l'état (st) : elle est tenue dans IS (src/core/illustration-state.ts).
  * Le découpage de l'ancien fichier unique (#119) : rendu → src/render/illustration-*.ts, stockage → src/storage/illustration-images.ts,
  * pistes et prompt → src/features/illustration-prompt.ts, zones de prise et textes → src/ui/illustration-*.ts. */
@@ -12,22 +12,24 @@ import {illusConf as C} from '../content/config.js';
 import {needConsent, saveState, st, ui} from '../core/doc/state.js';
 import {update} from '../core/doc/store.js';
 import {$, h, pressed, setSeg, setStatus, toast} from '../core/dom.js';
-import {changed, drawUnder, layoutPreview, poster, scheduleOver, slot, stage} from '../view/preview.js';
+import {changed, drawUnder, layoutPreview, panelScroll, poster, scheduleOver, slot, stage} from '../view/preview.js';
 import {geom} from '../render/layout.js';
 import {setOrient, updateLayoutUI} from '../features/presets.js';
 import {clamp, exportSpec} from '../core/geo/geo.js';
 import {refreshCards, showTab, syncInputs, updateEngineUI} from '../core/port.js';
 import {loadFonts} from '../render/fonts.js';
-import {FILE, MAX_BYTES, MIN_SIDE, PREV_SIDE, attachImages, encode, exportImages, gc, importImages, sha256, store, toCanvas} from '../storage/illustration-images.js';
-import {adjust, cache, cropPct, placement, processPixels, quality, ready, region, resample} from '../render/illustration-image.js';
+import {MAX_BYTES, MIN_SIDE, PREV_SIDE, encode, gc, sha256, store, toCanvas} from '../storage/illustration-images.js';
+import {cache, cropPct, placement, quality, ready, resample} from '../render/illustration-image.js';
 import {IMG, Opts, WIKI_KEY, refOf} from '../core/illustration-state.js';
-import {FADE_STOP, draw, drawMapTexts, drawMix} from '../render/illustration-draw.js';
-import {buildPrompt, compoLine, omtPiste, osmPiste, rankPistes, ratioText, refresh, scanPistes, scanWiki} from '../features/illustration-prompt.js';
+import {FADE_STOP} from '../render/illustration-draw.js';
+import {buildPrompt, compoLine, refresh, scanPistes, scanWiki} from '../features/illustration-prompt.js';
 import {loadSaves} from '../features/saves.js';
 import {initHits, placeHits} from './illustration-hits.js';
-import {arcShape, decoOf, decoWhy, mapMoved, plateInk, posOf, textLayout, textStyle, titleRC, zoneOf} from '../render/illustration-text.js';
+import {posOf, titleRC} from '../render/illustration-text.js';
 import {COL_NAMES, DECO_NAMES, DECO_TIPS, MORE_KEY, POS_ARROWS, POS_NAMES, SW_FILL, SW_OUTLINE, SW_PLATE, SW_SHADOW, SW_TEXT, TPL_NAMES, TPL_TIPS, setDeco, setPos, setTpl, setZone, swatches, syncDecos, syncMoreOpen, syncOrder, syncPlate, syncText} from './illustration-text.js';
 import {IS} from '../core/illustration-state.js';
+import {emit, on} from '../core/events.js';
+import {wiki} from '../services/wikipedia.js';
 
 // ---------- Fonctions pures (testées sans navigateur : tests/unit/illus.test.mjs) ----------
 export const GRADES: Record<string, string> = {ok:'Bonne', mid:'Juste', bad:'Insuffisante'};
@@ -64,7 +66,7 @@ export async function ensureImage(){
   IS.loading=''; IS.tried=ok ? '' : want.ref;
   if(st.illus.img?.ref!==want.ref) return ensureImage();   // l'état a changé pendant le chargement
   IS.missing=!ok; sync(); redraw();
-  CMS.emit('illus:loaded',ok);
+  emit('illus:loaded',ok);
 }
 export async function importFile(file: File | null | undefined){
   if(!file) return false;
@@ -138,7 +140,7 @@ export function syncLayer(){
   const set=(id: string,x: string)=>{ const e=$(id); e.title=x; e.setAttribute('aria-label',x); };
   set('bZoomIn',il?'Agrandir l\u2019illustration':'Zoom avant'); set('bZoomOut',il?'Réduire l\u2019illustration':'Zoom arrière');
   set('bToMarker',il?'Recentrer l\u2019illustration':'Centrer sur le repère');
-  CMS.emit('layer:synced');   // sélecteur « Que déplacer ? » et indication de la Modification (CMS.intent)
+  emit('layer:synced');   // sélecteur « Que déplacer ? » et indication de la Modification (editIntent)
 }
 export function setLayer(v: string,quiet?: boolean){
   const was=layer(); IS.layerPref=v==='illus' ? 'illus' : 'map'; syncLayer();
@@ -249,7 +251,7 @@ export function sync(){
 export function init(){
   document.querySelectorAll<HTMLElement>('.modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.v!));
   document.querySelectorAll<HTMLElement>('#illusStepSeg button').forEach(b=>b.onclick=()=>setStep(b.dataset.v!));
-  $('bToImage').onclick=()=>{ setStep('image'); CMS.panelScroll.to($('illusDrop'),'nearest'); };
+  $('bToImage').onclick=()=>{ setStep('image'); panelScroll.to($('illusDrop'),'nearest'); };
   const P=()=>st.illus.prompt as Opts;
   for(const [id,list,f] of [['momentSeg',C.MOMENTS,'moment'],['saisonSeg',C.SAISONS,'saison']])
     for(const [k,n] of list){ const b=h('button',{type:'button',dataset:{v:k}},n); b.onclick=()=>{ update(()=>{ P()[f]=k; }); syncPrompt(); saveState(); }; $(id).append(b); }
@@ -299,15 +301,15 @@ export function init(){
   document.querySelectorAll<HTMLElement>('#illusVintageSeg button').forEach(b=>b.onclick=()=>{ update(_s=>(_s.illus.vintage=b.dataset.v!)); syncImage(); redraw(); saveState(); });
   $('bIllusCenter').onclick=()=>{ update(_s=>Object.assign(_s.illus,{zoom:100,ox:0,oy:0})); syncInputs(); redraw(); saveState(); };
   // Champs liés (data-k) : curseurs et cases (ui.ts émet illus:input)
-  CMS.on('illus:input',k=>{
+  on('illus:input',k=>{
     if(k.startsWith('illusText.')){ syncText(); scheduleOver(); saveState(); return; }   // dont l'épaisseur du trait des plaques
     syncImage(); redraw(); saveState();
   });
-  CMS.on('state:synced',sync);
-  CMS.on('colors:changed',syncText);   // thème : couleur que donne « Auto »
-  CMS.on('layout:changed',()=>{ syncDecos(); syncOrder(); });   // gabarit, composition : présentations possibles (arc), zones (#86), ordre du gabarit
-  CMS.on('state:saved',()=>syncOrder());   // lignes masquées ou affichées
-  CMS.on('state:saved',()=>{ if(st.mode!=='map' && ui.tab==='illus' && IS.step==='prompt') updatePrompt(); });
+  on('state:synced',sync);
+  on('colors:changed',syncText);   // thème : couleur que donne « Auto »
+  on('layout:changed',()=>{ syncDecos(); syncOrder(); });   // gabarit, composition : présentations possibles (arc), zones (#86), ordre du gabarit
+  on('state:saved',()=>syncOrder());   // lignes masquées ou affichées
+  on('state:saved',()=>{ if(st.mode!=='map' && ui.tab==='illus' && IS.step==='prompt') updatePrompt(); });
   // Modification, choix « Illustration » : un doigt déplace l'image, deux doigts l'agrandissent ou la réduisent autour
   // d'eux, double toucher la remet ajustée ; molette (ordinateur) autour du pointeur. En Lecture, rien ne bouge.
   type Pt2 = {x: number; y: number};
@@ -368,7 +370,7 @@ export function init(){
   document.querySelectorAll<HTMLElement>('#mixSplitSeg button').forEach(b=>b.onclick=()=>mixSet('split',b.dataset.v!));
   $('bScanPistes').onclick=scanPistes;
   // Wikipédia : cocher l'option vaut accord pour ce service, après l'accord général (needConsent) ; aucune requête avant le bouton
-  $('wikiOn').onchange=e=>{ if(!(e.target as HTMLInputElement).checked){ CMS.wiki.cancel(); setWiki(false); return; }
+  $('wikiOn').onchange=e=>{ if(!(e.target as HTMLInputElement).checked){ wiki.cancel(); setWiki(false); return; }
     if(needConsent(()=>setWiki(true))) setWiki(true); else (e.target as HTMLInputElement).checked=false; };
   $('bWikiPistes').onclick=scanWiki;
   addEventListener('online',syncWiki); addEventListener('offline',syncWiki); syncWiki();
@@ -394,7 +396,7 @@ export function init(){
     if(!auto) b.style.background=hex; b.onclick=()=>setPlate('fill',hex); $('swPlateFill').append(b); }
   { const i=h('input',{type:'color','aria-label':'Autre couleur du fond'}); i.oninput=()=>setPlate('fill',i.value.toUpperCase()); $('swPlateFill').append(h('label',{className:'sw custom',title:'Autre couleur'},i)); }
   // depuis la carte d'un bloc : ouvrir les réglages du fond et du trait
-  $('bPlateOpts').onclick=()=>{ $<HTMLDetailsElement>('textMore').open=true; CMS.panelScroll.to($('hPlate'),'start',true); };
+  $('bPlateOpts').onclick=()=>{ $<HTMLDetailsElement>('textMore').open=true; panelScroll.to($('hPlate'),'start',true); };
   $('bOrderReset').onclick=()=>{ update(_s=>(_s.lineOrder=null)); syncOrder(); changed(); toast('Lignes dans l\u2019ordre du gabarit · « Annuler » pour revenir'); };
   try{ if(localStorage.getItem(MORE_KEY)==='1') $<HTMLDetailsElement>('textMore').open=true; }catch(e){}
   $<HTMLDetailsElement>('textMore').addEventListener('input',syncMoreOpen); $<HTMLDetailsElement>('textMore').addEventListener('click',e=>{ if(!(e.target as HTMLInputElement).closest('summary')) setTimeout(syncMoreOpen); });
@@ -412,9 +414,3 @@ export function init(){
 }
 /** Supprime les images que plus rien n'utilise (affiche en cours, Mes affiches) */
 const collect=()=>gc(loadSaves);
-CMS.define('illus', () => {
-  return {init, draw, drawMix, textLayout, textStyle, posOf, mapMoved, drawMapTexts, decoOf, decoWhy, zoneOf, arcShape, plateInk, get hitInfo(){ return IS.hitInfo; }, previewImage, compoLine, region, ratioText, osmPiste, omtPiste, rankPistes, scanPistes, get found(){ return IS.found; }, ready, importFile, removeImage, setMode, ensureImage, gc: collect, exportImages, importImages, attachImages, FILE, refOf,
-    get missing(){ return IS.missing; }, get loading(){ return !!IS.loading; }, buildPrompt, quality, cropPct, placement, adjust, processPixels,
-    layer, setLayer, zoomBy, recenter,
-    get step(){ return IS.step; }, get image(){ return IS.img && {w:IS.img.w, h:IS.img.h, name:IS.img.name}; }};
-});

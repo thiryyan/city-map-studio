@@ -9,6 +9,7 @@ import {lendState} from '../core/doc/store.js';
 import {renderMaplibreOffscreen} from '../map/engines.js';
 import {geom} from '../render/layout.js';
 import {variantsInWorker, workerAvailable} from './export-worker.js';
+import {perf} from '../core/perf.js';
 
 type Mode = 'theme' | 'font';
 const copy = (): PosterState => JSON.parse(JSON.stringify(st));
@@ -63,7 +64,7 @@ export async function variantsTrial(n = 9, w = 300, mode: Mode = 'theme'){
     c.getContext('2d')!.drawImage(bm, 0, 0); bm.close(); return c; }));
   const res = {mode, engine: st.engine, n: docs.length, size: [W, H], keys, gpuRenders, gpuMs, workerMs: r.workerMs, perMs: r.perMs, totalMs,
     postMs: r.postMs, longTasks: long, maxLongTask: long.length ? Math.max(...long) : 0};
-  CMS.perf.add(mode === 'theme' ? 'variantes-theme' : 'variantes-police', totalMs,
+  perf.add(mode === 'theme' ? 'variantes-theme' : 'variantes-police', totalMs,
     `${res.n} vignettes ${W} × ${H}, ${st.engine === 'maplibre' ? `${gpuRenders} rendu(s) GPU en ${gpuMs} ms` : 'moteur Fichier'}, Worker ${r.workerMs} ms, ` +
     `${long.length} tâche(s) longue(s)${long.length ? ` (max ${res.maxLongTask} ms)` : ''}`);
   return res;

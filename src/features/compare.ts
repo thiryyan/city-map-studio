@@ -8,13 +8,14 @@ import {st, ui} from '../core/doc/state.js';
 import {loadFonts} from '../render/fonts.js';
 import {applySheet} from '../core/port.js';
 import {update} from '../core/doc/store.js';
+import {on} from '../core/events.js';
 /** Dernier changement « comparable » (issue #63) : thème ou palette, ambiance, modèle de texte, effet de tracé, ornement,
  *  plis, papier. On retient les seuls champs modifiés (valeurs d'avant et d'après) : le bouton disparaît dès que l'un
  *  d'eux change de nouveau (autre choix, retouche, annulation), mais pas pour une autre modification (titre, cadrage).
  *  Un appui maintenu sur « Comparer » montre l'affiche avec les valeurs d'avant ; le relâcher rétablit les valeurs
  *  choisies, à l'identique. Ni l'état enregistré ni l'historique ne voient l'aperçu. Moteur et cadrage ne sont jamais
  *  comparés : ils relanceraient des requêtes réseau ou n'apporteraient rien. */
-const COMPARE = CMS.define('compare', () => {
+const COMPARE = (() => {
   const CMP_SKIP=new Set(['engine','center','zoom','marker','active','place2']);
   type Cmp = {keys: string[]; vals: Record<string, unknown>; after: string; pick: (o: Record<string, unknown>)=>string; button: string; badge: string};
   let cmp: Cmp | null=null;
@@ -47,7 +48,7 @@ const COMPARE = CMS.define('compare', () => {
     else { b.querySelector<HTMLElement>('.cmpTxt')!.textContent=cmp!.button; b.title=cmp!.button; }
     if(was!==ok && ui.sheet==='peek') applySheet();   // bouton dans le pied du panneau
   }
-  CMS.on('state:saved',updateCompare);
+  on('state:saved',updateCompare);
   function compareBefore(on: boolean){
     if(on===!!ui.comparing) return;
     if(on && !compareAvailable()) return;
@@ -70,7 +71,7 @@ const COMPARE = CMS.define('compare', () => {
     addEventListener('blur',stop); document.addEventListener('visibilitychange',stop);
   }
   return {snap:cmpSnap,note:noteChange,update:updateCompare,hold:compareBefore,init:initCompare,fxLabel};
-});
+})();
 
 const {snap: cmpSnap, note: noteChange, update: updateCompare, hold: compareBefore, init: initCompare} = COMPARE;
 

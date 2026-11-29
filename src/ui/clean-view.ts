@@ -10,7 +10,7 @@ import {ui} from '../core/doc/state.js';
 // le panneau des réglages (mobile et ordinateur) : l'affiche occupe toute la fenêtre, et tout l'écran là où le navigateur
 // le permet (API Fullscreen ; pas sur iPhone, où la fenêtre suffit). Quitter le plein écran (Échap du navigateur) quitte ce mode. Une couche transparente reçoit le toucher de sortie, qui ne déplace donc
 // pas la carte et ne pose aucun repère. Sortie aussi par Échap ou le bouton retour du système. Aucun état d'affiche modifié.
-CMS.define('clean', () => {
+const cleanView = (() => {
   let before: string | null=null, pushed=false, full=false;
   const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
   function goFull(){
@@ -140,5 +140,6 @@ CMS.define('clean', () => {
     document.addEventListener('fullscreenchange',onFs); document.addEventListener('webkitfullscreenchange',onFs);
   }
   return {enter, exit, init, zoomAt, get zoom(){ return z; }, get sharp(){ return !!sharpUrl; }};
-});
+})();
 
+export {cleanView};

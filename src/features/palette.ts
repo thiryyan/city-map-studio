@@ -6,6 +6,8 @@ import {contrast, lum, mix} from '../core/color.js';
 import {cmpSnap, noteChange} from './compare.js';
 import {refreshColors} from '../core/port.js';
 import {update} from '../core/doc/store.js';
+import {IMG} from '../core/illustration-state.js';
+import {ready} from '../render/illustration-image.js';
 // ---------- Couleurs d'après une image : photo ou illustration importée (#77) ----------
 // L'image est lue et réduite sur l'appareil (aucune adresse ni envoi) ; seules ses couleurs sont gardées.
 // Une seule entrée, onglet Style, pour les trois types d'affiche : la même palette donne la version claire ou sombre.
@@ -36,7 +38,7 @@ function photoTheme(pal: {hex: string; n: number}[], dark: boolean): Colors {
   return c;
 }
 
-CMS.define('palette', () => {
+const palette = (() => {
   let photoPal: {hex: string; n: number}[] | null=null, photoSrc='photo';
   /** Couleurs dominantes d'une image (bitmap, canevas ou image), réduite à 80 px de côté */
   function paletteOfImage(src: CanvasImageSource, iw: number, ih: number){
@@ -60,7 +62,7 @@ CMS.define('palette', () => {
   }
   /** Palette de l'illustration importée (modes illustrés) */
   function illusPalette(){
-    const im=CMS.illus.previewImage();
+    const im=(ready() ? IMG().prev : null);
     if(!im){ toast('Importez d\'abord votre illustration (onglet Illustration, étape Image).',true); return; }
     setImagePalette(paletteOfImage(im,im.width,im.height),'illus');
   }
@@ -72,6 +74,6 @@ CMS.define('palette', () => {
     toast((photoSrc==='illus' ? 'Couleurs tirées de l\'illustration' : 'Palette de la photo appliquée')+' · « Annuler » pour revenir');
   }
   return {fromFile:importPhotoPalette, fromIllus:illusPalette, apply};
-});
+})();
 
-export {paletteOf, photoTheme};
+export {palette, paletteOf, photoTheme};

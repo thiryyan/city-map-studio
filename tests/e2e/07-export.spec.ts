@@ -49,7 +49,7 @@ test('essai des Variantes depuis la page de mesures : deux mesures, aucune tâch
   await useFileEngine(page);
   await page.locator('#bPerfVariants').evaluate((b: HTMLButtonElement) => b.click());
   await page.waitForFunction(() => document.querySelectorAll('#variantsTrial canvas').length === 9 && !(document.getElementById('bPerfVariants') as HTMLButtonElement).disabled, null, {timeout: 30000});
-  const text = await page.evaluate(() => (window as any).CMS.perfUI.text() as string);
+  const text = await page.evaluate(() => (window as any).__cms.perfText() as string);
   expect(text).toMatch(/Variantes, une carte par thème : .*9 vignettes 300 × 424, moteur Fichier.*0 tâche\(s\) longue\(s\)/);
   expect(text).toMatch(/Variantes, carte partagée \(polices\) : .*9 vignettes/);
   expect(pageErrors).toEqual([]);

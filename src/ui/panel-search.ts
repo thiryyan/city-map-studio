@@ -7,6 +7,7 @@ import {update} from '../core/doc/store.js';
 import {changed} from '../view/preview.js';
 import {syncInputs, updateFontSamples} from './panel.js';
 import {updateMarkerTxt} from './panel-coords.js';
+import {geocoder} from '../services/geocoder.js';
 // ---------- Ma position (géolocalisation de l'appareil) ----------
 export function locateMe(){
   if(window.isSecureContext===false){ toast('La position n\'est disponible que sur une page sécurisée (https).',true); return; }
@@ -22,8 +23,8 @@ export function locateMe(){
 }
 // ---------- Géocodage Nominatim ----------
 // Recherche uniquement à la validation (pas d'autocomplétion : interdite par la politique d'usage de Nominatim).
-// Délai, quota, relance, cache et validation des réponses : CMS.geocoder (src/services/geocoder.ts).
-const SEARCH_UI = CMS.define('searchUI', () => {
+// Délai, quota, relance, cache et validation des réponses : geocoder (src/services/geocoder.ts).
+const SEARCH_UI = (() => {
 const GEO_MSG: Record<string, (e: CmsError)=>string>={
   TIMEOUT:()=>'Le service de recherche ne répond pas.',
   RATE_LIMITED:e=>`Trop de recherches : réessayez dans ${Math.ceil((e.retryInMs||60000)/1000)} s.`,
@@ -41,7 +42,7 @@ async function search(q: string){
   const box=$('results'), sb=document.querySelector<HTMLButtonElement>('#searchForm [type=submit]');
   searching=true; sb!.disabled=true; box.setAttribute('aria-busy','true'); searchMsg('Recherche…');
   try{
-    const list=await CMS.geocoder.search(q);
+    const list=await geocoder.search(q);
     if(!list.length){ searchMsg('Aucun résultat.'); return; }
     box.replaceChildren(...list.map(resultItem));
     $('resultsStatus').textContent=`${list.length} résultat${list.length>1?'s':''} pour « ${q} ».`;
@@ -54,10 +55,10 @@ async function search(q: string){
 }
 /** Ferme la liste des résultats et rend le focus au champ de recherche */
 function closeResults(){ searchMsg(''); $('q').focus(); }
-/** Un résultat validé (CMS.geocoder) : nom en tête, adresse en dessous, deux actions décrites par le lieu */
+/** Un résultat validé (geocoder) : nom en tête, adresse en dessous, deux actions décrites par le lieu */
 let resultSeq=0;
 /** Nom donné au lieu choisi : sa ville, ou à défaut (site naturel, monument isolé, lieu-dit) le nom du lieu lui-même */
-/** Lieu trouvé par le géocodeur (CMS.geocoder.sanitize) */
+/** Lieu trouvé par le géocodeur (geocoder.sanitize) */
 type Found = {lat: number; lon: number; name: string; display: string; key: string; city: string; region: string; country: string};
 const placeName=(it: Found)=>{ const d=(it.display||'').split(',')[0].trim(); return it.city || it.name || (/^[-\d.\s]+$/.test(d)?'':d); };   // jamais de simples coordonnées
 /** Le titre (ville ou, à défaut, nom du lieu) et le sous-titre (région • pays) suivent le résultat choisi, comme pour les villes proposées,
@@ -90,5 +91,5 @@ function resultItem(it: Found){
 }
 
 return {search, closeResults};
-});
+})();
 export const {search, closeResults} = SEARCH_UI;

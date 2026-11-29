@@ -1,4 +1,4 @@
-/* City Map Studio — Itinéraire préparé avec une IA externe (issue #85), espace CMS.route.
+/* City Map Studio — Itinéraire préparé avec une IA externe (issue #85), espace routeModule.
  * Module ES (#102), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs).
  *
  * Comme pour l'illustration : l'application rédige le prompt (buildRoutePrompt), l'utilisateur le colle dans son IA (ChatGPT,
@@ -14,10 +14,11 @@ import {changed} from '../view/preview.js';
 import {$, h, setSeg, toast} from '../core/dom.js';
 import {fitRoute, parseGpx, renderRoute} from './gpx.js';
 import {update as updateDoc} from '../core/doc/store.js';
+import {on} from '../core/events.js';
 /** Emprise {s, w, n, e} (degrés) */
 type Bounds = {s: number; w: number; n: number; e: number};
 type Kind = 'walk' | 'bike' | 'car' | 'trip';
-CMS.define('route', () => {
+const routeModule = (() => {
   // ---------- Fonctions pures ----------
   const KINDS=['walk','bike','car','trip'], STEPS_MAX=10, EXTRA_MAX=400;
   /** Seuils du contrôle : distance au lieu principal (km), tronçon rectiligne (km), emprise de la carte vérifiée ou non */
@@ -200,8 +201,10 @@ CMS.define('route', () => {
     $('bGpxImport').onclick=()=>{ const t=$('gpxText').value;
       if(!t.trim()){ toast('Collez d’abord le GPX (ou toute la réponse de l’IA) dans la zone de texte',true); $('gpxText').focus(); return; }
       if(importGpxText(t,true)) $('gpxText').value=''; };
-    CMS.on('state:saved',()=>{ if($<HTMLDetailsElement>('routeAi').open) sync(); });   // lieux, textes ou cadrage modifiés : prompt à jour
+    on('state:saved',()=>{ if($<HTMLDetailsElement>('routeAi').open) sync(); });   // lieux, textes ou cadrage modifiés : prompt à jour
     sync();
   }
   return {init, sync, extractGpx, buildRoutePrompt, routeChecks, mapBounds, placesOf, importGpxText, KINDS, EXTRA_MAX};
-});
+})();
+
+export {routeModule};

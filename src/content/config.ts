@@ -1,5 +1,6 @@
 /* City Map Studio — Constantes et réglages (thèmes, polices, gabarits, état par défaut).
  * Module ES (#102), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs). */
+
 /* =========================================================================
    City Map Studio — 100 % open source
    Licence MIT © Contributeurs de City Map Studio (cf. LICENSE)
@@ -176,12 +177,12 @@ const DEFAULT_STATE = {
   format:'a4',                  // format d'impression (FORMATS)
   fileType:'png',               // fichier exporté : 'png' | 'pdf'
   dedWrap:'auto',               // dédicace : 'auto' (deux lignes si elle serait trop réduite) | 'one' | 'two'
-  lineOrder:null as string[] | null,               // ordre des lignes : null = celui du gabarit, sinon permutation de LINE_KEYS (CMS.order)
+  lineOrder:null as string[] | null,               // ordre des lignes : null = celui du gabarit, sinon permutation de LINE_KEYS (src/core/order.ts)
   texture:'none',               // papier (TEXTURES)
   markers2:[] as {lat: number; lon: number; label: string}[], markerLabel:'', numbered:false, linkMarkers:false,   // lieux supplémentaires (2 au plus)
   route:null as Route | null,                   // itinéraire importé : {name, pts:[[lat,lon],…], show, wpts?:[{lat,lon,name}]} (wpts : étapes nommées du GPX)
   routeStyle:{color:'marker',width:1,dash:false},
-  // itinéraire préparé avec une IA (#85, CMS.route) : type de parcours, boucle, lieux décochés (indices), étapes libres, langue du prompt
+  // itinéraire préparé avec une IA (#85, routeModule) : type de parcours, boucle, lieux décochés (indices), étapes libres, langue du prompt
   routePrompt:{kind:'walk',loop:false,off:[] as number[],extra:'',lang:'fr'},
   active:0, place2:null as Place | null,        // gabarit « Deux lieux » : vue éditée (0 ou 1) et l'autre vue {center, zoom, marker}
   sky:{when:'',tz:'auto' as number | 'auto',lines:true,grid:true,moon:true,planets:true,milky:false},  // gabarit « Ciel » : date et heure locales, fuseau (minutes ou 'auto'), Lune, planètes, Voie lactée
@@ -194,12 +195,12 @@ const DEFAULT_STATE = {
   mode:'map',                   // type d'affiche : 'map' (carte) | 'illus' (illustration importée, cf. src/ui/illustration.ts) | 'mix' (carte + illustration)
   mix:{compo:'med',shape:'circle',pos:'bas',split:'half'},   // carte + illustration : composition (médaillon, vignette, haut/bas, côte à côte, fondu), forme et position du médaillon, partage haut/bas
   // Illustration : cadrage (zoom en %, décalage en fraction de l'affiche), retouches, filtre vintage, choix du prompt.
-  // L'image elle-même n'est pas dans l'état (trop lourde) : elle est tenue par CMS.illus.
+  // L'image elle-même n'est pas dans l'état (trop lourde) : elle est tenue par l'illustration (src/ui/illustration.ts).
   illus:{fit:'cover',zoom:100,ox:0,oy:0,bright:0,contrast:0,satur:0,vintage:'none',grain:false,paper:false,flat:false,upscale:false,
     img:null as {ref: string; name: string; w: number; h: number} | null,   // image importée : {ref (empreinte SHA-256), name, w, h} ; l'image est dans IndexedDB (src/ui/illustration.ts)
     prompt:{pistes:[] as string[],moment:'any',saison:'any',palette:'ia',lang:'fr'}},
   // Style des textes, commun aux trois types d'affiche (#71) : style du titre, couleurs (ombre et contour : '' = aucun), décalage de l'ombre.
-  // 'auto' : valeur propre au type d'affiche (CMS.illus.textStyle) : titre Police en Carte, Vintage sinon ; lettres à la couleur
+  // 'auto' : valeur propre au type d'affiche (textStyle) : titre Police en Carte, Vintage sinon ; lettres à la couleur
   // Texte du thème ; ombre aucune en Carte, couleur du papier sinon. v : version (2 : valeurs Auto ; cf. migration de normState).
   // Positions des modes illustrés : pos (9 positions, ILLUS_POS) ; free / ffree : position libre (glissée) du bloc de titre / du bloc
   // du bas, centre en fraction de la zone des textes ({x, y}) ou null ; fpos : bloc du bas (dédicace, noms, date, coordonnées) :

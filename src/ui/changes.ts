@@ -9,6 +9,11 @@ import {setPlacing} from './shell.js';
 import {compareBefore} from '../features/compare.js';
 import {showTab} from './panel.js';
 import {snapshotDoc} from '../core/doc/store.js';
+import {on} from '../core/events.js';
+import {panelScroll} from '../view/preview.js';
+import {editIntent} from './edit-intent.js';
+import {cleanView} from './clean-view.js';
+import {posOf} from '../render/illustration-text.js';
 // ---------- Réglages modifiés : pastilles, comptes et relecture (évolutions 5 et 7) ----------
 // Une seule table de parties : chacune dit quels réglages s'écartent des valeurs par défaut (DEFAULT_STATE ; pour les
 // couleurs, la palette du thème choisi) et sait les rétablir. Le lieu, le cadrage, les textes saisis, le type d'affiche, le
@@ -16,7 +21,7 @@ import {snapshotDoc} from '../core/doc/store.js';
 // type d'affiche courant (onglet visible, condition `on`). Affichage : pastille sur l'onglet (avec description pour les
 // lecteurs d'écran), compte dans le titre des sections repliables (sec), liste de l'onglet Export avec « Voir » et
 // « Réinitialiser ». Une réinitialisation partielle passe par l'historique : « Annuler » revient en arrière.
-CMS.define('changes', () => {
+const changesPanel = (() => {
   const D=DEFAULT_STATE, J=JSON.stringify, same=(a: unknown,b: unknown)=>J(a)===J(b);
   /** Nom court d'un réglage : texte de son étiquette, sans la précision entre parenthèses */
   const lab=(k: string)=>{ const el=document.querySelector<HTMLElement>(`[data-k="${k}"]`), l=el && el.closest('label');
@@ -25,8 +30,8 @@ CMS.define('changes', () => {
   const pct=(v: number)=>Math.round(v)+' %', signed=(v: number)=>(v>0?'+':'')+v;
   const LINES: Record<string, string>={title:'titre',subtitle:'sous-titre',coords:'coordonnées',dedication:'dédicace',names:'noms',date:'date'};
   const TABS: Record<string, string>={lieu:'Lieu',repere:'Repère',illus:'Illustration',textes:'Textes',style:'Style',export:'Export'};
-  const tpos=(s: PosterState)=>CMS.illus.posOf(s);
-  const duoOf=(s: PosterState)=>DUOS.find(([,,ft,fx])=>fx===s.font && (s.fontTitle||s.font)===ft);   // duo de polices choisi, s'il y en a un   // CMS.illus : chargé après ce fichier, lu à l'usage
+  const tpos=(s: PosterState)=>posOf(s);
+  const duoOf=(s: PosterState)=>DUOS.find(([,,ft,fx])=>fx===s.font && (s.fontTitle||s.font)===ft);   // duo de polices choisi, s'il y en a un   // l'illustration (src/ui/illustration.ts) : chargé après ce fichier, lu à l'usage
   const dpos=(s: PosterState): Record<string, any>=>s.mode==='map' ? D.illusText.map : s.mode==='mix' ? D.illusText.mix : D.illusText;
   const onMap=(s: PosterState)=>s.mode!=='illus';
   /** Copie des valeurs par défaut (objets de l'état, indexés par nom de champ) */
@@ -136,7 +141,7 @@ CMS.define('changes', () => {
     const el=$(g.at); if(!el) return;
     for(let d=el.closest('details'); d; d=d.parentElement!.closest('details')) d.open=true;
     if(el instanceof HTMLDetailsElement) el.open=true;
-    setTimeout(()=>CMS.panelScroll.to(el,'start',true),60);
+    setTimeout(()=>panelScroll.to(el,'start',true),60);
   }
   function reset(id: string){
     const g=GROUPS.find(x=>x.id===id); if(!g) return false;
@@ -183,13 +188,13 @@ CMS.define('changes', () => {
       b.appendChild(h('i',{className:'tbd',hidden:true,'aria-hidden':'true'}));
       $('panel').appendChild(h('span',{id:'tbdesc-'+b.dataset.tab,hidden:true}));
     });
-    CMS.on('state:saved',schedule); CMS.on('state:synced',schedule); CMS.on('tab:shown',schedule);
+    on('state:saved',schedule); on('state:synced',schedule); on('tab:shown',schedule);
     $('panel').addEventListener('input',schedule); $('panel').addEventListener('click',schedule);
     new MutationObserver(schedule).observe($('tabs'),{subtree:true,attributes:true,attributeFilter:['hidden']});
     update();
   }
   return {init, update, list, reset, groups:GROUPS.map(g=>g.id)};
-});
+})();
 function initSheet(){
   const g=$('grab'); let drag: {y: number; h: number; moved: boolean} | null=null, dragged=false;
   g.addEventListener('pointerdown',e=>{ if(!isSheet()) return; g.setPointerCapture(e.pointerId);
@@ -213,15 +218,15 @@ function initSheet(){
   let restoreT=0, before: string | null=null;
   $('panel').addEventListener('focusin',e=>{ if(!isSheet() || !(e.target as HTMLInputElement).matches('input[type=text],input[type=search]')) return;
     clearTimeout(restoreT); if(before==null && ui.sheet!=='full'){ before=ui.sheet; setSheet('full'); }
-    setTimeout(()=>CMS.panelScroll.to(e.target,'nearest'),50); });
+    setTimeout(()=>panelScroll.to(e.target as Element,'nearest'),50); });
   $('panel').addEventListener('focusout',()=>{ clearTimeout(restoreT); restoreT=setTimeout(()=>{
     if(before!=null && !document.activeElement?.matches?.('input[type=text],input[type=search]')){ setSheet(before); before=null; } },200); });
-  $('shield').onclick=e=>CMS.intent.enterAt(e.clientX,e.clientY);   // la zone touchée (carte ou illustration) donne le choix de départ
+  $('shield').onclick=e=>editIntent.enterAt(e.clientX,e.clientY);   // la zone touchée (carte ou illustration) donne le choix de départ
   $('bEdit').onclick=()=>setFraming(!ui.framing);
-  CMS.intent.init();
+  editIntent.init();
   TWO_COL.addEventListener('change',()=>{ setFraming(false); setPlacing(false); ui.sheetBefore=null; setSheet(ui.sheet); stageMode(); });
-  CMS.clean.init();
+  cleanView.init();
   setSheet('half'); stageMode();
 }
 
-export {initSheet};
+export {changesPanel, initSheet};

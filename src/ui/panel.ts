@@ -6,12 +6,12 @@ import {closeDialog, getPath, mlLib, mlMap, osmData, saveState, saveT, setMlFail
 import {replaceState, update} from '../core/doc/store.js';
 import {clamp} from '../core/geo/geo.js';
 import {mlRestyle, mlZoom} from '../map/engines.js';
-import {FIT_NAMES, FRAMES, WALLS, changed, downloadMockup, drawMockup, drawTexture, drawUnder, layoutPreview, mock, openMockup, redrawAll, renderMap, scheduleOver, setActivePlace} from '../view/preview.js';
+import {changed, downloadMockup, drawMockup, drawTexture, drawUnder, FIT_NAMES, FRAMES, layoutPreview, mock, openMockup, panelScroll, redrawAll, renderMap, scheduleOver, setActivePlace, WALLS} from '../view/preview.js';
 import {applySnap, commitHistory, hist, recordHistory} from '../core/doc/history.js';
 import {setPlacing, showBanner} from './shell.js';
 import {loadFonts} from '../render/fonts.js';
 import {addPlace, goTo, setMarker} from '../features/places.js';
-import {cmpSnap, compareBefore, initCompare, noteChange, updateCompare} from '../features/compare.js';
+import {cmpSnap, COMPARE, compareBefore, initCompare, noteChange, updateCompare} from '../features/compare.js';
 import {isSheet, setFraming, setSheet} from './sheet.js';
 import {AMBIANCES, COLOR_LABELS, DEFAULT_STATE, DUOS, FONTS, FONT_CATS, FONT_LIST, GOLD, LAYOUTS, MARKERS, MARKER_COLORS, OCCASIONS, PRESETS, TEXTURES, THEMES, THEME_CATS} from '../content/config.js';
 import {frDate, isoFromFr} from '../core/text.js';
@@ -25,6 +25,11 @@ import {drawMarker} from '../render/poster.js';
 import {onUi} from '../core/port.js';
 import {placeMarkerFromInput, stepUiScale, updateMarkerTxt} from './panel-coords.js';
 import {closeResults, locateMe, search} from './panel-search.js';
+import {emit, on} from '../core/events.js';
+import {geocoder} from '../services/geocoder.js';
+import {palette} from '../features/palette.js';
+import {layer, recenter, zoomBy} from './illustration.js';
+import {textStyle} from '../render/illustration-text.js';
 export function syncZoomUI(){ $('zoom').value=st.zoom.toFixed(1); $('oZoom').textContent=st.zoom.toFixed(1); }
 function setZoom(z: number){ update(_s=>(_s.zoom=clamp(z,10,18))); syncZoomUI(); if(mlMap&&st.engine==='maplibre'&&st.mode!=='illus'){ mlMap.easeTo({zoom:mlZoom(ui.slotCss.w),duration:250}); } else renderMap(); saveState(); }
 /** Affiche un onglet (état ARIA, focus clavier). Le panneau coulissant n'est pas modifié. */
@@ -32,12 +37,12 @@ export function showTab(name: string, focus?: boolean){
   document.querySelectorAll<HTMLElement>('#tabs button').forEach(x=>{ const on=x.dataset.tab===name; x.classList.toggle('on',on); x.setAttribute('aria-selected',String(on)); x.tabIndex=on?0:-1; if(on&&focus) x.focus(); });
   document.querySelectorAll<HTMLElement>('.tab').forEach(t=>t.classList.toggle('on',t.id==='tab-'+name));
   ui.tab=name; drawCards(name);
-  if(name==='export') CMS.emit('tab:export');   // Mes affiches : nom proposé, liste à jour (features.ts)
-  CMS.emit('tab:shown',name);   // barre d'actions : étape suivante ou export
+  if(name==='export') emit('tab:export');   // Mes affiches : nom proposé, liste à jour (features.ts)
+  emit('tab:shown',name);   // barre d'actions : étape suivante ou export
 }
 /** Section « Avancé » de l'onglet Lieu : ouverte à la demande, mémorisée ; ouverte d'office quand elle devient utile */
 const ADV_KEY='cms:advOpen';
-export function openAdvanced(scroll?: boolean){ const d=$<HTMLDetailsElement>('adv'); if(!d.open) d.open=true; if(scroll){ showTab('lieu'); setTimeout(()=>CMS.panelScroll.to(d,'start',true),60); } }
+export function openAdvanced(scroll?: boolean){ const d=$<HTMLDetailsElement>('adv'); if(!d.open) d.open=true; if(scroll){ showTab('lieu'); setTimeout(()=>panelScroll.to(d,'start',true),60); } }
 /** Aperçu des polices : chaque carte montre le titre saisi */
 export function updateFontSamples(){
   const t=(st.texts.title||'').trim()||'Blois', x=(st.texts.names||'').trim()||(st.texts.dedication||'').trim()||'Aa';
@@ -46,13 +51,13 @@ export function updateFontSamples(){
   document.querySelectorAll<HTMLElement>('#duos .t').forEach(e=>e.textContent=t); document.querySelectorAll<HTMLElement>('#duos .d').forEach(e=>e.textContent=x);
 }
 // ---------- Historique : annuler / rétablir ----------
-CMS.on('state:saved',()=>{ recordHistory(); updateMarkerTxt(); });
+on('state:saved',()=>{ recordHistory(); updateMarkerTxt(); });
    // émis par saveState (state.ts)
 export function updateHistUI(){ $('bUndo').disabled=!hist.past.length; $('bRedo').disabled=!hist.future.length; }
-CMS.on('history:changed', updateHistUI);
+on('history:changed', updateHistUI);
    // piles modifiées (src/core/doc/history.ts)
 // Instantané appliqué (annuler, rétablir, relecture des réglages) : interface, aperçu et vue resynchronisés
-CMS.on('history:applied', (d: {viewChanged: boolean})=>{
+on('history:applied', (d: {viewChanged: boolean})=>{
   setPlacing(false); syncInputs(); layoutPreview();
   loadFonts().then(()=>scheduleOver());
   if(d.viewChanged) goTo(st.center.lat,st.center.lon,st.zoom); else redrawAll(true);
@@ -122,7 +127,7 @@ export function buildUI(){
   // section « Plus de réglages » de l'onglet Style : état mémorisé ; ouverte d'office (sans mémoriser) quand un réglage qu'elle contient est actif
   try{ if(localStorage.getItem(MORE_KEY)==='1') $<HTMLDetailsElement>('styleMore').open=true; }catch(e){}
   $<HTMLDetailsElement>('styleMore').addEventListener('toggle',()=>{ if(moreAuto){ moreAuto=false; return; } try{ $<HTMLDetailsElement>('styleMore').open ? localStorage.setItem(MORE_KEY,'1') : localStorage.removeItem(MORE_KEY); }catch(e){} });
-  $<HTMLDetailsElement>('styleMore').addEventListener('input',syncMore); CMS.on('state:synced',syncMore); syncMore();
+  $<HTMLDetailsElement>('styleMore').addEventListener('input',syncMore); on('state:synced',syncMore); syncMore();
   // date : calendrier natif
   $('dateIn').addEventListener('focus',()=>{ const v=isoFromFr(st.texts.date); if(v) $('dateIn').value=v; });
   $('dateIn').addEventListener('pointerdown',()=>{ const v=isoFromFr(st.texts.date); if(v) $('dateIn').value=v; });
@@ -181,14 +186,14 @@ export function buildUI(){
     b.onclick=async()=>{ update(_s=>(_s.fontTitle=ft===fx?'':ft)); update(_s=>(_s.font=fx)); update(_s=>(_s.illusText.style='font')); syncFonts(); saveState(); await loadFonts(); scheduleOver(); }; $('duos').appendChild(b); });
   // Vintage parmi les duos (#88) : titre en capitales condensées, police du texte inchangée
   { const b=h('button',{type:'button',dataset:{v:'*vintage'},role:'radio'},h('span',{className:'t',style:{fontFamily:fam('bebas')}}),h('span',{className:'d'}),h('small',{},'Vintage'));
-    b.onclick=async()=>{ update(_s=>(_s.illusText.style='vintage')); syncFonts(); CMS.emit('state:synced'); saveState(); await loadFonts(); scheduleOver(); }; $('duos').appendChild(b); }
+    b.onclick=async()=>{ update(_s=>(_s.illusText.style='vintage')); syncFonts(); emit('state:synced'); saveState(); await loadFonts(); scheduleOver(); }; $('duos').appendChild(b); }
   FONT_CATS.forEach(([k,n],i)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'+(i?'':' on'); b.textContent=n;
     b.onclick=()=>{ document.querySelectorAll<HTMLElement>('#fontCats .chip').forEach(x=>x.classList.toggle('on',x===b)); document.querySelectorAll<HTMLElement>('#fontSeg button,#fontTitleSeg button').forEach(f=>f.hidden=!!k && !!f.dataset.cat && f.dataset.cat!==k); }; $('fontCats').appendChild(b); });
   const fbtn=(k: string,n: string,cat?: string)=>h('button',{type:'button',dataset:cat?{v:k,cat}:{v:k},role:'radio'},
     h('span',{className:'smp',style:k?{fontFamily:fam(k),fontSize:FONTS[k].scale?(1.25*FONTS[k].scale).toFixed(2)+'rem':''}:{}}),h('small',{},n));
   // Police du titre : « Vintage » (capitales condensées, #72), puis « Comme le texte » et les polices ; choisir une police quitte Vintage
   const vint=h('button',{type:'button',dataset:{v:'*vintage'},role:'radio'},h('span',{className:'smp',style:{fontFamily:fam('bebas'),fontSize:(1.25*(FONTS.bebas.scale||1)).toFixed(2)+'rem'}}),h('small',{},'Vintage'));
-  vint.onclick=async()=>{ update(_s=>(_s.illusText.style='vintage')); syncFonts(); CMS.emit('state:synced'); saveState(); await loadFonts(); scheduleOver(); }; $('fontTitleSeg').appendChild(vint);
+  vint.onclick=async()=>{ update(_s=>(_s.illusText.style='vintage')); syncFonts(); emit('state:synced'); saveState(); await loadFonts(); scheduleOver(); }; $('fontTitleSeg').appendChild(vint);
   const same=fbtn('','Comme le texte'); same.onclick=async()=>{ update(_s=>(_s.fontTitle='')); update(_s=>(_s.illusText.style='font')); syncFonts(); saveState(); await loadFonts(); scheduleOver(); }; $('fontTitleSeg').appendChild(same);
   FONT_LIST.forEach(([k,n,cat])=>{
     const t=fbtn(k,n,cat); t.onclick=async()=>{ update(_s=>(_s.fontTitle=k===st.font?'':k)); update(_s=>(_s.illusText.style='font')); syncFonts(); saveState(); await loadFonts(); scheduleOver(); }; $('fontTitleSeg').appendChild(t);
@@ -220,9 +225,9 @@ export function buildUI(){
   const co=$('colors');
   Object.entries(COLOR_LABELS).forEach(([k,n])=>{ const l=h('label',{},h('input',{type:'color',dataset:{c:k}}),h('span',{},n));
     l.querySelector('input')!.oninput=e=>{ update(_s=>(_s.colors[k]=(e.target as HTMLInputElement).value.toUpperCase())); colorChanged(k); }; co.appendChild(l); });
-  $('photoIn').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) CMS.palette.fromFile(f); (e.target as HTMLInputElement).value=''; };
-  $('bPalIllus').onclick=()=>CMS.palette.fromIllus();
-  document.querySelectorAll<HTMLElement>('#photoSeg button').forEach(b=>b.onclick=()=>CMS.palette.apply(b.dataset.v));
+  $('photoIn').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) palette.fromFile(f); (e.target as HTMLInputElement).value=''; };
+  $('bPalIllus').onclick=()=>palette.fromIllus();
+  document.querySelectorAll<HTMLElement>('#photoSeg button').forEach(b=>b.onclick=()=>palette.apply(b.dataset.v!));
   document.querySelectorAll<HTMLElement>('[data-gold]').forEach(b=>b.onclick=()=>{ update(_s=>(_s.colors[b.dataset.gold!]=GOLD)); refreshColors(); changed({all:true,cards:true}); toast('Touche d\'or appliquée'); });
   // repères
   const mk=$('marks');
@@ -242,7 +247,7 @@ export function buildUI(){
     const k=el.dataset.k!;
     el.addEventListener('input',()=>{
       const v = el.type==='checkbox' ? el.checked : el.type==='range' ? parseFloat(el.value) : el.value;
-      const cmpLabel=el.type==='checkbox' && /^(fx|orn)\.|^folds$/.test(k) ? CMS.compare.fxLabel(el,k) : '', before=cmpLabel && cmpSnap();
+      const cmpLabel=el.type==='checkbox' && /^(fx|orn)\.|^folds$/.test(k) ? COMPARE.fxLabel(el,k) : '', before=cmpLabel && cmpSnap();
       update(_s=>setPath(_s,k,v)); syncOutputs();
       if(cmpLabel) noteChange(before,cmpLabel);
       if(k==='texts.title'||k==='texts.names'||k==='texts.dedication') updateFontSamples();
@@ -250,7 +255,7 @@ export function buildUI(){
       if(k==='folds'){ drawTexture(); saveState(); return; }
       if(k==='focusR'){ if(st.fx.quarter) redrawAll(true); else changed(); return; }
       if(k==='numbered'||k==='linkMarkers'){ changed(); return; }
-      if(k.startsWith('illus.')||k.startsWith('illusText.')){ CMS.emit('illus:input',k); return; }   // modes illustrés (src/ui/illustration.ts)
+      if(k.startsWith('illus.')||k.startsWith('illusText.')){ emit('illus:input',k); return; }   // modes illustrés (src/ui/illustration.ts)
       if(k.startsWith('layers.')||k.startsWith('fx.')){ ui.snap=null; redrawAll(true); }
       else if(k==='margin'){ layoutPreview(); saveState(); }
       else if(k==='stroke'||k==='waterMult'){ redrawAll(true); }
@@ -259,18 +264,18 @@ export function buildUI(){
   });
   $('zoom').oninput=e=>setZoom(parseFloat((e.target as HTMLInputElement).value));
   // Boutons flottants : ils agissent sur le calque cadré, carte ou illustration (#77)
-  const onIllus=()=>CMS.illus.layer()==='illus';
-  $('bZoomIn').onclick=()=>onIllus() ? CMS.illus.zoomBy(10) : setZoom(st.zoom+0.5); $('bZoomOut').onclick=()=>onIllus() ? CMS.illus.zoomBy(-10) : setZoom(st.zoom-0.5);
+  const onIllus=()=>layer()==='illus';
+  $('bZoomIn').onclick=()=>onIllus() ? zoomBy(10) : setZoom(st.zoom+0.5); $('bZoomOut').onclick=()=>onIllus() ? zoomBy(-10) : setZoom(st.zoom-0.5);
   $('bPlace2').onclick=()=>setPlacing(!ui.placing);
   $('markerForm').onsubmit=e=>{ e.preventDefault(); placeMarkerFromInput(); };
   $('bMarkerCenter').onclick=()=>setMarker(st.center.lat,st.center.lon);
-  $('bToMarker').onclick=()=>onIllus() ? CMS.illus.recenter() : goTo(st.marker.lat,st.marker.lon);
+  $('bToMarker').onclick=()=>onIllus() ? recenter() : goTo(st.marker.lat,st.marker.lon);
   $('bDiag').onclick=runDiagnostics;
   $('bReset').onclick=askReset;
   $('bUiSmaller').onclick=()=>stepUiScale(-1); $('bUiLarger').onclick=()=>stepUiScale(1);
   $('bTsReset').onclick=()=>{ update(_s=>(_s.textScale={...DEFAULT_STATE.textScale})); update(_s=>(_s.textScaleAll=DEFAULT_STATE.textScaleAll)); syncInputs(); changed(); toast('Tailles des textes rétablies'); };
   $('fileIn').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) importFile(f); (e.target as HTMLInputElement).value=''; };
-  const submitSearch=CMS.geocoder.debounceSubmit((q: string)=>search(q),300);
+  const submitSearch=geocoder.debounceSubmit((q: string)=>search(q),300);
   $('searchForm').onsubmit=e=>{ e.preventDefault(); submitSearch($('q').value); };
   $('results').addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); closeResults(); } });
   $('bExport').onclick=exportPoster;
@@ -306,16 +311,16 @@ export function syncInputs(){
   setSeg('orientSeg',st.orient); setSeg('formatSeg',st.format); setSeg('fileSeg',st.fileType); setSeg('dedWrapSeg',st.dedWrap);
   setSeg('textures',st.texture); updateExportLabel();
   syncZoomUI(); syncOutputs(); refreshColors(); refreshCards(); updateMarkerTxt(); updateEngineUI(); syncFonts(); updateLayoutUI(); renderRoute(); drawTexture();
-  CMS.emit('state:synced');   // modes illustrés : sélecteur de mode, onglet Illustration, style du titre
+  emit('state:synced');   // modes illustrés : sélecteur de mode, onglet Illustration, style du titre
 }
 /** Polices : sélection des cartes (titre, texte, duo) et aperçus */
 export function syncFonts(){
-  setSeg('fontSeg',st.font); setSeg('fontTitleSeg',CMS.illus.textStyle().vint ? '*vintage' : st.fontTitle||'');
+  setSeg('fontSeg',st.font); setSeg('fontTitleSeg',textStyle().vint ? '*vintage' : st.fontTitle||'');
   // Style du titre automatique (#77) : dit ce qu'il donne dans ce type d'affiche, et dans les autres
   const ta=$('titleAuto'), auto=st.illusText.style==='auto'; ta.hidden=!auto;
   if(auto) ta.textContent=`Titre automatique : ${st.mode==='map' ? 'police choisie sur une carte (Vintage sur une affiche illustrée)' : 'Vintage sur une affiche illustrée (police choisie sur une carte)'}. Touchez une police ou Vintage pour le fixer dans les trois types d\u2019affiche.`;
   const duo=DUOS.find(([,,ft,fx])=>fx===st.font && (st.fontTitle||st.font)===ft);
-  setSeg('duos',CMS.illus.textStyle().vint ? '*vintage' : duo?duo[0]:'—');   // Vintage : coché quand le titre est en Vintage (#88)
+  setSeg('duos',textStyle().vint ? '*vintage' : duo?duo[0]:'—');   // Vintage : coché quand le titre est en Vintage (#88)
   const vd=document.querySelector<HTMLElement>('#duos [data-v="*vintage"] .d'); if(vd) vd.style.fontFamily=FONTS[st.font].fam;
   updateFontSamples();
 }
@@ -344,7 +349,7 @@ function themeMarker(){ return (THEMES[st.theme]?.c.marker || st.colors.marker).
 export function refreshColors(){ document.querySelectorAll<HTMLInputElement>('[data-c]').forEach(i=>i.value=st.colors[i.dataset.c!]); $('mColor').value=st.colors.marker;
   const mk=st.colors.marker.toUpperCase(); let any=false;
   $('mColors').querySelectorAll('button').forEach(b=>{ const on=!any && (b.dataset.v==='auto' ? themeMarker()===mk : b.dataset.v!.toUpperCase()===mk); any=any||on; pressed(b,on); });
-  updateContrast(); drawTexture(); CMS.emit('colors:changed'); }
+  updateContrast(); drawTexture(); emit('colors:changed'); }
 /** Vignettes (gabarits, ambiances, repères) : l'état choisi est mis à jour tout de suite ; le dessin, coûteux
  *  (28 vignettes, deux passes de drawPoster chacune), une fois par image et seulement pour l'onglet affiché.
  *  Les vignettes d'un onglet masqué sont redessinées à son ouverture (showTab). */

@@ -4,7 +4,7 @@ import {$, h, toast} from '../core/dom.js';
 import {LAYOUTS, PosterState, THEMES} from '../content/config.js';
 import {osmData, st, ui, V} from '../core/doc/state.js';
 import {applyConfig} from './share.js';
-import {applyTexture} from '../view/preview.js';
+import {applyTexture, panelScroll} from '../view/preview.js';
 import {drawPoster} from '../render/poster.js';
 import {drawVectors} from '../map/engines.js';
 import {slug} from '../core/text.js';
@@ -12,12 +12,14 @@ import {showTab} from '../core/port.js';
 import {thumbMap} from '../view/thumbnails.js';
 import {savedList, storeSavedList} from '../storage/documents.js';
 import {parseDoc, toDoc} from '../core/doc/poster-doc.js';
+import {on} from '../core/events.js';
+import {attachImages, FILE, gc, importImages} from '../storage/illustration-images.js';
 // ---------- Mes affiches : sauvegarde et restauration de la configuration ----------
 // Sauvegardes nommées dans ce navigateur (IndexedDB, avec une vignette), fichier de configuration d'une affiche,
 // fichier de sauvegarde de toutes les affiches. Tout ce qui est relu (navigateur ou fichier) est validé comme un lien
 // partagé : champs connus seulement, normState, tailles bornées ; une restauration est une étape annulable.
 // Ne sont pas inclus : le moteur cartographique (choix de l'appareil) et les données importées (fichier OSM).
-// Fichiers avec illustrations intégrées : version 2 et limites propres (CMS.illus.FILE) ; la version 1 reste lue.
+// Fichiers avec illustrations intégrées : version 2 et limites propres (FILE) ; la version 1 reste lue.
 const SAVES_MAX=40, CFG_FORMAT='city-map-studio/configuration', BAK_FORMAT='city-map-studio/sauvegardes', CFG_VERSION=2;   // 2 : états au format PosterDoc (#118) ; version 1 (état nu) relue et convertie
 const CFG_MAX_BYTES=1024*1024, BAK_MAX_BYTES=16*1024*1024, THUMB_MAX=120*1024;
 const THUMB_RE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
@@ -66,7 +68,7 @@ function restoreSave(id: string){
 }
 function deleteSave(id: string){ const l=loadSaves(), e=l.find(x=>x.id===id); if(!e) return;
   try{ storeSaves(l.filter(x=>x.id!==id)); }catch(err){ toast((err as Error).message,true); return; }
-  renderSaves(); toast(`« ${e.name} » supprimée`); CMS.illus.gc().catch(()=>{}); }
+  renderSaves(); toast(`« ${e.name} » supprimée`); gc(loadSaves).catch(()=>{}); }
 /** Téléchargement d'un fichier JSON (aucun envoi : lien local vers un Blob) */
 function downloadJson(obj: unknown,file: string){
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:'application/json'})); a.download=file;
@@ -75,12 +77,12 @@ function downloadJson(obj: unknown,file: string){
 const configOf=(name: string,state: Save['state'],savedAt?: string)=>({format:CFG_FORMAT, version:CFG_VERSION, app:'City Map Studio', name, savedAt:savedAt||new Date().toISOString(), state:toDoc(state)});
 async function downloadConfig(entry: Save | null){
   const c = entry ? configOf(entry.name,entry.state,entry.savedAt) : configOf(defaultSaveName(),savedState());
-  const {o,note}=await CMS.illus.attachImages(c,[c.state.poster],$('cfgImg').checked);
+  const {o,note}=await attachImages(c,[c.state.poster],$('cfgImg').checked);
   downloadJson(o,`affiche-${slug(c.name)}.json`); toast('Configuration téléchargée'+note);
 }
 async function downloadBackup(){
   const saves=loadSaves(); if(!saves.length){ toast('Aucune affiche enregistrée à sauvegarder',true); return; }
-  const {o,note}=await CMS.illus.attachImages({format:BAK_FORMAT, version:CFG_VERSION, app:'City Map Studio', savedAt:new Date().toISOString(), saves:saves.map(e=>({...e,state:toDoc(e.state)}))},saves.map(e=>e.state),$('cfgImg').checked);
+  const {o,note}=await attachImages({format:BAK_FORMAT, version:CFG_VERSION, app:'City Map Studio', savedAt:new Date().toISOString(), saves:saves.map(e=>({...e,state:toDoc(e.state)}))},saves.map(e=>e.state),$('cfgImg').checked);
   downloadJson(o, `mes-affiches-${new Date().toISOString().slice(0,10)}.json`);
   toast(`${saves.length} affiche${saves.length>1?'s':''} sauvegardée${saves.length>1?'s':''} dans un fichier`+note);
 }
@@ -88,7 +90,7 @@ async function downloadBackup(){
  *  ou état brut (ancien format). Tout le reste est refusé sans rien modifier. */
 async function importConfigFile(file: File){
   try{
-    const F=CMS.illus.FILE;
+    const F=FILE;
     if(file.size>F.bakMax) throw new Error('fichier trop volumineux');
     let o: any; try{ o=JSON.parse(await file.text()); }catch(e){ throw new Error('ce n\'est pas un fichier JSON'); }
     if(!o || typeof o!=='object' || Array.isArray(o)) throw new Error('contenu invalide');
@@ -97,7 +99,7 @@ async function importConfigFile(file: File){
     if(file.size>(o.format===BAK_FORMAT ? (hasImg?F.bakMax:BAK_MAX_BYTES) : (hasImg?F.cfgMax:CFG_MAX_BYTES))) throw new Error('fichier trop volumineux');
     const newer=typeof o.version==='number' && o.version>F.version ? ' (créé par une version plus récente : réglages inconnus ignorés)' : '';
     let imgMsg='';
-    if(hasImg){ const r=await CMS.illus.importImages(o.images); imgMsg=(r.added?` · ${r.added} illustration${r.added>1?'s':''} ajoutée${r.added>1?'s':''}`:'')+(r.bad?` · ${r.bad} illustration${r.bad>1?'s':''} illisible${r.bad>1?'s':''} ignorée${r.bad>1?'s':''}`:''); }
+    if(hasImg){ const r=await importImages(o.images); imgMsg=(r.added?` · ${r.added} illustration${r.added>1?'s':''} ajoutée${r.added>1?'s':''}`:'')+(r.bad?` · ${r.bad} illustration${r.bad>1?'s':''} illisible${r.bad>1?'s':''} ignorée${r.bad>1?'s':''}`:''); }
     if(o.format===BAK_FORMAT){
       if(!Array.isArray(o.saves)) throw new Error('sauvegarde sans affiches');
       const list=loadSaves(), seen=new Set(list.map(x=>x.id+'|'+x.savedAt)); let added=0, full=false;
@@ -129,10 +131,10 @@ function renderSaves(){
   }
 }
 /** Mes affiches : section Sauvegarde de l'onglet Export (nom proposé, liste à jour, champ du nom sélectionné) */
-function openSaves(){ $('saveName').value=defaultSaveName(); renderSaves(); showTab('export'); CMS.panelScroll.to($('savesTitle')); setTimeout(()=>$('saveName').focus({preventScroll:true}),50); }
+function openSaves(){ $('saveName').value=defaultSaveName(); renderSaves(); showTab('export'); panelScroll.to($('savesTitle')); setTimeout(()=>$('saveName').focus({preventScroll:true}),50); }
 function initSaves(){
   renderSaves();
-  CMS.on('tab:export',()=>{ if(!$('saveName').value.trim()) $('saveName').value=defaultSaveName(); renderSaves(); });
+  on('tab:export',()=>{ if(!$('saveName').value.trim()) $('saveName').value=defaultSaveName(); renderSaves(); });
   $('saveForm').onsubmit=e=>{ e.preventDefault(); saveCurrent($('saveName').value); };
   $('bCfgExport').onclick=()=>downloadConfig(null); $('bSavesBackup').onclick=downloadBackup;
   $('cfgIn').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) importConfigFile(f); (e.target as HTMLInputElement).value=''; };

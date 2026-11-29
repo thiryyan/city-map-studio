@@ -8,6 +8,7 @@ import {syncFonts} from '../core/port.js';
 import {Opts} from '../core/illustration-state.js';
 import {arcShape, decoOf, decoWhy, mapMoved, posOf, textStyle, zoneOf} from '../render/illustration-text.js';
 import {IS} from '../core/illustration-state.js';
+import {currentOrder} from '../core/order.js';
 
 // ---------- Interface ----------
 export const SW_TEXT=[['auto','Auto : couleur Texte du thème'],['#24365A','Bleu nuit'],['#2C2A29','Encre'],['#B5654B','Terracotta'],['#F3EAD8','Crème'],['#FFFFFF','Blanc']];
@@ -40,7 +41,7 @@ export function moreActive(){
 }
 /** Ordre des lignes : liste numérotée, boutons Monter et Descendre (le focus suit la ligne déplacée) */
 export function syncOrder(focus?: {k: string; d: number}){
-  const O=CMS.order.current(), box=$('lineOrderList'), sig=JSON.stringify([O,O.map((k: string)=>st.show[k]===false)]);
+  const O=currentOrder(st), box=$('lineOrderList'), sig=JSON.stringify([O,O.map((k: string)=>st.show[k]===false)]);
   $('bOrderReset').hidden=!st.lineOrder;
   if(!focus && box.dataset.sig===sig) return;   // inchangée : rien n'est reconstruit (le focus reste en place)
   box.dataset.sig=sig;
@@ -53,7 +54,7 @@ export function syncOrder(focus?: {k: string; d: number}){
   if(focus){ const b=box.querySelector<HTMLButtonElement>(`button[data-k="${focus.k}"][data-d="${focus.d}"]`); (b && !b.disabled ? b : box.querySelector<HTMLElement>(`button[data-k="${focus.k}"]:not(:disabled)`))?.focus(); }
 }
 export function moveLine(k: string,d: number){
-  const O=CMS.order.current(), i=O.indexOf(k), j=i+d; if(j<0 || j>=O.length) return;
+  const O=currentOrder(st), i=O.indexOf(k), j=i+d; if(j<0 || j>=O.length) return;
   [O[i],O[j]]=[O[j],O[i]]; update(_s=>(_s.lineOrder=O)); syncOrder({k,d}); changed();
 }
 export function syncPlate(){

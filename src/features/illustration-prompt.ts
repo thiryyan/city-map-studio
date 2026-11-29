@@ -3,11 +3,13 @@ import {type PosterState, illusConf as C} from '../content/config.js';
 import {clamp, posterDims, ratio, viewBounds} from '../core/geo/geo.js';
 import {$, toast} from '../core/dom.js';
 import {needConsent, osmData, st, ui} from '../core/doc/state.js';
-import {loadMaplibre} from '../map/engines.js';
+import {loadMaplibre, mlQuery} from '../map/engines.js';
 import {Piste} from '../core/illustration-state.js';
 import {footRC, titleRC, zoneOf} from '../render/illustration-text.js';
 import {region} from '../render/illustration-image.js';
 import {IS} from '../core/illustration-state.js';
+import {wiki} from '../services/wikipedia.js';
+import {maplibre} from '../map/maplibre-loader.js';
 /** Rappels vers l'interface (une couche de fonctions n'importe pas l'interface) : posés par src/ui/illustration.ts */
 export const refresh = {prompt: (): void => {}, wiki: (): void => {}};
 
@@ -199,9 +201,9 @@ export async function scanPistes(){
   if(!needConsent(()=>scanPistes())) return;
   btn.disabled=true; lab!.textContent='Lecture de la carte…';
   try{
-    if(!CMS.maplibre.lib) await loadMaplibre();
-    if(!CMS.maplibre.lib) throw new Error('librairie cartographique indisponible');
-    const cands=await CMS.engines.mlQuery(st, (map: any)=>{
+    if(!maplibre.lib) await loadMaplibre();
+    if(!maplibre.lib) throw new Error('librairie cartographique indisponible');
+    const cands=await mlQuery(st, (map: any)=>{
       const out=[];
       for(const L of OMT_LAYERS){ let fs=[]; try{ fs=map.querySourceFeatures('omt',{sourceLayer:L}); }catch(e){}
         for(const f of fs){ const c=omtPiste(L,f.properties||{}); if(!c) continue;
@@ -224,8 +226,8 @@ export async function scanWiki(){
   const lab=$('bWikiPistes').querySelector('span'), m=st.marker;
   IS.wikiBusy=true; refresh.wiki(); lab!.textContent='Recherche dans Wikipédia…'; $('wikiHint').textContent='Recherche en cours (10 s au plus)…';
   try{
-    const pages=await CMS.wiki.search({lat:m.lat, lon:m.lon, radius:wikiRadius()});
-    const list=CMS.wiki.rankWiki(pages, m, {city:st.texts.title||''}), seen=new Set(list.map((x: string)=>x.toLowerCase()));
+    const pages=await wiki.search({lat:m.lat, lon:m.lon, radius:wikiRadius()});
+    const list=wiki.rankWiki(pages, m, {city:st.texts.title||''}), seen=new Set(list.map((x: string)=>x.toLowerCase()));
     IS.found=[...list, ...IS.found.filter(x=>!seen.has(x.toLowerCase()))].slice(0,12); refresh.prompt();
     toast(list.length ? `${list.length} lieu${list.length>1?'x':''} remarquable${list.length>1?'s':''} trouvé${list.length>1?'s':''} dans Wikipédia : touchez-les pour les ajouter`
       : 'Aucun lieu remarquable dans Wikipédia autour du lieu : dézoomez la carte ou ajoutez vos pistes', !list.length);
