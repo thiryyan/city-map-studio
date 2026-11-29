@@ -466,9 +466,6 @@ details.adv>summary .chg{flex:none;font-size:.75rem;font-weight:600;color:var(--
 .abtn.edit.on .ie{display:none}.abtn.edit.on .id{display:inline}
 .abtn.edit.on .al{display:inline}
 #app.editing .abnext,#app.editing #btn-compare{display:none!important}
-/* Invitation visible en Lecture (premières utilisations) */
-.shield span[hidden]{display:none}
-.shield b{font-weight:600}
 /* Illustration choisie : contour de sa zone (celle de la composition) et taille pendant le pincement */
 .illusframe{position:absolute;z-index:4;display:none;pointer-events:none;outline:1.5px dashed var(--acc2);outline-offset:-1.5px}
 #app[data-intent=illus] .illusframe{display:block}

@@ -91,7 +91,7 @@ Les canevas de l'aperçu sont à la densité de l'écran (`devicePixelRatio`, 3 
   | `localStorage`, `cms:currentId` | Identifiant de l'affiche en cours (§ 8.3) | non |
   | `cms:consent` | Accord aux services tiers | non |
   | `cms:welcomed`, `cms:wiki` | Proposition d'ambiance déjà vue (§ 4.6) ; option « Chercher aussi dans Wikipédia » (§ 4.13) | non |
-  | `cms:uiScale`, `cms:safeZone`, `cms:places`, `cms:editUses` | Taille de l'interface (§ 6), zone de sécurité (§ 5.4), villes cherchées, aide de Modification : réglages de l'appareil | non |
+  | `cms:uiScale`, `cms:safeZone`, `cms:places` | Taille de l'interface (§ 6), zone de sécurité (§ 5.4), villes cherchées : réglages de l'appareil | non |
   | `cms:more:story`, `cms:more:place`, `cms:more:look`, `cms:more:object`, `cms:themeOpen` | Sections « Plus de réglages » de chaque étape et section Thème ouvertes (§ 6.6) ; les anciennes clés `cms:advOpen`, `cms:styleMoreOpen`, `cms:textMoreOpen` ne sont plus lues | non |
   | `cms:debug` | `'1'` : expose `window.__cms` (§ 8.2) | non |
 
