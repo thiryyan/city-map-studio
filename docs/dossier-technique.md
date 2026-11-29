@@ -83,12 +83,14 @@ Les canevas de l'aperçu sont à la densité de l'écran (`devicePixelRatio`, 3 
 
   | Emplacement | Contenu | Remise à zéro par « Réinitialiser » |
   | :--- | :--- | :--- |
-  | IndexedDB `city-map-studio`, magasin `documents`, clé `current` | Affiche en cours, au format **PosterDoc** (`{schemaVersion, poster}`, `src/core/doc/poster-doc.ts`), enregistrée 300 ms après la dernière modification (`saveState` → `state:saved`) ou tout de suite à une étape figée (`state:commit`), relue au démarrage par `parseDoc` | oui (valeurs par défaut) |
-  | même base, `documents`, clé `saves` | Mes affiches (§ 4.12), chaque état en PosterDoc | non |
-  | même base, magasin `history` | Historique annuler / rétablir de l'affiche en cours (#16), repris au démarrage s'il correspond à l'affiche relue | non |
+  | IndexedDB `city-map-studio` (version 2), magasin `documents`, clé = identifiant d'affiche | Une affiche par enregistrement `{id, name, savedAt, updatedAt, thumbnail?, doc}`, `doc` au format **PosterDoc v2** (§ 8.3, `src/core/doc/schema.ts`). L'affiche en cours (préférence `cms:currentId`) est enregistrée 300 ms après la dernière modification (`saveState` → `state:saved`) ou tout de suite à une étape figée (`state:commit`) ; relue au démarrage par `parseDoc` | oui (valeurs par défaut, pour l'affiche en cours) |
+  | même magasin, affiches nommées | Mes affiches (§ 4.12) : toutes les affiches nommées (l'affiche en cours n'en fait pas partie tant qu'elle n'a pas de nom) | non |
+  | même base, magasin `history` | Historique annuler / rétablir **de chaque affiche** (#16, #125), clé = identifiant d'affiche : copies complètes en JSON, 50 étapes et 2 Mo au plus ; repris au démarrage et à la restauration d'une affiche s'il correspond au document relu | non |
   | même base, magasin `images` | Illustrations, par empreinte SHA-256 (§ 4.13) | non (nettoyage des images orphelines) |
-  | même base, magasin `legacy` | Copie brute des clés `cms3.*` d'avant le #118 ; les clés `cms3.*` et la base `cms3` sont effacées à `2.0.0` une fois copiées ; copie gardée jusqu'à `2.1.0` | non |
-  | `localStorage`, `cms:consent` | Accord aux services tiers | non |
+  | même base, magasin `legacy` | Copie brute des clés `cms3.*` d'avant le #118 (les clés `cms3.*` et la base `cms3` sont effacées depuis `2.0.0` une fois copiées) et, depuis `2.1.0`, de la base version 1 (`db-v1@<date>` : `documents/current`, `documents/saves`, `history/current`) | non |
+  | `localStorage`, `cms:currentId` | Identifiant de l'affiche en cours (§ 8.3) | non |
+  | `cms:engine` | Moteur cartographique de l'appareil (hors du document) | non |
+  | `cms:consent` | Accord aux services tiers | non |
   | `cms:welcomed`, `cms:wiki` | Proposition d'ambiance déjà vue (§ 4.6) ; option « Chercher aussi dans Wikipédia » (§ 4.13) | non |
   | `cms:uiScale`, `cms:safeZone`, `cms:places`, `cms:editUses` | Taille de l'interface (§ 6), zone de sécurité (§ 5.4), villes cherchées, aide de Modification : réglages de l'appareil | non |
   | `cms:advOpen`, `cms:styleMoreOpen`, `cms:themeOpen`, `cms:textMoreOpen` | Sections ouvertes | non |
