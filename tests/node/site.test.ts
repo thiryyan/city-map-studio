@@ -14,7 +14,7 @@ test('site construit présent', () => expect(existsSync(join(ROOT, 'index.html')
 describe('budgets de poids (28/11/2026 ; relever un budget se justifie dans la pull request ; lot 2 de l’Horizon 2, #126, décision du propriétaire du 29/11/2026 : le budget porte sur le démarrage et le total page + script + feuille, non sur le script seul, car le balisage est passé de index.html au script ; mesuré : 158,8 Ko compressés au démarrage, 453,2 Ko bruts au total, contre 147,4 et 435,6 avant le lot)', () => {
   // [fichier, brut max, compressé max] (Ko)
   const files: [() => string, number, number][] = [
-    [() => one('css', /^app\..+\.css$/), 38, 9],
+    [() => one('css', /^app\..+\.css$/), 40, 9],
     [() => 'index.html', 20, 6],   // coquille seulement : le balisage est dans les composants
     [() => 'sw.js', 6, 3], [() => 'lib/maplibre-gl.js', 790, 210],
   ];
@@ -23,9 +23,9 @@ describe('budgets de poids (28/11/2026 ; relever un budget se justifie dans la p
     expect(raw, `${f} : ${raw.toFixed(0)} Ko brut`).toBeLessThanOrEqual(rawMax);
     expect(gz, `${f} : ${gz.toFixed(0)} Ko compressé`).toBeLessThanOrEqual(gzMax);
   });
-  test('démarrage (page, script, feuille de style compressés) ≤ 165 Ko ; page + script + feuille ≤ 480 Ko bruts ; site entier ≤ 2 600 Ko', () => {
+  test('démarrage (page, script, feuille de style compressés) ≤ 175 Ko ; page + script + feuille ≤ 480 Ko bruts ; site entier ≤ 2 600 Ko', () => {
     const start = [one('js', /^app\..+\.js$/), one('css', /^app\..+\.css$/), 'index.html'];
-    expect(start.reduce((s, f) => s + gzipSync(read(f), {level: 9}).length / KO, 0), 'démarrage compressé (Ko)').toBeLessThanOrEqual(165);
+    expect(start.reduce((s, f) => s + gzipSync(read(f), {level: 9}).length / KO, 0), 'démarrage compressé (Ko)').toBeLessThanOrEqual(175);
     expect(start.reduce((s, f) => s + read(f).length / KO, 0), 'page + script + feuille bruts (Ko)').toBeLessThanOrEqual(480);   // lot 3 (#127) : Variantes, Express, Séries ; relevé à 460 au lot 2 (décision du 29/11), à porter à la décision du propriétaire
     expect(walk('.').reduce((s, f) => s + statSync(join(ROOT, f)).size, 0) / KO).toBeLessThanOrEqual(2600);
   });

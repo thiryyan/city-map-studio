@@ -6,6 +6,7 @@ import {useEffect, useRef} from 'preact/hooks';
 import {render} from 'preact';
 import {applyAmbiance} from '../features/presets.js';
 import {thumb} from '../view/thumbnails.js';
+import {ExpressButton} from './express.js';
 // ---------- Ambiance au premier lancement ----------
 // Proposée une seule fois : première visite sans affiche enregistrée, ni lien partagé ; après la demande d'accord.
 const WELCOME_KEY='cms:welcomed';
@@ -53,6 +54,7 @@ function Welcome() {
     <div class="welhead"><h2 id="wel-title">Essayer une ambiance</h2>
       <button class="btn sm" type="button" id="wel-close" aria-label="Fermer la proposition d'ambiance" onClick={() => { closeWelcome(); toast('Les ambiances restent proposées dans l\'étape L\'allure'); }}>✕</button></div>
     <p class="hint">Thème, polices, gabarit, repère et papier assortis, en un toucher ; tout reste modifiable, et « Annuler » revient en arrière.</p>
+    <ExpressButton id="wel-express" class="btn wide mb8" />
     <div class="fonts ambs" id="wel-amb" role="group" aria-label="Ambiances proposées">
       {welcomeShown.value && AMBIANCES.map(([k, n]) =>
         <button type="button" key={k} data-v={k} aria-pressed={picked === k} class={picked === k ? 'on' : ''} onClick={() => { closeWelcome(false); applyAmbiance(k); welcomePicked.value = k; }}><AmbThumb k={k} /><small>{n}</small></button>)}
