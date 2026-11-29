@@ -1,0 +1,35 @@
+// Parcours 12 : aperçu au mur (fenêtre), couleurs d'après une photo, demande d'accord : contenus déduits de signals (src/ui/dialog-contents.tsx, image-colors.tsx).
+import {expect, more, openApp, tab, test, useFileEngine} from './support.js';
+
+test('aperçu au mur : mur, cadre et passe-partout ; couleurs d\'après une photo', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  await useFileEngine(page);
+  // Couleurs d'après une photo : une image 2 couleurs → nuancier, version claire puis sombre
+  await tab(page, 'look'); await more(page, 'look');
+  await expect(page.locator('#photo-pal')).toBeHidden();
+  const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d')!; x.fillStyle = '#c0392b'; x.fillRect(0, 0, 8, 16); x.fillStyle = '#2c3e50'; x.fillRect(8, 0, 8, 16); return c.toDataURL('image/png').split(',')[1]; });
+  await page.locator('#photo-in').setInputFiles({name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64')});
+  await expect(page.locator('#photo-pal')).toBeVisible();
+  await expect(page.locator('#photo-sw i').first()).toBeVisible();
+  await expect(page.locator('#photo-seg [data-v=light]')).toHaveAttribute('aria-pressed', 'true');
+  const light = await page.evaluate(() => (window as any).__cms.doc.style.colors.paper);
+  await page.locator('#photo-seg [data-v=dark]').click();
+  await expect(page.locator('#photo-seg [data-v=dark]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => (window as any).__cms.doc.style.colors.paper)).not.toBe(light);
+
+  // Aperçu au mur : la fenêtre s'ouvre, le mur et le cadre choisis sont marqués, le passe-partout suit la case
+  await tab(page, 'object');
+  await page.locator('#btn-mockup').click();
+  await expect(page.locator('#mockup')).toHaveJSProperty('open', true);
+  await expect(page.locator('#mock-walls .chip.on')).toHaveCount(1);
+  await page.locator('#mock-walls .chip').nth(2).click();
+  await expect(page.locator('#mock-walls .chip').nth(2)).toHaveClass(/\bon\b/);
+  await page.locator('#mock-frames .chip', {hasText: 'Cadre noir'}).click();
+  await expect(page.locator('#mock-frames .chip.on')).toHaveText('Cadre noir');
+  await expect(page.locator('#mock-mat')).toBeChecked();
+  await page.locator('#mock-mat').uncheck();
+  await expect(page.locator('#mock-mat')).not.toBeChecked();
+  await page.locator('#mock-close').click();
+  await expect(page.locator('#mockup')).toHaveJSProperty('open', false);
+  expect(pageErrors).toEqual([]);
+});

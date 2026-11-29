@@ -8,6 +8,7 @@ import {composeInto} from '../render/compose.js';
 import {CART_ROWS, POLA_ROWS, cartDed, drawPoster, fitSink, setFitSink, souvenirFoot} from '../render/poster.js';
 import {checkDataBanner, drawVectors, initMaplibre, mlKeepAlive, mlRestyle, mlUpdateView, renderMaplibreOffscreen} from '../map/engines.js';
 import {$, setStatus, toast} from '../core/dom.js';
+import {mockView} from '../core/ui-signals.js';
 import {slug} from '../core/text.js';
 import {fontsReady, loadFonts} from '../render/fonts.js';
 import {onUi, openDialog, placeAt, safeCheck, safeLayout, setBusy} from '../core/port.js';
@@ -303,9 +304,7 @@ function drawMockup(){
   if(mat){ c.fillStyle='#F7F5F0'; c.fillRect(ox+fw,oy+fw,ow-2*fw,oh-2*fw); c.strokeStyle='rgba(0,0,0,0.18)'; c.lineWidth=2; c.strokeRect(ox+fw+mat-1,oy+fw+mat-1,pw+2,ph+2); }
   c.drawImage(P,ox+fw+mat,oy+fw+mat,pw,ph);
   g=c.createLinearGradient(ox,oy,ox+ow,oy+oh); g.addColorStop(0,'rgba(255,255,255,0.10)'); g.addColorStop(0.45,'rgba(255,255,255,0)'); c.fillStyle=g; c.fillRect(ox+fw,oy+fw,ow-2*fw,oh-2*fw);
-  document.querySelectorAll<HTMLElement>('#mock-walls .chip').forEach((b,i)=>b.classList.toggle('on',i===mock.wall));
-  document.querySelectorAll<HTMLElement>('#mock-frames .chip').forEach((b,i)=>b.classList.toggle('on',i===mock.frame));
-  $('mock-mat').checked=mock.mat;
+  mockView.value={wall:mock.wall,frame:mock.frame,mat:mock.mat};   // chips et case se déduisent de ce signal (src/ui/dialog-contents.tsx)
 }
 function downloadMockup(){
   $<HTMLCanvasElement>('mock-cv').toBlob(b=>{ if(!b) return; const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`apercu-au-mur-${slug(doc.texts.title)}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); },'image/png');

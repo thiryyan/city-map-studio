@@ -29,4 +29,11 @@ export const versionInfo = signal<{version: string; sw: string | null; text: str
 export const consentOn = signal(false);
 /** Taille du texte de l'interface : pourcentage affiché, bornes atteintes */
 export const uiScaleView = signal({pct: 100, atMin: false, atMax: false});
+/** Proposition d'ambiance du premier lancement (#59) : affichée ou non ; ambiance choisie (la proposition reste affichée pour en essayer d'autres) */
+export const welcomeShown = signal(false);
+export const welcomePicked = signal('');
+/** Couleurs d'après une image (photo ou illustration) : nuancier, origine et version appliquée ; null = rien d'appliqué */
+export const imagePalette = signal<{hex: string[]; src: 'photo' | 'illus'; mode: 'light' | 'dark'} | null>(null);
+/** Aperçu au mur : mur, cadre et passe-partout choisis (l'état de dessin est dans src/view/preview.ts) */
+export const mockView = signal({wall: 0, frame: 0, mat: true});
 export const exportBlocked = signal<{off: boolean; title: string}>({off: false, title: ''});

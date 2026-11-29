@@ -1,5 +1,6 @@
 /* City Map Studio — Couleurs d'après une image (#77) (#118, issu de features.ts). */
-import {$, h, setSeg, toast} from '../core/dom.js';
+import {toast} from '../core/dom.js';
+import {imagePalette} from '../core/ui-signals.js';
 import {Colors} from '../content/config.js';
 import {changed, drawTexture} from '../view/preview.js';
 import {contrast, lum, mix} from '../core/color.js';
@@ -50,9 +51,7 @@ const palette = (() => {
   function setImagePalette(pal: {hex: string; n: number}[], src: string){
     if(!pal || !pal.length){ toast('Aucune couleur exploitable dans cette image.',true); return; }
     photoPal=pal; photoSrc=src;
-    const sw=$('photo-sw'); sw.textContent=''; pal.forEach(p=>sw.append(h('i',{style:{background:p.hex}})));
-    $('photo-note').textContent=src==='illus' ? 'Couleurs tirées de l\'illustration importée : papier, textes et carte s\'y accordent.' : 'La photo reste sur votre appareil : seules ses couleurs sont gardées.';
-    $('photo-pal').hidden=false; apply('light');
+    imagePalette.value={hex:pal.map(p=>p.hex),src:src==='illus'?'illus':'photo',mode:'light'}; apply('light');
   }
   async function importPhotoPalette(file: Blob){
     let bmp: ImageBitmap;
@@ -69,7 +68,7 @@ const palette = (() => {
   function apply(v: string){
     if(!photoPal) return;
     const before=cmpSnap();
-    update(_s=>(_s.style.colors=photoTheme(photoPal!,v==='dark') as typeof _s.style.colors)); setSeg('photo-seg',v);
+    update(_s=>(_s.style.colors=photoTheme(photoPal!,v==='dark') as typeof _s.style.colors)); imagePalette.value=imagePalette.value && {...imagePalette.value,mode:v==='dark'?'dark':'light'};
     noteChange(before,{theme:true}); drawTexture(); emit('colors:changed'); changed({all:true,cards:true});
     toast((photoSrc==='illus' ? 'Couleurs tirées de l\'illustration' : 'Palette de la photo appliquée')+' · « Annuler » pour revenir');
   }

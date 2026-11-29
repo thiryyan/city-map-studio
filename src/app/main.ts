@@ -38,13 +38,15 @@ import {mountIllustration} from '../ui/step-illustration.js';
 import {mountTextLayout} from '../ui/step-text-layout.js';
 import {bumpThumbs} from '../core/thumbs.js';
 import {mountAbout} from '../ui/about.js';
+import {mountDialogContents} from '../ui/dialog-contents.js';
+import {mountImageColors} from '../ui/image-colors.js';
 import {bindFields} from '../ui/field.js';
 import {entryAt, initInspector} from '../ui/inspector.js';
 import {journalEntries} from '../core/journal.js';
 import '../ui/illustration.js';
 import '../features/export.js';
 import {AMBIANCES, FONTS, THEMES} from '../content/config.js';
-import {declineConsent, giveConsent} from '../ui/consent.js';
+import {declineConsent} from '../ui/consent.js';
 import {exportInWorker, workerAvailable} from '../view/export-worker.js';
 import {composeInto} from '../render/compose.js';
 import {variantsTrial} from '../view/variants-trial.js';
@@ -67,7 +69,7 @@ import {applySheet, setFraming, setSheet} from '../ui/sheet.js';
 import {deleteSave, downloadBackup, downloadConfig, importConfigFile, initSaves, loadSaves, openSaves, restoreSave, saveCurrent} from '../features/saves.js';
 import {fitRoute, parseGpx} from '../features/gpx.js';
 import {changesPanel, initSheet} from '../ui/changes.js';
-import {initWelcome, maybeWelcome, welcomeDone} from '../ui/welcome.js';
+import {initWelcome, maybeWelcome, mountWelcome, welcomeDone} from '../ui/welcome.js';
 import {paletteOf, photoTheme} from '../features/palette.js';
 import {showBanner} from '../ui/shell.js';
 import {geom} from '../render/layout.js';
@@ -96,8 +98,8 @@ async function boot(){
   if(stored.doc) replaceState(stored.doc);
   initWelcome(!!stored.doc);
   makeReactive(ui); makeReactive(IS);   // champs lisibles comme des signals (src/core/reactive.ts)
-  mountStory(); mountKindNote(); mountPlace(); mountLook(); mountObject(); mountAbout(); mountPickers(); mountIllustration(); mountTextLayout(); buildUI(); bindFields(); initInspector(); initIllustration(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
-  $('btn-consent-yes').onclick=giveConsent; $('btn-consent-file').onclick=declineConsent; updateConsentInfo();
+  mountStory(); mountKindNote(); mountPlace(); mountLook(); mountObject(); mountAbout(); mountWelcome(); mountImageColors(); mountDialogContents(); mountPickers(); mountIllustration(); mountTextLayout(); buildUI(); bindFields(); initInspector(); initIllustration(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
+  updateConsentInfo();
   dlgCancel.consent=declineConsent; initDialogs();
   showEnvWarning();
   forgetSavedEngine();   // le moteur n'est plus une préférence : le moteur GPU démarre à chaque ouverture (#126)

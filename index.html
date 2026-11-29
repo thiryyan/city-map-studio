@@ -78,12 +78,7 @@
     <div class="banner" id="upd-banner" role="status"><span>Nouvelle version disponible</span><button class="btn sm on" id="btn-update" type="button">Mettre à jour</button><button class="btn sm" id="btn-upd-later" type="button" aria-label="Plus tard">✕</button></div>
     <div id="stepbar"></div>
     <div class="tabbody">
-      <!-- Premier lancement (#59) : proposition d'ambiance non bloquante, fermée d'un toucher ; ne revient plus une fois fermée ou utilisée -->
-      <section class="welstrip" id="wel-strip" aria-labelledby="wel-title" hidden>
-        <div class="welhead"><h2 id="wel-title">Essayer une ambiance</h2><button class="btn sm" type="button" id="wel-close" aria-label="Fermer la proposition d'ambiance">✕</button></div>
-        <p class="hint">Thème, polices, gabarit, repère et papier assortis, en un toucher ; tout reste modifiable, et « Annuler » revient en arrière.</p>
-        <div class="fonts ambs" id="wel-amb" role="group" aria-label="Ambiances proposées"></div>
-      </section>
+      <div id="welcome-root"></div>
       <div class="tab on" id="tab-story" role="tabpanel" aria-labelledby="tb-story">
         <div id="story-root"></div>
         <div class="nextstep" data-next-step="story"></div>
@@ -109,16 +104,7 @@
         <details class="adv" id="more-look" data-more="look">
           <summary><span>Plus de réglages</span><small>couleurs, papier, effets, calques, textes, plaques</small><b class="chg" id="chg-more-look" hidden></b></summary>
         <!-- Couleurs d'après une image (#77) : une seule entrée pour les trois types d'affiche, depuis l'illustration importée ou une photo -->
-        <h3>Couleurs d'après une image</h3>
-        <div class="row">
-          <button class="btn grow illusonly" type="button" id="btn-pal-illustration">L'illustration</button>
-          <label class="btn grow">Une photo<input type="file" id="photo-in" accept="image/*" hidden></label>
-        </div>
-        <div id="photo-pal" hidden>
-          <div class="pal" id="photo-sw" aria-hidden="true"></div>
-          <div class="seg" id="photo-seg" role="group" aria-label="Version de la palette"><button data-v="light" type="button">Claire</button><button data-v="dark" type="button">Sombre</button></div>
-          <p class="hint" id="photo-note"></p>
-        </div>
+        <div id="image-colors-root"></div>
         <h3 id="h-paper">Papier</h3>
         <div id="look-textures-root"></div>
         <div id="look-paper-root"></div>
@@ -152,22 +138,10 @@
   </aside>
 </div>
 <dialog class="modal sheet" id="about" aria-labelledby="about-title"><div class="box" id="about-root"></div></dialog>
-<dialog class="modal sheet" id="consent" aria-labelledby="consent-title"><div class="box">
-  <h2 id="consent-title">Afficher la carte ?</h2>
-  <p>Le fond de carte vient d'<b>OpenFreeMap</b> : l'afficher lui transmet votre adresse IP. Rien d'autre n'est envoyé, ni cookie ni mesure d'audience.</p>
-  <details><summary>En savoir plus</summary><p>La recherche d'adresse (<b>Nominatim</b>), utilisée seulement à votre demande, reçoit aussi votre adresse IP. Les pistes Wikipédia de l'étape L'allure, désactivées par défaut, ne sont demandées qu'à votre demande, avec ce même accord. Votre choix est mémorisé dans ce navigateur et reste modifiable dans « À propos et dépannage ».</p></details>
-  <div class="row"><button class="btn pri" id="btn-consent-yes" type="button" autofocus>Afficher la carte</button><button class="btn" id="btn-consent-file" type="button">Travailler hors ligne</button></div>
-</div></dialog>
+<dialog class="modal sheet" id="consent" aria-labelledby="consent-title"><div class="box" id="consent-root"></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="busy" role="status" aria-live="polite"><div class="spin" aria-hidden="true"></div><div id="busy-text">Génération de l'affiche…</div></div>
-<dialog class="modal" id="mockup" aria-label="Aperçu au mur"><div class="box">
-  <canvas id="mock-cv"></canvas>
-  <div class="chips" id="mock-walls" aria-label="Couleur du mur"></div>
-  <div class="chips" id="mock-frames" aria-label="Cadre"></div>
-  <label class="tog">Passe-partout<input type="checkbox" id="mock-mat"></label>
-  <div class="row"><button class="btn pri" type="button" id="mock-dl">Télécharger l'aperçu</button></div>
-  <button class="btn" type="button" id="mock-close">Fermer</button>
-</div></dialog>
+<dialog class="modal" id="mockup" aria-label="Aperçu au mur"><div class="box" id="mockup-root"></div></dialog>
 
 <!-- Application : module ES (src/app/main.ts), réuni en un script par le build (scripts/build.mjs) ; site servi en http(s), GitHub Pages compris -->
 <script type="module" src="src/app/main.ts"></script>

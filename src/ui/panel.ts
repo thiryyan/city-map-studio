@@ -5,7 +5,7 @@ import {$, toast} from '../core/dom.js';
 import {replaceState, update} from '../core/doc/store.js';
 import {clamp} from '../core/geo/geo.js';
 import {mlRestyle, mlZoom} from '../map/engines.js';
-import {changed, downloadMockup, drawMockup, drawTexture, FRAMES, layoutPreview, mock, openMockup, redrawAll, renderMap, scheduleOver, setActivePlace, WALLS} from '../view/preview.js';
+import {changed, drawTexture, layoutPreview, openMockup, redrawAll, renderMap, scheduleOver, setActivePlace} from '../view/preview.js';
 import {applySnap, commitHistory, hist, recordHistory} from '../core/doc/history.js';
 import {setPlacing, showBanner} from './shell.js';
 import {loadFonts} from '../render/fonts.js';
@@ -13,7 +13,6 @@ import {goTo} from '../features/places.js';
 import {compareBefore, initCompare, updateCompare} from '../features/compare.js';
 import {GOLD} from '../content/config.js';
 import {updateLayoutUI} from '../features/presets.js';
-import {closeWelcome} from './welcome.js';
 import {importFile} from '../features/export.js';
 import {closeDialog, onUi, openDialog} from '../core/port.js';
 import {isStep, step} from './state.js';
@@ -22,7 +21,6 @@ import {initMoreSections} from './more-sections.js';
 import {installSliderGuard} from './slider-guard.js';
 import {markerDraft} from './panel-coords.js';
 import {emit, on} from '../core/events.js';
-import {palette} from '../features/palette.js';
 import {layer, recenter, zoomBy} from './illustration.js';
 import {mlLib, mlMap, osmData, setMlFailMsg} from '../map/map-state.js';
 import {cancelSave, saveState} from '../storage/documents.js';
@@ -73,15 +71,8 @@ export function buildUI(){
   // deux lieux
   $('place-switch').onclick=()=>setActivePlace(1-(doc.places.active||0));
   // plusieurs lieux, itinéraire, aperçu au mur, lien
-  $('btn-mockup').onclick=openMockup; $('mock-close').onclick=()=>closeDialog('mockup'); $('mock-dl').onclick=downloadMockup;
-  WALLS.forEach(([n],i)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=n; b.onclick=()=>{ mock.wall=i; drawMockup(); }; $('mock-walls').appendChild(b); });
-  FRAMES.forEach(([n],i)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent='Cadre '+n.toLowerCase(); b.onclick=()=>{ mock.frame=i; drawMockup(); }; $('mock-frames').appendChild(b); });
-  $('mock-mat').onchange=e=>{ mock.mat=(e.target as HTMLInputElement).checked; drawMockup(); };
-  $('wel-close').onclick=()=>{ closeWelcome(); toast('Les ambiances restent proposées dans l\'étape L\'allure'); };
+  $('btn-mockup').onclick=openMockup;
   initCompare();
-  $('photo-in').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) palette.fromFile(f); (e.target as HTMLInputElement).value=''; };
-  $('btn-pal-illustration').onclick=()=>palette.fromIllus();
-  document.querySelectorAll<HTMLElement>('#photo-seg button').forEach(b=>b.onclick=()=>palette.apply(b.dataset.v!));
   document.querySelectorAll<HTMLElement>('[data-gold]').forEach(b=>b.onclick=()=>{ update(_s=>(_s.style.colors[b.dataset.gold!]=GOLD)); drawTexture(); emit('colors:changed'); changed({all:true,cards:true}); toast('Touche d\'or appliquée'); });
   // segments
   // Boutons flottants : ils agissent sur le calque cadré, carte ou illustration (#77)
