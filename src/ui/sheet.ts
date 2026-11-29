@@ -18,6 +18,9 @@ function sheetHeights(){
 function applySheet(px?: number | null){
   const root=document.documentElement;
   app.classList.toggle('sheetmode',isSheet());
+  // Modification ou placement du repère sur mobile : la barre des étapes (et le rappel de la Série) sortent du flux, la hauteur du cran
+  // « peek » ne les compte plus (#131). Ordinateur et deux colonnes : le panneau n'est pas réduit, rien ne change.
+  app.classList.toggle('compact',(ui.framing||ui.placing) && isSheet());
   if(!isSheet()){ root.style.removeProperty('--sheetH'); return; }
   if(ui.clean){ root.style.setProperty('--sheetH','0px'); return; }   // affiche seule : plus de panneau
   const H=sheetHeights(), h=px!=null ? Math.max(H.peek,Math.min(H.max,px)) : H[ui.sheet as 'peek' | 'half' | 'full'];
@@ -28,7 +31,7 @@ function setSheet(s: string){ ui.sheet=s; app.dataset.sheet=s; applySheet(); }
 /** Lecture ou Modification (ui.framing), placement du repère : sur mobile, le panneau se réduit pour libérer l'affiche,
  *  puis reprend sa position. En Lecture, le verrou #shield couvre l'affiche : rien ne bouge, un toucher ouvre la Modification. */
 function stageMode(){
-  const active=ui.framing||ui.placing;
+  const active=ui.framing||ui.placing, wasCompact=app.classList.contains('compact');
   if(active && isSheet() && ui.sheetBefore==null){ ui.sheetBefore=ui.sheet; setSheet('peek'); }
   else if(!active && ui.sheetBefore!=null){ const s=ui.sheetBefore; ui.sheetBefore=null; setSheet(s); }
   app.classList.toggle('editing',ui.framing);
@@ -40,6 +43,11 @@ function stageMode(){
   $('shield').hidden = ui.framing || ui.placing;
   editIntent.hint();
   if(editIntent.sync(ui.framing)) applySheet();   // le pied change de hauteur avec le sélecteur
+  // Sortie du mode compact : le focus, perdu avec la barre masquée, revient à l'étape affichée
+  if(wasCompact && !app.classList.contains('compact')){
+    const a=document.activeElement as HTMLElement | null, typing=!!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+    if(!typing) document.querySelector<HTMLElement>('#tabs .on')?.focus({preventScroll:true});
+  }
 }
 function setFraming(on: boolean){
   on=!!on; if(on!==ui.framing){ ui.framing=on; if(on) editIntent.begin(); else editIntent.end(); }

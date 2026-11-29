@@ -466,6 +466,8 @@ details.adv>summary .chg{flex:none;font-size:.75rem;font-weight:600;color:var(--
 .abtn.edit.on .ie{display:none}.abtn.edit.on .id{display:inline}
 .abtn.edit.on .al{display:inline}
 #app.editing .abnext,#app.editing #btn-compare{display:none!important}
+/* Modification et placement du repère sur mobile (#131) : ni barre des étapes ni rappel de la Série ; retirés du flux, donc hors du clavier */
+#app.compact #stepbar,#app.compact #series-bar-root{display:none}
 /* Illustration choisie : contour de sa zone (celle de la composition) et taille pendant le pincement */
 .illusframe{position:absolute;z-index:4;display:none;pointer-events:none;outline:1.5px dashed var(--acc2);outline-offset:-1.5px}
 #app[data-intent=illus] .illusframe{display:block}

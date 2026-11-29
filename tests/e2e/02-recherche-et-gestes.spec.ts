@@ -68,3 +68,47 @@ test('gestes : Lecture protégée, Modification, glisser, zoomer, poser le repè
   await expect(page.locator('#shield')).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
+
+// Mode Modifier et placement du repère sur mobile (#131) : la barre des étapes sort du flux (hors du clavier), la hauteur du panneau ne la compte plus ;
+// elle revient en quittant le mode, avec le focus sur l'étape affichée. Deux colonnes (ordinateur) : rien ne change.
+test('Modifier et placement du repère : la barre des étapes est masquée sur mobile, rendue ensuite', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  await useFileEngine(page);
+  const edit = () => page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^(Modifier|Terminer)/});
+  const sheetH = () => page.evaluate(() => parseFloat(document.documentElement.style.getPropertyValue('--sheetH')));
+  const stepbarH = (await page.locator('#tabs').boundingBox())!.height, halfH = await sheetH();
+  expect(stepbarH).toBeGreaterThan(20);
+  // Modifier : barre des étapes retirée du flux, panneau réduit sans elle
+  await edit().tap();
+  await expect(page.locator('#app')).toHaveClass(/compact/);
+  await expect(page.locator('#tabs')).toBeHidden(); await expect(page.getByRole('tab', {name: 'L’allure'})).toHaveCount(0);   // hors de l'arbre d'accessibilité : pas atteignable au clavier
+  await expect(page.locator('#intent-bar')).toBeVisible();
+  const peekEdit = await sheetH();
+  expect(peekEdit).toBeLessThan(halfH);
+  // Terminer : la barre revient, le panneau reprend son cran, le focus est sur l'étape affichée
+  await edit().tap();
+  await expect(page.locator('#app')).not.toHaveClass(/compact/);
+  await expect(page.locator('#tabs')).toBeVisible();
+  expect(await sheetH()).toBeCloseTo(halfH, 0);
+  await expect(page.locator('#tabs .on')).toBeFocused();
+  // Placement du repère : même règle
+  await page.getByRole('tab', {name: 'Le lieu'}).tap();
+  await page.locator('#btn-place2').tap();
+  await expect(page.locator('#app')).toHaveClass(/compact/); await expect(page.locator('#tabs')).toBeHidden();
+  await expect(page.locator('#place-hint')).toBeVisible();
+  const slot = (await page.locator('#slot').boundingBox())!;
+  await page.mouse.click(slot.x + slot.width * 0.4, slot.y + slot.height * 0.4);
+  await expect(page.locator('#app')).not.toHaveClass(/compact/); await expect(page.locator('#tabs')).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
+
+test('Modifier en deux colonnes (ordinateur) : la barre des étapes reste affichée', async ({page, pageErrors}) => {
+  await page.setViewportSize({width: 1100, height: 760});
+  await openApp(page, {consent: true, welcomed: true});
+  await useFileEngine(page);
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^(Modifier|Terminer)/}).click();
+  await expect(page.locator('#btn-edit-text')).toHaveText('Terminer');
+  await expect(page.locator('#app')).not.toHaveClass(/compact/);
+  await expect(page.locator('#tabs')).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});

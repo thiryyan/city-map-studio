@@ -861,6 +861,8 @@ Le document est découpé pour qu'une Série (lot 3) partage son style et fasse 
 
 **Budgets de poids (lot 3).** Démarrage compressé ≤ 175 Ko, feuille ≤ 40 Ko, page + script + feuille ≤ 500 Ko bruts (mesuré : 489 Ko ; 453 Ko avant le lot) : à confirmer par le propriétaire.
 
+**Mode Modifier compact (#131).** `applySheet` pose `#app.compact` quand `ui.framing` ou `ui.placing` est actif sur mobile (`isSheet()`) : la barre des étapes et le rappel de la Série passent en `display: none` (hors du flux et du clavier), donc `sheetHeights()` ne les compte plus dans le cran « peek » ; en quittant, le focus revient à l'étape affichée (sauf pendant une saisie). Le type d'affiche est déjà dans L'histoire (#130). Deux colonnes : inchangé.
+
 **Tests.** Node : `tests/node/variants.test.ts`, `series.test.ts` (modèle, validation, ZIP). Playwright : parcours **13** (Variantes et Express) et **14** (Série) ; l'issue les nommait 11 et 12, déjà pris (accessibilité, fenêtres).
 
 ---

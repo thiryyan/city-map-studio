@@ -167,7 +167,7 @@ Par défaut, l'affiche est **en lecture** : rien n'y bouge, ni la carte, ni l'il
 téléphone comme sur ordinateur. Un geste de défilement ou un clic ne la dérange donc jamais.
 
 Pour la modifier, touchez **Modifier** (crayon) dans la barre d'actions, ou touchez directement l'affiche. Le bouton devient **Terminer** : touchez-le
-pour revenir en lecture. Sur téléphone, le panneau se réduit pendant la modification.
+pour revenir en lecture. Sur téléphone, le panneau se réduit pendant la modification et la barre des étapes disparaît (seuls restent le sélecteur « Que déplacer ? » et la barre d'actions) pour laisser l'affiche plus grande ; il en va de même quand vous placez le repère sur la carte. La barre des étapes revient en quittant le mode, le focus sur l'étape affichée. Sur ordinateur, rien ne change.
 
 **Que déplacer ?** Pendant la modification, un sélecteur en bas de l'écran indique ce que vos doigts (ou la souris)
 déplacent. Un seul choix est actif à la fois ; le reste de l'affiche ne bouge pas :
