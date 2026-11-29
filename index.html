@@ -303,19 +303,7 @@
 </div>
 <dialog class="modal sheet" id="about" aria-labelledby="aboutTitle"><div class="box">
   <h2 id="aboutTitle">À propos et dépannage</h2>
-          <h3>Moteur cartographique</h3>
-          <div class="seg" id="engineSeg">
-            <button data-v="maplibre">Vectoriel GPU</button>
-            <button data-v="file">Fichier (hors ligne)</button>
-          </div>
-          <p class="hint" id="engineHint"></p>
-          <div id="fileBlock" hidden>
-            <ol>
-              <li>Exportez la zone voulue depuis <a href="https://www.openstreetmap.org/export" target="_blank" rel="noopener">openstreetmap.org/export</a> (fichier .osm), ou utilisez un fichier OSM obtenu par un autre outil.</li>
-              <li>Enregistrez le fichier, puis importez-le ici. Formats acceptés : .osm (XML), JSON OSM ou GeoJSON.</li>
-            </ol>
-            <label class="btn wide">Importer un fichier de données<input type="file" id="fileIn" accept=".json,.geojson,.osm,.xml,application/json,application/geo+json,text/xml" hidden></label>
-          </div>
+          <div id="about-engine-root"></div>
           <button class="btn wide mt10" id="bDiag" type="button">Diagnostiquer la connexion</button>
           <p class="hint" id="consentInfo"></p>
           <div class="diag" id="diag"></div>

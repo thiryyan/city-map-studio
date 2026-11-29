@@ -15,7 +15,7 @@ import {drawUnder, layoutPreview, panelScroll, poster, scheduleOver, slot, stage
 import {geom} from '../render/layout.js';
 import {setOrient, updateLayoutUI} from '../features/presets.js';
 import {clamp, exportSpec} from '../core/geo/geo.js';
-import {refreshCards, showTab, syncInputs, updateEngineUI} from '../core/port.js';
+import {refreshCards, showTab, syncInputs} from '../core/port.js';
 import {loadFonts} from '../render/fonts.js';
 import {MAX_BYTES, MIN_SIDE, PREV_SIDE, encode, gc, sha256, store, toCanvas} from '../storage/illustration-images.js';
 import {cache, cropPct, placement, quality, ready, resample} from '../render/illustration-image.js';
@@ -184,7 +184,6 @@ export function setMode(v: string){
   applyMode(); sync();
   if(v==='illustration' && ui.tab==='place') showTab('look');   // le parcours continue par le prompt
   layoutPreview(); refreshCards(); loadFonts().then(()=>scheduleOver());
-  if(v!=='illustration') updateEngineUI();
   saveState();
   toast(({illustration:'Affiche illustrée : créez le prompt, puis importez votre image', 'map-illustration':'Carte + illustration : choisissez la composition, puis créez le prompt', map:'Affiche cartographique'} as Record<string, string>)[v]!);
 }

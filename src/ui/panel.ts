@@ -11,7 +11,7 @@ import {setPlacing, showBanner} from './shell.js';
 import {loadFonts} from '../render/fonts.js';
 import {addPlace, goTo, setMarker} from '../features/places.js';
 import {cmpSnap, compareBefore, initCompare, noteChange, updateCompare} from '../features/compare.js';
-import {AMBIANCES, COLOR_LABELS, DUOS, FONTS, FONT_CATS, FONT_LIST, GOLD, LAYOUTS, MARKERS, MARKER_COLORS, PRESETS, TEXTURES, THEMES, THEME_CATS} from '../content/config.js';
+import {AMBIANCES, COLOR_LABELS, DUOS, FONTS, FONT_CATS, FONT_LIST, GOLD, LAYOUTS, MARKERS, MARKER_COLORS, TEXTURES, THEMES, THEME_CATS} from '../content/config.js';
 import {applyAmbiance, setLayout, updateContrast, updateLayoutUI} from '../features/presets.js';
 import {importGpx} from '../features/gpx.js';
 import {shareLink} from '../features/share.js';
@@ -24,7 +24,7 @@ import {isStep, step} from './state.js';
 import {mountSteps} from './step-bar.js';
 import {initMoreSections} from './more-sections.js';
 import {installSliderGuard} from './slider-guard.js';
-import {placeMarkerFromInput, stepUiScale, updateMarkerTxt} from './panel-coords.js';
+import {placeMarkerFromInput, stepUiScale} from './panel-coords.js';
 import {closeResults, locateMe, search} from './panel-search.js';
 import {emit, on} from '../core/events.js';
 import {geocoder} from '../services/geocoder.js';
@@ -32,13 +32,11 @@ import {palette} from '../features/palette.js';
 import {layer, recenter, zoomBy} from './illustration.js';
 import {textStyle} from '../render/illustration-text.js';
 import {getPath} from '../core/path.js';
-import {mlLib, mlMap, osmData, setMlFailMsg, setOsmData} from '../map/map-state.js';
+import {mlLib, mlMap, osmData, setMlFailMsg} from '../map/map-state.js';
 import {cancelSave, saveState} from '../storage/documents.js';
 import {doc, setEngineValue, type Engine, ui} from '../core/doc/state.js';
 import {defaultDoc} from '../core/doc/schema.js';
-/** Le zoom affiché suit le document (étape Le lieu, src/ui/step-place.tsx) : plus rien à resynchroniser ici */
-export function syncZoomUI(){}
-export function setZoom(z: number){ update(_s=>(_s.places.zoom=clamp(z,10,18))); syncZoomUI(); if(mlMap&&ui.engine==='maplibre'&&doc.kind!=='illustration'){ mlMap.easeTo({zoom:mlZoom(ui.slotCss.w),duration:250}); } else renderMap(); saveState(); }
+export function setZoom(z: number){ update(_s=>(_s.places.zoom=clamp(z,10,18))); if(mlMap&&ui.engine==='maplibre'&&doc.kind!=='illustration'){ mlMap.easeTo({zoom:mlZoom(ui.slotCss.w),duration:250}); } else renderMap(); saveState(); }
 /** Affiche une étape (signal `step`, focus clavier). Le panneau coulissant n'est pas modifié. */
 export function showTab(name: string, focus?: boolean){
   const id=isStep(name) ? name : 'story'; name=id;
@@ -59,7 +57,7 @@ export function updateFontSamples(){
   document.querySelectorAll<HTMLElement>('#duos .t').forEach(e=>e.textContent=t); document.querySelectorAll<HTMLElement>('#duos .d').forEach(e=>e.textContent=x);
 }
 // ---------- Historique : annuler / rétablir ----------
-on('state:saved',()=>{ recordHistory(); updateMarkerTxt(); });
+on('state:saved',()=>{ recordHistory(); });
    // émis par saveState (state.ts)
 export function updateHistUI(){ $('bUndo').disabled=!hist.past.length; $('bRedo').disabled=!hist.future.length; }
 on('history:changed', updateHistUI);
@@ -87,11 +85,6 @@ export function buildUI(){
     if(k==='z' && !e.shiftKey){ e.preventDefault(); undo(); }
     else if((k==='z' && e.shiftKey) || k==='y'){ e.preventDefault(); redo(); }
   });
-  // presets
-  const pr=$('presets');
-  PRESETS.forEach(([lbl,lat,lon,z,title,sub])=>{ const b=document.createElement('button'); b.className='chip'; b.textContent=lbl;
-    b.onclick=()=>{ update(_s=>(_s.places.marker={lat,lon})); update(_s=>(_s.texts.title=title)); update(_s=>(_s.texts.subtitle=sub)); syncInputs(); updateMarkerTxt(); setOsmData(null); goTo(lat,lon,z); redrawAll(); };
-    pr.appendChild(b); });
   // gabarits
   const lay=$('layouts');
   LAYOUTS.forEach(([k,n])=>{ const d=h('button',{type:'button',className:'card',dataset:{v:k}},h('canvas',{width:70,height:99}),n);
@@ -165,7 +158,6 @@ export function buildUI(){
     b.onclick=()=>{ update(_s=>(_s.style.colors.marker=v==='auto' ? themeMarker() : v)); refreshColors(); changed({cards:true}); }; mc.appendChild(b); });
   $('mColor').oninput=e=>{ update(_s=>(_s.style.colors.marker=(e.target as HTMLInputElement).value.toUpperCase())); colorChanged('marker'); };
   // segments
-  document.querySelectorAll<HTMLElement>('#engineSeg button').forEach(b=>b.onclick=()=>setEngine(b.dataset.v!));
   // Boutons flottants : ils agissent sur le calque cadré, carte ou illustration (#77)
   const onIllus=()=>layer()==='illus';
   $('bZoomIn').onclick=()=>onIllus() ? zoomBy(10) : setZoom(doc.places.zoom+0.5); $('bZoomOut').onclick=()=>onIllus() ? zoomBy(-10) : setZoom(doc.places.zoom-0.5);
@@ -212,7 +204,7 @@ export function syncInputs(){
   setSeg('engineSeg',ui.engine); setSeg('fillSeg',doc.style.markerFill?'1':'0'); 
   setSeg('orientSeg',doc.output.orientation); setSeg('formatSeg',doc.output.format); setSeg('fileSeg',doc.output.fileType);
   setSeg('textures',doc.style.texture);
-  syncZoomUI(); syncOutputs(); refreshColors(); refreshCards(); updateMarkerTxt(); updateEngineUI(); syncFonts(); updateLayoutUI(); drawTexture();
+  refreshColors(); refreshCards(); syncFonts(); updateLayoutUI(); drawTexture();
   emit('state:synced');   // modes illustrés : sélecteur de mode, onglet Illustration, style du titre
 }
 /** Polices : sélection des cartes (titre, texte, duo) et aperçus */
@@ -225,8 +217,6 @@ export function syncFonts(){
   setSeg('duos',textStyle().vint ? '*vintage' : duo?duo[0]:'—');   // Vintage : coché quand le titre est en Vintage (#88)
   const vd=document.querySelector<HTMLElement>('#duos [data-v="*vintage"] .d'); if(vd) vd.style.fontFamily=FONTS[doc.style.typography.font].fam;
   updateFontSamples();
-}
-export function syncOutputs(){
 }
 /** Sélecteur de couleur : il émet un événement par mouvement du curseur ; le rendu complet (affiche, style MapLibre,
  *  vignettes) est regroupé en un seul passage par image. */
@@ -262,7 +252,7 @@ export function refreshCards(){
   document.querySelectorAll<HTMLElement>('#marks .card').forEach(d=>pressed(d,d.dataset.v===doc.style.markerStyle));
   cardsDirty.add('look'); cardsDirty.add('place');
   if(!rafCards) rafCards=requestAnimationFrame(()=>{ rafCards=0; drawCards(ui.tab); });
-  syncOutputs();
+  
 }
 function drawCards(tab: string){
   if(!cardsDirty.delete(tab)) return;
@@ -276,18 +266,9 @@ function drawCards(tab: string){
       drawMarker(ctx,48,d.dataset.v==='pin'?72:50,d.dataset.v==='pin'?42:58,{style:d.dataset.v,color:col,fill:doc.style.markerFill,opacity:1,facet:'#fff'}); });
   }
 }
-export function updateEngineUI(){
-  document.querySelector<HTMLButtonElement>('#engineSeg [data-v=maplibre]')!.disabled = mlLib==='fail';
-  $('fileBlock').hidden=ui.engine!=='file';
-  $('mcOmt').hidden=ui.engine!=='maplibre';   // attribution près de la carte : schéma OpenMapTiles avec le moteur GPU seulement
-  $('engineHint').textContent = ({
-    maplibre: mlLib==='fail' ? 'Librairie MapLibre impossible à charger (copie locale introuvable).' : 'Tuiles vectorielles OpenFreeMap : instantané, mers et côtes correctes, idéal sur mobile.',
-    file:'Aucun accès réseau requis : importez un fichier de données OSM. Tracé vectoriel au détail maximal, aperçu et export identiques.'
-  } as Record<string, string>)[ui.engine];
-}
 export function setEngine(v: string,quiet?: boolean){
   if(v==='maplibre' && mlLib==='fail'){ toast('MapLibre n\'a pas pu être chargé : la copie locale (lib/) est introuvable.',true); return; }
-  setEngineValue(v as Engine); setSeg('engineSeg',v); updateEngineUI(); setPlacing(false); showBanner(false);
+  setEngineValue(v as Engine); setPlacing(false); showBanner(false);
   if(v!=='maplibre') openAdvanced();
   hist.quietUntil=Date.now()+1500;   // le moteur n'entre pas dans l'historique ; ses recentrages non plus
   if(v==='file'){ renderMap(true); if(!osmData && !quiet) toast('Importez un fichier de données (menu « À propos et dépannage »).'); }
@@ -296,15 +277,11 @@ export function setEngine(v: string,quiet?: boolean){
 }
 // Commandes du port de l'interface (src/core/port.ts) réalisées ici
 onUi('syncInputs', syncInputs);
-onUi('syncOutputs', syncOutputs);
-onUi('syncZoomUI', syncZoomUI);
 onUi('refreshCards', refreshCards);
 onUi('refreshColors', refreshColors);
-onUi('updateMarkerTxt', updateMarkerTxt);
-onUi('updateEngineUI', updateEngineUI);
 onUi('showTab', showTab);
 onUi('openAdvanced', openAdvanced);
 onUi('syncFonts', syncFonts);
 
 // Façade : les importeurs gardent leur chemin d'import (#119)
-export {applyUiScale, parseCoords, updateMarkerTxt} from './panel-coords.js';
+export {applyUiScale, parseCoords} from './panel-coords.js';

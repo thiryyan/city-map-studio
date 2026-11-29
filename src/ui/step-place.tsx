@@ -11,15 +11,20 @@ import {parts, revision, update} from '../core/doc/store.js';
 import {toast} from '../core/dom.js';
 import {fitRoute} from '../features/gpx.js';
 import {setLayout} from '../features/presets.js';
+import {goTo} from '../features/places.js';
+import {PRESETS} from '../content/config.js';
+import {dms} from '../core/geo/geo.js';
+import {setOsmData} from '../map/map-state.js';
+import {nearestPlace, knownPlaces, type NearPlace} from './panel-coords.js';
 import {saveState} from '../storage/documents.js';
-import {changed, drawUnder, setActivePlace} from '../view/preview.js';
+import {changed, drawUnder, redrawAll, setActivePlace} from '../view/preview.js';
 import {MoreSettings} from './components/section.js';
 import {Segmented} from './components/segmented.js';
 import {Slider} from './components/slider.js';
 import {Toggle} from './components/toggle.js';
 import {setField} from './field.js';
 import {moreActive} from './more-sections.js';
-import {setZoom} from './panel.js';
+import {setZoom, syncInputs} from './panel.js';
 
 /** Balisage hébergé : rendu une seule fois ; les modules impératifs y écrivent par identifiant, sans que Preact y touche */
 class Once extends Component<{children?: ComponentChildren}> { shouldComponentUpdate() { return false; } render() { return this.props.children; } }
@@ -33,7 +38,7 @@ const GPS = <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><
 const CLIP = <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="11.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M6 3V2h4v1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>;
 const COPY = <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>;
 
-const SearchAndCity = hosted(<>
+const SearchBlock = hosted(<>
   <div class="warn" id="envWarn" hidden></div>
   <h3>Rechercher une adresse ou une ville</h3>
   <form class="row" id="searchForm" autocomplete="off">
@@ -43,11 +48,8 @@ const SearchAndCity = hosted(<>
   <button class="btn wide mt8" id="bGeo" type="button" hidden>{GPS}Ma position actuelle</button>
   <ul class="results" id="results" aria-label="Résultats de la recherche"></ul>
   <p class="sr-only" id="resultsStatus" role="status" aria-live="polite"></p>
-  <h3>Villes</h3>
-  <div class="cur" id="cityTxt"></div>
-  <div class="chips" id="presets"></div>
-  <h3>Lieu de rencontre</h3>
-  <div class="cur" id="markerTxt"></div>
+</>);
+const MarkerCommands = hosted(<>
   <p class="hint pureillus">Affiche illustrée : le lieu donne le titre, les coordonnées inscrites et les pistes du prompt (aucune carte n'est affichée).</p>
   <div class="row mt8 maponly">
     <button class="btn grow" id="bPlace2" type="button">Placer le repère sur la carte</button>
@@ -59,6 +61,30 @@ const SearchAndCity = hosted(<>
   </form>
   <p class="hint">Décimal (47.5861, 1.3359 · 47,5861 ; 1,3359), DMS (47° 35′ 10″ N, 1° 20′ 09″ E) ou lien Google Maps / OpenStreetMap. La carte se recentre si le point sort du cadre.</p>
 </>);
+
+/** Ville affichée ou lieu de rencontre : nom de la ville connue la plus proche, puis les coordonnées */
+function Where({id, pt, sub}: {id: string; pt: {lat: number; lon: number}; sub: (p: NearPlace) => string}) {
+  const p = nearestPlace(pt);
+  return <div class="cur" id={id}><b>{p ? p.name : 'Autre lieu'}</b><span class="sr-only">, </span><small>{p ? sub(p) : 'Hors des villes proposées'}</small>
+    <span class="mono">{`${dms(pt.lat, 'N', 'S')}  ·  ${dms(pt.lon, 'E', 'W')}`}</span></div>;
+}
+/** Villes proposées (un toucher pose le repère, remplit titre et sous-titre et recadre la carte) et lieu de rencontre */
+function Cities() {
+  const pl = parts.places.value; knownPlaces.value;
+  const city = nearestPlace(pl.center);
+  return <>
+    <h3>Villes</h3>
+    <Where id="cityTxt" pt={pl.center} sub={p => p.sub || 'Ville choisie'} />
+    <div class="chips" id="presets">
+      {PRESETS.map(p => <button type="button" class={'chip' + (city && city.preset === p ? ' on' : '')} aria-pressed={!!city && city.preset === p} key={p[0]}
+        onClick={() => { const [, lat, lon, z, title, sub] = p;
+          update(s => (s.places.marker = {lat, lon})); update(s => (s.texts.title = title)); update(s => (s.texts.subtitle = sub));
+          syncInputs(); setOsmData(null); goTo(lat, lon, z); redrawAll(); }}>{p[0]}</button>)}
+    </div>
+    <h3>Lieu de rencontre</h3>
+    <Where id="markerTxt" pt={pl.marker} sub={p => city && p.name === city.name ? 'Dans la ville affichée' : 'Hors de la ville affichée'} />
+  </>;
+}
 
 const MarkerCards = hosted(<>
   <div class="marks cards" id="marks" role="group" aria-label="Styles de repère"></div>
@@ -174,7 +200,9 @@ export function StepPlace() {
   return <>
     <h2 class="sec step-head" id="hPlace">Le lieu <small>Où cela s’est-il passé ?</small></h2>
     <EditedPlace />
-    <SearchAndCity />
+    <SearchBlock />
+    <Cities />
+    <MarkerCommands />
     <h3 class="maponly">Cadrage</h3>
     <Slider class="maponly" id="zoom" outId="oZoom" label="Zoom" min={10} max={18} step={0.1} value={pl.zoom} format={v => v.toFixed(1)} onInput={setZoom} />
     <div class="maponly" id="markerSection">

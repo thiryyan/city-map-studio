@@ -7,10 +7,10 @@ import {parseOsm} from '../map/engines.js';
 import {composeForExport, panelScroll, renderMap} from '../view/preview.js';
 import {type ExportOut, exportInWorker, workerAvailable} from '../view/export-worker.js';
 import {variantsTrial} from '../view/variants-trial.js';
-import {$, h, setSeg, setStatus, toast} from '../core/dom.js';
+import {$, h, setStatus, toast} from '../core/dom.js';
 import {netMsg} from '../services/network.js';
 import {slug} from '../core/text.js';
-import {onUi, openAdvanced, setBusy, showBanner, showTab, syncZoomUI, updateEngineUI, updateMarkerTxt} from '../core/port.js';
+import {onUi, openAdvanced, setBusy, showBanner, showTab} from '../core/port.js';
 import {update} from '../core/doc/store.js';
 import {on} from '../core/events.js';
 import {perf} from '../core/perf.js';
@@ -172,10 +172,10 @@ function importText(txt: string,name=''){
   const e=d.extent, inside=(doc.places.center.lat>e.s&&doc.places.center.lat<e.n&&doc.places.center.lon>e.w&&doc.places.center.lon<e.e);
   if(!inside){
     const sx=REF_W*360/Math.max(1e-6,e.e-e.w), z=Math.log2(sx/512);
-    const lat=(e.s+e.n)/2, lon=(e.w+e.e)/2; update(_s=>(_s.places.center={lat,lon})); update(_s=>(_s.places.zoom=clamp(z,10,18))); syncZoomUI();
-    const mk=doc.places.marker; if(!(mk.lat>e.s&&mk.lat<e.n&&mk.lon>e.w&&mk.lon<e.e)){ update(_s=>(_s.places.marker={lat,lon})); updateMarkerTxt(); }
+    const lat=(e.s+e.n)/2, lon=(e.w+e.e)/2; update(_s=>(_s.places.center={lat,lon})); update(_s=>(_s.places.zoom=clamp(z,10,18))); 
+    const mk=doc.places.marker; if(!(mk.lat>e.s&&mk.lat<e.n&&mk.lon>e.w&&mk.lon<e.e)){ update(_s=>(_s.places.marker={lat,lon})); }
   }
-  if(ui.engine!=='file'){ setEngineValue('file'); setSeg('engineSeg','file'); updateEngineUI(); }
+  if(ui.engine!=='file'){ setEngineValue('file'); }
   showBanner(false); renderMap(true); saveState();
   setStatus(`Fichier ${name} importé · ${d.count.toLocaleString('fr-FR')} objets`);
   return d.count;

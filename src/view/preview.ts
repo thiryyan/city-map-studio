@@ -10,7 +10,7 @@ import {checkDataBanner, drawVectors, initMaplibre, mlKeepAlive, mlRestyle, mlUp
 import {$, setStatus, toast} from '../core/dom.js';
 import {slug} from '../core/text.js';
 import {fontsReady, loadFonts} from '../render/fonts.js';
-import {onUi, openDialog, placeAt, refreshCards, safeCheck, safeLayout, setBusy, syncOutputs, syncZoomUI, updateMarkerTxt} from '../core/port.js';
+import {onUi, openDialog, placeAt, refreshCards, safeCheck, safeLayout, setBusy} from '../core/port.js';
 import {geom} from '../render/layout.js';
 import {journalLayout} from '../render/layout-journal.js';
 import {setJournal} from '../core/journal.js';
@@ -118,7 +118,7 @@ function setActivePlace(i: number){
   if(doc.style.layout!=='diptych' || i===(doc.places.active||0)) return;
   const cur={center:doc.places.center,zoom:doc.places.zoom,marker:doc.places.marker}, o=otherView();
   update(_s=>(_s.places.center=o.center)); update(_s=>(_s.places.zoom=o.zoom)); update(_s=>(_s.places.marker=o.marker)); update(_s=>(_s.places.place2=cur)); update(_s=>(_s.places.active=i as 0|1)); ui.snap=null;
-  syncZoomUI(); updateMarkerTxt();
+  
   layoutPreview(); if(mlMap) mlRestyle(); saveState();
   toast(`Lieu ${i+1} : cadrez la carte et placez son repère`);
 }
@@ -144,7 +144,7 @@ const FIT_NAMES: Record<string, string>={title:'titre',subtitle:'sous-titre',coo
 let fitPrev='';
 function showFit(fit: Record<string, number>){
   const key=JSON.stringify([fit,doc.style.typography.dedWrap]); if(key===fitPrev) return; fitPrev=key;
-  syncOutputs();
+  
   // Dédicace réduite sur une seule ligne : proposer de la passer sur deux lignes
   const twoLines=!!(fit.dedication && doc.style.typography.dedWrap!=='two-lines' && textLine('dedication').includes(' ') && dedWrapsOnce()<2);
   fitState.value={fit:{...fit},twoLines};   // lu par l'étape L'histoire (src/ui/step-story.tsx)
@@ -191,7 +191,7 @@ function changed(o: {all?: boolean; cards?: boolean}={}){
     if(pts.size===2){ const [a,b]=[...pts.values()]; startD=Math.hypot(a.x-b.x,a.y-b.y); startZ=doc.places.zoom; } });
   vecC.addEventListener('pointermove',e=>{
     if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(pts.size===2){ const [a,b]=[...pts.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y); if(startD>0){ update(_s=>(_s.places.zoom=clamp(startZ+Math.log2(d/startD),10,18))); moved=true; syncZoomUI(); renderMap(); } return; }
+    if(pts.size===2){ const [a,b]=[...pts.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y); if(startD>0){ update(_s=>(_s.places.zoom=clamp(startZ+Math.log2(d/startD),10,18))); moved=true; renderMap(); } return; }
     const dx=e.clientX-last.x, dy=e.clientY-last.y; if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>4) moved=true;
     last={x:e.clientX,y:e.clientY};
     const S=worldSize(ui.slotCss.w,doc.places.zoom);
@@ -208,12 +208,12 @@ function changed(o: {all?: boolean; cards?: boolean}={}){
     const d=({ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]} as Record<string, number[]>)[e.key];
     if(d){ const f=e.shiftKey?0.5:0.1, S=worldSize(ui.slotCss.w,doc.places.zoom), dx=d[0]*f*ui.slotCss.w, dy=d[1]*f*ui.slotCss.h;
       update(_s=>(_s.places.center={lon:doc.places.center.lon+dx/S*360, lat:imerc(merc(doc.places.center.lat)-dy*2*Math.PI/S)})); }
-    else if(e.key==='+'||e.key==='='||e.key==='-'||e.key==='_'){ update(_s=>(_s.places.zoom=clamp(doc.places.zoom+(e.key==='+'||e.key==='='?0.5:-0.5),10,18))); syncZoomUI(); }
+    else if(e.key==='+'||e.key==='='||e.key==='-'||e.key==='_'){ update(_s=>(_s.places.zoom=clamp(doc.places.zoom+(e.key==='+'||e.key==='='?0.5:-0.5),10,18))); }
     else if(e.key==='Enter' && ui.placing){ placeAt(doc.places.center.lat,doc.places.center.lon); }
     else return;
     e.preventDefault(); renderMap(); saveState();
   });
-  vecC.addEventListener('wheel',e=>{ e.preventDefault(); update(_s=>(_s.places.zoom=clamp(doc.places.zoom-e.deltaY*0.0025,10,18))); syncZoomUI(); renderMap(); saveState(); },{passive:false});
+  vecC.addEventListener('wheel',e=>{ e.preventDefault(); update(_s=>(_s.places.zoom=clamp(doc.places.zoom-e.deltaY*0.0025,10,18))); renderMap(); saveState(); },{passive:false});
 })();
 
 // ---------- Papier : textures générées (aucune image) ----------

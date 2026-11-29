@@ -15,6 +15,11 @@ test('premier lancement : accord seul d\'abord, puis ambiance, annulation, mémo
   expect(await page.evaluate(() => (window as any).__cms.ui.engine)).toBe('file');
   await expect(page.locator('#stDot')).toHaveClass(/wait/);
   expect(external).toEqual([]);
+  // « À propos et dépannage » : le moteur Fichier est choisi et son bloc d'import est affiché (déduits de l'état)
+  await about(page);
+  await expect(page.getByRole('button', {name: 'Fichier (hors ligne)'})).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#fileBlock')).toBeVisible();
+  await page.locator('#aboutClose').click();
 
   // Proposition d'ambiance : 13 vignettes distinctes, dans le panneau, sous l'affiche
   await expect(page.locator('#welStrip')).toBeVisible();

@@ -5,7 +5,7 @@ import {PRESETS} from '../content/config.js';
 import {update} from '../core/doc/store.js';
 import {changed} from '../view/preview.js';
 import {syncInputs, updateFontSamples} from './panel.js';
-import {updateMarkerTxt} from './panel-coords.js';
+import {rememberPlace} from './panel-coords.js';
 import {geocoder} from '../services/geocoder.js';
 import {needConsent} from '../services/consent.js';
 import {doc} from '../core/doc/state.js';
@@ -84,8 +84,8 @@ function resultItem(it: Found){
   const btn=(label: string,fn: ()=>void)=>{ const b=h('button',{type:'button',className:'btn sm'},label); b.setAttribute('aria-describedby',id);
     b.onclick=e=>{ fn(); if(e.detail===0) $('q').focus({preventScroll:true}); };   // activé au clavier : le focus revient au champ
     return b; };
-  const remember=()=>updateMarkerTxt.remember(lat,lon,placeName(it),[it.region,it.country].filter(Boolean).join(' • '));
-  const b1=btn('Carte + repère',()=>{ remember(); update(_s=>(_s.places.marker={lat,lon})); updateMarkerTxt(); goTo(lat,lon); const t=followCity(it); searchMsg('');
+  const remember=()=>rememberPlace(lat,lon,placeName(it),[it.region,it.country].filter(Boolean).join(' • '));
+  const b1=btn('Carte + repère',()=>{ remember(); update(_s=>(_s.places.marker={lat,lon})); goTo(lat,lon); const t=followCity(it); searchMsg('');
     $('resultsStatus').textContent='Carte centrée et repère placé.'+(t?` Titre : ${t}.`:''); if(t) toast('Titre : '+t); });
   const b2=btn('Repère seul',()=>{ remember(); setMarker(lat,lon); searchMsg(''); toast('Repère placé'); });
   return h('li',{className:'res'},t,h('div',{className:'row'},b1,b2));

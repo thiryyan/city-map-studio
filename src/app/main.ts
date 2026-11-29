@@ -31,6 +31,7 @@ import {mountStory} from '../ui/step-story.js';
 import {mountPlace} from '../ui/step-place.js';
 import {mountLook} from '../ui/step-look.js';
 import {mountObject} from '../ui/step-object.js';
+import {mountAboutEngine} from '../ui/about-engine.js';
 import {bindFields} from '../ui/field.js';
 import {entryAt, initInspector} from '../ui/inspector.js';
 import {journalEntries} from '../core/journal.js';
@@ -46,7 +47,7 @@ import {dms, exportSpec, posterDims} from '../core/geo/geo.js';
 import {CART_ROWS, altAz, attributionText, cartDed, dedLines, drawMarker, drawPoster, drawText, foilCtx, markerOpts, metersPerPx, moonSun, planetsAt, skyTime, souvenirFoot, textW, typoFit} from '../render/poster.js';
 import {VEC_CACHE_MAX, buildStyle, drawVectors, hatchTile, loadMaplibre, parseOsm, patTile, renderMaplibreOffscreen, setGlMaxTest, stitch, vecCache} from '../map/engines.js';
 import {changed, composePoster, drawOp, drawOver, drawUnder, layoutPreview, renderMap, scheduleOver, setActivePlace, stage, surface, textureBase} from '../view/preview.js';
-import {applyUiScale, buildUI, parseCoords, redo, refreshCards, refreshColors, resetAll, setEngine, showTab, syncInputs, undo, updateEngineUI, updateHistUI} from '../ui/panel.js';
+import {applyUiScale, buildUI, parseCoords, redo, refreshCards, refreshColors, resetAll, setEngine, showTab, syncInputs, undo, updateHistUI} from '../ui/panel.js';
 import {ENV, exportOnPage, exportPoster, importText, perfPanel, runDiagnostics, showEnvWarning} from '../features/export.js';
 import {$, h, pressed, setStatus, toast} from '../core/dom.js';
 import {contrast, lum} from '../core/color.js';
@@ -87,7 +88,7 @@ async function boot(){
   const stored=await loadStorage();
   if(stored.doc) replaceState(stored.doc);
   initWelcome(!!stored.doc);
-  mountStory(); mountPlace(); mountLook(); mountObject(); buildUI(); bindFields(); initInspector(); initIllustration(); routeModule.init(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
+  mountStory(); mountPlace(); mountLook(); mountObject(); mountAboutEngine(); buildUI(); bindFields(); initInspector(); initIllustration(); routeModule.init(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
   $('bConsentYes').onclick=giveConsent; $('bConsentFile').onclick=declineConsent; updateConsentInfo();
   dlgCancel.consent=declineConsent; initDialogs();
   showEnvWarning();
@@ -104,7 +105,6 @@ async function boot(){
   setTimeout(maybeWelcome,300);   // après l'éventuelle demande d'accord (affichée au démarrage)
   document.fonts && document.fonts.ready.then(()=>{ scheduleOver(); refreshCards(); });
   const ok=await loadMaplibre();
-  updateEngineUI();
   if(ok){ if(ui.engine==='maplibre') renderMap(true); }
   else if(ui.engine==='maplibre'){
     toast('Librairie cartographique injoignable : passez au moteur « Fichier » ou lancez le diagnostic.',true);

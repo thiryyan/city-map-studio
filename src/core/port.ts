@@ -9,12 +9,8 @@ import {emit, on} from './events.js';
 /** Commandes et leurs arguments */
 interface UiCommands {
   syncInputs: [];
-  syncOutputs: [];
-  syncZoomUI: [];
   refreshCards: [];
   refreshColors: [];
-  updateMarkerTxt: [];
-  updateEngineUI: [];
   showTab: [name: string, focus?: boolean];
   openAdvanced: [scroll?: boolean];
   showBanner: [show: boolean, txt?: string, label?: string, action?: (() => void) | null];
@@ -46,12 +42,8 @@ function onUi<K extends UiName>(k: K, fn: (...args: UiCommands[K]) => void): () 
 }
 
 const syncInputs = send('syncInputs');
-const syncOutputs = send('syncOutputs');
-const syncZoomUI = send('syncZoomUI');
 const refreshCards = send('refreshCards');
 const refreshColors = send('refreshColors');
-const updateMarkerTxt = send('updateMarkerTxt');
-const updateEngineUI = send('updateEngineUI');
 const showTab = send('showTab');
 const openAdvanced = send('openAdvanced');
 const showBanner = send('showBanner');
@@ -70,5 +62,5 @@ const closeDialog = send('closeDialog');
 const safeLayout = send('safeLayout');
 const safeCheck = send('safeCheck');
 
-export {closeDialog, openDialog, setBusy, safeCheck, safeLayout, applySheet, drawUnder, onUi, openAdvanced, placeAt, refreshCards, refreshColors, renderMap, runDiagnostics, scheduleOver, setDedWrap, setPlacing, showBanner, showTab, syncFonts, syncInputs, syncOutputs, syncZoomUI, updateEngineUI, updateMarkerTxt};
+export {closeDialog, openDialog, setBusy, safeCheck, safeLayout, applySheet, drawUnder, onUi, openAdvanced, placeAt, refreshCards, refreshColors, renderMap, runDiagnostics, scheduleOver, setDedWrap, setPlacing, showBanner, showTab, syncFonts, syncInputs};
 export type {UiCommands};

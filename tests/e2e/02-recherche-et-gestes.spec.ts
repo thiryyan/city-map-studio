@@ -20,6 +20,7 @@ test('recherche d\'un lieu : résultats, choix, repère et centre déplacés', a
   await expect(page.locator('#results')).toContainText('Tour Eiffel');
   expect(queries.filter(q => q.includes('Eiffel'))).toHaveLength(1);
   await first.click();
+  await expect(page.locator('#markerTxt b')).toHaveText(/Tour Eiffel/);   // le lieu choisi est nommé, sans resynchronisation explicite
   await expect.poll(() => page.evaluate(() => { const m = (window as any).__cms.doc.places.marker; return [m.lat, m.lon]; })).toEqual([48.8582599, 2.2945006]);
   expect(await page.evaluate(() => (window as any).__cms.doc.places.center.lat)).toBeCloseTo(48.8582599, 3);
   // Le titre suit le lieu choisi

@@ -8,12 +8,12 @@ import {emit} from '../core/events.js';
 import {setPath} from '../core/path.js';
 import {saveState} from '../storage/documents.js';
 import {changed, drawTexture, drawUnder, layoutPreview, redrawAll} from '../view/preview.js';
-import {syncOutputs, updateFontSamples} from './panel.js';
+import {updateFontSamples} from './panel.js';
 
 /** Écrit le réglage `k` ; `el` (la case ou le curseur touché) donne l'étiquette de la comparaison pour les effets, ornements et plis */
 export function applyField(k: string, v: unknown, el?: HTMLInputElement): void {
   const cmpLabel = el && el.type === 'checkbox' && /^style\.(effects|ornaments)\.|^style\.folds$/.test(k) ? COMPARE.fxLabel(el, k) : '', before = cmpLabel && cmpSnap();
-  update(s => setPath(s, k, v)); syncOutputs();
+  update(s => setPath(s, k, v)); 
   if (cmpLabel) noteChange(before as ReturnType<typeof cmpSnap>, cmpLabel);
   if (k === 'texts.title' || k === 'texts.names' || k === 'texts.dedication') updateFontSamples();
   if (k.startsWith('places.sky.') || k.startsWith('style.sky.')) { drawUnder(); saveState(); return; }

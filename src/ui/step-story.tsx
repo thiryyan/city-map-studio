@@ -21,7 +21,6 @@ import {MoreSettings} from './components/section.js';
 import {Segmented} from './components/segmented.js';
 import {moreActive} from './more-sections.js';
 import {setField} from './field.js';
-import {updateMarkerTxt} from './panel-coords.js';
 import {LINE_NAMES} from './illustration-text.js';
 
 type Line = 'title' | 'subtitle' | 'dedication' | 'names' | 'date' | 'coords';
@@ -166,7 +165,7 @@ export function StepStory() {
       </LineField>
       <p class="sublbl">Format des coordonnées</p>
       <Segmented id="coordSeg" label="Format des coordonnées" value={Ty.coordFormat}
-        onChange={v => { update(s => (s.style.typography.coordFormat = v)); updateMarkerTxt(); changed(); }}
+        onChange={v => { update(s => (s.style.typography.coordFormat = v)); changed(); }}
         options={[{value: 'decimal', label: 'Décimal'}, {value: 'dms', label: 'Degrés ° ′ ″'}]} />
       <h3 id="hOrder">Ordre des lignes</h3>
       <p class="hint">Gabarits à cartouche (Cadre, Fondu, Médaillon, Cœur, Arche, Polaroid, Ciel, Lettres) : les lignes suivent cet ordre. Affiches illustrées et blocs posés sur l'affiche : l'ordre s'applique dans chaque bloc (titre et sous-titre ; dédicace, noms, date et coordonnées, ces deux dernières sur une même ligne).</p>
