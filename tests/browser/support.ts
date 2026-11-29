@@ -1,13 +1,18 @@
-// Aides communes des tests de rendu en navigateur : polices réelles, ville de test, empreintes d'image.
+// Aides communes des tests de rendu en navigateur : polices réelles, ville de test, taille de composition.
 import fontsCss from '../../lib/fonts/fonts.css?raw';
-import {AMBIANCES, DEFAULT_STATE, THEMES, type PosterState} from '../../src/content/config.js';
+import {AMBIANCES, DEFAULT_STATE, FORMATS, THEMES, type PosterState} from '../../src/content/config.js';
 import {normState} from '../../src/core/doc/state.js';
 import {loadFonts, registerFontFaces} from '../../src/render/fonts.js';
 import {composeInto} from '../../src/render/compose.js';
 import {parseOsm} from '../../src/map/engines.js';
 import osmJson from '../fixtures/osm.json';
 
-export const W = 620, H = 877;   // taille de composition des références (chemin de l'export)
+export const W = 620, H = 877;   // taille de composition par défaut (A4 portrait)
+/** Taille de composition d'un document : petit côté `short`, proportions de son format et de son orientation (comme l'export) */
+export function sizeOf(doc: PosterState, short = 310): [number, number] {
+  const f = FORMATS.find(x => x[0] === doc.format) || FORMATS[0], long = Math.round(short * f[3] / f[2]);
+  return doc.orient === 'landscape' ? [long, short] : [short, long];
+}
 export const osm = parseOsm(osmJson as {elements: unknown[]});
 
 const loadScript = (src: string) => new Promise<void>((ok, ko) => { const el = document.createElement('script'); el.src = src; el.onload = () => ok(); el.onerror = () => ko(new Error(src)); document.head.append(el); });
@@ -44,12 +49,6 @@ export async function compose(doc: PosterState, w = W, h = H, maps: CanvasImageS
   return cv;
 }
 
-/** Empreinte des pixels : la même formule que l'ancien contrôle (tests/references.py), pour la comparaison avec lui */
-export function fingerprint(cv: HTMLCanvasElement): number {
-  const d = cv.getContext('2d')!.getImageData(0, 0, cv.width, cv.height).data; let sum = 0;
-  for (let i = 0; i < d.length; i += 4) sum = (sum * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) % 1000000007;
-  return sum;
-}
 
 /** Ambiance appliquée à un état (même effet que applyAmbiance, src/features/presets.ts : thème, polices, papier, plis,
  *  repère, effets, ornements, gabarit) ; les textes et le lieu sont conservés */
@@ -80,9 +79,3 @@ export async function withIllustration(doc: PosterState): Promise<PosterState> {
   return d;
 }
 
-/** Empreinte SHA-256 (16 premiers chiffres hexadécimaux) des pixels RGBA d'un canevas */
-export async function sha256(cv: HTMLCanvasElement): Promise<string> {
-  const d = cv.getContext('2d')!.getImageData(0, 0, cv.width, cv.height).data;
-  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', d));
-  return [...h.slice(0, 8)].map(b => b.toString(16).padStart(2, '0')).join('');
-}

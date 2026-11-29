@@ -736,7 +736,7 @@ city-map-studio/
 │   └── evolution-overpass.md   # proposition : réintroduire le moteur Overpass, retiré en novembre 2026
 └── tests/                  # tests automatisés (§ 9)
     ├── node/               # Vitest sous Node : logique, instantanés de mise en page, garde-fous du site (layers.max : plafonds de la règle des couches)
-    ├── browser/            # Vitest en navigateur : rendu, 89 affiches de référence (refs/), gabarits × thèmes
+    ├── browser/            # Vitest en navigateur : rendu, 57 affiches de référence (refs/)
     ├── e2e/                # Playwright : dix parcours mobiles sur dist/ et le garde-fou CSP
     └── fixtures/           # données de test versionnées : osm.json (ville synthétique), wiki_blois.json
 ```
@@ -818,17 +818,17 @@ Une pyramide en trois étages, tous en TypeScript, sans Python (le retrait des 6
 | Étage | Outil | Dossier | Ce qui est vérifié | Durée |
 | :--- | :--- | :--- | :--- | :--- |
 | Base | Vitest sous Node (projet `node`) | `tests/node/` | Logique pure : `core/doc` (schéma, migrations, magasin, historique), `core/geo`, préférences, ordre des lignes, mesures, normalisation de l'état, prompts et GPX, fichiers d'export (PNG, PDF), **géométrie de chaque gabarit comparée à un instantané** (`layout.test.ts`, mesure de texte factice) ; garde-fous : règle des couches (`guards.test.ts`), budgets de poids, structure et CSP, liste du service worker, manifeste (`site.test.ts`, sur `dist/`) | quelques secondes |
-| Milieu | Vitest en navigateur, Chromium (projet `browser`) | `tests/browser/` | **Rendu** (`src/render`, appelé directement par `composeInto`, polices et ciel réels, ville de test `tests/fixtures/osm.json`) : les **89 affiches de référence** (`references.test.ts`) et les **176 combinaisons gabarit × thème** (`matrix.test.ts`) ; fenêtres modales, accord, socle DOM | environ 5 s |
+| Milieu | Vitest en navigateur, Chromium (projet `browser`) | `tests/browser/` | **Rendu** (`src/render`, appelé directement par `composeInto`, polices et ciel réels, ville de test `tests/fixtures/osm.json`) : les **57 affiches de référence** (`references.test.ts`) ; fenêtres modales, accord, socle DOM | environ 5 s |
 | Sommet | Playwright (`@playwright/test`) | `tests/e2e/` | **Dix parcours mobiles** (émulation de l'Appareil S2x : 412 × 892 px, densité 3,5, tactile) sur `dist/`, réseau coupé hors du site : 1 premier lancement et accord ; 2 recherche, lieu et gestes ; 3 ambiance, thème, police ; 4 textes et plaques ; 5 illustration (et onglets par type) ; 6 itinéraire GPX ; 7 export A4 et 10 × 15, PNG et PDF ; 8 Mes affiches et partage ; 9 annuler / rétablir après rechargement et migration `cms3.*` ; 10 hors ligne et mise à jour. Plus un garde-fou transversal (aucune violation de la CSP) | environ 30 s |
 
-* **Références d'image** : chaque affiche est composée par le chemin de l'export. Deux contrôles, sans aucune tolérance : l'**empreinte SHA-256** des pixels à 620 × 877 px (`tests/browser/refs/hashes.json`, la taille de l'ancien contrôle de parité) et la comparaison pixel à pixel d'un **PNG demi-taille** (310 × 439 px, `tests/browser/refs/*.png`, 8,8 Mo) qui montre l'écart à l'œil. Un changement visuel voulu : `npm run test:refs` régénère empreintes et images, relues dans la pull request. Les 89 affiches ont été comparées une à une, avant leur gel, à l'application construite : identiques.
+* **Références d'image** : une affiche par chemin de code du rendu (11 gabarits, 3 gabarits en paysage, 9 repères, 6 papiers, 11 effets, ornements, calques, textes, lieux, itinéraire, 2 thèmes, le format 10 × 15, une ambiance, 7 compositions illustrées). Thèmes, formats et ambiances sont des données : toutes leurs entrées sont vérifiées sous Node (`tests/node/catalog.test.ts`). Chaque affiche est composée par le chemin de l'export à sa taille de référence (petit côté 310 px, proportions du format et de l'orientation), puis comparée pixel à pixel, sans tolérance, à `tests/browser/refs/*.png` (4,8 Mo). Les références ne valent que pour le Chromium de l'image Docker de la CI (`mcr.microsoft.com/playwright:v1.65.1-noble`) ; changer de version est une pull request à part. Un changement visuel voulu : `npm run test:refs:docker` (ou la CI lancée à la main, option « refs »), images relues dans la pull request.
 * **Couverture** (`npm run coverage`, V8) : au moins 80 % des lignes de `src/core` et de `src/render`, chacun (seuils dans `vitest.config.ts`). Mesure du lot 3 : `core` 94,7 %, `render` 86,5 %.
 * **Réseau** : les parcours coupent tout accès hors du site (`tests/e2e/support.ts`) ; la recherche de lieu (Nominatim) est simulée dans le parcours qui l'utilise. Le moteur Fichier (`tests/fixtures/osm.json`, versionné) tient lieu de carte.
 * **Crochets de test** : les tests ouvrent la page avec `?test` (sinon `window.__cms` n'existe pas) ; `__cmsTestConfig` abaisse certains délais (géocodeur). Le service worker n'est pas enregistré pendant les tests, sauf avec `?test&sw` (parcours 10).
 * **Sous Node**, l'interface, la vue et le moteur cartographique (qui exigent un DOM) sont remplacés par des modules vides (`vitest.config.ts`) ; `tests/node/setup.ts` fournit `localStorage`, `location` et un `OffscreenCanvas` factice. Ce qui touche au DOM se teste en navigateur.
 * **Visibilité** : un parcours vérifie l'affichage réel d'un élément (`toBeVisible`), pas son attribut `hidden`. Beaucoup de réglages sont dans des sections repliées (`<details>`) : les parcours les ouvrent comme le ferait l'utilisateur.
 
-Commandes : `npm test` (types, construction, couverture, parcours : environ 45 s en local) ; `npm run test:node`, `npm run test:render`, `npm run test:e2e`, `npm run test:refs`. `CHROME=/chemin/vers/chrome` pilote un Chrome existant (la CI utilise celui de l'image `ubuntu-latest`, sans téléchargement).
+Commandes : `npm test` (types, construction, couverture, parcours : environ 45 s en local) ; `npm run test:node`, `npm run test:render`, `npm run test:e2e`, `npm run test:refs`. La CI tourne dans l'image Docker de Playwright (navigateur et bibliothèques fixés) ; `npm run test:refs:docker` régénère les références dans la même image.
 
 **CI** (`.github/workflows/tests.yml`) : types, construction, `npm run coverage`, `npm run test:e2e`, puis publication ; objectif et limite : 10 minutes.
 
@@ -841,7 +841,8 @@ Commandes : `npm test` (types, construction, couverture, parcours : environ 45 s
 | `node/illus.test.ts`, `route.test.ts`, `wiki.test.ts` | Contenus | Qualité d'impression, placement, retouches, prompts et pistes ; prompt d'itinéraire, `extractGpx`, contrôle de vraisemblance ; pistes Wikipédia (réponse validée, classement) |
 | `node/prefs.test.ts`, `cms.test.ts`, `order-text.test.ts`, `encode.test.ts` | Socle | Reprise des préférences `cms3.*` sans les effacer ; bus, version, mesures de performance ; ordre des lignes, dates, noms de fichier ; PNG avec `pHYs` et PDF d'une page |
 | `node/guards.test.ts`, `site.test.ts` | Garde-fous | Règle des couches dans les plafonds de `layers.max` ; budgets de poids (script ≤ 330 Ko, 125 Ko compressé…) ; aucun script ni style en ligne, CSP sans `unsafe-*` et limitée aux hôtes prévus ; liste `APP` de `sw.js` complète, version identique à celle de la page, manifeste |
-| `browser/references.test.ts`, `matrix.test.ts` | Rendu | 89 affiches et 176 combinaisons gabarit × thème identiques aux références |
+| `browser/references.test.ts` | Rendu | 57 affiches identiques aux références, au pixel près |
+| `node/catalog.test.ts` | Catalogue | Thèmes complets et valides ; réglages des 13 ambiances tous reconnus |
 | `browser/dialogs.test.ts`, `dom.test.ts` | Navigateur | Fenêtres modales (focus, Échap), écran d'attente, accord préalable ; `h`, sélecteurs, état, messages, chargement de script |
 | `e2e/01` à `10`, `e2e/transverse-csp.spec.ts` | Parcours | Voir § 9.1 |
 
@@ -873,4 +874,4 @@ Restent à valider (⏳), faute de pouvoir les automatiser :
 
 ### 9.4. Références d'image (#117, #118, #120)
 
-Entre deux portes, aucune validation manuelle : chaque pull request recompose les 89 affiches de `tests/browser/references.test.ts` et les compare, au pixel près, aux références versionnées (empreinte SHA-256 à 620 × 877 px, PNG demi-taille). Jusqu'au lot 2, la comparaison se faisait avec le site de la branche de base, reconstruit à chaque exécution (`tests/references.py`) ; au lot 3 les références ont été **figées** : elles ont d'abord été comparées une à une à l'application construite, puis versionnées, ce qui supprime la seconde construction de la CI. Le contrôle de parité avec la version classique, qui avait permis la bascule (#104), a été remplacé le 28/11/2026 ; la version classique, figée, n'est plus testée.
+Entre deux portes, aucune validation manuelle : chaque pull request recompose les 57 affiches de `tests/browser/references.test.ts` et les compare, au pixel près, aux références versionnées (`tests/browser/refs/*.png`), dans l'image Docker de Playwright fixée par la CI. Deux régimes : une refonte reste identique au pixel près ; un changement visuel voulu est déclaré dans la pull request, avec les images régénérées dans la même image Docker et relues.

@@ -24,7 +24,7 @@ Les sources (modules ES, en partie en TypeScript) passent par le build : `dist/`
 Une pyramide en TypeScript (Vitest sous Node et en navigateur, Playwright), sans Python :
 ```bash
 npm test               # types, construction, Vitest (couverture ≥ 80 % de core et render), dix parcours mobiles : environ 45 s
-npm run test:refs      # régénère les 89 affiches de référence après un changement visuel voulu
+npm run test:refs:docker  # régénère les 57 affiches de référence (image Docker de la CI) après un changement visuel voulu
 ```
 Le détail (organisation, références d'image, CI) est dans le [dossier technique, § 9](docs/dossier-technique.md#9-tests-et-critères-dacceptation).
 

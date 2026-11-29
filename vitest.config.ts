@@ -19,7 +19,7 @@ const stubDomLayers = {
   },
 };
 
-const chrome = process.env.CHROME || undefined;   // CI : Google Chrome de l'image (pas de téléchargement) ; sinon Chromium de Playwright
+const chrome = process.env.CHROME || undefined;   // par défaut : Chromium de Playwright (celui de l'image Docker en CI) ; CHROME : autre navigateur, pour essai local seulement
 
 export default defineConfig({
   test: {

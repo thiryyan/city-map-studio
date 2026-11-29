@@ -11,6 +11,11 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, closed]
   workflow_dispatch:
+    inputs:
+      refs:
+        description: "Régénérer les affiches de référence (artefact « references ») au lieu de tester"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -23,9 +28,13 @@ concurrency:
 jobs:
   e2e:
     # Pull request fermée : rien à tester, seule sa préversion est retirée (job publish)
-    if: github.event.action != 'closed'
+    if: github.event.action != 'closed' && !inputs.refs
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Navigateur et bibliothèques système fixés : image Docker de Playwright, même version que @playwright/test.
+    # Les affiches de référence ne valent que pour ce Chromium : changer de version est une PR à part qui les régénère.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,22 +42,19 @@ jobs:
           node-version: '22'
           cache: npm
       - name: Dépendances
-        run: |
-          npm ci --no-audit --no-fund
-          # Pas de « playwright install » (téléchargement de navigateurs) : on pilote le Google Chrome déjà présent sur l'image ubuntu-latest
-          echo "CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
-          google-chrome --version
+        run: npm ci --no-audit --no-fund
       - name: Types (TypeScript strict)
         run: npm run typecheck
-      # Site publié : dist/ (scripts réunis et minifiés, VERSION et liste APP de sw.js générées ; #102)
+      # Site publié : dist/ (scripts réunis et minifiés, VERSION et liste APP de sw.js générées)
       - name: Construction
         run: npm run build
-      # Vitest : Node (logique, garde-fous du site construit), navigateur (rendu, 89 affiches de référence), couverture ≥ 80 % de core et render
+      # Vitest : Node (logique, catalogue, garde-fous du site construit), navigateur (rendu, affiches de référence), couverture
       - name: Tests unitaires et de rendu, couverture
         run: npm run coverage
       # Playwright : dix parcours mobiles et le garde-fou CSP, sur dist/
       - name: Parcours de bout en bout
         run: npm run test:e2e
+      # En cas d'échec : captures, et images obtenues (tests/browser/refs/actual/ : nouvelles références si l'écart est voulu)
       - name: Captures d'écran (en cas d'échec)
         if: failure()
         uses: actions/upload-artifact@v4
@@ -59,6 +65,27 @@ jobs:
             playwright-report/
             tests/browser/refs/actual/
           if-no-files-found: ignore
+
+  # Régénération des affiches de référence dans la même image que les tests (lancement manuel, option « refs ») :
+  # l'artefact « references » remplace tests/browser/refs/, dans un commit relu dans la PR.
+  refs:
+    if: github.event_name == 'workflow_dispatch' && inputs.refs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:refs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: references
+          path: tests/browser/refs/*.png
 
   publish:
     needs: e2e

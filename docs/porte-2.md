@@ -9,7 +9,7 @@ La pull request porte la version `2.0.0-alpha.3` : la porte 2 n'est franchie qu'
 | :--- | :--- | :--- |
 | CI sous 10 minutes | `npm test` : environ 45 s en local ; temps de la CI à lire dans la pull request (limite du job : 10 minutes) | `.github/workflows/tests.yml` |
 | Couverture ≥ 80 % des lignes de `core` et `render` | Atteinte : `core` 94,7 %, `render` 86,5 % ; seuils appliqués par `npm run coverage` | `vitest.config.ts` |
-| Références identiques | 89 affiches comparées une à une à l'application construite avant leur gel : identiques | `tests/browser/refs/` |
+| Références identiques | 57 affiches, produites dans l'image Docker de la CI à partir de `src/` inchangé depuis le lot 2 | `tests/browser/refs/` |
 | Porte 2 franchie | **À faire** : liste ci-dessous | |
 
 ## À faire par le propriétaire
@@ -18,7 +18,6 @@ La pull request porte la version `2.0.0-alpha.3` : la porte 2 n'est franchie qu'
 2. **Un parcours complet** sur téléphone, sur la préversion `/pr-N/` : premier lancement, lieu, ambiance, textes, illustration, itinéraire, export A4 et 10 × 15, Mes affiches, annuler après rechargement, hors ligne.
 3. **Reports du lot 1** : migration testée sur vos données `cms3.*` réelles (ouvrir la préversion dans le navigateur où la version précédente a servi : affiche en cours et Mes affiches reprises ; les clés `cms3.*` restent) ; **décision** sur l'effacement des clés `cms3.*` (partagées avec les préversions : `src/core/prefs.ts`, `src/storage/migrate.ts`).
 4. **Report du lot 2** : export du moteur Vectoriel GPU (MapLibre) dans le Worker, confirmé par un parcours complet avec le réseau (accord donné, vraies tuiles) : aperçu, export A4 et 10 × 15. Ce chemin n'a pas de test automatique (les tuiles réelles ne sont pas simulées).
-5. **Références d'image** : si la CI affiche des écarts au premier passage (rasteriseur du Chrome de l'image), récupérer l'artefact `captures-et-images-obtenues` (`tests/browser/refs/actual/`), comparer aux références, puis `npm run test:refs` sur la machine de référence si l'écart est de rendu seulement (le dossier technique, § 9.1, décrit la procédure).
 
 ## Quand tout est validé : passer à `2.0.0`
 

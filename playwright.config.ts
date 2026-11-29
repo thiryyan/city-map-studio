@@ -1,6 +1,6 @@
 // Parcours de bout en bout (#120) : dix parcours mobiles sur le site publié (dist/), en émulation de l'« Appareil S2x »
 // (412 × 892, densité 3,5, tactile). Le réseau est coupé hors du site (tests/e2e/support.ts) : aucun service tiers.
-// CHROME : navigateur à piloter (CI : Google Chrome de l'image, sans téléchargement) ; sinon Chromium de Playwright.
+// Chromium de Playwright (CI : celui de l'image Docker mcr.microsoft.com/playwright, même version) ; CHROME : autre navigateur, essai local.
 import {defineConfig} from '@playwright/test';
 
 const PORT = Number(process.env.PORT || 4173);

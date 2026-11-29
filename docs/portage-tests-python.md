@@ -20,7 +20,7 @@ mobiles et un garde-fou CSP, sur `dist/`).
 | `csp.py` | Porté | `tests/node/site.test.ts` (structure, CSP) et `tests/e2e/transverse-csp.spec.ts` (aucune violation à l'exécution) |
 | `pwa.py` | Porté | `tests/node/site.test.ts` (liste `APP`, manifeste, version) et parcours 10 (service worker, mise à jour, hors ligne) |
 | `offline.py` | Partiel | parcours 10 (hors ligne, export) ; l'aperçu intégré dans une iframe et le diagnostic hors ligne ne sont plus testés |
-| `references.py` | Porté | `tests/browser/references.test.ts` (89 affiches, empreinte pleine taille et PNG demi-taille), `matrix.test.ts` (11 gabarits × 16 thèmes) |
+| `references.py` | Porté | `tests/browser/references.test.ts` (57 affiches, une par chemin de code) ; thèmes, formats et ambiances : `tests/node/catalog.test.ts` |
 | `worker.py` | Partiel | parcours 7 (export par le Worker : PNG, PDF, dimensions, résolution) ; le repli sans Worker, l'absence de tâche > 50 ms et le transfert des bitmaps ne sont plus testés |
 | `formats.py` | Partiel | parcours 7 (A4, 10 × 15, PNG, PDF) + `encode.test.ts` ; A3, 50 × 70 cm et les orientations ne sont plus exportés en test (leurs dimensions restent dans `geo.test.ts`) |
 | `welcome.py`, `consent.py` | Porté | parcours 1 |

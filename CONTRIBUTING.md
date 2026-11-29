@@ -39,17 +39,17 @@ Spécification complète : [`docs/dossier-technique.md`](docs/dossier-technique.
 
 ## Commandes
 ```bash
-npm ci                           # dépendances (Node 22) ; les navigateurs : celui de la machine (CHROME) ou « npx playwright install chromium »
+npm ci                           # dépendances (Node 22) ; navigateur : « npx playwright install chromium » (même version que la CI)
 npm run build                    # site publié dans dist/
 npm run dev                      # construit puis sert dist/ : http://localhost:8000 (relancer après chaque modification)
 npm run typecheck                # tsc : types de src/ (strict)
 npm test                         # types, construction, Vitest (Node et navigateur, couverture) et parcours Playwright, comme la CI
 npm run test:node                # Vitest sous Node seulement (quelques secondes)
-npm run test:render              # Vitest en navigateur : rendu et 89 affiches de référence
+npm run test:render              # Vitest en navigateur : rendu et 57 affiches de référence
 npm run test:e2e                 # les dix parcours Playwright, sur dist/ (construire d'abord)
-npm run test:refs                # régénère les affiches de référence (changement visuel voulu : relire les images dans la pull request)
+npm run test:refs:docker         # régénère les affiches de référence dans l'image Docker de la CI (changement visuel voulu : relire les images dans la pull request)
 ```
-Variable optionnelle `CHROME=/chemin/vers/chrome` pour utiliser un Chrome ou Chromium installé (la CI pilote celui de l'image, sans téléchargement). Le rôle et les critères de chaque test sont décrits dans le [catalogue des tests](docs/dossier-technique.md#92-catalogue-et-critères-d'acceptation).
+La CI tourne dans l'image Docker `mcr.microsoft.com/playwright:v1.65.1-noble` (même version que `@playwright/test`) : les affiches de référence ne valent que pour ce Chromium. Les comparer sur une autre machine peut donner des écarts sans défaut ; régénérer seulement avec `npm run test:refs:docker` ou le lancement manuel de la CI (option « refs », artefact `references`). Changer de version de Playwright est une pull request à part, qui régénère les références. `CHROME=/chemin/vers/chrome` reste possible pour un essai local. Le rôle et les critères de chaque test sont décrits dans le [catalogue des tests](docs/dossier-technique.md#92-catalogue-et-critères-d'acceptation).
 
 `tests/fixtures/osm.json` est une petite ville synthétique (fleuve à îles, rues de toutes les classes, parcs, 300 bâtiments) : le moteur Fichier des tests et des affiches de référence.
 
@@ -57,7 +57,8 @@ Variable optionnelle `CHROME=/chemin/vers/chrome` pour utiliser un Chrome ou Chr
 - Lancer `npm test` (types, construction, Vitest, parcours) : tout au vert, sans erreur de page ni violation de la CSP.
 - Les tests n'atteignent l'application que par `window.__cms`, `CMS` et la façade de test de `src/app/main.ts` (exposée en mode `?test` seulement) : le site construit n'a aucun nom global.
 - Les parcours ouvrent la page avec `?test` ; pour attendre une condition, utiliser `expect.poll` ou `page.waitForFunction` (Playwright pilote la page par le protocole DevTools : la CSP ne le gêne pas). Beaucoup de réglages sont dans des sections repliées : les ouvrir comme le ferait l'utilisateur.
-- Un changement visuel voulu : `npm run test:refs`, puis relire les images modifiées de `tests/browser/refs/` ; tout autre écart de rendu est un défaut.
+- Une affiche de référence par chemin de code du rendu (gabarit, repère, papier, effet, composition…), jamais une par valeur de catalogue : thèmes, formats et ambiances sont des données, vérifiées sous Node (`tests/node/catalog.test.ts`).
+- Une refonte reste identique au pixel près. Un changement visuel voulu est déclaré dans la pull request : `npm run test:refs:docker`, puis relire les images modifiées de `tests/browser/refs/` ; tout autre écart de rendu est un défaut.
 - Vérifier visuellement l'export avec le gabarit et le thème Souvenir (dossier, § 4.1 et 4.2).
 - Mettre à jour le dossier technique quand un comportement change, et le guide de l'utilisateur quand une commande, une option ou un libellé change.
 
