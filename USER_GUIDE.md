@@ -162,8 +162,7 @@ l'écran), **mi-hauteur** (par défaut) et **déplié** (réglages en grand, aff
 Par défaut, l'affiche est **en lecture** : rien n'y bouge, ni la carte, ni l'illustration, ni les textes, sur
 téléphone comme sur ordinateur. Un geste de défilement ou un clic ne la dérange donc jamais.
 
-Pour la modifier, touchez **Modifier** (crayon) dans la barre d'actions, ou touchez directement l'affiche (une
-invitation « Toucher pour modifier » le rappelle les premières fois). Le bouton devient **Terminer** : touchez-le
+Pour la modifier, touchez **Modifier** (crayon) dans la barre d'actions, ou touchez directement l'affiche. Le bouton devient **Terminer** : touchez-le
 pour revenir en lecture. Sur téléphone, le panneau se réduit pendant la modification.
 
 **Que déplacer ?** Pendant la modification, un sélecteur en bas de l'écran indique ce que vos doigts (ou la souris)
