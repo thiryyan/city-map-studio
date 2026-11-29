@@ -1,0 +1,68 @@
+// Parcours 5 : illustration : prompt, import d'une image, contrôle de qualité, cadrage par gestes (glisser, pincer), conservation.
+import {expect, openApp, tab, test, useFileEngine} from './support.js';
+
+/** PNG de 900 × 1270 px (dégradé et disque), produit dans la page */
+const makePng = (page: import('@playwright/test').Page) => page.evaluate(async () => {
+  const c = document.createElement('canvas'); c.width = 900; c.height = 1270; const x = c.getContext('2d')!;
+  const g = x.createLinearGradient(0, 0, 0, 1270); g.addColorStop(0, '#7FB2D6'); g.addColorStop(0.6, '#F3E2B3'); g.addColorStop(1, '#3F6B2A');
+  x.fillStyle = g; x.fillRect(0, 0, 900, 1270); x.fillStyle = '#8E3B2E'; x.beginPath(); x.arc(450, 640, 180, 0, 7); x.fill();
+  const b: Blob = await new Promise(r => c.toBlob(b => r(b!), 'image/png')); return [...new Uint8Array(await b.arrayBuffer())];
+});
+
+test('illustration : prompt, import, qualité, cadrage aux gestes, conservée après rechargement', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  await useFileEngine(page);
+  const st = <T,>(expr: string) => page.evaluate(`(()=>{const st=__cms.st; return ${expr}})()`) as Promise<T>;
+  const illus = () => st<number[]>('[st.illus.zoom, Math.round(st.illus.ox*1000)/1000, Math.round(st.illus.oy*1000)/1000]');
+
+  // Type d'affiche : Illustration ; le prompt à donner à une IA suit la ville et le format
+  await page.locator('#modeSeg [data-v=illus]').click();
+  await expect.poll(() => st('st.mode')).toBe('illus');
+  await tab(page, 'illus');
+  await expect(page.locator('#promptOut')).toHaveValue(/illustration de BLOIS/);
+  await page.locator('#langSeg [data-v=en]').click();
+  await expect(page.locator('#promptOut')).toHaveValue(/^ABSOLUTE RULE/);
+  await page.locator('#langSeg [data-v=fr]').click();
+
+  // Import de l'image : étape « Image », fichier PNG
+  await page.locator('#bToImage').click();
+  const png = Buffer.from(await makePng(page));
+  await page.locator('#illusIn').setInputFiles({name: 'blois.png', mimeType: 'image/png', buffer: png});
+  await page.waitForFunction(() => (window as any).CMS.illus.ready(), null, {timeout: 15000});
+  await expect(page.locator('#illusName')).toContainText('blois.png');
+  expect(await st('st.illus.img.w')).toBe(900); expect(await st('/^[0-9a-f]{64}$/.test(st.illus.img.ref)')).toBe(true);
+  await expect(page.locator('#illusQuality')).toBeVisible();
+
+  // Cadrage : Modification, glisser déplace l'image, pincer la rapetisse (30 % au plus petit)
+  await page.locator('#bEdit').tap();
+  await expect(page.locator('#illusFrame')).toBeVisible();
+  const p = (await page.locator('#poster').boundingBox())!, cx = p.x + p.width / 2, cy = p.y + p.height / 2;
+  await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + 60, cy, {steps: 8}); await page.mouse.up();
+  const moved = await illus(); expect(moved[1]).toBeGreaterThan(0.05); expect(moved[0]).toBe(100);
+  const pinch = (d0: number, f: number) => page.evaluate(([x, y, a, b]) => {
+    const P = document.getElementById('poster')!, ev = (t: string, id: number, px: number, py: number) => P.dispatchEvent(new PointerEvent(t, {pointerId: id, clientX: px, clientY: py, bubbles: true, isPrimary: id === 11, pointerType: 'touch', button: 0}));
+    ev('pointerdown', 11, x - a, y); ev('pointerdown', 12, x + a, y);
+    for (let i = 1; i <= 6; i++) { const d = a * (1 + (b - 1) * i / 6); ev('pointermove', 11, x - d, y); ev('pointermove', 12, x + d, y); }
+    ev('pointerup', 11, x - a * b, y); ev('pointerup', 12, x + a * b, y);
+  }, [cx, cy, d0, f]);
+  await pinch(60, 0.5);
+  await expect.poll(async () => (await illus())[0]).toBeLessThan(70);
+  await pinch(30, 0.2); await expect.poll(async () => (await illus())[0]).toBe(30);
+  await pinch(20, 12); await expect.poll(async () => (await illus())[0]).toBe(300);
+  await page.locator('#bEdit').tap();
+
+  // Carte + illustration : même image, composition « Haut / bas »
+  await page.locator('#modeSeg [data-v=mix]').click();
+  await tab(page, 'illus');
+  await page.locator('#illusStepSeg [data-v=compo]').click();   // la composition se choisit à l'étape « Composition »
+  await page.evaluate(() => (window as any).__cms.setSheet('full'));   // panneau déployé pour atteindre les choix
+  await page.locator('#compoSeg [data-v=hb]').click();
+  await expect.poll(() => st('[st.mode, st.mix.compo]')).toEqual(['mix', 'hb']);
+
+  // Rechargement : l'image revient de la mémoire de l'appareil (IndexedDB), sans la réimporter
+  await page.waitForTimeout(600);   // enregistrement différé de l'affiche
+  await page.reload();
+  await page.waitForFunction(() => (window as any).__cms?.st && (window as any).CMS.illus.ready(), null, {timeout: 20000});
+  expect(await st('[st.mode, st.illus.img.name]')).toEqual(['mix', 'blois.png']);
+  expect(pageErrors).toEqual([]);
+});

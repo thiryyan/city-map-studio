@@ -1,0 +1,58 @@
+// Parcours 4 : textes et plaques : saisie des lignes, affichage, taille, date, puis plaque (cartouche) du titre en mode Illustration.
+import {expect, openApp, tab, test, useFileEngine} from './support.js';
+
+test('textes : saisie, affichage, taille, date ; plaque du titre en mode Illustration', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  await useFileEngine(page);
+  const st = <T,>(expr: string) => page.evaluate(`(()=>{const st=__cms.st; return ${expr}})()`) as Promise<T>;
+  const label = () => page.locator('#cvOver').getAttribute('aria-label');
+
+  // Saisie : chaque champ met l'état à jour, et l'affiche (son libellé accessible) reprend le texte
+  await tab(page, 'textes');
+  await page.locator('input[data-k="texts.title"]').fill('Périgueux');
+  await page.locator('input[data-k="texts.subtitle"]').fill('Dordogne');
+  await page.locator('input[data-k="texts.dedication"]').fill('Pour toujours, ici et ailleurs');
+  await page.locator('input[data-k="texts.names"]').fill('Léa & Tom');
+  await page.locator('input[data-k="texts.date"]').fill('Le 1er juillet 2023');
+  expect(await st('[st.texts.title, st.texts.subtitle, st.texts.names, st.texts.date]')).toEqual(['Périgueux', 'Dordogne', 'Léa & Tom', 'Le 1er juillet 2023']);
+  await expect.poll(label).toContain('Périgueux');
+  expect(await label()).toContain('Léa & Tom');
+
+  // Afficher / masquer une ligne : le texte quitte l'affiche et revient
+  await page.locator('input[data-k="show.names"]').uncheck();
+  expect(await st('st.show.names')).toBe(false);
+  await expect.poll(label).not.toContain('Léa & Tom');
+  await page.locator('input[data-k="show.names"]').check();
+  await expect.poll(label).toContain('Léa & Tom');
+
+  // Le texte est dessiné à la composition : le titre et les noms sortent bien sur l'affiche
+  const drawn = await page.evaluate(async () => {
+    const seen: string[] = [], f = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (t: string, ...a: [number, number]) { seen.push(String(t)); return f.call(this, t, ...a); };
+    try { await (window as any).__cms.composePoster(310, 439); } finally { CanvasRenderingContext2D.prototype.fillText = f; }
+    return seen.join('|');
+  });
+  expect(drawn).toMatch(/p[ée]rigueux/i);
+  expect(drawn).toMatch(/l[ée]a & tom/i);
+
+  // Taille de tous les textes (curseur) : borne et enregistrée
+  await page.locator('#textMore > summary').click();
+  await page.locator('#sTsAll').fill('130');
+  await expect.poll(() => st('st.textScaleAll')).toBe(130);
+
+  // Date : la saisie libre est conservée telle quelle
+  expect(await st('st.texts.date')).toBe('Le 1er juillet 2023');
+
+  // Mode Illustration : le titre prend une plaque (cartouche) ; ses réglages de fond et de trait deviennent accessibles
+  await page.locator('#modeSeg [data-v=illus]').click();
+  await tab(page, 'textes');
+  await page.locator('#tDecoSeg button', {hasText: /cartouche/i}).first().click();
+  await expect.poll(() => st('st.illusText.deco.title')).toBe('cartouche');
+  await expect(page.locator('#bPlateOpts')).toBeVisible();
+  await page.locator('#bPlateOpts').click();
+  await page.locator('#plateLineSeg [data-v=double]').click();
+  await expect.poll(() => st('st.illusText.plate.line')).toBe('double');
+  await page.locator('#sPlateAlpha').fill('0.5');
+  await expect.poll(() => st('st.illusText.plate.alpha')).toBeCloseTo(0.5, 1);
+  expect(pageErrors).toEqual([]);
+});

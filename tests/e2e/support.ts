@@ -1,0 +1,55 @@
+// Aides communes des parcours : réseau coupé hors du site, préférences de départ, accès à l'état par la façade de test.
+import {expect, test as base, type Page, type Route} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+
+export const OSM = readFileSync(new URL('../fixtures/osm.json', import.meta.url), 'utf8');
+
+/** Réponse type de Nominatim (recherche de lieu) : Blois */
+export const BLOIS = [{lat: '47.5861', lon: '1.3359', name: 'Blois', display_name: 'Blois, Loir-et-Cher, Centre-Val de Loire, France', type: 'city', importance: 0.7}];
+
+type Fixtures = {
+  /** Hôtes tiers contactés (requêtes refusées) : doit rester vide tant que l'accord n'est pas donné */
+  external: string[];
+  /** Erreurs de page : doit rester vide à la fin de chaque parcours */
+  pageErrors: string[];
+};
+
+export const test = base.extend<Fixtures>({
+  external: async ({page}, use) => {
+    const hosts: string[] = [];
+    await page.route('**/*', (route: Route) => {
+      const u = new URL(route.request().url());
+      if (u.hostname === '127.0.0.1' || u.protocol === 'data:' || u.protocol === 'blob:') return route.continue();
+      hosts.push(u.hostname); return route.abort();
+    });
+    await use(hosts);
+  },
+  pageErrors: async ({page}, use) => {
+    const errs: string[] = []; page.on('pageerror', e => errs.push(String(e)));
+    await use(errs);
+    expect(errs, 'aucune erreur de page').toEqual([]);
+  },
+});
+export {expect};
+
+/** Préférences posées avant le chargement : accord donné et/ou proposition d'ambiance déjà vue */
+export async function prefs(page: Page, p: {consent?: boolean; welcomed?: boolean} = {}) {
+  await page.addInitScript(({consent, welcomed}) => {
+    try { if (consent) localStorage.setItem('cms:consent', '1'); if (welcomed) localStorage.setItem('cms:welcomed', '1'); } catch { /* stockage indisponible */ }
+  }, p);
+}
+/** Ouvre l'application (mode test : façade `__cms`) et attend l'aperçu */
+export async function openApp(page: Page, p: {consent?: boolean; welcomed?: boolean; hash?: string} = {}) {
+  await prefs(page, p);
+  await page.goto('/index.html?test' + (p.hash || ''));
+  await page.waitForFunction(() => !!(window as any).__cms?.st && document.getElementById('poster'), null, {timeout: 20000});
+}
+/** Moteur Fichier : la ville de test (tests/fixtures/osm.json), sans réseau */
+export async function useFileEngine(page: Page) {
+  await page.evaluate(osm => { const c = (window as any).__cms; c.setEngine('file', true); c.importText(osm, 'osm.json'); }, OSM);
+  await page.waitForFunction(() => !!(window as any).__cms.osmData, null, {timeout: 10000});
+}
+/** Lit une valeur de l'état de l'affiche */
+export const state = <T = unknown>(page: Page, expr: string) => page.evaluate(`(()=>{ const st=__cms.st; return ${expr}; })()`) as Promise<T>;
+/** Page mobile : la feuille de réglages pleine hauteur, onglet donné */
+export const tab = async (page: Page, name: string) => { await page.locator(`#tabs [data-tab=${name}]`).click(); };

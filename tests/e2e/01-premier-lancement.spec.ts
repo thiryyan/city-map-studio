@@ -1,0 +1,58 @@
+// Parcours 1 : premier lancement et accord (RGPD) : aucune requête tierce avant l'accord, puis choix d'une ambiance.
+import {expect, openApp, test} from './support.js';
+
+test('premier lancement : accord seul d\'abord, puis ambiance, annulation, mémorisation', async ({page, external, pageErrors}) => {
+  await openApp(page);
+  // La demande d'accord est la seule fenêtre ouverte ; rien n'a été demandé à un tiers
+  await expect(page.locator('dialog[open]')).toHaveCount(1);
+  await expect(page.locator('#consent')).toHaveClass(/show/);
+  expect(external, 'aucune requête tierce avant l\'accord').toEqual([]);
+  await expect(page.locator('#welStrip')).toBeHidden();
+
+  // « Travailler hors ligne » : demande fermée, moteur Fichier, état signalé en orange
+  await page.locator('#bConsentFile').click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  expect(await page.evaluate(() => (window as any).__cms.st.engine)).toBe('file');
+  await expect(page.locator('#stDot')).toHaveClass(/wait/);
+  expect(external).toEqual([]);
+
+  // Proposition d'ambiance : 13 vignettes distinctes, dans le panneau, sous l'affiche
+  await expect(page.locator('#welStrip')).toBeVisible();
+  await expect(page.locator('#welAmb button')).toHaveCount(13);
+  const distinct = await page.evaluate(() => new Set([...document.querySelectorAll<HTMLCanvasElement>('#welAmb canvas')].map(c => c.toDataURL())).size);
+  expect(distinct).toBe(13);
+  expect(await page.evaluate(() => !!document.getElementById('welStrip')!.closest('#panel'))).toBe(true);
+
+  // Choisir une ambiance l'applique, la marque, la mémorise ; « Annuler » revient au départ
+  await page.locator('#welAmb [data-v=naissance]').click();
+  await expect.poll(() => page.evaluate(() => { const s = (window as any).__cms.st; return [s.theme, s.layout, s.markerStyle]; })).toEqual(['sauge', 'arch', 'feet']);
+  await expect(page.locator('#welAmb [data-v=naissance]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => localStorage.getItem('cms:welcomed'))).toBe('1');
+  await page.locator('#bUndo').click();
+  await expect.poll(() => page.evaluate(() => (window as any).__cms.st.layout)).toBe('souvenir');
+
+  // Fermer la proposition ; au rechargement, plus de proposition (l'accord, lui, est redemandé hors ligne)
+  await page.locator('#welClose').click();
+  await expect(page.locator('#welStrip')).toBeHidden();
+  await page.reload();
+  if (await page.locator('#consent.show').isVisible({timeout: 3000}).catch(() => false)) await page.locator('#bConsentFile').click();
+  await expect(page.locator('#welStrip')).toBeHidden();
+  expect(pageErrors).toEqual([]);
+});
+
+test('accord donné : mémorisé après rechargement, retirable', async ({page, external}) => {
+  await openApp(page, {welcomed: true});
+  await page.locator('#bConsentYes').click();
+  await expect(page.locator('#consent')).not.toHaveClass(/show/);
+  expect(await page.evaluate(() => (window as any).__cms.consent)).toBe(true);
+  await expect.poll(() => [...new Set(external)], {message: 'la carte contacte alors OpenFreeMap'}).toContain('tiles.openfreemap.org');
+  await page.reload();
+  await expect(page.locator('#consent')).not.toHaveClass(/show/);
+  external.length = 0;
+  await page.locator('#adv > summary').click();   // Lieu › Avancé
+  await page.locator('#consentInfo button').click();   // « Retirer l'accord » recharge la page
+  await expect(page.locator('#consent')).toHaveClass(/show/);
+  external.length = 0;   // requêtes encore en vol de la page quittée
+  await page.waitForTimeout(1500);
+  expect(external, 'après retrait : plus aucune requête tierce').toEqual([]);
+});
