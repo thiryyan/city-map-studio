@@ -86,6 +86,11 @@ export function addPlace(): string | null {
   const a = active.peek(), s = seriesNow.peek(); if (!a || !s) return null;
   try { const r = addItem(s, a.itemId); change(r.series); openItem(r.id); return r.id; } catch (e) { fail(e); return null; }
 }
+/** « Enregistrer la Série » : écrit tout de suite la Série ouverte (elle s'enregistre aussi à chaque geste) et le confirme */
+export async function saveSeriesNow(): Promise<void> {
+  const s = seriesNow.peek(); if (!s) return;
+  try { await putSeries(s); refresh(); toast(`Série « ${s.name} » enregistrée dans ce navigateur`); } catch (e) { fail(e); }
+}
 /** Retire l'affiche ; si elle est ouverte, la précédente (ou la suivante) l'est à sa place */
 export function removePlace(itemId: string): void {
   const a = active.peek(), s = seriesNow.peek(); if (!a || !s) return;

@@ -239,8 +239,9 @@ moins 15.
 
 ### 4.3. Villes proposées
 
-Six villes sont proposées en un toucher : **Blois** (par défaut), **Paris**, **Venise**, **New York**, **Bordeaux**
-et **Périgueux**. Le titre et le sous-titre de l'affiche sont remplis en même temps. Sous le titre « Villes »,
+Les villes et le cadrage (zoom) forment une même section, **Villes et cadrage**, tout comme le **Lieu de rencontre** : chacune se replie d'un toucher sur son titre, et ce choix est mémorisé par appareil. Dans **L'allure**, **Variantes** et **Ambiances** se replient de la même façon (repliée, la grille de Variantes ne se calcule pas).
+
+Trois villes sont proposées en un toucher : **Blois** (par défaut), **Périgueux** et **Fontainebleau**. Le titre et le sous-titre de l'affiche sont remplis en même temps. Sous le titre « Villes »,
 l'application indique la ville affichée (la plus proche du centre, à 5 km au plus, parmi les villes proposées et
 celles choisies par la recherche, ou « Autre lieu ») et ses coordonnées ; une ville proposée affichée est mise en
 surbrillance. Le lieu de rencontre indique de même la ville du repère. Les villes choisies par la recherche sont
@@ -929,7 +930,7 @@ Noms des fichiers : `affiche-carte-blois-300dpi.png` en A4, `affiche-carte-blois
 
 ### 10.7. Séries : « Les villes de notre vie »
 
-Une **Série** réunit 3 à 6 affiches (12 au plus) au style commun : seuls les lieux, les textes et les dates changent. Dans **L'objet › Séries** : **Créer une Série à partir de cette affiche** (son style devient le style commun), puis **Ajouter un lieu** (recherche, puis titre et date). La liste montre les affiches en vignettes ; **↑ ↓** les réordonnent, **✕** en retire une, un toucher l'ouvre dans les quatre étapes. Une barre en tête du panneau rappelle la Série ouverte : un réglage de **style** (thème, gabarit, polices, effets, format…) s'applique à **toute la Série** (« Ce réglage change les N affiches de la Série »), un réglage de **lieu ou de texte** à **cette affiche seule**. **Exporter la Série** produit un fichier par affiche (`serie-<nom>-<n>-<ville>.png`, 10 × 15 cm ou A4, PNG ou PDF), avec la progression « 3 / 6 » et un bouton **Annuler** ; **En une archive .zip** les réunit en un seul fichier (utile si le téléphone demande d'autoriser plusieurs téléchargements). **Enregistrer la configuration** écrit un fichier relu par **Importer une Série** (pas de lien partagé : trop long). **Quitter** rend l'affiche que vous aviez avant la Série. Annuler / rétablir suivent l'affiche ouverte.
+Une **Série** réunit 3 à 6 affiches (12 au plus) au style commun : seuls les lieux, les textes et les dates changent. Dans **L'objet › Séries** : **Créer une Série à partir de cette affiche** (son style devient le style commun), puis **Ajouter un lieu** (recherche, puis titre et date). La liste montre les affiches en vignettes ; **↑ ↓** les réordonnent, **✕** en retire une, un toucher l'ouvre dans les quatre étapes. Une barre en tête du panneau rappelle la Série ouverte : un réglage de **style** (thème, gabarit, polices, effets, format…) s'applique à **toute la Série** (« Ce réglage change les N affiches de la Série »), un réglage de **lieu ou de texte** à **cette affiche seule**. **Exporter la Série** produit un fichier par affiche (`serie-<nom>-<n>-<ville>.png`, 10 × 15 cm ou A4, PNG ou PDF), avec la progression « 3 / 6 » et un bouton **Annuler** ; **En une archive .zip** les réunit en un seul fichier (utile si le téléphone demande d'autoriser plusieurs téléchargements). **Enregistrer la Série** l'écrit tout de suite dans ce navigateur (elle s'enregistre aussi à chaque modification) ; **Télécharger le fichier** produit un fichier relu par **Importer une Série** (pas de lien partagé : trop long). **Quitter** rend l'affiche que vous aviez avant la Série. Annuler / rétablir suivent l'affiche ouverte.
 
 ---
 

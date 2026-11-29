@@ -134,11 +134,8 @@ const MARKER_COLORS = [['Or','#C5A059'],['Rouge','#D0312D'],['Noir','#111111'],[
 
 const PRESETS: [string, number, number, number, string, string][] = [
   ['Blois · Loire',47.5861,1.3359,14,'Blois','Val de Loire • France'],
-  ['Paris · Seine',48.8566,2.3470,13.6,'Paris','Île-de-France • France'],
-  ['Venise · Lagune',45.4380,12.3300,13.6,'Venezia','Vénétie • Italie'],
-  ['New York',40.7580,-73.9855,13.2,'New York','Manhattan • USA'],
-  ['Bordeaux · Garonne',44.8410,-0.5700,13.6,'Bordeaux','Gironde • France'],
-  ['Périgueux · Isle',45.1843,0.7215,14,'Périgueux','Périgord • France']
+  ['Périgueux · Isle',45.1843,0.7215,14,'Périgueux','Périgord • France'],
+  ['Fontainebleau · Forêt',48.4047,2.7016,14,'Fontainebleau','Île-de-France • France']
 ];
 
 // Hiérarchie routière (largeur de base en px pour un cadre de 800 px)

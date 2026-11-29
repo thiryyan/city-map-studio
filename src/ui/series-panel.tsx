@@ -9,7 +9,7 @@ import {useEffect, useRef, useState} from 'preact/hooks';
 import {signal} from '@preact/signals';
 import {orderedItems, posterOf, SERIES_MAX_ITEMS, type Series} from '../core/doc/series.js';
 import {startThumbs, thumbSize, type GridRun} from '../features/variants-grid.js';
-import {active, createFromCurrent, exportConfig, importConfig, leaveSeries, movePlace, notice, openItem, openSeries, removePlace, removeSeries, renameCurrent, seriesList, seriesNow} from '../features/series-session.js';
+import {active, createFromCurrent, exportConfig, importConfig, leaveSeries, movePlace, notice, openItem, openSeries, removePlace, removeSeries, renameCurrent, saveSeriesNow, seriesList, seriesNow} from '../features/series-session.js';
 import {cancelExport, exportSeries, progress} from '../features/series-export.js';
 import {getSeries} from '../storage/series.js';
 import {holdWorker} from '../view/export-worker.js';
@@ -78,7 +78,9 @@ function Open({s}: {s: Series}) {
       <button type="button" class="btn" id="series-cancel" onClick={cancelExport}>Annuler</button></div>
       : <div class="row"><button type="button" class="btn pri grow" id="series-export" onClick={() => { void exportSeries('files'); }}>Exporter la Série</button>
         <button type="button" class="btn grow" id="series-export-zip" onClick={() => { void exportSeries('zip'); }}>En une archive .zip</button></div>}
-    <div class="row mt8"><button type="button" class="btn grow" id="series-config" onClick={() => exportConfig(s)}>Enregistrer la configuration</button>
+    <button type="button" class="btn pri wide mt8" id="series-save" onClick={() => { void saveSeriesNow(); }}>Enregistrer la Série</button>
+    <p class="hint">La Série s'enregistre aussi à chaque modification, dans ce navigateur.</p>
+    <div class="row mt8"><button type="button" class="btn grow" id="series-config" onClick={() => exportConfig(s)}>Télécharger le fichier</button>
       <button type="button" class="btn grow" id="series-leave" onClick={() => { void leaveSeries(); }}>Quitter la Série</button></div>
   </>;
 }

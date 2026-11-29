@@ -13,12 +13,15 @@ import {generateVariants, VARIANT_COUNT, type Variant} from '../features/variant
 import {startGrid, thumbSize, warmVariants, type GridRun, type GridStats} from '../features/variants-grid.js';
 import {holdWorker} from '../view/export-worker.js';
 import {step} from './state.js';
+import {Fold} from './components/section.js';
 
 /** Tirage courant (0, 1, 2…) ; un nouveau tirage donne d'autres variantes du même document */
 const seed = signal(0);
 const variants = signal<Variant[]>([]);
 const bitmaps = signal<(ImageBitmap | null)[]>(Array(VARIANT_COUNT).fill(null));
 const state = signal<'idle' | 'loading' | 'done' | 'blocked'>('idle');
+/** Section dépliée ? (repliée, la grille ne se calcule pas : ni carte GPU ni Worker) */
+const unfolded = signal(true);
 /** Dernière mesure (page de mesures, parcours de test) */
 export const lastGrid: {stats: GridStats | null} = {stats: null};
 
@@ -94,7 +97,7 @@ function GridNote() {
 
 /** Section « Variantes » en tête de l'étape L'allure */
 function VariantsSection() {
-  const active = step.value === 'look', rev = revision.value, sd = seed.value;
+  const active = step.value === 'look' && unfolded.value, rev = revision.value, sd = seed.value;
   useEffect(() => {
     if (!active) { cancelGrid(); holdWorker(false); return; }
     holdWorker(true);
@@ -107,13 +110,12 @@ function VariantsSection() {
     if (!run) warmVariants(doc, variants.value);
     return () => clearTimeout(t);
   }, [active, rev, sd]);
-  return <section class="block" id="variants-section" aria-labelledby="variants-title">
-    <div class="vhead"><h3 id="variants-title">Variantes</h3>
+  return <Fold id="fold-variants" headId="variants-title" title="Variantes" defaultOpen onToggle={o => { unfolded.value = o; }}>
+    <div class="vhead"><p class="hint">Neuf affiches tirées de la vôtre : un toucher pour adopter celle qui vous plaît, « Annuler » pour revenir.</p>
       <button type="button" class="btn sm" id="variants-more" onClick={() => { seed.value++; }}>Autres variantes</button></div>
-    <p class="hint">Neuf affiches tirées de la vôtre : un toucher pour adopter celle qui vous plaît, « Annuler » pour revenir.</p>
     <VariantGrid />
     <GridNote />
-  </section>;
+  </Fold>;
 }
 
 /** Monte la section dans l'emplacement réservé de l'étape L'allure */

@@ -105,6 +105,10 @@ test('Série : créer, ajouter deux lieux, style commun, titre d\'une seule affi
   const file = JSON.parse(readFileSync((await cfg.path())!, 'utf8'));
   expect(file.format).toBe('city-map-studio/serie'); expect(file.series.items).toHaveLength(3); expect(file.series.shared.style.theme).toBe('night');
 
+  // Enregistrer la Série : bouton explicite, confirmé
+  await page.locator('#series-save').click();
+  await expect(page.locator('#toast')).toContainText('Série « Nos villes » enregistrée');
+
   // Quitter : l'affiche d'origine (Blois, thème d'origine) est reprise
   await page.locator('#series-leave').click();
   await expect(page.locator('#series-bar')).toHaveCount(0);
