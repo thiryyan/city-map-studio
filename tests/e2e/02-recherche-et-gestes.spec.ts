@@ -47,7 +47,7 @@ test('gestes : Lecture protégée, Modification, glisser, zoomer, poser le repè
   await expect(page.locator('#btn-edit-text')).toHaveText('Modifier');
   const c0 = await st('JSON.stringify(st.places.center)'), z0 = await st('st.places.zoom');
   // Modification : sélecteur « Carte / Repère » visible, verrou levé
-  await page.locator('#btn-edit').tap();
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^(Modifier|Terminer)/}).tap();
   await expect(page.locator('#btn-edit-text')).toHaveText('Terminer'); await expect(page.locator('#shield')).toBeHidden(); await expect(page.locator('#intent-bar')).toBeVisible();
   expect(await page.evaluate(() => [...document.querySelectorAll('#intent-seg button:not([hidden])')].map(b => (b as HTMLElement).dataset.v))).toEqual(['map', 'mark']);
   // Glisser avec la souris sur la fenêtre de la carte : le centre bouge
@@ -64,7 +64,7 @@ test('gestes : Lecture protégée, Modification, glisser, zoomer, poser le repè
   await expect.poll(() => st('JSON.stringify(st.places.marker)')).not.toBe(m0);
   expect(await page.evaluate(() => { const u = (window as any).__cms.ui; return [u.framing, u.placing]; })).toEqual([true, false]);
   // Terminer : retour en Lecture
-  await page.locator('#btn-edit').tap();
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^(Modifier|Terminer)/}).tap();
   await expect(page.locator('#shield')).toBeVisible();
   expect(pageErrors).toEqual([]);
 });

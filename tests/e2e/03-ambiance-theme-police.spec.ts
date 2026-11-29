@@ -45,11 +45,11 @@ test('ambiance, thème et police changent l\'affiche et s\'annulent', async ({pa
 
   // Annuler ×N : retour à l'état de départ, affiche identique
   for (let i = 0; i < 12 && await st<string>('JSON.stringify([st.style.theme, st.style.typography.font, st.style.layout])') !== start; i++) {
-    await page.locator('#btn-undo').click(); await page.waitForTimeout(150);
+    await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'}).click(); await page.waitForTimeout(150);
   }
   expect(await st('JSON.stringify([st.style.theme, st.style.typography.font, st.style.layout])')).toBe(start);
   expect(await poster(page)).toBe(p0);
-  await expect(page.locator('#btn-redo')).toBeEnabled();
+  await expect(page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Rétablir'})).toBeEnabled();
 
   // Vignettes des sélecteurs (ambiances, gabarits) dessinées à l'affichage de l'étape ; repères à l'étape Le lieu
   await tab(page, 'look');
@@ -75,7 +75,7 @@ test('ambiance, thème et police changent l\'affiche et s\'annulent', async ({pa
 
   // Inspecteur : en Modifier, un toucher court sur le titre ouvre L'histoire, section Titre (champ du titre au focus)
   await tab(page, 'object');
-  await page.locator('#btn-edit').click(); await page.waitForTimeout(600);   // le panneau se réduit, l'affiche s'agrandit
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^(Modifier|Terminer)/}).click(); await page.waitForTimeout(600);   // le panneau se réduit, l'affiche s'agrandit
   const at = await page.evaluate(() => {
     const e = (window as any).__cms.journal.find((x: any) => x.kind === 'title'), cv = document.getElementById('cv-over') as HTMLCanvasElement, r = document.getElementById('poster')!.getBoundingClientRect();
     return {x: r.left + (e.bbox.x1 + e.bbox.x2) / 2 * r.width / cv.width, y: r.top + (e.bbox.y1 + e.bbox.y2) / 2 * r.height / cv.height, section: e.section};

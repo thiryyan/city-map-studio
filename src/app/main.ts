@@ -41,7 +41,7 @@ import {mountAbout} from '../ui/about.js';
 import {mountDialogContents} from '../ui/dialog-contents.js';
 import {mountImageColors} from '../ui/image-colors.js';
 import {bindFields} from '../ui/field.js';
-import {entryAt, initInspector} from '../ui/inspector.js';
+import {entryAt, initInspector, inspect, TARGETS} from '../ui/inspector.js';
 import {journalEntries} from '../core/journal.js';
 import '../ui/illustration.js';
 import '../features/export.js';
@@ -125,7 +125,7 @@ async function boot(){
   if(!(ok && ui.engine==='maplibre' && consent)) requestAnimationFrame(()=>perf.ready(ui.engine==='file'?'moteur Fichier':'aperçu sans carte'));
   perf.watchFrames($('slot')); perfPanel.init();
   pwa.install();
-  if(TEST_HOOKS) window.__cms={get journal(){return journalEntries.value},entryAt,illusReady:ready,perfText:perfPanel.text,saved:savedCurrent,savedList,get mlMap(){return mlMap},buildStyle,hatchTile,get welcomeDone(){return welcomeDone},get ui(){return ui},setLayout,setOrient,setFormat,setFileType,setDedWrap,exportSpec,exportInWorker,exportOnPage,workerAvailable,variantsTrial,composeInto,dedLines,renderMaplibreOffscreen,set glMaxTest(v: number){setGlMaxTest(v)},applyAmbiance,applyOccasion,setActivePlace,parseGpx,fitRoute,encodeShare,decodeShare,altAz,skyTime,contrast,THEMES,FONTS,AMBIANCES,composePoster,posterDims,saveCurrent,loadSaves,restoreSave,importConfigFile,applyConfig,textureBase,placeAt,addPlace,undo,redo,get hist(){return hist},frDate,isoFromFr,showTab,setSheet,setFraming,doc:rawDoc,drawPoster,dms,geom,parseOsm,stitch,setEngine,exportPoster,importText,runDiagnostics,ENV,get osmData(){return osmData},get mlLib(){return mlLib},parseCoords,get consent(){return consent},resetAll,pwa};
+  if(TEST_HOOKS) window.__cms={get journal(){return journalEntries.value},entryAt,inspect,TARGETS,illusReady:ready,perfText:perfPanel.text,saved:savedCurrent,savedList,get mlMap(){return mlMap},buildStyle,hatchTile,get welcomeDone(){return welcomeDone},get ui(){return ui},setLayout,setOrient,setFormat,setFileType,setDedWrap,exportSpec,exportInWorker,exportOnPage,workerAvailable,variantsTrial,composeInto,dedLines,renderMaplibreOffscreen,set glMaxTest(v: number){setGlMaxTest(v)},applyAmbiance,applyOccasion,setActivePlace,parseGpx,fitRoute,encodeShare,decodeShare,altAz,skyTime,contrast,THEMES,FONTS,AMBIANCES,composePoster,posterDims,saveCurrent,loadSaves,restoreSave,importConfigFile,applyConfig,textureBase,placeAt,addPlace,undo,redo,get hist(){return hist},frDate,isoFromFr,showTab,setSheet,setFraming,doc:rawDoc,drawPoster,dms,geom,parseOsm,stitch,setEngine,exportPoster,importText,runDiagnostics,ENV,get osmData(){return osmData},get mlLib(){return mlLib},parseCoords,get consent(){return consent},resetAll,pwa};
   // Façade de test (#102, lot 4b) : les noms que les tests utilisent directement, exposés sur window en mode ?test
   // seulement. Le site construit n'a plus aucun nom global (script enveloppé dans une fonction) : cette liste est la
   // seule dépendance des tests envers la portée de l'application, et suivra la conversion en modules ES.

@@ -8,7 +8,7 @@ test('annuler et rétablir survivent à un rechargement', async ({page, pageErro
   const st = <T,>(expr: string) => page.evaluate(`(()=>{const st=__cms.doc; return ${expr}})()`) as Promise<T>;
 
   // Au départ : rien à annuler ni à rétablir
-  await expect(page.locator('#btn-undo')).toBeDisabled(); await expect(page.locator('#btn-redo')).toBeDisabled();
+  await expect(page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'})).toBeDisabled(); await expect(page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Rétablir'})).toBeDisabled();
 
   // Trois réglages successifs, chacun une étape d'historique
   await tab(page, 'look');
@@ -17,29 +17,29 @@ test('annuler et rétablir survivent à un rechargement', async ({page, pageErro
   await page.waitForTimeout(1700);   // l'ambiance fige son étape, puis un temps de calme (1,5 s) absorbe les recentrages de la carte
   await tab(page, 'story'); await page.locator('input[data-k="texts.title"]').fill('Tours'); await page.waitForTimeout(500);
   await page.locator('input[data-k="texts.subtitle"]').fill('Indre-et-Loire'); await page.waitForTimeout(500);
-  await expect(page.locator('#btn-undo')).toBeEnabled();
+  await expect(page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'})).toBeEnabled();
 
   // Annuler deux fois : le sous-titre, puis le titre, reviennent
-  await page.locator('#btn-undo').click();
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'}).click();
   await expect.poll(() => st('st.texts.subtitle')).toBe('Val de Loire • France');
-  await page.locator('#btn-undo').click();
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'}).click();
   await expect.poll(() => st('st.texts.title')).toBe('Blois');
   expect(await st('st.style.theme')).toBe('neon');                // l'ambiance, elle, est conservée
-  await expect(page.locator('#btn-redo')).toBeEnabled();
+  await expect(page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Rétablir'})).toBeEnabled();
 
   // Rechargement : l'affiche, l'historique et le bouton Rétablir sont repris
   await page.waitForTimeout(600);   // enregistrement différé
   await page.reload(); await page.waitForFunction(() => (window as any).__cms?.doc);
-  await expect(page.locator('#btn-undo')).toBeEnabled(); await expect(page.locator('#btn-redo')).toBeEnabled();
+  await expect(page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'})).toBeEnabled(); await expect(page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Rétablir'})).toBeEnabled();
   expect(await st('[st.texts.title, st.style.theme]')).toEqual(['Blois', 'neon']);
 
   // Rétablir puis annuler encore, après rechargement
-  await page.locator('#btn-redo').click();
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Rétablir'}).click();
   await expect.poll(() => st('st.texts.title')).toBe('Tours');
-  await page.locator('#btn-undo').click();
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'}).click();
   await expect.poll(() => st('st.texts.title')).toBe('Blois');
   // Annuler jusqu'au bout : retour à l'ambiance de départ
-  for (let i = 0; i < 5 && await page.locator('#btn-undo').isEnabled(); i++) { await page.locator('#btn-undo').click(); await page.waitForTimeout(200); }
+  for (let i = 0; i < 5 && await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'}).isEnabled(); i++) { await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'}).click(); await page.waitForTimeout(200); }
   expect(await st('st.style.theme')).toBe('souvenir');
   expect(pageErrors).toEqual([]);
 });
@@ -110,7 +110,7 @@ test('migration de la base v1 (2.0.0) : affiches, Mes affiches, historique ; cop
   expect(db.hist).toContain(db.id);   // un historique par affiche, sous l'identifiant de l'affiche en cours
   const copy = db.legacy.find((x: any) => x.documents);
   expect(copy.documents.current.poster.texts.title).toBe('Courante v1'); expect(copy.documents.saves.list).toHaveLength(2);   // copie brute de la base v1
-  await page.locator('#btn-undo').click();
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'}).click();
   await expect.poll(() => ev('__cms.doc.texts.title')).toBe('Avant v1');   // Annuler reprend l'historique migré
   expect(pageErrors).toEqual([]);
 });

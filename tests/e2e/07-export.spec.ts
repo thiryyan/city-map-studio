@@ -17,7 +17,7 @@ for (const f of FORMATS) for (const type of ['png', 'pdf'] as const) {
     await expect(page.locator('#export-dims')).toContainText(`${f.w} × ${f.h} px`);
     await expect(page.locator('#export-dpi')).toContainText('300 DPI');
 
-    const [download] = await Promise.all([page.waitForEvent('download', {timeout: 60000}), page.locator('#btn-export').click()]);
+    const [download] = await Promise.all([page.waitForEvent('download', {timeout: 60000}), page.getByRole('button', {name: /^Exporter l.affiche HD\s+·/}).click()]);
     expect(download.suggestedFilename()).toMatch(new RegExp(`^.*blois.*\\.${type}$`, 'i'));
     const bytes = readFileSync((await download.path())!);
 

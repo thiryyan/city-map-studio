@@ -19,7 +19,7 @@ test('aperçu au mur : mur, cadre et passe-partout ; couleurs d\'après une phot
 
   // Aperçu au mur : la fenêtre s'ouvre, le mur et le cadre choisis sont marqués, le passe-partout suit la case
   await tab(page, 'object');
-  await page.locator('#btn-mockup').click();
+  await page.getByRole('button', {name: 'Voir l\'affiche au mur'}).click();
   await expect(page.locator('#mockup')).toHaveJSProperty('open', true);
   await expect(page.locator('#mock-walls .chip.on')).toHaveCount(1);
   await page.locator('#mock-walls .chip').nth(2).click();
@@ -31,5 +31,20 @@ test('aperçu au mur : mur, cadre et passe-partout ; couleurs d\'après une phot
   await expect(page.locator('#mock-mat')).not.toBeChecked();
   await page.locator('#mock-close').click();
   await expect(page.locator('#mockup')).toHaveJSProperty('open', false);
+  expect(pageErrors).toEqual([]);
+});
+
+test('inspecteur : chaque section du journal ouvre une étape et trouve son champ', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  const targets = await page.evaluate(() => Object.entries((window as any).__cms.TARGETS).map(([section, t]: [string, any]) => ({section, step: t.step, focus: t.focus})));
+  expect(targets.length).toBeGreaterThan(10);
+  for (const t of targets) {
+    // journal donné : une emprise quelconque de cette section
+    await page.evaluate(sec => (window as any).__cms.inspect({key: 'x', kind: 'text', bbox: {x1: 10, y1: 10, x2: 50, y2: 40}, section: sec}), t.section);
+    await expect(page.locator(`#tb-${t.step}`), t.section).toHaveAttribute('aria-selected', 'true');
+    // le champ visé existe dans l'étape (le mode illustré ou carte peut le masquer, jamais le retirer) et sa section est dépliée
+    const found = await page.evaluate(([step, sel]) => { const el = document.querySelector<HTMLElement>(`#tab-${step} ${sel}`); return !!el && [...document.querySelectorAll<HTMLDetailsElement>(`#tab-${step} details`)].every(d => !d.contains(el) || d.open); }, [t.step, t.focus]);
+    expect(found, `${t.section} → ${t.focus}`).toBe(true);
+  }
   expect(pageErrors).toEqual([]);
 });

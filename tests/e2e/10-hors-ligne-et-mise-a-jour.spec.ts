@@ -68,7 +68,7 @@ test('hors ligne : l\'application démarre depuis le cache et exporte ; mise à 
   await page.evaluate(osm => { const c = (window as any).__cms; c.setEngine('file', true); c.importText(osm, 'osm.json'); }, OSM);
   await page.waitForFunction(() => !!(window as any).__cms.osmData);
   await tab(page, 'object');
-  const [download] = await Promise.all([page.waitForEvent('download', {timeout: 60000}), page.locator('#btn-export').click()]);
+  const [download] = await Promise.all([page.waitForEvent('download', {timeout: 60000}), page.getByRole('button', {name: /^Exporter l.affiche HD\s+·/}).click()]);
   expect(download.suggestedFilename()).toMatch(/300dpi\.png$/);
   await context.setOffline(false);
   expect(pageErrors).toEqual([]);

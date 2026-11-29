@@ -46,7 +46,7 @@ justification sont dans le [dossier technique](docs/dossier-technique.md).
 | **Carte du monde entier** | Tracé minimaliste des rues, de l'eau, des parcs, des bâtiments et des voies ferrées, sans aucun nom sur la carte. |
 | **Repère** | 10 styles (cœur, épingle, alliances, petits pieds…), jusqu'à 3 lieux numérotés et reliés, itinéraire GPX (fichier, GPX collé, ou préparé avec une IA). |
 | **11 gabarits** | Souvenir, Cadre, Fondu, Médaillon, Cœur, Arche, Voyage, Polaroid, Deux lieux, Ciel, Lettres ; en portrait ou en paysage. |
-| **Style** | 13 ambiances prêtes à l'emploi, 16 thèmes de couleurs, palette tirée d'une photo, 6 papiers et des plis. Les 14 polices et 7 duos sont dans l'onglet Textes. |
+| **Style** | 13 ambiances prêtes à l'emploi, 16 thèmes de couleurs, palette tirée d'une photo, 6 papiers et des plis. Les 14 polices et 7 duos sont aussi à l'étape L'allure (section Typographie). |
 | **Effets** | Eau hachurée, bâtiments en contour ou pointillés, trait crayon, lueur, lignes d'eau gravées, parcs hachurés, surimpression riso, halo et quartier en relief, dorure, échelle, rose des vents, graduations. |
 | **Ciel du jour J** | Étoiles, constellations, Lune et planètes visibles au-dessus du lieu, à la date et à l'heure choisies. |
 | **Export** | PNG 300 DPI (2480 × 3508 px en A4) ou PDF à la taille exacte d'impression ; aperçu au mur. |
@@ -89,8 +89,8 @@ choix se modifie à tout moment dans **Lieu › Avancé** (« Retirer l'accord �
 
 Juste après, une bande de vignettes s'affiche en tête des réglages, sous l'affiche, sans rien masquer. Chaque
 vignette applique une ambiance complète : thème, polices, gabarit, repère et papier. Vous pouvez en essayer
-plusieurs, puis fermer la bande avec ✕. Elle ne revient plus ensuite, mais les ambiances restent dans l'onglet
-Style (§ 7.1). Elle n'apparaît pas si une affiche est déjà enregistrée, ni à l'ouverture d'un lien partagé.
+plusieurs, puis fermer la bande avec ✕. Elle ne revient plus ensuite, mais les ambiances restent à l'étape
+L'allure (§ 7.1). Elle n'apparaît pas si une affiche est déjà enregistrée, ni à l'ouverture d'un lien partagé.
 
 ### 2.4. Installer l'application
 
@@ -129,6 +129,8 @@ Le parcours tient en **quatre étapes**, qui racontent l'affiche au lieu de list
 « **Plus de réglages** » est replié par défaut ; son état est mémorisé sur l'appareil, et il s'ouvre tout seul quand un
 réglage qu'il contient s'écarte des valeurs par défaut. Rien n'a disparu : chaque commande de l'ancienne interface se
 retrouve à l'étape indiquée ci-dessus (la liste complète est dans `docs/inventaire-interface.md`).
+
+**Sections repliables.** Comme « Thème », six sections se déplient d'un toucher sur leur titre, repliées par défaut, avec votre choix actuel rappelé sur la ligne : **Style du repère** (étape Le lieu), **Gabarit** et **Typographie** (étape L'allure), **Rendu**, **Relecture** et **Mes affiches** (étape L'objet). Leur état est mémorisé sur l'appareil, et une section se rouvre d'elle-même quand vous touchez l'élément correspondant sur l'affiche ou « Voir » dans la relecture.
 
 Le menu **« À propos et dépannage »** (lien au bas du panneau) regroupe ce qui est technique : moteur cartographique,
 import d'un fichier de données, diagnostic de la connexion, accord aux services (le retirer), taille du texte de
@@ -359,7 +361,7 @@ Pour un tracé exact, préférez un calculateur d'itinéraire qui exporte un GPX
 
 ## 6. Les textes : étapes 1 et 3
 
-L'onglet suit l'ordre « quoi, où, comment » :
+L'étape suit l'ordre « quoi, où, comment » :
 
 1. **Vos textes** : les six lignes, à cocher et à remplir, puis les modèles de texte (§ 6.1 à 6.3).
 2. **Mise en page** : mises en page prêtes, puis une carte par bloc, **Titre et sous-titre** et **Lignes du bas**,
@@ -386,7 +388,7 @@ L'onglet suit l'ordre « quoi, où, comment » :
   curseur (60 à 150 %, Plus de réglages).
   Les deux se combinent. **Tailles par défaut** remet tout à 100 %. Dans le gabarit Lettres, le titre prend toujours
   la plus grande taille possible : son curseur n'y a pas d'effet.
-* **Réduction automatique** : un texte trop long est réduit pour tenir. Au-delà de 10 %, l'onglet le signale
+* **Réduction automatique** : un texte trop long est réduit pour tenir. Au-delà de 10 %, l'étape L'histoire le signale
   (« ↘ Réduit pour tenir dans l'affiche : dédicace (67 %) ») et le curseur de la ligne passe en orange.
 * **Date** : le bouton calendrier remplit le champ au format de l'affiche (« Le 1er juillet 2023 ») ; le texte
   reste modifiable librement.
@@ -414,7 +416,7 @@ jamais écrasés. Un modèle s'annule comme tout autre changement.
 Tous les gabarits n'affichent pas toutes les lignes. Souvenir et Polaroid, par exemple, n'affichent pas le
 sous-titre : une note sous la ligne l'indique, avec un bouton « Passer au gabarit Cadre ».
 
-L'onglet Textes est le même pour les trois types d'affiche (Carte, Illustration, Carte + illus.).
+Les réglages de textes (étapes L'histoire et L'allure) sont les mêmes pour les trois types d'affiche (Carte, Illustration, Carte + illus.).
 
 ### 6.5. Typographie
 
@@ -517,7 +519,7 @@ Chaque bloc a sa présentation, propre à chaque type d'affiche :
 
 ### 6.9. Plus de réglages
 
-Section repliable en bas de l'onglet, ouverte d'office quand l'un de ses réglages est modifié (un duo ne
+Section repliable en bas de l'étape, ouverte d'office quand l'un de ses réglages est modifié (un duo ne
 l'ouvre pas). Elle reprend les polices détaillées (§ 6.5), l'ombre et le contour (§ 6.6), la taille de chaque ligne
 (§ 6.1), la coupure de la dédicace (§ 6.2) et le format des coordonnées, puis :
 
@@ -539,7 +541,7 @@ l'ouvre pas). Elle reprend les polices détaillées (§ 6.5), l'ombre et le cont
 
 ## 7. Étape 3 · L'allure
 
-L'onglet est en deux parties : l'**essentiel**, visible d'emblée, et **« Plus de réglages »**, une section
+Chaque étape est en deux parties : l'**essentiel**, visible d'emblée, et **« Plus de réglages »**, une section
 repliable. Celle-ci s'ouvre d'elle-même dès qu'un réglage qu'elle contient est actif (effet, ornement, calque
 masqué…) : aucun effet appliqué ne reste caché.
 
@@ -770,22 +772,22 @@ l'image est verrouillée comme la carte : touchez-la pour la déplacer, puis **T
 
 ### 9.4. Les textes d'une affiche illustrée
 
-L'onglet Textes est le même que pour une affiche Carte (§ 6.1 à 6.7), et chaque réglage y agit de la même façon :
+Les réglages de textes sont les mêmes que pour une affiche Carte (§ 6.1 à 6.7), et chaque réglage y agit de la même façon :
 dédicace sur une ou deux lignes, taille de chaque ligne (date et coordonnées gardent chacune la leur), légende des
 lieux numérotés en Carte + illustration. Chaque type d'affiche garde ses propres positions de textes. Sur une
 affiche illustrée, le titre est **Vintage** par défaut (« Titre automatique », indiqué sous les polices du titre), avec une ombre à la couleur du papier, et il se place sur l'illustration. Sa position
 est reprise dans le prompt, pour que l'IA laisse cette zone calme. Un chevauchement (bloc du bas sur le titre,
 texte sur la carte) est permis, mais signalé.
 
-L'onglet Style garde, sans carte, ce qui agit sur l'affiche : ambiances, thème (papier et couleur Auto des
+L'étape L'allure garde, sans carte, ce qui agit sur l'affiche : ambiances, thème (papier et couleur Auto des
 textes), couleurs d'après l'illustration ou une photo, papier, plis et dorure.
 
-L'onglet **Lieu** reste proposé (sans placement sur la carte ni zoom) : la ville et le lieu de rencontre donnent le
+L'étape **Le lieu** reste proposée (sans placement sur la carte ni zoom) : la ville et le lieu de rencontre donnent le
 titre, les coordonnées inscrites sur l'affiche et les pistes que l'application lit autour du lieu pour le prompt.
 
 ### 9.5. Carte + illustration
 
-L'onglet Illustration commence par une étape **Composition** :
+La section Illustration de l'étape L'allure commence par un sous-étape **Composition** :
 
 | Composition | Disposition | Options |
 | :--- | :--- | :--- |
@@ -795,7 +797,7 @@ L'onglet Illustration commence par une étape **Composition** :
 | **Côte à côte** | Illustration à gauche, carte à droite. | L'affiche passe en paysage ; une autre composition rend l'orientation d'avant. |
 | **Fondu** | La carte émerge du bas de l'illustration. | — |
 
-La phrase transmise au prompt pour cette composition est affichée. Pour accorder la carte à l'image : onglet Style,
+La phrase transmise au prompt pour cette composition est affichée. Pour accorder la carte à l'image : étape L'allure,
 **Couleurs d'après une image**, **L'illustration** (version claire ou sombre). Le choix **Carte** ou **Illustration** de
 « Que déplacer ? » (§ 3.3) choisit le calque cadré : zoom, recentrage et Modification agissent alors sur la carte ou sur l'illustration (la
 carte reste en place pendant que l'illustration est cadrée). À l'inverse, la palette « Thème de l'affiche » de l'étape
@@ -866,8 +868,8 @@ mur au choix (blanc cassé, sauge, terracotta, béton, nuit). L'image se téléc
 ### 10.3. Mes affiches
 
 * **Enregistrer** : la configuration complète de l'affiche est gardée dans le navigateur, avec une vignette. Le nom
-  proposé reprend le titre et les noms. **Ctrl + S** (⌘ + S) enregistre l'affiche en cours, depuis n'importe quel
-  onglet. Enregistrer donne son nom à l'affiche en cours ; sous le nom d'une autre affiche, une confirmation est demandée avant de la remplacer ;
+  proposé reprend le titre et les noms. **Ctrl + S** (⌘ + S) enregistre l'affiche en cours, depuis n'importe quelle
+  étape. Enregistrer donne son nom à l'affiche en cours ; sous le nom d'une autre affiche, une confirmation est demandée avant de la remplacer ;
   sous un autre nom, l'affiche est copiée. 40 affiches au plus. Chaque affiche a son propre enregistrement et son
   propre historique.
 * **Restaurer** ouvre une affiche enregistrée : elle devient l'affiche en cours, et « Annuler » revient sur ses propres

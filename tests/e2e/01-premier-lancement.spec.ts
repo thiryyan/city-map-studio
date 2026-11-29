@@ -33,7 +33,7 @@ test('premier lancement : accord seul d\'abord, puis ambiance, annulation, mémo
   await expect.poll(() => page.evaluate(() => { const s = (window as any).__cms.doc; return [s.style.theme, s.style.layout, s.style.markerStyle]; })).toEqual(['sage', 'arch', 'feet']);
   await expect(page.locator('#wel-amb [data-v=naissance]')).toHaveAttribute('aria-pressed', 'true');
   expect(await page.evaluate(() => localStorage.getItem('cms:welcomed'))).toBe('1');
-  await page.locator('#btn-undo').click();
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'}).click();
   await expect.poll(() => page.evaluate(() => (window as any).__cms.doc.style.layout)).toBe('souvenir');
 
   // Fermer la proposition ; au rechargement, plus de proposition (l'accord, lui, est redemandé hors ligne)

@@ -17,10 +17,10 @@ test('aucune violation de la CSP sur un parcours complet', async ({page, pageErr
   await page.waitForFunction(() => !!(window as any).SKY_DATA, null, {timeout: 20000});
   await page.evaluate(() => (window as any).__cms.setLayout('souvenir'));
   await page.evaluate(() => (window as any).__cms.showTab('object')); await more(page, 'object');
-  const [dl] = await Promise.all([page.waitForEvent('download', {timeout: 60000}), page.locator('#btn-export').click()]);
+  const [dl] = await Promise.all([page.waitForEvent('download', {timeout: 60000}), page.getByRole('button', {name: /^Exporter l.affiche HD\s+·/}).click()]);
   expect(dl.suggestedFilename()).toMatch(/\.png$/);
   await page.locator('#result-close').click();
-  await page.locator('#btn-mockup').click(); await page.locator('#mock-close').click();
+  await page.getByRole('button', {name: 'Voir l\'affiche au mur'}).click(); await page.locator('#mock-close').click();
   await page.evaluate(() => (window as any).__cms.showTab('place'));
   await about(page);
   await page.locator('#btn-diag').click();   // requêtes vers chaque service autorisé
