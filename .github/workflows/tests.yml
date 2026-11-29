@@ -1,6 +1,6 @@
 name: Tests
 
-# Suite de bout en bout (Playwright, réseau simulé) : à chaque pull request, à chaque push sur main
+# Pyramide de tests (#120 : Vitest sous Node et en navigateur, Playwright en TypeScript ; plus de Python) : à chaque pull request, à chaque push sur main
 # (un push sur une autre branche est testé par sa pull request : pas de double exécution).
 # Puis publication sur la branche gh-pages (#97, #117), seulement si les tests passent :
 # racine = main, /classique/ = version classique figée, /pr-N/ = préversion de chaque pull request (retirée à sa fermeture).
@@ -25,40 +25,38 @@ jobs:
     # Pull request fermée : rien à tester, seule sa préversion est retirée (job publish)
     if: github.event.action != 'closed'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
-      # Références d'image (tests/references.py) : le site est comparé à celui de la branche de base, construit à part
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-      # Site publié : dist/ (scripts réunis et minifiés, VERSION et liste APP de sw.js générées ; #102)
-      - name: Construction
-        run: npm ci --no-audit --no-fund && npm run build
-      # Pas de « playwright install --with-deps » (plusieurs minutes d'apt-get) : on pilote le Google Chrome
-      # déjà présent sur l'image ubuntu-latest, via la variable CHROME lue par chaque test.
       - name: Dépendances
         run: |
-          pip install playwright mapbox-vector-tile
+          npm ci --no-audit --no-fund
+          # Pas de « playwright install » (téléchargement de navigateurs) : on pilote le Google Chrome déjà présent sur l'image ubuntu-latest
           echo "CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
           google-chrome --version
-      # Sur dist/, c'est-à-dire ce qui sera publié (tests unit et globals : sur les sources)
-      - name: Tests de bout en bout
-        env:
-          CMS_ROOT: dist
-        run: python tests/run_all.py
+      - name: Types (TypeScript strict)
+        run: npm run typecheck
+      # Site publié : dist/ (scripts réunis et minifiés, VERSION et liste APP de sw.js générées ; #102)
+      - name: Construction
+        run: npm run build
+      # Vitest : Node (logique, garde-fous du site construit), navigateur (rendu, 89 affiches de référence), couverture ≥ 80 % de core et render
+      - name: Tests unitaires et de rendu, couverture
+        run: npm run coverage
+      # Playwright : dix parcours mobiles et le garde-fou CSP, sur dist/
+      - name: Parcours de bout en bout
+        run: npm run test:e2e
       - name: Captures d'écran (en cas d'échec)
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: captures
-          path: tests/*.png
+          path: |
+            test-results/
+            playwright-report/
           if-no-files-found: ignore
 
   publish:
