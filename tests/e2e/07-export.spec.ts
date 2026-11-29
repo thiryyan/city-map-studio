@@ -41,3 +41,16 @@ for (const f of FORMATS) for (const type of ['png', 'pdf'] as const) {
     expect(pageErrors).toEqual([]);
   });
 }
+
+// Essai des Variantes (#120, relevé de la porte 2) : bouton de la page de mesures, deux cas (thèmes, polices), vignettes composées
+// dans le Worker. Ici en moteur Fichier (le réseau est coupé : la carte GPU attendrait ses tuiles) ; le cas GPU se mesure sur téléphone.
+test('essai des Variantes depuis la page de mesures : deux mesures, aucune tâche longue en moteur Fichier', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  await useFileEngine(page);
+  await page.locator('#bPerfVariants').evaluate((b: HTMLButtonElement) => b.click());
+  await page.waitForFunction(() => document.querySelectorAll('#variantsTrial canvas').length === 9 && !(document.getElementById('bPerfVariants') as HTMLButtonElement).disabled, null, {timeout: 30000});
+  const text = await page.evaluate(() => (window as any).CMS.perfUI.text() as string);
+  expect(text).toMatch(/Variantes, une carte par thème : .*9 vignettes 300 × 424, moteur Fichier.*0 tâche\(s\) longue\(s\)/);
+  expect(text).toMatch(/Variantes, carte partagée \(polices\) : .*9 vignettes/);
+  expect(pageErrors).toEqual([]);
+});

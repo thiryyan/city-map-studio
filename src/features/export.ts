@@ -7,6 +7,7 @@ import {clamp, exportSpec} from '../core/geo/geo.js';
 import {parseOsm} from '../map/engines.js';
 import {composeForExport, renderMap} from '../view/preview.js';
 import {type ExportOut, exportInWorker, workerAvailable} from '../view/export-worker.js';
+import {variantsTrial} from '../view/variants-trial.js';
 import {$, h, setSeg, setStatus, toast} from '../core/dom.js';
 import {netMsg} from '../services/network.js';
 import {slug} from '../core/text.js';
@@ -204,6 +205,12 @@ CMS.define('perfUI', () => {
   ].join('\n');
   const init = () => {
     render(); CMS.on('perf:mesure', render);
+    $<HTMLButtonElement>('bPerfVariants').onclick = async e => {
+      const b = e.currentTarget as HTMLButtonElement; b.disabled = true;
+      try{ for(const mode of ['theme', 'font'] as const) await variantsTrial(9, 300, mode); toast('Essai des Variantes mesuré.'); }
+      catch(err){ toast('Essai des Variantes impossible : ' + ((err as Error)?.message || err), true); }
+      finally{ b.disabled = false; }
+    };
     $('bPerfCopy').onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(text()) : Promise.reject())
       .then(() => toast('Mesures copiées.'), () => toast('Copie impossible sur cet appareil.', true));
   };
