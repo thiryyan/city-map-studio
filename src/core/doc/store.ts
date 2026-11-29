@@ -10,9 +10,22 @@ import type {PosterDoc} from './schema.js';
 
 /** Nombre d'écritures depuis le démarrage (signal : un effet qui le lit est relancé à chaque écriture) */
 const revision = signal(0);
+/** Parties du document exposées en signals : un composant qui lit `parts.texts.value` n'est relancé que si les textes changent (#126) */
+const PARTS = ['places', 'texts', 'style', 'illustration', 'output'] as const;
+type Part = typeof PARTS[number];
+const serial: Record<Part, string> = {places: '', texts: '', style: '', illustration: '', output: ''};
+const parts = Object.fromEntries(PARTS.map(k => [k, signal<PosterDoc[Part]>(undefined as never)])) as {[K in Part]: ReturnType<typeof signal<PosterDoc[K]>>};
+/** Rafraîchit les signals des parties dont le contenu a changé (copie JSON : la valeur d'un signal ne change que si la partie change) */
+function syncParts() {
+  for (const k of PARTS) {
+    const s = JSON.stringify(doc[k]);
+    if (s !== serial[k]) { serial[k] = s; (parts[k] as {value: unknown}).value = JSON.parse(s); }
+  }
+}
 /** Modifie l'état ; renvoie la valeur de la recette */
 function update<R>(recipe: (d: PosterDoc) => R): R {
   const r = writeState(() => recipe(doc));
+  syncParts();
   revision.value++;
   return r;
 }
@@ -22,6 +35,7 @@ const snapshotDoc = (): PosterDoc => JSON.parse(JSON.stringify(doc));
 function replaceState(next: PosterDoc, extra?: Partial<PosterDoc>){
   update(d => { for(const k of Object.keys(d)) delete (d as Record<string, unknown>)[k]; Object.assign(d, next, extra || {}); });
 }
+syncParts();
 
 /** Rendu avec un état modifié le temps de `fn` (vignettes) : aucune révision, état rétabli à l'identique ensuite. Le correctif
  *  associe des chemins pointés du document (« style.theme », « style.typography.font ») à leur valeur provisoire.
@@ -41,4 +55,4 @@ function lendState(patch: Record<string, unknown>): () => void {
   return () => writeState(() => { for(const [k, v] of saved) setPath(doc, k, v); });
 }
 
-export {lendState, replaceState, revision, snapshotDoc, update, withState};
+export {lendState, parts, replaceState, revision, snapshotDoc, update, withState};

@@ -1,7 +1,7 @@
 // Magasin du document (#118) : seul point d'écriture, révisions, instantanés, rendu avec un état temporaire.
 import {beforeEach, describe, expect, test} from 'vitest';
 import {defaultDoc} from '../../src/core/doc/schema.js';
-import {replaceState, revision, snapshotDoc, update, withState} from '../../src/core/doc/store.js';
+import {parts, replaceState, revision, snapshotDoc, update, withState} from '../../src/core/doc/store.js';
 import {doc, ui} from '../../src/core/doc/state.js';
 import {D} from './support.js';
 
@@ -52,5 +52,16 @@ describe('withState (vignettes)', () => {
     expect(doc.places.zoom).toBe(z);
     expect(() => withState({'places.zoom': 5}, () => Promise.resolve(1) as never)).toThrow(/asynchrone interdite/);
     expect(doc.places.zoom).toBe(z);
+  });
+});
+
+describe('signals par partie', () => {
+  test('une partie ne change de valeur que si son contenu change', () => {
+    const t0 = parts.texts.value, s0 = parts.style.value;
+    update(d => { d.texts.title = 'Tours'; });
+    expect(parts.texts.value).not.toBe(t0); expect(parts.texts.value.title).toBe('Tours');
+    expect(parts.style.value).toBe(s0);   // le style n'a pas bougé : pas de nouveau rendu des composants qui le lisent
+    const t1 = parts.texts.value; update(d => { d.texts.title = 'Tours'; });
+    expect(parts.texts.value).toBe(t1);
   });
 });
