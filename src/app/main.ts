@@ -30,6 +30,7 @@ import '../ui/panel.js';
 import {mountStory} from '../ui/step-story.js';
 import {mountPlace} from '../ui/step-place.js';
 import {mountLook} from '../ui/step-look.js';
+import {mountObject} from '../ui/step-object.js';
 import {bindFields} from '../ui/field.js';
 import {entryAt, initInspector} from '../ui/inspector.js';
 import {journalEntries} from '../core/journal.js';
@@ -86,7 +87,7 @@ async function boot(){
   const stored=await loadStorage();
   if(stored.doc) replaceState(stored.doc);
   initWelcome(!!stored.doc);
-  mountStory(); mountPlace(); mountLook(); buildUI(); bindFields(); initInspector(); initIllustration(); routeModule.init(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
+  mountStory(); mountPlace(); mountLook(); mountObject(); buildUI(); bindFields(); initInspector(); initIllustration(); routeModule.init(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
   $('bConsentYes').onclick=giveConsent; $('bConsentFile').onclick=declineConsent; updateConsentInfo();
   dlgCancel.consent=declineConsent; initDialogs();
   showEnvWarning();

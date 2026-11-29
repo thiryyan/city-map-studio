@@ -12,7 +12,7 @@ import {loadFonts} from '../render/fonts.js';
 import {addPlace, goTo, setMarker} from '../features/places.js';
 import {cmpSnap, compareBefore, initCompare, noteChange, updateCompare} from '../features/compare.js';
 import {AMBIANCES, COLOR_LABELS, DUOS, FONTS, FONT_CATS, FONT_LIST, GOLD, LAYOUTS, MARKERS, MARKER_COLORS, PRESETS, TEXTURES, THEMES, THEME_CATS} from '../content/config.js';
-import {applyAmbiance, setFileType, setFormat, setLayout, setOrient, updateContrast, updateExportLabel, updateLayoutUI} from '../features/presets.js';
+import {applyAmbiance, setLayout, updateContrast, updateLayoutUI} from '../features/presets.js';
 import {importGpx} from '../features/gpx.js';
 import {shareLink} from '../features/share.js';
 import {closeWelcome} from './welcome.js';
@@ -100,9 +100,6 @@ export function buildUI(){
   AMBIANCES.forEach(([k,n])=>{ const b=h('button',{type:'button',dataset:{v:k}},h('canvas',{width:70,height:99}),h('small',{},n));
     b.onclick=()=>applyAmbiance(k); $('ambiances').appendChild(b); });
   // orientation
-  document.querySelectorAll<HTMLElement>('#orientSeg button').forEach(b=>b.onclick=()=>setOrient(b.dataset.v!));
-  document.querySelectorAll<HTMLElement>('#formatSeg button').forEach(b=>b.onclick=()=>setFormat(b.dataset.v!));
-  document.querySelectorAll<HTMLElement>('#fileSeg button').forEach(b=>b.onclick=()=>setFileType(b.dataset.v!));
   // deux lieux
   $('placeSwitch').onclick=()=>setActivePlace(1-(doc.places.active||0));
   // Thème : section repliée par défaut (gagne de la place), état mémorisé ; locaux : pas de nouveaux noms globaux
@@ -214,7 +211,7 @@ export function syncInputs(){
   document.querySelectorAll<HTMLInputElement>('[data-k]').forEach(el=>{ const v=getPath(doc,el.dataset.k!); if(el.type==='checkbox') el.checked=!!v; else el.value=String(v??''); });
   setSeg('engineSeg',ui.engine); setSeg('fillSeg',doc.style.markerFill?'1':'0'); 
   setSeg('orientSeg',doc.output.orientation); setSeg('formatSeg',doc.output.format); setSeg('fileSeg',doc.output.fileType);
-  setSeg('textures',doc.style.texture); updateExportLabel();
+  setSeg('textures',doc.style.texture);
   syncZoomUI(); syncOutputs(); refreshColors(); refreshCards(); updateMarkerTxt(); updateEngineUI(); syncFonts(); updateLayoutUI(); drawTexture();
   emit('state:synced');   // modes illustrés : sélecteur de mode, onglet Illustration, style du titre
 }

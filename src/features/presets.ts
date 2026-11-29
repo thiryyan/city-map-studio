@@ -1,11 +1,10 @@
 /* City Map Studio — Ambiances, modèles de texte, gabarit, orientation, format (#118, issu de features.ts). */
 import {$, setSeg, toast} from '../core/dom.js';
-import {AMBIANCES, EXPORT_MAX_DPI, OCCASIONS, THEMES} from '../content/config.js';
+import {AMBIANCES, OCCASIONS, THEMES} from '../content/config.js';
 import {DEFAULT_DOC, type PosterDoc} from '../core/doc/schema.js';
 import {commitHistory} from '../core/doc/history.js';
 import {contrast} from '../core/color.js';
 import {drawTexture, layoutPreview, redrawAll, scheduleOver} from '../view/preview.js';
-import {exportSpec} from '../core/geo/geo.js';
 import {isoFromFr} from '../core/text.js';
 import {loadFonts} from '../render/fonts.js';
 import {renderPlaces} from './places.js';
@@ -48,22 +47,12 @@ function setLayout(k: string,quiet?: boolean){
   ui.snap=null; refreshCards(); updateLayoutUI(); layoutPreview(); saveState();
   if(!quiet && k==='diptych') toast('Deux lieux : touchez la seconde carte pour la cadrer et y placer son repère');
 }
-function setOrient(v: string){ update(_s=>(_s.output.orientation=v as PosterDoc['output']['orientation'])); setSeg('orientSeg',v); updateExportLabel(); ui.snap=null; refreshCards(); layoutPreview(); saveState(); }
+function setOrient(v: string){ update(_s=>(_s.output.orientation=v as PosterDoc['output']['orientation'])); setSeg('orientSeg',v); ui.snap=null; refreshCards(); layoutPreview(); saveState(); }
 /** Format d'impression : le rapport de l'affiche peut changer (50 × 70 cm) ; aperçu et vignettes suivent */
-function setFormat(v: string){ update(_s=>(_s.output.format=v)); setSeg('formatSeg',v); updateExportLabel(); ui.snap=null; refreshCards(); layoutPreview(); saveState(); }
+function setFormat(v: string){ update(_s=>(_s.output.format=v)); setSeg('formatSeg',v); ui.snap=null; refreshCards(); layoutPreview(); saveState(); }
 /** Retour à la ligne de la dédicace : la carte peut céder de la hauteur (geom), d'où la mise en page complète */
 function setDedWrap(v: string){ update(_s=>(_s.style.typography.dedWrap=v as PosterDoc['style']['typography']['dedWrap'])); setSeg('dedWrapSeg',v); ui.snap=null; refreshCards(); layoutPreview(); saveState(); }
-function setFileType(v: string){ update(_s=>(_s.output.fileType=v as PosterDoc['output']['fileType'])); setSeg('fileSeg',v); updateExportLabel(); saveState(); }
-/** Dimensions affichées sur le bouton d'export et sous le choix du format : suivent le format et l'orientation */
-function updateExportLabel(){
-  const e=exportSpec(), pdf=doc.output.fileType==='pdf', cm=(v: number)=>(v/10).toLocaleString('fr-FR');
-  $('exportDims').textContent=`\u00a0· ${e.W} × ${e.H} px`;
-  $('exportDpi').textContent=`\u00a0· ${e.key==='a4'?'':e.name+' · '}${e.dpi} DPI${pdf?' · PDF':''}`;
-  $('formatHint').textContent=`${/^a\d/.test(e.key)?`${e.name} (${cm(e.mm[0])} × ${cm(e.mm[1])} cm)`:e.name} : ${e.W} × ${e.H} px à ${e.dpi} DPI`
-    +(e.dpi<EXPORT_MAX_DPI?` — résolution abaissée pour rester dans la limite de mémoire des images de cet appareil ; amplement suffisante vue à distance.`:'.')
-    +(pdf?' Document PDF à la taille exacte d\'impression (image JPEG haute qualité).':' Image PNG sans perte.')
-    +(e.key==='10x15'?' Tirage photo : sans marge de fond perdu, au format exact de 10 × 15 cm.':'');
-}
+function setFileType(v: string){ update(_s=>(_s.output.fileType=v as PosterDoc['output']['fileType'])); setSeg('fileSeg',v); saveState(); }
 /** Sections visibles selon le gabarit */
 function updateLayoutUI(){
   const L=doc.style.layout;
@@ -87,4 +76,4 @@ function updateContrast(){
 // Demandes du port (src/core/port.ts) réalisées ici
 onUi('setDedWrap', setDedWrap);
 
-export {applyAmbiance, applyOccasion, setDedWrap, setFileType, setFormat, setLayout, setOrient, updateContrast, updateExportLabel, updateLayoutUI};
+export {applyAmbiance, applyOccasion, setDedWrap, setFileType, setFormat, setLayout, setOrient, updateContrast, updateLayoutUI};

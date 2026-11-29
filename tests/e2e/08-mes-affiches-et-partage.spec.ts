@@ -71,3 +71,17 @@ test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien parta
   await expect(other.locator('#welStrip')).toBeHidden();
   expect(pageErrors).toEqual([]);
 });
+
+test('L\'objet : tout l\'essentiel est visible sans « Plus de réglages »', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  await useFileEngine(page);
+  await tab(page, 'object');
+  for (const name of ['A4', 'A3', '50 × 70 cm', '10 × 15 cm', 'Portrait', 'Paysage', 'Image PNG', 'Document PDF', 'Voir l\'affiche au mur', 'Télécharger l\'affiche en cours', 'Enregistrer'])
+    await expect(page.getByRole('button', {name, exact: true}), name).toBeVisible();
+  await expect(page.getByLabel(/Afficher la zone de sécurité/)).toBeVisible();
+  await expect(page.getByLabel('Ouvrir un fichier')).toBeAttached();
+  await expect(page.locator('#bExport')).toBeVisible();
+  await expect(page.locator('#changesList')).toBeAttached();   // relecture
+  await expect(page.locator('#more-object')).not.toHaveAttribute('open', '');   // le reste est replié
+  expect(pageErrors).toEqual([]);
+});
