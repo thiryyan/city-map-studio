@@ -3,7 +3,7 @@ import {$, h, toast} from '../core/dom.js';
 import {applySheet} from './sheet.js';
 import {goTo, setMarker} from '../features/places.js';
 import {geom} from '../render/layout.js';
-import {coordText, dms, posterDims, viewBounds} from '../core/geo/geo.js';
+import {dms, posterDims, viewBounds} from '../core/geo/geo.js';
 import {PRESETS} from '../content/config.js';
 import {doc} from '../core/doc/state.js';
 // ---------- Taille du texte de l'interface (A− / A+) ----------
@@ -74,7 +74,6 @@ export function updateMarkerTxt(){
   show('cityTxt',doc.places.center,city,p=>p.sub||'Ville choisie');
   show('markerTxt',doc.places.marker,mk,p=>city && p.name===city.name?'Dans la ville affichée':'Hors de la ville affichée');
   document.querySelectorAll<HTMLElement>('#presets .chip').forEach((b,i)=>{ const on=!!city && PRESETS[i]===city.preset; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
-  $('coordsManual').placeholder=coordText();
 }
 /** Villes choisies par la recherche (nom, « région • pays », point choisi), gardées dans ce navigateur : 30 au plus, les plus récentes d'abord */
 updateMarkerTxt.KEY='cms:places';

@@ -7,13 +7,14 @@ import {applyTexture, hasPaper, rng, texMode, textureBase} from '../render/paper
 import {composeInto} from '../render/compose.js';
 import {CART_ROWS, POLA_ROWS, cartDed, drawPoster, fitSink, setFitSink, souvenirFoot} from '../render/poster.js';
 import {checkDataBanner, drawVectors, initMaplibre, mlKeepAlive, mlRestyle, mlUpdateView, renderMaplibreOffscreen} from '../map/engines.js';
-import {$, h, setSeg, setStatus, toast} from '../core/dom.js';
+import {$, setSeg, setStatus, toast} from '../core/dom.js';
 import {slug} from '../core/text.js';
 import {fontsReady, loadFonts} from '../render/fonts.js';
-import {onUi, openDialog, placeAt, refreshCards, safeCheck, safeLayout, setBusy, setDedWrap, syncOutputs, syncZoomUI, updateMarkerTxt} from '../core/port.js';
+import {onUi, openDialog, placeAt, refreshCards, safeCheck, safeLayout, setBusy, syncOutputs, syncZoomUI, updateMarkerTxt} from '../core/port.js';
 import {geom} from '../render/layout.js';
 import {journalLayout} from '../render/layout-journal.js';
 import {setJournal} from '../core/journal.js';
+import {fitState} from '../core/fit.js';
 import {update} from '../core/doc/store.js';
 import {emit} from '../core/events.js';
 import {perf} from '../core/perf.js';
@@ -143,17 +144,10 @@ const FIT_NAMES: Record<string, string>={title:'titre',subtitle:'sous-titre',coo
 let fitPrev='';
 function showFit(fit: Record<string, number>){
   const key=JSON.stringify([fit,doc.style.typography.dedWrap]); if(key===fitPrev) return; fitPrev=key;
-  for(const k of Object.keys(FIT_NAMES)){ const o=$('oTs-'+k); if(!o) continue; const f=fit[k];
-    o.classList.toggle('shrunk',!!f); o.title = f ? `Réduit à ${Math.round(f*100)} % pour tenir dans l'affiche` : ''; }
   syncOutputs();
-  const ks=Object.keys(fit);
-  const note=$('fitNote');
-  note.textContent = ks.length ? '↘ Réduit pour tenir dans l\'affiche : '+ks.map(k=>`${FIT_NAMES[k]} (${Math.round(fit[k]*100)} %)`).join(', ')+'. Raccourcissez le texte ou baissez une autre taille.' : '';
   // Dédicace réduite sur une seule ligne : proposer de la passer sur deux lignes
-  if(fit.dedication && doc.style.typography.dedWrap!=='two-lines' && textLine('dedication').includes(' ') && dedWrapsOnce()<2){
-    const b=h('button',{type:'button',className:'lnk'},'Passer la dédicace sur deux lignes');
-    b.onclick=()=>setDedWrap('two-lines'); note.append(' ',b);
-  }
+  const twoLines=!!(fit.dedication && doc.style.typography.dedWrap!=='two-lines' && textLine('dedication').includes(' ') && dedWrapsOnce()<2);
+  fitState.value={fit:{...fit},twoLines};   // lu par l'étape L'histoire (src/ui/step-story.tsx)
 }
 /** Nombre de lignes de la dédicace dans le rendu courant (gabarit Souvenir ou cartouche) */
 function dedWrapsOnce(){

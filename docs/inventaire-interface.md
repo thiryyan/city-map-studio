@@ -222,4 +222,4 @@ Les commandes existent toutes ; ces écarts de **place** par rapport au tableau 
 - Format : A3 et 50 × 70 cm restent dans le même choix que A4 et 10 × 15 cm (essentiel), au lieu de « Plus de réglages ».
 - Illustration : retouches, filtre et qualité d'impression restent dans la section Illustration de l'étape 3 (essentiel), au lieu de « Plus de réglages ».
 - Composition carte + illustration : reste à l'étape « Composition » de la section Illustration.
-- Les composants communs (`src/ui/components/`) sont écrits et testés ; les étapes reprennent encore le balisage de `index.html`, qui passera en composants étape par étape.
+- Les composants communs (`src/ui/components/`) sont écrits et testés. L'étape 1 est un composant (`src/ui/step-story.tsx`) ; les étapes 2 à 4 reprennent encore le balisage de `index.html`, qui passera en composants une étape à la fois.

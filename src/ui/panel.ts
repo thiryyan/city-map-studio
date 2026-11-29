@@ -5,15 +5,14 @@ import {$, h, pressed, setSeg, toast} from '../core/dom.js';
 import {replaceState, update} from '../core/doc/store.js';
 import {clamp} from '../core/geo/geo.js';
 import {mlRestyle, mlZoom} from '../map/engines.js';
-import {changed, downloadMockup, drawMockup, drawTexture, drawUnder, FIT_NAMES, FRAMES, layoutPreview, mock, openMockup, redrawAll, renderMap, scheduleOver, setActivePlace, WALLS} from '../view/preview.js';
+import {changed, downloadMockup, drawMockup, drawTexture, drawUnder, FRAMES, layoutPreview, mock, openMockup, redrawAll, renderMap, scheduleOver, setActivePlace, WALLS} from '../view/preview.js';
 import {applySnap, commitHistory, hist, recordHistory} from '../core/doc/history.js';
 import {setPlacing, showBanner} from './shell.js';
 import {loadFonts} from '../render/fonts.js';
 import {addPlace, goTo, setMarker} from '../features/places.js';
 import {cmpSnap, COMPARE, compareBefore, initCompare, noteChange, updateCompare} from '../features/compare.js';
-import {AMBIANCES, COLOR_LABELS, DUOS, FONTS, FONT_CATS, FONT_LIST, GOLD, LAYOUTS, MARKERS, MARKER_COLORS, OCCASIONS, PRESETS, TEXTURES, THEMES, THEME_CATS} from '../content/config.js';
-import {frDate, isoFromFr} from '../core/text.js';
-import {applyAmbiance, applyOccasion, setDedWrap, setFileType, setFormat, setLayout, setOrient, updateContrast, updateExportLabel, updateLayoutUI} from '../features/presets.js';
+import {AMBIANCES, COLOR_LABELS, DUOS, FONTS, FONT_CATS, FONT_LIST, GOLD, LAYOUTS, MARKERS, MARKER_COLORS, PRESETS, TEXTURES, THEMES, THEME_CATS} from '../content/config.js';
+import {applyAmbiance, setFileType, setFormat, setLayout, setOrient, updateContrast, updateExportLabel, updateLayoutUI} from '../features/presets.js';
 import {fitRoute, importGpx, renderRoute} from '../features/gpx.js';
 import {shareLink} from '../features/share.js';
 import {closeWelcome} from './welcome.js';
@@ -36,7 +35,7 @@ import {getPath, setPath} from '../core/path.js';
 import {mlLib, mlMap, osmData, setMlFailMsg, setOsmData} from '../map/map-state.js';
 import {cancelSave, saveState} from '../storage/documents.js';
 import {doc, setEngineValue, type Engine, ui} from '../core/doc/state.js';
-import {DEFAULT_DOC, defaultDoc} from '../core/doc/schema.js';
+import {defaultDoc} from '../core/doc/schema.js';
 export function syncZoomUI(){ $('zoom').value=doc.places.zoom.toFixed(1); $('oZoom').textContent=doc.places.zoom.toFixed(1); }
 function setZoom(z: number){ update(_s=>(_s.places.zoom=clamp(z,10,18))); syncZoomUI(); if(mlMap&&ui.engine==='maplibre'&&doc.kind!=='illustration'){ mlMap.easeTo({zoom:mlZoom(ui.slotCss.w),duration:250}); } else renderMap(); saveState(); }
 /** Affiche une étape (signal `step`, focus clavier). Le panneau coulissant n'est pas modifié. */
@@ -76,10 +75,6 @@ export function buildUI(){
   installSliderGuard(undo);
   mountSteps(showTab); initMoreSections();
   $('bAbout').onclick=()=>openDialog('about'); $('aboutClose').onclick=()=>closeDialog('about');
-  // date : calendrier natif
-  $('dateIn').addEventListener('focus',()=>{ const v=isoFromFr(doc.texts.date); if(v) $('dateIn').value=v; });
-  $('dateIn').addEventListener('pointerdown',()=>{ const v=isoFromFr(doc.texts.date); if(v) $('dateIn').value=v; });
-  $('dateIn').addEventListener('change',e=>{ const t=frDate((e.target as HTMLInputElement).value); if(!t) return; update(_s=>(_s.texts.date=t)); update(_s=>(_s.style.typography.show.date=true)); syncInputs(); changed(); toast('Date : '+t); });
   // ma position (géolocalisation de l'appareil, demandée par le navigateur)
   if('geolocation' in navigator){ $('bGeo').hidden=false; $('bGeo').onclick=locateMe; }
   // annuler / rétablir
@@ -105,7 +100,6 @@ export function buildUI(){
     b.onclick=()=>applyAmbiance(k); $('ambiances').appendChild(b); });
   // orientation
   document.querySelectorAll<HTMLElement>('#orientSeg button').forEach(b=>b.onclick=()=>setOrient(b.dataset.v!));
-  document.querySelectorAll<HTMLElement>('#dedWrapSeg button').forEach(b=>b.onclick=()=>setDedWrap(b.dataset.v!));
   document.querySelectorAll<HTMLElement>('#formatSeg button').forEach(b=>b.onclick=()=>setFormat(b.dataset.v!));
   document.querySelectorAll<HTMLElement>('#fileSeg button').forEach(b=>b.onclick=()=>setFileType(b.dataset.v!));
   // ciel
@@ -125,8 +119,6 @@ export function buildUI(){
     b.onclick=()=>{ document.querySelectorAll<HTMLElement>('#themeCats .chip').forEach(x=>x.classList.toggle('on',x===b)); document.querySelectorAll<HTMLElement>('#themes .theme').forEach(t=>t.hidden=!!k && t.dataset.cat!==k); }; $('themeCats').appendChild(b); });
   // papier
   TEXTURES.forEach(([k,n])=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.dataset.v=k; b.textContent=n; b.onclick=()=>{ const before=cmpSnap(); update(_s=>(_s.style.texture=k)); setSeg('textures',k); noteChange(before,`le papier « ${n} »`); drawTexture(); saveState(); }; $('textures').appendChild(b); });
-  // modèles de texte
-  OCCASIONS.forEach(([k,n])=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=n; b.onclick=()=>applyOccasion(k); $('occasions').appendChild(b); });
   // polices : duos, catégories, police du titre, police du texte
   const fam=(k: string)=>FONTS[k].fam;
   DUOS.forEach(([k,n,ft,fx])=>{ const b=h('button',{type:'button',dataset:{v:k},role:'radio'},
@@ -189,9 +181,9 @@ export function buildUI(){
   // segments
   document.querySelectorAll<HTMLElement>('#engineSeg button').forEach(b=>b.onclick=()=>setEngine(b.dataset.v!));
   document.querySelectorAll<HTMLElement>('#fillSeg button').forEach(b=>b.onclick=()=>{ update(_s=>(_s.style.markerFill=b.dataset.v==='1')); setSeg('fillSeg',b.dataset.v!); changed({cards:true}); });
-  document.querySelectorAll<HTMLElement>('#coordSeg button').forEach(b=>b.onclick=()=>{ update(_s=>(_s.style.typography.coordFormat=b.dataset.v as typeof _s.style.typography.coordFormat)); setSeg('coordSeg',doc.style.typography.coordFormat); updateMarkerTxt(); changed(); });
   // champs liés data-k
   document.querySelectorAll<HTMLInputElement>('[data-k]').forEach(el=>{
+    if(el.closest('#story-root')) return;   // l'étape L'histoire gère ses champs (src/ui/step-story.tsx)
     const k=el.dataset.k!;
     el.addEventListener('input',()=>{
       const v = el.type==='checkbox' ? el.checked : el.type==='range' ? parseFloat(el.value) : el.value;
@@ -221,7 +213,6 @@ export function buildUI(){
   $('bDiag').onclick=runDiagnostics;
   $('bReset').onclick=askReset;
   $('bUiSmaller').onclick=()=>stepUiScale(-1); $('bUiLarger').onclick=()=>stepUiScale(1);
-  $('bTsReset').onclick=()=>{ update(_s=>(_s.style.typography.textScale={...DEFAULT_DOC.style.typography.textScale})); update(_s=>(_s.style.typography.textScaleAll=DEFAULT_DOC.style.typography.textScaleAll)); syncInputs(); changed(); toast('Tailles des textes rétablies'); };
   $('fileIn').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) importFile(f); (e.target as HTMLInputElement).value=''; };
   const submitSearch=geocoder.debounceSubmit((q: string)=>search(q),300);
   $('searchForm').onsubmit=e=>{ e.preventDefault(); submitSearch($('q').value); };
@@ -255,8 +246,8 @@ export function resetAll(){
 }
 export function syncInputs(){
   document.querySelectorAll<HTMLInputElement>('[data-k]').forEach(el=>{ const v=getPath(doc,el.dataset.k!); if(el.type==='checkbox') el.checked=!!v; else el.value=String(v??''); });
-  setSeg('engineSeg',ui.engine); setSeg('fillSeg',doc.style.markerFill?'1':'0'); setSeg('coordSeg',doc.style.typography.coordFormat);
-  setSeg('orientSeg',doc.output.orientation); setSeg('formatSeg',doc.output.format); setSeg('fileSeg',doc.output.fileType); setSeg('dedWrapSeg',doc.style.typography.dedWrap);
+  setSeg('engineSeg',ui.engine); setSeg('fillSeg',doc.style.markerFill?'1':'0'); 
+  setSeg('orientSeg',doc.output.orientation); setSeg('formatSeg',doc.output.format); setSeg('fileSeg',doc.output.fileType);
   setSeg('textures',doc.style.texture); updateExportLabel();
   syncZoomUI(); syncOutputs(); refreshColors(); refreshCards(); updateMarkerTxt(); updateEngineUI(); syncFonts(); updateLayoutUI(); renderRoute(); drawTexture();
   emit('state:synced');   // modes illustrés : sélecteur de mode, onglet Illustration, style du titre
@@ -276,8 +267,6 @@ export function syncOutputs(){
   $('oMargin').textContent=doc.style.margin+' %'; $('oStroke').textContent='× '+doc.style.stroke.toFixed(2); $('oWater').textContent='× '+doc.style.waterScale.toFixed(1);
   $('oFocus').textContent=doc.style.focusRadius+' %';
   $('oMSize').textContent=doc.style.markerSize+' %'; $('oMOp').textContent=Math.round(doc.style.markerOpacity*100)+' %';
-  $('oTsAll').textContent=doc.style.typography.textScaleAll+' %';
-  for(const k of Object.keys(FIT_NAMES)){ const o=$('oTs-'+k); if(o) o.textContent=doc.style.typography.textScale[k]+' %'+(o.classList.contains('shrunk')?' ↘':''); }
 }
 /** Sélecteur de couleur : il émet un événement par mouvement du curseur ; le rendu complet (affiche, style MapLibre,
  *  vignettes) est regroupé en un seul passage par image. */

@@ -17,7 +17,7 @@ import {posOf} from '../render/illustration-text.js';
 import {doc, ui} from '../core/doc/state.js';
 import {PosterDoc} from '../core/doc/schema.js';
 import {cancelSave} from '../storage/documents.js';
-import {STEPS, stepNotes} from './state.js';
+import {STEPS, moreCounts, stepNotes} from './state.js';
 // ---------- Réglages modifiés : pastilles, comptes et relecture (évolutions 5 et 7) ----------
 // Une seule table de parties : chacune dit quels réglages s'écartent des valeurs par défaut (DEFAULT_STATE ; pour les
 // couleurs, la palette du thème choisi) et sait les rétablir. Le lieu, le cadrage, les textes saisis, le type d'affiche, le
@@ -166,7 +166,8 @@ const changesPanel = (() => {
     const notes: Record<string, string>={}; for(const t in per) notes[t]='Réglages modifiés : '+per[t].join(' ; ');
     if(JSON.stringify(notes)!==JSON.stringify(stepNotes.value)) stepNotes.value=notes;
     // comptes des sections repliables
-    document.querySelectorAll<HTMLElement>('summary .chg').forEach(c=>{ const n=secs[c.id.slice(4)]||0, t=n ? n+(n>1?' modifiés':' modifié') : '';
+    if(JSON.stringify(secs)!==JSON.stringify(moreCounts.value)) moreCounts.value=secs;
+    document.querySelectorAll<HTMLElement>('summary .chg[id]').forEach(c=>{ const n=secs[c.id.slice(4)]||0, t=n ? n+(n>1?' modifiés':' modifié') : '';
       c.hidden=!n; if(c.textContent!==t) c.textContent=t; });
     // relecture (onglet Export) : reconstruite seulement si elle change (le focus reste en place)
     const s=J(L.map(x=>[x.g.id,x.items])); if(s===sig) return; sig=s;

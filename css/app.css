@@ -488,3 +488,4 @@ h2.step-head small{display:block;color:var(--mut);font-weight:400;font-size:.812
 @keyframes inspectflash{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.inspect-flash{animation:none}}
 #inspect-layer{position:absolute;inset:0;pointer-events:none}
+#story-root>h2.sec:first-child{margin-top:4px;padding-top:0;border-top:0}

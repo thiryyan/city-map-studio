@@ -29,7 +29,9 @@ const ACTIVE: Record<string, () => boolean> = {
 };
 
 let auto = false;
-const sections = () => [...document.querySelectorAll<HTMLDetailsElement>('details[data-more]')];
+const sections = () => [...document.querySelectorAll<HTMLDetailsElement>('details[data-more]:not([data-managed])')];
+/** Un réglage de la section de l'étape diffère du défaut (utilisé par MoreSettings : `forceOpen`) */
+export const moreActive = (step: string): boolean => !!ACTIVE[step]?.();
 /** Ouvre d'office les sections dont un réglage est actif */
 export function syncMore(): void {
   for (const d of sections()) if (!d.open && ACTIVE[d.dataset.more!]?.()) { auto = true; d.open = true; }

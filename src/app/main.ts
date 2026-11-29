@@ -28,6 +28,7 @@ import '../features/palette.js';
 import '../features/saves.js';
 import '../features/route.js';
 import '../ui/panel.js';
+import {mountStory} from '../ui/step-story.js';
 import {entryAt, initInspector} from '../ui/inspector.js';
 import {journalEntries} from '../core/journal.js';
 import '../ui/illustration.js';
@@ -84,7 +85,7 @@ async function boot(){
   const stored=await loadStorage();
   if(stored.doc) replaceState(stored.doc);
   initWelcome(!!stored.doc);
-  buildUI(); initInspector(); initIllustration(); routeModule.init(); initSaves(); initSheet(); dependentSettings.init(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
+  mountStory(); buildUI(); initInspector(); initIllustration(); routeModule.init(); initSaves(); initSheet(); dependentSettings.init(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
   $('bConsentYes').onclick=giveConsent; $('bConsentFile').onclick=declineConsent; updateConsentInfo();
   dlgCancel.consent=declineConsent; initDialogs();
   showEnvWarning();

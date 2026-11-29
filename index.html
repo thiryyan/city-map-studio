@@ -90,44 +90,7 @@
         <div class="fonts ambs" id="welAmb" role="group" aria-label="Ambiances proposées"></div>
       </section>
       <div class="tab on" id="tab-story" role="tabpanel" aria-labelledby="tb-story">
-        <h2 class="sec step-head" id="hStory">L’histoire <small>Que célébrez-vous ?</small></h2>
-        <h3 id="hLines">Vos textes</h3>
-        <p class="hint">Cochez les lignes à afficher : un texte décoché est conservé.</p>
-        <p class="sublbl">En-tête</p>
-        <label class="f show"><input type="checkbox" data-k="style.typography.show.title" aria-label="Afficher le titre">Titre (ville)</label><input type="text" data-k="texts.title" aria-label="Titre">
-        <label class="f show"><input type="checkbox" data-k="style.typography.show.subtitle" aria-label="Afficher le sous-titre">Sous-titre / région</label><input type="text" data-k="texts.subtitle" aria-label="Sous-titre">
-        <p class="sublbl">Bas de l'affiche</p>
-        <label class="f show"><input type="checkbox" data-k="style.typography.show.dedication" aria-label="Afficher la dédicace">Dédicace</label><input type="text" data-k="texts.dedication" aria-label="Dédicace">
-        <label class="f show"><input type="checkbox" data-k="style.typography.show.names" aria-label="Afficher les noms">Noms</label><input type="text" data-k="texts.names" aria-label="Noms">
-        <label class="f show"><input type="checkbox" data-k="style.typography.show.date" aria-label="Afficher la date">Date</label>
-        <div class="row"><input class="grow" type="text" data-k="texts.date" aria-label="Date"><label class="btn datebtn" title="Choisir dans le calendrier"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 8.5h14M7 2.5v4M13 2.5v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="xl2">Calendrier</span><input type="date" id="dateIn" aria-label="Choisir la date dans le calendrier"></label></div>
-        <p class="fitnote" id="fitNote" aria-live="polite"></p>
-        <p class="sublbl" id="occLbl">Partir d'un modèle</p>
-        <div class="chips" id="occasions" role="group" aria-labelledby="occLbl"></div>
-        <details class="adv" id="more-story" data-more="story">
-          <summary><span>Plus de réglages</span><small>tailles, ordre, coordonnées</small><b class="chg" id="chg-more-story" hidden></b></summary>
-        <div class="slider" id="hTextSize"><label for="sTsAll">Taille de tous les textes</label><output id="oTsAll"></output><input type="range" id="sTsAll" data-k="style.typography.textScaleAll" min="70" max="140" step="5"></div>
-        <div class="row end"><button class="lnk" id="bTsReset" type="button">Tailles par défaut</button></div>
-          <h3 id="hLineSizes">Taille de chaque ligne</h3>
-          <p class="hint">Un texte trop long est réduit pour tenir dans la largeur (↘).</p>
-          <div class="tsz"><span>Titre</span><input type="range" data-k="style.typography.textScale.title" min="60" max="150" step="5" aria-label="Taille du titre"><output id="oTs-title"></output></div>
-          <div class="tsz"><span>Sous-titre</span><input type="range" data-k="style.typography.textScale.subtitle" min="60" max="150" step="5" aria-label="Taille du sous-titre"><output id="oTs-subtitle"></output></div>
-          <div class="tsz"><span>Dédicace</span><input type="range" data-k="style.typography.textScale.dedication" min="60" max="150" step="5" aria-label="Taille de la dédicace"><output id="oTs-dedication"></output></div>
-          <div class="tsz"><span>Noms</span><input type="range" data-k="style.typography.textScale.names" min="60" max="150" step="5" aria-label="Taille des noms"><output id="oTs-names"></output></div>
-          <div class="tsz"><span>Date</span><input type="range" data-k="style.typography.textScale.date" min="60" max="150" step="5" aria-label="Taille de la date"><output id="oTs-date"></output></div>
-          <div class="tsz"><span>Coordonnées</span><input type="range" data-k="style.typography.textScale.coords" min="60" max="150" step="5" aria-label="Taille des coordonnées"><output id="oTs-coords"></output></div>
-          <h3 id="hLineOpts">Dédicace et coordonnées</h3>
-          <p class="sublbl" id="dedWrapLbl">Coupure de la dédicace</p>
-          <div class="seg mt6" id="dedWrapSeg" role="group" aria-label="Retour à la ligne de la dédicace"><button data-v="auto" type="button" title="Deux lignes si, sur une seule, la dédicace devait être trop réduite">Auto</button><button data-v="one-line" type="button">Une ligne</button><button data-v="two-lines" type="button">Deux lignes</button></div>
-          <p class="sublbl">Format des coordonnées</p>
-          <div class="seg" id="coordSeg" role="group" aria-label="Format des coordonnées"><button data-v="decimal" type="button">Décimal</button><button data-v="dms" type="button">Degrés ° ′ ″</button></div>
-        <label class="f show"><input type="checkbox" data-k="style.typography.show.coords" aria-label="Afficher les coordonnées">Coordonnées (vide : celles du repère)</label>
-        <input type="text" data-k="texts.coordsManual" id="coordsManual" aria-label="Coordonnées affichées">
-          <h3 id="hOrder">Ordre des lignes</h3>
-          <p class="hint">Gabarits à cartouche (Cadre, Fondu, Médaillon, Cœur, Arche, Polaroid, Ciel, Lettres) : les lignes suivent cet ordre. Affiches illustrées et blocs posés sur l'affiche : l'ordre s'applique dans chaque bloc (titre et sous-titre ; dédicace, noms, date et coordonnées, ces deux dernières sur une même ligne).</p>
-          <ol class="lorder" id="lineOrderList" aria-labelledby="hOrder"></ol>
-          <div class="row end"><button class="lnk" id="bOrderReset" type="button">Ordre du gabarit</button></div>
-        </details>
+        <div id="story-root"></div>
         <div class="nextstep" data-next-step="story"></div>
       </div>
       <div class="tab" id="tab-place" role="tabpanel" aria-labelledby="tb-place">

@@ -1,11 +1,10 @@
 /* City Map Studio — Interface des textes des modes illustrés : présentations, ornements, zones, ordre des lignes (extrait de features/illustration.ts, #119). */
 import {$, h, pressed, setSeg, toast} from '../core/dom.js';
 import {update} from '../core/doc/store.js';
-import {changed, scheduleOver} from '../view/preview.js';
+import {scheduleOver} from '../view/preview.js';
 import {syncFonts} from '../core/port.js';
 import {Opts} from '../core/illustration-state.js';
 import {arcShape, decoOf, decoWhy, mapMoved, posOf, textStyle, zoneOf} from '../render/illustration-text.js';
-import {currentOrder} from '../core/order.js';
 import {saveState} from '../storage/documents.js';
 import {doc} from '../core/doc/state.js';
 import {syncMore} from './more-sections.js';
@@ -30,24 +29,6 @@ export const DECO_HINTS: Record<string, string>={arc:'Le titre suit la forme de 
 export const SW_FILL=[['auto','Auto : couleur du papier'],['#F3EAD8','Crème'],['#D9CDB5','Sable'],['#FFFFFF','Blanc'],['#24365A','Bleu nuit'],['#2C2A29','Encre'],['#B5654B','Terracotta'],['#C5A059','Or']];
 export const SW_PLATE=[['auto','Auto : encre de la plaque (couleur papier sur la capsule, couleur des lettres pour les filets)'],['#24365A','Bleu nuit'],['#2C2A29','Encre'],['#B5654B','Terracotta'],['#C5A059','Or'],['#F3EAD8','Crème'],['#FFFFFF','Blanc']];
 export const LINE_NAMES: Record<string, string>={title:'Titre',subtitle:'Sous-titre',coords:'Coordonnées',dedication:'Dédicace',names:'Noms',date:'Date'};
-/** Ordre des lignes : liste numérotée, boutons Monter et Descendre (le focus suit la ligne déplacée) */
-export function syncOrder(focus?: {k: string; d: number}){
-  const O=currentOrder(doc), box=$('lineOrderList'), sig=JSON.stringify([O,O.map((k: string)=>doc.style.typography.show[k]===false)]);
-  $('bOrderReset').hidden=!doc.style.typography.lineOrder;
-  if(!focus && box.dataset.sig===sig) return;   // inchangée : rien n'est reconstruit (le focus reste en place)
-  box.dataset.sig=sig;
-  box.replaceChildren(...O.map((k: string,i: number)=>{
-    const off=doc.style.typography.show[k]===false, name=LINE_NAMES[k];
-    const mk=(d: number,sym: string,lab: string)=>{ const b=h('button',{type:'button',dataset:{k,d},'aria-label':`${lab} : ${name}`,title:lab},sym);
-      b.disabled=d<0 ? i===0 : i===O.length-1; b.onclick=()=>moveLine(k,d); return b; };
-    return h('li',{className:off?'off':''},h('span',{},name+(off?' (masquée)':'')),mk(-1,'↑','Monter'),mk(1,'↓','Descendre'));
-  }));
-  if(focus){ const b=box.querySelector<HTMLButtonElement>(`button[data-k="${focus.k}"][data-d="${focus.d}"]`); (b && !b.disabled ? b : box.querySelector<HTMLElement>(`button[data-k="${focus.k}"]:not(:disabled)`))?.focus(); }
-}
-export function moveLine(k: string,d: number){
-  const O=currentOrder(doc), i=O.indexOf(k), j=i+d; if(j<0 || j>=O.length) return;
-  [O[i],O[j]]=[O[j],O[i]]; update(_s=>(_s.style.typography.lineOrder=O)); syncOrder({k,d}); changed();
-}
 export function syncPlate(){
   const P=doc.style.typography.illusText.plate;
   setSeg('plateLineSeg',P.line); $('oPlateW').textContent='× '+String(P.w).replace('.',','); $('sPlateW').value=String(P.w);
@@ -164,5 +145,5 @@ export function syncText(){
   $('tFreeNote').firstChild!.textContent=P.free ? `Titre placé librement (glissé sur l\u2019aperçu) : touchez ${back} pour revenir à la grille. ` : '';
   $('fFreeNote').firstChild!.textContent=P.ffree ? `Lignes du bas placées librement : touchez ${map?back:'« Auto » ou une position'} pour revenir à la grille. ` : '';
   $('oShadowOff').textContent=String(T.off);
-  syncDecos(); syncPlate(); syncOrder();
+  syncDecos(); syncPlate();
 }

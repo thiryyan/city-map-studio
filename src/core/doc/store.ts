@@ -3,7 +3,7 @@
  * modifie ; sa valeur est rendue, ce qui permet d'écrire update(d => (d.places.zoom = z)) au milieu d'une expression.
  * Chaque écriture incrémente `revision` (signal @preact/signals-core), sur lequel l'historique et, à l'Horizon 2,
  * l'interface en Preact s'appuient. Garde-fou : tests/layers.py refuse toute écriture directe de doc hors de core/doc/. */
-import {signal} from '@preact/signals-core';
+import {signal, type Signal} from '@preact/signals-core';
 import {getPath, setPath} from '../path.js';
 import {doc, ui, writeState} from './state.js';
 import type {PosterDoc} from './schema.js';
@@ -14,7 +14,7 @@ const revision = signal(0);
 const PARTS = ['places', 'texts', 'style', 'illustration', 'output'] as const;
 type Part = typeof PARTS[number];
 const serial: Record<Part, string> = {places: '', texts: '', style: '', illustration: '', output: ''};
-const parts = Object.fromEntries(PARTS.map(k => [k, signal<PosterDoc[Part]>(undefined as never)])) as {[K in Part]: ReturnType<typeof signal<PosterDoc[K]>>};
+const parts = Object.fromEntries(PARTS.map(k => [k, signal<PosterDoc[Part]>(undefined as never)])) as unknown as {[K in Part]: Signal<PosterDoc[K]>};
 /** Rafraîchit les signals des parties dont le contenu a changé (copie JSON : la valeur d'un signal ne change que si la partie change) */
 function syncParts() {
   for (const k of PARTS) {

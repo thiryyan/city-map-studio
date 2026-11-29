@@ -5,6 +5,7 @@
 import type {ComponentChildren} from 'preact';
 import {useEffect, useRef} from 'preact/hooks';
 import {readMore, writeMore} from '../more-memory.js';
+import {moreCounts} from '../state.js';
 
 export function Section({id, title, hint, children}: {id?: string; title: string; hint?: string; children?: ComponentChildren}) {
   return <section class="block" aria-labelledby={id ? `${id}-title` : undefined}>
@@ -25,10 +26,11 @@ export function MoreSettings({step, summary = 'Plus de réglages', detail, count
   useEffect(() => {
     const d = ref.current; if (d && forceOpen && !d.open) { auto.current = true; d.open = true; }
   }, [forceOpen]);
-  return <details class="adv" id={`more-${step}`} ref={ref}
+  const n = count ?? moreCounts.value[`more-${step}`] ?? 0;
+  return <details class="adv" id={`more-${step}`} data-more={step} data-managed="component" ref={ref}
     onToggle={e => { if (auto.current) { auto.current = false; return; } writeMore(step, (e.currentTarget as HTMLDetailsElement).open); }}>
     <summary><span>{summary}</span>{detail && <small>{detail}</small>}
-      {!!count && <b class="chg">{count > 1 ? `${count} modifiés` : '1 modifié'}</b>}</summary>
+      {!!n && <b class="chg">{n > 1 ? `${n} modifiés` : '1 modifié'}</b>}</summary>
     {children}
   </details>;
 }

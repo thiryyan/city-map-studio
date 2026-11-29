@@ -40,6 +40,18 @@ test('textes : saisie, affichage, taille, date ; plaque du titre en mode Illustr
   await page.locator('#sTsAll').fill('130');
   await expect.poll(() => st('st.style.typography.textScaleAll')).toBe(130);
 
+  // Ordre des lignes : monter / descendre, puis retour à l'ordre du gabarit
+  await page.getByRole('button', {name: 'Descendre : Titre'}).click();
+  await expect.poll(() => st('st.style.typography.lineOrder')).not.toBeNull();
+  await page.getByRole('button', {name: 'Ordre du gabarit'}).click();
+  await expect.poll(() => st('st.style.typography.lineOrder')).toBeNull();
+  // Ligne masquée dont la taille a changé : note « Sans effet » avec son bouton
+  await page.locator('input[data-k="style.typography.textScale.names"]').fill('120');
+  await page.locator('input[aria-label="Afficher les noms"]').uncheck();
+  await expect(page.getByText('Sans effet : les noms sont masqués sur l\'affiche.')).toBeVisible();
+  await page.getByRole('button', {name: 'Les afficher'}).click();
+  await expect.poll(() => st('st.style.typography.show.names')).toBe(true);
+
   // Date : la saisie libre est conservée telle quelle
   expect(await st('st.texts.date')).toBe('Le 1er juillet 2023');
 

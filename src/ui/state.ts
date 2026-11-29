@@ -15,5 +15,7 @@ export const isStep = (v: unknown): v is StepId => STEPS.some(s => s.id === v);
 
 /** Étape affichée */
 export const step = signal<StepId>('story');
+/** Nombre de réglages modifiés par section « Plus de réglages » (clé « more-<étape> ») : pastille du résumé (src/ui/changes.ts) */
+export const moreCounts = signal<Record<string, number>>({});
 /** Réglages modifiés par étape : description lue par les lecteurs d'écran, pastille sur l'étape (src/ui/changes.ts) */
 export const stepNotes = signal<Record<string, string>>({});

@@ -11,7 +11,7 @@
 import * as C from '../content/enums.js';
 import {update} from '../core/doc/store.js';
 import {$, h, pressed, setSeg, setStatus, toast} from '../core/dom.js';
-import {changed, drawUnder, layoutPreview, panelScroll, poster, scheduleOver, slot, stage} from '../view/preview.js';
+import {drawUnder, layoutPreview, panelScroll, poster, scheduleOver, slot, stage} from '../view/preview.js';
 import {geom} from '../render/layout.js';
 import {setOrient, updateLayoutUI} from '../features/presets.js';
 import {clamp, exportSpec} from '../core/geo/geo.js';
@@ -25,7 +25,7 @@ import {buildPrompt, compoLine, refresh, scanPistes, scanWiki} from '../features
 import {loadSaves} from '../features/saves.js';
 import {initHits, placeHits} from './illustration-hits.js';
 import {posOf, titleRC} from '../render/illustration-text.js';
-import {COL_NAMES, DECO_NAMES, DECO_TIPS, POS_ARROWS, POS_NAMES, SW_FILL, SW_OUTLINE, SW_PLATE, SW_SHADOW, SW_TEXT, TPL_NAMES, TPL_TIPS, setDeco, setPos, setTpl, setZone, swatches, syncDecos, syncOrder, syncPlate, syncText} from './illustration-text.js';
+import {COL_NAMES, DECO_NAMES, DECO_TIPS, POS_ARROWS, POS_NAMES, SW_FILL, SW_OUTLINE, SW_PLATE, SW_SHADOW, SW_TEXT, TPL_NAMES, TPL_TIPS, setDeco, setPos, setTpl, setZone, swatches, syncDecos, syncPlate, syncText} from './illustration-text.js';
 import {IS} from '../core/illustration-state.js';
 import {emit, on} from '../core/events.js';
 import {wiki} from '../services/wikipedia.js';
@@ -307,8 +307,7 @@ export function init(){
   });
   on('state:synced',sync);
   on('colors:changed',syncText);   // thème : couleur que donne « Auto »
-  on('layout:changed',()=>{ syncDecos(); syncOrder(); });   // gabarit, composition : présentations possibles (arc), zones (#86), ordre du gabarit
-  on('state:saved',()=>syncOrder());   // lignes masquées ou affichées
+  on('layout:changed',()=>{ syncDecos(); });   // gabarit, composition : présentations possibles (arc), zones (#86), ordre du gabarit
   on('state:saved',()=>{ if(doc.kind!=='map' && ui.tab==='look' && IS.step==='prompt') updatePrompt(); });
   // Modification, choix « Illustration » : un doigt déplace l'image, deux doigts l'agrandissent ou la réduisent autour
   // d'eux, double toucher la remet ajustée ; molette (ordinateur) autour du pointeur. En Lecture, rien ne bouge.
@@ -397,7 +396,6 @@ export function init(){
   { const i=h('input',{type:'color','aria-label':'Autre couleur du fond'}); i.oninput=()=>setPlate('fill',i.value.toUpperCase()); $('swPlateFill').append(h('label',{className:'sw custom',title:'Autre couleur'},i)); }
   // depuis la carte d'un bloc : ouvrir les réglages du fond et du trait
   $('bPlateOpts').onclick=()=>{ $<HTMLDetailsElement>('more-look').open=true; panelScroll.to($('hPlate'),'start',true); };
-  $('bOrderReset').onclick=()=>{ update(_s=>(_s.style.typography.lineOrder=null)); syncOrder(); changed(); toast('Lignes dans l\u2019ordre du gabarit · « Annuler » pour revenir'); };
   // Présentation et zone des blocs (#86)
   for(const v of C.FOOT_TEMPLATES){ const b=h('button',{type:'button',className:'chip',dataset:{v},title:TPL_TIPS[v]},TPL_NAMES[v]); b.onclick=()=>setTpl(v); $('fTplSeg').append(b); }
   for(const [k,seg,list] of [['title','tDecoSeg',C.DECOS],['foot','fDecoSeg',C.FOOT_DECOS]] as [string,string,readonly string[]][])
