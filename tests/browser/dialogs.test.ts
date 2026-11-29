@@ -1,5 +1,6 @@
 // Fenêtres modales, écran d'attente et accord préalable (src/core/doc/state.ts) : ce qui exige un vrai DOM.
 import {afterEach, beforeEach, describe, expect, test, vi} from 'vitest';
+import {consentOn} from '../../src/core/ui-signals.js';
 import {consent, grantConsent, needConsent, refuseConsent, updateConsentInfo} from '../../src/services/consent.js';
 import {closeDialog, dlgCancel, initDialogs, openDialog, setBusy} from '../../src/ui/dialogs.js';
 
@@ -60,7 +61,6 @@ describe('accord préalable aux services tiers', () => {
     expect(grantConsent()).toBe(next);
     expect(localStorage.getItem('cms:consent')).toBe('1');
     updateConsentInfo();
-    expect(document.getElementById('consentInfo')!.textContent).toContain('Services cartographiques autorisés');
-    expect(document.querySelector('#consentInfo button')!.textContent).toBe('Retirer l\'accord');
+    expect(consentOn.value).toBe(true);   // la ligne d'état est un composant (src/ui/about.tsx) lu sur ce signal
   });
 });
