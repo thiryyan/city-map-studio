@@ -14,13 +14,13 @@ import {compareBefore, initCompare, updateCompare} from '../features/compare.js'
 import {GOLD} from '../content/config.js';
 import {updateLayoutUI} from '../features/presets.js';
 import {closeWelcome} from './welcome.js';
-import {importFile, runDiagnostics} from '../features/export.js';
+import {importFile} from '../features/export.js';
 import {closeDialog, onUi, openDialog} from '../core/port.js';
 import {isStep, step} from './state.js';
 import {mountSteps} from './step-bar.js';
 import {initMoreSections} from './more-sections.js';
 import {installSliderGuard} from './slider-guard.js';
-import {markerDraft, stepUiScale} from './panel-coords.js';
+import {markerDraft} from './panel-coords.js';
 import {emit, on} from '../core/events.js';
 import {palette} from '../features/palette.js';
 import {layer, recenter, zoomBy} from './illustration.js';
@@ -88,8 +88,6 @@ export function buildUI(){
   const onIllus=()=>layer()==='illus';
   $('bZoomIn').onclick=()=>onIllus() ? zoomBy(10) : setZoom(doc.places.zoom+0.5); $('bZoomOut').onclick=()=>onIllus() ? zoomBy(-10) : setZoom(doc.places.zoom-0.5);
   $('bToMarker').onclick=()=>onIllus() ? recenter() : goTo(doc.places.marker.lat,doc.places.marker.lon);
-  $('bDiag').onclick=runDiagnostics;
-  $('bUiSmaller').onclick=()=>stepUiScale(-1); $('bUiLarger').onclick=()=>stepUiScale(1);
   $('fileIn').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) importFile(f); (e.target as HTMLInputElement).value=''; };
 }
 /** Rétablit tous les réglages par défaut (lieu, cadrage, gabarit, thème, couleurs, repère, textes, calques).

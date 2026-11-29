@@ -1,12 +1,13 @@
 /* City Map Studio — Interface : taille du texte de l'interface, saisie des coordonnées, texte du repère (extrait de ui/panel.ts, #119). */
 import {signal} from '@preact/signals';
-import {$, toast} from '../core/dom.js';
+import {toast} from '../core/dom.js';
 import {applySheet} from './sheet.js';
 import {goTo, setMarker} from '../features/places.js';
 import {geom} from '../render/layout.js';
 import {posterDims, viewBounds} from '../core/geo/geo.js';
 import {PRESETS} from '../content/config.js';
 import {doc} from '../core/doc/state.js';
+import {uiScaleView} from '../core/ui-signals.js';
 // ---------- Taille du texte de l'interface (A− / A+) ----------
 // Préférence d'affichage propre à l'appareil : hors de l'état de l'affiche, non concernée par « Réinitialiser ».
 const UI_SCALE_KEY='cms:uiScale', UI_SCALES=[0.875,1,1.125,1.25,1.375];
@@ -14,8 +15,7 @@ let uiScale=(()=>{ try{ const v=parseFloat(localStorage.getItem(UI_SCALE_KEY)||'
 export function applyUiScale(){
   const r=document.documentElement.style;
   if(uiScale===1) r.removeProperty('font-size'); else r.fontSize=(uiScale*100)+'%';   // 100 % : réglage du système (Dynamic Type sur iOS)
-  $('uiScaleTxt').textContent=Math.round(uiScale*100)+' %';
-  $('bUiSmaller').disabled=uiScale===UI_SCALES[0]; $('bUiLarger').disabled=uiScale===UI_SCALES[UI_SCALES.length-1];
+  uiScaleView.value={pct:Math.round(uiScale*100), atMin:uiScale===UI_SCALES[0], atMax:uiScale===UI_SCALES[UI_SCALES.length-1]};
   try{ uiScale===1 ? localStorage.removeItem(UI_SCALE_KEY) : localStorage.setItem(UI_SCALE_KEY,String(uiScale)); }catch(e){}
   requestAnimationFrame(()=>applySheet());
 }

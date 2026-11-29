@@ -2,11 +2,11 @@
  * Aucune requête vers un service tiers (tuiles, Nominatim) avant l'accord explicite de l'utilisateur. La fenêtre de demande
  * s'ouvre par une demande de port (src/core/port.ts) : ce module n'importe pas l'interface. */
 import {closeDialog, openDialog} from '../core/port.js';
+import {consentOn} from '../core/ui-signals.js';
 
 const CONSENT_KEY = 'cms:consent';
 let consent = (() => { try { return localStorage.getItem(CONSENT_KEY) === '1'; } catch (e) { return false; } })();
 let consentNext: (() => void) | null = null;
-const byId = (id: string) => document.getElementById(id) as HTMLElement;
 /** true si l'accord est donné ; sinon affiche la demande et exécute `next` après acceptation */
 function needConsent(next?: () => void){
   if (consent) return true;
@@ -30,12 +30,7 @@ function withdrawConsent(){
 }
 /** Ligne d'état de l'accord, dans Lieu › Avancé */
 function updateConsentInfo(){
-  const el = byId('consentInfo'); el.textContent = '';
-  el.append(consent ? 'Services cartographiques autorisés (OpenFreeMap, Nominatim). ' : 'Aucun service tiers n\'est contacté sans votre accord. ');
-  const b = document.createElement('button'); b.className = 'btn sm'; b.type = 'button';
-  b.textContent = consent ? 'Retirer l\'accord' : 'Autoriser la carte';
-  b.onclick = consent ? withdrawConsent : () => { needConsent(); };
-  el.append(b);
+  consentOn.value = consent;   // la ligne d'état est un composant (src/ui/about.tsx)
 }
 
 export {consent, grantConsent, needConsent, refuseConsent, updateConsentInfo, withdrawConsent};

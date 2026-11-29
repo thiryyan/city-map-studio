@@ -7,8 +7,8 @@ import {parseOsm} from '../map/engines.js';
 import {composeForExport, renderMap} from '../view/preview.js';
 import {type ExportOut, exportInWorker, workerAvailable} from '../view/export-worker.js';
 import {variantsTrial} from '../view/variants-trial.js';
-import {$, h, setStatus, toast} from '../core/dom.js';
-import {envWarning, exportResult, type ExportResult} from '../core/ui-signals.js';
+import {$, setStatus, toast} from '../core/dom.js';
+import {diagBusy, diagLines, diagNote, envWarning, exportResult, perfRows, type ExportResult} from '../core/ui-signals.js';
 import {netMsg} from '../services/network.js';
 import {slug} from '../core/text.js';
 import {onUi, openAdvanced, setBusy, showBanner, showTab} from '../core/port.js';
@@ -94,9 +94,9 @@ async function probe(fn: (s: AbortSignal)=>Promise<Probe>,ms=10000): Promise<Pro
 async function runDiagnostics(){
   if(!needConsent(()=>runDiagnostics())) return;
   openAdvanced(true);
-  const box=$('diag'); box.textContent=''; $('bDiag').disabled=true;
-  const line=(label: string)=>{ const d=h('div',{},h('span',{className:'wt'},'…'),h('span',{},label),h('small')); box.appendChild(d); return d; };
-  const set=(d: HTMLElement,r: Probe)=>{ d.children[0].className=r.ok?'ok':'ko'; d.children[0].textContent=r.ok?'✓':'✗'; d.children[2].textContent=r.info+(r.ms?` · ${r.ms} ms`:''); };
+  diagLines.value=[]; diagNote.value=''; diagBusy.value=true;
+  const line=(label: string)=>{ diagLines.value=[...diagLines.value,{ok:null,label,info:''}]; return diagLines.value.length-1; };
+  const set=(i: number,r: Probe)=>{ diagLines.value=diagLines.value.map((l,k)=>k===i?{ok:r.ok,label:l.label,info:r.info+(r.ms?` · ${r.ms} ms`:'')}:l); };
   const env=line('Contexte'); set(env,{ok:!ENV.framed&&navigator.onLine!==false, info:(ENV.framed?'aperçu intégré (sandbox) · ':'')+location.protocol.replace(':','')+(navigator.onLine===false?' · hors ligne':'')});
   // Version : celle de la page, et celle du cache hors ligne si elle diffère (mise à jour pas encore appliquée)
   const ver=line('Version'), B=build, swv=await pwa.version();
@@ -118,12 +118,10 @@ async function runDiagnostics(){
   const results=await Promise.all(tests.map(async([label,fn,ms])=>{ const d=line(label); const r=await probe(fn,ms); set(d,r); return r; }));
   const anyOk=results.some(r=>r.ok);
   ENV.blocked=!anyOk;
-  const c=document.createElement('div'); c.className='note';
-  c.textContent = !anyOk ? '→ Aucun service n\'est joignable depuis cette page. Ouvrez le fichier dans Chrome (pas dans un aperçu), vérifiez la connexion, ou utilisez le moteur « Fichier ».'
+  diagNote.value = !anyOk ? '→ Aucun service n\'est joignable depuis cette page. Ouvrez le fichier dans Chrome (pas dans un aperçu), vérifiez la connexion, ou utilisez le moteur « Fichier ».'
     : results[0].ok && mlLib==='ok' ? '→ Le moteur Vectoriel GPU devrait fonctionner.'
     : '→ Utilisez le moteur « Fichier ».';
-  box.appendChild(c);
-  $('bDiag').disabled=false;
+  diagBusy.value=false;
 }
 
 // ---------- Moteur 3 : import de fichier (hors ligne) ----------
@@ -194,12 +192,7 @@ const perfPanel = (() => {
   const ORDER = Object.keys(P.LABEL);
   const rows = () => P.latest().sort((a, b) => ORDER.indexOf(a.k) - ORDER.indexOf(b.k));
   const render = () => {
-    const box = $('perfOut'), r = rows();
-    box.replaceChildren(...(r.length ? r.map(m => h('div', {},
-      h('span', {className: P.ok(m) ? 'ok' : 'ko'}, P.ok(m) ? '✓' : '✗'),
-      h('span', {}, `${P.LABEL[m.k] || m.k} : ${fmt(m.ms)}`),
-      h('small', {}, [budget(m.k), m.info].filter(Boolean).join(' · ')))) :
-      [h('div', {}, h('small', {}, 'Aucune mesure pour l\'instant : ouvrez la page, changez un réglage, déplacez la carte, exportez.'))]));
+    perfRows.value = rows().map(m => ({ok: P.ok(m), label: `${P.LABEL[m.k] || m.k} : ${fmt(m.ms)}`, detail: [budget(m.k), m.info].filter(Boolean).join(' · ')}));
   };
   /** Texte copié : appareil, version, puis une ligne par mesure */
   const text = () => [
@@ -208,18 +201,15 @@ const perfPanel = (() => {
     `Écran : ${screen.width} × ${screen.height}, densité ${devicePixelRatio}`,
     ...rows().map(m => `${P.ok(m) ? '✓' : '✗'} ${P.LABEL[m.k] || m.k} : ${fmt(m.ms)} (${budget(m.k)}${m.info ? ' · ' + m.info : ''})`)
   ].join('\n');
-  const init = () => {
-    render(); on('perf:mesure', render);
-    $<HTMLButtonElement>('bPerfVariants').onclick = async e => {
-      const b = e.currentTarget as HTMLButtonElement; b.disabled = true;
-      try{ for(const mode of ['theme', 'font'] as const) await variantsTrial(9, 300, mode); toast('Essai des Variantes mesuré.'); }
-      catch(err){ toast('Essai des Variantes impossible : ' + ((err as Error)?.message || err), true); }
-      finally{ b.disabled = false; }
-    };
-    $('bPerfCopy').onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(text()) : Promise.reject())
-      .then(() => toast('Mesures copiées.'), () => toast('Copie impossible sur cet appareil.', true));
+  const init = () => { render(); on('perf:mesure', render); };
+  /** Essai des Variantes (9 vignettes, deux fois) : bouton de « À propos et dépannage » */
+  const trial = async () => {
+    try{ for(const mode of ['theme', 'font'] as const) await variantsTrial(9, 300, mode); toast('Essai des Variantes mesuré.'); }
+    catch(err){ toast('Essai des Variantes impossible : ' + ((err as Error)?.message || err), true); }
   };
-  return {init, text};
+  const copy = () => (navigator.clipboard ? navigator.clipboard.writeText(text()) : Promise.reject())
+    .then(() => toast('Mesures copiées.'), () => toast('Copie impossible sur cet appareil.', true));
+  return {init, text, trial, copy};
 })();
 
 // Demandes du port (src/core/port.ts) réalisées ici

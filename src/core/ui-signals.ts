@@ -17,4 +17,18 @@ export const shareUrl = signal('');
 export interface ExportResult { img: string; href: string; name: string; info: string; share: (() => void) | null }
 export const exportResult = signal<ExportResult | null>(null);
 /** Export impossible (illustration à importer d'abord) : bouton désactivé et sa raison */
+/** « À propos et dépannage » : diagnostic de la connexion (lignes : ok = null tant que la sonde court), note de conclusion, bouton occupé */
+export interface DiagLine { ok: boolean | null; label: string; info: string }
+export const diagLines = signal<DiagLine[]>([]);
+export const diagNote = signal('');
+export const diagBusy = signal(false);
+/** Mesures de performance affichées (une ligne par mesure) */
+export interface PerfRow { ok: boolean; label: string; detail: string }
+export const perfRows = signal<PerfRow[]>([]);
+/** Version de la page, et celle du cache hors ligne si elle diffère (`sw`) ; texte affiché */
+export const versionInfo = signal<{version: string; sw: string | null; text: string}>({version: '', sw: null, text: 'Version : –'});
+/** Accord donné pour les services cartographiques (ligne d'état de l'accord) */
+export const consentOn = signal(false);
+/** Taille du texte de l'interface : pourcentage affiché, bornes atteintes */
+export const uiScaleView = signal({pct: 100, atMin: false, atMax: false});
 export const exportBlocked = signal<{off: boolean; title: string}>({off: false, title: ''});

@@ -37,7 +37,7 @@ import {mountPickers} from '../ui/look-pickers.js';
 import {mountIllustration} from '../ui/step-illustration.js';
 import {mountTextLayout} from '../ui/step-text-layout.js';
 import {bumpThumbs} from '../core/thumbs.js';
-import {mountAboutEngine} from '../ui/about-engine.js';
+import {mountAbout} from '../ui/about.js';
 import {bindFields} from '../ui/field.js';
 import {entryAt, initInspector} from '../ui/inspector.js';
 import {journalEntries} from '../core/journal.js';
@@ -93,7 +93,7 @@ async function boot(){
   const stored=await loadStorage();
   if(stored.doc) replaceState(stored.doc);
   initWelcome(!!stored.doc);
-  mountStory(); mountKindNote(); mountPlace(); mountLook(); mountObject(); mountAboutEngine(); mountPickers(); mountIllustration(); mountTextLayout(); buildUI(); bindFields(); initInspector(); initIllustration(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
+  mountStory(); mountKindNote(); mountPlace(); mountLook(); mountObject(); mountAbout(); mountPickers(); mountIllustration(); mountTextLayout(); buildUI(); bindFields(); initInspector(); initIllustration(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
   $('bConsentYes').onclick=giveConsent; $('bConsentFile').onclick=declineConsent; updateConsentInfo();
   dlgCancel.consent=declineConsent; initDialogs();
   showEnvWarning();

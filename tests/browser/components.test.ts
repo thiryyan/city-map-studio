@@ -7,6 +7,7 @@ import {Segmented} from '../../src/ui/components/segmented.js';
 import {Toggle} from '../../src/ui/components/toggle.js';
 import {Slider} from '../../src/ui/components/slider.js';
 import {ChoiceGrid} from '../../src/ui/components/choice-grid.js';
+import {ColorField} from '../../src/ui/components/color-field.js';
 import {readMore} from '../../src/ui/more-memory.js';
 
 let root: HTMLElement;
@@ -69,5 +70,14 @@ describe('contrôles', () => {
     const cards = [...root.querySelectorAll('button')];
     expect(cards.map(c => c.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
     cards[1].click(); expect(seen).toEqual(['y']);
+  });
+  test('ColorField : étiquette visible ou nom seul, valeur relayée', async () => {
+    const seen: string[] = [];
+    await mount(h(ColorField, {label: 'Eau', value: '#336699', dataC: 'water', onChange: (v: string) => seen.push(v)}));
+    const input = root.querySelector('input')!;
+    expect(root.querySelector('label span')!.textContent).toBe('Eau'); expect(input.dataset.c).toBe('water');
+    input.value = '#112233'; input.dispatchEvent(new Event('input', {bubbles: true})); expect(seen).toEqual(['#112233']);
+    await mount(h(ColorField, {bare: true, label: 'Repère', value: '#ffffff', onChange: () => {}}));
+    expect(root.querySelector('input')!.getAttribute('aria-label')).toBe('Repère'); expect(root.querySelector('label')).toBeNull();
   });
 });

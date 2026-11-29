@@ -18,6 +18,8 @@ import {loadFonts} from '../render/fonts.js';
 import {saveState} from '../storage/documents.js';
 import {changed, drawTexture, scheduleOver} from '../view/preview.js';
 import {thumb} from '../view/thumbnails.js';
+import {ChoiceGrid} from './components/choice-grid.js';
+import {ColorField} from './components/color-field.js';
 import {colorChanged} from './panel.js';
 import {step, type StepId} from './state.js';
 
@@ -51,10 +53,8 @@ export function Ambiances() {
 
 export function Layouts() {
   const cur = parts.style.value.layout;
-  return <div class="cards" id="layouts" role="group" aria-label="Gabarits">
-    {LAYOUTS.map(([k, n]) => <button type="button" key={k} data-v={k} class={'card' + (k === cur ? ' on' : '')} aria-pressed={k === cur} onClick={() => setLayout(k)}>
-      <Thumb on="look" draw={cv => thumb(cv, {'style.layout': k})} />{n}</button>)}
-  </div>;
+  return <ChoiceGrid id="layouts" label="Gabarits" value={cur} onChange={setLayout}
+    choices={LAYOUTS.map(([k, n]) => ({value: k, label: n, thumb: <Thumb on="look" draw={cv => thumb(cv, {'style.layout': k})} />}))} />;
 }
 
 /** Thème : section repliée par défaut (état mémorisé, cms:themeOpen), catégories et cartes de thèmes ; avertissement de contraste */
@@ -98,8 +98,8 @@ export function Textures() {
 export function Colors12() {
   const c = parts.style.value.colors as Record<string, string>;
   return <div class="colors" id="colors">
-    {Object.entries(COLOR_LABELS).map(([k, n]) => <label key={k}><input type="color" data-c={k} value={c[k]}
-      onInput={e => { update(s => ((s.style.colors as Record<string, string>)[k] = (e.currentTarget as HTMLInputElement).value.toUpperCase())); colorChanged(k); }} /><span>{n}</span></label>)}
+    {Object.entries(COLOR_LABELS).map(([k, n]) => <ColorField key={k} dataC={k} label={n} value={c[k]}
+      onChange={v => { update(s => ((s.style.colors as Record<string, string>)[k] = v.toUpperCase())); colorChanged(k); }} />)}
   </div>;
 }
 
@@ -158,12 +158,10 @@ export function Fonts() {
 /** Repère : cartes de styles (vignettes), couleur (puces et sélecteur) */
 export function MarkerCards() {
   const cur = parts.style.value.markerStyle;
-  return <div class="marks cards" id="marks" role="group" aria-label="Styles de repère">
-    {MARKERS.map(([k, n]) => <button type="button" key={k} data-v={k} class={'card' + (k === cur ? ' on' : '')} aria-pressed={k === cur}
-      onClick={() => { update(s => (s.style.markerStyle = k)); changed({cards: true}); }}>
-      <Thumb on="place" w={96} h={96} draw={cv => { const col = doc.style.colors.marker.toUpperCase() === '#FFFFFF' ? '#999' : doc.style.colors.marker, ctx = cv.getContext('2d')!;
-        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 96, 96); drawMarker(ctx, 48, k === 'pin' ? 72 : 50, k === 'pin' ? 42 : 58, {style: k, color: col, fill: doc.style.markerFill, opacity: 1, facet: '#fff'}); }} />{n}</button>)}
-  </div>;
+  return <ChoiceGrid id="marks" class="marks cards" label="Styles de repère" value={cur}
+    onChange={k => { update(s => (s.style.markerStyle = k)); changed({cards: true}); }}
+    choices={MARKERS.map(([k, n]) => ({value: k, label: n, thumb: <Thumb on="place" w={96} h={96} draw={cv => { const col = doc.style.colors.marker.toUpperCase() === '#FFFFFF' ? '#999' : doc.style.colors.marker, ctx = cv.getContext('2d')!;
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 96, 96); drawMarker(ctx, 48, k === 'pin' ? 72 : 50, k === 'pin' ? 42 : 58, {style: k, color: col, fill: doc.style.markerFill, opacity: 1, facet: '#fff'}); }} />}))} />;
 }
 export function MarkerColors() {
   const mk = parts.style.value.colors.marker.toUpperCase(); let any = false;
@@ -176,8 +174,8 @@ export function MarkerColors() {
           return <button type="button" key={v} data-v={v} title={t || n} class={'chip' + (on ? ' on' : '')} aria-pressed={on}
             onClick={() => { update(s => (s.style.colors.marker = v === 'auto' ? themeMarker() : v)); colorsApplied(); changed({cards: true}); }}>{n}</button>; })}
       </div>
-      <input type="color" id="mColor" aria-label="Couleur personnalisée du repère" value={parts.style.value.colors.marker}
-        onInput={e => { update(s => (s.style.colors.marker = (e.currentTarget as HTMLInputElement).value.toUpperCase())); colorChanged('marker'); }} />
+      <ColorField bare id="mColor" label="Couleur personnalisée du repère" value={parts.style.value.colors.marker}
+        onChange={v => { update(s => (s.style.colors.marker = v.toUpperCase())); colorChanged('marker'); }} />
     </div>
   </>;
 }
