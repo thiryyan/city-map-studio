@@ -1,7 +1,7 @@
 /* City Map Studio — Étape 4 · L'objet : « Que voulez-vous en faire ? » (Horizon 2, lot 2, #126).
  * Visible : format (A4, A3, 50 × 70 cm, 10 × 15 cm), orientation, type de fichier (PNG ou PDF), relecture des réglages modifiés, zone de
- * sécurité affichée à l'écran, aperçu au mur, export, Mes affiches, fichier de configuration.
- * Plus de réglages : sauvegarde de toutes les affiches, illustrations dans les fichiers, partage par lien ; emplacement réservé aux Séries (lot 3).
+ * sécurité affichée à l'écran, aperçu au mur, export, Mes affiches.
+ * Plus de réglages : zone de sécurité affichée à l'écran, fichier de configuration, sauvegarde de toutes les affiches, illustrations dans les fichiers, partage par lien ; emplacement réservé aux Séries (lot 3).
  * Réactif : format, orientation et type de fichier, avec les dimensions annoncées (déduites de l'affiche). Hébergé (balisage posé une fois,
  * rempli par les modules existants par leurs identifiants) : relecture, zone de sécurité, résultat de l'export, Mes affiches. */
 import {Component, render, type ComponentChildren} from 'preact';
@@ -46,8 +46,6 @@ const Review = hosted(<>
 
 const Preview = hosted(<>
   <h2 class="sec">Aperçu</h2>
-  <label class="tog">Afficher la zone de sécurité (5 mm du bord, imprimante de bureau)<input type="checkbox" id="safeTog" /></label>
-  <p class="hint" id="safeWarn" aria-live="polite"></p>
   <button class="btn wide mt8" type="button" id="bMockup">Voir l'affiche au mur</button>
 </>);
 
@@ -76,11 +74,14 @@ const Saves = hosted(<>
   <form id="saveForm" class="row"><input type="text" id="saveName" class="grow" maxLength={80} aria-label="Nom de l'affiche à enregistrer" placeholder="Nom de l'affiche" autocomplete="off" /><button class="btn pri" type="submit">Enregistrer</button></form>
   <ul class="saves" id="savesList" aria-label="Affiches enregistrées"></ul>
   <p class="hint" id="savesEmpty">Aucune affiche enregistrée pour l'instant. Astuce : Ctrl + S (⌘ + S) enregistre l'affiche en cours.</p>
-  <h3>Fichier de configuration</h3>
-  <div class="row"><button class="btn grow" type="button" id="bCfgExport">Télécharger l'affiche en cours</button><label class="btn grow">Ouvrir un fichier<input type="file" id="cfgIn" accept=".json,application/json" hidden /></label></div>
 </>);
 
 const MoreFiles = hosted(<>
+  <h3>Zone de sécurité</h3>
+  <label class="tog">Afficher la zone de sécurité (5 mm du bord, imprimante de bureau)<input type="checkbox" id="safeTog" /></label>
+  <p class="hint" id="safeWarn" aria-live="polite"></p>
+  <h3>Fichier de configuration</h3>
+  <div class="row"><button class="btn grow" type="button" id="bCfgExport">Télécharger l'affiche en cours</button><label class="btn grow">Ouvrir un fichier<input type="file" id="cfgIn" accept=".json,application/json" hidden /></label></div>
   <button class="btn wide" type="button" id="bSavesBackup">Sauvegarder toutes mes affiches dans un fichier</button>
   <label class="tog">Inclure les illustrations dans les fichiers<input type="checkbox" id="cfgImg" checked /></label>
   <p class="hint">Les affiches illustrées gardent leur image dans ce navigateur. Incluse dans le fichier, elle voyage avec lui (fichier plus lourd) ; sinon, il faudra la réimporter sur un autre appareil. Le lien partagé ne contient jamais l'image.</p>
@@ -100,7 +101,7 @@ export function StepObject() {
     <ExportButton />
     <ExportResult />
     <Saves />
-    <MoreSettings step="object" detail="sauvegarde complète, partage par lien"><MoreFiles /></MoreSettings>
+    <MoreSettings step="object" detail="zone de sécurité, fichiers, partage par lien"><MoreFiles /></MoreSettings>
   </>;
 }
 

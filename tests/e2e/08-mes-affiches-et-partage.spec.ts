@@ -76,12 +76,15 @@ test('L\'objet : tout l\'essentiel est visible sans « Plus de réglages »', as
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
   await tab(page, 'object');
-  for (const name of ['A4', 'A3', '50 × 70 cm', '10 × 15 cm', 'Portrait', 'Paysage', 'Image PNG', 'Document PDF', 'Voir l\'affiche au mur', 'Télécharger l\'affiche en cours', 'Enregistrer'])
+  for (const name of ['A4', 'A3', '50 × 70 cm', '10 × 15 cm', 'Portrait', 'Paysage', 'Image PNG', 'Document PDF', 'Voir l\'affiche au mur', 'Enregistrer'])
     await expect(page.getByRole('button', {name, exact: true}), name).toBeVisible();
+  // zone de sécurité et fichier de configuration : sous « Plus de réglages »
+  for (const l of [page.getByLabel(/Afficher la zone de sécurité/), page.getByRole('button', {name: 'Télécharger l\'affiche en cours'})]) await expect(l).toBeHidden();
+  await more(page, 'object');
   await expect(page.getByLabel(/Afficher la zone de sécurité/)).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Télécharger l\'affiche en cours'})).toBeVisible();
   await expect(page.getByLabel('Ouvrir un fichier')).toBeAttached();
   await expect(page.locator('#bExport')).toBeVisible();
   await expect(page.locator('#changesList')).toBeAttached();   // relecture
-  await expect(page.locator('#more-object')).not.toHaveAttribute('open', '');   // le reste est replié
   expect(pageErrors).toEqual([]);
 });

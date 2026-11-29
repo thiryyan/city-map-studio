@@ -855,7 +855,7 @@ agrandi.
 * **Image PNG** : sans perte, avec sa résolution inscrite dans le fichier.
 * **Document PDF** : une page à la taille exacte d'impression, contenant l'affiche en JPEG haute qualité.
 
-**Zone de sécurité** : la case trace sur l'aperçu un pointillé à 5 mm du bord, la marge que la plupart des
+**Zone de sécurité** (étape L'objet, « Plus de réglages ») : la case trace sur l'aperçu un pointillé à 5 mm du bord, la marge que la plupart des
 imprimantes de bureau n'impriment pas. Il n'apparaît jamais dans l'export. Si un texte ou un repère y entre, une
 alerte le nomme et conseille d'augmenter la marge. En 10 × 15 cm, la mention des sources y reste toujours : imprimez
 « sans marge » sur papier photo, ou confiez le tirage à un laboratoire.
@@ -879,7 +879,7 @@ gabarit, les couleurs, les polices, les effets, les ornements, le papier, le cie
 l'illustration. Elle ne garde pas le moteur cartographique ni les données importées du moteur Fichier, à
 réimporter.
 
-### 10.4. Fichiers
+### 10.4. Fichiers (étape L'objet, « Plus de réglages »)
 
 | Bouton | Fichier produit |
 | :--- | :--- |
