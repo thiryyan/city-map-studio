@@ -7,7 +7,7 @@ import {applyTexture, hasPaper, rng, texMode, textureBase} from '../render/paper
 import {composeInto} from '../render/compose.js';
 import {CART_ROWS, POLA_ROWS, cartDed, drawPoster, fitSink, setFitSink, souvenirFoot} from '../render/poster.js';
 import {checkDataBanner, drawVectors, initMaplibre, mlKeepAlive, mlRestyle, mlUpdateView, renderMaplibreOffscreen} from '../map/engines.js';
-import {$, setSeg, setStatus, toast} from '../core/dom.js';
+import {$, setStatus, toast} from '../core/dom.js';
 import {slug} from '../core/text.js';
 import {fontsReady, loadFonts} from '../render/fonts.js';
 import {onUi, openDialog, placeAt, refreshCards, safeCheck, safeLayout, setBusy, syncOutputs, syncZoomUI, updateMarkerTxt} from '../core/port.js';
@@ -118,7 +118,7 @@ function setActivePlace(i: number){
   if(doc.style.layout!=='diptych' || i===(doc.places.active||0)) return;
   const cur={center:doc.places.center,zoom:doc.places.zoom,marker:doc.places.marker}, o=otherView();
   update(_s=>(_s.places.center=o.center)); update(_s=>(_s.places.zoom=o.zoom)); update(_s=>(_s.places.marker=o.marker)); update(_s=>(_s.places.place2=cur)); update(_s=>(_s.places.active=i as 0|1)); ui.snap=null;
-  setSeg('placeSeg',String(i)); syncZoomUI(); updateMarkerTxt();
+  syncZoomUI(); updateMarkerTxt();
   layoutPreview(); if(mlMap) mlRestyle(); saveState();
   toast(`Lieu ${i+1} : cadrez la carte et placez son repère`);
 }

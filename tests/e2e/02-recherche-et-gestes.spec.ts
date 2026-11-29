@@ -24,6 +24,16 @@ test('recherche d\'un lieu : résultats, choix, repère et centre déplacés', a
   expect(await page.evaluate(() => (window as any).__cms.doc.places.center.lat)).toBeCloseTo(48.8582599, 3);
   // Le titre suit le lieu choisi
   expect(await page.evaluate(() => (window as any).__cms.doc.texts.title.toLowerCase())).toContain('tour eiffel'.split(' ')[0]);
+
+  // Cadrage et style du repère (composants de l'étape) : zoom au curseur, remplissage, taille
+  await page.locator('#zoom').fill('15');
+  await expect.poll(() => page.evaluate(() => (window as any).__cms.doc.places.zoom)).toBe(15);
+  await expect(page.locator('#oZoom')).toHaveText('15.0');
+  await page.getByRole('button', {name: 'Contour', exact: true}).click();
+  await expect.poll(() => page.evaluate(() => (window as any).__cms.doc.style.markerFill)).toBe(false);
+  await expect(page.getByRole('button', {name: 'Contour', exact: true})).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#sMSize').fill('120');
+  await expect.poll(() => page.evaluate(() => (window as any).__cms.doc.style.markerSize)).toBe(120);
   expect(pageErrors).toEqual([]);
 });
 

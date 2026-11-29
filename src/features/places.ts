@@ -25,7 +25,6 @@ function renderPlaces(){
     rm.onclick=()=>{ update(_s=>{ _s.places.markers2.splice(k,1); }); renderPlaces(); changed(); };
     row(k+2,p.label||'',(v: string)=>update(_s=>{ _s.places.markers2[k].label=v; }),[pl,rm]); });
   $('bAddPlace').disabled=(doc.places.markers2||[]).length>=2;
-  $('placesHint').hidden=doc.style.layout!=='diptych';
 }
 function addPlace(){
   if((doc.places.markers2||[]).length>=2) return;

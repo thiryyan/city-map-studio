@@ -13,7 +13,7 @@ import {addPlace, goTo, setMarker} from '../features/places.js';
 import {cmpSnap, COMPARE, compareBefore, initCompare, noteChange, updateCompare} from '../features/compare.js';
 import {AMBIANCES, COLOR_LABELS, DUOS, FONTS, FONT_CATS, FONT_LIST, GOLD, LAYOUTS, MARKERS, MARKER_COLORS, PRESETS, TEXTURES, THEMES, THEME_CATS} from '../content/config.js';
 import {applyAmbiance, setFileType, setFormat, setLayout, setOrient, updateContrast, updateExportLabel, updateLayoutUI} from '../features/presets.js';
-import {fitRoute, importGpx, renderRoute} from '../features/gpx.js';
+import {importGpx} from '../features/gpx.js';
 import {shareLink} from '../features/share.js';
 import {closeWelcome} from './welcome.js';
 import {exportPoster, importFile, runDiagnostics} from '../features/export.js';
@@ -36,8 +36,9 @@ import {mlLib, mlMap, osmData, setMlFailMsg, setOsmData} from '../map/map-state.
 import {cancelSave, saveState} from '../storage/documents.js';
 import {doc, setEngineValue, type Engine, ui} from '../core/doc/state.js';
 import {defaultDoc} from '../core/doc/schema.js';
-export function syncZoomUI(){ $('zoom').value=doc.places.zoom.toFixed(1); $('oZoom').textContent=doc.places.zoom.toFixed(1); }
-function setZoom(z: number){ update(_s=>(_s.places.zoom=clamp(z,10,18))); syncZoomUI(); if(mlMap&&ui.engine==='maplibre'&&doc.kind!=='illustration'){ mlMap.easeTo({zoom:mlZoom(ui.slotCss.w),duration:250}); } else renderMap(); saveState(); }
+/** Le zoom affiché suit le document (étape Le lieu, src/ui/step-place.tsx) : plus rien à resynchroniser ici */
+export function syncZoomUI(){}
+export function setZoom(z: number){ update(_s=>(_s.places.zoom=clamp(z,10,18))); syncZoomUI(); if(mlMap&&ui.engine==='maplibre'&&doc.kind!=='illustration'){ mlMap.easeTo({zoom:mlZoom(ui.slotCss.w),duration:250}); } else renderMap(); saveState(); }
 /** Affiche une étape (signal `step`, focus clavier). Le panneau coulissant n'est pas modifié. */
 export function showTab(name: string, focus?: boolean){
   const id=isStep(name) ? name : 'story'; name=id;
@@ -102,13 +103,7 @@ export function buildUI(){
   document.querySelectorAll<HTMLElement>('#orientSeg button').forEach(b=>b.onclick=()=>setOrient(b.dataset.v!));
   document.querySelectorAll<HTMLElement>('#formatSeg button').forEach(b=>b.onclick=()=>setFormat(b.dataset.v!));
   document.querySelectorAll<HTMLElement>('#fileSeg button').forEach(b=>b.onclick=()=>setFileType(b.dataset.v!));
-  // ciel
-  const tz=$<HTMLSelectElement>('skyTz'); tz.add(new Option('Celui de cet appareil','auto'));
-  for(let m=-720;m<=840;m+=30){ const h=Math.trunc(Math.abs(m)/60), mi=Math.abs(m)%60; tz.add(new Option(`UTC${m<0?'−':'+'}${h}${mi?':'+String(mi).padStart(2,'0'):''}`,String(m))); }
-  $('skyWhen').onchange=e=>{ update(_s=>(_s.places.sky.when=(e.target as HTMLInputElement).value)); drawUnder(); saveState(); };
-  tz.onchange=e=>{ update(_s=>(_s.places.sky.tz=(e.target as HTMLInputElement).value==='auto'?'auto':+(e.target as HTMLInputElement).value)); drawUnder(); saveState(); };
   // deux lieux
-  document.querySelectorAll<HTMLElement>('#placeSeg button').forEach(b=>b.onclick=()=>setActivePlace(+b.dataset.v!));
   $('placeSwitch').onclick=()=>setActivePlace(1-(doc.places.active||0));
   // Thème : section repliée par défaut (gagne de la place), état mémorisé ; locaux : pas de nouveaux noms globaux
   const THEME_KEY='cms:themeOpen';
@@ -141,12 +136,6 @@ export function buildUI(){
   // plusieurs lieux, itinéraire, aperçu au mur, lien
   $('bAddPlace').onclick=addPlace;
   $('gpxIn').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) importGpx(f); (e.target as HTMLInputElement).value=''; };
-  $('routeShow').onchange=e=>{ if(doc.places.route){ update(_s=>(_s.places.route!.show=(e.target as HTMLInputElement).checked)); changed(); } };
-  document.querySelectorAll<HTMLElement>('#routeColor button').forEach(b=>b.onclick=()=>{ update(_s=>(_s.style.routeStyle.color=b.dataset.v as typeof _s.style.routeStyle.color)); renderRoute(); changed(); });
-  $('routeW').oninput=e=>{ update(_s=>(_s.style.routeStyle.width=+(e.target as HTMLInputElement).value)); renderRoute(); changed(); };
-  $('routeDash').onchange=e=>{ update(_s=>(_s.style.routeStyle.dash=(e.target as HTMLInputElement).checked)); changed(); };
-  $('bFitRoute').onclick=fitRoute;
-  $('bDelRoute').onclick=()=>{ update(_s=>(_s.places.route=null)); renderRoute(); changed(); toast('Itinéraire retiré · « Annuler » pour le retrouver'); };
   $('bMockup').onclick=openMockup; $('mockClose').onclick=()=>closeDialog('mockup'); $('mockDl').onclick=downloadMockup;
   WALLS.forEach(([n],i)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=n; b.onclick=()=>{ mock.wall=i; drawMockup(); }; $('mockWalls').appendChild(b); });
   FRAMES.forEach(([n],i)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent='Cadre '+n.toLowerCase(); b.onclick=()=>{ mock.frame=i; drawMockup(); }; $('mockFrames').appendChild(b); });
@@ -180,10 +169,9 @@ export function buildUI(){
   $('mColor').oninput=e=>{ update(_s=>(_s.style.colors.marker=(e.target as HTMLInputElement).value.toUpperCase())); colorChanged('marker'); };
   // segments
   document.querySelectorAll<HTMLElement>('#engineSeg button').forEach(b=>b.onclick=()=>setEngine(b.dataset.v!));
-  document.querySelectorAll<HTMLElement>('#fillSeg button').forEach(b=>b.onclick=()=>{ update(_s=>(_s.style.markerFill=b.dataset.v==='1')); setSeg('fillSeg',b.dataset.v!); changed({cards:true}); });
   // champs liés data-k
   document.querySelectorAll<HTMLInputElement>('[data-k]').forEach(el=>{
-    if(el.closest('#story-root')) return;   // l'étape L'histoire gère ses champs (src/ui/step-story.tsx)
+    if(el.closest('#story-root,#place-root')) return;   // les étapes en composants gèrent leurs champs (src/ui/step-*.tsx)
     const k=el.dataset.k!;
     el.addEventListener('input',()=>{
       const v = el.type==='checkbox' ? el.checked : el.type==='range' ? parseFloat(el.value) : el.value;
@@ -202,7 +190,6 @@ export function buildUI(){
       else { changed(); }
     });
   });
-  $('zoom').oninput=e=>setZoom(parseFloat((e.target as HTMLInputElement).value));
   // Boutons flottants : ils agissent sur le calque cadré, carte ou illustration (#77)
   const onIllus=()=>layer()==='illus';
   $('bZoomIn').onclick=()=>onIllus() ? zoomBy(10) : setZoom(doc.places.zoom+0.5); $('bZoomOut').onclick=()=>onIllus() ? zoomBy(-10) : setZoom(doc.places.zoom-0.5);
@@ -249,7 +236,7 @@ export function syncInputs(){
   setSeg('engineSeg',ui.engine); setSeg('fillSeg',doc.style.markerFill?'1':'0'); 
   setSeg('orientSeg',doc.output.orientation); setSeg('formatSeg',doc.output.format); setSeg('fileSeg',doc.output.fileType);
   setSeg('textures',doc.style.texture); updateExportLabel();
-  syncZoomUI(); syncOutputs(); refreshColors(); refreshCards(); updateMarkerTxt(); updateEngineUI(); syncFonts(); updateLayoutUI(); renderRoute(); drawTexture();
+  syncZoomUI(); syncOutputs(); refreshColors(); refreshCards(); updateMarkerTxt(); updateEngineUI(); syncFonts(); updateLayoutUI(); drawTexture();
   emit('state:synced');   // modes illustrés : sélecteur de mode, onglet Illustration, style du titre
 }
 /** Polices : sélection des cartes (titre, texte, duo) et aperçus */
@@ -266,7 +253,6 @@ export function syncFonts(){
 export function syncOutputs(){
   $('oMargin').textContent=doc.style.margin+' %'; $('oStroke').textContent='× '+doc.style.stroke.toFixed(2); $('oWater').textContent='× '+doc.style.waterScale.toFixed(1);
   $('oFocus').textContent=doc.style.focusRadius+' %';
-  $('oMSize').textContent=doc.style.markerSize+' %'; $('oMOp').textContent=Math.round(doc.style.markerOpacity*100)+' %';
 }
 /** Sélecteur de couleur : il émet un événement par mouvement du curseur ; le rendu complet (affiche, style MapLibre,
  *  vignettes) est regroupé en un seul passage par image. */

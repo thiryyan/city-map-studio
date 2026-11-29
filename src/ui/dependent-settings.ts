@@ -1,7 +1,6 @@
 /* City Map Studio — Réglages dépendants d'un autre choix (#58) (#118, issu de features.ts). */
 import {$, h} from '../core/dom.js';
 import {lum} from '../core/color.js';
-import {setLayout} from '../features/presets.js';
 import {on} from '../core/events.js';
 import {panelScroll} from '../view/preview.js';
 import {doc} from '../core/doc/state.js';
@@ -13,15 +12,9 @@ const dependentSettings = (() => {
   const tog=(k: string)=>document.querySelector<HTMLInputElement>(`[data-k="${k}"]`);
   const row=(k: string)=>tog(k)!.closest<HTMLElement>('label,.slider,.tsz');
   const setTog=(k: string,v: boolean)=>{ const el=tog(k); el!.checked=v; el!.dispatchEvent(new Event('input',{bubbles:true})); };
-  const extras=()=>(doc.places.markers2||[]).length>0 && doc.style.layout!=='diptych';
   /** Réglages masqués quand ils n'ont aucun sens */
   const HIDE: [()=>HTMLElement | null, ()=>boolean][]=[
     [()=>row('style.focusRadius'), ()=>!(doc.style.effects.halo||doc.style.effects.quarter)],          // rayon : seulement avec le halo ou le quartier
-    [()=>row('places.numbered'), ()=>!extras()],                             // numéroter, relier : au moins deux lieux sur une même carte
-    [()=>row('places.linkMarkers'), ()=>!extras()],
-    // style de l'itinéraire : sans objet tant que l'itinéraire est masqué
-    [()=>$('routeColor'), ()=>doc.places.route?.show===false], [()=>$('routeW').closest<HTMLElement>('.slider'), ()=>doc.places.route?.show===false],
-    [()=>$('routeDash').closest<HTMLElement>('label'), ()=>doc.places.route?.show===false],
   ];
   /** Réglages activés mais empêchés : [id, ancre, condition, texte, bouton, action] */
   const NOTES: [string, ()=>Element | null, ()=>boolean, ()=>string, string | (()=>string), ()=>void][]=[
@@ -36,8 +29,6 @@ const dependentSettings = (() => {
     ['glow', ()=>row('style.effects.glow'), ()=>doc.style.effects.glow && lum(doc.style.colors.paper)>=0.3,
       ()=>'Peu visible sur ce fond clair : la lueur est pensée pour les thèmes sombres.', 'Voir les thèmes sombres',
       ()=>{ const c=document.querySelector<HTMLElement>('#themeCats [data-v=sombre]'); c!.click(); panelScroll.to($('themeCats'),'start',true); }],
-    ['route', ()=>$('routeShow').closest('label'), ()=>doc.style.layout==='diptych' && !!doc.places.route?.pts?.length && doc.places.route.show!==false,
-      ()=>'Le gabarit « Deux lieux » n\'affiche pas l\'itinéraire.', 'Passer au gabarit Souvenir', ()=>setLayout('souvenir')],
   ];
   const els: Record<string, HTMLElement>={};
   function update(){

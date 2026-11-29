@@ -13,7 +13,6 @@ import {parts, revision, update} from '../core/doc/store.js';
 import {fitState} from '../core/fit.js';
 import {coordText} from '../core/geo/geo.js';
 import {currentOrder} from '../core/order.js';
-import {setPath} from '../core/path.js';
 import {frDate, isoFromFr} from '../core/text.js';
 import {toast} from '../core/dom.js';
 import {applyOccasion, setDedWrap, setLayout} from '../features/presets.js';
@@ -21,18 +20,11 @@ import {changed, FIT_NAMES} from '../view/preview.js';
 import {MoreSettings} from './components/section.js';
 import {Segmented} from './components/segmented.js';
 import {moreActive} from './more-sections.js';
-import {syncOutputs, updateFontSamples} from './panel.js';
+import {setField} from './field.js';
 import {updateMarkerTxt} from './panel-coords.js';
 import {LINE_NAMES} from './illustration-text.js';
 
 type Line = 'title' | 'subtitle' | 'dedication' | 'names' | 'date' | 'coords';
-
-/** Écrit un réglage de texte ou de ligne (même chaîne que les champs liés du panneau : écriture, valeurs lues, aperçu) */
-function setField(k: string, v: unknown) {
-  update(s => setPath(s, k, v)); syncOutputs();
-  if (k === 'texts.title' || k === 'texts.names' || k === 'texts.dedication') updateFontSamples();
-  changed();
-}
 
 /** Ligne de texte : case « afficher » et champ */
 function LineField({k, label, shown, value, children}: {k: Line; label: string; shown: boolean; value: string; children?: preact.ComponentChildren}) {

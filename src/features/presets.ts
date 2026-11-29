@@ -73,9 +73,6 @@ function updateLayoutUI(){
   $('marginBox').hidden=mix && cp!=='vignette';
   $('mixFormH').hidden=$('mixFormHint').hidden=mix && cp!=='medallion' && cp!=='vignette';
   $('mixFormHint').textContent=cp==='medallion' ? 'Médaillon : trait autour de la forme de la carte.' : cp==='vignette' ? 'Vignette : marge autour de la carte et de sa bande de texte.' : '';
-  $('skyBox').hidden=L!=='sky'; $('placeBox').hidden=L!=='diptych'; $('labelsBox').hidden=L!=='diptych';
-  setSeg('placeSeg',String(doc.places.active||0));
-  if(L==='sky'){ $('skyWhen').value=doc.places.sky.when; $('skyTz').value=String(doc.places.sky.tz); }
   if($('mList')) renderPlaces();
 }
 /** Contraste à l'impression : avertit quand des éléments se distinguent mal */

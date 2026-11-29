@@ -1,5 +1,5 @@
 /* City Map Studio — Itinéraire importé (GPX) : lecture, cadrage, liste (#118, issu de features.ts). */
-import {$, setSeg, toast} from '../core/dom.js';
+import {toast} from '../core/dom.js';
 import {REF_W} from '../content/config.js';
 import {clamp, imerc, merc} from '../core/geo/geo.js';
 import {goTo} from './places.js';
@@ -43,10 +43,5 @@ function fitRoute(){
   const z=Math.min(zx,zy); if(z<10) toast('Itinéraire très étendu : la carte est au zoom minimal, une partie peut sortir du cadre.');
   goTo(imerc((merc(y0)+merc(y1))/2),(x0+x1)/2,clamp(z,10,18));
 }
-function renderRoute(){
-  const r=doc.places.route; $('routeBox').hidden=!r;
-  if(r){ $('routeInfo').textContent=`${r.name||'Itinéraire'} · ${r.pts.length} points`; $('routeShow').checked=r.show!==false; }
-  setSeg('routeColor',doc.style.routeStyle.color); $('routeDash').checked=!!doc.style.routeStyle.dash; $('routeW').value=String(doc.style.routeStyle.width); $('oRouteW').textContent='× '+doc.style.routeStyle.width;
-}
 
-export {fitRoute, importGpx, parseGpx, renderRoute, simplify};
+export {fitRoute, importGpx, parseGpx, simplify};
