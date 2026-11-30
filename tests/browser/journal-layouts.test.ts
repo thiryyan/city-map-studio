@@ -1,5 +1,5 @@
 // Journal d'emprises de chaque gabarit, en portrait et en paysage (#140) : les boîtes de la carte, du titre, des lignes, du repère…
-// sont figées dans journal-layouts.json, arrondies au dixième de pixel. Le lot 1 de l'Horizon 3 (gabarits déclaratifs) les a laissées
+// sont figées dans journal-layouts.json, arrondies au dixième de pixel et comparées à 3 px près (largeurs de texte du Chromium). Le lot 1 de l'Horizon 3 (gabarits déclaratifs) les a laissées
 // identiques pour les 11 gabarits existants ; « Carte postale » est ajouté, déclaré. Régénération : VITE_UPDATE_JOURNAL=1.
 import {commands} from '@vitest/browser/context';
 import {describe, expect, test} from 'vitest';
@@ -13,6 +13,7 @@ import {osm, referenceDocs, setupFonts, sizeOf} from './support.js';
 import snapshot from './journal-layouts.json';
 
 const UPDATE = import.meta.env.VITE_UPDATE_JOURNAL === '1';
+const TOL = 3;   // pixels
 const tenth = (v: number) => Math.round(v * 10) / 10;
 const docs = referenceDocs();
 async function journalOf(layout: string, land: boolean) {
@@ -34,6 +35,8 @@ describe('journal d\'emprises par gabarit', () => {
     now[key] = got;
     if (UPDATE) { await (commands as any).writeFixture('journal-layouts.json', btoa(unescape(encodeURIComponent(JSON.stringify({...was, ...now}, null, 1) + '\n')))); return; }
     expect(was[key], `emprises absentes de journal-layouts.json : ${key}`).toBeTruthy();
-    expect(got).toEqual(was[key]);
+    // Largeurs de texte : le Chromium de l'image Docker diffère de quelques pixels d'un autre poste ; une erreur de mise en page dépasse TOL de loin
+    expect(got.map(e => e.split(' ').slice(0, 2).join(' ')), 'éléments').toEqual(was[key].map(e => e.split(' ').slice(0, 2).join(' ')));
+    got.forEach((e, i) => e.split(' ').slice(2).map(Number).forEach((v, j) => expect(Math.abs(v - Number(was[key][i].split(' ')[2 + j])), `${key} ${e} ≠ ${was[key][i]}`).toBeLessThanOrEqual(TOL)));
   });
 });
