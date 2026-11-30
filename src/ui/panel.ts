@@ -91,7 +91,13 @@ export function resetAll(){
   emit('state:synced'); layoutPreview();
   loadFonts().then(()=>scheduleOver());
   setEngine(ui.engine); goTo(doc.places.center.lat,doc.places.center.lon,doc.places.zoom);
+  collapseGroups();
   commitHistory(); toast('Réglages par défaut rétablis · « Annuler » pour revenir en arrière');
+}
+/** Replie tous les groupes du panneau (Variantes, Ambiances, Villes et cadrage, Plus de réglages, Rendu, Mes affiches, Séries…) : la mémoire
+ *  de chaque groupe suit (événement « toggle » de chacun : repli mémorisé par appareil) */
+function collapseGroups(){
+  document.querySelectorAll<HTMLDetailsElement>('#panel details[open]').forEach(d=>{ d.open=false; });
 }
 /** Après un remplacement de l'état (annuler, restaurer, partage) : liste des lieux, papier et couleurs relus, auditeurs prévenus */
 on('state:synced',()=>{ updateLayoutUI(); drawTexture(); emit('colors:changed'); });

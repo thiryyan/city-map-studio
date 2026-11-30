@@ -955,7 +955,7 @@ cadrage ne l'efface pas.
 
 Le bouton **Tout réinitialiser**, en bas de la relecture de l'étape L'objet (§ 10.1), rétablit tous les réglages par défaut : lieu (Blois) et cadrage, gabarit, thème, couleurs,
 repère, polices, textes, marge, épaisseurs et calques, et le moteur revient au Vectoriel GPU. Un premier appui
-affiche « Confirmer ? » pendant 4 s ; un second réinitialise. Sont conservés : l'accord aux services tiers, les données
+affiche « Confirmer ? » pendant 4 s ; un second réinitialise et **replie l'ensemble des groupes** du panneau (Variantes, Ambiances, Villes et cadrage, Plus de réglages, Rendu, Séries…), ce repli étant mémorisé par appareil. Sont conservés : l'accord aux services tiers, les données
 importées (repassez au moteur Fichier pour les retrouver), Mes affiches, les illustrations et la taille de
 l'interface. « Annuler » revient en arrière (sauf pour le moteur). Pour ne rétablir qu'une partie (effets, positions
 des textes…), utilisez son bouton **Réinitialiser** dans la relecture.
