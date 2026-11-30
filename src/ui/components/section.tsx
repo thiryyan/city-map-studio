@@ -38,11 +38,19 @@ export function MoreSettings({step, summary = 'Plus de réglages', detail, count
 /** Section repliable, comme « Thème » : repliée par défaut, le choix courant rappelé sur la ligne (`current`), état déplié mémorisé par
  *  appareil (`cms:fold:<id>`, ou `memoryKey`). `headId` : identifiant du titre, cible des renvois de la relecture et de l'inspecteur
  *  (qui rouvrent la section qui contient la cible). */
-export function Fold({id, title, current, headId, memoryKey, children}: {id: string; title: string; current?: string; headId?: string; memoryKey?: string; children?: ComponentChildren}) {
-  const ref = useRef<HTMLDetailsElement>(null), key = memoryKey ?? `cms:fold:${id}`;
-  useEffect(() => { try { if (localStorage.getItem(key) === '1' && ref.current) ref.current.open = true; } catch (_) { /* sans localStorage */ } }, []);
-  return <details class="adv fold" id={id} ref={ref}
-    onToggle={e => { try { (e.currentTarget as HTMLDetailsElement).open ? localStorage.setItem(key, '1') : localStorage.removeItem(key); } catch (_) { /* sans localStorage */ } }}>
+export function Fold({id, title, current, headId, memoryKey, defaultOpen, onToggle, children}:
+  {id: string; title: string; current?: string; headId?: string; memoryKey?: string; defaultOpen?: boolean; onToggle?: (open: boolean) => void; children?: ComponentChildren}) {
+  const ref = useRef<HTMLDetailsElement>(null), key = memoryKey ?? `cms:fold:${id}`, ready = useRef(false);
+  // Repliée par défaut ; avec `defaultOpen`, dépliée par défaut et le repli choisi par l'utilisateur est mémorisé par appareil (« 0 »)
+  useEffect(() => {
+    let v: string | null = null; try { v = localStorage.getItem(key); } catch (_) { /* sans localStorage */ }
+    const d = ref.current; if (!d) return;
+    const open = !!(v === '1' || (defaultOpen && v !== '0')); d.open = open; onToggle?.(open); ready.current = true;
+  }, []);
+  return <details class="adv fold" id={id} ref={ref} open={defaultOpen || undefined}
+    onToggle={e => { if (defaultOpen && !ready.current) return;   // ouverture initiale (attribut open) : l'état mémorisé n'est pas encore relu
+      const open = (e.currentTarget as HTMLDetailsElement).open; onToggle?.(open);
+      try { if (defaultOpen) localStorage.setItem(key, open ? '1' : '0'); else open ? localStorage.setItem(key, '1') : localStorage.removeItem(key); } catch (_) { /* sans localStorage */ } }}>
     <summary><span id={headId}>{title}</span>{current && <small id={`${id}-cur`}>{current}</small>}</summary>
     {children}
   </details>;

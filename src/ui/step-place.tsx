@@ -47,7 +47,7 @@ function Where({id, pt, sub}: {id: string; pt: {lat: number; lon: number}; sub: 
 function Cities() {
   const pl = parts.places.value; knownPlaces.value;
   const city = nearestPlace(pl.center);
-  return <>
+  return <Fold id="fold-cities" headId="h-cities" title="Villes et cadrage" current={city ? city.name : 'Autre lieu'} defaultOpen>
     <h3>Villes</h3>
     <Where id="city-text" pt={pl.center} sub={p => p.sub || 'Ville choisie'} />
     <div class="chips" id="presets">
@@ -56,9 +56,18 @@ function Cities() {
           update(s => (s.places.marker = {lat, lon})); update(s => (s.texts.title = title)); update(s => (s.texts.subtitle = sub));
           emit('state:synced'); setOsmData(null); goTo(lat, lon, z); redrawAll(); }}>{p[0]}</button>)}
     </div>
-    <h3>Lieu de rencontre</h3>
+    <h3 class="maponly">Cadrage</h3>
+    <Slider class="maponly" id="zoom" outId="out-zoom" label="Zoom" min={10} max={18} step={0.1} value={pl.zoom} format={v => v.toFixed(1)} onInput={setZoom} />
+  </Fold>;
+}
+/** Lieu de rencontre : ville la plus proche, puis pose du repère (repliable) */
+function Meeting() {
+  const pl = parts.places.value; knownPlaces.value;
+  const city = nearestPlace(pl.center);
+  return <Fold id="fold-meeting" headId="h-meeting" title="Lieu de rencontre" current={nearestPlace(pl.marker)?.name ?? 'Autre lieu'} defaultOpen>
     <Where id="marker-text" pt={pl.marker} sub={p => city && p.name === city.name ? 'Dans la ville affichée' : 'Hors de la ville affichée'} />
-  </>;
+    <MarkerCommands />
+  </Fold>;
 }
 
 
@@ -131,16 +140,14 @@ function MultiToggles() {
 }
 
 export function StepPlace() {
-  const pl = parts.places.value, st = parts.style.value;
+  parts.places.value; const st = parts.style.value;
   revision.value;
   return <>
     <h2 class="sec step-head" id="h-place">Le lieu <small>Où cela s’est-il passé ?</small></h2>
     <EditedPlace />
     <PlaceSearch />
     <Cities />
-    <MarkerCommands />
-    <h3 class="maponly">Cadrage</h3>
-    <Slider class="maponly" id="zoom" outId="out-zoom" label="Zoom" min={10} max={18} step={0.1} value={pl.zoom} format={v => v.toFixed(1)} onInput={setZoom} />
+    <Meeting />
     <div class="maponly" id="marker-section">
       <Fold id="fold-marker" headId="h-marker" title="Style du repère" current={(MARKERS.find(m => m[0] === st.markerStyle) || [, st.markerStyle])[1] as string}>
         <MarkerCards />

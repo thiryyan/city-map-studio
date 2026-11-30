@@ -29,7 +29,9 @@ export type WorkerJob = {
 export type VariantsJob = {
   id: number; docs: PosterDoc[]; W: number; H: number; engine: 'maplibre' | 'file';
   /** Cartes MapLibre de chaque variante (une par lieu), rendues sur la page ; vide en moteur Fichier */
-  maps: (ImageBitmap | null)[][]; osm: WorkerJob['osm']; sky?: WorkerJob['sky']; illus?: WorkerJob['illus']; base: string;
+  maps: (ImageBitmap | null)[][]; osm: WorkerJob['osm'];
+  /** Préchargement : charge les polices des documents puis répond sans rien composer (étape L'allure ouverte) */
+  warm?: boolean; sky?: WorkerJob['sky']; illus?: WorkerJob['illus']; base: string;
 };
 /** Réponses du Worker */
 export type WorkerReply =
@@ -62,6 +64,7 @@ async function runVariants(job: VariantsJob){
   const t0 = performance.now(), bitmaps: ImageBitmap[] = [], perMs: number[] = [];
   const {osm} = await prepare({...job, doc: job.docs[0]}, () => {});
   for(const doc of job.docs.slice(1)) await withScene({doc, ui: {}}, () => loadFonts());   // polices de chaque variante
+  if(job.warm){ port.postMessage({id: job.id, type: 'variants', bitmaps: [], perMs: [], ms: Math.round(performance.now() - t0)}); return; }
   for(const [i, doc] of job.docs.entries()){
     const t = performance.now(), cv = new OffscreenCanvas(job.W, job.H);
     composeInto(context2d(cv), {doc, W: job.W, H: job.H, maps: job.maps[i] || [], osm, engine: job.engine});

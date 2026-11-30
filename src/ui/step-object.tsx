@@ -11,6 +11,7 @@ import {parts} from '../core/doc/store.js';
 import {setFileType, setFormat, setOrient} from '../features/presets.js';
 import {Fold, MoreSettings} from './components/section.js';
 import {Segmented} from './components/segmented.js';
+import {SeriesSection} from './series-panel.js';
 import {ExportButton, ExportResultView, FilesAndShare, Review, Saves} from './object-panels.js';
 
 class Once extends Component<{children?: ComponentChildren}> { shouldComponentUpdate() { return false; } render() { return this.props.children; } }
@@ -63,6 +64,7 @@ export function StepObject() {
     <Preview />
     <ExportSection />
     <Saves />
+    <SeriesSection />
     <MoreSettings step="object" detail="zone de sécurité, fichiers, partage par lien"><FilesAndShare /></MoreSettings>
   </>;
 }

@@ -42,14 +42,17 @@ const themeMarker = () => (THEMES[doc.style.theme]?.c.marker || doc.style.colors
 
 export function Ambiances() {
   const st = parts.style.value, ty = st.typography, land = parts.output.value.orientation === 'landscape';
-  return <div class="fonts ambs" id="ambiances" role="group" aria-label="Ambiances">
+  return <Fold id="fold-ambiances" headId="h-ambiances" title="Ambiances" defaultOpen>
+    <p class="hint">Un toucher pour un ensemble assorti (thème, polices, gabarit, repère, papier) ; tout reste modifiable ensuite.</p>
+    <div class="fonts ambs" id="ambiances" role="group" aria-label="Ambiances">
     {AMBIANCES.map(([k, n, p]) => {
       const on = st.theme === p.theme && st.layout === p.layout && ty.font === p.font && (ty.fontTitle || '') === p.fontTitle && st.markerStyle === p.markerStyle;
       return <button type="button" key={k} data-v={k} class={(on ? 'on' : '') + (land ? ' land' : '')} aria-pressed={on} onClick={() => applyAmbiance(k)}>
         <Thumb on="look" draw={cv => thumb(cv, {'style.layout': p.layout, 'style.colors': THEMES[p.theme].c, 'style.typography.font': p.font, 'style.typography.fontTitle': p.fontTitle, 'style.markerStyle': p.markerStyle})} />
         <small>{n}</small></button>;
     })}
-  </div>;
+    </div>
+  </Fold>;
 }
 
 export function Layouts() {

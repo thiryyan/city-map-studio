@@ -23,6 +23,7 @@ import {moreActive} from './more-sections.js';
 import {setField} from './field.js';
 import {LINE_NAMES} from './illustration-text.js';
 import {KindPicker} from './kind-picker.js';
+import {ExpressButton} from './express.js';
 
 type Line = 'title' | 'subtitle' | 'dedication' | 'names' | 'date' | 'coords';
 
@@ -131,6 +132,7 @@ export function StepStory() {
   parts.places.value; revision.value;   // le texte des coordonnées suit le repère
   return <>
     <h2 class="sec step-head" id="h-story">L’histoire <small>Que célébrez-vous ?</small></h2>
+    <ExpressButton id="btn-express-story" />
     <p class="sublbl" id="kind-label">Type d'affiche</p>
     <KindPicker />
     <h3 id="h-lines">Vos textes</h3>

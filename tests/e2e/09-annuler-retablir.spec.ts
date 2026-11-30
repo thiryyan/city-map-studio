@@ -104,7 +104,7 @@ test('migration de la base v1 (2.0.0) : affiches, Mes affiches, historique ; cop
   const db = await page.evaluate(() => new Promise<any>(r => { const q = indexedDB.open('city-map-studio'); q.onsuccess = () => { const d = q.result, t = d.transaction(['documents', 'history', 'legacy'], 'readonly');
     const docs = t.objectStore('documents').getAll(), keys = t.objectStore('documents').getAllKeys(), hist = t.objectStore('history').getAllKeys(), leg = t.objectStore('legacy').getAll();
     t.oncomplete = () => { const out = {version: d.version, docs: docs.result, keys: keys.result, hist: hist.result, legacy: leg.result, id: localStorage.getItem('cms:currentId')}; d.close(); r(out); }; }; }));
-  expect(db.version).toBe(2);
+  expect(db.version).toBe(3);   // 1 → 2 (#125), puis 2 → 3 : magasin « series » (#127)
   expect(db.keys).not.toContain('current'); expect(db.keys).not.toContain('saves'); expect(db.keys).toHaveLength(3);
   expect(db.docs.map((r: any) => [r.name, r.doc.schemaVersion, r.doc.texts.title]).sort()).toEqual([['', 2, 'Courante v1'], ['Première', 2, 'Gardée 1'], ['Seconde', 2, 'Gardée 2']]);
   expect(db.hist).toContain(db.id);   // un historique par affiche, sous l'identifiant de l'affiche en cours

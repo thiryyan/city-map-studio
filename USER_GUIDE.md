@@ -103,6 +103,10 @@ Rien n'est rechargé sans votre accord ; ✕ reporte la mise à jour. Votre affi
 rechargement. La version (date de publication) est indiquée dans **Lieu › Avancé** ; si la copie hors ligne est en
 retard sur la page, les deux sont affichées.
 
+### 2.5. Créer en quatre gestes (Express)
+
+Le bouton **Créer en quatre gestes** (proposition du premier lancement, haut de l'étape **L'histoire**) ouvre un parcours plein écran : **1.** le lieu (recherche ou « Ma position actuelle » ; le titre prend le nom de la ville), **2.** le titre et la date, **3.** la grille de Variantes (un toucher adopte), **4.** le format (10 × 15 cm ou A4, PNG) et l'export. **Plus tard** (ou Échap), à chaque écran, ferme le parcours : ce qui a été fait reste sur l'affiche et vous retrouvez les quatre étapes.
+
 ---
 
 ## 3. L'écran de travail
@@ -163,7 +167,7 @@ Par défaut, l'affiche est **en lecture** : rien n'y bouge, ni la carte, ni l'il
 téléphone comme sur ordinateur. Un geste de défilement ou un clic ne la dérange donc jamais.
 
 Pour la modifier, touchez **Modifier** (crayon) dans la barre d'actions, ou touchez directement l'affiche. Le bouton devient **Terminer** : touchez-le
-pour revenir en lecture. Sur téléphone, le panneau se réduit pendant la modification.
+pour revenir en lecture. Sur téléphone, le panneau se réduit pendant la modification et la barre des étapes disparaît (seuls restent le sélecteur « Que déplacer ? » et la barre d'actions) pour laisser l'affiche plus grande ; il en va de même quand vous placez le repère sur la carte. La barre des étapes revient en quittant le mode, le focus sur l'étape affichée. Sur ordinateur, rien ne change.
 
 **Que déplacer ?** Pendant la modification, un sélecteur en bas de l'écran indique ce que vos doigts (ou la souris)
 déplacent. Un seul choix est actif à la fois ; le reste de l'affiche ne bouge pas :
@@ -235,8 +239,9 @@ moins 15.
 
 ### 4.3. Villes proposées
 
-Six villes sont proposées en un toucher : **Blois** (par défaut), **Paris**, **Venise**, **New York**, **Bordeaux**
-et **Périgueux**. Le titre et le sous-titre de l'affiche sont remplis en même temps. Sous le titre « Villes »,
+Les villes et le cadrage (zoom) forment une même section, **Villes et cadrage**, tout comme le **Lieu de rencontre** : chacune se replie d'un toucher sur son titre, et ce choix est mémorisé par appareil. Dans **L'allure**, **Variantes** et **Ambiances** se replient de la même façon (repliée, la grille de Variantes ne se calcule pas).
+
+Trois villes sont proposées en un toucher : **Blois** (par défaut), **Périgueux** et **Fontainebleau**. Le titre et le sous-titre de l'affiche sont remplis en même temps. Sous le titre « Villes »,
 l'application indique la ville affichée (la plus proche du centre, à 5 km au plus, parmi les villes proposées et
 celles choisies par la recherche, ou « Autre lieu ») et ses coordonnées ; une ville proposée affichée est mise en
 surbrillance. Le lieu de rencontre indique de même la ville du repère. Les villes choisies par la recherche sont
@@ -543,6 +548,10 @@ l'ouvre pas). Elle reprend les polices détaillées (§ 6.5), l'ombre et le cont
 Chaque étape est en deux parties : l'**essentiel**, visible d'emblée, et **« Plus de réglages »**, une section
 repliable. Celle-ci s'ouvre d'elle-même dès qu'un réglage qu'elle contient est actif (effet, ornement, calque
 masqué…) : aucun effet appliqué ne reste caché.
+
+### 7.0. Variantes
+
+En tête de l'étape **L'allure**, la section **Variantes** montre neuf affiches tirées de la vôtre, au format de votre affiche : trois avec une autre carte (thème ou ambiance), six qui gardent votre carte et changent les polices, le gabarit, le papier, le repère, les ornements ou la dorure. Les vignettes arrivent une à une ; **un toucher adopte** la variante (une seule étape d'historique : « Annuler » revient en arrière). **Autres variantes** fait un nouveau tirage. Les textes et le lieu ne changent jamais ; une affiche illustrée n'a ni carte, ni gabarit, ni repère. Chaque vignette a un nom (« Variante 3 : thème Nuit, gabarit Médaillon ») ; au clavier, les flèches, Début et Fin parcourent la grille. Les variantes avec carte demandent l'accord aux services de carte.
 
 ### 7.1. Ambiances
 
@@ -919,6 +928,10 @@ Si le téléchargement ne démarre pas (sur certains téléphones), faites un ap
 Noms des fichiers : `affiche-carte-blois-300dpi.png` en A4, `affiche-carte-blois-a3-300dpi.pdf`,
 `affiche-carte-blois-10x15-300dpi.png`… ; `affiche-illustration-…` pour une affiche illustrée.
 
+### 10.7. Séries : « Les villes de notre vie »
+
+Une **Série** réunit 3 à 6 affiches (12 au plus) au style commun : seuls les lieux, les textes et les dates changent. Dans **L'objet › Séries** : **Créer une Série à partir de cette affiche** (son style devient le style commun), puis **Ajouter un lieu** (recherche, puis titre et date). La liste montre les affiches en vignettes ; **↑ ↓** les réordonnent, **✕** en retire une, un toucher l'ouvre dans les quatre étapes. Une barre en tête du panneau rappelle la Série ouverte : un réglage de **style** (thème, gabarit, polices, effets, format…) s'applique à **toute la Série** (« Ce réglage change les N affiches de la Série »), un réglage de **lieu ou de texte** à **cette affiche seule**. **Exporter la Série** produit un fichier par affiche (`serie-<nom>-<n>-<ville>.png`, 10 × 15 cm ou A4, PNG ou PDF), avec la progression « 3 / 6 » et un bouton **Annuler** ; **En une archive .zip** les réunit en un seul fichier (utile si le téléphone demande d'autoriser plusieurs téléchargements). **Enregistrer la Série** l'écrit tout de suite dans ce navigateur (elle s'enregistre aussi à chaque modification) ; **Télécharger le fichier** produit un fichier relu par **Importer une Série** (pas de lien partagé : trop long). **Quitter** rend l'affiche que vous aviez avant la Série. Annuler / rétablir suivent l'affiche ouverte.
+
 ---
 
 ## 11. Annuler, comparer, réinitialiser
@@ -942,7 +955,7 @@ cadrage ne l'efface pas.
 
 Le bouton **Tout réinitialiser**, en bas de la relecture de l'étape L'objet (§ 10.1), rétablit tous les réglages par défaut : lieu (Blois) et cadrage, gabarit, thème, couleurs,
 repère, polices, textes, marge, épaisseurs et calques, et le moteur revient au Vectoriel GPU. Un premier appui
-affiche « Confirmer ? » pendant 4 s ; un second réinitialise. Sont conservés : l'accord aux services tiers, les données
+affiche « Confirmer ? » pendant 4 s ; un second réinitialise et **replie l'ensemble des groupes** du panneau (Variantes, Ambiances, Villes et cadrage, Plus de réglages, Rendu, Séries…), ce repli étant mémorisé par appareil. Sont conservés : l'accord aux services tiers, les données
 importées (repassez au moteur Fichier pour les retrouver), Mes affiches, les illustrations et la taille de
 l'interface. « Annuler » revient en arrière (sauf pour le moteur). Pour ne rétablir qu'une partie (effets, positions
 des textes…), utilisez son bouton **Réinitialiser** dans la relecture.

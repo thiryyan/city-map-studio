@@ -355,7 +355,7 @@ h3 .opt{text-transform:none;letter-spacing:0;font-weight:400}
 .posgrid button.on{border-color:var(--acc);color:var(--txt);box-shadow:inset 0 0 0 1px var(--acc)}
 #app[data-mode=illustration] #banner{display:none}   /* bandeau de la carte (injoignable, données) : sans objet sans carte */
 /* Carte + illustration : compositions, zone de prise de la vignette */
-.compos{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.compos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .compos button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);cursor:pointer;font-weight:500;min-height:44px}
 .compos button small{color:var(--mut);font-weight:400;font-size:.75rem;text-align:center}
 .compos button.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
@@ -466,6 +466,8 @@ details.adv>summary .chg{flex:none;font-size:.75rem;font-weight:600;color:var(--
 .abtn.edit.on .ie{display:none}.abtn.edit.on .id{display:inline}
 .abtn.edit.on .al{display:inline}
 #app.editing .abnext,#app.editing #btn-compare{display:none!important}
+/* Modification et placement du repère sur mobile (#131) : ni barre des étapes ni rappel de la Série ; retirés du flux, donc hors du clavier */
+#app.compact #stepbar,#app.compact #series-bar-root{display:none}
 /* Illustration choisie : contour de sa zone (celle de la composition) et taille pendant le pincement */
 .illusframe{position:absolute;z-index:4;display:none;pointer-events:none;outline:1.5px dashed var(--acc2);outline-offset:-1.5px}
 #app[data-intent=illus] .illusframe{display:block}
@@ -489,3 +491,37 @@ h2.step-head small{display:block;color:var(--mut);font-weight:400;font-size:.812
 .kindnote{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:2px 0 10px;font-size:.8125rem;color:var(--mut)}
 .kindnote b{color:var(--txt)}
 .modes{padding-left:0;padding-right:0}
+
+/* Variantes (#127) : grille 3 × 3 de vignettes au format de l'affiche */
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:8px}.vhead h3{margin:0}
+.vgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.vthumb{padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel2);cursor:pointer;overflow:hidden;aspect-ratio:1/1.414;display:flex;align-items:center;justify-content:center;transition:border-color .15s,transform .15s}
+.vgrid.land .vthumb{aspect-ratio:1.414/1}
+.vthumb canvas{display:block;width:100%;height:100%;object-fit:contain;opacity:0}
+.vthumb.ready canvas{opacity:1;transition:opacity .2s}
+.vthumb:disabled{cursor:default;background:linear-gradient(110deg,var(--panel2) 30%,#303037 50%,var(--panel2) 70%);background-size:200% 100%;animation:vshimmer 1.4s linear infinite}
+.vthumb:not(:disabled):hover,.vthumb:focus-visible{border-color:var(--acc)}
+.vthumb:not(:disabled):active{transform:scale(.97)}
+@keyframes vshimmer{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.vthumb:disabled{animation:none}.vthumb.ready canvas{transition:none}}
+.vgrid.big{gap:12px}
+
+/* Parcours Express (#127) : fenêtre plein écran, quatre gestes */
+dialog.modal.express{padding:0;align-items:stretch;background:var(--bg)}
+dialog.modal.express .box{width:100%;max-width:560px;margin:0 auto;border-radius:0;box-shadow:none;background:var(--bg);padding:0;overflow:auto;display:flex;flex-direction:column}
+.express-box{display:flex;flex-direction:column;min-height:100%;padding:16px 16px calc(12px + var(--sab))}
+.ex-count{margin:0;color:var(--mut);font-size:.8125rem}
+.ex-dots{display:flex;gap:6px;margin:6px 0 10px}.ex-dots i{flex:1;height:4px;border-radius:2px;background:var(--line)}.ex-dots i.on{background:var(--acc)}
+#express-title{margin:0 0 10px;font-size:1.25rem}
+.ex-body{flex:1}.ex-body .f{display:flex;flex-direction:column;gap:4px;margin:10px 0}
+.ex-foot{display:flex;justify-content:space-between;gap:8px;padding-top:12px;position:sticky;bottom:0;background:var(--bg)}
+.ex-foot .pri{flex:1}
+
+/* Séries (#127) */
+.series-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 12px;background:#2a2418;border-bottom:1px solid var(--acc);font-size:.8125rem}
+.series-bar-t{flex:1 1 140px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.series-notice{flex:1 0 100%;margin:0;padding:4px 0 2px;color:var(--acc2)}
+.series-items{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.sitem{display:flex;flex-direction:column;gap:4px;align-items:stretch}.sitem .vthumb{width:100%}.sitem.on .vthumb{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.sname{font-size:.8125rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sname small{color:var(--mut)}
+.sbtns{display:flex;gap:4px;flex-wrap:wrap}.series-progress progress{width:100%;height:8px;margin:4px 0}
