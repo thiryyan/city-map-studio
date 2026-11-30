@@ -1,13 +1,13 @@
 /* City Map Studio — Migration de la base IndexedDB version 1 → 2 (#125), exécutée dans la transaction de mise à niveau.
  * Version 1 : documents/current (affiche en cours), documents/saves ({list}: Mes affiches), history/current.
  * Version 2 : un enregistrement par affiche dans « documents » (clé = identifiant), un historique par affiche dans « history ».
- * 1. copie brute des trois clés dans « legacy » (clé « db-v1@<date> »), avant toute écriture ;
+ * (Depuis 2.1.0, plus de copie brute : le magasin « legacy » n'existe plus.)
  * 2. chaque affiche (en cours et de Mes affiches) devient un enregistrement, son document converti en PosterDoc v2 (chaîne de
  *    migrations de src/core/doc/migrations) ; l'affiche en cours reçoit un identifiant neuf et un nom vide, désignée ensuite par
  *    la préférence cms:currentId (posée à la fin de la transaction) ;
  * 3. l'historique de l'affiche en cours (instantanés v1) est converti et rattaché à son identifiant ;
  * 4. les clés de la version 1 sont retirées.
- * Une affiche illisible n'est pas convertie, mais reste dans la copie « legacy ». Rejouable : si la transaction avorte, la base reste
+ * Une affiche illisible n'est pas convertie. Rejouable : si la transaction avorte, la base reste
  * en version 1 et la migration reprend à l'ouverture suivante. */
 import {parseDoc} from '../core/doc/poster-doc.js';
 import {HIST_MAX, trimHistory} from '../core/doc/history.js';
@@ -22,7 +22,7 @@ const THUMB_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
 function snapV2(s: unknown): string | null { try { return JSON.stringify(parseDoc(JSON.parse(String(s)))); } catch { return null; } }
 
 function migrateDbV1toV2(tx: IDBTransaction): void {
-  const docs = tx.objectStore('documents'), hist = tx.objectStore('history'), legacy = tx.objectStore('legacy');
+  const docs = tx.objectStore('documents'), hist = tx.objectStore('history');
   const reads = [docs.get('current'), docs.get('saves'), hist.get('current')];
   let pending = reads.length, currentId = '';
   const done = () => {
@@ -30,7 +30,6 @@ function migrateDbV1toV2(tx: IDBTransaction): void {
     const [cur, saves, h] = reads.map(r => r.result) as [unknown, {list?: V1Save[]} | undefined, {cur?: string; past?: string[]; future?: string[]} | undefined];
     if (cur === undefined && !saves && !h) return;   // base vide
     const at = new Date().toISOString();
-    legacy.put({at, documents: {current: cur, saves}, history: {current: h}}, 'db-v1@' + at);   // copie brute avant toute écriture
     if (cur) {
       try {
         const doc = parseDoc(cur);
@@ -41,7 +40,7 @@ function migrateDbV1toV2(tx: IDBTransaction): void {
           const rec = {id: currentId, cur: snapV2(h.cur) ?? JSON.stringify(doc), past: conv(h.past).slice(-HIST_MAX), future: conv(h.future).slice(-HIST_MAX)};
           trimHistory(rec); hist.put(rec, currentId);
         }
-      } catch { /* affiche illisible : gardée dans « legacy » */ }
+      } catch { /* affiche illisible : non convertie */ }
     }
     for (const sv of Array.isArray(saves?.list) ? saves!.list! : []) {
       try {
@@ -49,7 +48,7 @@ function migrateDbV1toV2(tx: IDBTransaction): void {
         const id = typeof sv.id === 'string' && /^[a-z0-9]{6,24}$/.test(sv.id) ? sv.id : newId();
         const name = typeof sv.name === 'string' && sv.name.trim() ? sv.name.trim().slice(0, 80) : 'Sans titre';
         docs.put({id, name, savedAt, updatedAt: savedAt, ...(typeof sv.thumb === 'string' && THUMB_RE.test(sv.thumb) ? {thumbnail: sv.thumb} : {}), doc}, id);
-      } catch { /* affiche illisible : gardée dans « legacy » */ }
+      } catch { /* affiche illisible : non convertie */ }
     }
     docs.delete('current'); docs.delete('saves'); hist.delete('current');
   };
