@@ -211,6 +211,23 @@ body:has(#app.clean) #toast{left:50%}
 .diag{margin-top:8px;font-size:.8125rem;display:flex;flex-direction:column;gap:4px}
 .diag div{display:flex;gap:8px;align-items:baseline}.diag .ok{color:#4ade80}.diag .ko{color:var(--danger)}.diag .wt{color:#facc15}
 .diag small{color:var(--mut)}
+/* « À propos et dépannage » (#135) : en-tête, cartes de la procédure, parcours, essais automatiques */
+.about-head{margin:4px 0 0}.about-ver{margin:0;font-weight:600}.about-head .hint{margin:2px 0 0}
+#about .fold{margin-top:12px}#about h3{margin:18px 0 6px;font-size:.9375rem}#about h4{margin:14px 0 4px;font-size:.875rem;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+#about h4 small{color:var(--mut);font-weight:400;font-size:.8125rem}
+.perf-cards{display:flex;flex-direction:column;gap:10px}
+.perf-card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#17171b}
+.perf-card h4{margin:0 0 4px}.perf-card ol{margin:6px 0 6px 1.1em;padding:0;font-size:.8125rem;display:flex;flex-direction:column;gap:3px}
+.perf-auto{margin:4px 0 8px}
+.perf-last{display:block;font-size:.8125rem;text-align:right}.perf-last.ok{color:#4ade80}.perf-last.ko{color:var(--danger)}.perf-last.none{color:var(--mut)}
+.perf-checks{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.perf-checks label{display:flex;gap:10px;align-items:flex-start;min-height:44px;font-size:.8125rem;cursor:pointer}.perf-checks input{margin-top:3px;flex:none;width:20px;height:20px}
+.perf-confirm,.perf-run{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#17171b;font-size:.8125rem}
+.perf-confirm p,.perf-run p{margin:0 0 8px}.perf-run progress{width:100%}
+.perf-hist{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:.8125rem}
+.perf-hist .ok{color:#4ade80}.perf-hist .ko{color:var(--danger)}
+.perf-limits{margin-top:14px;font-size:.8125rem}.perf-limits summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.perf-limits ul{margin:4px 0 0 1.1em;padding:0}
+
 #file-block ol{margin:6px 0 10px;padding-left:18px;color:var(--mut);font-size:.8125rem}#file-block li{margin:3px 0}#file-block a{color:var(--acc2)}
 .credit{font-size:.75rem;color:var(--mut);margin-top:6px}
 .credit a{color:var(--mut)}

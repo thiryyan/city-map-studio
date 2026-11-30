@@ -1,16 +1,25 @@
-/* City Map Studio — « À propos et dépannage » (fenêtre) : moteur cartographique, connexion et diagnostic, accord, taille du texte de l'interface,
- * version, mesures de performance, crédits (#126). Tout se déduit de signals (src/core/ui-signals.ts) : moteur et librairie MapLibre,
- * lignes du diagnostic, mesures, version, accord, taille du texte. Les commandes appellent les modules concernés. */
+/* City Map Studio — « À propos et dépannage » (fenêtre) : en tête la version (numéro et empreinte), l'appareil, l'écran et « Mettre à jour » quand
+ * une version est disponible (c'est l'en-tête des rapports copiés), puis trois groupes repliés par défaut : Moteur cartographique (choix, fichier
+ * de données, diagnostic de connexion, accord aux services tiers), Mesures de performance (mesures, « Lancer les essais », rapport et historique,
+ * procédure guidée, parcours complet sur téléphone) et Taille de l'interface graphique (#126, #135). Tout se déduit de signals
+ * (src/core/ui-signals.ts) ; les commandes appellent les modules concernés. */
 import {effect} from '@preact/signals';
 import {render} from 'preact';
 import {useState} from 'preact/hooks';
-import {consentOn, diagBusy, diagLines, diagNote, mlLibSignal, perfRows, uiScaleView, versionInfo} from '../core/ui-signals.js';
+import {consentOn, diagBusy, diagLines, diagNote, mlLibSignal, perfHistory, perfReport, perfRows, perfRun, uiScaleView, updateReady, versionInfo} from '../core/ui-signals.js';
 import {runDiagnostics, perfPanel} from '../features/export.js';
+import {askScenario, cancelScenario, clearPerfHistory, copyReport, deviceInfo, DURATION_TEXT, dismissScenario, loadPerfHistory, runScenario} from '../features/perf-scenario.js';
+import {compareEntries, markOf, PASSES, reportMarkdown, resultText} from '../core/perf-report.js';
 import {needConsent, withdrawConsent} from '../services/consent.js';
+import {pwa} from '../services/pwa.js';
+import {closeDialog, showTab} from '../core/port.js';
 import {ui} from '../core/doc/state.js';
 import {Segmented} from './components/segmented.js';
+import {Fold} from './components/section.js';
 import {setEngine} from './panel.js';
 import {stepUiScale} from './panel-coords.js';
+import {setFraming} from './sheet.js';
+import {CARDS, COURSE, LIMITS, type Shortcut} from './perf-guide.js';
 
 function Engine() {
   const engine = ui.engine, fail = mlLibSignal.value === 'fail';
@@ -18,7 +27,6 @@ function Engine() {
     ? fail ? 'Librairie MapLibre impossible à charger (copie locale introuvable).' : 'Tuiles vectorielles OpenFreeMap : instantané, mers et côtes correctes, idéal sur mobile.'
     : 'Aucun accès réseau requis : importez un fichier de données OSM. Tracé vectoriel au détail maximal, aperçu et export identiques.';
   return <>
-    <h3>Moteur cartographique</h3>
     <Segmented id="engine-seg" label="Moteur cartographique" value={engine} onChange={v => setEngine(v)}
       options={[{value: 'maplibre', label: 'Vectoriel GPU', disabled: fail}, {value: 'file', label: 'Fichier (hors ligne)'}]} />
     <p class="hint" id="engine-hint">{hint}</p>
@@ -48,7 +56,6 @@ function Diagnostic() {
 function UiSize() {
   const v = uiScaleView.value;
   return <>
-    <h3>Taille du texte de l'interface</h3>
     <div class="row"><span class="uisz" role="group" aria-label="Taille du texte de l'interface">
       <button type="button" id="btn-ui-smaller" aria-label="Réduire le texte de l'interface" disabled={v.atMin} onClick={() => stepUiScale(-1)}>A−</button>
       <button type="button" id="btn-ui-larger" aria-label="Agrandir le texte de l'interface" disabled={v.atMax} onClick={() => stepUiScale(1)}>A+</button></span>
@@ -57,29 +64,132 @@ function UiSize() {
   </>;
 }
 
+// ---------- Mesures de performance ----------
+const COURSE_KEY = 'cms:perf:parcours';
+const readCourse = (): string[] => { try { const a = JSON.parse(localStorage.getItem(COURSE_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; } catch { return []; } };
+const writeCourse = (a: string[]) => { try { if (a.length) localStorage.setItem(COURSE_KEY, JSON.stringify(a)); else localStorage.removeItem(COURSE_KEY); } catch { /* sans localStorage */ } };
+
+/** Raccourci d'une carte : ferme la fenêtre, puis ouvre l'étape, déplie et fait défiler jusqu'à la section utile */
+function goTo(g: Shortcut): void {
+  if (g.reload) { location.reload(); return; }
+  closeDialog('about');
+  if (g.step) showTab(g.step);
+  if (g.edit) setFraming(true);
+  if (g.target) setTimeout(() => {
+    const el = document.querySelector<HTMLElement>(g.target!); if (!el) return;
+    if (el instanceof HTMLDetailsElement) el.open = true;
+    el.scrollIntoView({block: 'start', behavior: 'smooth'});
+  }, 250);
+}
+
+/** Dernier état ✓/✗ d'une mesure (rien tant qu'elle n'a pas été relevée) */
+function Last({keys}: {keys: string[]}) {
+  const rows = perfRows.value.filter(r => keys.includes(r.k));
+  if (!rows.length) return <span class="perf-last none">pas encore relevé</span>;
+  return <>{rows.map(r => <span key={r.k} class={'perf-last ' + (r.ok ? 'ok' : 'ko')}>{r.ok ? '✓' : '✗'} {r.label}</span>)}</>;
+}
+
+function Guide() {
+  return <div class="perf-cards" id="perf-guide">
+    {CARDS.map(c => <article class="perf-card" id={`perf-card-${c.id}`} key={c.id}>
+      <h4>{c.title}<small>{c.budget}</small></h4>
+      <p class="hint">{c.goal}</p>
+      <ol>{c.steps.map((t, i) => <li key={i}>{t}</li>)}</ol>
+      <p class="hint perf-auto"><b>Essais automatiques :</b> {c.auto}</p>
+      <div class="row"><button type="button" class="btn sm" data-go={c.id} onClick={() => goTo(c.go)}>{c.go.reload ? c.go.label : `Aller… ${c.go.label}`}</button>
+        <span class="grow"><Last keys={c.keys} /></span></div>
+    </article>)}
+  </div>;
+}
+
+function Course() {
+  const [done, setDone] = useState<string[]>(readCourse);
+  const flip = (id: string) => { const n = done.includes(id) ? done.filter(x => x !== id) : [...done, id]; setDone(n); writeCourse(n); };
+  return <div id="perf-course">
+    <p class="hint">Parcours complet sur l'Appareil S2x (porte 3) : les cases sont gardées sur cet appareil. {done.length} / {COURSE.length} faites.</p>
+    <ul class="perf-checks">{COURSE.map(it => <li key={it.id}><label><input type="checkbox" checked={done.includes(it.id)} onChange={() => flip(it.id)} /><span>{it.text}</span></label></li>)}</ul>
+    <button type="button" class="btn sm" id="perf-course-reset" disabled={!done.length} onClick={() => { setDone([]); writeCourse([]); }}>Tout décocher</button>
+  </div>;
+}
+
+function Scenario() {
+  const run = perfRun.value, rep = perfReport.value, hist = perfHistory.value;
+  const [open, setOpen] = useState('');
+  const gpu = ui.engine === 'maplibre', consent = consentOn.value;
+  const net = gpu ? (consent ? 'Le moteur Vectoriel GPU charge de vraies tuiles : le réseau est utilisé.' : 'Le moteur Vectoriel GPU demande votre accord aux services de carte, demandé au lancement.') : 'Moteur Fichier : aucune requête réseau.';
+  return <div id="perf-scenario">
+    {run.phase === 'idle' && <button class="btn pri wide" id="btn-perf-run" type="button" onClick={askScenario}>Lancer les essais</button>}
+    {run.phase === 'confirm' && <div class="perf-confirm" id="perf-confirm" role="group" aria-label="Confirmer le lancement des essais">
+      <p>Les essais durent {DURATION_TEXT} ({PASSES} passages par essai). Ils travaillent sur des affiches de démonstration, en mémoire : votre affiche, Mes affiches et vos Séries ne sont pas touchées, et rien n'est envoyé. {net} Gardez l'écran allumé et ne touchez à rien.</p>
+      <div class="row"><button class="btn pri grow" id="btn-perf-go" type="button" onClick={() => { void runScenario(); }}>Commencer</button>
+        <button class="btn grow" id="btn-perf-nogo" type="button" onClick={dismissScenario}>Annuler</button></div></div>}
+    {run.phase === 'running' && <div class="perf-run" id="perf-running" role="status" aria-live="polite">
+      <p>{run.text || 'Essais en cours…'}</p><progress max={run.total} value={run.done} aria-label="Avancement des essais" />
+      <button class="btn wide mt8" id="btn-perf-cancel" type="button" onClick={cancelScenario}>Annuler</button></div>}
+    {rep && <div id="perf-report">
+      <h4>Dernier rapport{rep.cancelled ? ' (partiel)' : ''}</h4>
+      <p class="hint">{rep.head.at} · {rep.head.version} · {rep.seconds} s · médiane de {PASSES} passages jugée au budget, pire cas indiqué.</p>
+      <div class="diag" id="perf-report-rows">{rep.rows.map(r => <div key={r.k}><span class={markOf(r) === '✓' ? 'ok' : markOf(r) === '✗' ? 'ko' : 'wt'}>{markOf(r)}</span><span>{r.label} : {resultText(r)}</span><small>{[r.budget, r.info].filter(Boolean).join(' · ')}</small></div>)}</div>
+      <button class="btn wide mt10" id="btn-perf-report-copy" type="button" onClick={() => { void copyReport(reportMarkdown(rep)); }}>Copier le rapport (Markdown)</button>
+    </div>}
+    {hist.length > 0 && <div id="perf-history">
+      <h4>Derniers rapports <small>{hist.length} gardé{hist.length > 1 ? 's' : ''} sur cet appareil</small></h4>
+      <ul class="perf-hist">{hist.map((e, i) => <li key={e.id}>
+        <div class="row"><span class="grow"><b>{e.at}</b> · {e.version} · <span class="ok">{e.ok} ✓</span> <span class="ko">{e.ko} ✗</span></span>
+          <button class="btn sm" type="button" data-copy={i} onClick={() => { void copyReport(e.text); }}>Copier</button></div>
+        {i + 1 < hist.length && <button class="lnk" type="button" aria-expanded={open === e.id} onClick={() => setOpen(open === e.id ? '' : e.id)}>Comparer au précédent</button>}
+        {open === e.id && i + 1 < hist.length && <div class="diag">{compareEntries(e, hist[i + 1]).map(d => <div key={d.label}><span class={d.better === null ? 'wt' : d.better ? 'ok' : 'ko'}>{d.delta}</span><span>{d.label}</span></div>)}</div>}
+      </li>)}</ul>
+      <button class="btn sm" id="btn-perf-clear" type="button" onClick={clearPerfHistory}>Effacer l'historique</button>
+    </div>}
+  </div>;
+}
+
 function Perf() {
-  const rows = perfRows.value, [busy, setBusy] = useState(false);
+  const rows = perfRows.value;
   return <>
-    <h3>Mesures de performance</h3>
     <p class="hint">Temps relevés sur cet appareil depuis l'ouverture de la page, comparés aux budgets de l'application. Rien n'est envoyé : copiez-les pour les partager.</p>
     <div class="diag" id="perf-out" aria-live="polite">
       {rows.length ? rows.map((m, i) => <div key={i}><span class={m.ok ? 'ok' : 'ko'}>{m.ok ? '✓' : '✗'}</span><span>{m.label}</span><small>{m.detail}</small></div>)
-        : <div><small>Aucune mesure pour l'instant : ouvrez la page, changez un réglage, déplacez la carte, exportez.</small></div>}
+        : <div><small>Aucune mesure pour l'instant : lancez les essais, ou suivez la procédure ci-dessous.</small></div>}
     </div>
-    <button class="btn wide mt10" id="btn-perf-variants" type="button" disabled={busy} onClick={async () => { setBusy(true); try { await perfPanel.trial(); } finally { setBusy(false); } }}>Essayer les Variantes (9 vignettes, deux fois)</button>
     <button class="btn wide mt10" id="btn-perf-copy" type="button" onClick={() => { void perfPanel.copy(); }}>Copier les mesures</button>
+    <h3>Essais automatiques</h3>
+    <Scenario />
+    <h3>Procédure, test par test</h3>
+    <p class="hint">À dérouler à la main pour ce que le code ne rejoue pas, ou pour recouper les essais automatiques.</p>
+    <Guide />
+    <h3>Parcours complet sur téléphone</h3>
+    <Course />
+    <details class="perf-limits" id="perf-limits"><summary>Pourquoi tout n'est pas automatisé</summary>
+      <ul>{LIMITS.map((t, i) => <li key={i}>{t}</li>)}</ul></details>
   </>;
 }
 
+function Header() {
+  const v = versionInfo.value, d = deviceInfo();
+  return <div class="about-head" id="about-head">
+    <p class="about-ver" id="app-version" data-version={v.version} data-sw={v.sw || undefined}>{v.text}</p>
+    <p class="hint" id="about-device">Appareil : {d.device}</p>
+    <p class="hint" id="about-screen">Écran : {d.screen}</p>
+    {updateReady.value && <button class="btn pri wide mt8" id="about-update" type="button" onClick={() => pwa.apply()}>Mettre à jour</button>}
+  </div>;
+}
+
 function About() {
-  const v = versionInfo.value;
+  const engine = ui.engine, fail = mlLibSignal.value === 'fail', u = uiScaleView.value, pr = perfRows.value, ko = pr.filter(r => !r.ok).length;
   return <>
     <h2 id="about-title">À propos et dépannage</h2>
-    <Engine />
-    <Diagnostic />
-    <UiSize />
-    <p class="hint" id="app-version" data-version={v.version} data-sw={v.sw || undefined}>{v.text}</p>
-    <Perf />
+    <Header />
+    <Fold id="fold-about-engine" title="Moteur cartographique" current={engine === 'maplibre' ? (fail ? 'Vectoriel GPU indisponible' : 'Vectoriel GPU') : 'Fichier (hors ligne)'}>
+      <Engine /><Diagnostic />
+    </Fold>
+    <Fold id="fold-about-perf" title="Mesures de performance" current={pr.length ? `${pr.length - ko} ✓${ko ? ` · ${ko} ✗` : ''}` : 'aucune mesure'}>
+      <Perf />
+    </Fold>
+    <Fold id="fold-about-size" title="Taille de l'interface graphique" current={`${u.pct} %`}>
+      <UiSize />
+    </Fold>
     <p class="credit">Données © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a> (ODbL) · Tuiles <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · Rendu MapLibre GL · Géocodage Nominatim</p>
     <button class="btn wide mt10" id="about-close" type="button">Fermer</button>
   </>;
@@ -88,5 +198,6 @@ function About() {
 /** Monte la fenêtre dans `#about-root` (le `<dialog id="about">` reste dans index.html) */
 export function mountAbout(): void {
   render(<About />, document.getElementById('about-root')!);
+  loadPerfHistory();
   effect(() => { document.getElementById('mc-omt')!.hidden = ui.engine !== 'maplibre'; });
 }

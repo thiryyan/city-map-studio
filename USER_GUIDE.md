@@ -297,13 +297,22 @@ Les deux moteurs rendent les mêmes effets, ornements et couleurs, à l'aperçu 
 2. Touchez **Importer un fichier de données**. Formats acceptés : `.osm` (XML), JSON OSM (`{"elements": […]}`) ou
    GeoJSON. La carte se recadre sur les données importées.
 
-**Diagnostiquer la connexion** teste le contexte d'ouverture, la librairie cartographique, OpenFreeMap et Nominatim,
-puis recommande le moteur qui fonctionne ; sa première ligne compare la version de la page à celle de la copie hors
-ligne. **L'accord aux services tiers** se donne ou se retire ici. On y règle aussi la **taille du texte de
-l'interface** (A− / A+). **La version** de l'application (date de publication) est affichée en bas.
-Tout en bas, **Mesures de performance** indique les temps relevés sur votre appareil depuis l'ouverture de la page
-(ouverture, réglage, geste sur la carte, export), chacun avec son budget et un ✓ ou un ✗. Rien n'est envoyé :
-**Copier les mesures** les place dans le presse-papiers, avec la version et le modèle d'appareil, pour les partager.
+**La fenêtre s'ouvre sur la version** de l'application (numéro et empreinte), l'appareil et l'écran, avec un bouton
+**Mettre à jour** quand une nouvelle version est disponible : c'est l'en-tête des rapports copiés. Elle contient ensuite
+trois groupes **repliés par défaut** (touchez un titre pour le déplier) :
+
+- **Moteur cartographique** : le choix du moteur, l'import d'un fichier, **Diagnostiquer la connexion** (contexte
+  d'ouverture, librairie cartographique, OpenFreeMap et Nominatim ; sa première ligne compare la version de la page à
+  celle de la copie hors ligne) et **l'accord aux services tiers**, qui se donne ou se retire ici.
+- **Mesures de performance** : les temps relevés sur votre appareil, chacun avec son budget et un ✓ ou un ✗ ; **Copier
+  les mesures** les place dans le presse-papiers. **Lancer les essais** (durée annoncée : environ une minute, bouton
+  Annuler) joue la grille des Variantes, la Série de 6 vignettes, les exports A4 et 10 × 15, le réglage visible et un geste
+  simulé, 3 fois chacun, sur des affiches de démonstration : votre affiche, Mes affiches et vos Séries ne sont pas
+  touchées. Le rapport (médiane et pire cas) se copie en Markdown pour une issue ; les 5 derniers sont gardés sur
+  l'appareil pour comparer deux relevés. Plus bas, la **procédure, test par test** (but, budget, étapes, bouton
+  **Aller…** qui ferme la fenêtre et ouvre la section utile) et le **parcours complet sur téléphone**, en liste à
+  cocher. Rien n'est envoyé.
+- **Taille de l'interface graphique** : A− / A+ pour le texte de l'interface.
 
 ---
 

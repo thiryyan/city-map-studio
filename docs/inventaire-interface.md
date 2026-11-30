@@ -200,14 +200,18 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 
 ## 7. « À propos et dépannage » (H, menu hors des étapes)
 
+- [x] En tête : version (numéro et empreinte) — `app-version` ; appareil — `about-device` ; écran — `about-screen` ; « Mettre à jour » quand une version est disponible — `about-update`
+- [x] Trois groupes repliés par défaut (état gardé par appareil en `cms:fold:<id>`) : Moteur cartographique — `fold-about-engine` ; Mesures de performance — `fold-about-perf` ; Taille de l'interface graphique — `fold-about-size`
 - [x] Moteur cartographique : Vectoriel GPU / Fichier (hors ligne) et aide — `engine-seg`, `engine-hint`
 - [x] Importer un fichier de données (OSM, JSON OSM, GeoJSON) et mode d'emploi — `file-block`, `file-in`
 - [x] Diagnostiquer la connexion et résultat — `btn-diag`, `diag`
 - [x] Accord préalable : état et retrait — `consent-info`
 - [x] Taille du texte de l'interface (A−, A+, valeur) — `btn-ui-smaller`, `btn-ui-larger`, `ui-scale-text`
 - [x] Mesures de performance : affichage, Copier les mesures — `perf-out`, `btn-perf-copy`
-- [x] Essayer les Variantes (9 vignettes, deux fois) — `btn-perf-variants`
-- [x] Version — `app-version`
+- [x] Lancer les essais (confirmation avec durée annoncée, progression, Annuler), rapport Markdown et copie, historique local des 5 derniers rapports (comparer, copier, effacer) — `btn-perf-run`, `perf-confirm`, `btn-perf-go`, `btn-perf-nogo`, `perf-running`, `btn-perf-cancel`, `perf-report`, `btn-perf-report-copy`, `perf-history`, `btn-perf-clear`
+- [x] Procédure, test par test : une carte par test avec raccourci « Aller à… » et dernier état ✓/✗ — `perf-guide`, `perf-card-<test>`
+- [x] Parcours complet sur téléphone : liste à cocher gardée par appareil (`cms:perf:parcours`), Tout décocher — `perf-course`, `perf-course-reset`
+- [x] Pourquoi tout n'est pas automatisé — `perf-limits`
 - [x] Crédits (OpenStreetMap ODbL, OpenFreeMap, OpenMapTiles, MapLibre GL, Nominatim, polices OFL) — `credit`
 
 ## 8. Retraits proposés
@@ -224,3 +228,4 @@ Les commandes existent toutes ; ces écarts de **place** par rapport au tableau 
 - Illustration : retouches, filtre et qualité d'impression restent dans la section Illustration de l'étape 3 (essentiel), au lieu de « Plus de réglages ».
 - Composition carte + illustration : reste à l'étape « Composition » de la section Illustration.
 - Les composants communs (`src/ui/components/`) sont écrits et testés. Les étapes 1 et 2 sont des composants (`src/ui/step-story.tsx` ; `src/ui/step-place.tsx`, qui héberge encore, en balisage posé une fois, la recherche, les villes, le repère à placer, ses cartes et couleurs, la liste des lieux et l'import de l'itinéraire) ; l'étape 3 est en composants pour les réglages de la carte (`src/ui/step-look.tsx`, deux emplacements) ; l'étape 4 est un composant (`src/ui/step-object.tsx` : format, orientation et fichier réactifs ; relecture, zone de sécurité, résultat de l'export et Mes affiches hébergés), qui passera en composants une étape à la fois.
+

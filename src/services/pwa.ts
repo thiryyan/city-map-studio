@@ -4,7 +4,7 @@ import {$, h} from '../core/dom.js';
 import {TEST_HOOKS} from '../core/cms.js';
 import {applySheet} from '../core/port.js';
 import {build} from '../core/build.js';
-import {versionInfo} from '../core/ui-signals.js';
+import {updateReady, versionInfo} from '../core/ui-signals.js';
 import {ui} from '../core/doc/state.js';
 /** Application installable et utilisable hors ligne : manifeste et service worker (sw.js), seulement en http(s) (le site est toujours servi en http ou https).
  *  Désactivé pendant les tests (?test), sauf demande explicite (?test&sw) : le cache fausserait le réseau simulé.
@@ -15,7 +15,7 @@ const pwa = (() => {
   let reg: ServiceWorkerRegistration | null=null, last=0, wanted=false, refreshing=false, checks=0;
   const sw=()=>('serviceWorker' in navigator) ? navigator.serviceWorker : null;
   function showUpdate(on: boolean){
-    $('upd-banner').classList.toggle('show',!!on);
+    $('upd-banner').classList.toggle('show',!!on); updateReady.value=!!on;
     if(ui.sheet==='peek') applySheet();
   }
   /** Version servie par le worker actif (copie hors ligne) ; null sans worker, hors ligne sans réponse, */
@@ -73,7 +73,7 @@ const pwa = (() => {
       document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') check(); });
     }).catch((e: Error)=>console.warn('service worker',e.message));
   }
-  return {install,check,version,get swVersion(){ return swV; },get checks(){ return checks; },get reg(){ return reg; }};
+  return {install,apply,check,version,get swVersion(){ return swV; },get checks(){ return checks; },get reg(){ return reg; }};
 })();
 
 export {pwa};
