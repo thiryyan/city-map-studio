@@ -55,4 +55,13 @@ function lendState(patch: Record<string, unknown>): () => void {
   return () => writeState(() => { for(const [k, v] of saved) setPath(doc, k, v); });
 }
 
-export {lendState, parts, replaceState, revision, snapshotDoc, update, withState};
+/** Essais de performance (#135) : remplace tout le document sans révision (ni historique, ni enregistrement, ni signal) ; renvoie la
+ *  fonction qui rétablit le document d'origine à l'identique. L'appelant bloque l'enregistrement (ui.comparing) le temps du prêt. */
+function lendDoc(next: PosterDoc): () => void {
+  const saved = snapshotDoc();
+  const put = (src: PosterDoc) => writeState(() => { for(const k of Object.keys(doc)) delete (doc as Record<string, unknown>)[k]; Object.assign(doc, JSON.parse(JSON.stringify(src))); });
+  put(next);
+  return () => put(saved);
+}
+
+export {lendDoc, lendState, parts, replaceState, revision, snapshotDoc, update, withState};

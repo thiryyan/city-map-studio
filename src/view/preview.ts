@@ -189,7 +189,7 @@ function changed(o: {all?: boolean; cards?: boolean}={}){
 // Gestes du canvas vectoriel (glisser, pincer, molette, toucher)
 (function(){
   const pts=new Map<number, {x: number; y: number}>(); let moved=false, startD=0, startZ=0, last={x:0,y:0}, start={x:0,y:0};
-  vecC.addEventListener('pointerdown',e=>{ vecC.setPointerCapture(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(pts.size===1){moved=false; start={x:e.clientX,y:e.clientY};} last={x:e.clientX,y:e.clientY};
+  vecC.addEventListener('pointerdown',e=>{ try{ vecC.setPointerCapture(e.pointerId); }catch(_){ /* geste simulé par les essais (#135) : aucun pointeur réel à capturer */ } pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(pts.size===1){moved=false; start={x:e.clientX,y:e.clientY};} last={x:e.clientX,y:e.clientY};
     if(pts.size===2){ const [a,b]=[...pts.values()]; startD=Math.hypot(a.x-b.x,a.y-b.y); startZ=doc.places.zoom; } });
   vecC.addEventListener('pointermove',e=>{
     if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY});

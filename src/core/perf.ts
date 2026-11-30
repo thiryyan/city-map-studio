@@ -7,10 +7,11 @@ import {emit} from './events.js';
 export interface PerfMeasure { k: string; ms: number; info: string; at: number }
 
 /** Budgets : durée maximale en ms ; « geste » : 95e centile de l'intervalle entre images (60 images/s, gigue de l'écran tolérée) */
-const BUDGET: Record<string, number> = {ouverture: 3000, reglage: 400, 'export-a4': 6000, 'export-10x15': 3000, geste: 20};
+const BUDGET: Record<string, number> = {ouverture: 3000, reglage: 400, 'export-a4': 6000, 'export-10x15': 3000, geste: 20,
+  'variantes-grille': 2500, 'variantes-premiere': 500, 'serie-vignettes': 3000};   // grille et série : budgets du 30/11/2026 (#135)
 const LABEL: Record<string, string> = {ouverture: 'Ouverture jusqu\'à l\'aperçu', reglage: 'Réglage visible', 'export-a4': 'Export A4',
   'export-10x15': 'Export 10 × 15', 'export-a3': 'Export A3', 'export-50x70': 'Export 50 × 70', geste: 'Geste sur la carte',
-  'variantes-theme': 'Variantes, une carte par thème', 'variantes-police': 'Variantes, carte partagée (polices)'};
+  'variantes-grille': 'Variantes, grille de 9 vignettes', 'variantes-premiere': 'Variantes, première vignette', 'serie-vignettes': 'Série de 6 vignettes'};
 const log: PerfMeasure[] = [], pending = new Map<string, {t0: number, waitFor: string}>();
 let opened = false;
 const now = () => performance.now();
@@ -27,6 +28,8 @@ const since = (k: string, t0: number, info?: string) => add(k, now() - t0, info)
 const ready = (info?: string): PerfMeasure | null => { if (opened) return null; opened = true; return add('ouverture', now(), info); };
 /** Mesure en attente : start au déclenchement ; end(k, source) la clôt si source correspond (ou si aucune n'est attendue) */
 const start = (k: string, waitFor = ''): void => { const p = pending.get(k); if (p && now() - p.t0 < 10000) return; pending.set(k, {t0: now(), waitFor}); };
+/** Abandonne une mesure en attente (redessin de remise en état après les essais, #135) */
+const forget = (k: string): void => { pending.delete(k); };
 const end = (k: string, source = ''): PerfMeasure | null => {
   const p = pending.get(k); if (!p) return null;
   if (now() - p.t0 >= 10000) { pending.delete(k); return null; }   // jamais abouti : abandonné
@@ -50,5 +53,5 @@ const watchFrames = (el: EventTarget): void => {
 const latest = (): PerfMeasure[] => { const m = new Map<string, PerfMeasure>(); for (const x of log) m.set(x.k, x); return [...m.values()]; };
 const ok = (m: PerfMeasure): boolean => !(m.k in BUDGET) || m.ms <= BUDGET[m.k];
 
-export const perf = {BUDGET, LABEL, add, since, ready, start, end, watchFrames, latest, ok, get log() { return log.slice(); }};
+export const perf = {BUDGET, LABEL, add, since, ready, start, end, forget, watchFrames, latest, ok, get log() { return log.slice(); }};
 export type Perf = typeof perf;

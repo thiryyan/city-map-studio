@@ -6,7 +6,6 @@ import {clamp, exportSpec} from '../core/geo/geo.js';
 import {parseOsm} from '../map/engines.js';
 import {composeForExport, renderMap} from '../view/preview.js';
 import {type ExportOut, exportInWorker, workerAvailable} from '../view/export-worker.js';
-import {variantsTrial} from '../view/variants-trial.js';
 import {$, setStatus, toast} from '../core/dom.js';
 import {diagBusy, diagLines, diagNote, envWarning, exportResult, perfRows, type ExportResult} from '../core/ui-signals.js';
 import {netMsg} from '../services/network.js';
@@ -192,7 +191,7 @@ const perfPanel = (() => {
   const ORDER = Object.keys(P.LABEL);
   const rows = () => P.latest().sort((a, b) => ORDER.indexOf(a.k) - ORDER.indexOf(b.k));
   const render = () => {
-    perfRows.value = rows().map(m => ({ok: P.ok(m), label: `${P.LABEL[m.k] || m.k} : ${fmt(m.ms)}`, detail: [budget(m.k), m.info].filter(Boolean).join(' · ')}));
+    perfRows.value = rows().map(m => ({k: m.k, ok: P.ok(m), label: `${P.LABEL[m.k] || m.k} : ${fmt(m.ms)}`, detail: [budget(m.k), m.info].filter(Boolean).join(' · ')}));
   };
   /** Texte copié : appareil, version, puis une ligne par mesure */
   const text = () => [
@@ -202,14 +201,9 @@ const perfPanel = (() => {
     ...rows().map(m => `${P.ok(m) ? '✓' : '✗'} ${P.LABEL[m.k] || m.k} : ${fmt(m.ms)} (${budget(m.k)}${m.info ? ' · ' + m.info : ''})`)
   ].join('\n');
   const init = () => { render(); on('perf:mesure', render); };
-  /** Essai des Variantes (9 vignettes, deux fois) : bouton de « À propos et dépannage » */
-  const trial = async () => {
-    try{ for(const mode of ['theme', 'font'] as const) await variantsTrial(9, 300, mode); toast('Essai des Variantes mesuré.'); }
-    catch(err){ toast('Essai des Variantes impossible : ' + ((err as Error)?.message || err), true); }
-  };
   const copy = () => (navigator.clipboard ? navigator.clipboard.writeText(text()) : Promise.reject())
     .then(() => toast('Mesures copiées.'), () => toast('Copie impossible sur cet appareil.', true));
-  return {init, text, trial, copy};
+  return {init, text, copy};
 })();
 
 // Demandes du port (src/core/port.ts) réalisées ici

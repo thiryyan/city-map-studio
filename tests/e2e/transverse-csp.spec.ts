@@ -1,6 +1,6 @@
 // Garde-fou transversal : aucune violation de la politique de sécurité du contenu (CSP) sur un parcours complet, en http.
 // MapLibre (worker blob:), données du ciel, export, aperçu au mur, diagnostic des services (réponses simulées en panne).
-import {about, more, expect, openApp, test, useFileEngine} from './support.js';
+import {about, aboutEngine, more, expect, openApp, test, useFileEngine} from './support.js';
 
 test('aucune violation de la CSP sur un parcours complet', async ({page, pageErrors}) => {
   const logs: string[] = []; page.on('console', m => { if (m.text().includes('Content Security Policy')) logs.push(m.text()); });
@@ -22,7 +22,7 @@ test('aucune violation de la CSP sur un parcours complet', async ({page, pageErr
   await page.getByRole('button', {name: /Masquer l.aperçu/}).click();
   await page.getByRole('button', {name: 'Voir l\'affiche au mur'}).click(); await page.getByRole('dialog', {name: 'Aperçu au mur'}).getByRole('button', {name: 'Fermer'}).click();
   await page.evaluate(() => (window as any).__cms.showTab('place'));
-  await about(page);
+  await aboutEngine(page);
   await page.locator('#btn-diag').click();   // requêtes vers chaque service autorisé
   await page.waitForTimeout(1500);
   expect(await page.evaluate(() => (window as any).__csp), 'violations de la CSP').toEqual([]);

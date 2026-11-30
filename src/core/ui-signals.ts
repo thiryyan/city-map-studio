@@ -1,6 +1,7 @@
 /* City Map Studio — État de session lu par l'interface en signals (#126) : moteur cartographique et état de la librairie MapLibre.
  * Les écrivains sont setEngineValue (src/core/doc/state.ts) et setMlLib (src/map/map-state.ts) ; `ui.engine` en garde la valeur pour le rendu. */
 import {signal} from '@preact/signals-core';
+import type {HistoryEntry, Report} from './perf-report.js';
 /** 'loading' | 'ok' | 'fail' */
 export const mlLibSignal = signal<string>('loading');
 /** Avertissement d'environnement (page intégrée, hors ligne) : [titre en gras, explication] ou null */
@@ -21,8 +22,15 @@ export const diagLines = signal<DiagLine[]>([]);
 export const diagNote = signal('');
 export const diagBusy = signal(false);
 /** Mesures de performance affichées (une ligne par mesure) */
-export interface PerfRow { ok: boolean; label: string; detail: string }
+export interface PerfRow { k: string; ok: boolean; label: string; detail: string }
 export const perfRows = signal<PerfRow[]>([]);
+/** Essais d'« À propos et dépannage » (#135) : étape du scénario (repos, demande de confirmation, en cours), avancement, dernier rapport, historique local */
+export interface PerfRun { phase: 'idle' | 'confirm' | 'running'; text: string; done: number; total: number }
+export const perfRun = signal<PerfRun>({phase: 'idle', text: '', done: 0, total: 0});
+export const perfReport = signal<Report | null>(null);
+export const perfHistory = signal<HistoryEntry[]>([]);
+/** Une nouvelle version est prête (le bandeau « Mettre à jour » est affiché) : bouton de l'en-tête d'« À propos et dépannage » */
+export const updateReady = signal(false);
 /** Version de la page, et celle du cache hors ligne si elle diffère (`sw`) ; texte affiché */
 export const versionInfo = signal<{version: string; sw: string | null; text: string}>({version: '', sw: null, text: 'Version : –'});
 /** Accord donné pour les services cartographiques (ligne d'état de l'accord) */
