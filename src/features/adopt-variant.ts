@@ -12,13 +12,14 @@ import {noteChange, cmpSnap} from './compare.js';
 import {setLayout} from './presets.js';
 import {styleWith, type Variant} from './variants.js';
 
-/** Applique la variante au document courant : un `update` pour le style, une étape d'historique, l'aperçu redessiné */
-export function adoptVariant(v: Variant){
+/** Applique la variante au document courant : un `update` pour le style (et les textes d'une proposition de « Décrire en mots », #142),
+ *  une étape d'historique, l'aperçu redessiné. `what` : ce qui s'annule (« une variante », « une description »). */
+export function adoptVariant(v: Variant, what = 'une variante'){
   commitHistory(0);   // un choix fait juste après le démarrage reste annulable
   const before = cmpSnap(), {layout, ...rest} = v.patch, next = styleWith(doc.style, rest);
-  update(d => { Object.assign(d.style, next); });
+  update(d => { Object.assign(d.style, next); if (v.texts) Object.assign(d.texts, v.texts); });
   if(layout && layout !== doc.style.layout) setLayout(layout, true);
-  noteChange(before, 'une variante');
+  noteChange(before, what);
   emit('state:synced'); loadFonts().then(() => { scheduleOver(); bumpThumbs(); }); redrawAll(true); drawTexture(); commitHistory();
-  toast(`${v.label.replace(/^Variante \d+ : /, 'Variante adoptée : ')} · « Annuler » pour revenir`);
+  toast(`${v.label.replace(/^Variante \d+ : /, 'Variante adoptée : ').replace(/^Proposition \d+ : /, 'Proposition adoptée : ')} · « Annuler » pour revenir`);
 }

@@ -1,0 +1,1 @@
+{"proposals":[{"title":"Marine","explanation":"Bleu marine et papier toile pour un bord de mer.","changes":{"style.theme":"navy","style.texture":"canvas","style.markerStyle":"anchor","style.layout":"polaroid"}}]}

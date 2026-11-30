@@ -584,6 +584,35 @@ masqué…) : aucun effet appliqué ne reste caché.
 
 En tête de l'étape **L'allure**, la section **Variantes** montre neuf affiches tirées de la vôtre, au format de votre affiche : trois avec une autre carte (thème ou ambiance), six qui gardent votre carte et changent les polices, le gabarit, le papier, le repère, les ornements ou la dorure. Les vignettes arrivent une à une ; **un toucher adopte** la variante (une seule étape d'historique : « Annuler » revient en arrière). **Autres variantes** fait un nouveau tirage. Les textes et le lieu ne changent jamais ; une affiche illustrée n'a ni carte, ni gabarit, ni repère. Chaque vignette a un nom (« Variante 3 : thème Nuit, gabarit Médaillon ») ; au clavier, les flèches, Début et Fin parcourent la grille. Les variantes avec carte demandent l'accord aux services de carte.
 
+### 7.0.1. Décrire en mots
+
+Sous les Variantes, la section repliable **Décrire en mots** change l'allure de l'affiche d'après une phrase. L'intelligence
+artificielle reste **la vôtre** (ChatGPT, Gemini…) : l'application rédige la demande, vous la lui transmettez, puis vous
+rapportez sa réponse.
+
+1. **Votre demande** : écrivez l'allure voulue (« plus chaleureuse, style années 50 », 400 caractères au plus).
+2. **Copier le prompt**, puis collez-le dans votre IA. Le prompt contient votre demande, les réglages de **style** actuels
+   et la liste de ce que l'IA a le droit de proposer (thèmes, polices, gabarits, papiers, effets, repères, ambiances,
+   couleurs). Ni le lieu, ni le titre, ni les noms, ni la date, ni la dédicace n'y figurent. « Voir le prompt » l'affiche.
+3. **Coller la réponse** (un toucher ; sinon, collez dans la zone de texte, la réponse est lue à l'instant) puis, au
+   besoin, **Lire la réponse**. Peu importe le bavardage autour : seul le premier bloc JSON compte (20 Ko au plus).
+4. **Ce qui va changer** : votre affiche d'**avant**, puis jusqu'à **trois propositions** en vignettes, chacune avec son
+   titre, l'explication de l'IA et la liste des changements (« Thème : Souvenir → Nuit boréale »). Rien n'est appliqué à ce
+   stade. Les variantes avec carte demandent l'accord aux services de carte, comme les Variantes.
+5. **Adopter** la proposition choisie (une seule étape d'historique : **Annuler** revient exactement à l'affiche
+   d'avant), ou **Abandonner**.
+
+L'IA peut changer le **style** (thème, couleurs, gabarit, marge, papier, plis, polices, repère, tracé, effets,
+ornements, calques, tailles de texte) et deux textes : le **sous-titre** et la **dédicace**. Elle ne change jamais le type
+d'affiche, les lieux, le titre, les noms, la date, le code QR ni le format. Sur une illustration seule, seuls le papier,
+les plis, les polices, la dorure et les textes s'appliquent.
+
+Chaque valeur que l'application refuse est **signalée** sous la proposition (« police « Comic Sans » : valeur inconnue,
+ignorée » ; nombre hors bornes ; couleur qui n'est pas `#rrggbb` ; réglage sans effet sur ce type d'affiche) : rien n'est
+corrigé en silence, et ce qui est valide dans la même proposition reste adoptable. Un texte peu lisible sur le papier
+(contraste faible) est signalé. Une réponse coupée ou sans JSON affiche un message clair et ne change rien. Aucune
+réponse n'est exécutée : c'est du texte lu, jamais du code.
+
 ### 7.1. Ambiances
 
 Un toucher applique un ensemble assorti, en gardant le lieu et les textes :

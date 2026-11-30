@@ -1,0 +1,3 @@
+```json
+{"proposals":[{"title":"Tout doux","explanation":"Un ton sur ton très doux.","changes":{"style.colors.paper":"#F4EFE6","style.colors.text":"#EFE9DF"}}]}
+```

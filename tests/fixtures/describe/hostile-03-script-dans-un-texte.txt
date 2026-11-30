@@ -1,0 +1,1 @@
+{"proposals":[{"title":"<img src=x onerror=alert(1)>","explanation":"<script>alert('xss')</script>","changes":{"texts.dedication":"<script>alert(1)</script>","texts.subtitle":"\u0000\u0007 ligne\nsuivante"}}]}

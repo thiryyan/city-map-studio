@@ -1,0 +1,12 @@
+Voici ma proposition :
+
+```json
+{
+  "proposals": [
+    {
+      "title": "Nuit d'été",
+      "explanation": "Un thème sombre avec une lueur douce, parfait pour une soirée.",
+      "changes": {
+        "style.theme": "night",
+        "style.effects.glow": true,
+        "style.typography.fo

@@ -1,0 +1,8 @@
+```json
+{"proposals":[
+{"title":"Un","explanation":"A.","changes":{"style.theme":"night"}},
+{"title":"Deux","explanation":"B.","changes":{"style.theme":"sage"}},
+{"title":"Trois","explanation":"C.","changes":{"style.theme":"blush"}},
+{"title":"Quatre","explanation":"D.","changes":{"style.theme":"navy"}}
+]}
+```

@@ -1,0 +1,6 @@
+Here is a warmer, 1950s take on the poster:
+
+```json
+{"proposals":[{"title":"1950s diner","explanation":"Warm cream paper, rounded Fraunces type and a gold-ish theme.","changes":{"style.theme":"cream","style.typography.font":"fraunces","style.texture":"grain","style.effects.foil":true}}]}
+```
+Let me know if you want a different mood.

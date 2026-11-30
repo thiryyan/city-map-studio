@@ -1,0 +1,7 @@
+```json
+{"proposals":[
+{"title":"Deux lieux","explanation":"Un diptyque.","changes":{"style.layout":"diptych"}},
+{"title":"Ciel étoilé","explanation":"Le ciel de la nuit.","changes":{"style.layout":"sky"}},
+{"title":"Carte postale","explanation":"Un gabarit carte postale.","changes":{"style.layout":"postcard"}}
+]}
+```

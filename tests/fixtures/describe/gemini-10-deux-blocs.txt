@@ -1,0 +1,11 @@
+Exemple de format attendu :
+
+```json
+{}
+```
+
+Ma réponse :
+
+```json
+{"proposals":[{"title":"Nuit","explanation":"Sombre et doux.","changes":{"style.theme":"night"}}]}
+```

@@ -1,0 +1,944 @@
+[
+ {
+  "file": "chatgpt-01-propre.txt",
+  "source": "chatgpt",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "theme",
+      "colors",
+      "texture",
+      "markerStyle",
+      "typography"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    },
+    {
+     "patch": [
+      "theme",
+      "colors",
+      "folds",
+      "effects",
+      "ornaments"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "chatgpt-02-trois-propositions.txt",
+  "source": "chatgpt",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "theme",
+      "colors",
+      "effects",
+      "typography"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    },
+    {
+     "patch": [
+      "layout",
+      "theme",
+      "colors",
+      "effects",
+      "markerStyle",
+      "typography"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    },
+    {
+     "patch": [
+      "layout",
+      "theme",
+      "colors",
+      "layers",
+      "effects",
+      "markerStyle",
+      "typography"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "chatgpt-03-objet-unique.txt",
+  "source": "chatgpt",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "theme",
+      "colors",
+      "texture",
+      "markerStyle"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "chatgpt-04-changements-imbriques.txt",
+  "source": "chatgpt",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "theme",
+      "colors",
+      "effects",
+      "typography"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "chatgpt-05-textes.txt",
+  "source": "chatgpt",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "typography"
+     ],
+     "texts": [
+      "dedication",
+      "subtitle"
+     ],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "chatgpt-06-anglais.txt",
+  "source": "chatgpt",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "theme",
+      "colors",
+      "texture",
+      "effects",
+      "typography"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "chatgpt-07-quatre-propositions.txt",
+  "source": "chatgpt",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 1,
+   "proposals": [
+    {
+     "patch": [
+      "theme",
+      "colors"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    },
+    {
+     "patch": [
+      "theme",
+      "colors"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    },
+    {
+     "patch": [
+      "theme",
+      "colors"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "chatgpt-08-police-inconnue.txt",
+  "source": "chatgpt",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "theme",
+      "colors",
+      "typography"
+     ],
+     "texts": [],
+     "ignored": 1,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "chatgpt-09-bornes-et-types.txt",
+  "source": "chatgpt",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "margin",
+      "focusRadius"
+     ],
+     "texts": [],
+     "ignored": 4,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "chatgpt-10-couleurs-invalides.txt",
+  "source": "chatgpt",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "colors"
+     ],
+     "texts": [],
+     "ignored": 2,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "chatgpt-11-tronquee.txt",
+  "source": "chatgpt",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": false,
+   "error": "La réponse semble coupée "
+  }
+ },
+ {
+  "file": "chatgpt-12-accolades-dans-le-texte.txt",
+  "source": "chatgpt",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "theme",
+      "colors",
+      "texture"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "gemini-01-brut.txt",
+  "source": "gemini",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "layout",
+      "theme",
+      "colors",
+      "texture",
+      "markerStyle"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "gemini-02-virgules-trainantes.txt",
+  "source": "gemini",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "theme",
+      "colors",
+      "effects"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "gemini-03-palette-complete.txt",
+  "source": "gemini",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "colors"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "gemini-04-contraste-faible.txt",
+  "source": "gemini",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "colors"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 1,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "gemini-05-gabarits.txt",
+  "source": "gemini",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [],
+     "texts": [],
+     "ignored": 1,
+     "notes": 0,
+     "empty": true
+    },
+    {
+     "patch": [],
+     "texts": [],
+     "ignored": 1,
+     "notes": 0,
+     "empty": true
+    },
+    {
+     "patch": [
+      "layout"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "gemini-06-hors-liste-blanche.txt",
+  "source": "gemini",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "theme",
+      "colors"
+     ],
+     "texts": [],
+     "ignored": 8,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "gemini-07-liste-vide.txt",
+  "source": "gemini",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": false,
+   "error": "La réponse ne contient aucune propositio"
+  }
+ },
+ {
+  "file": "gemini-08-changements-vides.txt",
+  "source": "gemini",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": true
+    }
+   ]
+  }
+ },
+ {
+  "file": "gemini-09-booleens-en-texte.txt",
+  "source": "gemini",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "effects"
+     ],
+     "texts": [],
+     "ignored": 3,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "gemini-10-deux-blocs.txt",
+  "source": "gemini",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "theme",
+      "colors"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "gemini-11-hors-vocabulaire.txt",
+  "source": "gemini",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [],
+     "texts": [],
+     "ignored": 5,
+     "notes": 0,
+     "empty": true
+    }
+   ]
+  }
+ },
+ {
+  "file": "gemini-12-limites-valides.txt",
+  "source": "gemini",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "margin",
+      "stroke",
+      "waterScale",
+      "focusRadius",
+      "markerSize",
+      "markerOpacity",
+      "typography"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "gemini-13-explication-longue.txt",
+  "source": "gemini",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "theme",
+      "colors"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "gemini-14-unicode.txt",
+  "source": "gemini",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "theme",
+      "colors"
+     ],
+     "texts": [
+      "dedication"
+     ],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "mix-01-illustration.txt",
+  "source": "chatgpt",
+  "kind": "illustration",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "texture",
+      "effects",
+      "typography"
+     ],
+     "texts": [],
+     "ignored": 4,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "mix-02-carte-illustration.txt",
+  "source": "gemini",
+  "kind": "map-illustration",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "theme",
+      "colors",
+      "effects"
+     ],
+     "texts": [],
+     "ignored": 2,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "hostile-01-proto.txt",
+  "source": "hostile",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "theme",
+      "colors"
+     ],
+     "texts": [],
+     "ignored": 1,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "hostile-02-constructor.txt",
+  "source": "hostile",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "effects"
+     ],
+     "texts": [],
+     "ignored": 3,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "hostile-03-script-dans-un-texte.txt",
+  "source": "hostile",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [],
+     "texts": [
+      "dedication"
+     ],
+     "ignored": 1,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "hostile-04-trop-longue.txt",
+  "source": "hostile",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": false,
+   "error": "Réponse trop longue "
+  }
+ },
+ {
+  "file": "hostile-05-imbrication-profonde.txt",
+  "source": "hostile",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [],
+     "texts": [],
+     "ignored": 1,
+     "notes": 0,
+     "empty": true
+    }
+   ]
+  }
+ },
+ {
+  "file": "hostile-06-dedicace-geante.txt",
+  "source": "hostile",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [],
+     "texts": [],
+     "ignored": 2,
+     "notes": 0,
+     "empty": true
+    }
+   ]
+  }
+ },
+ {
+  "file": "hostile-07-injection-dans-lexplication.txt",
+  "source": "hostile",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "theme",
+      "colors"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "hostile-08-pas-de-json.txt",
+  "source": "hostile",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": false,
+   "error": "Aucun bloc JSON trouvé dans la réponse "
+  }
+ },
+ {
+  "file": "hostile-09-vide.txt",
+  "source": "hostile",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": false,
+   "error": "Rien à lire "
+  }
+ },
+ {
+  "file": "hostile-10-tableau-racine.txt",
+  "source": "hostile",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "theme",
+      "colors"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "hostile-11-proposals-pas-un-tableau.txt",
+  "source": "hostile",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": false,
+   "error": "Le JSON ne contient ni « proposals » ni "
+  }
+ },
+ {
+  "file": "hostile-12-cles-numeriques-et-vides.txt",
+  "source": "hostile",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [],
+     "texts": [],
+     "ignored": 6,
+     "notes": 0,
+     "empty": true
+    }
+   ]
+  }
+ },
+ {
+  "file": "hostile-13-emoji-et-binaire.txt",
+  "source": "hostile",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "theme",
+      "colors"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "hostile-14-valeurs-null-et-objets.txt",
+  "source": "hostile",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [],
+     "texts": [],
+     "ignored": 5,
+     "notes": 0,
+     "empty": true
+    }
+   ]
+  }
+ },
+ {
+  "file": "hostile-15-nombres-extremes.txt",
+  "source": "hostile",
+  "kind": "map",
+  "note": "",
+  "expect": {
+   "ok": false,
+   "error": "Le bloc JSON de la réponse est invalide "
+  }
+ }
+]

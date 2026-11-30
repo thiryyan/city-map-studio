@@ -1,0 +1,9 @@
+Bien sûr ! Voici trois variantes :
+
+```json
+{"proposals":[
+ {"title":"Nuit bleue","explanation":"Le thème nuit boréale avec la lueur des rues.","changes":{"style.theme":"night","style.effects.glow":true,"style.typography.font":"jost"}},
+ {"title":"Soirée de gala","explanation":"L'ambiance gala : onyx, or et dorure.","changes":{"ambiance":"gala"}},
+ {"title":"Plan bleu","explanation":"Comme un plan d'architecte.","changes":{"ambiance":"plan","style.layers.parks":false}}
+]}
+```

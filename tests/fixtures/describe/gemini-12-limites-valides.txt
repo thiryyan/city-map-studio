@@ -1,0 +1,1 @@
+{"proposals":[{"title":"Limites","explanation":"Toutes les bornes, côté permis.","changes":{"style.typography.textScaleAll":140,"style.typography.textScale.title":60,"style.markerSize":10,"style.markerOpacity":0.2,"style.stroke":2.5,"style.waterScale":0.5,"style.margin":3,"style.focusRadius":60}}]}

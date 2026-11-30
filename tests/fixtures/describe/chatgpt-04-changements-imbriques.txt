@@ -1,0 +1,3 @@
+```json
+{"proposals":[{"title":"Sépia doré","explanation":"Sépia avec dorure.","changes":{"style":{"theme":"sepia","effects":{"foil":true},"typography":{"font":"garamond"}}}}]}
+```

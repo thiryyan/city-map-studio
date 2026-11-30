@@ -1,0 +1,92 @@
+// Parcours 18 (#142) : « Décrire en mots » — la demande, le prompt, la réponse collée, ce qui va changer (avant et propositions en vignettes), adopter
+// ou abandonner. La section est repliée et son module chargé à la demande ; rien n'est appliqué avant « Adopter » ; adopter est une étape d'historique
+// (Annuler rend le document identique) ; une réponse hostile ou tronquée ne casse rien ; aucun réseau tiers. (16 : captures du panneau, 17 : « Son et souvenir ».)
+// Moteur Fichier : la carte GPU attendrait ses tuiles ; le temps d'application se mesure sur l'Appareil S2x (porte 4).
+import {readFileSync} from 'node:fs';
+import {type Page} from '@playwright/test';
+import {expect, openApp, tab, test, useFileEngine} from './support.js';
+
+const fx = (f: string) => readFileSync(new URL(`../fixtures/describe/${f}`, import.meta.url), 'utf8');
+const doc = (page: Page) => page.evaluate(() => JSON.stringify((window as any).__cms.doc));
+const paste = async (page: Page, text: string) => { await page.locator('#describe-answer').fill(text); await page.locator('#btn-describe-read').click(); };
+
+test('Décrire en mots : prompt, réponse collée, aperçu, adoption annulable, abandon', async ({page, external, pageErrors}) => {
+  const chunks: string[] = [];
+  page.on('request', r => { if (/\/js\/chunk\./.test(r.url())) chunks.push(r.url()); });
+  await openApp(page, {consent: true, welcomed: true});
+  await useFileEngine(page);
+  await tab(page, 'look', {folded: true});
+  const hosts0 = external.length, before = chunks.length, fold = page.locator('#fold-describe');
+  await expect(fold).toBeVisible(); await expect(fold).not.toHaveAttribute('open', '');
+  await expect(page.locator('#describe-request')).toHaveCount(0);   // pas encore chargé
+
+  // L'ouverture de la section charge son module
+  await fold.locator('summary').click();
+  await expect(page.locator('#describe-request')).toBeVisible();
+  expect(chunks.length, 'module chargé à l\'ouverture').toBeGreaterThan(before);
+
+  // Le prompt : désactivé sans demande ; 6 Ko au plus, style seul (ni titre ni lieu)
+  await expect(page.locator('#btn-describe-copy')).toBeDisabled();
+  await page.locator('#describe-request').fill('plus chaleureuse, style années 50');
+  await expect(page.locator('#btn-describe-copy')).toBeEnabled();
+  await page.locator('#describe-prompt-box > summary').click();
+  const prompt = await page.locator('#describe-prompt-out').inputValue();
+  expect(prompt).toContain('plus chaleureuse, style années 50'); expect(prompt).toContain('"proposals"'); expect(prompt).toContain('style.theme');
+  expect(new TextEncoder().encode(prompt).length).toBeLessThanOrEqual(6 * 1024);
+  expect(prompt).not.toContain('Blois'); expect(prompt).not.toContain('Là où tout a commencé');
+
+  // Une réponse tronquée : message clair, aucune proposition, document intact
+  const doc0 = await doc(page);
+  await paste(page, fx('chatgpt-11-tronquee.txt'));
+  await expect(page.locator('#describe-error')).toContainText('coupée');
+  await expect(page.locator('#describe-proposals')).toHaveCount(0);
+  expect(await doc(page)).toBe(doc0);
+
+  // Une réponse hostile : clés refusées signalées, rien d'autre ne bouge
+  await paste(page, fx('hostile-02-constructor.txt'));
+  await expect(page.locator('#describe-prop-1')).toContainText('clé refusée');
+  expect(await page.evaluate(() => ({} as any).polluted)).toBeUndefined();
+  expect(await doc(page)).toBe(doc0);
+
+  // Une réponse de ChatGPT : deux propositions, l'avant, les vignettes, la liste de ce qui change ; rien n'est appliqué
+  await paste(page, fx('chatgpt-01-propre.txt'));
+  await expect(page.locator('#describe-proposals .dcard')).toHaveCount(3);   // Avant + 2 propositions
+  await expect(page.locator('#describe-prop-1')).toContainText('Diner américain');
+  await expect(page.locator('#describe-prop-1 .dlines')).toContainText('Thème : Souvenir → Terracotta');
+  await expect(page.locator('#describe-prop-2 .dlines')).toContainText('Plis : non → oui');
+  await expect.poll(() => page.locator('#describe-proposals .vthumb.ready').count(), {timeout: 15000}).toBe(3);
+  expect(await doc(page)).toBe(doc0);
+
+  // Adopter : une étape d'historique ; les lieux et les textes restent ; Annuler rend un document identique
+  await page.locator('#btn-describe-adopt-1').click();
+  const adopted = await page.evaluate(() => (window as any).__cms.doc);
+  expect(adopted.style.theme).toBe('terracotta'); expect(adopted.style.texture).toBe('kraft'); expect(adopted.style.typography.font).toBe('fraunces');
+  expect(adopted.texts.title).toBe('Blois');
+  await expect(page.locator('#describe-proposals')).toHaveCount(0);   // les propositions sont consommées
+  await page.getByRole('button', {name: /Annuler/}).first().click();
+  expect(await doc(page), 'Adopter puis Annuler rend un document identique').toBe(doc0);
+
+  // Une réponse avec des valeurs refusées : l'appliqué est signalé, le refusé aussi ; les textes se changent
+  await paste(page, fx('chatgpt-05-textes.txt'));
+  await expect(page.locator('#describe-prop-1 .dlines')).toContainText('Dédicace');
+  await page.locator('#btn-describe-adopt-1').click();
+  expect(await page.evaluate(() => (window as any).__cms.doc.texts.dedication)).toBe('Pour toujours, ici et ailleurs');
+  await page.getByRole('button', {name: /Annuler/}).first().click();
+  expect(await doc(page)).toBe(doc0);
+
+  await paste(page, fx('chatgpt-08-police-inconnue.txt'));
+  await expect(page.locator('#describe-prop-1')).toContainText('1 valeur ignorée');
+  await expect(page.locator('#describe-prop-1')).toContainText('police « Comic Sans » : valeur inconnue, ignorée');
+
+  // Abandonner : plus de propositions, l'affiche n'a pas changé
+  await page.locator('#btn-describe-discard').click();
+  await expect(page.locator('#describe-proposals')).toHaveCount(0);
+  expect(await doc(page)).toBe(doc0);
+
+  // Une proposition sans effet n'est pas adoptable
+  await paste(page, fx('gemini-11-hors-vocabulaire.txt'));
+  await expect(page.locator('#btn-describe-adopt-1')).toBeDisabled();
+  await expect(page.locator('#describe-none')).toBeVisible();
+
+  expect(external.length, 'aucun service tiers contacté').toBe(hosts0);
+});

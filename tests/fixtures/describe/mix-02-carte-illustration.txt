@@ -1,0 +1,3 @@
+```json
+{"proposals":[{"title":"Chaleur","explanation":"Thème terracotta, sans changer la composition.","changes":{"style.theme":"terracotta","style.layout":"heart","style.margin":8,"style.effects.foil":true}}]}
+```

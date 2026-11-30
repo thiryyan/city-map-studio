@@ -33,11 +33,11 @@ describe('budgets de poids (28/11/2026 ; #139, décision Q2 du 30/11/2026 : budg
     expect(raw, `${f} : ${raw.toFixed(0)} Ko brut`).toBeLessThanOrEqual(rawMax);
     expect(gz, `${f} : ${gz.toFixed(0)} Ko compressé`).toBeLessThanOrEqual(gzMax);
   });
-  test('démarrage (page, script, feuille de style compressés) ≤ 185 Ko ; page + script + feuille ≤ 520 Ko bruts ; site entier ≤ 2 650 Ko', () => {
+  test('démarrage (page, script, feuille de style compressés) ≤ 185 Ko ; page + script + feuille ≤ 520 Ko bruts ; site entier ≤ 2 680 Ko', () => {
     const start = [...startupJs(), one('css', /^app\..+\.css$/), 'index.html'];
     expect(start.reduce((s, f) => s + gzipSync(read(f), {level: 9}).length / KO, 0), 'démarrage compressé (Ko)').toBeLessThanOrEqual(185);   // 175 → 185 (#135) : scénario d'essais, rapport, procédure guidée et parcours complet (≈ +6 Ko compressés) ; confirmé par le propriétaire le 30/11/2026 (#139, Q2)
     expect(start.reduce((s, f) => s + read(f).length / KO, 0), 'page + script + feuille bruts (Ko)').toBeLessThanOrEqual(520);   // lot 3 (#127) : Variantes, Express, Séries ; relevé à 460 au lot 2 (décision du 29/11), 520 confirmé le 30/11/2026 (#139, Q2)
-    expect(walk('.').reduce((s, f) => s + statSync(join(ROOT, f)).size, 0) / KO).toBeLessThanOrEqual(2650);   // 2 600 → 2 650 (#141) : code QR chargé à la demande (encodeur, dessin, section) et copie de l'encodeur dans le Worker d'export (≈ +25 Ko) ; le démarrage ne bouge pas
+    expect(walk('.').reduce((s, f) => s + statSync(join(ROOT, f)).size, 0) / KO).toBeLessThanOrEqual(2680);   // 2 650 → 2 680 (#142) : « Décrire en mots » chargé à la demande (règles, prompt, lecture, panneau : un morceau de 22 Ko bruts, 9 Ko compressés) ; le démarrage ne gagne que l'hôte de la section. 2 600 → 2 650 (#141) : code QR chargé à la demande (encodeur, dessin, section) et copie de l'encodeur dans le Worker d'export (≈ +25 Ko) ; le démarrage ne bouge pas
   });
   test('section Illustration chargée à la demande (#139) : hors du démarrage, présente dans un morceau séparé', () => {
     const text = (fs: string[]) => fs.map(f => read(f).toString('utf8')).join('\n'), MARK = 'Moment de la journée';

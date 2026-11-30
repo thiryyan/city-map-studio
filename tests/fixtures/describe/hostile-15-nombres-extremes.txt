@@ -1,0 +1,1 @@
+{"proposals":[{"changes":{"style.stroke":1e999,"style.markerSize":-1,"style.margin":NaN,"style.waterScale":"Infinity"}}]}

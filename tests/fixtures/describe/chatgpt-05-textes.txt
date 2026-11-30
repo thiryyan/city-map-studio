@@ -1,0 +1,5 @@
+Je propose une dédicace plus tendre et un sous-titre qui reprend la région :
+
+```json
+{"proposals":[{"title":"Plus tendre","explanation":"Un texte plus intime, dans un style calligraphié.","changes":{"texts.dedication":"Pour toujours, ici et ailleurs","texts.subtitle":"Notre Loire","style.typography.font":"vibes","style.typography.textScale.dedication":110}}]}
+```

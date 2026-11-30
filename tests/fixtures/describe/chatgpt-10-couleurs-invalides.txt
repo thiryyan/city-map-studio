@@ -1,0 +1,3 @@
+```json
+{"proposals":[{"title":"Rouge","explanation":"Un rouge vif.","changes":{"style.colors.marker":"rouge","style.colors.frame":"#fff","style.colors.water":"#1E5AA8","style.colors.park":"#9BC53D"}}]}
+```

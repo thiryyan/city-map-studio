@@ -1,0 +1,6 @@
+```json
+{"proposals":[{"title":"Palette maison","explanation":"Palette chaude choisie à la main.","changes":{
+"style.colors.paper":"#F6EBDD","style.colors.land":"#F6EBDD","style.colors.water":"#BFD3D6","style.colors.park":"#E4D9BD",
+"style.colors.building":"#E9D9C3","style.colors.roadMajor":"#6B2F1A","style.colors.roadMinor":"#9A5B3F","style.colors.path":"#C7A58F",
+"style.colors.rail":"#C7A58F","style.colors.text":"#4A2112","style.colors.frame":"#4A2112","style.colors.marker":"#C0392B"}}]}
+```

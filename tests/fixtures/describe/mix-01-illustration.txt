@@ -1,0 +1,3 @@
+```json
+{"proposals":[{"title":"Papier ancien","explanation":"Papier vieilli et dorure.","changes":{"ambiance":"voyage","style.theme":"sepia","style.layout":"classic","style.typography.font":"garamond","style.texture":"aged","style.effects.foil":true,"style.effects.glow":true}}]}
+```

@@ -1,0 +1,14 @@
+```json
+{
+  "proposals": [
+    {
+      "title": "Encre",
+      "explanation": "Encre de Chine, eau hachurée.",
+      "changes": {
+        "style.theme": "ink",
+        "style.effects.hatch": true,
+      },
+    },
+  ],
+}
+```
