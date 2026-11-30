@@ -73,6 +73,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.refs
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write        # commit des captures du panneau sur la branche lancée (jamais sur main)
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
     steps:
@@ -93,6 +95,18 @@ jobs:
         with:
           name: captures-panneau
           path: tests/e2e/16-captures-panneau.spec.ts-snapshots/*.png
+      # Les captures sont committées sur la branche lancée, à relire dans le diff de la pull request ; jamais sur main. Un push fait avec
+      # GITHUB_TOKEN ne relance pas la CI : relancer les tests à la main ou par un nouveau push.
+      - name: Commit des captures du panneau
+        if: github.ref_name != 'main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/e2e/16-captures-panneau.spec.ts-snapshots
+          if git diff --cached --quiet; then echo "✓ captures déjà à jour"; else
+            git commit -m "test(e2e): captures du panneau régénérées dans l'image de la CI (#139)"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
   publish:
     needs: e2e
