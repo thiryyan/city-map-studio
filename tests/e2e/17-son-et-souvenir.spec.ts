@@ -1,4 +1,4 @@
-// Parcours 16 (#141) : « Son et souvenir » — un code QR vers un lien ou un message. La section est repliée et son module chargé à la demande :
+// Parcours 17 (#141) : « Son et souvenir » — un code QR vers un lien ou un message. La section est repliée et son module chargé à la demande :
 // rien n'est téléchargé tant qu'on ne l'ouvre pas ; le code apparaît sur l'affiche à la saisie (entrée du journal d'emprises), un lien http est refusé,
 // l'emplacement et la légende se règlent, le toucher du code ouvre la section, le code survit au rechargement. Moteur Fichier, aucun réseau tiers.
 import {type Page} from '@playwright/test';
