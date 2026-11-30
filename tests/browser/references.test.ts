@@ -23,8 +23,8 @@ const png = (cv: HTMLCanvasElement) => cv.toDataURL('image/png').split(',')[1];
 
 describe('affiches de référence', () => {
   const all = referenceDocs();
-  test('57 documents, une image par document, aucune image en trop dans refs/', () => {
-    expect(all).toHaveLength(57);
+  test('58 documents, une image par document, aucune image en trop dans refs/', () => {
+    expect(all).toHaveLength(58);
     if (!UPDATE) expect(Object.keys(refs).sort()).toEqual(all.map(([n]) => './' + fileOf(n)).sort());
   });
   test.each(all)('%s', async (name, doc0) => {
