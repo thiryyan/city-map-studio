@@ -1,20 +1,21 @@
-/* City Map Studio — Base IndexedDB unique (#118) : « city-map-studio », version 3 (#127), cinq magasins.
+/* City Map Studio — Base IndexedDB unique (#118) : « city-map-studio », version 4 (2.1.0), quatre magasins.
  *   documents : une affiche par enregistrement {id, name, savedAt, updatedAt, thumbnail?, doc}, clé = identifiant d'affiche
  *               (src/storage/documents.ts) ; l'affiche en cours est désignée par la préférence cms:currentId
  *   images    : illustrations importées, par empreinte SHA-256 (src/storage/illustration-images.ts)
  *   history   : historique annuler / rétablir de chaque affiche, clé = identifiant d'affiche (#16, #125)
  *   series    : une Série par enregistrement {id, name, updatedAt, series}, clé = identifiant de Série (src/storage/series.ts) ; son historique est
  *               dans « history », sous la clé « series:<id> » (#127)
- *   legacy    : copie brute des données d'avant : clés cms3.* (avant le #118) et base version 1 (avant le #125)
- * Version 2 → 3 : ajout du magasin « series » (créé par la boucle ci-dessous, aucune donnée à convertir). Version 1 → 2 à l'ouverture (onupgradeneeded, src/storage/migrate-db.ts) : copie brute dans « legacy », puis un
- * enregistrement par affiche ; la migration est rejouable (une transaction de mise à niveau avortée laisse la version 1 intacte).
+ * Version 2 → 3 : ajout du magasin « series » (créé par la boucle ci-dessous, aucune donnée à convertir). Version 3 → 4 (2.1.0) : effacement du
+ * magasin « legacy » (copies brutes des données d'avant le #118 et de la base version 1). Version 1 → 2 à l'ouverture (onupgradeneeded,
+ * src/storage/migrate-db.ts) : un enregistrement par affiche, sans copie brute ; la migration est rejouable (une transaction de mise à niveau
+ * avortée laisse la version 1 intacte).
  * Sans IndexedDB (navigation privée stricte, stockage bloqué), chaque appel échoue : les appelants gardent alors les
  * données en mémoire le temps de la visite. */
 import {migrateDbV1toV2} from './migrate-db.js';
 
-const DB_NAME = 'city-map-studio', DB_VERSION = 3;
-type StoreName = 'documents' | 'images' | 'history' | 'legacy' | 'series';
-const STORES: StoreName[] = ['documents', 'images', 'history', 'legacy', 'series'];
+const DB_NAME = 'city-map-studio', DB_VERSION = 4;
+type StoreName = 'documents' | 'images' | 'history' | 'series';
+const STORES: StoreName[] = ['documents', 'images', 'history', 'series'];
 
 let dbP: Promise<IDBDatabase | null> | null = null;
 /** Base ouverte (créée à la première visite) ; null si IndexedDB est indisponible */
@@ -26,6 +27,7 @@ function openDb(): Promise<IDBDatabase | null> {
       rq.onupgradeneeded = e => {
         for (const s of STORES) if (!rq.result.objectStoreNames.contains(s)) rq.result.createObjectStore(s);
         if (e.oldVersion === 1 && rq.transaction) migrateDbV1toV2(rq.transaction);
+        if (rq.result.objectStoreNames.contains('legacy')) rq.result.deleteObjectStore('legacy');   // 2.1.0 : copies brutes effacées
       };
       rq.onsuccess = () => res(rq.result); rq.onerror = () => res(null); rq.onblocked = () => res(null);
     } catch (e) { res(null); }

@@ -45,13 +45,13 @@ test('annuler et rétablir survivent à un rechargement', async ({page, pageErro
 });
 
 // Migration unique des données d'avant le #118 (clés « cms3.* » du navigateur) : reprise de l'affiche, de Mes affiches et des
-// préférences ; puis effacement (2.0.0) des clés cms3.* et de la base cms3, la copie brute restant dans le magasin « legacy ».
+// préférences ; puis effacement des clés cms3.* et de la base cms3 (aucune copie brute depuis 2.1.0).
 const LEGACY: Record<string, string> = {
   'cms3.affiche': JSON.stringify({texts: {title: 'Migrée'}, layout: 'classic', theme: 'nuit'}),
   'cms3.saves': JSON.stringify([{id: 'abc123def', name: 'Ancienne', savedAt: '2026-11-01T10:00:00Z', state: {texts: {title: 'Gardée'}}, thumb: ''}]),
   'cms3.consent': '1', 'cms3.welcomed': '1', 'cms3.uiScale': '1.25',
 };
-test('migration unique des données cms3.* : affiche, Mes affiches, préférences ; anciennes données effacées, copie brute gardée', async ({page, pageErrors}) => {
+test('migration unique des données cms3.* : affiche, Mes affiches, préférences ; anciennes données effacées', async ({page, pageErrors}) => {
   await page.goto('/index.html?test');
   await page.evaluate(items => { for (const [k, v] of Object.entries(items)) localStorage.setItem(k, v); }, LEGACY);
   await page.evaluate(() => new Promise<void>(r => { const q = indexedDB.open('cms3', 1); q.onupgradeneeded = () => q.result.createObjectStore('images');
@@ -67,19 +67,17 @@ test('migration unique des données cms3.* : affiche, Mes affiches, préférence
   const image = await page.evaluate(() => new Promise<unknown>(r => { const q = indexedDB.open('city-map-studio'); q.onsuccess = () => { const d = q.result;
     const g = d.transaction('images').objectStore('images').get('ancienne-image'); g.onsuccess = () => { d.close(); r(g.result); }; }; }));
   expect(image).toEqual({w: 1});   // image recopiée avant l'effacement
-  const legacy = await page.evaluate(() => new Promise<any[]>(r => { const q = indexedDB.open('city-map-studio'); q.onsuccess = () => { const d = q.result;
-    const g = d.transaction('legacy').objectStore('legacy').getAll(); g.onsuccess = () => { d.close(); r(g.result); }; }; }));
-  expect(JSON.parse(legacy.find(x => x.items)!.items['cms3.affiche']).texts.title).toBe('Migrée');   // copie brute
+  expect(await page.evaluate(() => new Promise<boolean>(r => { const q = indexedDB.open('city-map-studio'); q.onsuccess = () => { const d = q.result; const has = d.objectStoreNames.contains('legacy'); d.close(); r(has); }; }))).toBe(false);   // plus de magasin « legacy »
   await page.waitForTimeout(800);
   await page.reload(); await page.waitForFunction(() => (window as any).__cms?.doc?.texts?.title === 'Migrée');   // relue depuis IndexedDB
   expect(pageErrors).toEqual([]);
 });
 
 // Migration de la base IndexedDB version 1 (remplie par le site 2.0.0) vers la version 2 (#125) : une affiche par enregistrement,
-// historique rattaché à l'affiche en cours, copie brute dans « legacy » ; l'historique reste utilisable (Annuler).
+// historique rattaché à l'affiche en cours ; l'historique reste utilisable (Annuler).
 const BASE = JSON.parse(readFileSync(new URL('../fixtures/docs-v1/gabarit-classic.json', import.meta.url), 'utf8')).poster;
 const v1Poster = (title: string) => ({...BASE, engine: 'maplibre', texts: {...BASE.texts, title}});
-test('migration de la base v1 (2.0.0) : affiches, Mes affiches, historique ; copie brute gardée', async ({page, pageErrors}) => {
+test('migration de la base v1 (2.0.0) : affiches, Mes affiches, historique ; magasin « legacy » supprimé', async ({page, pageErrors}) => {
   const env = (title: string) => ({schemaVersion: 1, poster: v1Poster(title)});
   const seed = {
     current: env('Courante v1'),
@@ -101,15 +99,14 @@ test('migration de la base v1 (2.0.0) : affiches, Mes affiches, historique ; cop
   expect(await ev('__cms.doc.schemaVersion')).toBe(2);
   expect(await ev('__cms.loadSaves().map(s => s.name)')).toEqual(['Seconde', 'Première']);   // les plus récentes d'abord
   expect(await ev('__cms.hist.past.length')).toBe(1);   // historique rattaché à l'affiche en cours
-  const db = await page.evaluate(() => new Promise<any>(r => { const q = indexedDB.open('city-map-studio'); q.onsuccess = () => { const d = q.result, t = d.transaction(['documents', 'history', 'legacy'], 'readonly');
-    const docs = t.objectStore('documents').getAll(), keys = t.objectStore('documents').getAllKeys(), hist = t.objectStore('history').getAllKeys(), leg = t.objectStore('legacy').getAll();
-    t.oncomplete = () => { const out = {version: d.version, docs: docs.result, keys: keys.result, hist: hist.result, legacy: leg.result, id: localStorage.getItem('cms:currentId')}; d.close(); r(out); }; }; }));
-  expect(db.version).toBe(3);   // 1 → 2 (#125), puis 2 → 3 : magasin « series » (#127)
+  const db = await page.evaluate(() => new Promise<any>(r => { const q = indexedDB.open('city-map-studio'); q.onsuccess = () => { const d = q.result, t = d.transaction(['documents', 'history'], 'readonly');
+    const docs = t.objectStore('documents').getAll(), keys = t.objectStore('documents').getAllKeys(), hist = t.objectStore('history').getAllKeys();
+    t.oncomplete = () => { const out = {version: d.version, docs: docs.result, keys: keys.result, hist: hist.result, stores: [...d.objectStoreNames], id: localStorage.getItem('cms:currentId')}; d.close(); r(out); }; }; }));
+  expect(db.version).toBe(4);   // 1 → 2 (#125), 2 → 3 : magasin « series » (#127), 3 → 4 : magasin « legacy » supprimé (2.1.0)
+  expect(db.stores).not.toContain('legacy');
   expect(db.keys).not.toContain('current'); expect(db.keys).not.toContain('saves'); expect(db.keys).toHaveLength(3);
   expect(db.docs.map((r: any) => [r.name, r.doc.schemaVersion, r.doc.texts.title]).sort()).toEqual([['', 2, 'Courante v1'], ['Première', 2, 'Gardée 1'], ['Seconde', 2, 'Gardée 2']]);
   expect(db.hist).toContain(db.id);   // un historique par affiche, sous l'identifiant de l'affiche en cours
-  const copy = db.legacy.find((x: any) => x.documents);
-  expect(copy.documents.current.poster.texts.title).toBe('Courante v1'); expect(copy.documents.saves.list).toHaveLength(2);   // copie brute de la base v1
   await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'}).click();
   await expect.poll(() => ev('__cms.doc.texts.title')).toBe('Avant v1');   // Annuler reprend l'historique migré
   expect(pageErrors).toEqual([]);

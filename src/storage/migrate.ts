@@ -1,18 +1,16 @@
 /* City Map Studio — Reprise des données d'avant le #118 (clés localStorage « cms3.* », base « cms3 »).
  * Seulement si ces données ont changé depuis la dernière reprise (src/core/prefs.ts : legacyChanged) :
- * 1. copie brute de toutes les clés cms3.* dans le magasin « legacy » ;
- * 2. affiche en cours (cms3.affiche) et Mes affiches (cms3.saves) converties en PosterDoc v2, un enregistrement par affiche
+ * 1. affiche en cours (cms3.affiche) et Mes affiches (cms3.saves) converties en PosterDoc v2, un enregistrement par affiche
  *    dans « documents » (#125) ; l'affiche en cours reçoit un nom vide et l'identifiant cms:currentId ;
  *    les préférences ont déjà été reprises sous « cms:* » au chargement ;
- * 3. images de l'ancienne base « cms3 » recopiées dans « images » (celles qui manquent).
- * 4. depuis 2.0.0 (porte 2) : une fois la copie brute vérifiée dans « legacy » et les images recopiées, les clés cms3.*
- *    et la base cms3 sont effacées (aussi chez qui avait déjà été repris par une préversion). La copie « legacy » est
- *    gardée jusqu'à 2.0.1. Sans IndexedDB, rien n'est effacé.
+ * 2. images de l'ancienne base « cms3 » recopiées dans « images » (celles qui manquent).
+ * 3. une fois l'affiche et Mes affiches écrites et les images recopiées, les clés cms3.* et la base cms3 sont effacées.
+ *    Depuis 2.1.0, il n'y a plus de copie brute (le magasin « legacy » est supprimé). Sans IndexedDB, rien n'est effacé.
  * Les données de la version classique (cityMapStudio.*) ne sont jamais lues ni modifiées. */
 import {LEGACY, LEGACY_MARK, legacyChanged} from '../core/prefs.js';
 import {parseDoc} from '../core/doc/poster-doc.js';
 import {prefKey} from '../core/prefs.js';
-import {dbGet, dbKeys, dbPut, idb} from './db.js';
+import {dbGet, dbPut, idb} from './db.js';
 import {newId} from './migrate-db.js';
 
 const LEGACY_DOC = LEGACY + 'affiche', LEGACY_SAVES = LEGACY + 'saves', OLD_DB = 'cms3';
@@ -24,7 +22,7 @@ async function migrateLegacy(): Promise<void> {
   for (const k of keys) items[k] = localStorage.getItem(k);
   if (legacyChanged && keys.length) {
     const at = new Date().toISOString();
-    await dbPut('legacy', 'localStorage@' + at, {at, items});
+    await dbGet('documents', '-');   // lève si IndexedDB est indisponible : rien n'est alors effacé
     if (items[LEGACY_DOC]) {
       try {
         const id = newId();
@@ -47,19 +45,14 @@ async function migrateLegacy(): Promise<void> {
     }
   }
   const oldDb = await copyOldImages();
-  await eraseLegacy(keys, items, oldDb);
+  await eraseLegacy(keys, oldDb);
 }
 
-/** Effacement des données d'avant le #118 (2.0.0) : clés cms3.* seulement si une copie brute identique est dans « legacy »
- *  (écrite au besoin), base cms3 seulement après la recopie de ses images. Toute erreur laisse les données en place. */
-async function eraseLegacy(keys: string[], items: Record<string, string | null>, oldDb: boolean){
-  if (keys.length) {
-    const copies = await Promise.all((await dbKeys('legacy')).map(k => dbGet<{items?: Record<string, string | null>}>('legacy', k)));
-    const same = (c?: {items?: Record<string, string | null>}) => !!c?.items && keys.every(k => c.items![k] === items[k]);
-    if (!copies.some(same)) { const at = new Date().toISOString(); await dbPut('legacy', 'localStorage@' + at, {at, items}); }
-    for (const k of keys) localStorage.removeItem(k);
-    localStorage.removeItem(LEGACY_MARK);
-  }
+/** Effacement des données d'avant le #118 : clés cms3.* (après l'écriture des affiches), base cms3 seulement après la recopie de
+ *  ses images. Toute erreur laisse les données en place. */
+async function eraseLegacy(keys: string[], oldDb: boolean){
+  for (const k of keys) localStorage.removeItem(k);
+  if (keys.length) localStorage.removeItem(LEGACY_MARK);
   if (oldDb) await new Promise<void>(res => { try { const rq = indexedDB.deleteDatabase(OLD_DB); rq.onsuccess = rq.onerror = rq.onblocked = () => res(); } catch (e) { res(); } });
 }
 
