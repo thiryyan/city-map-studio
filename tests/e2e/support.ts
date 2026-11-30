@@ -64,3 +64,10 @@ export const tab = async (page: Page, name: string, o: {folded?: boolean} = {}) 
 export const about = async (page: Page) => { await page.getByRole('button', {name: 'À propos et dépannage'}).click(); await expect(page.getByRole('dialog', {name: 'À propos et dépannage'})).toBeVisible(); };
 /** Déplie « Plus de réglages » de l'étape affichée */
 export const more = async (page: Page, step: string) => { const d = page.locator(`#tab-${step} details[data-more]`); if (!(await d.evaluate(e => (e as HTMLDetailsElement).open))) await d.locator('> summary').click(); };
+
+/** Ouvre « À propos et dépannage » et déplie le groupe « Moteur cartographique » (replié par défaut ; état gardé sur l'appareil) */
+export const aboutEngine = async (page: Page) => {
+  await about(page);
+  const d = page.locator('#fold-about-engine');
+  if (!(await d.evaluate((e: HTMLDetailsElement) => e.open))) await d.locator('> summary').click();
+};

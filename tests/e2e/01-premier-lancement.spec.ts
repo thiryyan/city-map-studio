@@ -1,5 +1,5 @@
 // Parcours 1 : premier lancement et accord (RGPD) : aucune requête tierce avant l'accord, puis choix d'une ambiance.
-import {about, expect, openApp, test} from './support.js';
+import {about, aboutEngine, expect, openApp, test} from './support.js';
 
 test('premier lancement : accord seul d\'abord, puis ambiance, annulation, mémorisation', async ({page, external, pageErrors}) => {
   await openApp(page);
@@ -16,7 +16,7 @@ test('premier lancement : accord seul d\'abord, puis ambiance, annulation, mémo
   await expect(page.locator('#st-dot')).toHaveClass(/wait/);
   expect(external).toEqual([]);
   // « À propos et dépannage » : le moteur Fichier est choisi et son bloc d'import est affiché (déduits de l'état)
-  await about(page);
+  await aboutEngine(page);
   await expect(page.getByRole('button', {name: 'Fichier (hors ligne)'})).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#file-block')).toBeVisible();
   await page.locator('#about-close').click();
@@ -54,7 +54,7 @@ test('accord donné : mémorisé après rechargement, retirable', async ({page, 
   await page.reload();
   await expect(page.locator('#consent')).not.toHaveClass(/show/);
   external.length = 0;
-  await about(page);   // À propos et dépannage
+  await aboutEngine(page);   // À propos et dépannage
   await page.locator('#consent-info button').click();   // « Retirer l'accord » recharge la page
   await expect(page.locator('#consent')).toHaveClass(/show/);
   external.length = 0;   // requêtes encore en vol de la page quittée
