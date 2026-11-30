@@ -25,6 +25,7 @@ export const TARGETS: Record<string, {step: StepId; focus: string}> = {
   'story.names': {step: 'story', focus: 'input[data-k="texts.names"]'},
   'story.date': {step: 'story', focus: 'input[data-k="texts.date"]'},
   'story.coords': {step: 'story', focus: '#coordsManual'},
+  'story.sound': {step: 'story', focus: '#qr-content, #sound summary'},
   'place.marker': {step: 'place', focus: '#marks .card.on, #marks .card'},
   'place.frame': {step: 'place', focus: '#zoom'},
   'place.sky': {step: 'place', focus: '#sky-when'},
@@ -41,6 +42,7 @@ export function inspect(e: JournalEntry): boolean {
   if (ui.framing) setFraming(false);   // quitter la Modification libère le panneau
   showTab(t.step);
   const pane = document.getElementById('tab-' + t.step)!;
+  if (e.section === 'story.sound') { const d = pane.querySelector<HTMLDetailsElement>('#sound'); if (d) d.open = true; }   // « Son et souvenir » (#141) : se déplie
   const el = pane.querySelector<HTMLElement>(t.focus);
   if (el) { openMoreAround(el); if (isSheet() && ui.sheet === 'peek') setSheet('half'); setTimeout(() => { panelScroll.to(el, 'center', true); el.focus({preventScroll: true}); }, 60); }
   flash(e);

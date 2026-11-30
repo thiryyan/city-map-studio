@@ -37,6 +37,7 @@ Le détail (organisation, références d'image, CI) est dans le [dossier techniq
 ## Licences
 - Code de l'application : [MIT](LICENSE) © Contributeurs de City Map Studio.
 - MapLibre GL JS (`lib/`) : BSD-3-Clause (`lib/LICENSE-maplibre-gl.txt`).
+- Code QR : encodeur *QR Code generator* © Project Nayuki, MIT (`src/render/qrcodegen.ts`, copie dont l'en-tête de licence est conservé) ; « QR Code » est une marque de DENSO WAVE. Décodeur de test en dépendance de développement : voir `package.json`.
 - Données : © contributeurs OpenStreetMap, licence ODbL.
 - Schéma des tuiles vectorielles : © OpenMapTiles, CC-BY 4.0 (tuiles servies par OpenFreeMap).
 - Polices (`lib/fonts/`) : SIL Open Font License 1.1, auto-hébergées (`OFL.txt` dans chaque dossier). Aucun appel à Google Fonts.

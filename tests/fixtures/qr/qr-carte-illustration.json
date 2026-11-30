@@ -1,0 +1,23 @@
+{
+ "schemaVersion": 2,
+ "kind": "map-illustration",
+ "illustration": {
+  "img": {
+   "ref": "abababababababababababababababababababababababababababababababab",
+   "name": "jumelage.png",
+   "w": 900,
+   "h": 1270
+  },
+  "mix": {
+   "compo": "medallion",
+   "shape": "circle",
+   "pos": "bottom",
+   "split": "half"
+  }
+ },
+ "qr": {
+  "content": "https://example.org/notre-chanson",
+  "kind": "url",
+  "pos": "page-bl"
+ }
+}

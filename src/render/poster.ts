@@ -17,6 +17,7 @@ import {mapMoved, textStyle} from './illustration-text.js';
 import {drawMarkers} from './poster-marker.js';
 import {attributionText, drawHalo, drawOrnaments} from './poster-ornaments.js';
 import {type TextFx} from '../core/ui-state.js';
+import {qrPainter} from './qr-hook.js';
 // ---------- Trait « letters » (gabarit Lettres) : le nom de la ville découpé dans la carte ----------
 // La carte n'apparaît pleinement qu'à travers les lettres du titre ; ailleurs, un voile de papier la laisse deviner.
 const TYPO_VEIL=0.9;
@@ -59,7 +60,7 @@ function drawLetters(ctx: Ctx, g: Geom){
  *  mapFn(ctx, rect, view, index) dessine la carte d'une vue (export : une ou deux vues). */
 export function drawPoster(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapFn){
   setFoilCtx(doc.style.effects?.foil ? {W,H,cache:new Map()} : null);   // dorure : dégradés propres à ce rendu
-  try{ return drawPosterAt(ctx,W,H,pass,mapFn); } finally{ setFoilCtx(null); ui.textFx=null; ui.textHide=null; }
+  try{ const g=drawPosterAt(ctx,W,H,pass,mapFn); if(pass==='over') qrPainter.paint?.(ctx,g,W,H); return g; } finally{ setFoilCtx(null); ui.textFx=null; ui.textHide=null; }
 }
 function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapFn){
   const c=doc.style.colors, g=geom(doc,W,H), m=g.m, U=g.U, r=g.map;
@@ -158,6 +159,8 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
   ctx.globalAlpha=1;
   return g;
 }
+/** Code QR (#141) : posé par les rendus complets (passe « all ») APRÈS le papier, jamais sous lui ; l'aperçu le pose dans la passe « over » */
+export const paintQrAfterPaper=(ctx: Ctx,g: Geom,W: number,H: number)=>qrPainter.paint?.(ctx,g,W,H);
 // Façade : les importeurs (preview, saves, vignettes, main) gardent leur chemin d'import (#119)
 export {altAz, moonSun, planetsAt, skyTime} from './poster-sky.js';
 export {CART_ROWS, cartDed, dedLeading, dedLines, drawText, fitSink, fontOf, fontStr, noteFit, POLA_ROWS, setFitSink, souvenirFoot, textW, tScale} from './poster-text.js';

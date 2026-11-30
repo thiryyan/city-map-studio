@@ -1,6 +1,6 @@
 /* City Map Studio — Registre de gabarits (#140) : les vues déduites d'une liste de définitions. Fonction pure, pour que les tests
  * en construisent un autre (un gabarit d'essai : un fichier et une ligne). Le registre de l'application est dans index.ts. */
-import type {LayoutDef, Traits} from './types.js';
+import type {LayoutDef, QrSlot, Traits} from './types.js';
 
 export function makeRegistry(defs: readonly LayoutDef[]) {
   const byId = new Map(defs.map(l => [l.id, l]));
@@ -14,6 +14,8 @@ export function makeRegistry(defs: readonly LayoutDef[]) {
     /** Nom affiché d'un gabarit (l'identifiant, s'il est inconnu) */
     layoutName: (id: string): string => byId.get(id)?.name ?? id,
     /** Gabarits qui demandent un état propre : une seconde vue (Deux lieux), le disque du ciel (Ciel) */
+    /** Emplacements permis pour le code QR (#141) ; aucun : l'appelant prend les coins de l'affiche */
+    qrSlotsOf: (id: string): readonly QrSlot[] => layoutOf(id).qr ?? [],
     needsPlace2: (id: string): boolean => traitsOf(id).family === 'two-places',
     needsSky: (id: string): boolean => traitsOf(id).family === 'sky',
   };

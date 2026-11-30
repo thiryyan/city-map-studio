@@ -6,7 +6,7 @@ import type {Geom, Rect} from '../core/geo/geo.js';
 import type {OsmData} from '../core/osm-types.js';
 import {type RenderUi, withScene} from '../core/scene.js';
 import {applyTexture} from './paper.js';
-import {drawPoster} from './poster.js';
+import {drawPoster, paintQrAfterPaper} from './poster.js';
 import type {Ctx, MapView} from './poster-types.js';
 import {drawVectors} from './vectors.js';
 import {PosterDoc} from '../core/doc/schema.js';
@@ -28,6 +28,7 @@ export function composeInto(ctx: Ctx, input: ComposeInput): Geom {
   return withScene({doc, ui: {...input.ui, engine}}, ()=>{
     const g=drawPoster(ctx,W,H,'all',mapFn);
     applyTexture(ctx,W,H);
+    paintQrAfterPaper(ctx,g,W,H);   // code QR (#141) : après le papier
     return g;
   });
 }

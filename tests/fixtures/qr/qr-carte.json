@@ -1,0 +1,12 @@
+{
+ "schemaVersion": 2,
+ "kind": "map",
+ "style": {
+  "layout": "souvenir"
+ },
+ "qr": {
+  "content": "https://example.org/notre-chanson",
+  "kind": "url",
+  "caption": "Scannez pour écouter notre chanson"
+ }
+}

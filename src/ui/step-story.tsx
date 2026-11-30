@@ -4,6 +4,7 @@
  * Le composant se déduit du document (signals par partie, src/core/doc/store.ts) et de l'ajustement des lignes (src/core/fit.ts) ;
  * il écrit par update() comme le reste de l'application et ne tient aucun état propre. */
 import {render} from 'preact';
+import {signal} from '@preact/signals';
 import {useEffect, useRef} from 'preact/hooks';
 import {LAYOUTS, OCCASIONS} from '../content/config.js';
 import {LINE_KEYS} from '../content/enums.js';
@@ -17,7 +18,8 @@ import {frDate, isoFromFr} from '../core/text.js';
 import {toast} from '../core/dom.js';
 import {applyOccasion, setDedWrap, setLayout} from '../features/presets.js';
 import {changed, FIT_NAMES} from '../view/preview.js';
-import {MoreSettings} from './components/section.js';
+import {Fold, MoreSettings} from './components/section.js';
+import {ensureQr} from '../render/qr-hook.js';
 import {Segmented} from './components/segmented.js';
 import {moreActive} from './more-sections.js';
 import {setField} from './field.js';
@@ -128,6 +130,17 @@ function Notes() {
   return <>{out}</>;
 }
 
+/** « Son et souvenir » (#141) : section repliée ; son contenu (src/ui/step-sound.tsx) et l'encodeur du code se chargent à la demande, à l'ouverture */
+const soundPanel = signal<(() => preact.ComponentChildren) | null>(null);
+const loadSound = () => { void Promise.all([import('./step-sound.js'), ensureQr()]).then(([m]) => { soundPanel.value = m.SoundPanel; }).catch(e => console.warn('Section « Son et souvenir » indisponible :', e)); };
+function SoundFold() {
+  const Q = parts.qr.value, Panel = soundPanel.value;
+  useEffect(() => { if (Q.content && !soundPanel.peek()) loadSound(); }, [!!Q.content]);
+  return <Fold id="sound" headId="h-sound" title="Son et souvenir" current={Q.content ? (Q.kind === 'url' ? 'lien' : 'message') : undefined} onToggle={o => { if (o && !soundPanel.peek()) loadSound(); }}>
+    {Panel ? <Panel /> : <p class="hint">Chargement…</p>}
+  </Fold>;
+}
+
 export function StepStory() {
   const T = parts.texts.value, S = parts.style.value, Ty = S.typography, show = Ty.show as Record<string, boolean>, scale = Ty.textScale as Record<string, number>;
   parts.places.value; revision.value;   // le texte des coordonnées suit le repère
@@ -151,6 +164,7 @@ export function StepStory() {
       {OCCASIONS.map(([k, n]) => <button type="button" class="chip" key={k} onClick={() => applyOccasion(k)}>{n}</button>)}
     </div>
     <Notes />
+    <SoundFold />
     <MoreSettings step="story" detail="tailles, ordre, coordonnées" forceOpen={moreActive('story')}>
       <div class="slider" id="h-text-size"><label for="slider-ts-all">Taille de tous les textes</label><output id="out-ts-all">{Ty.textScaleAll} %</output>
         <input type="range" id="slider-ts-all" data-k="style.typography.textScaleAll" min={70} max={140} step={5} value={Ty.textScaleAll}

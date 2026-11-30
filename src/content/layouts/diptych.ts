@@ -1,5 +1,5 @@
 import type {LayoutDef} from './types.js';
-import {below, text} from './shared.js';
+import {qrCorners, below, text} from './shared.js';
 
 /** Deux lieux : deux cartes (l'une dessus, l'autre dessous, ou côte à côte), titre au-dessus et une légende sous chacune */
 export const diptych: LayoutDef = {
@@ -14,4 +14,5 @@ export const diptych: LayoutDef = {
     rects: [{x: 'm', y: 'm + 0.10*U', w: 'w', h: 'h'}, {x: 'm + w + gap', y: 'rects.0.y', w: 'w', h: 'h'}],
     title: {y: 'm + 0.07*U'}, labels: ['rects.0.y + h + 0.045*U', 'rects.0.y + h + 0.045*U'],
     text: text({maxW: 'W - 2*m', y0: 'rects.0.y + h + 0.07*U', avail: 'H - m - (rects.0.y + h + 0.07*U)', mode: 'top'})}},
+  qr: qrCorners('map'),
 };
