@@ -108,6 +108,19 @@ jobs:
             git commit -m "test(e2e): captures du panneau régénérées dans l'image de la CI (#139)"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
+      # Affiches de référence : mêmes règles ; seules les images qui changent ou s'ajoutent sont committées, à relire dans le diff
+      - name: Commit des affiches de référence
+        if: github.ref_name != 'main'
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/browser/refs/*.png
+          if git diff --cached --quiet; then echo "✓ références déjà à jour"; else
+            git commit -m "test(layout): affiches de référence régénérées dans l'image de la CI (#140)"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
   publish:
     needs: e2e

@@ -5,6 +5,7 @@
 
 import type {PosterDoc} from './doc/schema.js';
 import {LINE_KEYS as LINE_KEYS_V2} from '../content/enums.js';
+import {traitsOf} from '../content/layouts/index.js';
 export const LINE_KEYS: readonly string[]=LINE_KEYS_V2;
 /** Ordre valide (permutation complète de LINE_KEYS) ou null */
 export const normLineOrder=(v: unknown): string[] | null=>Array.isArray(v) && v.length===LINE_KEYS.length && LINE_KEYS.every(k=>v.includes(k)) ? [...v] : null;
@@ -17,7 +18,7 @@ export function sortLines(keys: string[], s: PosterDoc): string[] {
 /** Ordre affiché : celui choisi, sinon celui du gabarit (Polaroid : dédicace en tête ; modes illustrés : titre, puis bloc du bas) */
 export function currentOrder(s: PosterDoc): string[] {
   if(s.style.typography.lineOrder) return [...s.style.typography.lineOrder];
-  if(s.kind==='map' && s.style.layout==='polaroid') return ['dedication','names','title','date','coords','subtitle'];
+  if(s.kind==='map' && traitsOf(s.style.layout).order) return [...traitsOf(s.style.layout).order!];
   if(s.kind!=='map') return ['title','subtitle','dedication','names','date','coords'];
   return [...LINE_KEYS];
 }

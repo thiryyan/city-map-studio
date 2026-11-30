@@ -26,6 +26,7 @@ import {mlLib, mlMap, osmData} from '../map/map-state.js';
 import {saveState} from '../storage/documents.js';
 import {doc, ui} from '../core/doc/state.js';
 import {Place} from '../core/doc/schema.js';
+import {layoutOf, needsPlace2, traitsOf} from '../content/layouts/index.js';
 // ---------- Aperçu ----------
 const cvU=$<HTMLCanvasElement>('cv-under'), cvO=$<HTMLCanvasElement>('cv-over'), cvT=$<HTMLCanvasElement>('cv-tex'), vecC=$<HTMLCanvasElement>('vec-canvas'), slot=$<HTMLDivElement>('slot'), poster=$<HTMLDivElement>('poster'), stage=$<HTMLDivElement>('stage');
 function layoutPreview(){
@@ -117,7 +118,7 @@ async function renderView(view: Place,wPx: number,hPx: number): Promise<HTMLCanv
 }
 /** Change le lieu édité (gabarit Deux lieux) : la carte interactive passe sur l'autre cadre */
 function setActivePlace(i: number){
-  if(doc.style.layout!=='diptych' || i===(doc.places.active||0)) return;
+  if(!needsPlace2(doc.style.layout) || i===(doc.places.active||0)) return;
   const cur={center:doc.places.center,zoom:doc.places.zoom,marker:doc.places.marker}, o=otherView();
   update(_s=>(_s.places.center=o.center)); update(_s=>(_s.places.zoom=o.zoom)); update(_s=>(_s.places.marker=o.marker)); update(_s=>(_s.places.place2=cur)); update(_s=>(_s.places.active=i as 0|1)); ui.snap=null;
   
@@ -154,8 +155,8 @@ function showFit(fit: Record<string, number>){
 /** Nombre de lignes de la dédicace dans le rendu courant (gabarit Souvenir ou cartouche) */
 function dedWrapsOnce(){
   const d=posterDims(), g=geom(doc,d.W,d.H);
-  if(doc.style.layout==='souvenir' && !g.land) return souvenirFoot(d.W,g.U,g.m).L.lines.length;
-  return g.text ? cartDed(doc.style.layout==='polaroid'?POLA_ROWS:CART_ROWS,g.text.maxW/g.U).L.lines.length : 1;
+  if(!g.land && layoutOf(doc.style.layout).portrait.paint==='souvenir') return souvenirFoot(d.W,g.U,g.m).L.lines.length;
+  return g.text ? cartDed(traitsOf(doc.style.layout).rows==='photo'?POLA_ROWS:CART_ROWS,g.text.maxW/g.U).L.lines.length : 1;
 }
 let rafO=0, rafM=0;
 function scheduleOver(){ if(!rafO) rafO=requestAnimationFrame(()=>{rafO=0;drawOver()}); }

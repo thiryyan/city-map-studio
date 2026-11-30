@@ -17,6 +17,7 @@ import {Slider} from './components/slider.js';
 import {applyField} from './field.js';
 import {COL_NAMES, DECO_HINTS, DECO_NAMES, DECO_TIPS, POS_ARROWS, POS_NAMES, PRESETS, SW_FILL, SW_OUTLINE, SW_PLATE, SW_SHADOW, SW_TEXT, TPL_NAMES, TPL_TIPS, setDeco, setPos, setTpl, setZone} from './illustration-text.js';
 import {syncMore} from './more-sections.js';
+import {traitsOf} from '../content/layouts/index.js';
 
 const wrote = () => { scheduleOver(); saveState(); };
 const setTyp = (f: string, v: string) => { update(s => { (s.style.typography.illusText as unknown as Record<string, string>)[f] = v; }); wrote(); };
@@ -40,7 +41,7 @@ function Block({k}: {k: 'title' | 'foot'}) {
   const P = posOf(), map = doc.kind === 'map', mix = doc.kind === 'map-illustration', title = k === 'title';
   const vig = mix && doc.illustration.mix.compo === 'vignette', cur = P.deco?.[k] || 'plain', why = decoWhy(k, cur);
   const free = title ? P.free : P.ffree, pos = title ? P.pos : P.fpos, auto = !free && (title ? map && pos === 'auto' : pos === 'auto');
-  const inLay = map && !mapMoved()[k] && !(title && doc.style.layout === 'typo');
+  const inLay = map && !mapMoved()[k] && !(title && traitsOf(doc.style.layout).letters);
   const note = why ? `« ${DECO_NAMES[cur]} » sans effet : ${why}.` : inLay && cur === 'plain' ? 'Choisir une présentation pose ce bloc sur l’affiche, hors du gabarit.'
     : vig && zoneOf(k) === 'illustration' ? 'Dans la bande de la vignette, le texte reste seul ; une présentation pose le bloc sur la carte.' : title ? DECO_HINTS[cur] || '' : '';
   const back = map ? '« Dans le gabarit » ou une position' : 'une position';
@@ -74,7 +75,7 @@ function Block({k}: {k: 'title' | 'foot'}) {
     <p class="sublbl" id={id + '-deco-label'}>Présentation</p>
     <div class="chips decos" id={id + '-deco-seg'} role="group" aria-labelledby={id + '-deco-label'}>
       {decos.map(d => <button type="button" key={d} data-v={d} class={'chip' + (d === cur ? ' on' : '')} aria-pressed={d === cur} title={DECO_TIPS[d]}
-        hidden={d !== 'plain' && ((d === 'arc' && !arcShape()) || (title && map && doc.style.layout === 'typo'))} onClick={() => setDeco(k, d)}>{DECO_NAMES[d]}</button>)}
+        hidden={d !== 'plain' && ((d === 'arc' && !arcShape()) || (title && map && traitsOf(doc.style.layout).letters))} onClick={() => setDeco(k, d)}>{DECO_NAMES[d]}</button>)}
     </div>
     <p class="hint" id={id + '-deco-note'} aria-live="polite" hidden={!note}>{note}</p>
   </section>;

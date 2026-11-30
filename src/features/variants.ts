@@ -9,6 +9,7 @@ import {AMBIANCES, FONT_LIST, LAYOUTS, MARKERS, TEXTURES, THEMES} from '../conte
 import type {PosterDoc} from '../core/doc/schema.js';
 import {withScene} from '../core/scene.js';
 import {geom} from '../render/layout.js';
+import {traitsOf} from '../content/layouts/index.js';
 
 type Style = PosterDoc['style'];
 /** Correctif de style d'une variante : sous-objets (polices, effets, ornements) toujours complets */
@@ -27,7 +28,6 @@ export const VARIANT_COUNT = 9, OWN_MAP_COUNT = 3;
 /** Effets qui changent le tracé de la carte (les autres se dessinent sur la carte déjà rendue) */
 const MAP_EFFECTS = ['hatch', 'outline', 'pencil', 'glow', 'waterlines', 'dots', 'parkHatch', 'riso', 'halo', 'quarter'];
 /** Gabarits qui exigent un état propre (deuxième lieu, date du ciel) : jamais proposés d'un toucher */
-const SKIPPED_LAYOUTS = ['diptych', 'sky'];
 const SHARED_AXES = ['fonts', 'layout', 'paper', 'marker', 'finish'] as const;
 type Axis = typeof SHARED_AXES[number];
 
@@ -111,7 +111,7 @@ export function generateVariants(doc: PosterDoc, seed = 0): Variant[] {
 
   // Cartes partagées : combinaisons de deux ou trois axes qui laissent la carte telle quelle
   const axes: Axis[] = SHARED_AXES.filter(a => !illus || a === 'fonts' || a === 'paper' || a === 'finish') as Axis[];
-  const layouts = LAYOUTS.map(l => l[0]).filter(k => !SKIPPED_LAYOUTS.includes(k) && k !== s.layout);
+  const layouts = LAYOUTS.map(l => l[0]).filter(k => traitsOf(k).family === 'map' && k !== s.layout);
   const fontKeys = FONT_LIST.map(f => f[0]);
   const pick = <T,>(a: readonly T[]): T => a[Math.floor(rnd() * a.length)];
   const target = VARIANT_COUNT;

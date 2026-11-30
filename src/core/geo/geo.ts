@@ -16,7 +16,7 @@ export interface Geom {
   m: number; U: number; land: boolean; lay: string;
   map: Rect; places: {rect: Rect, view: View & {marker: LatLon}, main?: boolean}[];
   illus?: Rect; mix?: string; textArea?: Rect; band?: {y: number, h: number};
-  sky?: Rect; text?: TextArea; box?: Rect; rects?: Rect[]; title?: {y: number}; labels?: number[];
+  sky?: Rect; text?: TextArea; box?: Rect; rects?: Rect[]; title?: {y: number}; labels?: number[]; aux?: Record<string, Rect>;
 }
 export interface ExportSpec { key: string; name: string; dpi: number; W: number; H: number; mm: [number, number] }
 

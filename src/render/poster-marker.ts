@@ -5,6 +5,7 @@ import {project, type Rect} from '../core/geo/geo.js';
 import {MARKER_BASE} from '../content/config.js';
 import {Ctx, MapView, MarkerOpts} from './poster-types.js';
 import {foilCtx, foilGradient} from './poster-paint.js';
+import {needsPlace2} from '../content/layouts/index.js';
 // ---------- Repères vectoriels (unité : rayon r) ----------
 const STAR_D=(()=>{ let d=''; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, r=i%2?0.42:1; d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(3)+','+(r*Math.sin(a)+0.08).toFixed(3); } return d+'Z'; })();
 const MARKER_D: Record<string, string>={
@@ -100,8 +101,8 @@ function drawRoute(ctx: Ctx, pts: number[][], r: Rect, view: MapView, U: number,
 }
 /** Repère principal, lieux supplémentaires numérotés et itinéraires d'une vue */
 export function drawMarkers(ctx: Ctx, r: Rect, view: MapView, U: number, W: number, main: boolean){
-  const size=W*MARKER_BASE*doc.style.markerSize/100*(U/W), extra=(main && doc.style.layout!=='diptych') ? (doc.places.markers2||[]) : [];
-  if(main && doc.style.layout!=='diptych'){
+  const size=W*MARKER_BASE*doc.style.markerSize/100*(U/W), extra=(main && !needsPlace2(doc.style.layout)) ? (doc.places.markers2||[]) : [];
+  if(main && !needsPlace2(doc.style.layout)){
     if(doc.places.route?.pts?.length && doc.places.route.show!==false) drawRoute(ctx,doc.places.route.pts,r,view,U,!!doc.style.routeStyle?.dash);
     if(doc.places.linkMarkers && extra.length) drawRoute(ctx,[[view.marker.lat,view.marker.lon],...extra.map(p=>[p.lat,p.lon])],r,view,U,true);
   }

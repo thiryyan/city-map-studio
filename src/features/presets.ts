@@ -13,6 +13,7 @@ import {bumpThumbs} from '../core/thumbs.js';
 import {update} from '../core/doc/store.js';
 import {saveState} from '../storage/documents.js';
 import {doc, ui} from '../core/doc/state.js';
+import {needsPlace2, needsSky, traitsOf} from '../content/layouts/index.js';
 // ---------- Ambiances et modèles de texte ----------
 function applyAmbiance(k: string){
   const a=AMBIANCES.find(x=>x[0]===k); if(!a) return; const p=a[2];
@@ -41,11 +42,11 @@ function applyOccasion(k: string){
 /** Gabarit : met à jour l'état propre à certains gabarits (deux lieux, ciel), puis l'aperçu */
 function setLayout(k: string,quiet?: boolean){
   update(_s=>(_s.style.layout=k));
-  if(k==='diptych' && !doc.places.place2) update(_s=>(_s.places.place2={center:{...doc.places.center},zoom:doc.places.zoom,marker:{...doc.places.marker}}));
-  if(k!=='diptych' && (doc.places.active||0)===1) { update(_s=>(_s.places.active=0)); const o=doc.places.place2; update(_s=>(_s.places.place2={center:doc.places.center,zoom:doc.places.zoom,marker:doc.places.marker})); update(_s=>(_s.places.center=o!.center)); update(_s=>(_s.places.zoom=o!.zoom)); update(_s=>(_s.places.marker=o!.marker)); }
-  if(k==='sky' && !doc.places.sky.when){ update(_s=>(_s.places.sky.when=(isoFromFr(doc.texts.date)||new Date().toISOString().slice(0,10))+'T22:00')); }
+  if(needsPlace2(k) && !doc.places.place2) update(_s=>(_s.places.place2={center:{...doc.places.center},zoom:doc.places.zoom,marker:{...doc.places.marker}}));
+  if(!needsPlace2(k) && (doc.places.active||0)===1) { update(_s=>(_s.places.active=0)); const o=doc.places.place2; update(_s=>(_s.places.place2={center:doc.places.center,zoom:doc.places.zoom,marker:doc.places.marker})); update(_s=>(_s.places.center=o!.center)); update(_s=>(_s.places.zoom=o!.zoom)); update(_s=>(_s.places.marker=o!.marker)); }
+  if(needsSky(k) && !doc.places.sky.when){ update(_s=>(_s.places.sky.when=(isoFromFr(doc.texts.date)||new Date().toISOString().slice(0,10))+'T22:00')); }
   ui.snap=null; bumpThumbs(); updateLayoutUI(); layoutPreview(); saveState();
-  if(!quiet && k==='diptych') toast('Deux lieux : touchez la seconde carte pour la cadrer et y placer son repère');
+  if(!quiet && needsPlace2(k)) toast('Deux lieux : touchez la seconde carte pour la cadrer et y placer son repère');
 }
 function setOrient(v: string){ update(_s=>(_s.output.orientation=v as PosterDoc['output']['orientation'])); setSeg('orient-seg',v); ui.snap=null; bumpThumbs(); layoutPreview(); saveState(); }
 /** Format d'impression : le rapport de l'affiche peut changer (50 × 70 cm) ; aperçu et vignettes suivent */
@@ -58,7 +59,7 @@ function updateLayoutUI(){
   const L=doc.style.layout;
   // Marge et contour (#77) : en Carte, selon le gabarit ; en Carte + illustration, médaillon (contour) et vignette (marge)
   const mix=doc.kind==='map-illustration', cp=doc.illustration.mix?.compo;
-  $('ring-tog').hidden=mix ? cp!=='medallion' : !['medallion','heart','arch'].includes(L);
+  $('ring-tog').hidden=mix ? cp!=='medallion' : !traitsOf(L).ring;
   $('margin-box').hidden=mix && cp!=='vignette';
   $('mix-form-h').hidden=$('mix-form-hint').hidden=mix && cp!=='medallion' && cp!=='vignette';
   $('mix-form-hint').textContent=cp==='medallion' ? 'Médaillon : trait autour de la forme de la carte.' : cp==='vignette' ? 'Vignette : marge autour de la carte et de sa bande de texte.' : '';

@@ -6,7 +6,7 @@ export type Ctx = Ctx2D;
 export type {DedOpts, MarkerOpts, RunOpts, RunPart, TextOpts} from '../core/text-types.js';
 import type {TextOpts} from '../core/text-types.js';
 /** Cartouche centré : position et mode de la zone, lignes à écrire (CART_ROWS par défaut) ou sélection par clé */
-export interface CartoucheBox { cx: number; maxW: number; y0: number; avail: number; mode: string; rows?: Row[]; only?: string[] | null }
+export interface CartoucheBox { cx: number; maxW: number; y0: number; avail: number; mode: string; rows?: Row[]; only?: readonly string[] | null }
 /** Ligne d'un cartouche : clé de ligne, écart au-dessus (U), style */
 export type Row = [string, number, TextOpts];
 /** Planète : nom, éléments orbitaux à J2000 et leur dérive par siècle, magnitude */

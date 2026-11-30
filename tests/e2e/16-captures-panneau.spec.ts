@@ -19,12 +19,12 @@ test.skip(!UPDATING && !existsSync(BASE), 'références des captures absentes : 
 const VIEWS: [string, {width: number; height: number}][] = [['mobile', {width: 412, height: 892}], ['deux-colonnes', {width: 1100, height: 760}]];
 const STEPS: [string, string][] = [['story', 'L’histoire'], ['place', 'Le lieu'], ['look', 'L’allure'], ['object', 'L’objet']];
 
-/** Capture du panneau et de la barre d'actions : l'aperçu est masqué, les animations coupées, le curseur caché */
+/** Capture du panneau et de la barre d'actions : l'aperçu et le numéro de version (#app-version, qui change à chaque version) sont masqués, les animations coupées, le curseur caché */
 async function shot(page: Page, name: string) {
   name = `${page.viewportSize()!.width < 600 ? 'mobile' : 'deux-colonnes'}-${name}`;
   await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
   await page.evaluate(() => document.fonts.ready);
-  await expect(page).toHaveScreenshot(name + '.png', {mask: [page.locator('#stage'), page.locator('#panel canvas'), page.locator('#variants-grid')], maxDiffPixels: 0, animations: 'disabled', caret: 'hide'});
+  await expect(page).toHaveScreenshot(name + '.png', {mask: [page.locator('#stage'), page.locator('#panel canvas'), page.locator('#variants-grid'), page.locator('#app-version')], maxDiffPixels: 0, animations: 'disabled', caret: 'hide'});
 }
 /** Ouvre l'application, moteur Fichier ; les changements des 2,5 premières secondes ne créent pas d'étape d'historique (l'état chargé est le point de
  *  départ) : on les laisse passer pour que l'état du bouton Annuler ne dépende pas de la vitesse de la machine */

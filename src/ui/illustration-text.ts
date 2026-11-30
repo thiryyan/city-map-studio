@@ -7,6 +7,7 @@ import {arcShape, mapMoved, posOf, zoneOf} from '../render/illustration-text.js'
 import {saveState} from '../storage/documents.js';
 import {doc} from '../core/doc/state.js';
 import {PosterDoc} from '../core/doc/schema.js';
+import {traitsOf} from '../content/layouts/index.js';
 
 // ---------- Interface ----------
 export const SW_TEXT=[['auto','Auto : couleur Texte du thème'],['#24365A','Bleu nuit'],['#2C2A29','Encre'],['#B5654B','Terracotta'],['#F3EAD8','Crème'],['#FFFFFF','Blanc']];
@@ -42,13 +43,13 @@ export function setTpl(v: PosBag['ftpl']){
 }
 /** Mises en page prêtes (#86) : elles ne font que remplir zone, position et présentation */
 export const PRESETS: [string, (s: PosterDoc)=>boolean, (P: PosBag)=>void][]=[
-  ['Titre en cartouche sur la carte', (s: PosterDoc)=>s.kind==='map-illustration' || (s.kind==='map' && s.style.layout!=='typo'),
+  ['Titre en cartouche sur la carte', (s: PosterDoc)=>s.kind==='map-illustration' || (s.kind==='map' && !traitsOf(s.style.layout).letters),
     P=>Object.assign(P,{pos:'top-center',free:null},{deco:{...P.deco,title:'cartouche'}},P.zone ? {zone:{...P.zone,title:'map'}} : {})],
   ['Bandeau à la jonction', (s: PosterDoc)=>s.kind==='map-illustration' && ['stacked','fade'].includes(s.illustration.mix.compo),
     P=>Object.assign(P,{pos:'middle-center',free:{x:0.5,y:doc.illustration.mix.compo==='fade' ? 0.62 : doc.illustration.mix.split==='two-thirds' ? 2/3 : 0.5},deco:{...P.deco,title:'banner'},zone:{...P.zone,title:'poster'}})],
   ['Titre en arc sur le médaillon', (s: PosterDoc)=>!!arcShape(s),
     P=>Object.assign(P,{pos:doc.kind==='map' ? 'middle-center' : doc.illustration.mix.pos==='top' ? 'bottom-center' : 'top-center',free:null,deco:{...P.deco,title:'arc'}},P.zone ? {zone:{...P.zone,title:'illustration'}} : {})],
-  ['Cachet en coin', (s: PosterDoc)=>s.kind==='map-illustration' || (s.kind==='map' && s.style.layout!=='typo'),
+  ['Cachet en coin', (s: PosterDoc)=>s.kind==='map-illustration' || (s.kind==='map' && !traitsOf(s.style.layout).letters),
     P=>Object.assign(P,{pos:'top-right',free:null,deco:{...P.deco,title:'seal'}},P.zone ? {zone:{...P.zone,title:'map'}} : {})]];
 /** Présentation d'un bloc. Un bloc encore dans le gabarit (Carte) ou dans la bande de la vignette en sort pour la recevoir. */
 export function setDeco(k: string,d: string){update(()=>{

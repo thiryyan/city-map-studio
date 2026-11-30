@@ -48,10 +48,10 @@ describe('tables de correspondance', () => {
   });
 });
 
-describe('documents v1 réels (57 affiches de référence)', () => {
+describe('documents v1 réels (58 affiches de référence)', () => {
   const dir = new URL('../fixtures/docs-v1/', import.meta.url);
   const files = readdirSync(dir).filter(f => f.endsWith('.json')).sort();
-  test('57 documents', () => expect(files).toHaveLength(57));
+  test('58 documents', () => expect(files).toHaveLength(58));
   test.each(files)('%s : migré en v2 sans aucune correction du schéma', file => {
     const v1 = JSON.parse(readFileSync(new URL(file, dir), 'utf8')) as {schemaVersion: number; poster: Record<string, unknown>};
     expect(v1.schemaVersion).toBe(1);
