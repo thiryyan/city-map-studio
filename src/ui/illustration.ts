@@ -26,6 +26,7 @@ import {exportBlocked} from '../core/ui-signals.js';
 import {FADE_STOP} from '../render/illustration-draw.js';
 import {loadSaves} from '../features/saves.js';
 import {initHits, placeHits} from './illustration-hits.js';
+import {ensureIllustrationSection} from './illustration-section.js';
 import {IS} from '../core/illustration-state.js';
 import {emit, on} from '../core/events.js';
 import {saveState} from '../storage/documents.js';
@@ -178,6 +179,7 @@ export function setMode(v: string){
 export function applyMode(){
   const m=doc.kind;
   $('app').dataset.mode=m;
+  if(m!=='map') void ensureIllustrationSection();   // section chargée à la demande (#139)
   // Parcours selon le type : Carte = Lieu, Repère, Textes… ; Illustration = Lieu, Illustration, Textes… (sans repère : pas de carte) ;
   // mixte = tout. Le lieu reste modifiable en Illustration (#77) : il donne le titre, les coordonnées et les pistes du prompt.
   if(m!=='map-illustration' && IS.step==='compo') IS.step='prompt';
@@ -216,13 +218,15 @@ export function setMix(f: string,v: string){ update(()=>{ const was=doc.illustra
   syncCompo(); ui.snap=null; layoutPreview(); placeHit(); saveState(); }); }
 export function init(){
   // Import : fichier, glisser-déposer (zone et aperçu), collage
-  const dropOn=(el: HTMLElement)=>{
-    el.addEventListener('dragover',e=>{ if(doc.kind==='map') return; e.preventDefault(); $('illustration-drop').classList.add('over'); });
-    el.addEventListener('dragleave',()=>$('illustration-drop').classList.remove('over'));
-    el.addEventListener('drop',e=>{ if(doc.kind==='map') return; e.preventDefault(); $('illustration-drop').classList.remove('over');
+  // La zone de dépôt appartient à la section chargée à la demande (#139) : écoute sur son conteneur, filtrée par la zone
+  const dropOn=(el: HTMLElement,zoneOnly: boolean)=>{
+    const zone=(e: Event)=>!zoneOnly || !!(e.target as Element).closest?.('#illustration-drop'), mark=(on: boolean)=>document.getElementById('illustration-drop')?.classList.toggle('over',on);
+    el.addEventListener('dragover',e=>{ if(doc.kind==='map' || !zone(e)) return; e.preventDefault(); mark(true); });
+    el.addEventListener('dragleave',e=>{ if(zone(e)) mark(false); });
+    el.addEventListener('drop',e=>{ if(doc.kind==='map' || !zone(e)) return; e.preventDefault(); mark(false);
       const f=e.dataTransfer?.files?.[0]; if(f){ if(ui.tab!=='look') showTab('look'); importFile(f); } });
   };
-  dropOn($('illustration-drop')); dropOn(stage);
+  dropOn($('illustration-root'),true); dropOn(stage,false);
   document.addEventListener('paste',e=>{
     if(doc.kind==='map' || (e.target as HTMLInputElement).matches?.('input[type=text],input[type=search],textarea')) return;
     const it=[...(e.clipboardData?.items||[])].find(i=>i.kind==='file' && i.type.startsWith('image/'));

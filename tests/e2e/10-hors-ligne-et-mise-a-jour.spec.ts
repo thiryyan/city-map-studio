@@ -41,7 +41,8 @@ test('hors ligne : l\'application démarre depuis le cache et exporte ; mise à 
   const cached = await page.evaluate(async () => { const out: string[] = []; for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) out.push(r.url); return out; });
   expect(cached.length).toBeGreaterThan(10);
   expect(cached.every(u => u.startsWith(site.url))).toBe(true);
-  expect(cached.some(u => /\/js\/app\.[0-9a-f]+\.js$/.test(u))).toBe(true);
+  expect(cached.some(u => /\/js\/app\.[0-9A-Za-z]+\.js$/.test(u))).toBe(true);
+  expect(cached.some(u => /\/js\/chunk\.[0-9A-Za-z]+\.js$/.test(u)), 'morceau Illustration précaché (#139)').toBe(true);
   await expect(page.locator('#app-version')).toContainText('Version');
 
   // Mise à jour : un déploiement simulé fait apparaître le bandeau ; « Mettre à jour » recharge une fois, l'état est conservé

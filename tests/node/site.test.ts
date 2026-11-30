@@ -7,14 +7,24 @@ import {describe, expect, test} from 'vitest';
 const ROOT = process.env.CMS_ROOT || 'dist', KO = 1024;
 const read = (f: string) => readFileSync(join(ROOT, f));
 const walk = (d: string): string[] => readdirSync(join(ROOT, d), {withFileTypes: true}).flatMap(e => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);
+/** Scripts du démarrage : le script d'entrée et, de proche en proche, les morceaux qu'il importe statiquement (import() dynamiques exclus : chargés à la demande, #139) */
+const startupJs = (): string[] => {
+  const seen = new Set<string>(), todo = [one('js', /^app\..+\.js$/)];
+  for (let f = todo.pop(); f; f = todo.pop()) {
+    if (seen.has(f)) continue; seen.add(f);
+    for (const m of read(f).toString('utf8').matchAll(/(?:\bfrom|\bimport)\s*"\.\/(chunk\.[^"]+\.js)"/g)) todo.push(join('js', m[1]));
+  }
+  return [...seen];
+};
+const lazyJs = () => readdirSync(join(ROOT, 'js')).map(n => join('js', n)).filter(f => /^js\/chunk\./.test(f) && !startupJs().includes(f));
 const one = (dir: string, re: RegExp) => { const f = readdirSync(join(ROOT, dir)).filter(n => re.test(n)); expect(f, `${dir}/${re} : un seul fichier`).toHaveLength(1); return join(dir, f[0]); };
 
 test('site construit présent', () => expect(existsSync(join(ROOT, 'index.html')), `site construit introuvable dans ${ROOT} : npm run build`).toBe(true));
 
-describe('budgets de poids (28/11/2026 ; relever un budget se justifie dans la pull request ; lot 2 de l’Horizon 2, #126, décision du propriétaire du 29/11/2026 : le budget porte sur le démarrage et le total page + script + feuille, non sur le script seul, car le balisage est passé de index.html au script ; mesuré : 158,8 Ko compressés au démarrage, 453,2 Ko bruts au total, contre 147,4 et 435,6 avant le lot)', () => {
+describe('budgets de poids (28/11/2026 ; #139, décision Q2 du 30/11/2026 : budgets conservés, 185 Ko compressés au démarrage et 520 Ko bruts au total, la section Illustration étant chargée à la demande ; relever un budget se justifie dans la pull request ; lot 2 de l’Horizon 2, #126, décision du propriétaire du 29/11/2026 : le budget porte sur le démarrage et le total page + script + feuille, non sur le script seul, car le balisage est passé de index.html au script ; mesuré : 158,8 Ko compressés au démarrage, 453,2 Ko bruts au total, contre 147,4 et 435,6 avant le lot)', () => {
   // [fichier, brut max, compressé max] (Ko)
   const files: [() => string, number, number][] = [
-    [() => one('css', /^app\..+\.css$/), 42, 9],   // 40 → 42 : groupes repliés, cartes de la procédure et rapport des essais (#135, à confirmer par le propriétaire)
+    [() => one('css', /^app\..+\.css$/), 42, 9],   // 40 → 42 : groupes repliés, cartes de la procédure et rapport des essais (#135 ; confirmé par le propriétaire le 30/11/2026, #139)
     [() => 'index.html', 20, 6],   // coquille seulement : le balisage est dans les composants
     [() => 'sw.js', 6, 3], [() => 'lib/maplibre-gl.js', 790, 210],
   ];
@@ -24,10 +34,15 @@ describe('budgets de poids (28/11/2026 ; relever un budget se justifie dans la p
     expect(gz, `${f} : ${gz.toFixed(0)} Ko compressé`).toBeLessThanOrEqual(gzMax);
   });
   test('démarrage (page, script, feuille de style compressés) ≤ 185 Ko ; page + script + feuille ≤ 520 Ko bruts ; site entier ≤ 2 600 Ko', () => {
-    const start = [one('js', /^app\..+\.js$/), one('css', /^app\..+\.css$/), 'index.html'];
-    expect(start.reduce((s, f) => s + gzipSync(read(f), {level: 9}).length / KO, 0), 'démarrage compressé (Ko)').toBeLessThanOrEqual(185);   // 175 → 185 (#135) : scénario d'essais, rapport, procédure guidée et parcours complet (≈ +6 Ko compressés), à confirmer par le propriétaire
-    expect(start.reduce((s, f) => s + read(f).length / KO, 0), 'page + script + feuille bruts (Ko)').toBeLessThanOrEqual(520);   // lot 3 (#127) : Variantes, Express, Séries ; relevé à 460 au lot 2 (décision du 29/11), à porter à la décision du propriétaire
+    const start = [...startupJs(), one('css', /^app\..+\.css$/), 'index.html'];
+    expect(start.reduce((s, f) => s + gzipSync(read(f), {level: 9}).length / KO, 0), 'démarrage compressé (Ko)').toBeLessThanOrEqual(185);   // 175 → 185 (#135) : scénario d'essais, rapport, procédure guidée et parcours complet (≈ +6 Ko compressés) ; confirmé par le propriétaire le 30/11/2026 (#139, Q2)
+    expect(start.reduce((s, f) => s + read(f).length / KO, 0), 'page + script + feuille bruts (Ko)').toBeLessThanOrEqual(520);   // lot 3 (#127) : Variantes, Express, Séries ; relevé à 460 au lot 2 (décision du 29/11), 520 confirmé le 30/11/2026 (#139, Q2)
     expect(walk('.').reduce((s, f) => s + statSync(join(ROOT, f)).size, 0) / KO).toBeLessThanOrEqual(2600);
+  });
+  test('section Illustration chargée à la demande (#139) : hors du démarrage, présente dans un morceau séparé', () => {
+    const text = (fs: string[]) => fs.map(f => read(f).toString('utf8')).join('\n'), MARK = 'Moment de la journée';
+    expect(text(startupJs()), 'démarrage').not.toContain(MARK);
+    expect(text(lazyJs()), 'morceau à la demande').toContain(MARK);
   });
 });
 
@@ -38,7 +53,7 @@ describe('structure et sécurité de la page', () => {
     expect(body).not.toContain(' style="'); expect(body).not.toMatch(/\son[a-z]+="/);
   });
   test('scripts référencés présents', () => {
-    const srcs = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
+    const srcs = [...html.matchAll(/<script type="module" src="([^"]+)"/g)].map(m => m[1]);
     expect(srcs.length).toBeGreaterThan(0); for (const s of srcs) expect(existsSync(join(ROOT, s)), s).toBe(true);
   });
   test('CSP : sources limitées, aucun service tiers hors des hôtes prévus', () => {

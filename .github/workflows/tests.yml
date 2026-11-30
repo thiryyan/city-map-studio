@@ -51,7 +51,7 @@ jobs:
       # Vitest : Node (logique, catalogue, garde-fous du site construit), navigateur (rendu, affiches de référence), couverture
       - name: Tests unitaires et de rendu, couverture
         run: npm run coverage
-      # Playwright : dix parcours mobiles et le garde-fou CSP, sur dist/
+      # Playwright : les parcours mobiles, les captures du panneau (dès que leurs références sont committées) et le garde-fou CSP, sur dist/
       - name: Parcours de bout en bout
         run: npm run test:e2e
       # En cas d'échec : captures, et images obtenues (tests/browser/refs/actual/ : nouvelles références si l'écart est voulu)
@@ -66,12 +66,15 @@ jobs:
             tests/browser/refs/actual/
           if-no-files-found: ignore
 
-  # Régénération des affiches de référence dans la même image que les tests (lancement manuel, option « refs ») :
-  # l'artefact « references » remplace tests/browser/refs/, dans un commit relu dans la PR.
+  # Régénération des affiches de référence et des captures du panneau dans la même image que les tests (lancement manuel, option « refs ») :
+  # l'artefact « references » remplace tests/browser/refs/, l'artefact « captures-panneau » remplit le dossier d'images du parcours 16,
+  # dans un commit relu dans la PR.
   refs:
     if: github.event_name == 'workflow_dispatch' && inputs.refs
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write        # commit des captures du panneau sur la branche lancée (jamais sur main)
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
     steps:
@@ -82,10 +85,29 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run test:refs
+      # Captures du panneau (#139, étape 1 de #132) : l'artefact « captures-panneau » remplit tests/e2e/16-captures-panneau.spec.ts-snapshots/
+      - run: npm run test:captures
       - uses: actions/upload-artifact@v4
         with:
           name: references
           path: tests/browser/refs/*.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: captures-panneau
+          path: tests/e2e/16-captures-panneau.spec.ts-snapshots/*.png
+      # Les captures sont committées sur la branche lancée, à relire dans le diff de la pull request ; jamais sur main. Un push fait avec
+      # GITHUB_TOKEN ne relance pas la CI : relancer les tests à la main ou par un nouveau push.
+      - name: Commit des captures du panneau
+        if: github.ref_name != 'main'
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"   # dossier d'un autre propriétaire dans le conteneur
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/e2e/16-captures-panneau.spec.ts-snapshots
+          if git diff --cached --quiet; then echo "✓ captures déjà à jour"; else
+            git commit -m "test(e2e): captures du panneau régénérées dans l'image de la CI (#139)"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
   publish:
     needs: e2e

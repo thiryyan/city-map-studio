@@ -20,7 +20,7 @@ test('Variantes : grille, adoption annulable, nouveau tirage', async ({page, pag
   labels.forEach((l, i) => expect(l).toMatch(new RegExp(`^Variante ${i + 1} : .+`)));
   expect(new Set(labels).size).toBe(9);
 
-  // Budget : 9 vignettes dans le Chromium de test (moteur Fichier)
+  // Budget : 9 vignettes dans le Chromium de test (moteur Fichier) ; 2,5 s au plus en CI, entériné par #139 (la première vignette en 0,5 s se mesure sur l'Appareil S2x)
   const stats = await page.evaluate(() => (window as unknown as {__cms: Cms}).__cms.lastGrid.stats);
   expect(stats?.thumbs).toBe(9);
   expect(stats!.totalMs).toBeLessThanOrEqual(2500);
