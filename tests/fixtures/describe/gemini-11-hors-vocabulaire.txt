@@ -1,0 +1,3 @@
+```json
+{"proposals":[{"title":"Vaporwave","explanation":"Un style que le catalogue ne connaît pas.","changes":{"style.theme":"vaporwave","style.typography.font":"Papyrus","style.effects.sparkle":true,"style.texture":"velours","ambiance":"disco"}}]}
+```

@@ -1,0 +1,3 @@
+```json
+{"proposals":[{"title":"Effets","explanation":"Quelques effets.","changes":{"style.effects.glow":"true","style.effects.pencil":1,"style.folds":"oui","style.effects.hatch":true}}]}
+```

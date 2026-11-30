@@ -1,0 +1,3 @@
+```json
+{"proposals":[{"title":"Rétro","explanation":"Une police ludique.","changes":{"style.theme":"autumn","style.typography.font":"Comic Sans","style.typography.fontTitle":"bebas"}}]}
+```

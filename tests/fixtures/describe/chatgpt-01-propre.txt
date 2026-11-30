@@ -1,0 +1,31 @@
+Voici deux pistes pour donner un esprit « années 50 » à votre affiche, plus chaleureuse :
+
+```json
+{
+  "proposals": [
+    {
+      "title": "Diner américain",
+      "explanation": "Une palette crème et terracotta, une police Fraunces ronde et un papier kraft rappellent les menus des années 50.",
+      "changes": {
+        "style.theme": "terracotta",
+        "style.typography.font": "fraunces",
+        "style.typography.fontTitle": "bebas",
+        "style.texture": "kraft",
+        "style.markerStyle": "star"
+      }
+    },
+    {
+      "title": "Cartes postales",
+      "explanation": "Ton sépia, plis de papier et petite rose des vents.",
+      "changes": {
+        "style.theme": "sepia",
+        "style.folds": true,
+        "style.ornaments.compass": true,
+        "style.effects.waterlines": true
+      }
+    }
+  ]
+}
+```
+
+N'hésitez pas à me dire si vous voulez une version plus colorée !

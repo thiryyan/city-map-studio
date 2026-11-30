@@ -1,0 +1,1 @@
+{"proposals":[{"title":"Été \u2600\ufe0f à Blois","explanation":"Des couleurs d'été, avec accents : é è ê ç œ.","changes":{"style.theme":"sage","texts.dedication":"Là où l'été \u00e9tait si doux \u2764"}}]}

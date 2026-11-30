@@ -1,0 +1,1 @@
+{"proposals":[{"title":"Rien","explanation":"Votre affiche est déjà très bien.","changes":{}}]}

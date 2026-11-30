@@ -1,0 +1,3 @@
+```json
+{"proposals":[{"title":"Tout changer","explanation":"Je change tout.","changes":{"kind":"illustration","places.center":{"lat":48.85,"lon":2.35},"texts.title":"Paris","texts.names":"Moi & Toi","texts.date":"Le 1er janvier","style.attribution":false,"qr.content":"https://example.org","output.format":"a3","style.theme":"night"}}]}
+```

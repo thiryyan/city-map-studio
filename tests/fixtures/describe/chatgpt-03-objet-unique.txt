@@ -1,0 +1,11 @@
+```json
+{
+  "explanation": "Plus chaleureuse : thème automne, papier grain et repère en forme de maison.",
+  "changes": {
+    "style.theme": "autumn",
+    "style.texture": "grain",
+    "style.markerStyle": "house"
+  }
+}
+```
+Voilà !

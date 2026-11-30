@@ -1,0 +1,3 @@
+```json
+{"proposals":[{"title":"Gros repère","explanation":"Un repère énorme.","changes":{"style.markerSize":500,"style.stroke":"1.5","style.waterScale":3.5,"style.focusRadius":45,"style.markerOpacity":0.1,"style.margin":12}}]}
+```

@@ -58,7 +58,7 @@ export function loadGrid(): void {
 }
 
 /** Vignette : le bitmap est copié dans le canevas à son arrivée */
-function Thumb({bm, w, h}: {bm: ImageBitmap | null; w: number; h: number}) {
+export function Thumb({bm, w, h}: {bm: ImageBitmap | null; w: number; h: number}) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current; if (!c || !bm) return;

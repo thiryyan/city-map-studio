@@ -34,6 +34,7 @@ import {mountPlace} from '../ui/step-place.js';
 import {mountLook} from '../ui/step-look.js';
 import {mountObject} from '../ui/step-object.js';
 import {lastGrid, mountVariants, variantsState} from '../ui/step-variants.js';
+import {mountDescribe} from '../ui/describe-fold.js';
 import {mountSeriesBar} from '../ui/series-panel.js';
 import {initSeries} from '../features/series-session.js';
 import {expressState, mountExpress} from '../ui/express.js';
@@ -102,7 +103,7 @@ async function boot(){
   if(stored.doc) replaceState(stored.doc);
   initWelcome(!!stored.doc);
   makeReactive(ui); makeReactive(IS);   // champs lisibles comme des signals (src/core/reactive.ts)
-  mountStory(); mountKindNote(); mountPlace(); mountLook(); mountVariants(); mountExpress(); mountSeriesBar(); mountObject(); mountAbout(); mountWelcome(); mountImageColors(); mountDialogContents(); mountPickers(); mountTextLayout(); buildUI(); bindFields(); initInspector(); initIllustration(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
+  mountStory(); mountKindNote(); mountPlace(); mountLook(); mountVariants(); mountDescribe(); mountExpress(); mountSeriesBar(); mountObject(); mountAbout(); mountWelcome(); mountImageColors(); mountDialogContents(); mountPickers(); mountTextLayout(); buildUI(); bindFields(); initInspector(); initIllustration(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
   updateConsentInfo();
   dlgCancel.consent=declineConsent; initDialogs();
   showEnvWarning();

@@ -14,12 +14,16 @@ import {traitsOf} from '../content/layouts/index.js';
 type Style = PosterDoc['style'];
 /** Correctif de style d'une variante : sous-objets (polices, effets, ornements) toujours complets */
 export type StylePatch = Partial<Style>;
+/** Textes qu'une proposition de « Décrire en mots » peut changer (#142) : sous-titre et dédicace */
+export type TextPatch = Partial<Pick<PosterDoc['texts'], 'subtitle' | 'dedication'>>;
 export interface Variant {
   /** Identifiant stable pour un document et un tirage (clé de cache, de liste et de test) */
   id: string;
   /** Nom accessible : « Variante 3 : thème Nuit, gabarit Médaillon » */
   label: string;
   patch: StylePatch;
+  /** Textes changés avec le style (lot 3 de l'Horizon 3, #142 : « Décrire en mots » ; les Variantes n'en changent jamais) */
+  texts?: TextPatch;
   /** Vrai si le correctif change les couleurs ou le tracé de la carte : sa vignette demande sa propre carte */
   needsOwnMap: boolean;
 }
@@ -52,7 +56,11 @@ const names = {
 /** Style obtenu en appliquant le correctif */
 export const styleWith = (style: Style, patch: StylePatch): Style => ({...JSON.parse(JSON.stringify(style)), ...JSON.parse(JSON.stringify(patch))});
 /** Le document avec le style corrigé (copie) */
-export const applyVariant = (doc: PosterDoc, v: Pick<Variant, 'patch'>): PosterDoc => ({...JSON.parse(JSON.stringify(doc)), style: styleWith(doc.style, v.patch)});
+export const applyVariant = (doc: PosterDoc, v: Pick<Variant, 'patch' | 'texts'>): PosterDoc => {
+  const next: PosterDoc = {...JSON.parse(JSON.stringify(doc)), style: styleWith(doc.style, v.patch)};
+  if (v.texts) Object.assign(next.texts, v.texts);
+  return next;
+};
 /** Empreinte de ce qui fait la carte : couleurs, tracé, calques */
 const mapKey = (s: Style) => JSON.stringify([s.theme, s.colors, MAP_EFFECTS.map(k => s.effects[k]), s.layers, s.stroke, s.waterScale, s.focusRadius]);
 /** Dimensions (px entiers) du cadre de chaque carte du document pour une vignette de référence */
@@ -66,7 +74,7 @@ export function changesMap(doc: PosterDoc, patch: StylePatch): boolean {
 }
 
 /** Correctif d'une ambiance, comme applyAmbiance (src/features/presets.ts) pour le type d'affiche */
-function ambiancePatch(doc: PosterDoc, k: string): StylePatch | null {
+export function ambiancePatch(doc: PosterDoc, k: string): StylePatch | null {
   const a = AMBIANCES.find(x => x[0] === k); if (!a) return null;
   const p = a[2], s = doc.style, patch: StylePatch = {
     theme: p.theme, colors: {...THEMES[p.theme].c}, texture: p.texture,

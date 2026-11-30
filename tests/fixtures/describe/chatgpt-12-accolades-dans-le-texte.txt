@@ -1,0 +1,7 @@
+Voici le style {années 50} que j'ai imaginé, avec {tous} les réglages utiles :
+
+```json
+{"proposals":[{"title":"Années 50","explanation":"Palette chaude.","changes":{"style.theme":"terracotta","style.texture":"canvas"}}]}
+```
+
+Et si vous préférez, je peux aussi essayer {un autre thème}.

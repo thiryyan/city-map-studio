@@ -525,6 +525,17 @@ h2.step-head small{display:block;color:var(--mut);font-weight:400;font-size:.812
 @keyframes vshimmer{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.vthumb:disabled{animation:none}.vthumb.ready canvas{transition:none}}
 .vgrid.big{gap:12px}
+/* Décrire en mots (#142) : l'affiche d'avant et jusqu'à trois propositions, vignette à gauche, texte à droite */
+.dprop{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+.dcard{display:grid;grid-template-columns:6rem minmax(0,1fr);gap:10px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.dcard .vthumb{cursor:default;align-self:start}
+.dprop.land .dcard .vthumb{aspect-ratio:1.414/1}
+.dbody h4{margin:0 0 2px;font-size:.9375rem}
+.dbody .btn{margin-top:6px}
+.dlines{margin:4px 0;padding-left:1.1rem;font-size:.8125rem;line-height:1.4}
+.dign{color:#f5c88a}
+.hint.warn{color:#f5c88a}
+.dbefore{background:transparent;border-style:dashed}
 
 /* Parcours Express (#127) : fenêtre plein écran, quatre gestes */
 dialog.modal.express{padding:0;align-items:stretch;background:var(--bg)}
