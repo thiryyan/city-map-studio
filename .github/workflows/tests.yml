@@ -100,6 +100,7 @@ jobs:
       - name: Commit des captures du panneau
         if: github.ref_name != 'main'
         run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"   # dossier d'un autre propriétaire dans le conteneur
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add tests/e2e/16-captures-panneau.spec.ts-snapshots
