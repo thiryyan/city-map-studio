@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="lib/fonts/fonts.css">
 <!-- MapLibre (copie locale, aucun tiers) : téléchargé pendant l'analyse de la page, exécuté au démarrage -->
 <link rel="preload" href="lib/maplibre-gl.js" as="script">
-<link rel="stylesheet" href="css/app.26890ab775.css">
+<link rel="stylesheet" href="css/app.15e9ddcd4a.css">
 </head>
 <body>
 <div id="app">
@@ -76,6 +76,7 @@
     <div class="brand">City Map Studio<small>Atelier d'affiches cartographiques</small></div>
     <div class="banner" id="banner" role="status"><span id="banner-text"></span><button class="btn sm on" id="btn-banner" type="button" hidden></button></div>
     <div class="banner" id="upd-banner" role="status"><span>Nouvelle version disponible</span><button class="btn sm on" id="btn-update" type="button">Mettre à jour</button><button class="btn sm" id="btn-upd-later" type="button" aria-label="Plus tard">✕</button></div>
+    <div id="series-bar-root"></div>
     <div id="stepbar"></div>
     <div class="tabbody">
       <div id="welcome-root"></div>
@@ -91,10 +92,8 @@
         <h2 class="sec step-head" id="h-look">L’allure <small>À quoi doit-elle ressembler ?</small></h2>
 <div id="kind-note-root"></div>
 <div class="illusonly" id="illustration-section"><div id="illustration-root"></div></div>
-<!-- Emplacement réservé aux Variantes (lot 3) -->
+<!-- Variantes (lot 3, #127) : section montée par src/ui/step-variants.tsx -->
 <div id="variants-slot" hidden></div>
-        <h3>Ambiances</h3>
-        <p class="hint">Un toucher pour un ensemble assorti (thème, polices, gabarit, repère, papier) ; tout reste modifiable ensuite.</p>
         <div id="look-ambiances-root"></div>
         <div id="look-theme-root"></div>
           <div class="layoutonly">
@@ -141,9 +140,10 @@
 <dialog class="modal sheet" id="consent" aria-labelledby="consent-title"><div class="box" id="consent-root"></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="busy" role="status" aria-live="polite"><div class="spin" aria-hidden="true"></div><div id="busy-text">Génération de l'affiche…</div></div>
+<dialog class="modal express" id="express" aria-labelledby="express-title"><div class="box" id="express-root"></div></dialog>
 <dialog class="modal" id="mockup" aria-label="Aperçu au mur"><div class="box" id="mockup-root"></div></dialog>
 
 <!-- Application : module ES (src/app/main.ts), réuni en un script par le build (scripts/build.mjs) ; site servi en http(s), GitHub Pages compris -->
-<script src="js/app.4adb49ebef.js"></script>
+<script src="js/app.40298cea2a.js"></script>
 </body>
 </html>
