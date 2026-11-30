@@ -2,10 +2,12 @@
  * Données pures, lues par le schéma (src/core/doc/schema.ts) et par l'interface ; les libellés affichés restent en français
  * (tables de config.ts et de l'interface). */
 
+import {COMPOSITION_IDS} from './compositions/index.js';
+
 /** Types d'affiche : carte, illustration importée, carte + illustration */
 export const KINDS = ['map', 'illustration', 'map-illustration'] as const;
 /** Carte + illustration : compositions, forme et position du médaillon, partage haut/bas */
-export const COMPOSITIONS = ['medallion', 'vignette', 'stacked', 'side-by-side', 'fade'] as const;
+export const COMPOSITIONS = COMPOSITION_IDS;
 export const SHAPES = ['circle', 'heart', 'arch'] as const;
 export const MIX_POSITIONS = ['top', 'middle', 'bottom'] as const;
 export const SPLITS = ['half', 'two-thirds'] as const;
