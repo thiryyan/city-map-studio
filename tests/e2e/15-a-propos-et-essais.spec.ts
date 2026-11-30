@@ -30,24 +30,29 @@ test('la fenêtre : version, appareil et écran en tête, trois groupes repliés
   expect(pageErrors).toEqual([]);
 });
 
-test('procédure guidée : une carte par test, raccourci « Aller à… » qui ferme la fenêtre et ouvre la section ; parcours à cocher gardé sur l\'appareil', async ({page, pageErrors}) => {
+test('procédure guidée : une carte par test, raccourci « Aller à… » qui ferme la fenêtre et ouvre la section ; liste de contrôle à cocher gardée sur l\'appareil', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
   await about(page);
   const dlg = page.getByRole('dialog', {name: 'À propos et dépannage'});
   await dlg.locator('#fold-about-perf > summary').click();
-  await expect(dlg.locator('.perf-card')).toHaveCount(7);
-  await expect(dlg.locator('#perf-card-variantes')).toContainText('≤ 2,5 s'); await expect(dlg.locator('#perf-card-variantes')).toContainText('pas encore relevé');
+  // Deux parties distinctes : essais automatiques (un bouton) et essais à la main (ouverture, geste) ; les autres cartes servent à recouper
+  await expect(dlg.locator('#perf-h-auto')).toBeVisible(); await expect(dlg.locator('#btn-perf-run')).toBeVisible();
+  await expect(dlg.locator('#perf-manual .perf-card')).toHaveCount(2); await expect(dlg.locator('#perf-recoup .perf-card')).toHaveCount(5);
+  await dlg.locator('#perf-recoup > summary').click(); await dlg.locator('#perf-card-variantes > summary').click();
+  await expect(dlg.locator('#perf-card-variantes')).toContainText('≤ 2,5 s'); await expect(dlg.locator('#perf-card-variantes')).toContainText('à relever');
   await dlg.locator('#perf-card-variantes [data-go]').click();
   await expect(page.locator('dialog[open]')).toHaveCount(0);
   await expect(page.getByRole('tab', {name: 'L’allure'})).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('#fold-variants')).toHaveJSProperty('open', true);
   // Parcours complet : cases cochées gardées après rechargement
   await about(page); await unfold(dlg, 'fold-about-perf');
+  await dlg.locator('#perf-course > summary').click();
   const first = dlg.locator('#perf-course input[type=checkbox]').first();
-  await first.check(); await expect(dlg.locator('#perf-course')).toContainText('1 / 12 faites');
+  await first.check(); await expect(dlg.locator('#perf-course > summary')).toContainText('1 / 7');
   await page.reload(); await page.waitForFunction(() => !!(window as any).__cms?.doc);
   await about(page); await unfold(dlg, 'fold-about-perf');
+  await dlg.locator('#perf-course > summary').click();
   await expect(dlg.locator('#perf-course input[type=checkbox]').first()).toBeChecked();
   await dlg.locator('#perf-course-reset').click(); await expect(dlg.locator('#perf-course input:checked')).toHaveCount(0);
   expect(pageErrors).toEqual([]);

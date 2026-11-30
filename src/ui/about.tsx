@@ -1,7 +1,7 @@
 /* City Map Studio — « À propos et dépannage » (fenêtre) : en tête la version (numéro et empreinte), l'appareil, l'écran et « Mettre à jour » quand
  * une version est disponible (c'est l'en-tête des rapports copiés), puis trois groupes repliés par défaut : Moteur cartographique (choix, fichier
  * de données, diagnostic de connexion, accord aux services tiers), Mesures de performance (mesures, « Lancer les essais », rapport et historique,
- * procédure guidée, parcours complet sur téléphone) et Taille de l'interface graphique (#126, #135). Tout se déduit de signals
+ * procédure à la main, liste de contrôle d'un relevé complet) et Taille de l'interface graphique (#126, #135). Tout se déduit de signals
  * (src/core/ui-signals.ts) ; les commandes appellent les modules concernés. */
 import {effect} from '@preact/signals';
 import {render} from 'preact';
@@ -89,27 +89,36 @@ function Last({keys}: {keys: string[]}) {
   return <>{rows.map(r => <span key={r.k} class={'perf-last ' + (r.ok ? 'ok' : 'ko')}>{r.ok ? '✓' : '✗'} {r.label}</span>)}</>;
 }
 
+/** Une carte de la procédure : repliée, avec son budget et le dernier état ✓/✗ sur la ligne */
+function Card({c}: {c: typeof CARDS[number]}) {
+  const rows = perfRows.value.filter(r => c.keys.includes(r.k)), bad = rows.some(r => !r.ok);
+  return <details class="perf-card" id={`perf-card-${c.id}`}>
+    <summary><span>{c.title}</span><small>{c.budget}</small>
+      <b class={'perf-state ' + (!rows.length ? 'none' : bad ? 'ko' : 'ok')}>{!rows.length ? 'à relever' : bad ? '✗' : '✓'}</b></summary>
+    <p class="hint">{c.goal}</p>
+    <ol>{c.steps.map((t, i) => <li key={i}>{t}</li>)}</ol>
+    <p class="hint perf-auto"><b>Automatique ?</b> {c.auto}</p>
+    <Last keys={c.keys} />
+    <button type="button" class="btn sm mt8" data-go={c.id} onClick={() => goTo(c.go)}>{c.go.reload ? c.go.label : `Aller à : ${c.go.label}`}</button>
+  </details>;
+}
 function Guide() {
-  return <div class="perf-cards" id="perf-guide">
-    {CARDS.map(c => <article class="perf-card" id={`perf-card-${c.id}`} key={c.id}>
-      <h4>{c.title}<small>{c.budget}</small></h4>
-      <p class="hint">{c.goal}</p>
-      <ol>{c.steps.map((t, i) => <li key={i}>{t}</li>)}</ol>
-      <p class="hint perf-auto"><b>Essais automatiques :</b> {c.auto}</p>
-      <div class="row"><button type="button" class="btn sm" data-go={c.id} onClick={() => goTo(c.go)}>{c.go.reload ? c.go.label : `Aller… ${c.go.label}`}</button>
-        <span class="grow"><Last keys={c.keys} /></span></div>
-    </article>)}
+  return <div id="perf-guide">
+    <div class="perf-cards" id="perf-manual">{CARDS.filter(c => c.manual).map(c => <Card key={c.id} c={c} />)}</div>
+    <details class="perf-more" id="perf-recoup"><summary>Recouper un essai automatique à la main</summary>
+      <p class="hint">Facultatif : mêmes mesures, faites comme le ferait une personne, pour vérifier le résultat des essais automatiques.</p>
+      <div class="perf-cards">{CARDS.filter(c => !c.manual).map(c => <Card key={c.id} c={c} />)}</div></details>
   </div>;
 }
 
 function Course() {
   const [done, setDone] = useState<string[]>(readCourse);
   const flip = (id: string) => { const n = done.includes(id) ? done.filter(x => x !== id) : [...done, id]; setDone(n); writeCourse(n); };
-  return <div id="perf-course">
-    <p class="hint">Parcours complet sur l'Appareil S2x (porte 3) : les cases sont gardées sur cet appareil. {done.length} / {COURSE.length} faites.</p>
+  return <details class="perf-more" id="perf-course"><summary>Liste de contrôle d'un relevé complet <small>{done.length} / {COURSE.length}</small></summary>
+    <p class="hint">Les étapes d'un relevé sur téléphone, dans l'ordre. Les cases sont gardées sur cet appareil.</p>
     <ul class="perf-checks">{COURSE.map(it => <li key={it.id}><label><input type="checkbox" checked={done.includes(it.id)} onChange={() => flip(it.id)} /><span>{it.text}</span></label></li>)}</ul>
     <button type="button" class="btn sm" id="perf-course-reset" disabled={!done.length} onClick={() => { setDone([]); writeCourse([]); }}>Tout décocher</button>
-  </div>;
+  </details>;
 }
 
 function Scenario() {
@@ -148,20 +157,27 @@ function Scenario() {
 function Perf() {
   const rows = perfRows.value;
   return <>
-    <p class="hint">Temps relevés sur cet appareil depuis l'ouverture de la page, comparés aux budgets de l'application. Rien n'est envoyé : copiez-les pour les partager.</p>
-    <div class="diag" id="perf-out" aria-live="polite">
-      {rows.length ? rows.map((m, i) => <div key={i}><span class={m.ok ? 'ok' : 'ko'}>{m.ok ? '✓' : '✗'}</span><span>{m.label}</span><small>{m.detail}</small></div>)
-        : <div><small>Aucune mesure pour l'instant : lancez les essais, ou suivez la procédure ci-dessous.</small></div>}
-    </div>
-    <button class="btn wide mt10" id="btn-perf-copy" type="button" onClick={() => { void perfPanel.copy(); }}>Copier les mesures</button>
-    <h3>Essais automatiques</h3>
-    <Scenario />
-    <h3>Procédure, test par test</h3>
-    <p class="hint">À dérouler à la main pour ce que le code ne rejoue pas, ou pour recouper les essais automatiques.</p>
-    <Guide />
-    <h3>Parcours complet sur téléphone</h3>
+    <section class="perf-sec" aria-labelledby="perf-h-auto">
+      <h3 id="perf-h-auto">1. Essais automatiques</h3>
+      <p class="hint">Un seul bouton : l'application joue elle-même les essais qu'elle sait faire et rend un rapport à copier.</p>
+      <Scenario />
+    </section>
+    <section class="perf-sec" aria-labelledby="perf-h-manual">
+      <h3 id="perf-h-manual">2. À faire à la main</h3>
+      <p class="hint">Ce que seul un geste réel peut mesurer. Chaque carte donne les étapes et un bouton qui ouvre l'endroit utile.</p>
+      <Guide />
+    </section>
+    <section class="perf-sec" aria-labelledby="perf-h-last">
+      <h3 id="perf-h-last">3. Mesures relevées</h3>
+      <p class="hint">Les derniers temps relevés sur cet appareil depuis l'ouverture de la page, avec leur budget. Rien n'est envoyé.</p>
+      <div class="diag" id="perf-out" aria-live="polite">
+        {rows.length ? rows.map((m, i) => <div key={i}><span class={m.ok ? 'ok' : 'ko'}>{m.ok ? '✓' : '✗'}</span><span>{m.label}</span><small>{m.detail}</small></div>)
+          : <div><small>Aucune mesure pour l'instant : lancez les essais automatiques.</small></div>}
+      </div>
+      <button class="btn wide mt10" id="btn-perf-copy" type="button" onClick={() => { void perfPanel.copy(); }}>Copier les mesures</button>
+    </section>
     <Course />
-    <details class="perf-limits" id="perf-limits"><summary>Pourquoi tout n'est pas automatisé</summary>
+    <details class="perf-more perf-limits" id="perf-limits"><summary>Pourquoi tout n'est pas automatique</summary>
       <ul>{LIMITS.map((t, i) => <li key={i}>{t}</li>)}</ul></details>
   </>;
 }

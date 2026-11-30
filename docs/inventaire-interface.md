@@ -209,8 +209,8 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 - [x] Taille du texte de l'interface (A−, A+, valeur) — `btn-ui-smaller`, `btn-ui-larger`, `ui-scale-text`
 - [x] Mesures de performance : affichage, Copier les mesures — `perf-out`, `btn-perf-copy`
 - [x] Lancer les essais (confirmation avec durée annoncée, progression, Annuler), rapport Markdown et copie, historique local des 5 derniers rapports (comparer, copier, effacer) — `btn-perf-run`, `perf-confirm`, `btn-perf-go`, `btn-perf-nogo`, `perf-running`, `btn-perf-cancel`, `perf-report`, `btn-perf-report-copy`, `perf-history`, `btn-perf-clear`
-- [x] Procédure, test par test : une carte par test avec raccourci « Aller à… » et dernier état ✓/✗ — `perf-guide`, `perf-card-<test>`
-- [x] Parcours complet sur téléphone : liste à cocher gardée par appareil (`cms:perf:parcours`), Tout décocher — `perf-course`, `perf-course-reset`
+- [x] À faire à la main : cartes repliées (ouverture, geste ; les autres sous « Recouper un essai automatique à la main » — `perf-recoup`), une carte par test avec raccourci « Aller à… » et dernier état ✓/✗ — `perf-guide`, `perf-card-<test>`
+- [x] Liste de contrôle d'un relevé complet (repliée) : cases gardée par appareil (`cms:perf:parcours`), Tout décocher — `perf-course`, `perf-course-reset`
 - [x] Pourquoi tout n'est pas automatisé — `perf-limits`
 - [x] Crédits (OpenStreetMap ODbL, OpenFreeMap, OpenMapTiles, MapLibre GL, Nominatim, polices OFL) — `credit`
 

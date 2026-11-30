@@ -23,7 +23,7 @@ Un bouton « Lancer les essais » (groupe « Mesures de performance » de « À 
   1. L'ouverture ne se rejoue pas sans recharger la page, donc sans perdre le scénario : elle reste en procédure.
   2. Le moteur Vectoriel GPU et ses tuiles exigent l'accord de l'utilisateur et le réseau ; le scénario demande l'accord s'il manque, et le réseau fait varier les temps (à relever sur une connexion stable). Sans accord ni réseau, seul le moteur Fichier est essayé, et ses cartes sont celles des données importées (vides si aucune donnée n'est importée).
   3. Le geste simulé envoie des événements au code : il mesure la cadence de l'application pendant un glissement, pas le pilote tactile ni l'écran. Pour la carte GPU, MapLibre lit les événements de souris et de toucher : le scénario envoie des événements de souris, et signale l'essai « non joué » si la carte n'a pas bougé. La mesure au doigt reste dans la procédure pour recouper.
-  4. Les passages s'enchaînent sur un appareil qui chauffe, avec une mémoire qui se remplit : d'où la médiane, le pire cas et l'historique, plutôt qu'une valeur unique. Le parcours complet recommande un repos de 2 minutes puis un second rapport pour mesurer l'effet.
+  4. Les passages s'enchaînent sur un appareil qui chauffe, avec une mémoire qui se remplit : d'où la médiane, le pire cas et l'historique, plutôt qu'une valeur unique. La liste de contrôle recommande un repos de 2 minutes puis un second rapport pour mesurer l'effet.
   5. Les polices du Worker sont préchargées avant la grille (comme à l'ouverture de l'étape L'allure) ; le premier export, lui, en paie le chargement : il se voit dans le pire cas.
 
 ## Option B — piloter à distance le Chrome du téléphone (USB, Playwright) — non retenue pour l'instant
@@ -41,7 +41,7 @@ Mesurent le chargement de la page, pas les actions de l'utilisateur (réglage, V
 ## Recommandation
 
 1. **Garder l'option A** : le scénario dans l'application couvre les six essais réalisables par le code, produit un rapport comparable d'un relevé à l'autre et ne demande rien de plus que le téléphone.
-2. **Garder en procédure guidée** ce qui exige un geste réel : ouverture à froid, geste au doigt (pour recouper le geste simulé), parcours complet de la porte 3 (liste à cocher).
+2. **Garder en procédure guidée** ce qui exige un geste réel : ouverture à froid, geste au doigt (pour recouper le geste simulé), liste de contrôle d'un relevé complet (à cocher).
 3. **Réévaluer l'option B** seulement si les relevés manuels de l'ouverture et du geste deviennent trop fréquents ou trop dispersés (plus d'un relevé par lot, ou écarts de plus de 30 % entre deux relevés du même appareil).
 
 ## Décisions de l'issue prises en compte

@@ -309,9 +309,9 @@ trois groupes **repliés par défaut** (touchez un titre pour le déplier) :
   Annuler) joue la grille des Variantes, la Série de 6 vignettes, les exports A4 et 10 × 15, le réglage visible et un geste
   simulé, 3 fois chacun, sur des affiches de démonstration : votre affiche, Mes affiches et vos Séries ne sont pas
   touchées. Le rapport (médiane et pire cas) se copie en Markdown pour une issue ; les 5 derniers sont gardés sur
-  l'appareil pour comparer deux relevés. Plus bas, la **procédure, test par test** (but, budget, étapes, bouton
-  **Aller…** qui ferme la fenêtre et ouvre la section utile) et le **parcours complet sur téléphone**, en liste à
-  cocher. Rien n'est envoyé.
+  l'appareil pour comparer deux relevés. La partie **À faire à la main** couvre ce que seul un geste réel mesure (ouverture, geste au doigt) : une carte par
+  test, avec ses étapes et un bouton **Aller à** qui ferme la fenêtre et ouvre l'endroit utile. Une **liste de contrôle**
+  guide un relevé complet sur téléphone. Rien n'est envoyé.
 - **Taille de l'interface graphique** : A− / A+ pour le texte de l'interface.
 
 ---
