@@ -2,9 +2,10 @@
 //
 // Les sources sont des modules ES en TypeScript (src/app/main.ts et ses imports, #103 ; src/ par domaine, #118) : le navigateur ne les lit pas telles
 // quelles. Le build produit dist/, la version publiée :
-//   - les modules réunis par esbuild en un seul script classique js/app.<empreinte>.js (format IIFE), minifié : aucun
-//     nom global (en mode ?test seulement : window.__cms et la façade de test de src/app/main.ts) ; le site est servi en http(s)
-//     (service worker, modules) : l'ouverture en file:// n'est plus prise en charge ;
+//   - les modules réunis par esbuild en un script de démarrage js/app.<empreinte>.js (module ES, minifié) et en morceaux
+//     js/chunk.<empreinte>.js chargés à la demande par import() (#139 : section Illustration) ; aucun nom global (en mode ?test
+//     seulement : window.__cms et la façade de test de src/app/main.ts) ; le site est servi en http(s) (service worker, modules) :
+//     l'ouverture en file:// n'est plus prise en charge ;
 //   - css/app.css minifiée en css/app.<empreinte>.css ;
 //   - VERSION (sw.js) et la version de src/core/build.ts générées, au format SemVer : <version de package.json>+<empreinte> ;
 //   - liste APP de sw.js générée à partir des fichiers réellement publiés ;
@@ -35,13 +36,15 @@ const workerCode = (await build({
   minify: MIN, target: 'es2020', legalComments: 'none', charset: 'utf8'
 })).outputFiles[0].text;
 const workerName = `js/render.worker.${hash(workerCode).slice(0, 10)}.js`;
+// Les morceaux (import() dynamiques) sont précachés avec l'application (hors ligne) mais ne comptent pas au démarrage
 const bundle = async () => (await build({
-  entryPoints: [path.join(SRC, 'src/app/main.ts')], bundle: true, format: 'iife', write: false, metafile: true,
+  entryPoints: [path.join(SRC, 'src/app/main.ts')], bundle: true, format: 'esm', splitting: true, outdir: SRC, write: false,
+  entryNames: 'js/app.[hash]', chunkNames: 'js/chunk.[hash]',
   minify: MIN, target: 'es2020', legalComments: 'none', charset: 'utf8',
   jsx: 'automatic', jsxImportSource: 'preact',
   define: {__RENDER_WORKER__: JSON.stringify(workerName)}
-})).outputFiles[0].text;
-let js = await bundle();
+})).outputFiles.map(f => ({name: path.relative(SRC, f.path), code: f.text}));
+let outs = await bundle();
 
 // 2. CSS
 const cssSrc = await read('css/app.css');
@@ -50,16 +53,18 @@ const cssSrc = await read('css/app.css');
 const pkg = JSON.parse(await read('package.json'));
 if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(pkg.version || '')) fail(`package.json : version « ${pkg.version} » non conforme à SemVer`);
 // La version de src/core/build.ts vaut '0.0.0-dev' dans les sources : remplacé dans le script construit
-if ((js.match(/"0\.0\.0-dev"/g) || []).length !== 1) fail('build.ts : version « 0.0.0-dev » introuvable (ou en double) dans le script construit');
-const contentHash = hash(js + cssSrc + html).slice(0, 7);
+if (outs.reduce((n, o) => n + (o.code.match(/"0\.0\.0-dev"/g) || []).length, 0) !== 1) fail('build.ts : version « 0.0.0-dev » introuvable (ou en double) dans le script construit');
+const contentHash = hash(outs.map(o => o.code).join('') + cssSrc + html).slice(0, 7);
 const version = `${pkg.version}+${contentHash}`;
-const bundled = {code: js.replace('"0.0.0-dev"', JSON.stringify(version))};
+outs = outs.map(o => ({...o, code: o.code.replace('"0.0.0-dev"', JSON.stringify(version))}));
+const entry = outs.find(o => /^js\/app\./.test(o.name));
+if (!entry) fail('script de démarrage js/app.<empreinte>.js introuvable');
+const jsName = entry.name, chunkNames = outs.filter(o => o !== entry).map(o => o.name);
 const css = await transform(cssSrc, {loader: 'css', minify: true, legalComments: 'none', charset: 'utf8'});
-const jsName = `js/app.${hash(bundled.code).slice(0, 10)}.js`;
 const cssName = `css/app.${hash(css.code).slice(0, 10)}.css`;
 
 // 4. index.html : un seul script, la feuille minifiée
-html = html.replace(SCRIPT_RE, `<script src="${jsName}"></script>\n`);
+html = html.replace(SCRIPT_RE, `<script type="module" src="${jsName}"></script>\n`);
 if (!html.includes('href="css/app.css"')) fail('feuille css/app.css introuvable dans index.html');
 html = html.replace('href="css/app.css"', `href="${cssName}"`);
 
@@ -68,7 +73,7 @@ await rm(OUT, {recursive: true, force: true});
 await mkdir(path.join(OUT, 'js'), {recursive: true});
 await mkdir(path.join(OUT, 'css'), {recursive: true});
 await writeFile(path.join(OUT, 'index.html'), html);
-await writeFile(path.join(OUT, jsName), bundled.code);
+for (const o of outs) await writeFile(path.join(OUT, o.name), o.code);
 await writeFile(path.join(OUT, workerName), workerCode);
 await writeFile(path.join(OUT, cssName), css.code);
 for (const f of ['lib', 'icons', 'manifest.webmanifest', '.nojekyll'])
@@ -79,7 +84,7 @@ for (const f of ['lib', 'icons', 'manifest.webmanifest', '.nojekyll'])
 let sw = await read('sw.js');
 const APP_RE = /const APP = \[[\s\S]*?\];/;
 if (!/const VERSION = '[^']*';/.test(sw) || !APP_RE.test(sw)) fail('sw.js : VERSION ou APP introuvable');
-const app = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', cssName, jsName, workerName,
+const app = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', cssName, jsName, ...chunkNames, workerName,
   'lib/maplibre-gl.js', 'lib/maplibre-gl.css', 'lib/fonts/fonts.css'];
 sw = sw.replace(/const VERSION = '[^']*';/, `const VERSION = '${version}';`)
   .replace(APP_RE, `const APP = [${app.map(f => `'${f}'`).join(', ')}];`);
@@ -87,4 +92,4 @@ await writeFile(path.join(OUT, 'sw.js'), sw);
 
 const kb = n => (n / 1024).toFixed(0) + ' Ko';
 console.log(`✓ ${path.relative(SRC, OUT) || '.'}/ · ${version}`);
-console.log(`  ${jsName} : ${kb(bundled.code.length)} · ${workerName} : ${kb(workerCode.length)} · ${cssName} : ${kb(css.code.length)} (source ${kb(cssSrc.length)})`);
+console.log(`  ${jsName} : ${kb(entry.code.length)}${chunkNames.map(n => ` · ${n} : ${kb(outs.find(o => o.name === n).code.length)}`).join('')} · ${workerName} : ${kb(workerCode.length)} · ${cssName} : ${kb(css.code.length)} (source ${kb(cssSrc.length)})`);

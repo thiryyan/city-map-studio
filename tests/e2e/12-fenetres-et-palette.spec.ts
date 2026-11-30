@@ -39,6 +39,8 @@ test('inspecteur : chaque section du journal ouvre une étape et trouve son cham
   const targets = await page.evaluate(() => Object.entries((window as any).__cms.TARGETS).map(([section, t]: [string, any]) => ({section, step: t.step, focus: t.focus})));
   expect(targets.length).toBeGreaterThan(10);
   for (const t of targets) {
+    // la section Illustration n'est chargée qu'avec un type illustré (#139) : on le choisit, puis on attend son montage
+    if (t.section === 'look.illustration') { await page.evaluate(() => document.querySelector<HTMLElement>('#mode-seg button[data-v="map-illustration"]')!.click()); await page.locator('#illustration-section input').first().waitFor({state: 'attached'}); }
     // journal donné : une emprise quelconque de cette section
     await page.evaluate(sec => (window as any).__cms.inspect({key: 'x', kind: 'text', bbox: {x1: 10, y1: 10, x2: 50, y2: 40}, section: sec}), t.section);
     await expect(page.locator(`#tb-${t.step}`), t.section).toHaveAttribute('aria-selected', 'true');

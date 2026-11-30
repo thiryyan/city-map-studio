@@ -51,7 +51,7 @@ jobs:
       # Vitest : Node (logique, catalogue, garde-fous du site construit), navigateur (rendu, affiches de référence), couverture
       - name: Tests unitaires et de rendu, couverture
         run: npm run coverage
-      # Playwright : dix parcours mobiles et le garde-fou CSP, sur dist/
+      # Playwright : les parcours mobiles, les captures du panneau (dès que leurs références sont committées) et le garde-fou CSP, sur dist/
       - name: Parcours de bout en bout
         run: npm run test:e2e
       # En cas d'échec : captures, et images obtenues (tests/browser/refs/actual/ : nouvelles références si l'écart est voulu)
@@ -66,8 +66,9 @@ jobs:
             tests/browser/refs/actual/
           if-no-files-found: ignore
 
-  # Régénération des affiches de référence dans la même image que les tests (lancement manuel, option « refs ») :
-  # l'artefact « references » remplace tests/browser/refs/, dans un commit relu dans la PR.
+  # Régénération des affiches de référence et des captures du panneau dans la même image que les tests (lancement manuel, option « refs ») :
+  # l'artefact « references » remplace tests/browser/refs/, l'artefact « captures-panneau » remplit le dossier d'images du parcours 16,
+  # dans un commit relu dans la PR.
   refs:
     if: github.event_name == 'workflow_dispatch' && inputs.refs
     runs-on: ubuntu-latest
@@ -82,10 +83,16 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run test:refs
+      # Captures du panneau (#139, étape 1 de #132) : l'artefact « captures-panneau » remplit tests/e2e/16-captures-panneau.spec.ts-snapshots/
+      - run: npm run test:captures
       - uses: actions/upload-artifact@v4
         with:
           name: references
           path: tests/browser/refs/*.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: captures-panneau
+          path: tests/e2e/16-captures-panneau.spec.ts-snapshots/*.png
 
   publish:
     needs: e2e

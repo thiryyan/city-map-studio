@@ -39,7 +39,6 @@ import {initSeries} from '../features/series-session.js';
 import {expressState, mountExpress} from '../ui/express.js';
 import {adoptVariant} from '../features/adopt-variant.js';
 import {mountPickers} from '../ui/look-pickers.js';
-import {mountIllustration} from '../ui/step-illustration.js';
 import {mountTextLayout} from '../ui/step-text-layout.js';
 import {bumpThumbs} from '../core/thumbs.js';
 import {mountAbout} from '../ui/about.js';
@@ -103,7 +102,7 @@ async function boot(){
   if(stored.doc) replaceState(stored.doc);
   initWelcome(!!stored.doc);
   makeReactive(ui); makeReactive(IS);   // champs lisibles comme des signals (src/core/reactive.ts)
-  mountStory(); mountKindNote(); mountPlace(); mountLook(); mountVariants(); mountExpress(); mountSeriesBar(); mountObject(); mountAbout(); mountWelcome(); mountImageColors(); mountDialogContents(); mountPickers(); mountIllustration(); mountTextLayout(); buildUI(); bindFields(); initInspector(); initIllustration(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
+  mountStory(); mountKindNote(); mountPlace(); mountLook(); mountVariants(); mountExpress(); mountSeriesBar(); mountObject(); mountAbout(); mountWelcome(); mountImageColors(); mountDialogContents(); mountPickers(); mountTextLayout(); buildUI(); bindFields(); initInspector(); initIllustration(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
   updateConsentInfo();
   dlgCancel.consent=declineConsent; initDialogs();
   showEnvWarning();
