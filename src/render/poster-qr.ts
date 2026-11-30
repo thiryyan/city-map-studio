@@ -8,12 +8,12 @@ import type {QrSlot} from '../content/layouts/types.js';
 import {contrast, lum} from '../core/color.js';
 import {doc, ui} from '../core/scene.js';
 import {project, type Geom, type Rect} from '../core/geo/geo.js';
-import {QR_QUIET, qrPayload, shortSideMm} from '../core/qr-model.js';
+import {QR_QUIET, QR_SAFE_MM, qrPayload, shortSideMm} from '../core/qr-model.js';
 import {drawText, tScale} from './poster-text.js';
 import {evaluate} from './layout-expr.js';
 import {journal} from './layout-journal.js';
 import type {Ctx} from './poster-types.js';
-import {qrPainter} from './qr-hook.js';
+import {qrInfo, qrPainter} from './qr-hook.js';
 import {qrcodegen} from './qrcodegen.js';
 
 /** Hauteur de la légende sous le symbole, en U */
@@ -62,9 +62,38 @@ export function qrPlacement(g: Geom, W: number, H: number): QrPlacement | null {
     return {x, y, w, h};
   };
   const chosen = slots.find(s => s.id === qr.pos), obs = obstacles(g, W);
+  // Position libre (#146) : centre du bloc en fraction de l'affiche, rangé dans l'affiche moins la marge de sécurité (affichée ou non : l'export ne dépend pas de la vue)
+  const safe = QR_SAFE_MM / shortSideMm(doc.output.format) * U, bx = bounds(W, w, safe), by = bounds(H, h, safe);
+  if (qr.free) {
+    const r: Rect = {x: clamp(Math.round(qr.free.x * W - w / 2), bx), y: clamp(Math.round(qr.free.y * H - h / 2), by), w, h};
+    return {...r, sym: {x: r.x + Math.round(quiet), y: r.y + Math.round(quiet), w: symW}, mod, n, slot: FREE_SLOT, free: !obs.some(o => hit(r, o))};
+  }
   const slot = chosen ?? slots.find(s => !obs.some(r => hit(at(s), r))) ?? slots[0];
   const r = at(slot);
   return {...r, sym: {x: r.x + Math.round(quiet), y: r.y + Math.round(quiet), w: symW}, mod, n, slot: slot.id, free: !obs.some(o => hit(r, o))};
+}
+/** Identifiant de l'emplacement d'un code posé à la main (`qr.free`) */
+export const FREE_SLOT = 'free';
+/** Bornes du coin haut-gauche d'un bloc de côté `w` dans une longueur `L`, marge de sécurité `safe` : centré si la marge ne laisse pas de place */
+const bounds = (L: number, w: number, safe: number): [number, number] => {
+  const lo = Math.ceil(safe), hi = Math.floor(L - safe - w);
+  return hi < lo ? [Math.round((L - w) / 2), Math.round((L - w) / 2)] : [lo, hi];
+};
+const clamp = (v: number, [lo, hi]: [number, number]) => Math.max(lo, Math.min(hi, v));
+/** Relevé pour le geste (aperçu seulement) : emprise du bloc, bornes du centre, centres des emplacements du gabarit (fractions de l'affiche) */
+function noteHit(g: Geom, P: QrPlacement, W: number, H: number): void {
+  const slots = qrSlots(doc.kind, g.lay), env = {W, H, U: g.U, m: g.m, land: g.land ? 1 : 0, q: P.w, qh: P.h, map: g.map, rects: g.rects, sky: g.sky, text: g.text, box: g.box};
+  const safe = QR_SAFE_MM / shortSideMm(doc.output.format) * g.U, bx = bounds(W, P.w, safe), by = bounds(H, P.h, safe);
+  qrInfo.fresh = true;
+  qrInfo.v = {
+    x: P.x / W, y: P.y / H, w: P.w / W, h: P.h / H, overlap: !P.free,
+    lo: {x: (bx[0] + P.w / 2) / W, y: (by[0] + P.h / 2) / H}, hi: {x: (bx[1] + P.w / 2) / W, y: (by[1] + P.h / 2) / H},
+    slots: slots.map(s => {
+      const z = g.land ? s.landscape : s.portrait;
+      const x = Math.max(0, Math.min(W - P.w, Math.round(Number(evaluate(z.x as string | number, env))))), y = Math.max(0, Math.min(H - P.h, Math.round(Number(evaluate(z.y as string | number, env)))));
+      return {id: s.id, x: (x + P.w / 2) / W, y: (y + P.h / 2) / H};
+    }),
+  };
 }
 /** Dessine le code (et sa légende) sur le rendu ; sans contenu valide, ne fait rien */
 export function paintQr(ctx: Ctx, g: Geom, W: number, H: number): void {
@@ -80,6 +109,6 @@ export function paintQr(ctx: Ctx, g: Geom, W: number, H: number): void {
   const cap = doc.qr.caption.trim();
   if (cap) { ui.textFx = null; drawText(ctx, cap, P.x + P.w / 2, P.y + P.w + (P.h - P.w) * 0.62, {size: 0.0145 * g.U * tScale('dedication'), align: 'center', color: ink.modules, maxW: P.w * 0.92}); }
   ctx.restore();
-  if (ui.journal) journal.rect('qr', 'qr', P);
+  if (ui.journal) { journal.rect('qr', 'qr', P); noteHit(g, P, W, H); }
 }
 qrPainter.paint = paintQr;

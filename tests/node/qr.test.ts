@@ -8,7 +8,7 @@ import {QR_PAGE} from '../../src/content/layouts/shared.js';
 import {contrast} from '../../src/core/color.js';
 import {normDoc} from '../../src/core/doc/schema.js';
 import {applyQrToAll, createSeries, posterOf, splitPoster} from '../../src/core/doc/series.js';
-import {qrPayload, qrReadability, shortSideMm} from '../../src/core/qr-model.js';
+import {QR_SAFE_MM, QR_SNAP, qrPayload, qrSnapSlot, qrReadability, shortSideMm} from '../../src/core/qr-model.js';
 import {useLive} from '../../src/core/scene.js';
 import {compile} from '../../src/render/layout-expr.js';
 import {geom} from '../../src/render/layout.js';
@@ -41,7 +41,7 @@ describe('contenu du code', () => {
 
 describe('schéma', () => {
   test('valeurs par défaut : aucun code, 22 mm, emplacement automatique', () => {
-    expect(D().qr).toEqual({content: '', kind: 'url', caption: '', pos: 'auto', size: 22, color: 'auto'});
+    expect(D().qr).toEqual({content: '', kind: 'url', caption: '', pos: 'auto', free: null, size: 22, color: 'auto'});
   });
   test('chaque champ invalide reprend sa valeur par défaut, sans migration', () => {
     const q = normDoc({schemaVersion: 2, qr: {content: 'x'.repeat(500), kind: 'audio', caption: 'y'.repeat(200), pos: 'nulle-part', size: 5, color: 'rouge'}}).qr;
@@ -49,6 +49,67 @@ describe('schéma', () => {
     expect(normDoc({schemaVersion: 2, qr: {size: 51}}).qr.size).toBe(22);
     expect(normDoc({schemaVersion: 2}).qr).toEqual(D().qr);   // un document d'avant le lot 2 se lit sans migration
     expect(normDoc({schemaVersion: 2, qr: {pos: 'map-bl', size: 30, color: '#112233'}}).qr).toMatchObject({pos: 'map-bl', size: 30, color: '#112233'});
+  });
+});
+
+describe('position libre (#146)', () => {
+  test('`free` : centre en fraction de l\'affiche, borné à 0..1 ; valeur invalide ou absente = emplacement du gabarit', () => {
+    expect(normDoc({schemaVersion: 2, qr: {free: {x: 0.25, y: 0.75}}}).qr.free).toEqual({x: 0.25, y: 0.75});
+    for (const bad of [{x: 2, y: 0.5}, {x: -0.1, y: 0.5}, {x: 'a', y: 0}, {x: 0.5}, 'milieu', 42]) expect(normDoc({schemaVersion: 2, qr: {free: bad}}).qr.free, JSON.stringify(bad)).toBeNull();
+    expect(normDoc({schemaVersion: 2, qr: {free: null}}).qr.free).toBeNull();
+    expect(normDoc({schemaVersion: 2, qr: {pos: 'map-bl'}}).qr.free).toBeNull();   // un document d'avant #146 se lit sans migration
+  });
+  const sizes = (format: string, land: boolean): [number, number] => {
+    const f = FORMATS.find(x => x[0] === format)!, short = 620, long = Math.round(short * f[3] / f[2]); return land ? [long, short] : [short, long];
+  };
+  test('gabarits × orientations × formats × légende : modules entiers, bloc entier dans l\'affiche moins la marge de sécurité, taille inchangée', () => {
+    const spots = [{x: 0, y: 0}, {x: 1, y: 1}, {x: 0.5, y: 0.5}, {x: 0.2, y: 0.8}, {x: 1, y: 0}];
+    let n = 0;
+    for (const l of LAYOUT_DEFS) for (const land of [false, true]) for (const format of ['a4', '10x15']) for (const caption of ['', 'Scannez pour écouter notre chanson']) for (const free of spots) {
+      const doc = D({style: {layout: l.id}, output: {format, orientation: land ? 'landscape' : 'portrait'}, qr: {content: url, caption, free}});
+      const [W, H] = sizes(format, land); useLive(doc, {});
+      const g = geom(doc, W, H), P = qrPlacement(g, W, H)!, label = `${l.id} ${land ? 'paysage' : 'portrait'} ${format} ${JSON.stringify(free)}`;
+      const safe = QR_SAFE_MM / shortSideMm(format) * g.U;
+      expect(P.slot, label).toBe('free');
+      expect([P.x, P.y, P.w, P.h].every(Number.isInteger), `${label} : pixels entiers`).toBe(true);
+      expect(P.x, label).toBeGreaterThanOrEqual(Math.floor(safe)); expect(P.y, label).toBeGreaterThanOrEqual(Math.floor(safe));
+      expect(P.x + P.w, label).toBeLessThanOrEqual(Math.ceil(W - safe)); expect(P.y + P.h, label).toBeLessThanOrEqual(Math.ceil(H - safe));
+      expect(P.sym.w / g.U * shortSideMm(format), label).toBeGreaterThanOrEqual(22 - 0.01);
+      const slotted = qrPlacement(geom({...doc, qr: {...doc.qr, free: null}}, W, H), W, H)!;
+      expect([P.w, P.h, P.mod], `${label} : taille inchangée`).toEqual([slotted.w, slotted.h, slotted.mod]);
+      n++;
+    }
+    expect(n).toBe(LAYOUT_DEFS.length * 2 * 2 * 2 * 5);
+  });
+  test('un centre dans la marge est ramené dedans ; au milieu, le bloc est centré au pixel près ; `free` l\'emporte sur `pos`', () => {
+    const doc = D({qr: {content: url, pos: 'map-tl', free: {x: 0.5, y: 0.5}}}); useLive(doc, {});
+    const P = qrPlacement(geom(doc, 620, 877), 620, 877)!;
+    expect(P.slot).toBe('free'); expect(Math.abs(P.x + P.w / 2 - 310)).toBeLessThanOrEqual(1); expect(Math.abs(P.y + P.h / 2 - 438.5)).toBeLessThanOrEqual(1);
+    const corner = D({qr: {content: url, free: {x: 0, y: 0}}}); useLive(corner, {});
+    const C = qrPlacement(geom(corner, 620, 877), 620, 877)!, safe = QR_SAFE_MM / 210 * 620;
+    expect(C.x).toBe(Math.ceil(safe)); expect(C.y).toBe(Math.ceil(safe));
+  });
+  test('même centre, autre format : même fraction de l\'affiche', () => {
+    const at = (format: string) => { const doc = D({output: {format}, qr: {content: url, free: {x: 0.3, y: 0.6}}}); const [W, H] = sizes(format, false); useLive(doc, {}); const P = qrPlacement(geom(doc, W, H), W, H)!; return [(P.x + P.w / 2) / W, (P.y + P.h / 2) / H]; };
+    const a = at('a4'), b = at('10x15');
+    expect(a[0]).toBeCloseTo(0.3, 1); expect(b[0]).toBeCloseTo(0.3, 1); expect(a[1]).toBeCloseTo(0.6, 1); expect(b[1]).toBeCloseTo(0.6, 1);
+  });
+  test('sans contenu valide, `free` ne dessine rien ; revenir à un emplacement (free = null) rend le placement du gabarit', () => {
+    const bad = D({qr: {content: 'http://non', free: {x: 0.5, y: 0.5}}}); useLive(bad, {}); expect(qrPlacement(geom(bad, 620, 877), 620, 877)).toBeNull();
+    const a = D({qr: {content: url, pos: 'map-br', free: null}}), b = D({qr: {content: url, pos: 'map-br'}}); useLive(a, {}); const Pa = qrPlacement(geom(a, 620, 877), 620, 877); useLive(b, {});
+    expect(Pa).toEqual(qrPlacement(geom(b, 620, 877), 620, 877)); expect(Pa!.slot).toBe('map-br');
+  });
+  test('aimantation : le plus proche emplacement à moins de 3 % de l\'affiche, sinon aucun', () => {
+    const slots = [{id: 'map-tl', x: 0.2, y: 0.2}, {id: 'map-br', x: 0.8, y: 0.8}, {id: 'map-bl', x: 0.2, y: 0.8}];
+    expect(qrSnapSlot(slots, {x: 0.21, y: 0.2})).toBe('map-tl'); expect(qrSnapSlot(slots, {x: 0.79, y: 0.81})).toBe('map-br');
+    expect(qrSnapSlot(slots, {x: 0.2 + QR_SNAP, y: 0.2})).toBeUndefined(); expect(qrSnapSlot(slots, {x: 0.5, y: 0.5})).toBeUndefined(); expect(qrSnapSlot([], {x: 0, y: 0})).toBeUndefined();
+    expect(qrSnapSlot([{id: 'a', x: 0.5, y: 0.5}, {id: 'b', x: 0.51, y: 0.5}], {x: 0.509, y: 0.5})).toBe('b');
+  });
+  test('Séries : `free` suit l\'affiche et « Appliquer à toute la Série » le copie', () => {
+    let s = createSeries(D({qr: {content: url, free: {x: 0.4, y: 0.4}}}), 'Nos villes');
+    s = {...s, items: [...s.items, {...structuredClone(s.items[0]), id: 'secondeaffiche', qr: D().qr}]};
+    expect(posterOf(s, s.items[0].id).qr.free).toEqual({x: 0.4, y: 0.4}); expect(posterOf(s, 'secondeaffiche').qr.free).toBeNull();
+    const all = applyQrToAll(s, s.items[0].id); expect(all.items.every(i => i.qr.free?.x === 0.4)).toBe(true);
   });
 });
 

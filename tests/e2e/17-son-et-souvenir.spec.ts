@@ -69,3 +69,60 @@ test('Son et souvenir : lien, message, légende, emplacement, toucher, rechargem
   await expect.poll(async () => (await entries(page)).length).toBe(0);
   expect(pageErrors).toEqual([]);
 });
+
+// #146 : déplacer le code en mode Modifier — choix « Code QR », glisser, aimantation, une étape d'historique, retour à un emplacement, clavier.
+test('Code QR : glisser en mode Modifier, annuler, rétablir, revenir à un emplacement, clavier', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  await useFileEngine(page);
+  const qr = () => page.evaluate(() => (window as any).__cms.doc.qr) as Promise<{pos: string; free: {x: number; y: number} | null}>;
+  const bar = page.getByRole('toolbar', {name: 'Actions'}), toggleEdit = () => bar.getByRole('button', {name: /^(Modifier|Terminer)/}).click();
+  await tab(page, 'story', {folded: true});
+  await page.locator('#sound summary').click();
+  await page.locator('#qr-content').fill(LINK); await qrBox(page);
+  expect((await qr()).free, 'aucune position libre au départ').toBeNull();
+  await page.waitForTimeout(1700);   // l'histoire fige son étape avant le geste
+
+  // Sans code, pas de choix « Code QR » ; avec code valide, il apparaît
+  await toggleEdit();
+  const seg = page.locator('#intent-seg [data-v=qr]'); await expect(seg).toBeVisible(); await seg.click();
+  await expect(seg).toHaveAttribute('aria-checked', 'true'); await expect(page.locator('#frame-text')).toHaveText('Glissez le code pour le déplacer');
+  const hit = page.locator('#hit-qr'); await expect(hit).toBeVisible();
+
+  // Glisser vers le centre de l'affiche : position libre, bloc entier dans l'affiche
+  const poster = (await page.locator('#poster').boundingBox())!, b = (await hit.boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down();
+  await page.mouse.move(poster.x + poster.width * 0.5, poster.y + poster.height * 0.45, {steps: 8}); await page.mouse.up();
+  await expect.poll(async () => (await qr()).free).not.toBeNull();
+  const a = (await qr()).free!; expect(Math.abs(a.x - 0.5)).toBeLessThan(0.08); expect(Math.abs(a.y - 0.45)).toBeLessThan(0.08);
+  const box = await qrBox(page), W = await page.evaluate(() => (document.getElementById('cv-over') as HTMLCanvasElement).width);
+  expect(box.x1).toBeGreaterThan(0); expect(box.x2).toBeLessThan(W);
+  await page.waitForTimeout(1700);
+
+  // Annuler et rétablir restituent la position exacte (une seule étape pour tout le geste)
+  await bar.getByRole('button', {name: 'Annuler'}).click(); await expect.poll(async () => (await qr()).free).toBeNull();
+  await bar.getByRole('button', {name: 'Rétablir'}).click(); await expect.poll(async () => (await qr()).free).toEqual(a);
+
+  // Glisser contre le bord bas : le bloc reste dans l'affiche, marge de sécurité de 5 mm comprise
+  const b2 = (await hit.boundingBox())!;
+  await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2); await page.mouse.down();
+  await page.mouse.move(poster.x + poster.width * 0.5, poster.y + poster.height * 1.2, {steps: 12}); await page.mouse.up();
+  await expect.poll(async () => (await qr()).free?.y ?? 0).toBeGreaterThan(0.8);
+  const edge = (await qr()).free!; expect(edge.y).toBeLessThan(0.97);
+  await page.waitForTimeout(1700);
+
+  // « Revenir à un emplacement » dans le panneau
+  await toggleEdit();   // Terminer
+  await tab(page, 'story', {folded: true});
+  await expect(page.getByRole('button', {name: 'Libre'})).toBeVisible();
+  await page.locator('#btn-qr-unfree').click(); await expect.poll(async () => (await qr()).free).toBeNull();
+  await expect(page.locator('#btn-qr-unfree')).toHaveCount(0);
+
+  // Clavier : flèches en mode Modifier (1 %, Maj : 5 %), Origine revient à un emplacement
+  await toggleEdit(); await page.locator('#intent-seg [data-v=qr]').click();
+  await hit.focus(); await page.keyboard.press('ArrowRight');
+  await expect.poll(async () => (await qr()).free).not.toBeNull();
+  const k1 = (await qr()).free!; await page.keyboard.press('Shift+ArrowDown');
+  await expect.poll(async () => ((await qr()).free?.y ?? 0) - k1.y).toBeGreaterThan(0.04);
+  await page.keyboard.press('Home'); await expect.poll(async () => (await qr()).free).toBeNull();
+  expect(pageErrors).toEqual([]);
+});

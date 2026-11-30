@@ -13,7 +13,7 @@ import {slug} from '../core/text.js';
 import {fontsReady, loadFonts} from '../render/fonts.js';
 import {onUi, openDialog, placeAt, safeCheck, safeLayout, setBusy} from '../core/port.js';
 import {geom} from '../render/layout.js';
-import {ensureQr, qrPainter} from '../render/qr-hook.js';
+import {ensureQr, qrInfo, qrPainter} from '../render/qr-hook.js';
 import {journalLayout} from '../render/layout-journal.js';
 import {setJournal} from '../core/journal.js';
 import {fitState} from '../core/fit.js';
@@ -127,10 +127,12 @@ function setActivePlace(i: number){
   toast(`Lieu ${i+1} : cadrez la carte et placez son repère`);
 }
 function drawOver(){ if(doc.qr.content && !qrPainter.paint) void ensureQr().then(scheduleOver);   // code QR (#141) : module chargé à la demande, puis nouveau dessin
-  const ctx=cvO.getContext('2d')!; ctx.clearRect(0,0,cvO.width,cvO.height); setFitSink({}); ui.journal=[];
+  const ctx=cvO.getContext('2d')!; ctx.clearRect(0,0,cvO.width,cvO.height); setFitSink({}); ui.journal=[]; qrInfo.fresh=false;
   const g=drawPoster(ctx,cvO.width,cvO.height,'over'); const fit=fitSink; setFitSink(null); showFit(fit!); journalLayout(g); describePoster();
   const entries=ui.journal; ui.journal=null; setJournal(entries);
+  if(!qrInfo.fresh) qrInfo.v=null;   // aucun code dessiné à ce passage
   holeUnderQr(entries.find(e=>e.kind==='qr'));
+  emit('qr:placed');   // zone de prise du code et choix « Code QR » de la Modification (#146)
   safeCheck(entries.filter(e=>!['map','illustration','plate','ornament','sky'].includes(e.kind)).map(e=>({k:e.kind,...e.bbox})),cvO.width,cvO.height); perf.end('reglage','aperçu');
   // Un texte peut déplacer la carte (dédicace passée sur deux lignes, ou revenue sur une) : son cadre est replacé
   // (comparaison en fraction de la hauteur : le canevas est arrondi au pixel, pas la taille CSS de l'affiche)

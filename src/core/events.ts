@@ -18,6 +18,7 @@ export interface EventMap {
   'layout:changed': void;
   'layer:synced': void;
   'hits:placed': void;
+  'qr:placed': void;          // emprise du code relevée à l'aperçu (src/ui/qr-hit.ts, #146)
   'colors:changed': void;
   'illus:input': string;
   'illus:loaded': boolean;

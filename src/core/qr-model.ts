@@ -24,6 +24,16 @@ export function qrPayload(qr: Pick<Qr, 'content' | 'kind'>): QrCheck {
 
 /** Marge claire autour du symbole, en modules (norme : 4) */
 export const QR_QUIET = 4;
+/** Marge de sécurité d'impression (mm) : un code déplacé à la main reste en dessous de cette distance du bord (même valeur que src/ui/safe-zone.ts) */
+export const QR_SAFE_MM = 5;
+/** Aimantation d'un code glissé aux emplacements du gabarit : distance (fraction de l'affiche) en dessous de laquelle il s'y accroche */
+export const QR_SNAP = 0.03;
+/** Emplacement du gabarit à moins de QR_SNAP du centre `p` (le plus proche), sinon `undefined` ; centres et `p` en fractions de l'affiche */
+export function qrSnapSlot(slots: readonly {id: string; x: number; y: number}[], p: {x: number; y: number}): string | undefined {
+  let best: string | undefined, bd = QR_SNAP;
+  for (const s of slots) { const d = Math.hypot(s.x - p.x, s.y - p.y); if (d < bd) { bd = d; best = s.id; } }
+  return best;
+}
 /** Petit côté d'un format, en mm */
 export const shortSideMm = (format: string): number => { const f = FORMATS.find(x => x[0] === format) ?? FORMATS[0]; return Math.min(f[2], f[3]); };
 /** Module le plus petit qui se lit encore sur un tirage (mm) : en dessous, l'indicateur demande d'agrandir le code */
