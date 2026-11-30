@@ -22,7 +22,7 @@ describe('valeurs par défaut', () => {
   test('le document par défaut est complet et versionné', () => {
     const d = defaultDoc();
     expect(d.schemaVersion).toBe(2); expect(d.kind).toBe('map');
-    expect(Object.keys(d).sort()).toEqual(['illustration', 'kind', 'output', 'places', 'schemaVersion', 'style', 'texts']);
+    expect(Object.keys(d).sort()).toEqual(['illustration', 'kind', 'output', 'places', 'qr', 'schemaVersion', 'style', 'texts']);
     expect(d.places.center).toEqual({lat: 47.5861, lon: 1.3359}); expect(d.output).toEqual({format: 'a4', orientation: 'portrait', fileType: 'png'});
     expect(d.style.typography.illusText.plate.alpha).toBe(0.92); expect(d.illustration.mix.compo).toBe('medallion');
   });

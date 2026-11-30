@@ -117,13 +117,17 @@ const illustration = obj({
   mix: obj({compo: pick(E.COMPOSITIONS, 'medallion'), shape: pick(E.SHAPES, 'circle'), pos: pick(E.MIX_POSITIONS, 'bottom'), split: pick(E.SPLITS, 'half')}),
 });
 
+// ---------- code QR (#141) : propre à chaque affiche (Séries : « Appliquer à toute la Série ») ----------
+const qr = obj({content: str('', E.QR_MAX), kind: pick(E.QR_KINDS, 'url'), caption: str('', E.QR_CAPTION_MAX), pos: pick(E.QR_POS, 'auto'),
+  size: num(E.QR_DEFAULT_MM, E.QR_MIN_MM, E.QR_MAX_MM), color: hexOrAuto('auto')});
+
 // ---------- sortie ----------
 const output = obj({format: pick(keys(FORMATS), 'a4'), orientation: pick(E.ORIENTATIONS, 'portrait'), fileType: pick(E.FILE_TYPES, 'png')});
 
 /** Document d'affiche, version 2 */
 export const PosterDocSchema = v.object({
   schemaVersion: v.optional(v.literal(SCHEMA_VERSION), SCHEMA_VERSION),
-  kind: pick(E.KINDS, 'map'), places, texts, style, illustration, output,
+  kind: pick(E.KINDS, 'map'), places, texts, style, illustration, qr, output,
 });
 type Raw = v.InferOutput<typeof PosterDocSchema>;
 /** Objet à clés fixes lu aussi par nom de clé calculé (doc.texts[k], doc.style.effects[k]…) */
@@ -153,6 +157,7 @@ export interface PosBag { pos: string; free: IllusText['free']; fpos: string; ff
 /** Style des textes résolu pour le type d'affiche : valeurs « auto » remplacées, '' = aucun */
 export interface TextStyle { vint: boolean; color: string; shadow: string; outline: string; off: number }
 export type Illustration = PosterDoc['illustration'];
+export type Qr = PosterDoc['qr'];
 
 /** Document complet de valeurs par défaut */
 export const defaultDoc = (): PosterDoc => parseLenient(PosterDocSchema, {}) as PosterDoc;

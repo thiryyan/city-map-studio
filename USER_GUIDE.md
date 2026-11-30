@@ -552,6 +552,28 @@ l'ouvre pas). Elle reprend les polices détaillées (§ 6.5), l'ombre et le cont
 
 ---
 
+### 6.10. Son et souvenir : un code QR sur l'affiche
+
+Dans l'étape **L'histoire**, la section repliable **Son et souvenir** ajoute un petit code QR : en le scannant avec un
+téléphone, on retrouve votre chanson, votre vidéo ou votre message.
+
+1. **Contenu.** Choisissez **Lien** (une adresse qui commence par `https://` : chanson, vidéo, album) ou **Message**
+   (un court texte, 300 caractères au plus). Un message ne dépend d'aucun lien qui pourrait disparaître. Un lien
+   `http://` ou une autre adresse est refusé, et le code n'est alors pas dessiné.
+2. **Légende** (facultative) : par exemple « Scannez pour écouter notre chanson », sous le code.
+3. **Emplacement** : *Automatique* prend le premier coin libre de la carte (ni repère ni textes dessous) ; vous pouvez
+   aussi choisir un coin. Toucher le code sur l'aperçu ouvre cette section.
+4. **Taille** : de 20 à 50 mm de côté (22 mm par défaut), la même en 10 × 15 qu'en A4. La liste « lisible à
+   l'impression » dit, pour chaque format, la taille d'un point du code : au-dessous de 0,5 mm, ou si le code prend trop
+   de place sur l'affiche, un avertissement vous invite à l'agrandir ou à raccourcir le contenu.
+5. **Couleur** : celle des textes, sinon noir si le contraste avec le papier est insuffisant. Sur papier sombre, le code
+   reste sombre sur fond clair, pour que tous les téléphones le lisent.
+
+Le code est calculé sur votre appareil : aucun service n'est contacté, ni pour le fabriquer ni pour l'exporter. Le papier,
+les plis, les effets et la dorure ne passent jamais sous le code. Il suit le lien partagé, les sauvegardes et le fichier de
+configuration. Dans une **Série**, chaque affiche a son code ; **Appliquer à toute la Série** copie celui de l'affiche
+ouverte sur toutes les autres. Avant d'imprimer en quantité, scannez un tirage d'essai.
+
 ## 7. Étape 3 · L'allure
 
 Chaque étape est en deux parties : l'**essentiel**, visible d'emblée, et **« Plus de réglages »**, une section

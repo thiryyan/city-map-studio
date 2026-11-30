@@ -1,5 +1,5 @@
 import type {LayoutDef} from './types.js';
-import {colVars, text} from './shared.js';
+import {qrCorners, colVars, text} from './shared.js';
 
 /** Carte postale (10 × 15 en paysage) : la carte d'un côté, de l'autre le timbre, le cachet de la poste, le texte et les lignes d'adresse.
  *  Les zones `aux.*` sont du décor : le dessin (src/render/poster-postcard.ts) les lit, rien d'autre. */
@@ -21,4 +21,5 @@ export const postcard: LayoutDef = {
     'aux.rules': {x: 'cx0', y: 'H - m - 0.14*U', w: 'cw', h: '0.14*U'},
     text: {cx: 'cx0 + cw/2', maxW: 'cw', y0: 'm + 0.25*U', avail: 'aux.rules.y - 0.02*U - text.y0', mode: 'center', x: 'cx0', w: 'cw'},
   }},
+  qr: qrCorners('map'),
 };

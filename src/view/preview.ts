@@ -13,6 +13,7 @@ import {slug} from '../core/text.js';
 import {fontsReady, loadFonts} from '../render/fonts.js';
 import {onUi, openDialog, placeAt, safeCheck, safeLayout, setBusy} from '../core/port.js';
 import {geom} from '../render/layout.js';
+import {ensureQr, qrPainter} from '../render/qr-hook.js';
 import {journalLayout} from '../render/layout-journal.js';
 import {setJournal} from '../core/journal.js';
 import {fitState} from '../core/fit.js';
@@ -125,14 +126,24 @@ function setActivePlace(i: number){
   layoutPreview(); if(mlMap) mlRestyle(); saveState();
   toast(`Lieu ${i+1} : cadrez la carte et placez son repère`);
 }
-function drawOver(){ const ctx=cvO.getContext('2d')!; ctx.clearRect(0,0,cvO.width,cvO.height); setFitSink({}); ui.journal=[];
+function drawOver(){ if(doc.qr.content && !qrPainter.paint) void ensureQr().then(scheduleOver);   // code QR (#141) : module chargé à la demande, puis nouveau dessin
+  const ctx=cvO.getContext('2d')!; ctx.clearRect(0,0,cvO.width,cvO.height); setFitSink({}); ui.journal=[];
   const g=drawPoster(ctx,cvO.width,cvO.height,'over'); const fit=fitSink; setFitSink(null); showFit(fit!); journalLayout(g); describePoster();
   const entries=ui.journal; ui.journal=null; setJournal(entries);
+  holeUnderQr(entries.find(e=>e.kind==='qr'));
   safeCheck(entries.filter(e=>!['map','illustration','plate','ornament','sky'].includes(e.kind)).map(e=>({k:e.kind,...e.bbox})),cvO.width,cvO.height); perf.end('reglage','aperçu');
   // Un texte peut déplacer la carte (dédicace passée sur deux lignes, ou revenue sur une) : son cadre est replacé
   // (comparaison en fraction de la hauteur : le canevas est arrondi au pixel, pas la taille CSS de l'affiche)
   const s=ui.slotCss, H=ui.posterCss.h, Hc=cvO.height;
   if(s && H && Hc && (Math.abs(g.map.h/Hc-s.h/H)>0.002 || Math.abs(g.map.y/Hc-s.y/H)>0.002)) layoutPreview(); }
+/** Code QR (#141) : le papier ne passe jamais sous le code, même à l'aperçu (calque de texture au-dessus) : le calque est évidé à son emprise */
+function holeUnderQr(q?: {bbox: {x1: number; y1: number; x2: number; y2: number}}){
+  if(!hasPaper() || (!q && !qrHole)) return;
+  if(!q && qrHole){ qrHole=false; drawTexture(); return; }
+  drawTexture(); qrHole=true; const k=cvT.width/cvO.width, b=q!.bbox;
+  cvT.getContext('2d')!.clearRect(Math.floor(b.x1*k),Math.floor(b.y1*k),Math.ceil((b.x2-b.x1)*k)+1,Math.ceil((b.y2-b.y1)*k)+1);
+}
+let qrHole=false;
 /** Texte de remplacement de l'aperçu (lecteurs d'écran) : gabarit, thème, orientation et textes affichés */
 function describePoster(){
   if(doc.kind!=='map'){ const txt=['title','subtitle'].map(textLine).filter(Boolean).join(', ');
@@ -232,6 +243,7 @@ function drawTexture(){
 // ---------- Composition complète (export et aperçu au mur) ----------
 /** Prépare une composition : polices, ciel, cartes MapLibre rendues (une par lieu) ; le reste se dessine avec composeInto, sur la page ou dans le Worker */
 async function prepareCompose(W: number,H: number,step: (msg: string)=>void=()=>{}){
+  if(doc.qr.content) await ensureQr();   // code QR (#141)
   step('Chargement des polices…'); await loadFonts(); const fontWarn=!fontsReady();
   const g=geom(doc,W,H); if(g.sky){ step('Chargement du ciel…'); await ensureSky(); }
   let warn=false; const imgs: HTMLCanvasElement[]=[];

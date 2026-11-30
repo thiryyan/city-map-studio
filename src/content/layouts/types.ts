@@ -55,7 +55,7 @@ export interface Traits {
   arc?: 'circle' | 'arch';
 }
 
-/** Emplacement permis pour le code QR (lot 2, #141) : une zone par orientation ; aucun gabarit n'en déclare avant le lot 2 */
+/** Emplacement permis pour le code QR (#141) : `x` et `y` (coin haut gauche du bloc) par orientation ; `q` et `qh` sont la largeur et la hauteur du bloc en pixels */
 export interface QrSlot { id: string; portrait: ZoneDef; landscape: ZoneDef }
 
 export interface LayoutDef {

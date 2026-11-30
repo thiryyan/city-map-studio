@@ -8,7 +8,7 @@ import {effect, signal} from '@preact/signals-core';
 import {emit} from '../core/events.js';
 import {toast} from '../core/dom.js';
 import {replaceState, revision, snapshotDoc} from '../core/doc/store.js';
-import {addItem, createSeries, moveItem, orderedItems, parseSeries, posterOf, removeItem, renameSeries, seriesFile, splitPoster, makeId, type Series} from '../core/doc/series.js';
+import {addItem, applyQrToAll, createSeries, moveItem, orderedItems, parseSeries, posterOf, removeItem, renameSeries, seriesFile, splitPoster, makeId, type Series} from '../core/doc/series.js';
 import {currentPoster, seriesHistory, setSeriesSlot, swapHistory} from '../storage/documents.js';
 import {deleteSeries, flushSeries, getSeries, listSeries, loadSeries, putSeries, putSeriesLater, type SeriesRecord} from '../storage/series.js';
 
@@ -99,6 +99,11 @@ export function removePlace(itemId: string): void {
   if (a.itemId === itemId) { const to = order[at > 0 ? at - 1 : 1]; active.value = {...a, itemId: to}; show(next, to); swapHistory(null); }
 }
 export function movePlace(itemId: string, delta: number): void { const s = seriesNow.peek(); if (s) change(moveItem(s, itemId, delta)); }
+/** « Appliquer à toute la Série » (#141, Q8) : le code QR de l'affiche ouverte devient celui de toutes les affiches de la Série */
+export function applyQrToSeries(): void {
+  const a = active.peek(), s = seriesNow.peek(); if (!a || !s) return;
+  change(applyQrToAll(s, a.itemId)); say(`Code QR appliqué aux ${s.items.length} affiches de la Série`);
+}
 export function renameCurrent(name: string): void { const s = seriesNow.peek(); if (s) change(renameSeries(s, name)); }
 /** Supprime une Série enregistrée (la quitte d'abord si elle est ouverte) */
 export async function removeSeries(id: string): Promise<void> {

@@ -5,7 +5,7 @@ import type {Geom, Rect} from './geo/geo.js';
 /** Moteur cartographique : état de la session (en mémoire : ni dans l'affiche, ni dans les préférences de l'appareil, #126) */
 export type Engine = 'maplibre' | 'file';
 /** Genre d'un élément du journal d'emprises : les douze genres de l'inspecteur, plus ceux que lit la zone de sécurité (mention des sources, légende des lieux, texte libre) */
-export type JournalKind = 'title' | 'subtitle' | 'dedication' | 'names' | 'date' | 'coords' | 'marker' | 'map' | 'illustration' | 'plate' | 'ornament' | 'sky' | 'attribution' | 'legend' | 'text';
+export type JournalKind = 'title' | 'subtitle' | 'dedication' | 'names' | 'date' | 'coords' | 'marker' | 'map' | 'illustration' | 'plate' | 'ornament' | 'sky' | 'attribution' | 'legend' | 'text' | 'qr';
 /** Élément relevé pendant le dessin de l'aperçu (src/render/layout-journal.ts) : boîte en px du canevas et section qui le règle (« étape.section ») */
 export interface JournalEntry { key: string; kind: JournalKind; bbox: {x1: number; y1: number; x2: number; y2: number}; section: string }
 /** Style des textes du mode Carte posé pendant le dessin du gabarit (src/render/illustration-text.ts : textStyle) */

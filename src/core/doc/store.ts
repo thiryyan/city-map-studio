@@ -11,9 +11,9 @@ import type {PosterDoc} from './schema.js';
 /** Nombre d'écritures depuis le démarrage (signal : un effet qui le lit est relancé à chaque écriture) */
 const revision = signal(0);
 /** Parties du document exposées en signals : un composant qui lit `parts.texts.value` n'est relancé que si les textes changent (#126) */
-const PARTS = ['places', 'texts', 'style', 'illustration', 'output'] as const;
+const PARTS = ['places', 'texts', 'style', 'illustration', 'qr', 'output'] as const;
 type Part = typeof PARTS[number];
-const serial: Record<Part, string> = {places: '', texts: '', style: '', illustration: '', output: ''};
+const serial: Record<Part, string> = {places: '', texts: '', style: '', illustration: '', qr: '', output: ''};
 const parts = Object.fromEntries(PARTS.map(k => [k, signal<PosterDoc[Part]>(undefined as never)])) as unknown as {[K in Part]: Signal<PosterDoc[K]>};
 /** Rafraîchit les signals des parties dont le contenu a changé (copie JSON : la valeur d'un signal ne change que si la partie change) */
 function syncParts() {

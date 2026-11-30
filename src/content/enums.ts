@@ -36,3 +36,11 @@ export const MOMENTS: readonly (readonly [string, string, string])[] = [['any', 
 export const SEASONS: readonly (readonly [string, string, string])[] = [['any', 'Au choix', 'any season'], ['spring', 'Printemps', 'spring'], ['summer', 'Été', 'summer'], ['autumn', 'Automne', 'autumn'], ['winter', 'Hiver', 'winter']];
 /** Ordre des lignes de texte (permutation complète) */
 export const LINE_KEYS = ['title', 'subtitle', 'coords', 'dedication', 'names', 'date'] as const;
+/** Code QR (#141) : nature du contenu, longueur permise, taille minimale lisible (mm de côté du symbole, sans la marge) */
+export const QR_KINDS = ['url', 'text'] as const;
+export const QR_MAX = 300, QR_CAPTION_MAX = 60, QR_MIN_MM = 20, QR_MAX_MM = 50, QR_DEFAULT_MM = 22;
+/** Emplacements du code : `auto` (premier emplacement libre), coins de la carte (`map-*`) ou de l'affiche (`page-*`, modes illustrés).
+ *  Un gabarit déclare ceux qu'il permet (src/content/layouts/, champ `qr`) ; un emplacement inconnu du gabarit courant vaut `auto`. */
+export const QR_POS = ['auto', 'map-br', 'map-bl', 'map-tr', 'map-tl', 'page-br', 'page-bl', 'page-tr', 'page-tl'] as const;
+export const QR_POS_LABELS: Record<string, string> = {auto: 'Automatique', 'map-br': 'Carte, en bas à droite', 'map-bl': 'Carte, en bas à gauche', 'map-tr': 'Carte, en haut à droite', 'map-tl': 'Carte, en haut à gauche',
+  'page-br': 'En bas à droite', 'page-bl': 'En bas à gauche', 'page-tr': 'En haut à droite', 'page-tl': 'En haut à gauche'};

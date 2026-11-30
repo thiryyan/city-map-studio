@@ -5,6 +5,7 @@ import {parseDoc} from '../../src/core/doc/poster-doc.js';
 import type {PosterDoc} from '../../src/core/doc/schema.js';
 import {loadFonts, registerFontFaces} from '../../src/render/fonts.js';
 import {composeInto} from '../../src/render/compose.js';
+import '../../src/render/poster-qr.js';   // code QR (#141) : chargé à la demande dans l'application, ici présent d'emblée
 import {parseOsm} from '../../src/map/engines.js';
 import osmJson from '../fixtures/osm.json';
 
@@ -14,6 +15,9 @@ export function sizeOf(doc: PosterDoc, short = 310): [number, number] {
   const f = FORMATS.find(x => x[0] === doc.output.format) || FORMATS[0], long = Math.round(short * f[3] / f[2]);
   return doc.output.orientation === 'landscape' ? [long, short] : [short, long];
 }
+/** Affiches à code QR (#141, documents v2 : tests/fixtures/qr/) : une par type d'affiche, ajoutées aux 58 références */
+const qrFixtures = import.meta.glob('../fixtures/qr/*.json', {eager: true, import: 'default'}) as Record<string, unknown>;
+export const qrDocs = (): [string, PosterDoc][] => Object.entries(qrFixtures).map(([path, json]) => [path.replace(/^.*\/|\.json$/g, ''), parseDoc(json)]);
 export const osm = parseOsm(osmJson as {elements: unknown[]});
 
 /** Documents v1 des 57 affiches de référence (tests/fixtures/docs-v1/, enregistrés avec la version 2.0.0), lus comme le fait l'application : parseDoc les convertit en v2 */
