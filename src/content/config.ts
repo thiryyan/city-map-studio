@@ -7,7 +7,7 @@
    MapLibre GL JS (BSD-3) · OpenFreeMap (données OSM ODbL, schéma © OpenMapTiles CC-BY 4.0) · Nominatim
    ========================================================================= */
 
-import {LAYOUT_DEFS} from './layouts/index.js';
+import {LAYOUT_LIST} from './layouts/index.js';
 
 // ---------- Constantes ----------
 // Formats d'impression : [clé, nom, petit côté, grand côté (mm)]. A4 et A3 ont le rapport √2 ; 50 × 70 cm, le rapport 7/5 ;
@@ -102,7 +102,7 @@ Object.assign(THEMES,{
 const THEME_CATS=[['','Tous'],['clair','Clairs'],['sombre','Sombres'],['couleur','Couleurs']];
 
 /** Gabarits : [identifiant, nom], dans l'ordre du registre (src/content/layouts/) */
-const LAYOUTS: [string, string][] = LAYOUT_DEFS.map(l => [l.id, l.name]);
+const LAYOUTS: [string, string][] = LAYOUT_LIST;
 const MARKERS = [['heart-geo','Cœur géo.'],['dot','Point'],['heart','Cœur'],['ring','Anneau'],['pin','Épingle'],['star','Étoile'],['house','Maison'],['rings','Alliances'],['anchor','Ancre'],['feet','Petits pieds']];
 // Papier : texture générée par le code (aucune image), appliquée à l'aperçu et à l'export
 const TEXTURES=[['none','Lisse'],['grain','Grain'],['watercolor','Aquarelle'],['kraft','Kraft'],['canvas','Toile'],['aged','Ancien']];

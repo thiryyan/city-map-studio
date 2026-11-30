@@ -13,6 +13,7 @@ import {Toggle} from './components/toggle.js';
 import {applyField} from './field.js';
 import {Colors12} from './look-pickers.js';
 import {panelScroll} from '../view/preview.js';
+import {traitsOf} from '../content/layouts/index.js';
 
 /** Balisage hébergé : rendu une seule fois, rempli par les modules existants */
 class Once extends Component<{children?: ComponentChildren}> { shouldComponentUpdate() { return false; } render() { return this.props.children; } }
@@ -66,7 +67,7 @@ function MapLook() {
   const st = parts.style.value, fx = st.effects, ly = st.layers, on = st.ornaments;
   revision.value;   // type d'affiche et composition
   const mix = doc.kind === 'map-illustration', cp = doc.illustration.mix?.compo, L = st.layout;
-  const ringHidden = mix ? cp !== 'medallion' : !['medallion', 'heart', 'arch'].includes(L);
+  const ringHidden = mix ? cp !== 'medallion' : !traitsOf(L).ring;
   const marginHidden = mix && cp !== 'vignette', formHidden = mix && cp !== 'medallion' && cp !== 'vignette';
   const hint = cp === 'medallion' ? 'Médaillon : trait autour de la forme de la carte.' : cp === 'vignette' ? 'Vignette : marge autour de la carte et de sa bande de texte.' : '';
   return <>

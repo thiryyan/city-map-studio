@@ -24,6 +24,7 @@ import {setField} from './field.js';
 import {LINE_NAMES} from './illustration-text.js';
 import {KindPicker} from './kind-picker.js';
 import {ExpressButton} from './express.js';
+import {PLAIN_LAYOUT, layoutName, traitsOf} from '../content/layouts/index.js';
 
 type Line = 'title' | 'subtitle' | 'dedication' | 'names' | 'date' | 'coords';
 
@@ -111,12 +112,12 @@ function Notes() {
   revision.value;
   const T = doc.style.typography, lay = doc.style.layout, name = (LAYOUTS.find(x => x[0] === lay) || [, lay])[1] as string, map = doc.kind === 'map';
   const out: preact.ComponentChildren[] = [];
-  const classic = () => setLayout('classic');
-  if (map && T.show.subtitle && ['souvenir', 'polaroid'].includes(lay))
-    out.push(<DepNote key="subtitle" text={`Le gabarit « ${name} » n'affiche pas le sous-titre.`} label="Passer au gabarit Cadre" onClick={classic} />);
-  if (map && T.show.title !== false && lay === 'typo')
+  const classic = () => setLayout(PLAIN_LAYOUT), traits = traitsOf(lay);
+  if (map && T.show.subtitle && traits.noSubtitle)
+    out.push(<DepNote key="subtitle" text={`Le gabarit « ${name} » n'affiche pas le sous-titre.`} label={`Passer au gabarit ${layoutName(PLAIN_LAYOUT)}`} onClick={classic} />);
+  if (map && T.show.title !== false && traits.letters)
     out.push(<DepNote key="typo" text="Sans effet avec le gabarit « Lettres » : le titre y prend toute la largeur." label="Passer au gabarit Cadre" onClick={classic} />);
-  if (T.lineOrder && map && ['souvenir', 'travel', 'diptych'].includes(lay))
+  if (T.lineOrder && map && traits.fixedOrder)
     out.push(<DepNote key="order" text={`Sans effet avec le gabarit « ${name} » : chaque ligne y a sa place.`} label="Passer au gabarit Cadre" onClick={classic} />);
   for (const k of LINE_KEYS) {
     const scale = (T.textScale as Record<string, number>)[k];

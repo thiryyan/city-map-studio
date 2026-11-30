@@ -18,6 +18,7 @@ import {doc, ui} from '../core/doc/state.js';
 import {PosterDoc} from '../core/doc/schema.js';
 import {cancelSave} from '../storage/documents.js';
 import {moreCounts, stepNotes} from './state.js';
+import {needsPlace2, needsSky} from '../content/layouts/index.js';
 // ---------- Réglages modifiés : pastilles, comptes et relecture (évolutions 5 et 7) ----------
 // Une seule table de parties : chacune dit quels réglages s'écartent des valeurs par défaut (DEFAULT_STATE ; pour les
 // couleurs, la palette du thème choisi) et sait les rétablir. Le lieu, le cadrage, les textes saisis, le type d'affiche, le
@@ -51,7 +52,7 @@ const changesPanel = (() => {
       s.style.markerSize!==D.style.markerSize && 'taille '+pct(s.style.markerSize), s.style.markerOpacity!==D.style.markerOpacity && 'opacité '+pct(s.style.markerOpacity*100),
       !!s.places.markerLabel && 'nom du lieu'],
       reset:o=>{ copy(o.style,['markerStyle','markerFill','markerSize','markerOpacity'],D.style); copy(o.places,['markerLabel'],D.places); }},
-    {id:'places', tab:'place', at:'h-places', sec:['more-place'], name:'Plusieurs lieux', on:s=>s.style.layout!=='diptych', items:s=>[
+    {id:'places', tab:'place', at:'h-places', sec:['more-place'], name:'Plusieurs lieux', on:s=>!needsPlace2(s.style.layout), items:s=>[
       s.places.markers2.length>0 && (s.places.markers2.length+1)+' lieux', s.places.numbered && 'numérotés', s.places.linkMarkers && 'reliés'],
       reset:o=>copy(o.places,['markers2','numbered','linkMarkers'],D.places)},
     {id:'route', tab:'place', at:'h-route', sec:['more-place'], name:'Itinéraire', items:s=>[
@@ -113,7 +114,7 @@ const changesPanel = (() => {
       reset:o=>{ for(const k of FX) o.style.effects[k]=D.style.effects[k]; o.style.focusRadius=D.style.focusRadius; }},
     {id:'orn', tab:'look', at:'h-orn', on:onMap, sec:['more-look'], name:'Ornements', items:s=>keysOf(D.style.ornaments).map(k=>s.style.ornaments[k]!==D.style.ornaments[k] && lab('style.ornaments.'+k)),
       reset:o=>copy(o.style,['ornaments'],D.style)},
-    {id:'sky', tab:'place', at:'h-sky', on:s=>onMap(s) && s.style.layout==='sky', sec:['more-place'], name:'Ciel du jour J', items:s=>[
+    {id:'sky', tab:'place', at:'h-sky', on:s=>onMap(s) && needsSky(s.style.layout), sec:['more-place'], name:'Ciel du jour J', items:s=>[
       !!s.places.sky.when && 'ciel du '+fmtWhen(s.places.sky.when), s.places.sky.tz!=='auto' && 'fuseau choisi',
       (['lines','grid','moon','planets','milky'] as const).some(k=>s.style.sky[k]!==D.style.sky[k]) && 'options du ciel'],
       reset:o=>{ copy(o.style,['sky'],D.style); copy(o.places,['sky'],D.places); }},

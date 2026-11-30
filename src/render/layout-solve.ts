@@ -25,13 +25,15 @@ export function solve(block: Pick<OrientDef, 'zones'> & Partial<Pick<OrientDef, 
   const sc: Scope = {W, H, U, m, land: land ? 1 : 0, ...params};
   const hook = block.ex && hooks[block.ex];
   if (hook) { let v: number | undefined; Object.defineProperty(sc, 'ex', {get: () => (v ??= hook(sc))}); }
+  /** Pose une zone dans la sortie et la portée ; `aux.stamp` range la zone dans l'objet `aux` (zones de décor) */
+  const put = (k: string, v: unknown) => { const seg = k.split('.'), last = seg.pop()!; let o = out; for (const x of seg) o = o[x] ??= {}; o[last] = v; sc[k.split('.')[0]] = out[k.split('.')[0]]; };
   for (const [k, v] of Object.entries(block.zones as Record<string, ZoneVal>)) {
     if (typeof v === 'string' || typeof v === 'number') sc[k] = evaluate(v, sc);   // variable
     else if (Array.isArray(v)) {   // liste : chaque élément voit les précédents (`rects.0.y`)
-      const list: unknown[] = []; sc[k] = out[k] = list;
+      const list: unknown[] = []; put(k, list);
       for (const e of v as readonly (ZoneDef | string | number)[]) list.push(typeof e === 'object' ? zoneOf(e, sc, {}) : evaluate(e, sc));
-    } else if ('same' in (v as object)) sc[k] = out[k] = sc[(v as {same: string}).same];   // même objet, autre nom
-    else { const z: Scope = {}; sc[k] = out[k] = z; zoneOf(v as ZoneDef, sc, z); }
+    } else if ('same' in (v as object)) put(k, sc[(v as {same: string}).same]);   // même objet, autre nom
+    else { const z: Scope = {}; put(k, z); zoneOf(v as ZoneDef, sc, z); }
   }
   for (const [path, e] of Object.entries(block.after || {})) {
     const seg = path.split('.'), last = seg.pop()!; let o: Scope = sc; for (const s of seg) o = o[s];

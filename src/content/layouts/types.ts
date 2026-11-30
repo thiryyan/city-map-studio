@@ -24,7 +24,7 @@ export interface OrientDef {
   ex?: 'foot' | 'cart';
   /** Corrections après les zones : `{'map.h': 'map.h - ex'}` */
   after?: Readonly<Record<string, string>>;
-  /** `map`, `sky`, `box`, `text`, `rects`, `title`, `labels`, `aux` (zones de décor) et les variables, dans l'ordre */
+  /** `map`, `sky`, `box`, `text`, `rects`, `title`, `labels`, `aux.<nom>` (zones de décor) et les variables, dans l'ordre */
   zones: Readonly<Record<string, ZoneVal>>;
 }
 
@@ -37,8 +37,8 @@ export interface Traits {
   ring?: boolean;
   /** Filets autour de la carte : `double` (deux filets), `hairline` (un filet fin), `faint` (un filet pâle, couleur du texte) */
   frame?: 'double' | 'hairline' | 'faint';
-  /** Lignes du cartouche : celles du cartouche courant (défaut) ou du Polaroid (dédicace en tête) */
-  rows?: 'polaroid';
+  /** Lignes du cartouche : celles du cartouche courant (défaut) ou celles d'une photo (dédicace en tête, lieu en petit) */
+  rows?: 'photo';
   /** Lignes du cartouche seules affichées */
   only?: readonly string[];
   /** Ordre des lignes quand l'utilisateur n'en a pas choisi un */

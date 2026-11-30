@@ -6,18 +6,19 @@ import {glyphs} from './poster-text.js';
 import {clipMap, placeCoordText, strokeShape, textLine, type Geom, type Rect} from '../core/geo/geo.js';
 import {doc, ui} from '../core/scene.js';
 import {geom} from './layout.js';
+import {layoutOf} from '../content/layouts/index.js';
 import {Ctx, GlyphFn, MapFn, MapView} from './poster-types.js';
 import {hexA, paint, setFoilCtx} from './poster-paint.js';
 import {CART_ROWS, POLA_ROWS, drawCartouche, drawRun, drawText, drawTravelText, fontKey, fontOf, fontStr, noteFit, souvenirFoot, tScale, textW} from './poster-text.js';
 import {drawSky} from './poster-sky.js';
+import {drawPostcard} from './poster-postcard.js';
 import {draw as drawIllus, drawMapTexts, drawMix} from './illustration-draw.js';
 import {mapMoved, textStyle} from './illustration-text.js';
 import {drawMarkers} from './poster-marker.js';
 import {attributionText, drawHalo, drawOrnaments} from './poster-ornaments.js';
 import {type TextFx} from '../core/ui-state.js';
-// ---------- Gabarit « Lettres » : le nom de la ville découpé dans la carte ----------
+// ---------- Trait « letters » (gabarit Lettres) : le nom de la ville découpé dans la carte ----------
 // La carte n'apparaît pleinement qu'à travers les lettres du titre ; ailleurs, un voile de papier la laisse deviner.
-const TYPO_ROWS=['subtitle','coords','dedication','names','date','legend'];
 const TYPO_VEIL=0.9;
 /** Lignes et taille des lettres : une ligne, ou un mot par ligne si les lettres y gagnent en taille */
 export function typoFit(ctx: Ctx, title: string, r: Rect){
@@ -68,9 +69,9 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
   if(pass==='all' && mapFn) g.places.forEach((p,i)=>{ ctx.save(); clipMap(ctx,p.rect); ctx.fillStyle=c.land; ctx.fillRect(p.rect.x,p.rect.y,p.rect.w,p.rect.h); mapFn(ctx,p.rect,p.view,i); ctx.restore(); });
   if(pass==='under') return g;
 
-  const lay=doc.style.layout;
+  const L=layoutOf(g.lay), T=L.traits, hand=(g.land ? L.landscape : L.portrait).paint;   // traits et dessin du gabarit (src/content/layouts/)
   // Fondu
-  if(lay==='fade'){
+  if(T.fade){
     const pc=hexA(c.paper);
     if(!g.land){
       let gr=ctx.createLinearGradient(0,r.h*0.62,0,r.h); gr.addColorStop(0,pc(0)); gr.addColorStop(1,pc(1));
@@ -89,7 +90,7 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
   }
   // Autour du repère et ornements, sous les repères
   if(doc.style.effects?.halo) for(const p of g.places){ ctx.save(); clipMap(ctx,p.rect); drawHalo(ctx,p.rect,p.view); ctx.restore(); }
-  if(lay==='typo') drawLetters(ctx,g);
+  if(T.letters) drawLetters(ctx,g);
   g.places.forEach((p,i: number)=>{ ctx.save(); clipMap(ctx,p.rect); drawOrnaments(ctx,p.rect,p.view,U,i===0); ctx.restore(); });
   // Repères (et itinéraires) de chaque vue
   for(const p of g.places){ ctx.save(); clipMap(ctx,p.rect); drawMarkers(ctx,p.rect,p.view,U,W,!!p.main); ctx.restore(); }
@@ -98,7 +99,7 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
   const mv=mapMoved();
   ui.textFx={...textStyle()} as TextFx;
   ui.textHide=new Set([...(mv.title?['title','subtitle']:[]),...(mv.foot?['dedication','names','date','coords']:[])]);
-  if(lay==='souvenir' && !g.land){
+  if(hand==='souvenir'){
     const yH=m+0.061*U, inner=W-2*m;
     const title=textLine('title'), date=textLine('date'), coords=textLine('coords'), hs=0.031*U;
     // En-tête : « Titre - Date », chaque partie à sa taille et dans sa police, sur une même ligne de base
@@ -123,30 +124,31 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
     } else if(names){
       drawText(ctx,names,m,yF-0.008*U,{size:P.ns*U,key:'names',italic:true,align:'left',color:c.text,maxW:P.inner*U});
     }
-  } else if(lay==='diptych'){
+  } else if(hand==='duo'){
     drawText(ctx,textLine('title'),W/2,g.title!.y,{size:0.06*U*tScale('title'),spacing:0.15,upper:true,role:'title',key:'title',align:'center',color:c.text,maxW:W-2*m});
     const views: MapView[]=[], A=doc.places.active||0; views[A]=doc.places; views[1-A]=doc.places.place2||doc.places;
     g.rects!.forEach((rc,i: number)=>{ ctx.strokeStyle=paint(c.frame); ctx.lineWidth=0.0018*U; ctx.strokeRect(rc.x,rc.y,rc.w,rc.h);
       const lab=textLine('label'+(i+1)), co=placeCoordText(views[i].marker);
       drawText(ctx,lab,rc.x,g.labels![i],{size:0.03*U*tScale('dedication'),italic:true,key:'label'+(i+1),align:'left',color:c.text,maxW:rc.w*(co?0.6:1)});
       if(doc.style.typography.show.coords!==false) drawText(ctx,co,rc.x+rc.w,g.labels![i],{size:0.015*U*tScale('coords'),spacing:0.08,align:'right',color:c.text,maxW:rc.w*(lab?0.38:1)}); });
-    drawCartouche(ctx,U,{...g.text!,rows:CART_ROWS,only:['subtitle','dedication','names','date']});
+    drawCartouche(ctx,U,{...g.text!,rows:CART_ROWS,only:T.only});
   } else if(g.box){
     drawTravelText(ctx,U,g.box);
   } else {
-    if(lay==='classic'){
+    if(T.frame==='double'){
       ctx.strokeStyle=paint(c.frame);
       ctx.lineWidth=0.0025*U; const o1=0.014*U; ctx.strokeRect(r.x-o1,r.y-o1,r.w+2*o1,r.h+2*o1);
       ctx.lineWidth=0.0009*U; const o2=0.006*U; ctx.strokeRect(r.x-o2,r.y-o2,r.w+2*o2,r.h+2*o2);
-    } else if(['medallion','heart','arch'].includes(lay) && doc.style.ring){
+    } else if(T.ring && doc.style.ring){
       ctx.strokeStyle=paint(c.frame); ctx.lineWidth=0.0022*U; strokeShape(ctx,r,0.014*U);
       ctx.lineWidth=0.0008*U; strokeShape(ctx,r,0.006*U);
-    } else if(lay==='polaroid'){
+    } else if(T.frame==='faint'){
       ctx.strokeStyle=hexA(c.text)(0.18); ctx.lineWidth=0.0012*U; ctx.strokeRect(r.x,r.y,r.w,r.h);
-    } else if(lay==='sky'){
+    } else if(T.frame==='hairline'){
       ctx.strokeStyle=paint(c.frame); ctx.lineWidth=0.0012*U; ctx.strokeRect(r.x,r.y,r.w,r.h);
     }
-    drawCartouche(ctx,U,{...g.text!,rows:lay==='polaroid'?POLA_ROWS:CART_ROWS,only:lay==='typo'?TYPO_ROWS:null});
+    if(hand==='postcard') drawPostcard(ctx,g);
+    drawCartouche(ctx,U,{...g.text!,rows:T.rows==='photo'?POLA_ROWS:CART_ROWS,only:T.only||null});
   }
   ui.textFx=null; ui.textHide=null;
   drawMapTexts(ctx,W,H,U,mv,g);

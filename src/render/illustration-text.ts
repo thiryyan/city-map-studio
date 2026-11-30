@@ -11,6 +11,7 @@ import {Align, BlockSpec, Ctx, LayoutLine, LayoutRule, Part, PlacedBlock, RawBlo
 import type {PosBag, TextStyle} from '../core/doc/schema.js';
 import type {Rect} from '../core/geo/geo.js';
 import {colOf, RowCol, rowOf, splitPos, third} from '../core/position.js';
+import {layoutName, traitsOf} from '../content/layouts/index.js';
 export {third};
 
 // ---------- Textes des modes illustrés : mise en page des deux blocs (titre, bas), commune au rendu, aux zones de prise et au prompt ----------
@@ -142,14 +143,14 @@ export const zoneOf=(k: string,s=doc): string=>s.kind==='map-illustration' ? ((s
 /** Forme de carte autour de laquelle le titre peut se courber (Arc) : cercle ou arche, sinon null */
 export function arcShape(s=doc){
   if(s.kind==='map-illustration') return s.illustration.mix.compo==='medallion' && ['circle','arch'].includes(s.illustration.mix.shape) ? s.illustration.mix.shape : null;
-  if(s.kind==='map') return ({medallion:'circle',arch:'arch'} as Record<string, string>)[s.style.layout]||null;
+  if(s.kind==='map') return traitsOf(s.style.layout).arc||null;
   return null;
 }
 /** Pourquoi une présentation est sans objet ici ('' : elle s'applique) */
 export function decoWhy(k: string, d: string, s=doc){
   if(!d || d==='plain') return '';
   if(k==='foot' && !(C.FOOT_DECOS as readonly string[]).includes(d)) return 'réservée au titre';
-  if(s.kind==='map' && !(mapMoved(s) as Record<string, boolean>)[k]) return s.style.layout==='typo' && k==='title' ? 'le titre forme la carte du gabarit Lettres'
+  if(s.kind==='map' && !(mapMoved(s) as Record<string, boolean>)[k]) return traitsOf(s.style.layout).letters && k==='title' ? `le titre forme la carte du gabarit ${layoutName(s.style.layout)}`
     : k==='title' ? 'le titre est dans le gabarit' : 'les lignes du bas sont dans le gabarit';
   if(s.kind==='map-illustration' && s.illustration.mix.compo==='vignette' && zoneOf(k,s)==='illustration') return 'la bande de la vignette garde le texte seul';
   if(d==='arc' && !arcShape(s)) return s.kind==='map' ? 'seulement avec les gabarits Médaillon et Arche' : 'seulement autour d’un médaillon rond ou en arche';
@@ -264,7 +265,7 @@ export function textLayout(ctx: Ctx, W: number, H: number, U: number, over: Part
 /** Mode Carte (#75) : blocs sortis du gabarit (une des 9 positions, ou glissés). Gabarit Lettres : le titre forme la carte. */
 export function mapMoved(s=doc): Record<string, boolean> {
   const P=s.style.typography.illusText.map;
-  return {title:s.style.layout!=='typo' && (!!P.free || P.pos!=='auto'), foot:!!P.ffree || P.fpos!=='auto'};
+  return {title:!traitsOf(s.style.layout).letters && (!!P.free || P.pos!=='auto'), foot:!!P.ffree || P.fpos!=='auto'};
 }
 /** Style des textes résolu pour le type d'affiche (#74) : les valeurs 'auto' prennent celle du mode.
  *  vint : titre Vintage ; color : lettres ; shadow, outline : '' = aucun ; off : décalage de l'ombre. */

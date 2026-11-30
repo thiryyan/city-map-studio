@@ -29,6 +29,7 @@ import {setZoom} from './panel.js';
 import {MarkerCards, MarkerColors} from './look-pickers.js';
 import {MarkerCommands, PlaceSearch} from './place-search.js';
 import {PlacesList, RouteImport} from './route-panel.js';
+import {DEFAULT_LAYOUT, layoutName, needsPlace2, needsSky} from '../content/layouts/index.js';
 
 /** Balisage hébergé : rendu une seule fois ; les modules impératifs y écrivent par identifiant, sans que Preact y touche */
 
@@ -75,7 +76,7 @@ function Meeting() {
 /** Lieu édité (gabarit Deux lieux) */
 function EditedPlace() {
   const active = parts.places.value.active || 0;
-  return <div id="place-box" hidden={parts.style.value.layout !== 'diptych'}>
+  return <div id="place-box" hidden={!needsPlace2(parts.style.value.layout)}>
     <h3>Lieu édité</h3>
     <Segmented id="place-seg" label="Lieu édité" value={String(active) as '0' | '1'} onChange={v => setActivePlace(+v)} options={[{value: '0', label: 'Lieu 1'}, {value: '1', label: 'Lieu 2'}]} />
     <p class="hint">Gabarit « Deux lieux » : la recherche, le repère et le cadrage s'appliquent au lieu choisi. Touchez aussi l'autre carte de l'affiche pour passer d'un lieu à l'autre.</p>
@@ -90,12 +91,12 @@ function DepNote({text, label, onClick}: {text: string; label: string; onClick: 
 /** Itinéraire importé : affichage, style du tracé, cadrage, retrait */
 function RouteBox() {
   const route = parts.places.value.route, rs = parts.style.value.routeStyle, shown = route?.show !== false;
-  const note = parts.style.value.layout === 'diptych' && !!route?.pts?.length && shown;
+  const note = needsPlace2(parts.style.value.layout) && !!route?.pts?.length && shown;
   return <div id="route-box" hidden={!route}>
     <p class="hint" id="route-info">{route ? `${route.name || 'Itinéraire'} · ${route.pts.length} points` : ''}</p>
     <Toggle id="route-show" label="Afficher l'itinéraire" checked={shown}
       onChange={v => { if (doc.places.route) { update(s => (s.places.route!.show = v)); changed(); } }} />
-    {note && <DepNote text="Le gabarit « Deux lieux » n'affiche pas l'itinéraire." label="Passer au gabarit Souvenir" onClick={() => setLayout('souvenir')} />}
+    {note && <DepNote text="Le gabarit « Deux lieux » n'affiche pas l'itinéraire." label={`Passer au gabarit ${layoutName(DEFAULT_LAYOUT)}`} onClick={() => setLayout(DEFAULT_LAYOUT)} />}
     {shown && <>
       <Segmented id="routeColor" label="Couleur de l'itinéraire" value={rs.color} onChange={v => { update(s => (s.style.routeStyle.color = v)); changed(); }}
         options={[{value: 'marker', label: 'Couleur du repère'}, {value: 'road-major', label: 'Rues'}, {value: 'frame', label: 'Filets'}]} />
@@ -112,7 +113,7 @@ function RouteBox() {
 function SkyBox() {
   const sky = parts.places.value.sky, opt = parts.style.value.sky as Record<string, boolean>;
   const skyField = (k: string, v: boolean) => { update(s => { (s.style.sky as Record<string, boolean>)[k] = v; }); drawUnder(); saveState(); };
-  return <div class="layoutonly"><div id="sky-box" hidden={parts.style.value.layout !== 'sky'}>
+  return <div class="layoutonly"><div id="sky-box" hidden={!needsSky(parts.style.value.layout)}>
     <h3 id="h-sky">Ciel du jour J</h3>
     <p class="hint">Les étoiles visibles au-dessus du repère, à la date et à l'heure choisies.</p>
     <label class="f" for="sky-when">Date et heure (heure locale du lieu)</label>
@@ -129,9 +130,9 @@ function SkyBox() {
 
 /** Plusieurs lieux : numérotation et liaison, seulement avec au moins deux lieux sur une même carte */
 function MultiToggles() {
-  const pl = parts.places.value, extras = (pl.markers2 || []).length > 0 && parts.style.value.layout !== 'diptych';
+  const pl = parts.places.value, extras = (pl.markers2 || []).length > 0 && !needsPlace2(parts.style.value.layout);
   return <>
-    <p class="hint" id="places-hint" hidden={parts.style.value.layout !== 'diptych'}>Le gabarit « Deux lieux » n'affiche qu'un repère par carte.</p>
+    <p class="hint" id="places-hint" hidden={!needsPlace2(parts.style.value.layout)}>Le gabarit « Deux lieux » n'affiche qu'un repère par carte.</p>
     {extras && <>
       <Toggle dataK="places.numbered" label="Numéroter les lieux (légende sous la carte)" checked={!!pl.numbered} onChange={v => setField('places.numbered', v)} />
       <Toggle dataK="places.linkMarkers" label="Relier les lieux par un trait" checked={!!pl.linkMarkers} onChange={v => setField('places.linkMarkers', v)} />
@@ -165,7 +166,7 @@ export function StepPlace() {
         <MultiToggles />
         <PlacesList />
       </div>
-      <div id="labels-box" hidden={st.layout !== 'diptych'}>
+      <div id="labels-box" hidden={!needsPlace2(st.layout)}>
         <p class="sublbl">Deux lieux</p>
         <label class="f" for="label1-in">Légende du lieu 1</label><input type="text" id="label1-in" data-k="texts.label1" value={parts.texts.value.label1} onInput={e => setField('texts.label1', (e.currentTarget as HTMLInputElement).value)} />
         <label class="f" for="label2-in">Légende du lieu 2</label><input type="text" id="label2-in" data-k="texts.label2" value={parts.texts.value.label2} onInput={e => setField('texts.label2', (e.currentTarget as HTMLInputElement).value)} />
