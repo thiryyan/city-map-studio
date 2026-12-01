@@ -17,10 +17,10 @@
  * doit figurer dans APP (tests/pwa.py).
  */
 'use strict';
-const VERSION = '2.2.0-alpha.3+c52cb3c';   // remplacée au build (scripts/build.mjs) : <version de package.json>+<empreinte> (SemVer)
+const VERSION = '2.2.0-alpha.4+aef84d8';   // remplacée au build (scripts/build.mjs) : <version de package.json>+<empreinte> (SemVer)
 // Cache propre à ce dossier : une autre copie de l'application sur la même origine ne touche pas à ses fichiers
 const SCOPE = new URL(self.registration.scope).pathname, CACHE = `${VERSION}@${SCOPE}`;
-const APP = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'css/app.f29a534d6c.css', 'js/app.FTBDVRA2.js', 'js/chunk.VR6QHTPM.js', 'js/chunk.CGRZUSEL.js', 'js/chunk.7QWTKQ4W.js', 'js/chunk.PH2W5CEZ.js', 'js/chunk.BX26WWUA.js', 'js/chunk.E3GDHS2C.js', 'js/chunk.CYYQGD5X.js', 'js/chunk.PYGP6FCX.js', 'js/chunk.43PQ5CLR.js', 'js/chunk.DD7EP242.js', 'js/chunk.A524JTYQ.js', 'js/chunk.GH6OME53.js', 'js/render.worker.1552b01a69.js', 'lib/maplibre-gl.js', 'lib/maplibre-gl.css', 'lib/fonts/fonts.css'];
+const APP = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'css/app.f29a534d6c.css', 'js/app.XXRKTL7I.js', 'js/chunk.H654FN4W.js', 'js/chunk.KJC64XA5.js', 'js/chunk.EGMEW7R7.js', 'js/chunk.RKA4BBNA.js', 'js/chunk.X7ESEL55.js', 'js/chunk.NRL2V547.js', 'js/chunk.XPTNHWT3.js', 'js/chunk.6CSCB6SF.js', 'js/chunk.AARLGL45.js', 'js/chunk.ZNEG4VAD.js', 'js/chunk.AK5HRPMA.js', 'js/chunk.OXRGQSCD.js', 'js/chunk.VPZ7BWOI.js', 'js/render.worker.43c067da70.js', 'lib/maplibre-gl.js', 'lib/maplibre-gl.css', 'lib/fonts/fonts.css'];
 
 self.addEventListener('install', e => {
   // Pas de skipWaiting() ici : à la première installation, le worker s'active seul (aucun autre en place) ;
