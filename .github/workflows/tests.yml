@@ -53,7 +53,7 @@ jobs:
         run: npm run coverage
       # Playwright : les parcours mobiles, les captures du panneau (dès que leurs références sont committées) et le garde-fou CSP, sur dist/
       - name: Parcours de bout en bout
-        run: npm run test:e2e
+        run: npm run test:e2e:core
       # Tendance de performance (#150) : le parcours 15 écrit perf-report/essais-ci.json ; comparaison à tests/perf/baseline.json, INFORMATIVE
       # (annotation et résumé du job au-delà de +30 %, jamais d'échec) ; le rapport est publié en artefact, réussite ou échec
       - name: Tendance de performance (informative)
@@ -77,6 +77,36 @@ jobs:
             playwright-report/
             tests/browser/refs/actual/
             tests/browser/refs-gpu/actual/
+          if-no-files-found: ignore
+
+  # Audit IVV en parallèle de `e2e` (#150) : axe-core (4 étapes × 3 types, fenêtres), réglages dépendants, zone de sécurité.
+  # Un job à part garde `e2e` sous 3 min ; les deux tournent en même temps, la durée totale ne change pas.
+  ivv:
+    if: github.event.action != 'closed' && !inputs.refs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Dépendances
+        run: npm ci --no-audit --no-fund
+      - name: Construction
+        run: npm run build
+      - name: Parcours IVV (axe-core, réglages dépendants, zone de sécurité)
+        run: npm run test:e2e:ivv
+      - name: Captures d'écran (en cas d'échec)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-ivv
+          path: |
+            test-results/
+            playwright-report/
           if-no-files-found: ignore
 
   # Régénération des affiches de référence et des captures du panneau dans la même image que les tests (lancement manuel, option « refs ») :
@@ -140,11 +170,11 @@ jobs:
           fi
 
   publish:
-    needs: e2e
+    needs: [e2e, ivv]
     # Tests réussis, ou pull request fermée ; jamais pour une pull request venue d'un fork (pas de droit d'écriture)
     if: >-
       always() &&
-      (needs.e2e.result == 'success' || (github.event.action == 'closed' && needs.e2e.result == 'skipped')) &&
+      ((needs.e2e.result == 'success' && needs.ivv.result == 'success') || (github.event.action == 'closed' && needs.e2e.result == 'skipped' && needs.ivv.result == 'skipped')) &&
       (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
