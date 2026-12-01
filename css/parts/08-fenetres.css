@@ -1,0 +1,37 @@
+/* Fenêtres et notifications — bandeau d'action, fenêtres modales (<dialog>), notification, attente, aperçu au mur */
+
+/* Bandeau d'action (zone modifiée, carte indisponible) : en tête du panneau, il ne masque plus l'affiche */
+.banner{flex:none;display:none;align-items:center;gap:10px;background:#2a2418;border-bottom:1px solid #8a6a2a;padding:4px 10px 4px 14px;font-size:.875rem}
+.banner.show{display:flex}
+.banner span{flex:1;min-width:0}
+
+/* Fenêtres modales : <dialog> ouvert par showModal() (focus retenu, Échap, arrière-plan inerte) ; la variante « feuille » (dialog.sheet : À propos, accord préalable) s'ouvre en bas d'écran sur fond assombri */
+dialog.modal{position:fixed;inset:0;z-index:95;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:20px;border:0;background:transparent;color:var(--txt);display:none;align-items:center;justify-content:center;overflow:hidden}
+dialog.modal[open]{display:flex}
+dialog.modal::backdrop{background:#000b}
+dialog.sheet{padding:0;align-items:flex-end}
+dialog.sheet::backdrop{background:#000a}
+#mockup{padding:14px}
+#mockup::backdrop{background:#000c}
+dialog.sheet .box{width:min(480px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;padding:18px 18px calc(16px + var(--sab));box-shadow:0 -12px 40px #000a;font-size:.9375rem;line-height:1.45}
+@media (min-width:600px){dialog.sheet{align-items:center}dialog.sheet .box{border-radius:16px;border-bottom:1px solid var(--line)}}
+dialog.sheet h2{margin:0 0 8px;font-size:1.0625rem}
+dialog.sheet p{margin:0 0 10px;color:var(--txt)}
+dialog.sheet .row .btn{flex:1 1 140px}
+#toast{position:fixed;left:50%;bottom:calc(var(--sheetH,0px) + 14px);transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;background:#2b2b31;border:1px solid var(--line);padding:10px 14px;border-radius:10px;z-index:100;max-width:90vw;font-size:.875rem;pointer-events:none;box-shadow:0 6px 20px #0008}
+@media (min-width:900px), (orientation:landscape) and (min-width:560px){#toast{bottom:24px;left:calc(50% + min(200px,23vw))}}
+body:has(#app.clean) #toast{left:50%}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#toast.err{border-color:var(--danger)}
+#toast.act{pointer-events:auto}
+#toast button{margin-left:12px;padding:4px 10px;border:1px solid var(--acc);border-radius:6px;background:none;color:var(--acc);font:inherit;font-weight:600;cursor:pointer}
+
+/* Sliders du panneau : le défilement vertical reste au panneau (cf. installSliderGuard, src/ui/slider-guard.ts) */
+#panel input[type=range]{touch-action:pan-y}
+#busy{position:fixed;inset:0;background:#000b;z-index:90;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:20px}
+#busy.show{display:flex}
+.spin{width:38px;height:38px;border:3px solid #fff3;border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#mockup .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;max-width:560px;width:100%;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+#mock-cv{display:block;max-width:100%;max-height:56dvh;width:auto;height:auto;align-self:center;border-radius:8px}
+#mockup .row .btn{flex:1}

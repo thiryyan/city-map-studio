@@ -1,0 +1,36 @@
+/* Étapes — titres de section, étape suivante, notes, proposition d'ambiance, liste des réglages modifiés */
+
+/* Parcours guidé */
+.btn.next{width:100%;margin-top:22px;justify-content:space-between;padding:12px 16px;color:var(--acc2);border-color:#5a4a2a;background:#241f17}
+.btn.next.pri2{background:var(--acc);border-color:var(--acc);color:#141414;font-weight:600}
+
+/* Titres de section des étapes (h2.sec) et bouton d'export */
+h2.sec{font-size:.9375rem;font-weight:600;letter-spacing:.02em;margin:26px 0 4px;padding-top:14px;border-top:1px solid var(--line);color:var(--txt)}
+.tab>h2.sec:first-child{margin-top:4px;padding-top:0;border-top:0}
+
+/* Réglage activé mais empêché par un autre choix (#58) : une ligne d'explication et le bouton qui fait la bascule */
+.depnote{margin:-2px 0 8px;font-size:.8125rem;line-height:1.35;color:var(--mut);display:flex;flex-wrap:wrap;align-items:center;column-gap:4px}
+.depnote .lnk{color:var(--txt)}
+
+/* Proposition d'ambiance du premier lancement (#59) : en tête des réglages, sans bloquer l'affiche */
+.welstrip{margin:0 0 12px;padding:10px 12px 4px;border:1px solid #8a6a2a;border-radius:12px;background:#2a2418}
+.welhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.welhead h2{margin:0;font-size:1rem;font-weight:600}
+.welstrip .hint{margin:4px 0 8px}
+.changes{list-style:none;margin:8px 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}
+.changes li{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.changes .cg{flex:1 1 60%;min-width:0;display:flex;flex-direction:column;gap:1px}
+.changes .cg b{font-size:.875rem}
+.changes .cg small{color:var(--mut);font-size:.8125rem}
+.changes .ctab{color:var(--acc2);font-size:.75rem;font-weight:600}
+.changes .acts{display:flex;gap:4px}
+
+/* Quatre étapes (lot 2 H2, #126) */
+#stepbar{display:contents}
+h2.step-head small{display:block;color:var(--mut);font-weight:400;font-size:.8125rem;letter-spacing:0}
+.nextstep:empty{display:none}
+.aboutlink{display:flex;justify-content:center;padding:6px 0 18px}
+.block{margin:0}
+#story-root>h2.sec:first-child,#place-root>h2.sec:first-child,#object-root>h2.sec:first-child{margin-top:4px;padding-top:0;border-top:0}
+.kindnote{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:2px 0 10px;font-size:.8125rem;color:var(--mut)}
+.kindnote b{color:var(--txt)}

@@ -1,0 +1,10 @@
+/* Utilitaires — aucun style en ligne dans le HTML (compatible avec la politique de sécurité du contenu) */
+.wide{width:100%}
+.nw{white-space:nowrap}
+.mt6{margin-top:6px}
+.mt8{margin-top:8px}
+.mt10{margin-top:10px}
+.row.end{justify-content:flex-end;margin-top:-6px}
+#m-color{width:48px;height:44px;border:1px solid var(--line);border-radius:8px;background:none;padding:0}
+#btn-ui-larger{font-size:1.15em}
+.diag .note{margin-top:6px}

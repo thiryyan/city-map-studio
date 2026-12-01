@@ -1,0 +1,12 @@
+/* Séries (#127) — rappel de la série, liste des affiches, progression */
+.series-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 12px;background:#2a2418;border-bottom:1px solid var(--acc);font-size:.8125rem}
+.series-bar-t{flex:1 1 140px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.series-notice{flex:1 0 100%;margin:0;padding:4px 0 2px;color:var(--acc2)}
+.series-items{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.sitem{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.sitem .vthumb{width:100%}
+.sitem.on .vthumb{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.sname{font-size:.8125rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sname small{color:var(--mut)}
+.sbtns{display:flex;gap:4px;flex-wrap:wrap}
+.series-progress progress{width:100%;height:8px;margin:4px 0}

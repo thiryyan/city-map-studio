@@ -113,7 +113,7 @@ Réglages Playwright (`playwright.config.ts`) : `forbidOnly` en CI, **1 relance*
 
 ### 2.5. Captures du panneau
 
-Parcours 16 : 28 captures, **tolérance nulle**, à 412 × 892 et en deux colonnes : les quatre étapes en mode Carte (sections repliées puis dépliées), la section Illustration en Carte + illustration, L'allure en mode Illustration, Modifier, « À propos et dépannage ». L'aperçu, les canevas et la galerie de Variantes sont masqués (déjà couverts par les références). Comme les références, elles ne valent que pour le Chromium de l'image Docker. **C'est le filet de toute modification de `css/app.css`.**
+Parcours 16 : 28 captures, **tolérance nulle**, à 412 × 892 et en deux colonnes : les quatre étapes en mode Carte (sections repliées puis dépliées), la section Illustration en Carte + illustration, L'allure en mode Illustration, Modifier, « À propos et dépannage ». L'aperçu, les canevas et la galerie de Variantes sont masqués (déjà couverts par les références). Comme les références, elles ne valent que pour le Chromium de l'image Docker. **C'est le filet de toute modification de `css/app.css` et de `css/parts/`.**
 
 ### 2.6. Validation sur appareil
 
@@ -298,7 +298,7 @@ flowchart TD
 | Nouvelle entrée de catalogue (thème, ambiance, format) | `catalog.test.ts` seulement | Aucun |
 | Modification du rendu existant | Aucun test nouveau ; écart déclaré | Références régénérées et relues |
 | Nouvelle section ou commande d'interface | Parcours existant étendu ou nouveau parcours ; nom accessible (parcours 11) ; inspecteur si l'élément est sur l'affiche (parcours 12) ; inventaire de l'interface | Captures du panneau régénérées |
-| Modification de `css/app.css` | Aucun test nouveau | Captures identiques (refonte) ou régénérées (changement voulu) |
+| Modification de `css/app.css` ou de `css/parts/` | Aucun test nouveau | Captures identiques (refonte) ou régénérées (changement voulu) |
 | Nouveau module chargé à la demande | `site.test.ts` (absent du démarrage, présent dans `APP`) ; parcours qui le charge | Budgets de poids |
 | Nouveau service réseau | `connect-src` (`site.test.ts`) ; `needConsent()` ; parcours qui vérifie qu'aucune requête ne part avant l'accord ; réponses simulées | — |
 | Nouvelle fonction d'IA externe | Prompt pur (taille, vocabulaire) ; lecture : fixtures propres, bavardes, tronquées, hostiles, hors vocabulaire ; invariants (§ 3) ; parcours | Fixtures `describe/` ou équivalent |
