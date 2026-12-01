@@ -1,8 +1,8 @@
 /* City Map Studio — Itinéraire préparé avec une IA externe (issue #85), espace routeModule.
  * Module ES (#102), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs).
  *
- * Comme pour l'illustration : l'application rédige le prompt (buildRoutePrompt), l'utilisateur le colle dans son IA (Claude, ChatGPT,
- * Gemini…) et ramène le GPX, en fichier ou collé tel quel (extractGpx tolère les phrases et les clôtures de code autour).
+ * Comme pour l'illustration : l'application rédige le prompt (buildRoutePrompt), l'utilisateur le colle dans son IA
+ * et ramène le GPX, en fichier ou collé tel quel (extractGpx tolère les phrases et les clôtures de code autour).
  * Aucun appel réseau : la CSP est inchangée. Après import, un contrôle de vraisemblance (routeChecks) signale un tracé loin
  * du lieu de l'affiche ou fait de longs tronçons rectilignes (étapes reliées en ligne droite).
  * Fonctions pures testées sans navigateur : tests/unit/route.test.mjs.

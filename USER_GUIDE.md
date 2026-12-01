@@ -363,7 +363,7 @@ Un texte sans GPX est signalé et ne change rien à l'affiche.
 **Pas de fichier GPX ? Préparer l'itinéraire avec une IA.** Ouvrez cette section, choisissez le type de parcours
 (balade à pied, vélo, voiture / road trip, plusieurs villes), cochez les lieux de l'affiche à reprendre comme étapes,
 décrivez les autres (« Pont des Arts, puis le Marais, dîner rue… »), puis aller simple ou boucle, et la langue.
-**Copiez le prompt**, collez-le dans Claude, ChatGPT ou Gemini : l'IA propose les étapes, vous les validez, puis elle livre
+**Copiez le prompt**, collez-le dans votre IA : l'IA propose les étapes, vous les validez, puis elle livre
 le GPX. Copiez sa réponse et touchez **Coller le GPX**.
 
 Les tracés des IA restent approximatifs. Après l'import, l'application signale un tracé loin du lieu de l'affiche
@@ -599,7 +599,7 @@ En tête de l'étape **L'allure**, la section **Variantes** montre neuf affiches
 ### 7.0.1. Décrire en mots
 
 Sous les Variantes, la section repliable **Décrire en mots** change l'allure de l'affiche d'après une phrase. L'intelligence
-artificielle reste **la vôtre** (Claude, ChatGPT, Gemini…) : l'application rédige la demande, vous la lui transmettez, puis vous
+artificielle reste **la vôtre** : l'application rédige la demande, vous la lui transmettez, puis vous
 rapportez sa réponse.
 
 1. **Votre demande** : écrivez l'allure voulue (« plus chaleureuse, style années 50 », 400 caractères au plus).
@@ -786,7 +786,7 @@ cartouche, dessous. Un titre court (Paris, Lyon, Nice) donne les lettres les plu
 
 ### 9.1. Le principe
 
-L'application **ne génère pas d'image**. Elle rédige un **prompt** pour l'IA de votre choix (Claude, ChatGPT, Gemini…).
+L'application **ne génère pas d'image**. Elle rédige un **prompt** pour l'IA de votre choix.
 L'IA livre une illustration de la ville sans aucun texte ; vous l'importez, l'application la cadre, la retouche et
 pose le titre avec de vraies polices. Aucune clé, aucun service tiers : le mode Illustration n'envoie aucune requête.
 

@@ -51,7 +51,7 @@ export function RouteImport() {
     setText(t.slice(0, 2e6)); if (routeModule.importGpxText(t, true)) setText('');
   };
   const copy = async () => {
-    const ok = 'Prompt copié : collez-le dans Claude, ChatGPT ou Gemini, puis rapportez le GPX';
+    const ok = 'Prompt copié : collez-le dans votre IA, puis rapportez le GPX';
     try { await navigator.clipboard.writeText(prompt); toast(ok); }
     catch (_) { const o = document.getElementById('route-prompt-out') as HTMLTextAreaElement; o.focus(); o.select(); let done = false; try { done = document.execCommand('copy'); } catch (__) { /* refusé */ }
       toast(done ? ok : 'Copie refusée par le navigateur : le prompt est sélectionné, copiez-le (Ctrl + C)', !done); }
@@ -67,7 +67,7 @@ export function RouteImport() {
     <p class="hint" id="route-warn" role="status" hidden={!warn}>{warn}</p>
     <details class="adv" id="route-ai" open={open} onToggle={e => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
       <summary><span>Préparer l'itinéraire avec une IA</span><small>pas de GPX ? décrivez les étapes</small></summary>
-      <p class="hint">L'application rédige le prompt ; collez-le dans Claude, ChatGPT ou Gemini, validez les étapes, puis rapportez le GPX (Coller le GPX).</p>
+      <p class="hint">L'application rédige le prompt ; collez-le dans votre IA, validez les étapes, puis rapportez le GPX (Coller le GPX).</p>
       <h3>Type de parcours</h3>
       <Segmented id="rp-kind" wrap label="Type de parcours" value={P.kind} onChange={v => setP('kind', v)} options={routeModule.KIND_NAMES.map(([value, label]) => ({value: value as 'walk', label}))} />
       <h3>Étapes</h3>

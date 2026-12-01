@@ -940,5 +940,165 @@
    "ok": false,
    "error": "Le bloc JSON de la réponse est invalide "
   }
+ },
+ {
+  "file": "chatgpt-13-reelle-sixties.txt",
+  "source": "chatgpt",
+  "kind": "map",
+  "note": "réponse réelle du 01/12/2026 (porte 4), collée telle quelle : « plus chaleureuse, style années 60 »",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "theme",
+      "colors",
+      "stroke",
+      "texture",
+      "markerSize",
+      "typography"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    },
+    {
+     "patch": [
+      "theme",
+      "colors",
+      "stroke",
+      "texture",
+      "markerStyle",
+      "markerSize",
+      "typography"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    },
+    {
+     "patch": [
+      "theme",
+      "colors",
+      "stroke",
+      "texture",
+      "effects",
+      "markerSize",
+      "typography"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "claude-01-reelle-sixties.txt",
+  "source": "claude",
+  "kind": "map",
+  "note": "réponse réelle du 01/12/2026 (porte 4), collée telle quelle : « plus chaleureuse, style années 60 »",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "theme",
+      "colors",
+      "texture",
+      "markerStyle",
+      "markerSize",
+      "typography"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    },
+    {
+     "patch": [
+      "colors",
+      "texture",
+      "effects",
+      "typography"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    },
+    {
+     "patch": [
+      "layout",
+      "theme",
+      "colors",
+      "texture",
+      "effects",
+      "ornaments",
+      "typography"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
+ },
+ {
+  "file": "gemini-15-reelle-sixties.txt",
+  "source": "gemini",
+  "kind": "map",
+  "note": "réponse réelle du 01/12/2026 (porte 4), collée telle quelle : « plus chaleureuse, style années 60 »",
+  "expect": {
+   "ok": true,
+   "notes": 0,
+   "proposals": [
+    {
+     "patch": [
+      "theme",
+      "colors",
+      "texture",
+      "effects",
+      "typography"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    },
+    {
+     "patch": [
+      "layout",
+      "theme",
+      "colors",
+      "effects",
+      "markerStyle"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    },
+    {
+     "patch": [
+      "theme",
+      "colors",
+      "texture",
+      "effects",
+      "typography"
+     ],
+     "texts": [],
+     "ignored": 0,
+     "notes": 0,
+     "empty": false
+    }
+   ]
+  }
  }
 ]
