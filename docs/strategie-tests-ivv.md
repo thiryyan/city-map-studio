@@ -1,0 +1,462 @@
+# City Map Studio — Stratégie de test et plan d'IVV
+
+> **Baseline** : version `2.2.0-alpha.4`, état au 01/12/2026 : 597 tests Node (28 fichiers), 10 fichiers de tests en navigateur dont 61 affiches de référence et le décodage indépendant des codes QR, 50 tests Playwright (19 fichiers) dont 28 captures du panneau, typage strict et garde-fous du site. Tout passe en CI en moins de 10 minutes.
+> **Objet** : dire **comment l'application est vérifiée et validée**, ce qui est automatique, ce qui ne l'est pas encore et pourquoi, et **quel flux suivre avant, pendant et après chaque évolution**.
+> **Documents liés** : [dossier technique](dossier-technique.md) (ce qui est vérifié), [`CONTRIBUTING.md`](../CONTRIBUTING.md) (commandes et règles de code).
+
+---
+
+## 1. Objectifs et principes
+
+**Objectif** : qu'une pull request verte en CI soit publiable sans vérification manuelle, et que la validation humaine se limite à ce qu'aucune machine ne peut juger (toucher réel, impression, scan, réponses réelles d'IA, appareil de référence).
+
+| # | Principe | Ce qu'il implique |
+| :--- | :--- | :--- |
+| P1 | **La CI est le seul juge** | Un test qui ne tourne pas en CI n'existe pas. Aucune référence d'image n'est produite hors de l'image Docker de la CI |
+| P2 | **Automatique d'abord** | Toute vérification répétable est automatisée ; une vérification manuelle est l'exception, justifiée et listée (§ 10) |
+| P3 | **L'oracle avant le code** | Avant d'écrire une évolution, on choisit comment son résultat sera jugé (§ 3) et on écrit ou adapte le test |
+| P4 | **Le bon étage** | Chaque vérification au plus bas étage possible : une fonction pure sous Node, le rendu en navigateur, un parcours seulement pour ce qui traverse l'interface (§ 2.7) |
+| P5 | **Rendu au pixel près** | Une refonte ne change aucun pixel ; un changement visuel voulu est **déclaré**, régénéré en CI et **relu** dans la PR |
+| P6 | **Déterministe** | Ni réseau tiers, ni horloge, ni hasard non maîtrisé dans un test ; navigateur, polices et données figés |
+| P7 | **Un test par défaut corrigé** | Toute anomalie corrigée laisse un test qui l'aurait détectée |
+| P8 | **Documentation dans la même PR** | Le dossier technique, le guide de l'utilisateur et ce document suivent le code, dans la même pull request |
+
+---
+
+## 2. Niveaux de test
+
+```mermaid
+flowchart TB
+  V["Validation sur appareil — porte (Appareil S2x, propriétaire)"]
+  E["Bout en bout — Playwright sur dist/ : 18 parcours + CSP (50 tests)"]
+  C["Captures du panneau — Playwright, tolérance nulle (28 images)"]
+  R["Rendu en navigateur — Vitest + Chromium : 61 références, QR, composants"]
+  N["Unitaire sous Node — Vitest : 597 tests, oracle de mise en page (1 134 cas)"]
+  S["Statique — tsc strict, couches, poids, CSP, liste du service worker"]
+  S --> N --> R --> C --> E --> V
+```
+
+| Étage | Outil | Dossier | Environnement | Durée (CI) | Juge |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Statique | `tsc`, `scripts/check-layers.mjs`, `tests/node/guards.test.ts`, `site.test.ts` | `tests/node/` | Node 22 | < 10 s | erreurs de type, règles d'architecture, plafonds |
+| Unitaire | Vitest, projet `node` | `tests/node/` | Node 22, couches DOM remplacées par des modules vides | ~5 s | assertions, instantanés, oracle |
+| Rendu | Vitest, projet `browser` (Playwright) | `tests/browser/` | Chromium de l'image Docker | ~10 s | comparaison au pixel près |
+| Bout en bout | `@playwright/test` | `tests/e2e/` | `dist/` servi en local, Appareil S2x émulé (412 × 892, densité 3,5, tactile), réseau tiers coupé | ~60 s (2 workers) | état par la façade de test, DOM visible, fichiers produits |
+| Captures | `@playwright/test`, `toHaveScreenshot` | `tests/e2e/16-*` | idem, mobile et deux colonnes (1 100 × 760) | inclus | tolérance nulle |
+| Validation | « À propos et dépannage » : scénario d'essais et procédure guidée | — | Appareil S2x réel, site publié | ~30 min, à chaque porte | budgets, parcours, impression |
+
+### 2.1. Statique
+
+* **Types** : `npm run typecheck` (strict, `noEmit`, refuse tout `.js` dans `src/`).
+* **Architecture** : règle des couches, aucun registre global, aucune écriture du document hors du magasin, fichiers ≤ 40 Ko (`guards.test.ts`, plafonds à zéro dans `tests/node/layers.max`).
+* **Site construit** (`site.test.ts`, sur `dist/`) : budgets de poids, aucun script ni style en ligne, CSP sans `unsafe-*` et limitée aux hôtes prévus, liste `APP` de `sw.js` complète et exacte, version identique dans la page et le service worker, manifeste, morceaux à la demande absents du démarrage.
+
+### 2.2. Unitaire sous Node
+
+Fonctions pures de `content`, `core`, `render` et `features`. `vitest.config.ts` remplace `ui`, `view`, `app` et `map` (sauf le chargeur MapLibre et les fonctions pures de l'illustration) par des modules vides ; `tests/node/setup.ts` fournit `localStorage`, `location` et un `OffscreenCanvas` factice.
+
+| Fichier | Tests | Domaine |
+| :--- | ---: | :--- |
+| `schema.test.ts`, `doc.test.ts`, `migrations.test.ts`, `store.test.ts`, `history.test.ts`, `reactive.test.ts` | 55 | Document : défauts, bornes, lecture indulgente, migrations v0 → v1 → v2 sur 57 documents v1 réels, magasin, historique |
+| `series.test.ts` | 13 | Séries : modèle, validation, ZIP |
+| `geo.test.ts`, `layout.test.ts`, `layout-oracle.test.ts`, `layout-expr.test.ts`, `layout-registry.test.ts`, `layout-trial.test.ts`, `journal.test.ts` | 41 | Géométrie, gabarits, expressions, registre, journal d'emprises |
+| `catalog.test.ts` | 3 | Thèmes, ambiances, formats : chaque entrée valide |
+| `illus.test.ts`, `route.test.ts`, `wiki.test.ts` | 20 | Prompts, qualité d'impression, GPX, pistes Wikipédia |
+| `qr.test.ts` | 19 | Code QR : contenu, schéma, emplacements, couleurs, lisibilité, matrice 12 gabarits × 2 orientations × 2 formats × légende |
+| `describe.test.ts` | 32 | « Décrire en mots » : règles, prompt, extraction, **43 réponses** de `tests/fixtures/describe/` |
+| `variants.test.ts` | 12 | Variantes : déterminisme, exclusions, unicité |
+| `encode.test.ts` | 4 | PNG (`pHYs`), PDF d'une page |
+| `prefs.test.ts`, `cms.test.ts`, `order-text.test.ts`, `perf-report.test.ts` | 32 | Préférences, bus, version, mesures, ordre des lignes, rapport des essais |
+| `guards.test.ts`, `site.test.ts` | 11 | Garde-fous (§ 2.1) |
+
+Les nombres comptent les déclarations `test` ; `test.each` et l'oracle en déroulent davantage (597 au total).
+
+### 2.3. Rendu en navigateur
+
+| Fichier | Vérifie |
+| :--- | :--- |
+| `references.test.ts` | **61 affiches de référence**, une par chemin de code du rendu, composées par le chemin de l'export (petit côté 310 px) et comparées **sans tolérance** à `tests/browser/refs/*.png` ; documents d'entrée = documents v1 réels migrés (`tests/fixtures/docs-v1/`) et cas QR (`tests/fixtures/qr/`) |
+| `qr.test.ts` | Exports A4 et 10 × 15 à 300 DPI des trois types d'affiche : chaque module relu dans les pixels = celui de l'encodeur ; marge claire ; modules entiers ; taille ≥ demandée |
+| `qr-decode.test.ts` | **Décodage indépendant** : `jsqr` (Apache-2.0, dépendance de développement) retrouve le contenu exact dans les exports A4 et 10 × 15 des trois types, sur papier texturé avec effets, avec un message accentué, à pleine et à demi-échelle (20 cas) |
+| `journal-layouts.test.ts` | Journal d'emprises de chaque gabarit, deux orientations (`journal-layouts.json`) |
+| `journal.test.ts`, `components.test.ts`, `dialogs.test.ts`, `dom.test.ts`, `slider-guard.test.ts` | Journal, composants Preact, fenêtres modales (focus, Échap), socle DOM, garde des curseurs |
+
+**Règle des références** : une affiche par **chemin de code** (gabarit, repère, papier, effet, composition, type d'affiche, format particulier…), jamais une par **valeur de catalogue** : thèmes, ambiances et formats sont des données, vérifiées sous Node.
+
+### 2.4. Bout en bout
+
+Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles automatiques dans **chaque** parcours (`tests/e2e/support.ts`) : **aucune requête vers un tiers** (toute requête hors `127.0.0.1` est refusée et notée) et **aucune erreur de page**. La recherche de lieu est simulée ; le moteur Fichier et `tests/fixtures/osm.json` tiennent lieu de carte.
+
+| Parcours | Couvre |
+| :--- | :--- |
+| 01 Premier lancement | Accord seul d'abord, ambiance, annulation, accord mémorisé et retirable |
+| 02 Recherche et gestes | Recherche, Lecture protégée, Modifier, glisser, zoomer, repère ; barre des étapes masquée en Modifier (mobile) |
+| 03 Ambiance, thème, police | Changements visibles et annulables ; sections repliables mémorisées |
+| 04 Textes et plaques | Saisie, lignes, taille, date ; plaque du titre en mode Illustration |
+| 05 Illustration | Types d'affiche et sections ; prompt, import, qualité, cadrage, image conservée après rechargement |
+| 06 Itinéraire GPX | Prompt, GPX collé, contrôles de vraisemblance, fichier |
+| 07 Export | A4 et 10 × 15, PNG et PDF : dimensions, résolution ; Worker identique au fil principal |
+| 08 Mes affiches et partage | Enregistrer, restaurer, supprimer, remplacer ; sauvegarde complète ; lien partagé ; relecture et réinitialisation |
+| 09 Annuler / rétablir | Historique après rechargement ; migrations `cms3.*` et base v1 |
+| 10 Hors ligne et mise à jour | Démarrage depuis le cache, export hors ligne, bandeau de mise à jour (service worker réel, `?test&sw`) |
+| 11 Accessibilité | Noms accessibles, `alt`, identifiants uniques, contraste du texte sur les quatre étapes ; barre d'étapes au clavier, ordre de tabulation |
+| 12 Fenêtres et palette | Aperçu au mur, couleurs d'après une photo ; inspecteur : chaque section du journal ouvre son champ |
+| 13 Variantes et Express | Grille, adoption annulable, aucune tâche longue, **9 vignettes ≤ 2,5 s** ; Express en quatre gestes |
+| 14 Série | Créer, ajouter, style commun, export, configuration, rechargement, annuler un ajout |
+| 15 À propos et essais | Fenêtre, procédure guidée, « Lancer les essais » (rapport, affiche intacte), annulation |
+| 16 Captures du panneau | § 2.5 |
+| 17 Son et souvenir | Code QR : lien, message, légende, emplacement, déplacement en Modifier, clavier, annuler |
+| 18 Décrire en mots | Chargement à la demande, prompt, réponses tronquée, hostile, propre ; adoption puis annulation = document identique |
+| transverse-csp | Aucune violation de la CSP sur un parcours complet |
+
+Réglages Playwright (`playwright.config.ts`) : `forbidOnly` en CI, **1 relance** en CI (un test qui ne passe qu'à la relance est traité comme instable, § 8.4), 2 workers, traces désactivées, capture d'écran en cas d'échec.
+
+### 2.5. Captures du panneau
+
+Parcours 16 : 28 captures, **tolérance nulle**, à 412 × 892 et en deux colonnes : les quatre étapes en mode Carte (sections repliées puis dépliées), la section Illustration en Carte + illustration, L'allure en mode Illustration, Modifier, « À propos et dépannage ». L'aperçu, les canevas et la galerie de Variantes sont masqués (déjà couverts par les références). Comme les références, elles ne valent que pour le Chromium de l'image Docker. **C'est le filet de toute modification de `css/app.css`.**
+
+### 2.6. Validation sur appareil
+
+Hors CI, à chaque porte, par le propriétaire sur l'**Appareil S2x** et le site publié : scénario « Lancer les essais » (3 passages, médiane et pire cas, rapport Markdown à coller dans l'issue de la porte), procédure guidée (ouverture à froid, geste au doigt, liste de contrôle), parcours complet, impression et scan. Détail au § 5.3 et au § 10.
+
+### 2.7. Où placer un test
+
+| La vérification porte sur… | Étage |
+| :--- | :--- |
+| Une fonction sans DOM (calcul, validation, prompt, lecture d'une réponse, géométrie) | Unitaire sous Node |
+| Une donnée de catalogue (thème, ambiance, format) | Unitaire sous Node (`catalog.test.ts`) |
+| Un pixel de l'affiche (nouveau chemin de dessin) | Rendu : une **référence** de plus |
+| Un composant d'interface isolé (focus, rôle, état) | Rendu (`components.test.ts`, `dialogs.test.ts`) |
+| L'apparence du panneau | Captures du panneau |
+| Un enchaînement à travers l'interface, le stockage, le service worker, un fichier produit | Bout en bout |
+| Une règle d'architecture ou un plafond | Statique |
+| Un temps sur l'appareil, un geste réel, une impression, un scan | Validation (avec, si possible, une mesure dans le scénario d'essais) |
+
+---
+
+## 3. Oracles
+
+| Oracle | Juge | Tolérance | Mise à jour |
+| :--- | :--- | :--- | :--- |
+| Affiches de référence (`tests/browser/refs/`, 61 PNG) | Rendu de l'affiche | Aucune | Lancement « refs » de la CI ou `npm run test:refs:docker` ; relecture des images dans la PR |
+| Oracle de mise en page (`tests/node/__snapshots__/layout-oracle.json`) | Sortie de `geom()` sur 1 134 cas (gabarits, orientations, formats, marges, dédicace, Deux lieux, compositions) | Égalité stricte | Régénéré seulement pour un changement de géométrie déclaré |
+| Instantanés de gabarits (`layout.test.ts.snap`) | Géométrie arrondie de chaque gabarit | Égalité | `vitest -u`, relu dans la PR |
+| Journal par gabarit (`journal-layouts.json`) | Emprises de chaque élément | Égalité | Régénéré avec les références |
+| Captures du panneau (28 PNG) | Apparence de l'interface | Aucune | Lancement « refs » de la CI (`npm run test:captures:docker`) |
+| Réponses d'IA (`tests/fixtures/describe/` + `cases.json`) | Lecture et application des réponses | Attentes écrites par cas | Ajout d'un fichier et de son attente ; réponses réelles ajoutées à chaque porte |
+| Invariants | Propriétés générales : document d'origine intact, prototype intact, aucun champ hors liste blanche, résultat valide pour le schéma, Adopter puis Annuler = identique | — | Écrits une fois, appliqués à chaque nouvelle entrée |
+| Encodeur QR | Modules relus dans les pixels exportés (`qr.test.ts`) | Exact | — |
+| Lecteur QR indépendant (`jsqr`) | Contenu décodé dans l'export réel (`qr-decode.test.ts`) | Égalité du texte | — |
+| Budgets de poids (`site.test.ts`) | Poids du site construit | Plafond | Relèvement justifié dans la PR, validé par le propriétaire |
+| Budgets de temps (`src/core/perf.ts`) | Temps sur l'Appareil S2x | Plafond (médiane de 3 passages) | Décision du propriétaire |
+
+**Données de test versionnées** (`tests/fixtures/`) : `osm.json` (ville synthétique : fleuve à îles, toutes les classes de rues, parcs, 300 bâtiments), `docs-v1/` (57 documents v1 réels), `doc-v1-default.json`, `layouts/`, `qr/`, `describe/` (43 réponses), `wiki_blois.json`.
+
+---
+
+## 4. Matrice de traçabilité exigences → vérifications
+
+Exigences du [dossier technique, § 2](dossier-technique.md#2-exigences). **A** = automatique en CI ; **V** = validation sur appareil à la porte.
+
+| Exigence | Vérification | Mode |
+| :--- | :--- | :--- |
+| E1 Licence | Revue de toute nouvelle dépendance (`package.json`, `lib/`) ; CSP limitée aux hôtes ouverts (`site.test.ts`) | A + revue |
+| E2 Navigateurs | Chromium en CI ; Safari iOS et Firefox à la porte | A (Chromium) + V |
+| E3 Aperçu = export | 61 références composées par le chemin de l'export ; parcours 07 (Worker = fil principal) | A |
+| E4 Moteurs | Moteur Fichier : références et parcours ; moteur GPU : porte | A (Fichier) + V (GPU) |
+| E5 Gabarits | Oracle de mise en page, registre, essai d'un gabarit en un fichier, une référence par gabarit | A |
+| E6 Coordonnées | `geo.test.ts` (DMS) ; saisie `parseCoords` : à couvrir (§ 11) | A partiel |
+| E7, E8 | Références (aucun libellé) ; parcours 01 | A |
+| E9 Export | `encode.test.ts`, `geo.test.ts` (`exportSpec`), parcours 07 ; A3 et 50 × 70 à la porte | A + V |
+| E10 Livraison | Build en CI, parcours sur `dist/`, `site.test.ts` | A |
+| E11 Mobile | Tous les parcours en émulation de l'Appareil S2x ; captures mobile et deux colonnes | A + V |
+| E12 Hébergement | Job `publish`, préversion `/pr-N/` par PR | A |
+| E13 Attribution | Références (mention inscrite) | A |
+| E14 Vie privée | Chaque parcours refuse et note toute requête tierce ; parcours 01 (rien avant l'accord) ; CSP | A |
+| E15 Sécurité | CSP statique et à l'exécution ; 15 réponses hostiles ; bornes des échanges (`schema.test.ts`, parcours 08) | A |
+| E16 Accessibilité | Parcours 11 (noms, contrastes, clavier) ; `dialogs.test.ts` ; lecteurs d'écran à la porte | A partiel + V |
+| E17 Hors ligne | Parcours 10 ; liste `APP` | A + V (installation réelle) |
+| E18 Performance | 9 vignettes ≤ 2,5 s en CI (parcours 13) ; aucune tâche longue (parcours 13) ; tous les budgets sur l'Appareil S2x | A partiel + V |
+| E19 Poids | `site.test.ts` | A |
+| E20 IA | `describe.test.ts`, `route.test.ts`, `illus.test.ts` ; parcours 06, 18 ; deux réponses réelles à la porte | A + V |
+
+---
+
+## 5. Plan d'IVV
+
+### 5.1. Intégration
+
+* **Une branche par lot ou par correction**, une pull request vers `main`, fusionnée **seulement sur CI verte**. Pas de branche d'intégration longue : chaque PR est intégrée et publiée en préversion (`/pr-N/`) dès qu'elle est verte.
+* **Ordre d'intégration** dans un lot : de bas en haut des couches (`content` → `core` → `render` → … → `ui`), chaque couche avec ses tests, pour qu'un échec désigne la couche fautive.
+* **Points d'intégration sensibles**, chacun couvert par un test dédié :
+
+| Point | Risque | Test |
+| :--- | :--- | :--- |
+| Page ↔ Worker d'export | Fichier différent selon le chemin | Parcours 07 (identité octet pour octet) |
+| Document ↔ stockage | Perte de données à une migration | `migrations.test.ts`, parcours 09 |
+| Site ↔ service worker | Fichier manquant hors ligne, cache périmé | `site.test.ts` (liste `APP`), parcours 10 |
+| Démarrage ↔ morceaux à la demande | Module chargé trop tôt ou introuvable | `site.test.ts` (absents du démarrage), parcours 05, 17, 18 |
+| Interface ↔ journal d'emprises | Toucher qui n'ouvre pas le bon réglage | Parcours 12 (inspecteur) |
+| Application ↔ services tiers | Requête avant l'accord | Chaque parcours (requêtes tierces notées), parcours 01 |
+
+### 5.2. Vérification (CI, à chaque pull request)
+
+**Critères d'entrée** : branche à jour de `main`, `npm test` vert en local pour ce qui est exécutable localement.
+
+**Contrôles**, dans l'ordre du job `e2e` : dépendances (`npm ci`) → types → construction → Vitest Node et navigateur avec couverture → Playwright. Seuils de couverture : **80 % des lignes** de `src/core` et de `src/render`, chacun (`vitest.config.ts`).
+
+**Critères de sortie** (définition de « terminé » d'une PR) :
+
+- [ ] CI verte, sans relance nécessaire.
+- [ ] Références et captures identiques, ou écart **déclaré** dans la description de la PR, régénéré en CI et relu image par image.
+- [ ] Nouveaux tests au bon étage pour chaque comportement ajouté ou corrigé (§ 7.3).
+- [ ] Budgets de poids tenus, ou relèvement justifié et validé.
+- [ ] Dossier technique, guide de l'utilisateur et ce document à jour.
+- [ ] Préversion `/pr-N/` ouverte au moins une fois sur téléphone pour un changement visible.
+
+### 5.3. Validation (à chaque porte)
+
+Une **porte** clôt un horizon et publie une version mineure. Elle est conduite dans une issue dédiée, qui liste les cases ci-dessous.
+
+| Étape | Qui | Comment | Critère |
+| :--- | :--- | :--- | :--- |
+| 1. Vérification consolidée | CI | Lancement « refs » sur `main` : aucune image modifiée | Références et captures stables dans l'image de la CI |
+| 2. Préparation | Claude | Mesures et cartes de la procédure guidée à jour pour les fonctions de l'horizon | Chaque nouveau budget a sa mesure |
+| 3. Budgets | Propriétaire | « Lancer les essais » deux fois (repos de 2 min entre les deux), rapport collé dans l'issue | Médianes sous les budgets (dossier, § 12.1) |
+| 4. Parcours complet | Propriétaire | Sur téléphone, site publié : les quatre étapes, Variantes, Série, Mes affiches, annuler après rechargement, hors ligne, fonctions de l'horizon | Aucun écart |
+| 5. Validations physiques | Propriétaire | Impression, scan d'un QR imprimé, réponses réelles d'IA, gestes au doigt | Liste du § 10.2 pour l'horizon |
+| 6. Clôture | Claude | Version dans `package.json`, réponses réelles ajoutées aux fixtures, revue mise à jour, issues fermées | Étiquette `vX.Y.Z` posée par la CI |
+
+### 5.4. Jalons
+
+| Jalon | Déclencheur | Vérification | Validation |
+| :--- | :--- | :--- | :--- |
+| Push sur une PR | Chaque commit | CI complète, préversion `/pr-N/` | — |
+| Fusion d'un lot | CI verte | CI sur `main`, publication, version `X.Y.0-alpha.N` | Optionnelle (préversion) |
+| Porte | Tous les lots fusionnés | Lancement « refs » sur `main` | § 5.3, version `X.Y.0` |
+| Montée de Playwright ou de Chromium | PR dédiée | Régénération complète des références et captures | Relecture des images |
+
+---
+
+## 6. Environnements et données
+
+| Élément | Valeur | Raison |
+| :--- | :--- | :--- |
+| Image CI | `mcr.microsoft.com/playwright:v1.65.1-noble` | Navigateur, polices système et bibliothèques figés : condition des comparaisons au pixel près |
+| Node | 22 | Même version en local et en CI |
+| Playwright | `@playwright/test` 1.65.1, même version que l'image | Une montée de version est une PR à part qui régénère références et captures |
+| Émulation | 412 × 892, densité 3,5, tactile, `fr-FR`, `Europe/Paris` | Appareil de référence |
+| Réseau | Tout hôte hors `127.0.0.1` refusé | Déterminisme (P6) et contrôle de la vie privée (E14) |
+| Crochets | `?test` (façade `window.__cms`), `__cmsTestConfig` (délais abaissés), `?test&sw` (service worker actif) | Le site publié n'expose aucun nom global |
+| Local | `CHROME=/chemin` pour un autre navigateur | Essai seulement : les références ne valent que dans l'image Docker |
+
+Les tests n'atteignent l'application **que** par la façade de test et l'interface ; ils préparent l'état par `openApp` (`tests/e2e/support.ts`), jamais par un script qui écrit dans le stockage.
+
+---
+
+## 7. Processus : une évolution de bout en bout
+
+### 7.1. Flux d'activité
+
+```mermaid
+flowchart TD
+  A["Issue : besoin, critères d'acceptation"] --> B["Analyse d'impact : matrice § 7.3"]
+  B --> C["Choix des oracles et écriture des tests (rouges)"]
+  C --> D["Implémentation, couche par couche"]
+  D --> E{"npm test local vert ?"}
+  E -- non --> D
+  E -- oui --> F["Pull request : écarts visuels déclarés"]
+  F --> G["CI : types, build, Node, navigateur, Playwright"]
+  G -- "échec non voulu" --> D
+  G -- "écart visuel voulu" --> H["Lancement « refs » de la CI : images régénérées et committées sur la branche"]
+  H --> I["Relecture image par image dans la PR"]
+  I -- "écart refusé" --> D
+  I -- accepté --> G
+  G -- vert --> J["Préversion /pr-N/ sur téléphone"]
+  J --> K["Documentation à jour, revue"]
+  K --> L["Fusion sur main : publication, version alpha"]
+  L --> M["Porte : validation sur appareil, version X.Y.0"]
+```
+
+### 7.2. Avant l'évolution
+
+1. **Partir d'une base verte** : `main` à jour, `npm test` vert. Un test rouge au départ se corrige d'abord, dans une PR à part.
+2. **Écrire les critères d'acceptation** dans l'issue, en termes vérifiables (« 9 vignettes en ≤ 2,5 s », « Adopter puis Annuler rend un document identique »).
+3. **Analyser l'impact** avec la matrice du § 7.3 : quels tests changent, lesquels s'ajoutent, quelles références bougent.
+4. **Choisir l'oracle** de chaque critère (§ 3). Si aucun n'existe, le créer d'abord (exemple : les captures du panneau ont été posées avant toute réorganisation de la feuille de style).
+5. **Écrire les tests**, rouges, au bon étage (§ 2.7). Pour une anomalie : le test qui la reproduit, d'abord (P7).
+6. **Déclarer** dans la future PR si l'évolution change des pixels de l'affiche ou du panneau.
+
+### 7.3. Matrice : type d'évolution → tests à écrire ou mettre à jour
+
+| Évolution | Tests à écrire ou adapter | Oracles touchés |
+| :--- | :--- | :--- |
+| Nouveau champ du document | Défaut, bornes, lecture indulgente (`schema.test.ts`) ; aller-retour lien et fichier | Aucun si le rendu ne change pas |
+| Renommage ou changement de valeur enregistrée | `MIGRATIONS[n]` + `migrations.test.ts` (exhaustivité, 57 documents v1) ; parcours 09 si la base change | Références identiques après migration |
+| Nouveau gabarit ou nouvelle composition | Fichier de données + ligne du registre ; `layout-registry.test.ts` ; oracle de mise en page étendu ; une référence (`tests/fixtures/docs-v1/gabarit-<id>.json`) ; journal du gabarit ; emplacements QR (`qr.test.ts`) | Références (+1), oracle, journal |
+| Nouvel effet, repère, papier, ornement (nouveau chemin de dessin) | Une référence par chemin ; s'il touche les deux moteurs, vérifier les deux | Références (+1) |
+| Nouvelle entrée de catalogue (thème, ambiance, format) | `catalog.test.ts` seulement | Aucun |
+| Modification du rendu existant | Aucun test nouveau ; écart déclaré | Références régénérées et relues |
+| Nouvelle section ou commande d'interface | Parcours existant étendu ou nouveau parcours ; nom accessible (parcours 11) ; inspecteur si l'élément est sur l'affiche (parcours 12) ; inventaire de l'interface | Captures du panneau régénérées |
+| Modification de `css/app.css` | Aucun test nouveau | Captures identiques (refonte) ou régénérées (changement voulu) |
+| Nouveau module chargé à la demande | `site.test.ts` (absent du démarrage, présent dans `APP`) ; parcours qui le charge | Budgets de poids |
+| Nouveau service réseau | `connect-src` (`site.test.ts`) ; `needConsent()` ; parcours qui vérifie qu'aucune requête ne part avant l'accord ; réponses simulées | — |
+| Nouvelle fonction d'IA externe | Prompt pur (taille, vocabulaire) ; lecture : fixtures propres, bavardes, tronquées, hostiles, hors vocabulaire ; invariants (§ 3) ; parcours | Fixtures `describe/` ou équivalent |
+| Changement sensible en temps | Mesure dans `src/core/perf.ts` et dans le scénario d'essais ; test CI si mesurable sur la machine de CI (exemple : 9 vignettes) | Budgets de temps |
+| Montée de dépendance | CI complète ; pour Playwright : PR dédiée, régénération complète | Références et captures |
+| Correction d'anomalie | Test qui reproduit l'anomalie, au plus bas étage possible | Selon le cas |
+
+### 7.4. Pendant
+
+Boucle locale, du plus rapide au plus lent :
+
+```bash
+npm run test:node          # quelques secondes : à chaque modification
+npm run typecheck
+npm run test:render        # rendu (les références peuvent différer hors de l'image Docker : se fier à la CI)
+npm run build && npm run test:e2e -- tests/e2e/07-export.spec.ts --trace off   # un parcours ciblé
+npm test                   # tout, avant de pousser
+```
+
+Pour attendre une condition dans un parcours : `expect.poll` ou `page.waitForFunction`, jamais une attente fixe. Les sections repliées s'ouvrent comme le ferait l'utilisateur.
+
+### 7.5. Après : régénérer, relire, documenter
+
+1. **Écart visuel voulu** : lancer le workflow **Tests** à la main sur la branche avec l'option « refs » (`workflow_dispatch`). Le job `refs` régénère références et captures **dans l'image de la CI** et les committe sur la branche (jamais sur `main`). Ce commit ne relance pas la CI : relancer par un nouveau push.
+2. **Relire chaque image modifiée** dans le diff de la PR et l'expliquer dans sa description (« 3 références ajoutées : `qr-carte`, … ; aucune modifiée »). Une image modifiée sans explication est un défaut.
+3. **Instantanés et oracle** : régénérés seulement pour un changement de géométrie déclaré ; le diff est relu comme du code.
+4. **Échec en CI** : l'artefact `captures-et-images-obtenues` contient captures, rapport Playwright et images obtenues (`tests/browser/refs/actual/`).
+5. **Documentation** dans la même PR (P8) : dossier technique (comportement), guide (commande, libellé), ce document (nouveau test, nouvel oracle, compte des tests dans la baseline).
+6. **Préversion** : ouvrir `/pr-N/` sur téléphone pour tout changement visible.
+7. **Fusion** sur CI verte ; publication et version `alpha` automatiques.
+
+### 7.6. Rôles
+
+| Activité | Développeur (Claude) | CI | Propriétaire |
+| :--- | :--- | :--- | :--- |
+| Critères d'acceptation | Propose | — | Valide |
+| Tests et oracles | Écrit | Exécute | — |
+| Références et captures | Déclare | Régénère | Relit si l'écart est visible |
+| Budgets de poids et de temps | Mesure, propose | Vérifie le poids | Décide d'un relèvement |
+| Fusion | Prépare | Autorise (vert) | Approuve la PR |
+| Validation de porte | Prépare les mesures et la procédure | Lancement « refs » | Exécute sur l'appareil |
+
+---
+
+## 8. Intégration continue
+
+### 8.1. Déclencheurs et jobs (`.github/workflows/tests.yml`)
+
+| Job | Quand | Ce qu'il fait | Limite |
+| :--- | :--- | :--- | :--- |
+| `e2e` | Chaque PR (ouverte, mise à jour, rouverte), chaque push sur `main` | Types, build, Vitest (Node, navigateur, couverture), Playwright ; artefacts en cas d'échec | 10 min |
+| `refs` | Lancement manuel, option « refs » | Régénère références et captures dans l'image de la CI ; commit sur la branche lancée, jamais sur `main` | 10 min |
+| `publish` | Après `e2e` vert, ou PR fermée | Écrit `gh-pages` (racine, `/pr-N/`, retrait à la fermeture) ; pose `vX.Y.Z` sur `main` ; poste le lien de préversion | 10 min |
+
+* Un nouveau push annule l'exécution en cours de la même branche ; une seule écriture de `gh-pages` à la fois.
+* Aucune publication pour une PR venue d'un fork.
+
+### 8.2. Règle de fusion
+
+Recommandé : protection de `main` avec le job `e2e` **obligatoire** et la branche à jour avant fusion. La CI est le seul juge (P1) : aucune fusion sur CI rouge, même « pour un test instable ».
+
+### 8.3. Durées et budgets de la CI
+
+| Étape | Durée visée |
+| :--- | :--- |
+| Job `e2e` complet | ≤ 3 min (plafond dur : 10 min) |
+| Vitest Node | ≤ 10 s |
+| Playwright | ≤ 2 min |
+
+Un test qui fait dépasser ces durées se justifie ou se déplace à un étage plus bas.
+
+### 8.4. Tests instables
+
+Un test qui échoue puis passe à la relance (la CI en accorde une) est **instable** : il est corrigé dans les 48 heures ou mis en quarantaine **par une issue**, jamais par un `skip` silencieux. Causes habituelles : attente fixe au lieu d'une condition, dépendance à l'ordre, horloge, animation.
+
+---
+
+## 9. Mesures de la qualité
+
+| Indicateur | Source | Valeur au 01/12/2026 | Seuil |
+| :--- | :--- | :--- | :--- |
+| Tests Node | Vitest | 597 verts | 100 % verts |
+| Références d'affiche | `tests/browser/refs/` | 61 identiques | 100 % identiques |
+| Tests Playwright | `playwright test --list` | 50 | 100 % verts, aucune relance |
+| Captures du panneau | parcours 16 | 28 identiques | 100 % identiques |
+| Couverture des lignes `core` / `render` | `npm run coverage` | ≥ 80 % chacun (94 % et 86 % à la porte 2) | 80 % |
+| Durée du job `e2e` | GitHub Actions | ~1 min 30 s | 10 min |
+| Marge de poids de la feuille de style | `site.test.ts` | 1 Ko | > 0 |
+| Budgets de temps tenus | Rapport « Lancer les essais » | Porte 3 : tous tenus ; porte 4 : à relever | 100 % |
+
+Ces valeurs sont mises à jour dans l'en-tête de ce document à chaque porte.
+
+---
+
+## 10. Ce qui reste manuel, et pourquoi
+
+### 10.1. Mesures de performance sur l'appareil
+
+Les budgets de temps valent pour l'Appareil S2x, pas pour la machine de CI. Choix retenu : **un scénario dans l'application** (« À propos et dépannage › Lancer les essais », `src/features/perf-scenario.ts`) qui rejoue, sur des affiches de démonstration tenues en mémoire, la grille de Variantes, la Série de 6 vignettes, les exports A4 et 10 × 15, le réglage visible et un geste simulé ; 3 passages, médiane (jugée au budget) et pire cas, rapport Markdown ; les 5 derniers rapports sont gardés sur l'appareil. L'affiche de l'utilisateur n'est pas touchée (document prêté, enregistrement bloqué).
+
+| Mesure | Rejouable par le scénario ? | Reste en procédure guidée |
+| :--- | :--- | :--- |
+| Réglage visible, Variantes, Série, exports | Oui | — |
+| Geste sur la carte | En partie : événements simulés, ni pilote tactile ni écran | Geste au doigt, pour recouper |
+| Ouverture | Non : il faut recharger la page | Ouverture à froid |
+| Chaleur, mémoire | Non | Repos de 2 min puis second rapport |
+
+Options écartées : piloter le Chrome du téléphone par USB (Playwright `connectOverCDP`) — matériel, maintenance et charge de débogage pour un relevé par porte ; à réévaluer si les relevés manuels deviennent plus fréquents qu'un par lot ou s'écartent de plus de 30 % entre deux relevés du même appareil. Lighthouse, WebPageTest, fermes d'appareils : mesurent le chargement, pas les actions, et exigent d'envoyer l'application à un tiers.
+
+### 10.2. Validations physiques
+
+| Domaine | Validation | Fréquence |
+| :--- | :--- | :--- |
+| Moteur GPU réel | Vraies tuiles OpenFreeMap : aperçu, gestes, export, Deux lieux, Carte + illustration | Chaque porte |
+| Impression | PDF chez un imprimeur, A3 et 50 × 70 sur iPhone, marges d'une imprimante de bureau, dorure et riso imprimés | Quand le rendu d'impression change |
+| Code QR | Tirage 10 × 15 et A4 scanné par un autre téléphone (lien et message) ; le décodage de l'export est automatique (`qr-decode.test.ts`), le tirage et l'appareil photo ne le sont pas | Porte 4, puis si le QR change |
+| IA réelles | Une réponse ChatGPT et une Gemini par fonction d'IA, ajoutées aux fixtures | Chaque porte qui touche un prompt |
+| Gestes tactiles | Panneau coulissant, Modifier, pincement, appui long de Comparer, glisser des textes et du QR (iOS Safari, Chrome Android) | Chaque porte |
+| Fonctions natives | Géolocalisation, calendrier natif, partage natif, collage d'image | Quand elles changent |
+| Stockage | Quotas Safari iOS, effacement des images par Safari après 7 jours, navigation privée | Une fois par an |
+| Lecteurs d'écran | VoiceOver et TalkBack | Chaque porte qui touche l'interface |
+| Application installée | Installation, hors ligne, mise à jour après un vrai déploiement (Android, ordinateur, iOS) | Chaque porte |
+
+---
+
+## 11. Dette de test et plan d'automatisation
+
+Vérifications perdues ou jamais automatisées, par priorité. Les lignes P1 et P2 forment le lot 2 de l'Horizon 4 (« Automatisation de l'IVV »).
+
+| Priorité | Manque | Proposition | Étage |
+| :--- | :--- | :--- | :--- |
+| P1 | Saisie des coordonnées (`parseCoords`) | Table de cas acceptés et refusés | Node |
+| P1 | Accessibilité au-delà des contrôles du parcours 11 | `@axe-core/playwright` sur les 4 étapes × 3 types, fenêtres ouvertes ; échec sur « serious » et « critical » | Bout en bout |
+| P2 | Réglages dépendants (masqué / note + bouton) | Chaque règle des composants d'étape (`DepNote`, sections masquées) rejouée avec et sans sa condition | Bout en bout |
+| P2 | Zone de sécurité | Calcul du trait à 5 mm et éléments signalés, par format | Node + rendu |
+| P2 | Géocodeur : débit, 429 / 403, 5xx, délais, cache | `fetch` simulé, horloge simulée | Node |
+| P2 | Moteur GPU (MapLibre) | Tuiles vectorielles figées servies localement ; une référence par effet côté GPU, comparée avec tolérance (rendu WebGL logiciel) | Rendu |
+| P2 | Tendance de performance en CI | Scénario d'essais lancé en CI, résultat publié en artefact, informatif (non bloquant) ; alerte au-delà de +30 % | Bout en bout |
+| P3 | Formats A3 et 50 × 70, paysage | Parcours 07 étendu (dimensions seulement) | Bout en bout |
+| P3 | Fichiers de configuration malformés, Ctrl + S | Parcours 08 étendu | Bout en bout |
+| P3 | Collage d'image (presse-papiers) | Presse-papiers simulé | Bout en bout |
+| P3 | « Que déplacer ? », double toucher, textes déplaçables en détail | Parcours 02 étendu | Bout en bout |
+| P3 | Perte de contexte WebGL | Extension `WEBGL_lose_context` | Bout en bout |
+
+---
+
+## 12. Commandes
+
+```bash
+npm ci                         # dépendances (Node 22)
+npm test                       # types, build, Vitest Node + navigateur avec couverture, Playwright : comme la CI
+npm run typecheck              # tsc strict
+npm run test:node              # Vitest sous Node
+npm run test:render            # Vitest en navigateur (références)
+npm run test:e2e               # Playwright sur dist/ (construire d'abord)
+npm run coverage               # Vitest avec couverture et seuils
+npm run test:refs:docker       # régénère les références dans l'image de la CI (local, Docker)
+npm run test:captures:docker   # régénère les captures du panneau dans l'image de la CI (local, Docker)
+```
+
+En CI : workflow **Tests**, lancement manuel avec l'option « refs » pour régénérer et committer références et captures sur la branche.

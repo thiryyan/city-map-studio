@@ -56,7 +56,7 @@ export const COURSE: CheckItem[] = [
   {id: 'envoi', text: 'Transmettre les rapports copiés et les valeurs relevées à la main à la personne qui suit le projet, avec la version indiquée en haut de cette fenêtre.'},
 ];
 
-/** Pourquoi tout n'est pas automatisé (résumé affiché dans l'application ; le détail est dans docs/analyse-automatisation-essais.md) */
+/** Pourquoi tout n'est pas automatisé (résumé affiché dans l'application ; le détail est dans docs/strategie-tests-ivv.md, § 10) */
 export const LIMITS: string[] = [
   'L\'ouverture et le premier réglage se mesurent depuis le chargement de la page : ils ne se rejouent pas sans la recharger, donc sans perdre le scénario en cours.',
   'La carte GPU et ses tuiles exigent votre accord et le réseau ; hors ligne ou sans accord, seul le moteur Fichier peut être essayé.',
