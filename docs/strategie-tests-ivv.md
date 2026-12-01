@@ -41,7 +41,7 @@ flowchart TB
 | Statique | `tsc`, `scripts/check-layers.mjs`, `tests/node/guards.test.ts`, `site.test.ts` | `tests/node/` | Node 22 | < 10 s | erreurs de type, règles d'architecture, plafonds |
 | Unitaire | Vitest, projet `node` | `tests/node/` | Node 22, couches DOM remplacées par des modules vides | ~5 s | assertions, instantanés, oracle |
 | Rendu | Vitest, projet `browser` (Playwright) | `tests/browser/` | Chromium de l'image Docker | ~10 s | comparaison au pixel près |
-| Bout en bout | `@playwright/test` | `tests/e2e/` | `dist/` servi en local, Appareil S2x émulé (412 × 892, densité 3,5, tactile), réseau tiers coupé | ~60 s (2 workers) | état par la façade de test, DOM visible, fichiers produits |
+| Bout en bout | `@playwright/test` | `tests/e2e/` | `dist/` servi en local, Appareil S2x émulé (412 × 892, densité 3,5, tactile), réseau tiers coupé | ~2 min 30 s (2 workers) ; audit IVV en parallèle : ~1 min | état par la façade de test, DOM visible, fichiers produits |
 | Captures | `@playwright/test`, `toHaveScreenshot` | `tests/e2e/16-*` | idem, mobile et deux colonnes (1 100 × 760) | inclus | tolérance nulle |
 | Validation | « À propos et dépannage » : scénario d'essais et procédure guidée | — | Appareil S2x réel, site publié | ~30 min, à chaque porte | budgets, parcours, impression |
 
@@ -217,7 +217,7 @@ Exigences du [dossier technique, § 2](dossier-technique.md#2-exigences). **A** 
 
 **Critères d'entrée** : branche à jour de `main`, `npm test` vert en local pour ce qui est exécutable localement.
 
-**Contrôles**, dans l'ordre du job `e2e` : dépendances (`npm ci`) → types → construction → Vitest Node et navigateur avec couverture → Playwright. Seuils de couverture : **80 % des lignes** de `src/core` et de `src/render`, chacun (`vitest.config.ts`).
+**Contrôles**, dans l'ordre du job `e2e` : dépendances (`npm ci`) → types → construction → Vitest Node et navigateur avec couverture → Playwright (`CMS_E2E=core`) → tendance de performance ; le job `ivv`, en parallèle : construction → Playwright (`CMS_E2E=ivv`). Seuils de couverture : **80 % des lignes** de `src/core` et de `src/render`, chacun (`vitest.config.ts`).
 
 **Critères de sortie** (définition de « terminé » d'une PR) :
 
@@ -364,6 +364,7 @@ Pour attendre une condition dans un parcours : `expect.poll` ou `page.waitForFun
 | Job | Quand | Ce qu'il fait | Limite |
 | :--- | :--- | :--- | :--- |
 | `e2e` | Chaque PR (ouverte, mise à jour, rouverte), chaque push sur `main` | Types, build, Vitest (Node, navigateur, couverture), Playwright, **tendance de performance** (informative) ; artefact `tendance-performance` à chaque exécution, artefacts d'échec | 10 min |
+| `ivv` | Idem `e2e`, **en parallèle** | Construction puis les parcours 19 (axe-core), 20 (réglages dépendants) et 21 (zone de sécurité) : `CMS_E2E=ivv`. Séparé de `e2e` pour garder celui-ci sous 3 min ; `publish` attend les deux | 10 min |
 | `refs` | Lancement manuel, option « refs » | Régénère les références (moteur Fichier **et GPU**) et les captures dans l'image de la CI ; commit sur la branche lancée, jamais sur `main` | 10 min |
 | `publish` | Après `e2e` vert, ou PR fermée | Écrit `gh-pages` (racine, `/pr-N/`, retrait à la fermeture) ; pose `vX.Y.Z` sur `main` ; poste le lien de préversion | 10 min |
 
@@ -378,7 +379,7 @@ Recommandé : protection de `main` avec le job `e2e` **obligatoire** et la branc
 
 | Étape | Durée visée |
 | :--- | :--- |
-| Job `e2e` complet | ≤ 3 min (plafond dur : 10 min) |
+| Job `e2e` complet | ≤ 3 min (plafond dur : 10 min) ; relevé au 01/12/2026 : 2 min 51 s. Job `ivv` (en parallèle) : 1 min 26 s |
 | Vitest Node | ≤ 10 s |
 | Playwright | ≤ 2 min |
 
@@ -392,7 +393,7 @@ Un test qui échoue puis passe à la relance (la CI en accorde une) est **instab
 
 ### 8.5. Tendance de performance
 
-Le parcours 15 joue « Lancer les essais » en CI (affiches de démonstration, 3 passages, moteur Fichier) et écrit `perf-report/essais-ci.json` et `.md`. L'étape **Tendance de performance** (`scripts/perf-trend.mjs`, toujours exécutée, **jamais bloquante**) compare chaque médiane à `tests/perf/baseline.json` : au-delà de **+30 %** (et 50 ms d'écart, sous lequel le bruit de la machine l'emporte), une annotation `::warning` et une ligne du résumé du job. Le rapport complet est publié en artefact `tendance-performance`. Ces temps sont ceux d'un exécuteur de CI partagé : ils ne remplacent ni les budgets ni le relevé sur l'Appareil S2x (§ 10.1) ; seule la **tendance** compte. À chaque porte, relire l'artefact d'un run de `main` et adopter la référence : `node scripts/perf-trend.mjs --adopt perf-report/essais-ci.json`.
+Le parcours 15 joue « Lancer les essais » en CI (affiches de démonstration, 3 passages, moteur Fichier) et écrit `perf-report/essais-ci.json` et `.md`. L'étape **Tendance de performance** (`scripts/perf-trend.mjs`, toujours exécutée, **jamais bloquante**) compare chaque médiane à `tests/perf/baseline.json` : au-delà de **+30 %** (et 50 ms d'écart, sous lequel le bruit de la machine l'emporte), une annotation `::warning` et une ligne du résumé du job. Le rapport complet est publié en artefact `tendance-performance`. Ces temps sont ceux d'un exécuteur de CI partagé : ils ne remplacent ni les budgets ni le relevé sur l'Appareil S2x (§ 10.1) ; seule la **tendance** compte. **Référence initiale** : `tests/perf/baseline.json` n'existe pas encore (un run de `main` est nécessaire pour mesurer l'exécuteur de CI) ; tant qu'il manque, le rapport est publié sans comparaison. Après la fusion du lot, adopter la référence du premier run de `main`, puis à chaque porte : relire l'artefact d'un run de `main` et adopter la référence : `node scripts/perf-trend.mjs --adopt perf-report/essais-ci.json`.
 
 ## 9. Mesures de la qualité
 
@@ -405,7 +406,7 @@ Le parcours 15 joue « Lancer les essais » en CI (affiches de démonstration, 3
 | Tests Playwright | `playwright test --list` | 67 | 100 % verts, aucune relance |
 | Captures du panneau | parcours 16 | 28 identiques | 100 % identiques |
 | Couverture des lignes `core` / `render` | `npm run coverage` | ≥ 80 % chacun (94 % et 86 % à la porte 2) | 80 % |
-| Durée du job `e2e` | GitHub Actions | ~1 min 30 s | 10 min |
+| Durée du job `e2e` / `ivv` | GitHub Actions | 2 min 51 s / 1 min 26 s (en parallèle) | ≤ 3 min / 10 min |
 | Marge de poids de la feuille de style | `site.test.ts` | 1 Ko | > 0 |
 | Budgets de temps tenus | Rapport « Lancer les essais » | Porte 3 : tous tenus ; porte 4 : à relever | 100 % |
 
@@ -480,7 +481,7 @@ npm test                       # types, build, Vitest Node + navigateur avec cou
 npm run typecheck              # tsc strict
 npm run test:node              # Vitest sous Node
 npm run test:render            # Vitest en navigateur (références)
-npm run test:e2e               # Playwright sur dist/ (construire d'abord)
+npm run test:e2e               # Playwright sur dist/ (construire d'abord) ; test:e2e:core et test:e2e:ivv : les deux lots de la CI
 npm run coverage               # Vitest avec couverture et seuils
 npm run test:refs:docker       # régénère les références (moteur Fichier et GPU) dans l'image de la CI (local, Docker)
 npm run test:captures:docker   # régénère les captures du panneau dans l'image de la CI (local, Docker)

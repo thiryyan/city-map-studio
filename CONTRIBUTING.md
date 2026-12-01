@@ -50,7 +50,7 @@ npm run typecheck                # tsc : types de src/ (strict)
 npm test                         # types, construction, Vitest (Node et navigateur, couverture) et parcours Playwright, comme la CI
 npm run test:node                # Vitest sous Node seulement (quelques secondes)
 npm run test:render              # Vitest en navigateur : rendu et 57 affiches de référence
-npm run test:e2e                 # les parcours Playwright, sur dist/ (construire d'abord)
+npm run test:e2e                 # les parcours Playwright, sur dist/ (construire d'abord) ; en CI : test:e2e:core (job e2e) et test:e2e:ivv (job ivv : axe-core, réglages dépendants, zone de sécurité)
 npm run test:captures:docker     # régénère les captures du panneau (parcours 16) dans l'image Docker de la CI ; à relire dans la pull request
 npm run test:refs:docker         # régénère les affiches de référence (moteur Fichier : tests/browser/refs/, moteur GPU : tests/browser/refs-gpu/) dans l'image Docker de la CI (changement visuel voulu : relire les images dans la pull request)
 ```
