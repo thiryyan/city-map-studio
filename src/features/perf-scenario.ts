@@ -104,7 +104,7 @@ export async function runScenario(): Promise<Report | null> {
   if (ui.engine === 'maplibre' && !needConsent(() => { void runScenario(); })) { perfRun.value = {phase: 'idle', text: '', done: 0, total: 0}; return null; }
   cancelled = false;
   const gpu = ui.engine === 'maplibre', rows: TrialRow[] = [];
-  const total = 7 * PASSES; let done = 0;
+  const total = 9 * PASSES; let done = 0;
   const say = (text: string) => { perfRun.value = {phase: 'running', text, done, total}; };
   const tick = (text: string) => { done++; say(text); };
   const t0 = performance.now(), prevComparing = ui.comparing, keep = {past: [...hist.past], future: [...hist.future], cur: hist.cur}, back = JSON.parse(JSON.stringify(doc)) as PosterDoc;
@@ -178,6 +178,9 @@ export async function runScenario(): Promise<Report | null> {
         geste.passes.push(g); tick(''); await pause(150);
       }
       if (geste.passes.length) perf.add('geste', median(geste.passes), 'médiane (essais, simulé)');
+
+      // 6 et 7. Code QR visible après la saisie, « Décrire en mots » adopté : modules chargés à la demande (hors du démarrage)
+      await (await import('./perf-scenario-more.js')).moreTrials({row, say, tick, skip, cancelled: () => cancelled, nextMeasure, pause, skipPasses: n => { done += n; }, timeout: REGLAGE_TIMEOUT});
     });
     for (const r of rows) if (!r.passes.length && !r.skipped) skip(r, cancelled ? 'annulé' : 'non joué');
   } catch (e) {

@@ -28,6 +28,7 @@ test('Son et souvenir : lien, message, légende, emplacement, toucher, rechargem
   await expect(page.locator('#qr-status')).toContainText('caractères');
   const a = await qrBox(page);
   expect(a.x2 - a.x1).toBeGreaterThan(20); expect(a.x2).toBeLessThanOrEqual(await page.evaluate(() => (document.getElementById('cv-over') as HTMLCanvasElement).width));
+  await expect.poll(() => page.evaluate(() => (window as any).__cms.perfText())).toContain('Code QR visible après la saisie');   // mesure de la porte 4 (#149)
   await expect(page.locator('#qr-read')).toContainText('A4');
   await expect(fold.locator('summary small')).toHaveText('lien');
 

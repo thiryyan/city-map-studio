@@ -4,6 +4,7 @@
 import {useEffect, useState} from 'preact/hooks';
 import {on} from '../core/events.js';
 import {qrInfo} from '../render/qr-hook.js';
+import {perf} from '../core/perf.js';
 import {QR_CAPTION_MAX, QR_MAX, QR_MAX_MM, QR_MIN_MM, QR_POS_LABELS} from '../content/enums.js';
 import {doc} from '../core/doc/state.js';
 import {parts, revision} from '../core/doc/store.js';
@@ -20,7 +21,11 @@ export function SoundPanel() {
   parts.style.value; revision.value;
   const chk = qrPayload(Q), code = chk.ok ? qrEncode(chk.data) : null, slots = qrSlots(doc.kind, doc.style.layout);
   const read = code ? qrReadability(code.size, Q.size) : [], bad = read.filter(r => !r.ok);
-  const set = (k: string) => (e: Event) => setField('qr.' + k, (e.currentTarget as HTMLInputElement).value);
+  const set = (k: string) => (e: Event) => {
+    const v = (e.currentTarget as HTMLInputElement).value;
+    if (k === 'content') { perf.forget('qr-visible'); if (qrPayload({kind: Q.kind, content: v}).ok) perf.start('qr-visible', 'qr'); }   // mesure : saisie qui rend le code valide → code dessiné (drawOver)
+    setField('qr.' + k, v);
+  };
   const inSeries = !!active.value && !!seriesNow.value && seriesNow.value.items.length > 1;
   return <>
     <p class="hint">Un code discret sur l'affiche : en le scannant, on retrouve votre chanson, votre vidéo ou votre message. Aucun appel réseau : le code est calculé sur l'appareil.</p>

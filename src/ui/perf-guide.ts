@@ -42,6 +42,12 @@ export const CARDS: Card[] = [
   {id: 'export-10x15', manual: false, title: 'Export 10 × 15', goal: 'Temps de l\'export au format carte postale.', keys: ['export-10x15'], budget: '≤ 3 s',
     steps: ['Dans l\'étape L\'objet, section Rendu : format 10 × 15 cm, PNG.', 'Touchez « Exporter » et attendez le fichier.', 'Rouvrez « À propos et dépannage » : lisez « Export 10 × 15 ».'],
     go: {label: 'Aller au Rendu', step: 'object', target: '#fold-render'}, auto: 'Rejoué sur l\'affiche de démonstration, comme l\'export A4.'},
+  {id: 'qr-visible', manual: false, title: 'Code QR visible après la saisie', goal: 'Temps entre la saisie qui rend le lien (ou le message) valide et le code dessiné sur l\'aperçu, le module du code étant déjà chargé.', keys: ['qr-visible'], budget: '≤ 400 ms',
+    steps: ['Dans l\'étape L\'histoire, ouvrez « Son et souvenir ».', 'Collez un lien https:// (ou saisissez-le d\'un coup), attendez le code sur l\'aperçu ; recommencez avec un autre lien, trois fois (la première saisie charge le module : elle n\'est pas jugée).', 'Rouvrez « À propos et dépannage » : lisez « Code QR visible après la saisie ».'],
+    go: {label: 'Aller à Son et souvenir', step: 'story', target: '#sound'}, auto: 'Rejoué sur l\'affiche de démonstration : lien saisi, code dessiné, 3 passages (module chargé avant). Le relevé à la main recoupe sur le téléphone.'},
+  {id: 'decrire', manual: false, title: 'Décrire en mots : réponse collée appliquée', goal: 'Temps pour appliquer une proposition de « Décrire en mots » à l\'affiche, du toucher sur « Adopter » à l\'aperçu mis à jour.', keys: ['decrire-adoption'], budget: '≤ 400 ms',
+    steps: ['Dans l\'étape L\'allure, ouvrez « Décrire en mots » et écrivez une demande.', 'Copiez le prompt, collez-le dans ChatGPT ou Gemini, puis touchez « Coller la réponse ».', 'Touchez « Adopter » sur une proposition, puis « Annuler » ; recommencez trois fois.', 'Rouvrez « À propos et dépannage » : lisez « Décrire en mots, proposition adoptée ».'],
+    go: {label: 'Aller à Décrire en mots', step: 'look', target: '#fold-describe'}, auto: 'Rejoué avec une réponse fixe sur l\'affiche de démonstration (même adoption que le bouton), 3 passages ; la vraie réponse d\'une IA se relève à la main.'},
 ];
 
 /** Liste de contrôle d'un relevé complet sur téléphone : cases gardées sur l'appareil */
@@ -52,6 +58,7 @@ export const COURSE: CheckItem[] = [
   {id: 'ouverture', text: 'Relever l\'ouverture 3 fois (carte « Ouverture jusqu\'à l\'aperçu » ci-dessus).'},
   {id: 'scenario', text: 'Lancer les essais automatiques et copier le rapport.'},
   {id: 'geste', text: 'Relever le geste au doigt (carte « Geste sur la carte »).'},
+  {id: 'qr', text: 'Relever le code QR visible après la saisie (carte « Code QR visible après la saisie »), puis la réponse collée appliquée (carte « Décrire en mots »), 3 fois chacun.'},
   {id: 'pause', text: 'Laisser le téléphone au repos 2 minutes, puis relancer les essais automatiques : comparer les deux rapports (effet de la chaleur).'},
   {id: 'envoi', text: 'Transmettre les rapports copiés et les valeurs relevées à la main à la personne qui suit le projet, avec la version indiquée en haut de cette fenêtre.'},
 ];

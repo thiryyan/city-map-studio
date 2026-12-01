@@ -131,6 +131,7 @@ function drawOver(){ if(doc.qr.content && !qrPainter.paint) void ensureQr().then
   const g=drawPoster(ctx,cvO.width,cvO.height,'over'); const fit=fitSink; setFitSink(null); showFit(fit!); journalLayout(g); describePoster();
   const entries=ui.journal; ui.journal=null; setJournal(entries);
   if(!qrInfo.fresh) qrInfo.v=null;   // aucun code dessiné à ce passage
+  else perf.end('qr-visible','qr');   // code QR visible (#149)
   holeUnderQr(entries.find(e=>e.kind==='qr'));
   emit('qr:placed');   // zone de prise du code et choix « Code QR » de la Modification (#146)
   safeCheck(entries.filter(e=>!['map','illustration','plate','ornament','sky'].includes(e.kind)).map(e=>({k:e.kind,...e.bbox})),cvO.width,cvO.height); perf.end('reglage','aperçu');

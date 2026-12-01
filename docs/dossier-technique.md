@@ -1,6 +1,6 @@
 # City Map Studio — Dossier technique de référence
 
-> **Baseline** : version `2.2.0-alpha.4` (branche `main`), état au 01/12/2026.
+> **Baseline** : version `2.2.0-alpha.5` (branche `main`), état au 01/12/2026.
 > **Objet** : atelier web, sans serveur, de création d'affiches souvenir : une carte minimaliste d'une ville avec un repère sur le lieu d'une rencontre, une illustration de voyage, ou les deux ; export d'impression en PNG ou PDF.
 > **Règle de ce document** : il décrit l'application **telle qu'elle est**. L'historique (issues, lots, relevés successifs) est dans Git et dans les issues ; il n'est pas répété ici. Toute évolution qui change un comportement décrit ici met ce dossier à jour dans la même pull request.
 
@@ -450,6 +450,7 @@ Appareil de référence unique : **Appareil S2x** (412 × 892, densité 3,5, Chr
 | Variantes (`variantes-grille`, `variantes-premiere`) | grille de 9 vignettes ; première vignette | 2,5 s ; 0,5 s |
 | Série (`serie-vignettes`) | 6 vignettes | 3 s |
 | Décrire en mots (`decrire-adoption`) | adoption → aperçu | 0,4 s |
+| Code QR visible (`qr-visible`) | saisie qui rend le lien ou le message valide → code dessiné sur l'aperçu, module déjà chargé | 0,4 s |
 
 ### 12.2. Poids
 

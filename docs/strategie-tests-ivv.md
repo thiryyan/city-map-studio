@@ -1,6 +1,6 @@
 # City Map Studio — Stratégie de test et plan d'IVV
 
-> **Baseline** : version `2.2.0-alpha.4`, état au 01/12/2026 : 597 tests Node (28 fichiers), 10 fichiers de tests en navigateur dont 61 affiches de référence et le décodage indépendant des codes QR, 50 tests Playwright (19 fichiers) dont 28 captures du panneau, typage strict et garde-fous du site. Tout passe en CI en moins de 10 minutes.
+> **Baseline** : version `2.2.0-alpha.5`, état au 01/12/2026 : 597 tests Node (28 fichiers), 10 fichiers de tests en navigateur dont 61 affiches de référence et le décodage indépendant des codes QR, 50 tests Playwright (19 fichiers) dont 28 captures du panneau, typage strict et garde-fous du site. Tout passe en CI en moins de 10 minutes.
 > **Objet** : dire **comment l'application est vérifiée et validée**, ce qui est automatique, ce qui ne l'est pas encore et pourquoi, et **quel flux suivre avant, pendant et après chaque évolution**.
 > **Documents liés** : [dossier technique](dossier-technique.md) (ce qui est vérifié), [`CONTRIBUTING.md`](../CONTRIBUTING.md) (commandes et règles de code).
 
@@ -397,11 +397,11 @@ Ces valeurs sont mises à jour dans l'en-tête de ce document à chaque porte.
 
 ### 10.1. Mesures de performance sur l'appareil
 
-Les budgets de temps valent pour l'Appareil S2x, pas pour la machine de CI. Choix retenu : **un scénario dans l'application** (« À propos et dépannage › Lancer les essais », `src/features/perf-scenario.ts`) qui rejoue, sur des affiches de démonstration tenues en mémoire, la grille de Variantes, la Série de 6 vignettes, les exports A4 et 10 × 15, le réglage visible et un geste simulé ; 3 passages, médiane (jugée au budget) et pire cas, rapport Markdown ; les 5 derniers rapports sont gardés sur l'appareil. L'affiche de l'utilisateur n'est pas touchée (document prêté, enregistrement bloqué).
+Les budgets de temps valent pour l'Appareil S2x, pas pour la machine de CI. Choix retenu : **un scénario dans l'application** (« À propos et dépannage › Lancer les essais », `src/features/perf-scenario.ts`) qui rejoue, sur des affiches de démonstration tenues en mémoire, la grille de Variantes, la Série de 6 vignettes, les exports A4 et 10 × 15, le réglage visible, un geste simulé, le code QR visible après la saisie et une réponse « Décrire en mots » adoptée (réponse fixe) ; 3 passages, médiane (jugée au budget) et pire cas, rapport Markdown ; les 5 derniers rapports sont gardés sur l'appareil. L'affiche de l'utilisateur n'est pas touchée (document prêté, enregistrement bloqué).
 
 | Mesure | Rejouable par le scénario ? | Reste en procédure guidée |
 | :--- | :--- | :--- |
-| Réglage visible, Variantes, Série, exports | Oui | — |
+| Réglage visible, Variantes, Série, exports, code QR visible, Décrire en mots (réponse fixe) | Oui | Recoupement à la main (cartes de la procédure guidée) ; la réponse réelle d'une IA se relève à la main |
 | Geste sur la carte | En partie : événements simulés, ni pilote tactile ni écran | Geste au doigt, pour recouper |
 | Ouverture | Non : il faut recharger la page | Ouverture à froid |
 | Chaleur, mémoire | Non | Repos de 2 min puis second rapport |

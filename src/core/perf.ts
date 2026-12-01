@@ -9,10 +9,11 @@ export interface PerfMeasure { k: string; ms: number; info: string; at: number }
 /** Budgets : durée maximale en ms ; « geste » : 95e centile de l'intervalle entre images (60 images/s, gigue de l'écran tolérée) */
 const BUDGET: Record<string, number> = {ouverture: 3000, reglage: 400, 'export-a4': 6000, 'export-10x15': 3000, geste: 20,
   'variantes-grille': 2500, 'variantes-premiere': 500, 'serie-vignettes': 3000,   // grille et série : budgets du 30/11/2026 (#135)
-  'decrire-adoption': 400};   // « Décrire en mots » : réponse collée appliquée en 0,4 s au plus sur l'Appareil S2x (#142, porte 4)
+  'decrire-adoption': 400,   // « Décrire en mots » : réponse collée appliquée en 0,4 s au plus sur l'Appareil S2x (#142, porte 4)
+  'qr-visible': 400};   // code QR : visible sur l'aperçu 0,4 s au plus après la saisie qui le rend valide, module déjà chargé (#141, #149)
 const LABEL: Record<string, string> = {ouverture: 'Ouverture jusqu\'à l\'aperçu', reglage: 'Réglage visible', 'export-a4': 'Export A4',
   'export-10x15': 'Export 10 × 15', 'export-a3': 'Export A3', 'export-50x70': 'Export 50 × 70', geste: 'Geste sur la carte',
-  'variantes-grille': 'Variantes, grille de 9 vignettes', 'variantes-premiere': 'Variantes, première vignette', 'serie-vignettes': 'Série de 6 vignettes', 'decrire-adoption': 'Décrire en mots, proposition adoptée'};
+  'variantes-grille': 'Variantes, grille de 9 vignettes', 'variantes-premiere': 'Variantes, première vignette', 'serie-vignettes': 'Série de 6 vignettes', 'decrire-adoption': 'Décrire en mots, proposition adoptée', 'qr-visible': 'Code QR visible après la saisie'};
 const log: PerfMeasure[] = [], pending = new Map<string, {t0: number, waitFor: string}>();
 let opened = false;
 const now = () => performance.now();

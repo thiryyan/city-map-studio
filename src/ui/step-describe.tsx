@@ -9,12 +9,11 @@ import {computed, signal} from '@preact/signals';
 import {doc, ui} from '../core/doc/state.js';
 import {revision} from '../core/doc/store.js';
 import {toast} from '../core/dom.js';
-import {perf} from '../core/perf.js';
 import {consent, needConsent} from '../services/consent.js';
-import {adoptVariant} from '../features/adopt-variant.js';
+import {adoptProposal, toVariant} from '../features/describe-adopt.js';
 import {REQUEST_MAX, buildDescribePrompt, cleanRequest} from '../features/describe-prompt.js';
 import {MAX_RESPONSE, parseDescribe, type Proposal} from '../features/describe-parse.js';
-import {applyVariant, changesMap, type Variant} from '../features/variants.js';
+import {applyVariant, type Variant} from '../features/variants.js';
 import {startThumbs, thumbSize, type GridRun} from '../features/variants-grid.js';
 import {holdWorker} from '../view/export-worker.js';
 import {describeOpen} from './describe-fold.js';
@@ -33,8 +32,6 @@ let run: GridRun | null = null, runKey = '';
 const closeAll = (bms: (ImageBitmap | null)[]) => { for (const b of bms) b?.close(); };
 function stopPreview() { run?.cancel(); run = null; runKey = ''; closeAll(bitmaps.peek()); bitmaps.value = []; state.value = 'idle'; }
 
-/** Une proposition sous la forme d'une Variante : le même chemin d'adoption et de vignette */
-export const toVariant = (p: Proposal): Variant => ({id: `d${p.index}`, label: `Proposition ${p.index} : ${p.title}`, patch: p.patch, texts: p.texts, needsOwnMap: changesMap(doc, p.patch)});
 const before: Variant = {id: 'avant', label: 'Avant', patch: {}, needsOwnMap: false};
 
 /** Lance (ou relance) les vignettes : l'affiche d'abord, puis chaque proposition adoptable */
@@ -71,7 +68,7 @@ async function pasteAnswer() {
 }
 function adopt(p: Proposal) {
   if (p.empty) return;
-  const t0 = performance.now(); adoptVariant(toVariant(p), 'une description'); perf.since('decrire-adoption', t0, `proposition ${p.index}`);
+  adoptProposal(p);
   discard(false);
 }
 function discard(announce = true) { answer.value = ''; draft.value = ''; stopPreview(); if (announce) toast('Propositions abandonnées : l\'affiche n\'a pas changé'); }
