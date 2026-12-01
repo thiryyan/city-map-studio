@@ -1,6 +1,6 @@
 # City Map Studio — Stratégie de test et plan d'IVV
 
-> **Baseline** : version `2.2.0-alpha.5`, état au 01/12/2026 : 609 tests Node (28 fichiers), 10 fichiers de tests en navigateur dont 61 affiches de référence et le décodage indépendant des codes QR, 50 tests Playwright (19 fichiers) dont 28 captures du panneau, typage strict et garde-fous du site. Tout passe en CI en moins de 10 minutes.
+> **Baseline** : version `2.2.0`, état au 01/12/2026 : 609 tests Node (28 fichiers), 10 fichiers de tests en navigateur dont 61 affiches de référence et le décodage indépendant des codes QR, 50 tests Playwright (19 fichiers) dont 28 captures du panneau, typage strict et garde-fous du site. Tout passe en CI en moins de 10 minutes.
 > **Objet** : dire **comment l'application est vérifiée et validée**, ce qui est automatique, ce qui ne l'est pas encore et pourquoi, et **quel flux suivre avant, pendant et après chaque évolution**.
 > **Documents liés** : [dossier technique](dossier-technique.md) (ce qui est vérifié), [`CONTRIBUTING.md`](../CONTRIBUTING.md) (commandes et règles de code).
 
