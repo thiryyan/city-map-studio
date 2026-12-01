@@ -1,6 +1,6 @@
 // Code QR (#141) : les exports A4 et 10 × 15 (taille réelle, 300 dpi) portent le code tel que l'encodeur le calcule. Chaque module est relu
 // au centre de son carré de pixels ; la marge claire de 4 modules est unie ; les modules sont entiers (alignés sur les pixels de l'export) ;
-// le symbole mesure au moins la taille demandée. Le décodage par un lecteur indépendant est un test à part (jsqr, dépendance de développement).
+// le symbole mesure au moins la taille demandée. Le décodage par un lecteur indépendant est dans qr-decode.test.ts (jsqr, dépendance de développement).
 import {describe, expect, test} from 'vitest';
 import {FORMATS} from '../../src/content/config.js';
 import type {PosterDoc} from '../../src/core/doc/schema.js';

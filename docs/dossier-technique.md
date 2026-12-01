@@ -295,7 +295,7 @@ Disque des étoiles au-dessus du repère, à la date et à l'heure locales chois
 
 * **Contenu** (`src/core/qr-model.ts`, pur) : lien `https:` analysé (`http:`, `javascript:`, `data:`, sans schéma : refusés) ou message libre ; 300 caractères au plus. Un contenu refusé n'est jamais corrigé : rien n'est dessiné.
 * **Encodage** : correction d'erreur M, version et masque automatiques.
-* **Dessin** (`src/render/poster-qr.ts`) : carré classique ; à l'export, modules en pixels entiers et jamais plus petits que la taille demandée ; marge de 4 modules couleur papier ; encre = couleur choisie si contraste ≥ 4,5:1, sinon noir (ou blanc sur papier très sombre). Dessiné **après** le papier : ni dorure, ni texture, ni transparence. Lisibilité : module ≥ 0,5 mm, bloc ≤ 40 % du petit côté.
+* **Dessin** (`src/render/poster-qr.ts`) : carré classique ; à l'export, modules en pixels entiers et jamais plus petits que la taille demandée ; marge de 4 modules couleur papier ; encre = couleur choisie si contraste ≥ 4,5:1, sinon noir (ou blanc sur papier très sombre). Dessiné **après** le papier : ni dorure, ni texture, ni transparence. Lisibilité : module ≥ 0,5 mm, bloc ≤ 40 % du petit côté. Chaque export est décodé en test par un lecteur indépendant (`jsqr`).
 * **Placement** : `auto` = premier emplacement du gabarit qui ne couvre ni repère ni texte ; position libre = centre en fraction de l'affiche, toujours à plus de 5 mm du bord (`QR_SAFE_MM`), que la zone de sécurité soit affichée ou non.
 
 ---

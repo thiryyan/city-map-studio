@@ -1,6 +1,6 @@
 # City Map Studio — Stratégie de test et plan d'IVV
 
-> **Baseline** : version `2.2.0-alpha.4`, état au 01/12/2026 : 597 tests Node (28 fichiers), 9 fichiers de tests en navigateur dont 61 affiches de référence, 50 tests Playwright (19 fichiers) dont 28 captures du panneau, typage strict et garde-fous du site. Tout passe en CI en moins de 10 minutes.
+> **Baseline** : version `2.2.0-alpha.4`, état au 01/12/2026 : 597 tests Node (28 fichiers), 10 fichiers de tests en navigateur dont 61 affiches de référence et le décodage indépendant des codes QR, 50 tests Playwright (19 fichiers) dont 28 captures du panneau, typage strict et garde-fous du site. Tout passe en CI en moins de 10 minutes.
 > **Objet** : dire **comment l'application est vérifiée et validée**, ce qui est automatique, ce qui ne l'est pas encore et pourquoi, et **quel flux suivre avant, pendant et après chaque évolution**.
 > **Documents liés** : [dossier technique](dossier-technique.md) (ce qui est vérifié), [`CONTRIBUTING.md`](../CONTRIBUTING.md) (commandes et règles de code).
 
@@ -77,6 +77,7 @@ Les nombres comptent les déclarations `test` ; `test.each` et l'oracle en déro
 | :--- | :--- |
 | `references.test.ts` | **61 affiches de référence**, une par chemin de code du rendu, composées par le chemin de l'export (petit côté 310 px) et comparées **sans tolérance** à `tests/browser/refs/*.png` ; documents d'entrée = documents v1 réels migrés (`tests/fixtures/docs-v1/`) et cas QR (`tests/fixtures/qr/`) |
 | `qr.test.ts` | Exports A4 et 10 × 15 à 300 DPI des trois types d'affiche : chaque module relu dans les pixels = celui de l'encodeur ; marge claire ; modules entiers ; taille ≥ demandée |
+| `qr-decode.test.ts` | **Décodage indépendant** : `jsqr` (Apache-2.0, dépendance de développement) retrouve le contenu exact dans les exports A4 et 10 × 15 des trois types, sur papier texturé avec effets, avec un message accentué, à pleine et à demi-échelle (20 cas) |
 | `journal-layouts.test.ts` | Journal d'emprises de chaque gabarit, deux orientations (`journal-layouts.json`) |
 | `journal.test.ts`, `components.test.ts`, `dialogs.test.ts`, `dom.test.ts`, `slider-guard.test.ts` | Journal, composants Preact, fenêtres modales (focus, Échap), socle DOM, garde des curseurs |
 
@@ -144,7 +145,8 @@ Hors CI, à chaque porte, par le propriétaire sur l'**Appareil S2x** et le site
 | Captures du panneau (28 PNG) | Apparence de l'interface | Aucune | Lancement « refs » de la CI (`npm run test:captures:docker`) |
 | Réponses d'IA (`tests/fixtures/describe/` + `cases.json`) | Lecture et application des réponses | Attentes écrites par cas | Ajout d'un fichier et de son attente ; réponses réelles ajoutées à chaque porte |
 | Invariants | Propriétés générales : document d'origine intact, prototype intact, aucun champ hors liste blanche, résultat valide pour le schéma, Adopter puis Annuler = identique | — | Écrits une fois, appliqués à chaque nouvelle entrée |
-| Encodeur QR | Modules relus dans les pixels exportés | Exact | — (décodeur indépendant : § 11) |
+| Encodeur QR | Modules relus dans les pixels exportés (`qr.test.ts`) | Exact | — |
+| Lecteur QR indépendant (`jsqr`) | Contenu décodé dans l'export réel (`qr-decode.test.ts`) | Égalité du texte | — |
 | Budgets de poids (`site.test.ts`) | Poids du site construit | Plafond | Relèvement justifié dans la PR, validé par le propriétaire |
 | Budgets de temps (`src/core/perf.ts`) | Temps sur l'Appareil S2x | Plafond (médiane de 3 passages) | Décision du propriétaire |
 
@@ -412,7 +414,7 @@ Options écartées : piloter le Chrome du téléphone par USB (Playwright `conne
 | :--- | :--- | :--- |
 | Moteur GPU réel | Vraies tuiles OpenFreeMap : aperçu, gestes, export, Deux lieux, Carte + illustration | Chaque porte |
 | Impression | PDF chez un imprimeur, A3 et 50 × 70 sur iPhone, marges d'une imprimante de bureau, dorure et riso imprimés | Quand le rendu d'impression change |
-| Code QR | Tirage 10 × 15 et A4 scanné par un autre téléphone (lien et message) | Porte 4, puis si le QR change |
+| Code QR | Tirage 10 × 15 et A4 scanné par un autre téléphone (lien et message) ; le décodage de l'export est automatique (`qr-decode.test.ts`), le tirage et l'appareil photo ne le sont pas | Porte 4, puis si le QR change |
 | IA réelles | Une réponse ChatGPT et une Gemini par fonction d'IA, ajoutées aux fixtures | Chaque porte qui touche un prompt |
 | Gestes tactiles | Panneau coulissant, Modifier, pincement, appui long de Comparer, glisser des textes et du QR (iOS Safari, Chrome Android) | Chaque porte |
 | Fonctions natives | Géolocalisation, calendrier natif, partage natif, collage d'image | Quand elles changent |
@@ -428,7 +430,6 @@ Vérifications perdues ou jamais automatisées, par priorité. Les lignes P1 et 
 
 | Priorité | Manque | Proposition | Étage |
 | :--- | :--- | :--- | :--- |
-| P1 | Décodage des QR par un lecteur **indépendant** de l'encodeur | `jsqr` (Apache-2.0) en dépendance de développement ; décoder les exports A4 et 10 × 15 des trois types | Rendu |
 | P1 | Saisie des coordonnées (`parseCoords`) | Table de cas acceptés et refusés | Node |
 | P1 | Accessibilité au-delà des contrôles du parcours 11 | `@axe-core/playwright` sur les 4 étapes × 3 types, fenêtres ouvertes ; échec sur « serious » et « critical » | Bout en bout |
 | P2 | Réglages dépendants (masqué / note + bouton) | Chaque règle des composants d'étape (`DepNote`, sections masquées) rejouée avec et sans sa condition | Bout en bout |
