@@ -1,7 +1,7 @@
 /* City Map Studio — Modes illustrés : affiche de voyage façon vintage à partir d'une illustration importée.
  * Module ES (#102), importé par src/app/main.ts ; réuni en un seul script par le build.
  *
- * L'application ne génère pas l'image : elle rédige un prompt pour l'IA de l'utilisateur (ChatGPT, Gemini…), qui pose
+ * L'application ne génère pas l'image : elle rédige un prompt pour l'IA de l'utilisateur (Claude, ChatGPT, Gemini…), qui pose
  * ses questions puis livre une illustration sans texte ni marge ; l'image importée est cadrée, retouchée, et le titre
  * est posé par drawPoster (aperçu et export identiques). L'image reste dans le navigateur ; seules les pistes peuvent, à la
  * demande et après accord, lire les tuiles de la carte ou interroger Wikipédia (option désactivée par défaut, wiki).

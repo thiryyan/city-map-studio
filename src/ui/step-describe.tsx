@@ -52,7 +52,7 @@ const canRead = () => !!(window.isSecureContext && navigator.clipboard && typeof
 function take(t: string) { const s = t.slice(0, MAX_RESPONSE + 1024); draft.value = s; answer.value = s; }
 
 async function copyPrompt() {
-  const msg = 'Prompt copié : collez-le dans ChatGPT ou Gemini, puis rapportez la réponse';
+  const msg = 'Prompt copié : collez-le dans Claude, ChatGPT ou Gemini, puis rapportez la réponse';
   try { await navigator.clipboard.writeText(prompt.value); toast(msg); }
   catch (_) {
     const o = document.getElementById('describe-prompt-out') as HTMLTextAreaElement | null, box = document.getElementById('describe-prompt-box') as HTMLDetailsElement | null;
@@ -102,7 +102,7 @@ export function DescribePanel() {
   useEffect(() => () => stopPreview(), []);
   const adoptable = list.some(p => !p.empty);
   return <>
-    <p class="hint">Écrivez l'allure voulue : l'application rédige la demande pour votre IA (ChatGPT, Gemini…). Collez sa réponse, voyez ce qui change, puis adoptez ou abandonnez.</p>
+    <p class="hint">Écrivez l'allure voulue : l'application rédige la demande pour votre IA (Claude, ChatGPT, Gemini…). Collez sa réponse, voyez ce qui change, puis adoptez ou abandonnez.</p>
     <label class="f" for="describe-request">Votre demande</label>
     <textarea id="describe-request" rows={2} maxLength={REQUEST_MAX} placeholder="Plus chaleureuse, style années 50" value={ask} onInput={e => { request.value = (e.currentTarget as HTMLTextAreaElement).value; }}></textarea>
     <p class="hint">Seuls les réglages de style partent dans le prompt : ni lieu, ni titre, ni noms, ni date, ni dédicace.</p>

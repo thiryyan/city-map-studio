@@ -73,13 +73,13 @@ function Prompt(_: {rev: number}) {
   const shown = IS.step === 'prompt' && step.value === 'look';
   const text = shown ? buildPrompt(doc) : '';
   const T = posOf(), d = exportSpec(), copy = async () => {
-    const msg = 'Prompt copié : collez-le dans ChatGPT ou Gemini';
+    const msg = 'Prompt copié : collez-le dans Claude, ChatGPT ou Gemini';
     try { await navigator.clipboard.writeText(text); toast(msg); }
     catch (_) { const o = document.getElementById('prompt-out') as HTMLTextAreaElement; o.focus(); o.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (__) { /* refusé */ }
       toast(ok ? msg : 'Copie refusée par le navigateur : le prompt est sélectionné, copiez-le (Ctrl + C)', !ok); }
   };
   return <div id="illustration-prompt" hidden={IS.step !== 'prompt'}>
-    <p class="hint">L'illustration est créée par l'IA de votre choix (ChatGPT, Gemini…) : l'application rédige la demande, vous l'y collez, puis vous importez l'image obtenue à l'étape 2.</p>
+    <p class="hint">L'illustration est créée par l'IA de votre choix (Claude, ChatGPT, Gemini…) : l'application rédige la demande, vous l'y collez, puis vous importez l'image obtenue à l'étape 2.</p>
     <h3>Pistes à proposer à l'IA <small class="opt">facultatif</small></h3>
     <div class="chips" id="lead-chips" role="group" aria-label="Pistes">
       <button type="button" class={'chip' + (!P.hints.length ? ' on' : '')} aria-pressed={!P.hints.length} onClick={() => setHints([])}>L’IA propose</button>
@@ -116,7 +116,7 @@ function Prompt(_: {rev: number}) {
     <h3><label for="prompt-out">Prompt</label></h3>
     <textarea id="prompt-out" class="prompt" readOnly rows={8} value={text}></textarea>
     <button class="btn pri wide mt8" id="btn-copy-prompt" type="button" onClick={copy}>{ICON_COPY}Copier le prompt</button>
-    <p class="hint">Collez-le dans ChatGPT ou Gemini et répondez à ses questions. L'IA doit livrer une image sans aucun texte ni marge : le titre est posé ensuite par l'application.</p>
+    <p class="hint">Collez-le dans Claude, ChatGPT ou Gemini et répondez à ses questions. L'IA doit livrer une image sans aucun texte ni marge : le titre est posé ensuite par l'application.</p>
     <button class="btn wide mt8" type="button" id="btn-to-image" onClick={() => { setStep('image'); setTimeout(() => panelScroll.to(document.getElementById('illustration-drop'), 'nearest'), 30); }}>J'ai mon image : l'importer</button>
   </div>;
 }
