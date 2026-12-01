@@ -218,7 +218,7 @@ function initMaplibre(){
   map.on('webglcontextrestored',()=>{ ui.glLost=false; mlRestyle(); if(ui.engine==='maplibre') setStatus('Prêt · Vectoriel GPU (OpenFreeMap)'); });
   // Messages du moteur GPU seulement quand il est actif : sinon ils écraseraient l'état du moteur Fichier
   map.on('dataloading',()=>{ if(ui.engine==='maplibre') setStatus('Chargement des tuiles…','busy'); });
-  map.on('idle',()=>{ if(ui.engine==='maplibre') setStatus('Prêt · Vectoriel GPU (OpenFreeMap)'); perf.ready('carte GPU affichée'); perf.end('reglage','carte'); });
+  map.on('idle',()=>{ if(ui.engine==='maplibre') setStatus('Prêt · Vectoriel GPU (OpenFreeMap)'); perf.ready('carte GPU affichée'); perf.end('reglage','carte'); perf.end('decrire-adoption','carte'); });
   let gotTiles=false;
   map.on('data',(e)=>{ if(e.dataType==='source' && e.sourceId==='omt' && e.isSourceLoaded){ gotTiles=true; if(mlFailMsg){ setMlFailMsg(''); showBanner(false); } } });
   map.on('error',(e)=>{ const m=(e&&e.error&&e.error.message)||''; console.warn('MapLibre',m);

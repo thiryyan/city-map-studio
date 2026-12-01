@@ -1,6 +1,6 @@
 # City Map Studio — Stratégie de test et plan d'IVV
 
-> **Baseline** : version `2.2.0-alpha.4`, état au 01/12/2026 : 597 tests Node (28 fichiers), 10 fichiers de tests en navigateur dont 61 affiches de référence et le décodage indépendant des codes QR, 50 tests Playwright (19 fichiers) dont 28 captures du panneau, typage strict et garde-fous du site. Tout passe en CI en moins de 10 minutes.
+> **Baseline** : version `2.2.0`, état au 01/12/2026 : 609 tests Node (28 fichiers), 10 fichiers de tests en navigateur dont 61 affiches de référence et le décodage indépendant des codes QR, 50 tests Playwright (19 fichiers) dont 28 captures du panneau, typage strict et garde-fous du site. Tout passe en CI en moins de 10 minutes.
 > **Objet** : dire **comment l'application est vérifiée et validée**, ce qui est automatique, ce qui ne l'est pas encore et pourquoi, et **quel flux suivre avant, pendant et après chaque évolution**.
 > **Documents liés** : [dossier technique](dossier-technique.md) (ce qui est vérifié), [`CONTRIBUTING.md`](../CONTRIBUTING.md) (commandes et règles de code).
 
@@ -31,7 +31,7 @@ flowchart TB
   E["Bout en bout — Playwright sur dist/ : 18 parcours + CSP (50 tests)"]
   C["Captures du panneau — Playwright, tolérance nulle (28 images)"]
   R["Rendu en navigateur — Vitest + Chromium : 61 références, QR, composants"]
-  N["Unitaire sous Node — Vitest : 597 tests, oracle de mise en page (1 134 cas)"]
+  N["Unitaire sous Node — Vitest : 609 tests, oracle de mise en page (1 134 cas)"]
   S["Statique — tsc strict, couches, poids, CSP, liste du service worker"]
   S --> N --> R --> C --> E --> V
 ```
@@ -63,13 +63,13 @@ Fonctions pures de `content`, `core`, `render` et `features`. `vitest.config.ts`
 | `catalog.test.ts` | 3 | Thèmes, ambiances, formats : chaque entrée valide |
 | `illus.test.ts`, `route.test.ts`, `wiki.test.ts` | 20 | Prompts, qualité d'impression, GPX, pistes Wikipédia |
 | `qr.test.ts` | 19 | Code QR : contenu, schéma, emplacements, couleurs, lisibilité, matrice 12 gabarits × 2 orientations × 2 formats × légende |
-| `describe.test.ts` | 32 | « Décrire en mots » : règles, prompt, extraction, **43 réponses** de `tests/fixtures/describe/` |
+| `describe.test.ts` | 32 | « Décrire en mots » : règles, prompt, extraction, **46 réponses** de `tests/fixtures/describe/` (dont trois réponses réelles : Claude, ChatGPT, Gemini) |
 | `variants.test.ts` | 12 | Variantes : déterminisme, exclusions, unicité |
 | `encode.test.ts` | 4 | PNG (`pHYs`), PDF d'une page |
 | `prefs.test.ts`, `cms.test.ts`, `order-text.test.ts`, `perf-report.test.ts` | 32 | Préférences, bus, version, mesures, ordre des lignes, rapport des essais |
 | `guards.test.ts`, `site.test.ts` | 11 | Garde-fous (§ 2.1) |
 
-Les nombres comptent les déclarations `test` ; `test.each` et l'oracle en déroulent davantage (597 au total).
+Les nombres comptent les déclarations `test` ; `test.each` et l'oracle en déroulent davantage (609 au total).
 
 ### 2.3. Rendu en navigateur
 
@@ -178,7 +178,7 @@ Exigences du [dossier technique, § 2](dossier-technique.md#2-exigences). **A** 
 | E17 Hors ligne | Parcours 10 ; liste `APP` | A + V (installation réelle) |
 | E18 Performance | 9 vignettes ≤ 2,5 s en CI (parcours 13) ; aucune tâche longue (parcours 13) ; tous les budgets sur l'Appareil S2x | A partiel + V |
 | E19 Poids | `site.test.ts` | A |
-| E20 IA | `describe.test.ts`, `route.test.ts`, `illus.test.ts` ; parcours 06, 18 ; deux réponses réelles à la porte | A + V |
+| E20 IA | `describe.test.ts`, `route.test.ts`, `illus.test.ts` ; parcours 06, 18 ; trois réponses réelles (Claude, ChatGPT, Gemini) à la porte 4 | A + V |
 
 ---
 
@@ -380,7 +380,7 @@ Un test qui échoue puis passe à la relance (la CI en accorde une) est **instab
 
 | Indicateur | Source | Valeur au 01/12/2026 | Seuil |
 | :--- | :--- | :--- | :--- |
-| Tests Node | Vitest | 597 verts | 100 % verts |
+| Tests Node | Vitest | 609 verts | 100 % verts |
 | Références d'affiche | `tests/browser/refs/` | 61 identiques | 100 % identiques |
 | Tests Playwright | `playwright test --list` | 50 | 100 % verts, aucune relance |
 | Captures du panneau | parcours 16 | 28 identiques | 100 % identiques |
@@ -397,11 +397,11 @@ Ces valeurs sont mises à jour dans l'en-tête de ce document à chaque porte.
 
 ### 10.1. Mesures de performance sur l'appareil
 
-Les budgets de temps valent pour l'Appareil S2x, pas pour la machine de CI. Choix retenu : **un scénario dans l'application** (« À propos et dépannage › Lancer les essais », `src/features/perf-scenario.ts`) qui rejoue, sur des affiches de démonstration tenues en mémoire, la grille de Variantes, la Série de 6 vignettes, les exports A4 et 10 × 15, le réglage visible et un geste simulé ; 3 passages, médiane (jugée au budget) et pire cas, rapport Markdown ; les 5 derniers rapports sont gardés sur l'appareil. L'affiche de l'utilisateur n'est pas touchée (document prêté, enregistrement bloqué).
+Les budgets de temps valent pour l'Appareil S2x, pas pour la machine de CI. Choix retenu : **un scénario dans l'application** (« À propos et dépannage › Lancer les essais », `src/features/perf-scenario.ts`) qui rejoue, sur des affiches de démonstration tenues en mémoire, la grille de Variantes, la Série de 6 vignettes, les exports A4 et 10 × 15, le réglage visible, un geste simulé, le code QR visible après la saisie et une réponse « Décrire en mots » adoptée (réponse fixe) ; 3 passages, médiane (jugée au budget) et pire cas, rapport Markdown ; les 5 derniers rapports sont gardés sur l'appareil. L'affiche de l'utilisateur n'est pas touchée (document prêté, enregistrement bloqué).
 
 | Mesure | Rejouable par le scénario ? | Reste en procédure guidée |
 | :--- | :--- | :--- |
-| Réglage visible, Variantes, Série, exports | Oui | — |
+| Réglage visible, Variantes, Série, exports, code QR visible, Décrire en mots (réponse fixe) | Oui | Recoupement à la main (cartes de la procédure guidée) ; la réponse réelle d'une IA se relève à la main |
 | Geste sur la carte | En partie : événements simulés, ni pilote tactile ni écran | Geste au doigt, pour recouper |
 | Ouverture | Non : il faut recharger la page | Ouverture à froid |
 | Chaleur, mémoire | Non | Repos de 2 min puis second rapport |

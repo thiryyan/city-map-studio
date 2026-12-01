@@ -1,0 +1,44 @@
+{
+  "proposals": [
+    {
+      "title": "Sixties chaleureux",
+      "explanation": "Une palette terre cuite, crème et ocre évoque les affiches touristiques des années 60. La texture papier et la typographie rétro donnent un charme imprimé, doux et nostalgique.",
+      "changes": {
+        "style.theme": "autumn",
+        "style.texture": "grain",
+        "style.typography.font": "fraunces",
+        "style.typography.fontTitle": "deco",
+        "style.markerStyle": "heart",
+        "style.markerSize": 110,
+        "style.stroke": 1.2
+      }
+    },
+    {
+      "title": "Vintage soleil",
+      "explanation": "Un rendu inspiré des affiches de voyage illustrées des sixties, avec un fond sépia, des lignes plus affirmées et une finition papier patinée, comme un souvenir imprimé d'époque.",
+      "changes": {
+        "style.theme": "sepia",
+        "style.texture": "aged",
+        "style.typography.font": "garamond",
+        "style.typography.fontTitle": "vibes",
+        "style.markerStyle": "dot",
+        "style.markerSize": 115,
+        "style.stroke": 1.4
+      }
+    },
+    {
+      "title": "Mid-century doux",
+      "explanation": "Une ambiance rétro graphique aux tons terracotta, avec des formes et un lettrage inspirés du design moderniste des années 60, tout en conservant la lisibilité et l'élégance d'une affiche souvenir.",
+      "changes": {
+        "style.theme": "terracotta",
+        "style.texture": "canvas",
+        "style.typography.font": "jost",
+        "style.typography.fontTitle": "fraunces",
+        "style.markerStyle": "heart",
+        "style.markerSize": 110,
+        "style.stroke": 1.3,
+        "style.effects.halo": true
+      }
+    }
+  ]
+}

@@ -9,12 +9,11 @@ import {computed, signal} from '@preact/signals';
 import {doc, ui} from '../core/doc/state.js';
 import {revision} from '../core/doc/store.js';
 import {toast} from '../core/dom.js';
-import {perf} from '../core/perf.js';
 import {consent, needConsent} from '../services/consent.js';
-import {adoptVariant} from '../features/adopt-variant.js';
+import {adoptProposal, toVariant} from '../features/describe-adopt.js';
 import {REQUEST_MAX, buildDescribePrompt, cleanRequest} from '../features/describe-prompt.js';
 import {MAX_RESPONSE, parseDescribe, type Proposal} from '../features/describe-parse.js';
-import {applyVariant, changesMap, type Variant} from '../features/variants.js';
+import {applyVariant, type Variant} from '../features/variants.js';
 import {startThumbs, thumbSize, type GridRun} from '../features/variants-grid.js';
 import {holdWorker} from '../view/export-worker.js';
 import {describeOpen} from './describe-fold.js';
@@ -33,8 +32,6 @@ let run: GridRun | null = null, runKey = '';
 const closeAll = (bms: (ImageBitmap | null)[]) => { for (const b of bms) b?.close(); };
 function stopPreview() { run?.cancel(); run = null; runKey = ''; closeAll(bitmaps.peek()); bitmaps.value = []; state.value = 'idle'; }
 
-/** Une proposition sous la forme d'une Variante : le même chemin d'adoption et de vignette */
-export const toVariant = (p: Proposal): Variant => ({id: `d${p.index}`, label: `Proposition ${p.index} : ${p.title}`, patch: p.patch, texts: p.texts, needsOwnMap: changesMap(doc, p.patch)});
 const before: Variant = {id: 'avant', label: 'Avant', patch: {}, needsOwnMap: false};
 
 /** Lance (ou relance) les vignettes : l'affiche d'abord, puis chaque proposition adoptable */
@@ -55,7 +52,7 @@ const canRead = () => !!(window.isSecureContext && navigator.clipboard && typeof
 function take(t: string) { const s = t.slice(0, MAX_RESPONSE + 1024); draft.value = s; answer.value = s; }
 
 async function copyPrompt() {
-  const msg = 'Prompt copié : collez-le dans ChatGPT ou Gemini, puis rapportez la réponse';
+  const msg = 'Prompt copié : collez-le dans votre IA, puis rapportez la réponse';
   try { await navigator.clipboard.writeText(prompt.value); toast(msg); }
   catch (_) {
     const o = document.getElementById('describe-prompt-out') as HTMLTextAreaElement | null, box = document.getElementById('describe-prompt-box') as HTMLDetailsElement | null;
@@ -71,7 +68,7 @@ async function pasteAnswer() {
 }
 function adopt(p: Proposal) {
   if (p.empty) return;
-  const t0 = performance.now(); adoptVariant(toVariant(p), 'une description'); perf.since('decrire-adoption', t0, `proposition ${p.index}`);
+  adoptProposal(p);
   discard(false);
 }
 function discard(announce = true) { answer.value = ''; draft.value = ''; stopPreview(); if (announce) toast('Propositions abandonnées : l\'affiche n\'a pas changé'); }
@@ -105,7 +102,7 @@ export function DescribePanel() {
   useEffect(() => () => stopPreview(), []);
   const adoptable = list.some(p => !p.empty);
   return <>
-    <p class="hint">Écrivez l'allure voulue : l'application rédige la demande pour votre IA (ChatGPT, Gemini…). Collez sa réponse, voyez ce qui change, puis adoptez ou abandonnez.</p>
+    <p class="hint">Écrivez l'allure voulue : l'application rédige la demande pour votre IA. Collez sa réponse, voyez ce qui change, puis adoptez ou abandonnez.</p>
     <label class="f" for="describe-request">Votre demande</label>
     <textarea id="describe-request" rows={2} maxLength={REQUEST_MAX} placeholder="Plus chaleureuse, style années 50" value={ask} onInput={e => { request.value = (e.currentTarget as HTMLTextAreaElement).value; }}></textarea>
     <p class="hint">Seuls les réglages de style partent dans le prompt : ni lieu, ni titre, ni noms, ni date, ni dédicace.</p>

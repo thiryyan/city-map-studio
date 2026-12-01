@@ -1,6 +1,6 @@
 // « Décrire en mots » (#142) : le prompt, la lecture de la réponse et le rapport, sous Node.
-// 43 réponses de test (tests/fixtures/describe/ : style ChatGPT, style Gemini, hors vocabulaire, hostiles), lues avec leurs attentes (cases.json,
-// relues une à une) ; deux réponses réelles s'y ajoutent à la porte 4. Propriétés de tout le lot : aucune exception, aucun champ modifié hors liste
+// 46 réponses de test (tests/fixtures/describe/ : style ChatGPT, style Gemini, hors vocabulaire, hostiles, et trois réponses réelles de Claude,
+// ChatGPT et Gemini du 01/12/2026, porte 4), lues avec leurs attentes (cases.json, relues une à une). Propriétés de tout le lot : aucune exception, aucun champ modifié hors liste
 // blanche, document d'origine intact, aucune pollution de prototype, résultat accepté tel quel par le schéma.
 import {readFileSync} from 'node:fs';
 import {describe, expect, test} from 'vitest';
@@ -12,7 +12,7 @@ import {applyVariant} from '../../src/features/variants.js';
 import {D} from './support.js';
 
 const dir = new URL('../fixtures/describe/', import.meta.url);
-interface Case { file: string; source: 'chatgpt' | 'gemini' | 'hostile'; kind: PosterDoc['kind']; expect: {ok: true; notes: number; proposals: {patch: string[]; texts: string[]; ignored: number; notes: number; empty: boolean}[]} | {ok: false; error: string} }
+interface Case { file: string; source: 'chatgpt' | 'claude' | 'gemini' | 'hostile'; kind: PosterDoc['kind']; expect: {ok: true; notes: number; proposals: {patch: string[]; texts: string[]; ignored: number; notes: number; empty: boolean}[]} | {ok: false; error: string} }
 const cases: Case[] = JSON.parse(readFileSync(new URL('cases.json', dir), 'utf8'));
 const text = (c: Case) => readFileSync(new URL(c.file, dir), 'utf8');
 
@@ -120,9 +120,10 @@ describe('extraction du JSON', () => {
 });
 
 describe('les réponses de test', () => {
-  test('au moins 30 réponses, de ChatGPT, de Gemini et hostiles', () => {
+  test('au moins 30 réponses, de plusieurs IA et hostiles', () => {
     expect(cases.length).toBeGreaterThanOrEqual(30);
     for (const s of ['chatgpt', 'gemini', 'hostile']) expect(cases.filter(c => c.source === s).length, s).toBeGreaterThanOrEqual(8);
+    expect(cases.filter(c => c.source === 'claude').length, 'claude').toBeGreaterThanOrEqual(1);
     expect(cases.some(c => !c.expect.ok)).toBe(true);
   });
 
