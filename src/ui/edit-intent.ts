@@ -6,19 +6,21 @@ import {on} from '../core/events.js';
 import {ready} from '../render/illustration-image.js';
 import {layer, setLayer} from './illustration.js';
 import {IS} from '../core/illustration-state.js';
+import {qrInfo} from '../render/qr-hook.js';
+import {placeQrHit} from './qr-hit.js';
 import {doc, ui} from '../core/doc/state.js';
 // ---------- Lecture et Modification ; « Que déplacer ? » (#82) ----------
 // Lecture (par défaut, mobile et ordinateur) : rien ne bouge sur l'affiche, ni carte, ni illustration, ni textes. Le verrou
 // #shield couvre l'affiche ; le toucher (ou le bouton Modifier de la barre d'actions) ouvre la Modification.
-// Modification : un seul choix actif à la fois (Carte · Repère · Illustration · Textes, selon le type d'affiche) ; ce qui
+// Modification : un seul choix actif à la fois (Carte · Repère · Illustration · Code QR · Textes, selon le type d'affiche) ; ce qui
 // est choisi reçoit les gestes, le reste est inerte (CSS `#app[data-intent]`, calque cadré de l'illustration (src/ui/illustration.ts), gestes de l'image
 // dans src/ui/illustration.ts). Choix de départ : onglet Repère ou Illustration, sinon la zone touchée (carte ou illustration), sinon le
 // calque cadré. « Textes » n'est jamais choisi d'office : c'est un interrupteur (un second toucher revient au choix d'avant).
 // Le choix reste hors de l'état de l'affiche (pas d'historique, pas d'enregistrement).
 const editIntent = (() => {
-  const NAMES={map:'Carte',mark:'Repère',illus:'Illustration',text:'Textes'};
-  const HINT_TOUCH: Record<string, string>={map:'Glissez · pincez pour zoomer', illus:'Glissez ou pincez l’illustration', text:'Glissez un texte pour le déplacer'};
-  const HINT_MOUSE: Record<string, string>={map:'Glissez · molette pour zoomer', illus:'Glissez l’illustration · molette : taille', text:'Glissez un texte pour le déplacer'};
+  const NAMES={map:'Carte',mark:'Repère',illus:'Illustration',qr:'Code QR',text:'Textes'};
+  const HINT_TOUCH: Record<string, string>={map:'Glissez · pincez pour zoomer', illus:'Glissez ou pincez l’illustration', text:'Glissez un texte pour le déplacer', qr:'Glissez le code pour le déplacer'};
+  const HINT_MOUSE: Record<string, string>={map:'Glissez · molette pour zoomer', illus:'Glissez l’illustration · molette : taille', text:'Glissez un texte pour le déplacer', qr:'Glissez le code pour le déplacer'};
   let sig='', shown=false, pending: string | null=null, prev='map';
   const illusReady=()=>!!ready();
   const hasText=()=>{ const h=IS.hitInfo; return !!(h && (h.title || h.foot)); };
@@ -27,6 +29,7 @@ const editIntent = (() => {
     const m=doc.kind, a: string[]=[];
     if(m!=='illustration') a.push('map','mark');
     if(m!=='map' && illusReady()) a.push('illus');
+    if(qrInfo.v) a.push('qr');   // seulement si le code est valide et affiché (#146)
     if(hasText()) a.push('text');
     return a;
   }
@@ -85,6 +88,12 @@ const editIntent = (() => {
     const r=ui.geomCss?.illus, f=$('illustration-frame'); if(!r) return;
     Object.assign(f.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});
   }
+  /** Choix « Code QR » (#146) : la zone de prise du code reçoit le geste, la carte devient inerte (styles posés ici, la feuille de style tient son budget) */
+  function qrIntent(on: boolean){
+    const h=$('hit-qr'), s=$('slot');
+    h.style.pointerEvents=on ? 'auto' : ''; h.style.outline=on ? '1.5px dashed var(--acc2)' : ''; h.style.background=on ? '#c5a05914' : ''; s.style.pointerEvents=on ? 'none' : '';
+    placeQrHit();
+  }
   /** Affichage : choix proposés, choix actif (radio ARIA), indication en haut de la scène. Un choix devenu impossible
    *  (texte replacé dans le gabarit, image retirée) est remplacé. Renvoie vrai si le sélecteur apparaît ou disparaît
    *  (le pied change de hauteur). */
@@ -99,6 +108,7 @@ const editIntent = (() => {
     const H=matchMedia('(pointer:coarse)').matches ? HINT_TOUCH : HINT_MOUSE;
     const hint = ui.intent==='mark' ? $('place-hint').textContent : H[ui.intent] || H.map;
     if(bar) app.dataset.intent=ui.intent; else delete app.dataset.intent;
+    qrIntent(bar && ui.intent==='qr');
     if(bar && ui.intent==='illus') frame();
     const s=(bar?'1':'0')+a.join()+ui.intent+hint;
     if(s===sig) return false; sig=s;
@@ -120,7 +130,7 @@ const editIntent = (() => {
       e.preventDefault(); const b=bs[(j+bs.length)%bs.length]; set(b.dataset.v!); b.focus();
     });
     // les blocs de texte, l'illustration, le type d'affiche et la mise en page changent les choix possibles ou le contour
-    for(const ev of ['hits:placed','layer:synced','state:synced','layout:changed'] as const) on(ev,()=>{ if(ui.framing){ sync(); if(ui.intent==='illus') frame(); } else hint(); });
+    for(const ev of ['hits:placed','qr:placed','layer:synced','state:synced','layout:changed'] as const) on(ev,()=>{ if(ui.framing){ sync(); if(ui.intent==='illus') frame(); } else hint(); });
     hint();
   }
   return {init, begin, end, placing, sync, set, open, enterAt, hint, available, NAMES};

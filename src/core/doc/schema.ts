@@ -118,7 +118,7 @@ const illustration = obj({
 });
 
 // ---------- code QR (#141) : propre à chaque affiche (Séries : « Appliquer à toute la Série ») ----------
-const qr = obj({content: str('', E.QR_MAX), kind: pick(E.QR_KINDS, 'url'), caption: str('', E.QR_CAPTION_MAX), pos: pick(E.QR_POS, 'auto'),
+const qr = obj({content: str('', E.QR_MAX), kind: pick(E.QR_KINDS, 'url'), caption: str('', E.QR_CAPTION_MAX), pos: pick(E.QR_POS, 'auto'), free,
   size: num(E.QR_DEFAULT_MM, E.QR_MIN_MM, E.QR_MAX_MM), color: hexOrAuto('auto')});
 
 // ---------- sortie ----------

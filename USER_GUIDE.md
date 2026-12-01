@@ -562,7 +562,8 @@ téléphone, on retrouve votre chanson, votre vidéo ou votre message.
    `http://` ou une autre adresse est refusé, et le code n'est alors pas dessiné.
 2. **Légende** (facultative) : par exemple « Scannez pour écouter notre chanson », sous le code.
 3. **Emplacement** : *Automatique* prend le premier coin libre de la carte (ni repère ni textes dessous) ; vous pouvez
-   aussi choisir un coin. Toucher le code sur l'aperçu ouvre cette section.
+   aussi choisir un coin. Toucher le code sur l'aperçu ouvre cette section. Pour le placer **où vous voulez**, voyez
+   « Déplacer le code » plus bas.
 4. **Taille** : de 20 à 50 mm de côté (22 mm par défaut), la même en 10 × 15 qu'en A4. La liste « lisible à
    l'impression » dit, pour chaque format, la taille d'un point du code : au-dessous de 0,5 mm, ou si le code prend trop
    de place sur l'affiche, un avertissement vous invite à l'agrandir ou à raccourcir le contenu.
@@ -573,6 +574,17 @@ Le code est calculé sur votre appareil : aucun service n'est contacté, ni pour
 les plis, les effets et la dorure ne passent jamais sous le code. Il suit le lien partagé, les sauvegardes et le fichier de
 configuration. Dans une **Série**, chaque affiche a son code ; **Appliquer à toute la Série** copie celui de l'affiche
 ouverte sur toutes les autres. Avant d'imprimer en quantité, scannez un tirage d'essai.
+
+**Déplacer le code.** Touchez **Modifier**, puis choisissez **Code QR** dans « Que déplacer ? » (le choix n'apparaît que
+si le code est valide) et glissez le code sur l'affiche : il suit le doigt, garde sa taille et reste entier dans l'affiche,
+à plus de 5 mm du bord (la zone de sécurité de l'impression maison), que son tracé soit affiché ou non. Près d'un coin
+prévu par le gabarit (à moins de 3 % de l'affiche), il s'y **accroche** ; sur ordinateur, maintenez **Alt** pendant le
+geste pour l'en empêcher. Au clavier, une fois le code sélectionné (Tab), les flèches le déplacent de 1 % de l'affiche
+(Maj : 5 %) sans aimantation, et **Origine** le remet à un emplacement du gabarit. Un geste est une seule étape d'historique :
+« Annuler » et « Rétablir » restituent la position exacte. Dans « Son et souvenir », l'emplacement affiche alors **Libre** ;
+**Revenir à un emplacement** (ou le choix d'un coin, ou *Automatique*) rend la main au gabarit. Un avertissement apparaît si
+le code recouvre le repère ou le cartouche. La position suit l'affiche (fraction de sa largeur et de sa hauteur : elle reste
+au même endroit si vous changez de format), le lien partagé, les sauvegardes et la Série.
 
 ## 7. Étape 3 · L'allure
 

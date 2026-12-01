@@ -1,6 +1,9 @@
 /* City Map Studio — « Son et souvenir » (#141) : le code QR de l'affiche. Chargé à la demande avec l'encodeur (la section est repliée) :
  * lien (chanson, vidéo, album) ou court message, légende facultative, emplacement, taille, couleur, indicateur « lisible à l'impression »
  * par format. Écrit par update() comme le reste du panneau ; ne tient aucun état propre. */
+import {useEffect, useState} from 'preact/hooks';
+import {on} from '../core/events.js';
+import {qrInfo} from '../render/qr-hook.js';
 import {QR_CAPTION_MAX, QR_MAX, QR_MAX_MM, QR_MIN_MM, QR_POS_LABELS} from '../content/enums.js';
 import {doc} from '../core/doc/state.js';
 import {parts, revision} from '../core/doc/store.js';
@@ -12,7 +15,9 @@ import {Segmented} from './components/segmented.js';
 import {setField} from './field.js';
 
 export function SoundPanel() {
-  const Q = parts.qr.value; parts.style.value; revision.value;
+  const Q = parts.qr.value, [over, setOver] = useState(!!qrInfo.v?.overlap);
+  useEffect(() => on('qr:placed', () => setOver(!!qrInfo.v?.overlap)), []);   // recouvrement relevé au dessin de l'aperçu (#146)
+  parts.style.value; revision.value;
   const chk = qrPayload(Q), code = chk.ok ? qrEncode(chk.data) : null, slots = qrSlots(doc.kind, doc.style.layout);
   const read = code ? qrReadability(code.size, Q.size) : [], bad = read.filter(r => !r.ok);
   const set = (k: string) => (e: Event) => setField('qr.' + k, (e.currentTarget as HTMLInputElement).value);
@@ -29,8 +34,11 @@ export function SoundPanel() {
     <label class="f" for="qr-caption">Légende (facultative)</label>
     <input type="text" id="qr-caption" data-k="qr.caption" aria-label="Légende du code QR" placeholder="Scannez pour écouter notre chanson" maxLength={QR_CAPTION_MAX} value={Q.caption} onInput={set('caption')} />
     <p class="sublbl" id="qr-pos-label">Emplacement</p>
-    <Segmented id="qr-pos" wrap label="Emplacement du code" value={Q.pos} onChange={v => setField('qr.pos', v)}
-      options={[{value: 'auto', label: QR_POS_LABELS.auto}, ...slots.map(s => ({value: s.id, label: QR_POS_LABELS[s.id] ?? s.id}))]} />
+    <Segmented id="qr-pos" wrap label="Emplacement du code" value={Q.free ? 'free' : Q.pos} onChange={v => { if (v === 'free') return; setField('qr.pos', v); setField('qr.free', null); }}
+      options={[{value: 'auto', label: QR_POS_LABELS.auto}, ...slots.map(s => ({value: s.id, label: QR_POS_LABELS[s.id] ?? s.id})), ...(Q.free ? [{value: 'free', label: 'Libre', title: 'Placé à la main (mode Modifier, choix Code QR)'}] : [])]} />
+    {Q.free && <div class="row end"><button type="button" class="lnk" id="btn-qr-unfree" onClick={() => setField('qr.free', null)}>Revenir à un emplacement</button></div>}
+    {Q.free && over && code && <p class="hint err" id="qr-overlap" aria-live="polite">⚠ Le code recouvre le repère ou le cartouche : déplacez-le (mode Modifier, choix « Code QR »).</p>}
+    {!Q.free && code && <p class="hint">Pour le placer où l'on veut : Modifier, puis « Code QR ».</p>}
     <div class="slider"><label for="qr-size">Taille du code</label><output id="out-qr-size">{Q.size} mm</output>
       <input type="range" id="qr-size" data-k="qr.size" min={QR_MIN_MM} max={QR_MAX_MM} step={1} value={Q.size} onInput={e => setField('qr.size', parseFloat((e.currentTarget as HTMLInputElement).value))} /></div>
     <p class="sublbl">Couleur</p>
