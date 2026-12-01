@@ -54,6 +54,18 @@ jobs:
       # Playwright : les parcours mobiles, les captures du panneau (dès que leurs références sont committées) et le garde-fou CSP, sur dist/
       - name: Parcours de bout en bout
         run: npm run test:e2e
+      # Tendance de performance (#150) : le parcours 15 écrit perf-report/essais-ci.json ; comparaison à tests/perf/baseline.json, INFORMATIVE
+      # (annotation et résumé du job au-delà de +30 %, jamais d'échec) ; le rapport est publié en artefact, réussite ou échec
+      - name: Tendance de performance (informative)
+        if: always()
+        run: node scripts/perf-trend.mjs
+      - name: Rapport de tendance (artefact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tendance-performance
+          path: perf-report/
+          if-no-files-found: ignore
       # En cas d'échec : captures, et images obtenues (tests/browser/refs/actual/ : nouvelles références si l'écart est voulu)
       - name: Captures d'écran (en cas d'échec)
         if: failure()
@@ -64,6 +76,7 @@ jobs:
             test-results/
             playwright-report/
             tests/browser/refs/actual/
+            tests/browser/refs-gpu/actual/
           if-no-files-found: ignore
 
   # Régénération des affiches de référence et des captures du panneau dans la même image que les tests (lancement manuel, option « refs ») :
@@ -93,6 +106,10 @@ jobs:
           path: tests/browser/refs/*.png
       - uses: actions/upload-artifact@v4
         with:
+          name: references-gpu
+          path: tests/browser/refs-gpu/*.png
+      - uses: actions/upload-artifact@v4
+        with:
           name: captures-panneau
           path: tests/e2e/16-captures-panneau.spec.ts-snapshots/*.png
       # Les captures sont committées sur la branche lancée, à relire dans le diff de la pull request ; jamais sur main. Un push fait avec
@@ -115,9 +132,9 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tests/browser/refs/*.png
+          git add tests/browser/refs/*.png tests/browser/refs-gpu/*.png
           if git diff --cached --quiet; then echo "✓ références déjà à jour"; else
-            git commit -m "test(layout): affiches de référence régénérées dans l'image de la CI (#140)"
+            git commit -m "test(layout): affiches de référence régénérées dans l'image de la CI (#140, #150)"
             git pull --rebase origin "${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi

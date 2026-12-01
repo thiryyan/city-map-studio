@@ -52,7 +52,7 @@ npm run test:node                # Vitest sous Node seulement (quelques secondes
 npm run test:render              # Vitest en navigateur : rendu et 57 affiches de référence
 npm run test:e2e                 # les parcours Playwright, sur dist/ (construire d'abord)
 npm run test:captures:docker     # régénère les captures du panneau (parcours 16) dans l'image Docker de la CI ; à relire dans la pull request
-npm run test:refs:docker         # régénère les affiches de référence dans l'image Docker de la CI (changement visuel voulu : relire les images dans la pull request)
+npm run test:refs:docker         # régénère les affiches de référence (moteur Fichier : tests/browser/refs/, moteur GPU : tests/browser/refs-gpu/) dans l'image Docker de la CI (changement visuel voulu : relire les images dans la pull request)
 ```
 La CI tourne dans l'image Docker `mcr.microsoft.com/playwright:v1.65.1-noble` (même version que `@playwright/test`) : les affiches de référence ne valent que pour ce Chromium. Les comparer sur une autre machine peut donner des écarts sans défaut ; régénérer seulement avec `npm run test:refs:docker` ou le lancement manuel de la CI (option « refs », artefact `references`). Changer de version de Playwright est une pull request à part, qui régénère les références. `CHROME=/chemin/vers/chrome` reste possible pour un essai local. Le rôle de chaque test, les oracles et la matrice « type d'évolution → tests à mettre à jour » sont dans la [stratégie de test](docs/strategie-tests-ivv.md).
 
