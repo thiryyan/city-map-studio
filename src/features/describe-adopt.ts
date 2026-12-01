@@ -9,7 +9,9 @@ import {changesMap, type Variant} from './variants.js';
 
 export const toVariant = (p: Proposal): Variant => ({id: `d${p.index}`, label: `Proposition ${p.index} : ${p.title}`, patch: p.patch, texts: p.texts, needsOwnMap: changesMap(doc, p.patch)});
 
-/** Adopte la proposition (une étape d'historique) et relève le temps ; `quiet` : sans message (essais) */
+/** Adopte la proposition (une étape d'historique) et relève le temps jusqu'au premier aperçu redessiné (ou carte GPU au repos),
+ *  comme le réglage visible (src/view/preview.ts, src/map/engines.ts) ; `quiet` : sans message (essais) */
 export function adoptProposal(p: Proposal, quiet = false): void {
-  const t0 = performance.now(); adoptVariant(toVariant(p), 'une description', quiet); perf.since('decrire-adoption', t0, `proposition ${p.index}`);
+  perf.forget('decrire-adoption'); perf.start('decrire-adoption');
+  adoptVariant(toVariant(p), 'une description', quiet);
 }

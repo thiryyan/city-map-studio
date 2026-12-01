@@ -449,7 +449,7 @@ Appareil de référence unique : **Appareil S2x** (412 × 892, densité 3,5, Chr
 | Export A4, 10 × 15 (`export-a4`, `export-10x15`) | clic → fichier prêt | 6 s, 3 s |
 | Variantes (`variantes-grille`, `variantes-premiere`) | grille de 9 vignettes ; première vignette | 2,5 s ; 0,5 s |
 | Série (`serie-vignettes`) | 6 vignettes | 3 s |
-| Décrire en mots (`decrire-adoption`) | adoption → aperçu | 0,4 s |
+| Décrire en mots (`decrire-adoption`) | « Adopter » → premier aperçu redessiné (ou carte GPU au repos) | 0,4 s |
 | Code QR visible (`qr-visible`) | saisie qui rend le lien ou le message valide → code dessiné sur l'aperçu, module déjà chargé | 0,4 s |
 
 ### 12.2. Poids

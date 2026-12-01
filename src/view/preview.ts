@@ -134,7 +134,7 @@ function drawOver(){ if(doc.qr.content && !qrPainter.paint) void ensureQr().then
   else perf.end('qr-visible','qr');   // code QR visible (#149)
   holeUnderQr(entries.find(e=>e.kind==='qr'));
   emit('qr:placed');   // zone de prise du code et choix « Code QR » de la Modification (#146)
-  safeCheck(entries.filter(e=>!['map','illustration','plate','ornament','sky'].includes(e.kind)).map(e=>({k:e.kind,...e.bbox})),cvO.width,cvO.height); perf.end('reglage','aperçu');
+  safeCheck(entries.filter(e=>!['map','illustration','plate','ornament','sky'].includes(e.kind)).map(e=>({k:e.kind,...e.bbox})),cvO.width,cvO.height); perf.end('reglage','aperçu'); perf.end('decrire-adoption','aperçu');
   // Un texte peut déplacer la carte (dédicace passée sur deux lignes, ou revenue sur une) : son cadre est replacé
   // (comparaison en fraction de la hauteur : le canevas est arrondi au pixel, pas la taille CSS de l'affiche)
   const s=ui.slotCss, H=ui.posterCss.h, Hc=cvO.height;

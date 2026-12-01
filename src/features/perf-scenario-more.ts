@@ -45,9 +45,9 @@ export async function moreTrials(kit: TrialKit): Promise<void> {
     lendState(JSON.parse(JSON.stringify(base)));
     const parsed = parseDescribe(DESCRIBE_ANSWER, doc);
     if (!parsed.ok || !parsed.proposals.length) { skip(dec, 'réponse de démonstration illisible'); kit.skipPasses(PASSES - p); break; }
-    const wait = nextMeasure('decrire-adoption', 2000);
+    const wait = nextMeasure('decrire-adoption', timeout);
     adoptProposal(parsed.proposals[0], true);
-    const ms = await wait; dec.passes.push(ms ?? 0); tick('');
+    const ms = await wait; dec.passes.push(ms ?? timeout); if (ms === null) dec.info = 'délai dépassé (aperçu non redessiné)'; tick('');
   }
   if (dec.passes.length) perf.add('decrire-adoption', median(dec.passes), `médiane de ${dec.passes.length} (essais)`);
 }
