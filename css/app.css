@@ -1,13 +1,26 @@
-/* City Map Studio — feuille de styles de l'application (#132) : un fichier par composant dans css/parts/, assemblés dans cet ordre
-   (l'ordre porte la cascade) par scripts/build.mjs (esbuild, une seule feuille minifiée). */
-@import './parts/01-base.css';   /* Variables de couleur, réinitialisation, typographie */
-@import './parts/02-coque.css';   /* Coque : scène, panneau coulissant (mobile), deux colonnes, onglets, pied */
-@import './parts/03-barre-actions.css';   /* Barre d'actions */
-@import './parts/04-communs.css';   /* Voyant d'état, boutons, champs, puces, curseurs, cartes : composants communs */
-@import './parts/05-scene.css';   /* Affiche et scène : sources, boutons flottants, verrou, barre de cadrage */
-@import './parts/06-fenetres.css';   /* Bandeau, fenêtres modales, notification, attente */
-@import './parts/07-export-diagnostic.css';   /* Résultat de l'export, avertissements, diagnostic, À propos et essais */
-@import './parts/08-reglages.css';   /* Focus, sections repliables, polices, date, évolutions graphiques, Mes affiches */
-@import './parts/09-modes-illustres.css';   /* Modes illustrés, textes, ordre des lignes */
-@import './parts/10-apercu-modification.css';   /* Aperçu seul, réglages modifiés, Lecture et Modification */
-@import './parts/11-etapes-variantes-series.css';   /* Quatre étapes, Variantes, Décrire en mots, Express, Séries */
+/* City Map Studio — feuille de styles de l'application (#132)
+   Une feuille par composant dans css/parts/, assemblées dans cet ordre par scripts/build.mjs (esbuild, une seule feuille minifiée).
+   L'ordre porte la cascade : à spécificité égale, la règle la plus basse l'emporte. Ajouter une règle dans la feuille du composant qui la porte ;
+   ne changer l'ordre des feuilles qu'avec les captures du panneau (parcours 16) identiques. Contraste, focus et cibles tactiles : CONTRIBUTING.md. */
+@import './parts/01-base.css';
+@import './parts/02-coque.css';
+@import './parts/03-onglets.css';
+@import './parts/04-barre-actions.css';
+@import './parts/05-voyant-etat.css';
+@import './parts/06-composants.css';
+@import './parts/07-scene.css';
+@import './parts/08-fenetres.css';
+@import './parts/09-etapes.css';
+@import './parts/10-reglages-affiche.css';
+@import './parts/11-type-affiche.css';
+@import './parts/12-illustration.css';
+@import './parts/13-lecture-modification.css';
+@import './parts/14-apercu-seul.css';
+@import './parts/15-variantes.css';
+@import './parts/16-decrire-en-mots.css';
+@import './parts/17-parcours-express.css';
+@import './parts/18-series.css';
+@import './parts/19-export-diagnostic.css';
+@import './parts/20-a-propos-essais.css';
+@import './parts/21-mes-affiches.css';
+@import './parts/22-utilitaires.css';

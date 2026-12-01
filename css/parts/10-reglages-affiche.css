@@ -1,0 +1,61 @@
+/* Réglages de l'affiche — polices, ambiances, duos, date, taille et ordre des textes, cartes de texte, palette tirée d'une photo */
+
+/* Polices : cartes avec aperçu du titre, défilement horizontal */
+.fonts{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:thin}
+.fonts button{flex:0 0 auto;min-width:104px;max-width:160px;scroll-snap-align:start;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--txt)}
+.fonts button .smp{font-size:1.25rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fonts button small{color:var(--mut);font-size:.75rem}
+.fonts button.on{border-color:var(--acc);background:#2a2418}
+.fonts button.on small{color:var(--acc2)}
+
+/* Date : bouton calendrier (le champ date natif, transparent, couvre le bouton : fonctionne aussi sur iOS) */
+.datebtn{position:relative;overflow:hidden;flex:none;min-width:48px}
+.datebtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px}
+.xl2{display:none}
+@media (min-width:400px){.xl2{display:inline}}
+
+/* Évolutions graphiques : duos, ambiances, lieux, aperçu au mur */
+.fcats{margin:12px 0 4px}
+.fcats .chip{font-size:.8125rem}
+.duos button{min-width:132px}
+.duos .t{font-size:1.2rem;line-height:1.2}
+.duos .d{font-size:1rem;color:var(--mut);line-height:1.3;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ambs button{min-width:96px;padding:6px 6px 8px}
+.ambs canvas{display:block;width:84px;height:auto;border-radius:3px;box-shadow:0 1px 3px #0006}
+.ambs button.land canvas{width:110px}
+.prow{display:grid;grid-template-columns:28px 1fr auto auto;gap:6px;align-items:center;margin:6px 0}
+.prow b{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#141414;display:flex;align-items:center;justify-content:center;font-size:.8125rem}
+.prow input{min-width:0}
+
+/* Taille des lignes de texte de l'affiche */
+.tsz{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin:2px 0 0}
+.tsz span{color:var(--mut);font-size:.8125rem}
+.tsz input{width:100%;accent-color:var(--acc);height:32px;margin:0}
+.tsz output,.slider output{font-size:.8125rem;color:var(--txt);font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+.tsz output.shrunk,.slider output.shrunk{color:#f59e0b}
+.fitnote{font-size:.8125rem;color:#f5c88a;margin:2px 0 0;min-height:0}
+.fitnote:empty{display:none}
+
+/* Palette tirée d'une photo */
+#photo-pal{margin-top:8px;display:grid;gap:8px}
+.pal{display:flex;gap:4px;height:28px}
+.pal i{flex:1;border-radius:6px;border:1px solid var(--line)}
+
+/* Présentation des textes (#86) */
+.zseg button{font-size:.8125rem}
+.sublbl{margin:10px 0 6px;font-size:.8125rem;color:var(--txt);font-weight:600}
+.decos .chip{padding:8px 12px}
+.mb8{margin-bottom:8px}
+
+/* Textes (#88) : une carte par bloc de texte dans « Mise en page » */
+.tcard{border:1px solid var(--line);border-radius:12px;background:#1a1a1f;padding:10px 12px 6px;margin:8px 0}
+.tcard h4{margin:2px 0 8px;font-size:.875rem;font-weight:600;color:var(--txt)}
+
+/* Ordre des lignes : une ligne par texte, boutons Monter / Descendre */
+.lorder{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;counter-reset:lo}
+.lorder li{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:2px 4px 2px 12px;counter-increment:lo}
+.lorder li::before{content:counter(lo);color:var(--mut);font-size:.8125rem;min-width:1.2em}
+.lorder li span{flex:1;min-width:0}
+.lorder li.off span{color:var(--mut)}
+.lorder button{min-width:44px;min-height:44px;border:0;background:none;color:var(--txt);font-size:1.05rem;border-radius:8px;cursor:pointer}
+.lorder button:disabled{opacity:var(--off);cursor:default}

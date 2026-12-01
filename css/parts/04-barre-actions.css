@@ -1,3 +1,5 @@
+/* Barre d'actions — aperçu, annuler, rétablir, comparer, Modifier, étape suivante ou export */
+
 /* Barre d'actions : aperçu, annuler, rétablir, comparer (après un changement), étape suivante ou export.
    Libellés des boutons d'icône quand la barre est assez large (requête de conteneur) */
 .actbar{display:flex;gap:6px;align-items:center}
@@ -13,3 +15,10 @@
 #app.sheetmode .btn.pri.abnext{min-height:44px}
 .abnext span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .abnext[disabled]{opacity:var(--off);cursor:default}
+
+/* Bouton Modifier / Terminer (barre d'actions) ; pendant la Modification, ni comparaison ni étape suivante */
+.abtn.edit .id{display:none}
+.abtn.edit.on{background:var(--acc);border-color:var(--acc);color:#141414;font-weight:600}
+.abtn.edit.on .ie{display:none}
+.abtn.edit.on .id{display:inline}
+.abtn.edit.on .al{display:inline}

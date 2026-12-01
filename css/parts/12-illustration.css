@@ -1,0 +1,45 @@
+/* Illustration — dépôt de l'image, qualité, position, compositions Carte + illustration */
+.drop{border:1.5px dashed var(--field);border-radius:12px;padding:16px 12px;text-align:center;margin-top:12px}
+.drop p{margin:0 0 10px;font-size:.875rem;color:var(--mut)}
+.drop b{color:var(--txt)}
+.droprow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+
+/* Textes d'aide selon l'appareil : clavier et souris, ou écran tactile (pas de Ctrl + V ni de glisser-déposer) */
+.touchonly{display:none}
+@media (pointer:coarse){.drop .touchonly{display:block}.drop .kbonly{display:none}}
+.drop.over{border-color:var(--acc);background:#26221a}
+.illusfile{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.illusfile img{width:44px;height:58px;object-fit:cover;border-radius:4px;flex:none;background:var(--line)}
+.illusfile .grow{flex:1;min-width:0;font-size:.875rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.illusfile small{display:block;color:var(--mut);font-size:.8125rem}
+.quality{list-style:none;margin:0;padding:0}
+.quality .q{display:grid;grid-template-columns:24px 84px 1fr;align-items:center;gap:6px;padding:7px 6px;border-top:1px solid var(--line);font-size:.8125rem}
+.quality .q.cur{background:var(--panel2);border-radius:8px}
+.quality .qi{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+.quality .ok .qi{background:#2f5d3a;color:#d7f5dc}
+.quality .mid .qi{background:#6b5420;color:#ffe7a8}
+.quality .bad .qi{background:#6a2a2c;color:#ffd2d3}
+.posgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:220px}
+.posgrid button{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--mut);font-size:1.1rem;cursor:pointer}
+.posgrid button.on{border-color:var(--acc);color:var(--txt);box-shadow:inset 0 0 0 1px var(--acc)}
+#app[data-mode=illustration] #banner{display:none}   /* bandeau de la carte (injoignable, données) : sans objet sans carte */
+
+/* Carte + illustration : compositions, zone de prise de la vignette */
+.compos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.compos button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);cursor:pointer;font-weight:500;min-height:44px}
+.compos button small{color:var(--mut);font-weight:400;font-size:.75rem;text-align:center}
+.compos button.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.compos .mini{width:46px;height:64px;position:relative;overflow:hidden;border-radius:2px;background:#d9cdb5;display:block}
+.compos .mini i{position:absolute;display:block}
+.compos .il{background:#7f9bb5}
+.compos .mp{background:#f4efe6 repeating-linear-gradient(35deg,#8c8681 0 1px,transparent 1px 6px)}
+.compos .full{inset:0}
+.compos .med{left:11px;top:34px;width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 2px #f4efe6}
+.compos .vig{right:5px;top:5px;width:16px;height:22px;border-radius:8px 8px 0 0;box-shadow:0 0 0 2px #f4efe6}
+.illushit{position:absolute;z-index:4;cursor:grab;touch-action:none}
+.compos .top{left:0;top:0;width:100%;height:50%}
+.compos .bot{left:0;bottom:0;width:100%;height:46%}
+.compos .mini.land{width:64px;height:46px;margin:9px 0}
+.compos .left{left:0;top:0;width:49%;height:100%}
+.compos .right{right:0;top:0;width:49%;height:100%}
+.compos .fade{left:0;bottom:0;width:100%;height:42%;-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%)}

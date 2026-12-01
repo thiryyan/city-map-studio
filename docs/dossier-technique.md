@@ -377,7 +377,8 @@ Règle commune (E20) : **aucun appel** ; l'application rédige un prompt **pur**
 * **Barre d'actions** : Aperçu, Modifier / Terminer, Annuler, Rétablir (50 étapes, raccourcis clavier), Comparer (maintenir), Suivant / Exporter.
 * **Comparer avant / après** : après un changement comparable (thème, ambiance, papier, effet…), maintenir montre l'état d'avant sans rien enregistrer.
 * **Accessibilité** : `<dialog>` modales (focus retenu et rendu), motif ARIA des onglets, `aria-pressed` sur les choix, cibles de 44 px, garde contre le réglage accidentel d'un curseur au défilement, taille de l'interface 87,5 à 137,5 % (`rem`), champs ≥ 16 px sous 900 px (pas de zoom iOS), `prefers-reduced-motion`.
-* **Contrastes** (WCAG 2.2, 1.4.3 et 1.4.11) : texte ≥ 4,5:1, composants ≥ 3:1, états inactifs tenus à 3:1. Couleurs uniquement par les variables de `:root` (`css/app.css`).
+* **Contrastes** (WCAG 2.2, 1.4.3 et 1.4.11) : texte ≥ 4,5:1, composants ≥ 3:1, états inactifs tenus à 3:1. Couleurs uniquement par les variables de `:root` (`css/parts/01-base.css`).
+* **Feuille de style par composant** (#132) : `css/app.css` ne contient que des `@import` vers `css/parts/NN-<composant>.css` (22 feuilles : base, coque, onglets, barre d'actions, voyant d'état, composants communs, scène, fenêtres, étapes, réglages de l'affiche, type d'affiche, illustration, Lecture et Modification, aperçu seul, Variantes, Décrire en mots, Express, Séries, export, À propos, Mes affiches, utilitaires). `scripts/build.mjs` les assemble avec esbuild, dans l'ordre, en une seule feuille minifiée : une requête, un fichier précaché par `sw.js`. **L'ordre des feuilles porte la cascade** (à spécificité égale, la règle la plus basse l'emporte) : déplacer une règle ou une feuille se prouve par les 28 captures du panneau identiques (parcours 16).
 * **Composants** communs (`src/ui/components/`) : `Section`, `MoreSettings`, `Slider`, `ChoiceGrid`, `ColorField`, `Toggle`, `Segmented`.
 
 ---
@@ -402,7 +403,7 @@ Règle commune (E20) : **aucun appel** ; l'application rédige un prompt **pur**
 `npm run build` (`scripts/build.mjs`) produit `dist/` sans modifier les sources :
 * script de démarrage `js/app.<empreinte>.js` (module ES minifié) et morceaux `js/chunk.<empreinte>.js` : statiques (démarrage) ou **à la demande** (`import()` : section Illustration, code QR, « Décrire en mots ») ;
 * Worker d'export `js/render.worker.<empreinte>.js`, adresse injectée dans le script ;
-* `css/app.<empreinte>.css` minifiée ; `lib/`, `icons/`, manifeste copiés ;
+* `css/app.<empreinte>.css` : les `@import` de `css/app.css` résolus par esbuild, puis minifiée en une seule feuille ; `lib/`, `icons/`, manifeste copiés ;
 * `VERSION` de `sw.js` et `version` de `src/core/build.ts` = `<version de package.json>+<empreinte du contenu>` (SemVer) ; liste `APP` de `sw.js` = tous les fichiers publiés, morceaux compris.
 
 Aucun nom global sur le site publié ; en mode `?test` seulement, `window.__cms` et la façade de test (`src/app/main.ts`). Le site se sert en http(s) (`file://` non pris en charge).
@@ -471,7 +472,8 @@ Vérifiés à chaque build par `tests/node/site.test.ts` ; un relèvement se jus
 ```
 city-map-studio/
 ├── index.html            coquille, CSP, métadonnées
-├── css/app.css           feuille de style unique (variables de couleur sur :root)
+├── css/app.css           assemblage : @import des feuilles, dans l'ordre de la cascade
+├── css/parts/            une feuille par composant (NN-<composant>.css) ; variables de couleur sur :root dans 01-base.css
 ├── src/
 │   ├── content/          catalogue (config.ts, enums.ts), gabarits (layouts/), compositions (compositions/)
 │   ├── core/             document (doc/ : schéma, lecture indulgente, migrations, magasin, historique, Séries),
