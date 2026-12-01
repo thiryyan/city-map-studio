@@ -1,6 +1,6 @@
 /* City Map Studio — Registre des gabarits (#140) : un gabarit = un fichier de ce dossier, une ligne ici. La liste affichée (LAYOUTS),
  * le choix du schéma (picklist), les Variantes, l'interface et le dessin en sont déduits ; aucun autre code ne cite un gabarit par son nom.
- * Ajouter un gabarit : docs/dossier-technique.md § 4.1 et CONTRIBUTING.md. */
+ * Ajouter un gabarit : docs/dossier-technique.md § 5.3, docs/strategie-tests-ivv.md § 7.3 et CONTRIBUTING.md. */
 import {arch} from './arch.js';
 import {classic} from './classic.js';
 import {diptych} from './diptych.js';

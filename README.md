@@ -26,11 +26,12 @@ Une pyramide en TypeScript (Vitest sous Node et en navigateur, Playwright), sans
 npm test               # types, construction, Vitest (couverture ≥ 80 % de core et render), dix parcours mobiles : environ 45 s
 npm run test:refs:docker  # régénère les 57 affiches de référence (image Docker de la CI) après un changement visuel voulu
 ```
-Le détail (organisation, références d'image, CI) est dans le [dossier technique, § 9](docs/dossier-technique.md#9-tests-et-critères-dacceptation).
+Le détail (niveaux, oracles, CI, flux d'une évolution, validation sur appareil) est dans la [stratégie de test et plan d'IVV](docs/strategie-tests-ivv.md).
 
 ## Documentation
 - [Guide de l'utilisateur](USER_GUIDE.md) : toutes les fonctions, leurs options et des astuces.
-- [Dossier technique](docs/dossier-technique.md) : exigences, architecture, rendu, export et tests.
+- [Dossier technique](docs/dossier-technique.md) : baseline de référence : exigences, architecture, modèle de données, rendu, export, budgets.
+- [Stratégie de test et plan d'IVV](docs/strategie-tests-ivv.md) : tests, CI, processus d'une évolution, validation.
 - [Issues](https://github.com/thiryyan/city-map-studio/issues) : évolutions prévues et validations à mener.
 - [Contribuer](CONTRIBUTING.md) : règles de développement, conventions et commandes de test.
 
