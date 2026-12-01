@@ -6,7 +6,8 @@
 //     js/chunk.<empreinte>.js chargés à la demande par import() (#139 : section Illustration) ; aucun nom global (en mode ?test
 //     seulement : window.__cms et la façade de test de src/app/main.ts) ; le site est servi en http(s) (service worker, modules) :
 //     l'ouverture en file:// n'est plus prise en charge ;
-//   - css/app.css minifiée en css/app.<empreinte>.css ;
+//   - css/app.css (des @import vers css/parts/*.css, un fichier par composant, #132) assemblée par esbuild puis minifiée en une seule feuille
+//     css/app.<empreinte>.css : une requête et un fichier précaché, comme avant le découpage ;
 //   - VERSION (sw.js) et la version de src/core/build.ts générées, au format SemVer : <version de package.json>+<empreinte> ;
 //   - liste APP de sw.js générée à partir des fichiers réellement publiés ;
 //   - lib/, icons/, manifeste et .nojekyll copiés.
@@ -47,7 +48,8 @@ const bundle = async () => (await build({
 let outs = await bundle();
 
 // 2. CSS
-const cssSrc = await read('css/app.css');
+// Les @import de css/app.css sont résolus dans l'ordre de la feuille (l'ordre porte la cascade) ; source assemblée, non minifiée
+const cssSrc = (await build({entryPoints: [path.join(SRC, 'css/app.css')], bundle: true, write: false, loader: {'.css': 'css'}, logLevel: 'silent'})).outputFiles[0].text;
 
 // 3. Version (SemVer, #118) : version de package.json + empreinte du contenu publié en métadonnée de build
 const pkg = JSON.parse(await read('package.json'));
