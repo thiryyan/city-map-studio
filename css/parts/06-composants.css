@@ -78,6 +78,9 @@ label.f.show:has(input:not(:checked))+input+.tsz,label.f.show:has(input:not(:che
 .cur b{font-size:.9375rem}
 .cur small{color:var(--mut);font-size:.8125rem;margin-left:8px}
 .cur .mono{display:block;margin-top:2px;color:var(--txt)}
+dialog.sheet details{margin:0 0 12px;color:var(--mut);font-size:.875rem}
+dialog.sheet summary{cursor:pointer;color:var(--acc2);padding:6px 0;min-height:32px}
+dialog.sheet details p{color:var(--mut);margin:4px 0 0}
 
 /* Accessibilité : focus clavier visible, cibles tactiles d'au moins 44 px, transitions courtes */
 :focus-visible{outline:2px solid var(--acc2);outline-offset:2px}

@@ -17,9 +17,6 @@ dialog.sheet .box{width:min(480px,100%);max-height:100%;overflow-y:auto;backgrou
 @media (min-width:600px){dialog.sheet{align-items:center}dialog.sheet .box{border-radius:16px;border-bottom:1px solid var(--line)}}
 dialog.sheet h2{margin:0 0 8px;font-size:1.0625rem}
 dialog.sheet p{margin:0 0 10px;color:var(--txt)}
-dialog.sheet details{margin:0 0 12px;color:var(--mut);font-size:.875rem}
-dialog.sheet summary{cursor:pointer;color:var(--acc2);padding:6px 0;min-height:32px}
-dialog.sheet details p{color:var(--mut);margin:4px 0 0}
 dialog.sheet .row .btn{flex:1 1 140px}
 #toast{position:fixed;left:50%;bottom:calc(var(--sheetH,0px) + 14px);transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;background:#2b2b31;border:1px solid var(--line);padding:10px 14px;border-radius:10px;z-index:100;max-width:90vw;font-size:.875rem;pointer-events:none;box-shadow:0 6px 20px #0008}
 @media (min-width:900px), (orientation:landscape) and (min-width:560px){#toast{bottom:24px;left:calc(50% + min(200px,23vw))}}
