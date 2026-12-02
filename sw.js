@@ -17,7 +17,7 @@
  * doit figurer dans APP (tests/pwa.py).
  */
 'use strict';
-const VERSION = '2.3.0-alpha.4+58fc486';   // remplacée au build (scripts/build.mjs) : <version de package.json>+<empreinte> (SemVer)
+const VERSION = '2.3.0+58fc486';   // remplacée au build (scripts/build.mjs) : <version de package.json>+<empreinte> (SemVer)
 // Cache propre à ce dossier : une autre copie de l'application sur la même origine ne touche pas à ses fichiers
 const SCOPE = new URL(self.registration.scope).pathname, CACHE = `${VERSION}@${SCOPE}`;
 const APP = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'css/app.aa7cbe1d5d.css', 'js/app.JQEZTVGR.js', 'js/chunk.POS7YJTZ.js', 'js/chunk.THPUDUKQ.js', 'js/chunk.CBSSGQCE.js', 'js/chunk.SVYQJE2Q.js', 'js/chunk.ANERKNU6.js', 'js/chunk.IXT3ZZ2Z.js', 'js/chunk.YUITWL7Q.js', 'js/chunk.G3NLCWP3.js', 'js/chunk.TETZ7PBB.js', 'js/chunk.2VLFZREE.js', 'js/chunk.QGQBIY63.js', 'js/chunk.BGKCLEGX.js', 'js/chunk.WKPJVK4H.js', 'js/chunk.AYK3ZJKV.js', 'js/chunk.WK5DYJUQ.js', 'js/chunk.MNEEPG77.js', 'js/chunk.SLHINTCQ.js', 'js/chunk.SE236OON.js', 'js/chunk.FFPWD5XB.js', 'js/render.worker.87f61c40d5.js', 'lib/maplibre-gl.js', 'lib/maplibre-gl.css', 'lib/fonts/fonts.css'];
