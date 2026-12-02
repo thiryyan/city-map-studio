@@ -1,0 +1,60 @@
+{
+  "version": "2.3.0-alpha.2 (0ad0694)",
+  "at": "02/12/2026 08:02:45",
+  "rows": [
+    {
+      "k": "variantes-grille",
+      "label": "Variantes, grille de 9 vignettes",
+      "median": 25,
+      "worst": 460
+    },
+    {
+      "k": "variantes-premiere",
+      "label": "Variantes, première vignette",
+      "median": 5,
+      "worst": 52
+    },
+    {
+      "k": "serie-vignettes",
+      "label": "Série de 6 vignettes",
+      "median": 9,
+      "worst": 11
+    },
+    {
+      "k": "export-a4",
+      "label": "Export A4",
+      "median": 82,
+      "worst": 83
+    },
+    {
+      "k": "export-10x15",
+      "label": "Export 10 × 15",
+      "median": 29,
+      "worst": 30
+    },
+    {
+      "k": "reglage",
+      "label": "Réglage visible",
+      "median": 10,
+      "worst": 21
+    },
+    {
+      "k": "geste",
+      "label": "Geste sur la carte (simulé)",
+      "median": 16.7,
+      "worst": 16.7
+    },
+    {
+      "k": "qr-visible",
+      "label": "Code QR visible après la saisie",
+      "median": 16,
+      "worst": 28
+    },
+    {
+      "k": "decrire-adoption",
+      "label": "Décrire en mots, proposition adoptée",
+      "median": 53,
+      "worst": 136
+    }
+  ]
+}
