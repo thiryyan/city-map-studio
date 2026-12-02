@@ -17,10 +17,10 @@
  * doit figurer dans APP (tests/pwa.py).
  */
 'use strict';
-const VERSION = '2.3.0+58fc486';   // remplacée au build (scripts/build.mjs) : <version de package.json>+<empreinte> (SemVer)
+const VERSION = '2.4.0-alpha.1+8853ec5';   // remplacée au build (scripts/build.mjs) : <version de package.json>+<empreinte> (SemVer)
 // Cache propre à ce dossier : une autre copie de l'application sur la même origine ne touche pas à ses fichiers
 const SCOPE = new URL(self.registration.scope).pathname, CACHE = `${VERSION}@${SCOPE}`;
-const APP = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'css/app.aa7cbe1d5d.css', 'js/app.JQEZTVGR.js', 'js/chunk.POS7YJTZ.js', 'js/chunk.THPUDUKQ.js', 'js/chunk.CBSSGQCE.js', 'js/chunk.SVYQJE2Q.js', 'js/chunk.ANERKNU6.js', 'js/chunk.IXT3ZZ2Z.js', 'js/chunk.YUITWL7Q.js', 'js/chunk.G3NLCWP3.js', 'js/chunk.TETZ7PBB.js', 'js/chunk.2VLFZREE.js', 'js/chunk.QGQBIY63.js', 'js/chunk.BGKCLEGX.js', 'js/chunk.WKPJVK4H.js', 'js/chunk.AYK3ZJKV.js', 'js/chunk.WK5DYJUQ.js', 'js/chunk.MNEEPG77.js', 'js/chunk.SLHINTCQ.js', 'js/chunk.SE236OON.js', 'js/chunk.FFPWD5XB.js', 'js/render.worker.87f61c40d5.js', 'lib/maplibre-gl.js', 'lib/maplibre-gl.css', 'lib/fonts/fonts.css'];
+const APP = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'css/app.93eab3655b.css', 'js/app.DLR6RZGZ.js', 'js/chunk.4ZNUBIRN.js', 'js/chunk.7X2OA5BX.js', 'js/chunk.VJ5EJJTK.js', 'js/chunk.VC5Y5DBJ.js', 'js/chunk.5AIY3T6G.js', 'js/chunk.3DBHJYKN.js', 'js/chunk.PSICPEJH.js', 'js/chunk.SMIUTDCL.js', 'js/chunk.J45CEFBB.js', 'js/chunk.ERNPQ3EF.js', 'js/chunk.E4IDG7LX.js', 'js/chunk.XRPV5PZT.js', 'js/chunk.NRMXIYBI.js', 'js/chunk.ZKG7YTEF.js', 'js/chunk.TLI63NUU.js', 'js/chunk.6ANULBO2.js', 'js/chunk.GA6HJXCR.js', 'js/chunk.4CUVN637.js', 'js/chunk.4FOYPKV4.js', 'js/chunk.C2NKXV3H.js', 'js/chunk.IS4HQCGJ.js', 'js/chunk.WJOYAUIW.js', 'js/chunk.BGKCLEGX.js', 'js/chunk.WO44B4WQ.js', 'js/chunk.AYK3ZJKV.js', 'js/chunk.KEFC6BOM.js', 'js/chunk.TTBK46FR.js', 'js/chunk.VLSET43I.js', 'js/chunk.UIIFZQ4V.js', 'js/chunk.2XC3P47M.js', 'js/chunk.NUPEMZ35.js', 'js/render.worker.87f61c40d5.js', 'lib/maplibre-gl.js', 'lib/maplibre-gl.css', 'lib/fonts/fonts.css'];
 
 self.addEventListener('install', e => {
   // Pas de skipWaiting() ici : à la première installation, le worker s'active seul (aucun autre en place) ;

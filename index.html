@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="lib/fonts/fonts.css">
 <!-- MapLibre (copie locale, aucun tiers) : téléchargé pendant l'analyse de la page, exécuté au démarrage -->
 <link rel="preload" href="lib/maplibre-gl.js" as="script">
-<link rel="stylesheet" href="css/app.aa7cbe1d5d.css">
+<link rel="stylesheet" href="css/app.93eab3655b.css">
 </head>
 <body>
 <div id="app">
@@ -46,6 +46,10 @@
       <canvas id="cv-tex" hidden aria-hidden="true"></canvas>
       <div class="cmpbadge" id="cmp-badge" role="status" hidden></div>
       <div class="safeguide" id="safe-guide" aria-hidden="true" hidden></div>
+      <div id="snap-guides" aria-hidden="true"></div>
+      <!-- Texte choisi sur l'affiche (#166) : contour et mini-barre « Écrire · Régler » (src/ui/text-select.ts) -->
+      <div class="textsel" id="text-sel" aria-hidden="true" hidden></div>
+      <div class="textbar" id="text-minibar" role="group" aria-label="Texte choisi" hidden><button type="button" class="btn sm on" id="btn-write">Écrire</button><button type="button" class="btn sm" id="btn-tune">Régler</button></div>
       <button class="shield place-switch" id="place-switch" type="button" hidden><span>Modifier le lieu 2</span></button>
       <!-- Lecture (par défaut) : rien ne bouge sur l'affiche ; ce verrou, sur toute l'affiche, ouvre la Modification -->
       <button class="shield" id="shield" type="button" aria-label="Modifier l'affiche" hidden></button>
@@ -145,8 +149,22 @@
 <div id="busy" role="status" aria-live="polite"><div class="spin" aria-hidden="true"></div><div id="busy-text">Génération de l'affiche…</div></div>
 <dialog class="modal express" id="express" aria-labelledby="express-title"><div class="box" id="express-root"></div></dialog>
 <dialog class="modal" id="mockup" aria-label="Aperçu au mur"><div class="box" id="mockup-root"></div></dialog>
+<!-- Barre d'écriture (#166) : juste au-dessus du clavier virtuel (téléphone), sous la boîte du texte (ordinateur) ; coquille au démarrage, logique à la demande (src/ui/text-writer.ts) -->
+<div class="writer" id="writer" role="dialog" aria-labelledby="writer-name" hidden>
+  <button type="button" class="wnav" id="writer-prev" aria-label="Texte précédent">‹</button>
+  <div class="wfield"><label id="writer-name" for="writer-in">Titre</label><input id="writer-in" type="text" autocomplete="off" enterkeyhint="done" /></div>
+  <button type="button" class="wnav" id="writer-next" aria-label="Texte suivant">›</button>
+  <button type="button" class="wbtn" id="writer-cancel" aria-label="Annuler la saisie">✕</button>
+  <button type="button" class="wbtn ok" id="writer-ok" aria-label="Valider la saisie">✓</button>
+</div>
+<!-- Palette de commandes (#166) : coquille au démarrage (src/ui/palette-host.tsx), liste chargée à la demande (src/ui/command-palette.tsx) -->
+<dialog class="modal cmdk" id="cmdk" aria-label="Rechercher un réglage"><div class="cmdk-box">
+  <div class="cmdk-head"><input id="cmdk-q" type="search" role="combobox" aria-label="Rechercher un réglage" aria-autocomplete="list" aria-expanded="false" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Rechercher un réglage…" /><button type="button" class="cmdk-x" id="cmdk-close" aria-label="Fermer la recherche">✕</button></div>
+  <div id="cmdk-root"></div>
+  <p class="sr-only" id="cmdk-live" aria-live="polite"></p>
+</div></dialog>
 
 <!-- Application : module ES (src/app/main.ts), réuni en un script par le build (scripts/build.mjs) ; site servi en http(s), GitHub Pages compris -->
-<script type="module" src="js/app.JQEZTVGR.js"></script>
+<script type="module" src="js/app.DLR6RZGZ.js"></script>
 </body>
 </html>
