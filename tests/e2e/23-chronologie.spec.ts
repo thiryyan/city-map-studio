@@ -133,3 +133,20 @@ test('Gabarit « Frise » : la frise se déplace en Modifier (choix « Frise »)
   await page.locator('#frieze-w').fill('50'); await expect.poll(() => state(page, 'st.style.friezeScale')).toBe(0.5);
   expect(pageErrors).toEqual([]);
 });
+
+test('Modifier : un toucher sur la frise ouvre un menu (Régler, Déplacer, largeur, style) au lieu d’aller au panneau (#167)', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
+  await page.evaluate(() => { const c = (window as any).__cms; for (let i = 1; i <= 2; i++) { c.addPlace(); c.placeAt(47.59 + i * 0.004, 1.34); } c.setLayout('frieze'); });
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Modifier/}).click(); await page.waitForTimeout(600);
+  const at = await page.evaluate(() => { const e = (window as any).__cms.journal.find((x: any) => x.kind === 'legend'), cv = document.getElementById('cv-over') as HTMLCanvasElement, r = document.getElementById('poster')!.getBoundingClientRect();
+    return {x: r.left + (e.bbox.x1 + e.bbox.x2) / 2 * r.width / cv.width, y: r.top + (e.bbox.y1 + e.bbox.y2) / 2 * r.height / cv.height}; });
+  await page.mouse.click(at.x, at.y);
+  const menu = page.locator('#ctx-menu'); await expect(menu).toBeVisible();
+  await expect(page.locator('#intent-seg [data-v=map]')).toBeVisible();   // toujours en Modifier : le panneau ne s'est pas ouvert
+  const st = (e: string) => state(page, e);
+  await page.locator('#ctx-narrower').click(); await expect.poll(() => st('st.style.friezeScale')).toBe(0.9);
+  await page.locator('#ctx-style').click(); await expect.poll(() => st('st.style.friezeStyle')).toBe('dashed');
+  await page.locator('#ctx-move').click(); await expect(menu).toBeHidden();
+  await expect(page.locator('#intent-seg [data-v=frieze]')).toHaveAttribute('aria-checked', 'true');
+  expect(pageErrors).toEqual([]);
+});

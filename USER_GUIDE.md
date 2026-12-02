@@ -447,7 +447,8 @@ revient à la carte. Les points sont des positions sur la carte : le tracé suit
 Un tracé dessiné remplace l'itinéraire en place ; si un GPX est chargé, l'application demande d'abord confirmation
 (« Garder » le conserve). 400 points au plus. Au clavier : Entrée pose un point au centre de la carte, Retour arrière
 retire le dernier, Échap termine. Pas d'aimantation aux rues : elle exigerait un calculateur d'itinéraire tiers.
-Avec le gabarit **Frise**, le choix **Frise** de « Que déplacer ? » glisse la frise n'importe où sur l'affiche ; sa **largeur** se règle dans l'étape Le lieu (30 à 100 %). Quand vous choisissez un
+En mode Modifier, toucher un élément (code QR, onde, repère, frise, carte, image) ouvre un **menu** : **Régler** (mène au réglage du panneau) et **Déplacer**. Pour la frise, le menu règle aussi la **largeur** et le **style**.
+Avec le gabarit **Frise**, le choix **Frise** de « Que déplacer ? » glisse la frise n'importe où sur l'affiche ; sa **largeur** (30 à 100 %) et son **style** (axe et pastilles, pointillé, cartes, sobre) se règlent dans l'étape Le lieu ou par le menu. Quand vous choisissez un
 texte dans Modifier, la mini-barre propose aussi **A−** / **A+** (taille) et **Position** : il déplace le texte quand le gabarit le permet, sinon il propose de changer de gabarit.
 Dans un lien partagé, un itinéraire de plus de 400 points est d'abord simplifié, puis omis si cela ne suffit pas.
 

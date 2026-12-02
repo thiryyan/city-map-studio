@@ -17,6 +17,7 @@ import {panelScroll} from '../view/preview.js';
 import {openMoreAround} from './more-sections.js';
 import {initTextSelect, isText, openWriter, selectedText, selectText} from './text-select.js';
 import type {StepId} from './state.js';
+import {openMenu} from './context-menu.js';
 import {JOURNAL_TARGETS} from '../content/settings-index.js';
 
 /** Où se règle chaque section du journal : étape, champ qui prend le focus (sélecteur). Index produit depuis le registre des réglages
@@ -72,19 +73,19 @@ function InspectLayer() {
     {journalEntries.value.filter(e => TARGETS[e.section]).map((e, i) => <li key={e.key + i}>
       <button type="button" class="inspect-hit" tabIndex={0} aria-label={labelOf(e, text(e))}
         style={{left: e.bbox.x1 / W * 100 + '%', top: e.bbox.y1 / H * 100 + '%', width: (e.bbox.x2 - e.bbox.x1) / W * 100 + '%', height: (e.bbox.y2 - e.bbox.y1) / H * 100 + '%'}}
-        onClick={() => inspect(e)} />
+        onClick={() => openMenu(e, inspect)} />
     </li>)}
   </ul>;
 }
 
 export function initInspector(): void {
   render(<InspectLayer />, document.getElementById('inspect-layer')!);
-  document.addEventListener('click', ev => { if (performance.now() < quietUntil && !(ev.target as Element).closest?.('#text-minibar, #writer')) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);   // mini-barre et barre d'écriture (#166) : à côté du doigt, pas dessous
+  document.addEventListener('click', ev => { if (performance.now() < quietUntil && !(ev.target as Element).closest?.('#text-minibar, #writer, #ctx-menu')) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);   // mini-barre et barre d'écriture (#166) : à côté du doigt, pas dessous
   const poster = document.getElementById('poster')!;
   let down: {id: number; x: number; y: number; t: number; moved: boolean; multi: boolean} | null = null, touches = 0;
   poster.addEventListener('pointerdown', ev => {
     if (ev.pointerType !== 'mouse') touches++;
-    if ((ev.target as Element).closest?.('#text-minibar')) return;   // « Écrire · Régler » (#166) : boutons, pas un toucher d'inspection
+    if ((ev.target as Element).closest?.('#text-minibar, #ctx-menu')) return;   // « Écrire · Régler » (#166) : boutons, pas un toucher d'inspection
     if (down) { down.multi = true; return; }
     down = {id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: performance.now(), moved: false, multi: touches > 1};
   }, true);
@@ -103,7 +104,8 @@ export function initInspector(): void {
       quietUntil = performance.now() + 500; return;
     }
     selectText(null);
-    if (e && inspect(e)) quietUntil = performance.now() + 500;
+    const el = e as JournalEntry | null;
+    if (el && TARGETS[el.section]) { openMenu(el, inspect); quietUntil = performance.now() + 500; }   // menu contextuel (#167) : « Régler », « Déplacer »…
   };
   // Ordinateur : double-clic sur un texte = écriture, barre ancrée sous la boîte du texte
   let lastPointer = '';

@@ -51,6 +51,7 @@ test('recettes de style : enregistrer, appliquer, comparer, annuler, lien, fichi
 
   // Lien #s= : court, sans donnée personnelle ; ouvert, il applique l'allure
   await page.getByRole('button', {name: /^Copier le lien de « Nuit en A3 »/}).click();
+  await expect(page.locator('#toast')).toContainText('Lien de la recette');
   const url = await page.evaluate(() => navigator.clipboard.readText());
   expect(url).toMatch(/#s=[zj][A-Za-z0-9_-]+$/); expect(url.split('#s=')[1].length).toBeLessThan(400);
   expect(external.length, 'enregistrer, appliquer et copier un lien ne contactent aucun service').toBe(hosts0);

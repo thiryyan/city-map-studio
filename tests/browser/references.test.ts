@@ -23,8 +23,8 @@ const png = (cv: HTMLCanvasElement) => cv.toDataURL('image/png').split(',')[1];
 
 describe('affiches de référence', () => {
   const all = [...referenceDocs(), ...qrDocs(), ...chronoDocs(), ...traceDocs(), ...waveDocs()];
-  test('58 documents + 3 affiches à code QR (#141) + 3 tracés manuels (#167) + 3 ondes sonores (#167) + 4 chronologies (#152 : trait droit, arc, gabarit Frise en portrait et en paysage), une image par document, aucune image en trop dans refs/', () => {
-    expect(all).toHaveLength(71);
+  test('58 documents + 3 affiches à code QR (#141) + 3 tracés manuels (#167) + 3 ondes sonores (#167) + 4 styles de frise (#167) + 4 chronologies (#152 : trait droit, arc, gabarit Frise en portrait et en paysage), une image par document, aucune image en trop dans refs/', () => {
+    expect(all).toHaveLength(75);
     if (!UPDATE) expect(Object.keys(refs).sort()).toEqual(all.map(([n]) => './' + fileOf(n)).sort());
   });
   test.each(all)('%s', async (name, doc0) => {

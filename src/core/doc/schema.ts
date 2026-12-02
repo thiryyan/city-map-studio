@@ -105,6 +105,7 @@ const style = obj({
   friezeShift: obj({x: num(0, -0.5, 0.5), y: num(0, -0.5, 0.5)}),
   /** Largeur de la frise, en part de la largeur du gabarit (30 à 100 %) */
   friezeScale: num(1, 0.3, 1),
+  friezeStyle: pick(E.FRIEZE_STYLES, 'axis'),
   routeStyle: obj({color: pick(E.ROUTE_COLORS, 'marker'), width: num(1, 0.5, 3), dash: bool(false)}),
   sky: obj({lines: bool(true), grid: bool(true), moon: bool(true), planets: bool(true), milky: bool(false)}),
   typography,

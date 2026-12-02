@@ -27,6 +27,9 @@ export const DED_WRAPS = ['auto', 'one-line', 'two-lines'] as const;
 export const ORIENTATIONS = ['portrait', 'landscape'] as const;
 export const FILE_TYPES = ['png', 'pdf'] as const;
 /** Forme du trait qui relie les lieux (Chronologie, #152) */
+/** Styles de la frise du gabarit Frise (#167) */
+export const FRIEZE_STYLES = ['axis', 'dashed', 'cards', 'minimal'] as const;
+export const FRIEZE_STYLE_LABELS: Record<string, string> = {axis: 'Axe et pastilles', dashed: 'Pointillé', cards: 'Cartes', minimal: 'Sobre'};
 export const LINK_SHAPES = ['line', 'arc'] as const;
 export const ROUTE_COLORS = ['marker', 'road-major', 'frame'] as const;
 export const ROUTE_KINDS = ['walk', 'bike', 'car', 'trip'] as const;
