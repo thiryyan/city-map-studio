@@ -1,6 +1,6 @@
 # City Map Studio — Stratégie de test et plan d'IVV
 
-> **Baseline** : version `2.3.0-alpha.4`, état au 02/12/2026 : 756 tests Node (35 fichiers), 11 fichiers de tests en navigateur dont 65 affiches de référence (moteur Fichier, sans tolérance), 10 références du moteur GPU (tolérance bornée) et le décodage indépendant des codes QR, 76 tests Playwright (24 fichiers) dont 28 captures du panneau et l'audit axe-core, typage strict et garde-fous du site. Tout passe en CI en moins de 10 minutes.
+> **Baseline** : version `2.3.0` (porte 5), état au 02/12/2026 : 756 tests Node (35 fichiers), 11 fichiers de tests en navigateur dont 65 affiches de référence (moteur Fichier, sans tolérance), 10 références du moteur GPU (tolérance bornée) et le décodage indépendant des codes QR, 77 tests Playwright (24 fichiers) dont 28 captures du panneau et l'audit axe-core, typage strict et garde-fous du site. Tout passe en CI en moins de 10 minutes.
 > **Objet** : dire **comment l'application est vérifiée et validée**, ce qui est automatique, ce qui ne l'est pas encore et pourquoi, et **quel flux suivre avant, pendant et après chaque évolution**.
 > **Documents liés** : [dossier technique](dossier-technique.md) (ce qui est vérifié), [`CONTRIBUTING.md`](../CONTRIBUTING.md) (commandes et règles de code).
 
@@ -28,7 +28,7 @@
 ```mermaid
 flowchart TB
   V["Validation sur appareil — porte (Appareil S2x, propriétaire)"]
-  E["Bout en bout — Playwright sur dist/ : 23 parcours + CSP (76 tests)"]
+  E["Bout en bout — Playwright sur dist/ : 23 parcours + CSP (77 tests)"]
   C["Captures du panneau — Playwright, tolérance nulle (28 images)"]
   R["Rendu en navigateur — Vitest + Chromium : 65 références + 10 GPU, QR, composants"]
   N["Unitaire sous Node — Vitest : 756 tests, oracle de mise en page (1 134 cas)"]
@@ -407,12 +407,13 @@ Le parcours 15 joue « Lancer les essais » en CI (affiches de démonstration, 3
 | Références d'affiche | `tests/browser/refs/` | 65 identiques | 100 % identiques |
 | Références du moteur GPU | `tests/browser/refs-gpu/` | 10, dans la tolérance | 100 % dans la tolérance |
 | Violations axe-core « serious » / « critical » | parcours 19 | 0 | 0 |
-| Tests Playwright | `playwright test --list` | 67 | 100 % verts, aucune relance |
+| Tests Playwright | `playwright test --list` | 77 | 100 % verts, aucune relance |
 | Captures du panneau | parcours 16 | 28 identiques | 100 % identiques |
 | Couverture des lignes `core` / `render` | `npm run coverage` | ≥ 80 % chacun (94 % et 86 % à la porte 2) | 80 % |
 | Durée du job `e2e` / `ivv` | GitHub Actions | 2 min 51 s / 1 min 26 s (en parallèle) | ≤ 3 min / 10 min |
-| Marge de poids de la feuille de style | `site.test.ts` | 1 Ko | > 0 |
-| Budgets de temps tenus | Rapport « Lancer les essais » | Porte 3 : tous tenus ; porte 4 : à relever | 100 % |
+| Poids de la feuille de style (minifiée) | `site.test.ts` | 41 Ko (plafond de la porte 5 : 60 Ko) | ≤ 60 Ko |
+| Poids au démarrage (page, script, feuille compressés) | `site.test.ts` | 83 Ko (plafond 200 Ko) ; 254 Ko bruts (plafond 600 Ko) | ≤ 200 Ko / ≤ 600 Ko |
+| Budgets de temps tenus | Rapport « Lancer les essais » | Porte 5 : validée par le propriétaire sur l'Appareil S2x (parcours complet, Histoires et Chronologie comprises) | 100 % |
 
 Ces valeurs sont mises à jour dans l'en-tête de ce document à chaque porte.
 
