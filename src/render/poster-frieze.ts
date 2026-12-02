@@ -28,15 +28,14 @@ function dot(ctx: Ctx, x: number, y: number, n: number, d: number): void {
   ctx.fillText(String(n), x, y + d * 0.04); ctx.restore();
 }
 
-/** Zone de la frise : celle du gabarit, déplacée de `style.friezeShift` et rangée dans l'affiche (marge du gabarit) */
+/** Zone de la frise : celle du gabarit, réglée en largeur (`style.friezeScale`) et déplacée de `style.friezeShift`, rangée dans l'affiche */
 export function friezeZone(g: Geom, W: number, H: number): {x: number; y: number; w: number; h: number} | null {
   const z = g.aux?.frieze; if (!z) return null;
-  const sh = doc.style.friezeShift;
-  if (!sh || (!sh.x && !sh.y) || !W || !H) return z;
-  const lim = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-  // Horizontalement la frise occupe déjà toute la largeur utile : déplacée de dx, elle se resserre (largeur − 2 |dx|, au plus 60 % de retrait) pour rester entre les marges
-  const dx = lim(sh.x * W, -0.3 * z.w, 0.3 * z.w), w = z.w - 2 * Math.abs(dx);
-  return {...z, w, x: z.x + z.w / 2 + dx - w / 2, y: lim(z.y + sh.y * H, g.m * 0.5, Math.max(g.m * 0.5, H - g.m * 0.5 - z.h))};
+  const sh = doc.style.friezeShift, k = doc.style.friezeScale ?? 1;
+  if ((!sh || (!sh.x && !sh.y)) && k >= 1) return z;
+  // Largeur réglée (autour du centre du gabarit), puis déplacée où l'on veut, sans sortir de l'affiche
+  const lim = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v)), w = z.w * k;
+  return {...z, w, x: lim(z.x + (z.w - w) / 2 + (sh?.x ?? 0) * W, 0, Math.max(0, W - w)), y: lim(z.y + (sh?.y ?? 0) * H, 0, Math.max(0, H - z.h))};
 }
 export function drawFrieze(ctx: Ctx, g: Geom, W: number, H: number): void {
   const z = friezeZone(g, W, H); if (!z || doc.kind === 'illustration') return;

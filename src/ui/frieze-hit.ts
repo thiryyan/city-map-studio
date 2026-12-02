@@ -21,7 +21,7 @@ export function placeFriezeHit(): void {
   Object.assign(hit.style, {left: b.x + b.w / 2 - w / 2 + 'px', top: b.y + b.h / 2 - h / 2 + 'px', width: w + 'px', height: h + 'px'});
 }
 const shiftBy = (dx: number, dy: number, from: {x: number; y: number}, box: {x: number; y: number; w: number; h: number}): void => {
-  const P = ui.posterCss, mx = clamp(dx, -0.3 * box.w, 0.3 * box.w), my = clamp(dy, -box.y, P.h - box.y - box.h);   // la frise reste dans l'affiche
+  const P = ui.posterCss, mx = clamp(dx, -box.x, P.w - box.x - box.w), my = clamp(dy, -box.y, P.h - box.y - box.h);   // la frise reste dans l'affiche
   update(d => { d.style.friezeShift = {x: clamp(from.x + mx / P.w, -0.5, 0.5), y: clamp(from.y + my / P.h, -0.5, 0.5)}; }); scheduleOver();
 };
 export function initFriezeHit(): void {

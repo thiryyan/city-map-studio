@@ -1,6 +1,6 @@
 // Parcours 23 (#152) : Chronologie. Jusqu'à six lieux datés, numérotés et reliés (droit ou en arc, plein ou pointillé) ; ordre modifiable ;
 // « Cadrer tous les lieux » en une étape annulable ; l'histoire « Notre parcours » active numérotation et liaison.
-import {expect, fold, openApp, tab, test, useFileEngine} from './support.js';
+import {state, expect, fold, openApp, tab, test, useFileEngine} from './support.js';
 
 const st = <T,>(page: import('@playwright/test').Page, expr: string) => page.evaluate(`(()=>{const st=__cms.doc; return ${expr}})()`) as Promise<T>;
 
@@ -127,5 +127,9 @@ test('Gabarit « Frise » : la frise se déplace en Modifier (choix « Frise »)
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y - 3000, {steps: 3}); await page.mouse.up();
   expect((await shift()).y, 'rangée dans l’affiche').toBeGreaterThan(-0.5);
   await hit.focus(); await page.keyboard.press('Home'); await expect.poll(shift).toEqual({x: 0, y: 0});
+  // Largeur réglable : la frise se resserre, puis se déplace à gauche comme à droite
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Terminer/}).click();
+  await tab(page, 'place');
+  await page.locator('#frieze-w').fill('50'); await expect.poll(() => state(page, 'st.style.friezeScale')).toBe(0.5);
   expect(pageErrors).toEqual([]);
 });

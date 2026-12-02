@@ -36,6 +36,14 @@ export function inspect(e: JournalEntry): boolean {
   return true;
 }
 
+/** Mène au choix du gabarit (étape L'allure) : pour un texte qui suit la mise en page, la changer le rend éventuellement déplaçable */
+export function goToLayouts(): void {
+  if (ui.framing) setFraming(false);
+  showTab('look');
+  const el = document.querySelector<HTMLElement>('#layouts [aria-pressed=true], #layouts button, #layouts [data-v]'); if (!el) return;
+  openMoreAround(el); if (isSheet() && ui.sheet === 'peek') setSheet('half'); setTimeout(() => { panelScroll.to(el, 'center', true); el.focus({preventScroll: true}); }, 60);
+}
+
 /** Contour bref de l'élément touché, posé sur l'aperçu */
 function flash(e: JournalEntry) {
   const poster = document.getElementById('poster')!, cv = document.getElementById('cv-over') as HTMLCanvasElement;

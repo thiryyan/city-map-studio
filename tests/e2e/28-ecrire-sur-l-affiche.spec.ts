@@ -78,7 +78,9 @@ test('texte choisi : taille A− / A+ et « Position » dans la mini-barre (#167
   expect(await scale()).toBe(100);
   await page.locator('#btn-text-bigger').click(); await expect.poll(scale).toBe(110);
   await page.locator('#btn-text-smaller').click(); await page.locator('#btn-text-smaller').click(); await expect.poll(scale).toBe(90);
-  // « Position » : proposée seulement si les textes de l'affiche se déplacent (affiche illustrée)
-  await expect(page.locator('#btn-text-move')).toBeHidden();
+  // « Position » : texte non déplaçable (gabarit) → on propose de changer de gabarit
+  await page.locator('#btn-text-move').click();
+  await expect(page.locator('#toast')).toContainText('mise en page'); await page.locator('#toast button').click();
+  await expect(page.locator('#layouts')).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
