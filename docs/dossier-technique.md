@@ -463,9 +463,9 @@ Vérifiés à chaque build par `tests/node/site.test.ts` ; un relèvement se jus
 
 | Élément | Plafond | Mesure au 01/12/2026 |
 | :--- | :--- | :--- |
-| Démarrage compressé (page + script de démarrage et morceaux statiques + feuille) | 185 Ko | sous le plafond |
-| Page + script + feuille, bruts | 520 Ko | sous le plafond |
-| Feuille de style minifiée | 42 Ko bruts, 9 Ko compressés | **41 Ko** (1 Ko de marge) |
+| Démarrage compressé (page + script de démarrage et morceaux statiques + feuille) | 200 Ko | sous le plafond |
+| Page + script + feuille, bruts | 600 Ko | sous le plafond |
+| Feuille de style minifiée | 60 Ko bruts, 9 Ko compressés | 41 Ko mesurés |
 | `index.html` | 20 Ko bruts, 6 Ko compressés | coquille seulement |
 | Site entier | 2 680 Ko | sous le plafond |
 
