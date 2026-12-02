@@ -2,12 +2,16 @@
  * Section : un titre et son contenu essentiel. MoreSettings : le reste de l'étape, replié par défaut ; l'état est mémorisé
  * par appareil (cms:more:<étape>) et la section s'ouvre d'office (sans mémoriser) quand `forceOpen` est vrai, par exemple
  * lorsqu'un réglage qu'elle contient s'écarte des valeurs par défaut : aucun effet appliqué n'est caché. */
-import type {ComponentChildren} from 'preact';
+import {h, type ComponentChildren} from 'preact';
 import {useEffect, useRef} from 'preact/hooks';
 import {readMore, writeMore} from '../more-memory.js';
 import {moreCounts} from '../state.js';
-import {MoreBadge} from '../conflict-badges.js';
-import type {StepId} from '../../content/settings-sections.js';
+import {signal} from '@preact/signals';
+import type {FunctionComponent} from 'preact';
+
+/** Badge d'incompatibilité du résumé (#166), posé par src/ui/conflict-badges.tsx à son chargement : le composant commun reste une feuille
+ *  sans dépendance vers le panneau (il est testé seul, tests/browser/components.test.ts) */
+export const moreBadge = signal<FunctionComponent<{step: string}> | null>(null);
 
 export function Section({id, title, hint, children}: {id?: string; title: string; hint?: string; children?: ComponentChildren}) {
   return <section class="block" aria-labelledby={id ? `${id}-title` : undefined}>
@@ -31,7 +35,7 @@ export function MoreSettings({step, summary = 'Plus de réglages', detail, count
   const n = count ?? moreCounts.value[`more-${step}`] ?? 0;
   return <details class="adv" id={`more-${step}`} data-more={step} data-managed="component" ref={ref}
     onToggle={e => { if (auto.current) { auto.current = false; return; } writeMore(step, (e.currentTarget as HTMLDetailsElement).open); }}>
-    <summary><span>{summary}</span>{detail && <small>{detail}</small>}<MoreBadge step={step as StepId} />
+    <summary><span>{summary}</span>{detail && <small>{detail}</small>}{moreBadge.value && h(moreBadge.value, {step})}
       {!!n && <b class="chg">{n > 1 ? `${n} modifiés` : '1 modifié'}</b>}</summary>
     {children}
   </details>;
