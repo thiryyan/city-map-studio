@@ -68,3 +68,17 @@ test('ordinateur : double-clic, barre sous le texte, Entrée valide, Échap annu
   await expect.poll(() => state(page, 'st.texts.title')).toBe('Saumur');
   await ctx.close();
 });
+
+test('texte choisi : taille A− / A+ et « Position » dans la mini-barre (#167)', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
+  await page.waitForTimeout(1700); await edit(page);
+  const at = await centerOf(page, 'title'); await page.touchscreen.tap(at.x, at.y);
+  await expect(page.locator('#text-minibar')).toBeVisible();
+  const scale = () => state(page, 'st.style.typography.textScale.title');
+  expect(await scale()).toBe(100);
+  await page.locator('#btn-text-bigger').click(); await expect.poll(scale).toBe(110);
+  await page.locator('#btn-text-smaller').click(); await page.locator('#btn-text-smaller').click(); await expect.poll(scale).toBe(90);
+  // « Position » : proposée seulement si les textes de l'affiche se déplacent (affiche illustrée)
+  await expect(page.locator('#btn-text-move')).toBeHidden();
+  expect(pageErrors).toEqual([]);
+});

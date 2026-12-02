@@ -51,7 +51,6 @@ export function WavePanel() {
   const posOpts = [...slots.map(s => ({value: s.id, label: WAVE_POS_LABELS[s.id] ?? s.id})), ...(doc.qr.content ? [{value: 'under-qr', label: WAVE_POS_LABELS['under-qr']}, {value: 'beside-qr', label: WAVE_POS_LABELS['beside-qr']}] : [])];
   const path = d ? Array.from(d.env, (v, i) => `${i === 0 ? 'M' : 'L'}${i} ${(1 - v).toFixed(3)}`).join('') : '';
   return <div id="wave-panel">
-    <p class="sublbl">Onde sonore</p>
     <p class="hint">Une onde dessinée d’après un extrait de votre morceau. Le fichier MP3 reste sur votre appareil : seule la forme de l’onde est gardée.</p>
     <div class="row"><label class="btn" for="wave-file">{has ? 'Changer de morceau' : 'Choisir un MP3'}</label>
       <input type="file" id="wave-file" accept="audio/mpeg,.mp3" hidden onChange={e => { const i = e.currentTarget as HTMLInputElement; void pick(i.files?.[0]); i.value = ''; }} /></div>

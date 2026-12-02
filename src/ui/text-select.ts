@@ -9,11 +9,13 @@ import {journalEntries} from '../core/journal.js';
 import {on} from '../core/events.js';
 import {doc, ui} from '../core/doc/state.js';
 import type {JournalEntry} from '../core/ui-state.js';
+import {setField} from './field.js';
 
 /** Textes que la barre écrit : clé du journal (= champ texts.<clé>) → nom affiché et lu */
 export const TEXT_NAMES: Record<string, string> = {title: 'Titre', subtitle: 'Sous-titre', dedication: 'Dédicace', names: 'Noms', date: 'Date'};
 export const isText = (e: JournalEntry | null | undefined): e is JournalEntry => !!e && e.kind in TEXT_NAMES;
 
+let intents: typeof import('./edit-intent.js').editIntent | null = null;
 let selected: string | null = null, inspectFn: (e: JournalEntry) => boolean = () => false;
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
 
@@ -34,6 +36,7 @@ function place(): void {
   const b = boxOf(e), poster = $('poster'), pad = 4;
   Object.assign(sel.style, {left: b.x - pad + 'px', top: b.y - pad + 'px', width: b.w + 2 * pad + 'px', height: b.h + 2 * pad + 'px'});
   sel.hidden = false; bar.hidden = false;
+  const mv = document.getElementById('btn-text-move'); if (mv) mv.hidden = !intents?.available().includes('text');   // « Position » : seulement si les textes de cette affiche se déplacent
   const bh = bar.offsetHeight || 48, below = b.y + b.h + pad + 8 + bh <= poster.clientHeight;
   Object.assign(bar.style, {left: Math.max(4, Math.min(poster.clientWidth - bar.offsetWidth - 4, b.x + b.w / 2 - bar.offsetWidth / 2)) + 'px',
     top: (below ? b.y + b.h + pad + 8 : Math.max(4, b.y - pad - 8 - bh)) + 'px'});
@@ -56,8 +59,23 @@ export function openWriter(k: string, anchored: boolean): void {
   (loading ??= import('./text-writer.js')).then(m => m.start(k, anchored));
 }
 
+/** Taille d'un texte : pas de 10 %, dans les bornes du réglage (60 à 150 %) */
+const SCALE_STEP = 10, SCALE_MIN = 60, SCALE_MAX = 150;
+function rescale(dir: number): void {
+  if (!selected) return;
+  const cur = (doc.style.typography.textScale as Record<string, number>)[selected] ?? 100, v = Math.max(SCALE_MIN, Math.min(SCALE_MAX, Math.round(cur / SCALE_STEP) * SCALE_STEP + dir * SCALE_STEP));
+  if (v !== cur) setField(`style.typography.textScale.${selected}`, v);
+}
 export function initTextSelect(inspect: (e: JournalEntry) => boolean): void {
   inspectFn = inspect;
+  // Allure du texte choisi (#167) : taille et position, sans passer par le panneau. Boutons créés ici (le balisage de la page tient son budget).
+  const bar = $('text-minibar'), add = (id: string, label: string, title: string, fn: () => void) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.id = id; b.textContent = label; b.title = title; b.setAttribute('aria-label', title); b.addEventListener('click', fn); bar.append(b);
+  };
+  add('btn-text-smaller', 'A−', 'Réduire la taille du texte', () => rescale(-1));
+  add('btn-text-bigger', 'A+', 'Agrandir la taille du texte', () => rescale(1));
+  void import('./edit-intent.js').then(m => { intents = m.editIntent; place(); });
+  add('btn-text-move', 'Position', 'Déplacer le texte (choix « Textes » de Modifier)', () => { selectText(null); void import('./edit-intent.js').then(m => m.editIntent.set('text')); });
   $('btn-write').addEventListener('click', e => { if (selected) openWriter(selected, (e as PointerEvent).pointerType === 'mouse' || matchMedia('(pointer: fine)').matches); });
   $('btn-tune').addEventListener('click', () => { const e = entry(selected); selectText(null); if (e) inspectFn(e); });
   journalEntries.subscribe(() => { if (selected) place(); });

@@ -152,7 +152,7 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
       ctx.strokeStyle=paint(c.frame); ctx.lineWidth=0.0012*U; ctx.strokeRect(r.x,r.y,r.w,r.h);
     }
     if(hand==='postcard') drawPostcard(ctx,g);
-    if(hand==='frieze') drawFrieze(ctx,g);
+    if(hand==='frieze') drawFrieze(ctx,g,W,H);
     drawCartouche(ctx,U,{...g.text!,rows:T.rows==='photo'?POLA_ROWS:CART_ROWS,only:T.only||null});
   }
   ui.textFx=null; ui.textHide=null;

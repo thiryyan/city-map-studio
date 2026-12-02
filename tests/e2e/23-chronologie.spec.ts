@@ -110,3 +110,20 @@ test('Gabarit « Frise » : numéros sur la carte, frise des lieux, jamais propo
   await expect(page.locator('#frieze-hint')).toContainText('ajoutez au moins un deuxième lieu');
   expect(pageErrors).toEqual([]);
 });
+
+test('Gabarit « Frise » : la frise se déplace en Modifier (choix « Frise »), reste dans l’affiche, Origine la remet', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
+  await page.evaluate(() => { const c = (window as any).__cms; for (let i = 1; i <= 2; i++) { c.addPlace(); c.placeAt(47.59 + i * 0.004, 1.34); } c.setLayout('frieze'); });
+  const shift = () => page.evaluate(() => (window as any).__cms.doc.style.friezeShift) as Promise<{x: number; y: number}>;
+  expect(await shift()).toEqual({x: 0, y: 0});
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Modifier/}).click();
+  const seg = page.locator('#intent-seg [data-v=frieze]'); await expect(seg).toBeVisible(); await seg.click();
+  const hit = page.locator('#hit-frieze'); await expect(hit).toBeVisible();
+  const b = (await hit.boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 - 60, {steps: 6}); await page.mouse.up();
+  await expect.poll(async () => (await shift()).y).toBeLessThan(0);
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y - 3000, {steps: 3}); await page.mouse.up();
+  expect((await shift()).y, 'rangée dans l’affiche').toBeGreaterThan(-0.5);
+  await hit.focus(); await page.keyboard.press('Home'); await expect.poll(shift).toEqual({x: 0, y: 0});
+  expect(pageErrors).toEqual([]);
+});

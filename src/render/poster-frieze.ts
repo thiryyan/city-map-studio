@@ -28,8 +28,16 @@ function dot(ctx: Ctx, x: number, y: number, n: number, d: number): void {
   ctx.fillText(String(n), x, y + d * 0.04); ctx.restore();
 }
 
-export function drawFrieze(ctx: Ctx, g: Geom): void {
-  const z = g.aux?.frieze; if (!z || doc.kind === 'illustration') return;
+/** Zone de la frise : celle du gabarit, déplacée de `style.friezeShift` et rangée dans l'affiche (marge du gabarit) */
+export function friezeZone(g: Geom, W: number, H: number): {x: number; y: number; w: number; h: number} | null {
+  const z = g.aux?.frieze; if (!z) return null;
+  const sh = doc.style.friezeShift;
+  if (!sh || (!sh.x && !sh.y) || !W || !H) return z;
+  const lim = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+  return {...z, x: lim(z.x + sh.x * W, g.m * 0.5, Math.max(g.m * 0.5, W - g.m * 0.5 - z.w)), y: lim(z.y + sh.y * H, g.m * 0.5, Math.max(g.m * 0.5, H - g.m * 0.5 - z.h))};
+}
+export function drawFrieze(ctx: Ctx, g: Geom, W: number, H: number): void {
+  const z = friezeZone(g, W, H); if (!z || doc.kind === 'illustration') return;
   const steps = friezeSteps({label: doc.places.markerLabel, date: doc.places.markerDate}, doc.places.markers2 || []);
   if (!steps.length) return;
   const c = doc.style.colors, U = g.U, n = steps.length, d = 0.026 * U, vertical = z.h > z.w;

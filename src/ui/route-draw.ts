@@ -71,7 +71,7 @@ type Gesture = VertexGesture | {kind: 'map'; id: number; start: Px; last: Px; mo
 function wire(): void {
   if (wired) return; wired = true;
   const el = hit(), fingers = new Map<number, Px>();
-  let g: Gesture | null = null, pinch: {d: number; z: number} | null = null;
+  let g: Gesture | null = null, pinch: {d: number; z: number; mid?: {x: number; y: number}} | null = null;
   const drop = () => { if (g?.kind === 'vertex') clearTimeout(g.timer); g = null; };
   el.addEventListener('pointerdown', e => {
     if (e.button > 0 || pendingReplace) return;
@@ -79,7 +79,7 @@ function wire(): void {
     try { el.setPointerCapture(e.pointerId); } catch { /* geste simulé par les essais : aucun pointeur réel à capturer */ }
     fingers.set(e.pointerId, {x: e.clientX, y: e.clientY});
     if (fingers.size === 2) {   // pincement : le geste en cours est abandonné, aucun point n'est ajouté ni déplacé
-      drop(); const [a, b] = [...fingers.values()]; pinch = {d: Math.hypot(a.x - b.x, a.y - b.y), z: doc.places.zoom}; return;
+      drop(); const [a, b] = [...fingers.values()]; pinch = {d: Math.hypot(a.x - b.x, a.y - b.y), z: doc.places.zoom, mid: {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2}}; return;
     }
     if (fingers.size > 2) return;
     const p = local(e), pts = points().map(toPx), i = hitVertex(p, pts, GRAB);
@@ -96,8 +96,13 @@ function wire(): void {
     if (!fingers.has(e.pointerId)) return; fingers.set(e.pointerId, {x: e.clientX, y: e.clientY});
     if (fingers.size === 2 && pinch) {
       const [a, b] = [...fingers.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (pinch.d > 0) { update(s => { s.places.zoom = clamp(pinch!.z + Math.log2(d / pinch!.d), 10, 18); }); renderMap(); }
-      return;
+      const mid = {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2}, S = worldSize(ui.slotCss.w, doc.places.zoom);
+      if (pinch.d > 0) update(s => {
+        s.places.zoom = clamp(pinch!.z + Math.log2(d / pinch!.d), 10, 18);
+        if (pinch!.mid) s.places.center = {lon: doc.places.center.lon - (mid.x - pinch!.mid.x) / S * 360, lat: imerc(merc(doc.places.center.lat) + (mid.y - pinch!.mid.y) * 2 * Math.PI / S)};   // deux doigts : cadrer
+        pinch!.mid = mid;
+      });
+      renderMap(); paint(); return;
     }
     if (!g || g.id !== e.pointerId) return;
     const p = local(e);
@@ -107,11 +112,8 @@ function wire(): void {
       if (g.removed) return;
       const ll = unproject(p.x, p.y, frame(), doc.places);
       setPoints(withMoved(points(), g.i, toPt(ll.lat, ll.lon)));
-    } else {   // cadrage de la carte (un doigt, hors point) : même calcul que le canevas vectoriel
-      const dx = p.x - g.last.x, dy = p.y - g.last.y, S = worldSize(ui.slotCss.w, doc.places.zoom); g.last = p;
-      update(s => { s.places.center = {lon: doc.places.center.lon - dx / S * 360, lat: imerc(merc(doc.places.center.lat) + dy * 2 * Math.PI / S)}; });
-      renderMap(); paint();
     }
+    // Un doigt posé hors d'un point ne cadre plus la carte : le tracé ne doit pas entraîner les repères avec lui ; « Carte » ou deux doigts cadrent
   });
   const end = (e: PointerEvent) => {
     if (!fingers.delete(e.pointerId)) return;
@@ -120,7 +122,6 @@ function wire(): void {
     if (cur && cur.id === e.pointerId) {
       if (cur.kind === 'vertex') { clearTimeout(cur.timer); if (cur.moved || cur.removed) saveState(); }
       else if (!cur.moved && e.type === 'pointerup') addAt(cur.start);   // simple toucher : un point de plus
-      else if (cur.moved) saveState();
     }
     g = null; if (fingers.size === 0) { renderMap(); paint(); }
   };
@@ -138,6 +139,16 @@ function wire(): void {
   $('draw-straight').addEventListener('click', () => setSmooth(false));
   $('draw-smooth').addEventListener('click', () => setSmooth(true));
   $('draw-done').addEventListener('click', finish);
+  // Apparence du tracé (#167) : couleur, épaisseur, pointillés, comme dans le panneau Lieu (style.routeStyle) ; boutons créés ici (budget du balisage)
+  const tools = $('draw-tools'), COLORS: [string, string][] = [['marker', 'Repère'], ['road-major', 'Rues'], ['frame', 'Filets']];
+  const mk = (id: string, label: string, title: string, fn: () => void) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.id = id; b.textContent = label; b.title = title; b.addEventListener('click', fn); tools.insertBefore(b, $('draw-done')); return b; };
+  const look = (f: (r: typeof doc.style.routeStyle) => void) => { update(d => f(d.style.routeStyle)); scheduleOver(); saveState(); sync(); };
+  const bColor = mk('draw-color', '', 'Couleur du tracé', () => look(r => { r.color = COLORS[(COLORS.findIndex(c => c[0] === r.color) + 1) % COLORS.length][0] as typeof r.color; }));
+  const bThin = mk('draw-thinner', '−', 'Tracé plus fin', () => look(r => { r.width = Math.max(0.5, r.width - 0.25); }));
+  const bThick = mk('draw-thicker', '+', 'Tracé plus épais', () => look(r => { r.width = Math.min(3, r.width + 0.25); }));
+  const bDash = mk('draw-dash', 'Pointillés', 'Tracé en pointillés', () => look(r => { r.dash = !r.dash; }));
+  const sync = () => { const r = doc.style.routeStyle; bColor.textContent = 'Couleur : ' + (COLORS.find(c => c[0] === r.color)?.[1] ?? ''); bThin.disabled = r.width <= 0.5; bThick.disabled = r.width >= 3; bDash.setAttribute('aria-pressed', String(!!r.dash)); bThin.title = `Tracé plus fin (× ${r.width})`; bThick.title = `Tracé plus épais (× ${r.width})`; };
+  sync(); on('history:applied', sync);
   $('draw-replace').addEventListener('click', () => { pendingReplace = false; update(d => { d.places.route = null; }); draft = null; scheduleOver(); saveState(); paint(); });
   $('draw-keep').addEventListener('click', () => { pendingReplace = false; finish(); });
   on('over:drawn', () => { if (active) place(); });

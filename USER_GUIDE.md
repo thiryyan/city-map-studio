@@ -439,12 +439,16 @@ Pour un tracé exact, préférez un calculateur d'itinéraire qui exporte un GPX
 **Dessiner le tracé à la main (2.4.0).** Touchez **Modifier**, puis choisissez **Tracé** dans « Que déplacer ? ».
 Touchez la carte pour poser un point ; glissez un point pour le déplacer ; maintenez le doigt sur un point (une
 demi-seconde) pour le retirer ; touchez sur un segment pour insérer un point entre deux autres. Un doigt qui glisse
-ailleurs cadre la carte, deux doigts pincent pour zoomer : aucun point n'est ajouté par erreur. Deux modes :
-**Droit** (segments) et **Lissé** (courbe douce qui passe par chaque point, sans poignées à manipuler). **Terminer**
+ailleurs ne fait rien (le tracé n'entraîne pas la carte ni les repères) ; deux doigts pincent pour zoomer et
+cadrent la carte. Deux modes :
+**Droit** (segments) et **Lissé** (courbe douce qui passe par chaque point, sans poignées à manipuler). La barre règle
+aussi l'**apparence** : couleur, épaisseur (− / +) et **Pointillés**. **Terminer**
 revient à la carte. Les points sont des positions sur la carte : le tracé suit le changement de format ou d'orientation.
 Un tracé dessiné remplace l'itinéraire en place ; si un GPX est chargé, l'application demande d'abord confirmation
 (« Garder » le conserve). 400 points au plus. Au clavier : Entrée pose un point au centre de la carte, Retour arrière
 retire le dernier, Échap termine. Pas d'aimantation aux rues : elle exigerait un calculateur d'itinéraire tiers.
+Avec le gabarit **Frise**, le choix **Frise** de « Que déplacer ? » glisse la frise sur l'affiche. Quand vous choisissez un
+texte dans Modifier, la mini-barre propose aussi **A−** / **A+** (taille) et, si les textes de l'affiche se déplacent, **Position**.
 Dans un lien partagé, un itinéraire de plus de 400 points est d'abord simplifié, puis omis si cela ne suffit pas.
 
 ---
@@ -727,6 +731,8 @@ et le **format**. Elle ne garde **jamais** le lieu, les textes, le code QR, l'on
   inconnus ignorés, réglages invalides remplacés par leur valeur par défaut.
 
 ### 7.0.3. Onde sonore (2.4.0)
+
+> « Son et souvenir » compte deux sous-groupes : **Code QR** et **Onde sonore**.
 
 Une **onde** est le dessin d'un extrait de votre morceau, à poser sur l'affiche près du code QR (étape L'histoire, « Son et souvenir »).
 

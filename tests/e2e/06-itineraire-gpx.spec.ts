@@ -98,6 +98,18 @@ test('tracé manuel : poser, déplacer, retirer, lisser, terminer, annuler', asy
   expect((await route())!.pts, 'les autres points ne bougent pas').toHaveLength(3);
   expect((await route())!.pts[0]).toEqual(pts0[0]);
 
+  // Un doigt hors d'un point ne cadre pas la carte (les repères ne bougent pas avec le tracé)
+  const c0 = await page.evaluate(() => JSON.stringify((window as any).__cms.doc.places.center));
+  const [mx, my] = at(0.1, 0.9); await page.mouse.move(mx, my); await page.mouse.down(); await page.mouse.move(mx + 60, my - 40, {steps: 5}); await page.mouse.up();
+  expect(await page.evaluate(() => JSON.stringify((window as any).__cms.doc.places.center))).toBe(c0);
+  expect((await route())!.pts, 'le glisser hors d’un point n’ajoute rien').toHaveLength(3);
+
+  // Apparence : couleur, épaisseur, pointillés (comme dans le panneau Lieu)
+  const rs = () => page.evaluate(() => (window as any).__cms.doc.style.routeStyle) as Promise<{color: string; width: number; dash: boolean}>;
+  await page.locator('#draw-color').click(); await expect.poll(async () => (await rs()).color).toBe('road-major');
+  await page.locator('#draw-thicker').click(); await expect.poll(async () => (await rs()).width).toBe(1.25);
+  await page.locator('#draw-dash').click(); await expect.poll(async () => (await rs()).dash).toBe(true);
+
   // Lissé, puis Droit
   await page.locator('#draw-smooth').click(); await expect.poll(async () => (await route())!.smooth).toBe(true);
   await expect(page.locator('#draw-smooth')).toHaveAttribute('aria-pressed', 'true');

@@ -101,6 +101,8 @@ const style = obj({
   focusRadius: num(30, 10, 60),
   ornaments: obj({scale: bool(false), compass: bool(false), grid: bool(false)}),
   markerStyle: pick(keys(MARKERS), 'heart'), markerFill: bool(true), markerSize: num(100, 10, 300), markerOpacity: num(1, 0.2, 1),
+  /** Déplacement de la frise du gabarit Frise (#167), en part de la largeur et de la hauteur de l'affiche ; (0, 0) : place du gabarit */
+  friezeShift: obj({x: num(0, -0.5, 0.5), y: num(0, -0.5, 0.5)}),
   routeStyle: obj({color: pick(E.ROUTE_COLORS, 'marker'), width: num(1, 0.5, 3), dash: bool(false)}),
   sky: obj({lines: bool(true), grid: bool(true), moon: bool(true), planets: bool(true), milky: bool(false)}),
   typography,

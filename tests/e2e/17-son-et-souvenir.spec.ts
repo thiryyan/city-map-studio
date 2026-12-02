@@ -30,7 +30,7 @@ test('Son et souvenir : lien, message, légende, emplacement, toucher, rechargem
   expect(a.x2 - a.x1).toBeGreaterThan(20); expect(a.x2).toBeLessThanOrEqual(await page.evaluate(() => (document.getElementById('cv-over') as HTMLCanvasElement).width));
   await expect.poll(() => page.evaluate(() => (window as any).__cms.perfText())).toContain('Code QR visible après la saisie');   // mesure de la porte 4 (#149)
   await expect(page.locator('#qr-read')).toContainText('A4');
-  await expect(fold.locator('summary small')).toHaveText('lien');
+  await expect(page.locator('#sound-cur')).toHaveText('lien');
 
   // Légende, puis emplacement : en haut à gauche de la carte, le bloc change de place
   await page.locator('#qr-caption').fill('Scannez pour écouter notre chanson');
@@ -47,7 +47,7 @@ test('Son et souvenir : lien, message, légende, emplacement, toucher, rechargem
   await page.getByRole('button', {name: 'Message', exact: true}).click();
   await page.locator('#qr-content').fill('Pour toi, toujours.');
   await qrBox(page);
-  await expect(fold.locator('summary small')).toHaveText('message');
+  await expect(page.locator('#sound-cur')).toHaveText('message');
 
   // Toucher le code (inspecteur) : la section s'ouvre
   await tab(page, 'look');
