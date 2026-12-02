@@ -42,6 +42,12 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 - [x] Proposition d'ambiance au premier lancement (non bloquante, fermable) : ambiances, Fermer — `wel-strip`, `wel-amb`, `wel-close`
 - [x] Alerte d'environnement (réseau bloqué, WebGL perdu) — `env-warn`
 - [x] Taille du texte de l'interface : bouton A−, bouton A+, valeur — `btn-ui-smaller`, `btn-ui-larger`, `ui-scale-text` (→ À propos)
+- [x] Loupe « Rechercher un réglage » au bout de la barre des étapes, Ctrl / ⌘ + K, « / » hors d'un champ (2.4.0, #166) — `btn-cmdk`
+- [x] Palette de commandes : champ, résultats (chemin, état, raison si sans objet), récents, Fermer (2.4.0, #166) — `cmdk`, `cmdk-q`, `cmdk-list`, `cmdk-close`
+- [x] Badges « ⚠ n » d'un réglage activé mais sans effet (ou peu visible) : résumé de « Plus de réglages » replié, onglet d'étape (2.4.0, #166) — `.cbadge`
+- [x] Texte choisi sur l'affiche, en Modifier : contour, mini-barre « Écrire · Régler » (2.4.0, #166) — `text-sel`, `text-minibar`, `btn-write`, `btn-tune`
+- [x] Barre d'écriture : nom du texte, champ, ‹ ›, ✕, ✓ ; double-clic sur ordinateur (2.4.0, #166) — `writer`, `writer-in`, `writer-prev`, `writer-next`, `writer-cancel`, `writer-ok`
+- [x] Guides magnétiques pendant le glissement d'un texte ou du code QR (2.4.0, #166) — `snap-guides`
 
 ## 2. Fenêtres et messages (H)
 
@@ -200,7 +206,7 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 - [x] Autres formats : A3, 50 × 70 cm — `format-seg`
 - [x] Zone de sécurité : case et avertissement — `safe-tog`, `safe-warn`
 - [x] Voir l'affiche au mur — `btn-mockup`
-- [x] Partager par lien : Copier le lien et champ du lien — `btn-share`, `share-box`, `share-out`
+- [x] Partager par lien : Copier le lien, mention « Ce lien contient le lieu et les textes » (2.4.0, #166) et champ du lien — `btn-share`, `share-note`, `share-box`, `share-out`
 - [x] Fichier de configuration : Télécharger l'affiche en cours, Ouvrir un fichier — `btn-cfg-export`, `cfg-in`
 - [x] Sauvegarder toutes mes affiches dans un fichier — `btn-saves-backup`
 - [x] Inclure les illustrations dans les fichiers — `cfg-img`
@@ -237,3 +243,215 @@ Les commandes existent toutes ; ces écarts de **place** par rapport au tableau 
 - Composition carte + illustration : reste à l'étape « Composition » de la section Illustration.
 - Les composants communs (`src/ui/components/`) sont écrits et testés. Les étapes 1 et 2 sont des composants (`src/ui/step-story.tsx` ; `src/ui/step-place.tsx`, qui héberge encore, en balisage posé une fois, la recherche, les villes, le repère à placer, ses cartes et couleurs, la liste des lieux et l'import de l'itinéraire) ; l'étape 3 est en composants pour les réglages de la carte (`src/ui/step-look.tsx`, deux emplacements) ; l'étape 4 est un composant (`src/ui/step-object.tsx` : format, orientation et fichier réactifs ; relecture, zone de sécurité, résultat de l'export et Mes affiches hébergés), qui passera en composants une étape à la fois.
 
+
+## 10. Registre des réglages (Horizon 5, lot 1, #166)
+
+Depuis la 2.4.0, chaque réglage et chaque commande du panneau a une entrée dans le registre `src/content/settings.ts` (décision D8). La palette de commandes, les badges d'incompatibilité, l'inspecteur et l'ouverture d'office de « Plus de réglages » en sont déduits. Le tableau ci-dessous est **produit** depuis le registre par `npm run registre` : ne pas le modifier à la main. `tests/node/inventaire.test.ts` échoue s'il n'est pas à jour, et le parcours 24 (`tests/e2e/24-registre-des-reglages.spec.ts`) échoue si une entrée n'a pas d'élément dans le panneau ou si un champ `data-k` du panneau n'a pas d'entrée.
+
+Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **champ** (texte), **commande**, **accès** (mène au contrôle du panneau). Contexte : `kind:` type d'affiche où le réglage a un objet, `layout:` gabarit.
+
+<!-- registre:début (npm run registre) -->
+
+175 entrées, dont 65 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
+
+#### L’histoire (30)
+
+| Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Titre | L’histoire › Vos textes | champ | `texts.title` |  | `story.text.title` |
+| Afficher le titre | L’histoire › Vos textes | case | `style.typography.show.title` |  | `story.show.title` |
+| Sous-titre | L’histoire › Vos textes | champ | `texts.subtitle` |  | `story.text.subtitle` |
+| Afficher le sous-titre | L’histoire › Vos textes | case | `style.typography.show.subtitle` |  | `story.show.subtitle` |
+| Dédicace | L’histoire › Vos textes | champ | `texts.dedication` |  | `story.text.dedication` |
+| Afficher la dédicace | L’histoire › Vos textes | case | `style.typography.show.dedication` |  | `story.show.dedication` |
+| Noms | L’histoire › Vos textes | champ | `texts.names` |  | `story.text.names` |
+| Afficher les noms | L’histoire › Vos textes | case | `style.typography.show.names` |  | `story.show.names` |
+| Date | L’histoire › Vos textes | champ | `texts.date` |  | `story.text.date` |
+| Afficher la date | L’histoire › Vos textes | case | `style.typography.show.date` |  | `story.show.date` |
+| Choisir la date dans le calendrier | L’histoire › Vos textes | accès | `#date-in` |  | `story.date-picker` |
+| Créer en cinq gestes | L’histoire › Type d’affiche | commande | `#btn-express-story` |  | `story.express` |
+| Taille de tous les textes | L’histoire › Plus de réglages › Tailles des textes | curseur | `style.typography.textScaleAll` |  | `story.size.all` |
+| Taille du titre | L’histoire › Plus de réglages › Tailles des textes | curseur | `style.typography.textScale.title` |  | `story.size.title` |
+| Taille du sous-titre | L’histoire › Plus de réglages › Tailles des textes | curseur | `style.typography.textScale.subtitle` |  | `story.size.subtitle` |
+| Taille de la dédicace | L’histoire › Plus de réglages › Tailles des textes | curseur | `style.typography.textScale.dedication` |  | `story.size.dedication` |
+| Taille des noms | L’histoire › Plus de réglages › Tailles des textes | curseur | `style.typography.textScale.names` |  | `story.size.names` |
+| Taille de la date | L’histoire › Plus de réglages › Tailles des textes | curseur | `style.typography.textScale.date` |  | `story.size.date` |
+| Taille des coordonnées | L’histoire › Plus de réglages › Tailles des textes | curseur | `style.typography.textScale.coords` |  | `story.size.coords` |
+| Tailles par défaut des textes | L’histoire › Plus de réglages › Tailles des textes | commande | `#btn-ts-reset` |  | `story.size.reset` |
+| Ordre des lignes du gabarit | L’histoire › Plus de réglages › Ordre des lignes | commande | `#btn-order-reset` |  | `story.order.reset` |
+| Coupure de la dédicace | L’histoire › Plus de réglages › Ordre des lignes | accès | `style.typography.dedWrap` |  | `story.dedwrap` |
+| Afficher les coordonnées | L’histoire › Plus de réglages › Coordonnées | case | `style.typography.show.coords` |  | `story.show.coords` |
+| Coordonnées affichées | L’histoire › Plus de réglages › Coordonnées | champ | `texts.coordsManual` |  | `story.coords.manual` |
+| Son et souvenir (code QR) | L’histoire › Son et souvenir | champ | `qr.content` |  | `story.sound` |
+| Légende du code QR | L’histoire › Son et souvenir | champ | `qr.caption` |  | `story.sound.caption` |
+| Taille du code QR | L’histoire › Son et souvenir | curseur | `qr.size` |  | `story.sound.size` |
+| Format des coordonnées | L’histoire › Plus de réglages › Coordonnées | accès | `style.typography.coordFormat` |  | `story.coords.format` |
+| Légende du lieu 1 | L’histoire › Légendes des deux lieux | champ | `texts.label1` | layout:diptych | `story.label1` |
+| Légende du lieu 2 | L’histoire › Légendes des deux lieux | champ | `texts.label2` | layout:diptych | `story.label2` |
+
+#### Le lieu (38)
+
+| Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Chercher une adresse ou une ville | Le lieu › Villes et cadrage | accès | `#q` |  | `place.search` |
+| Ma position actuelle | Le lieu › Villes et cadrage | commande | `#btn-geo` |  | `place.geo` |
+| Cadrage de la carte (zoom) | Le lieu › Villes et cadrage | curseur | `#zoom` | kind:map\|map-illustration | `place.zoom` |
+| Placer le repère sur la carte | Le lieu › Lieu de rencontre | commande | `#btn-place2` | kind:map\|map-illustration | `place.marker.place` |
+| Repère au centre | Le lieu › Lieu de rencontre | commande | `#btn-marker-center` | kind:map\|map-illustration | `place.marker.center` |
+| Coordonnées du lieu de rencontre | Le lieu › Lieu de rencontre | accès | `#marker-in` | kind:map\|map-illustration | `place.marker.coords` |
+| Style du repère | Le lieu › Style du repère | accès | `#marks .card.on, #marks .card` | kind:map\|map-illustration | `place.marker.style` |
+| Taille du repère | Le lieu › Style du repère | curseur | `style.markerSize` | kind:map\|map-illustration | `place.marker.size` |
+| Opacité du repère | Le lieu › Style du repère | curseur | `style.markerOpacity` | kind:map\|map-illustration | `place.marker.opacity` |
+| Remplissage du repère | Le lieu › Style du repère | accès | `#fill-seg` | kind:map\|map-illustration | `place.marker.fill` |
+| Couleur du repère | Le lieu › Style du repère | accès | `#m-color` | kind:map\|map-illustration | `place.marker.color` |
+| Ajouter un lieu | Le lieu › Plusieurs lieux | commande | `#btn-add-place` | kind:map\|map-illustration | `place.places.add` |
+| Cadrer tous les lieux | Le lieu › Plusieurs lieux | commande | `#btn-fit-places` | kind:map\|map-illustration | `place.places.fit` |
+| Importer un tracé GPX | Le lieu › Itinéraire | accès | `#gpx-in` | kind:map\|map-illustration | `place.route.gpx` |
+| Coller un GPX | Le lieu › Itinéraire | commande | `#btn-gpx-paste` | kind:map\|map-illustration | `place.route.paste` |
+| Afficher l’itinéraire | Le lieu › Itinéraire | case | `#route-show` | kind:map\|map-illustration | `place.route.show` |
+| Itinéraire en pointillés | Le lieu › Itinéraire | case | `#route-dash` | kind:map\|map-illustration | `place.route.dash` |
+| Épaisseur de l’itinéraire | Le lieu › Itinéraire | curseur | `#route-w` | kind:map\|map-illustration | `place.route.width` |
+| Cadrer sur l’itinéraire | Le lieu › Itinéraire | commande | `#btn-fit-route` | kind:map\|map-illustration | `place.route.fit` |
+| Retirer l’itinéraire | Le lieu › Itinéraire | commande | `#btn-del-route` | kind:map\|map-illustration | `place.route.remove` |
+| Copier le prompt d’itinéraire | Le lieu › Itinéraire | commande | `#btn-copy-route` | kind:map\|map-illustration | `place.route.prompt` |
+| Date et heure du ciel | Le lieu › Ciel du jour J | accès | `#sky-when` |  | `place.sky.when` |
+| Fuseau horaire du ciel | Le lieu › Ciel du jour J | accès | `#sky-tz` |  | `place.sky.tz` |
+| Constellations | Le lieu › Ciel du jour J | case | `style.sky.lines` |  | `place.sky.lines` |
+| Grille de repérage du ciel | Le lieu › Ciel du jour J | case | `style.sky.grid` |  | `place.sky.grid` |
+| Lune et sa phase | Le lieu › Ciel du jour J | case | `style.sky.moon` |  | `place.sky.moon` |
+| Planètes visibles | Le lieu › Ciel du jour J | case | `style.sky.planets` |  | `place.sky.planets` |
+| Voie lactée | Le lieu › Ciel du jour J | case | `style.sky.milky` |  | `place.sky.milky` |
+| Repère Cœur géo. | Le lieu › Style du repère | option | `#marks [data-v="heart-geo"]` | kind:map\|map-illustration | `place.marker.style.heart-geo` |
+| Repère Point | Le lieu › Style du repère | option | `#marks [data-v="dot"]` | kind:map\|map-illustration | `place.marker.style.dot` |
+| Repère Cœur | Le lieu › Style du repère | option | `#marks [data-v="heart"]` | kind:map\|map-illustration | `place.marker.style.heart` |
+| Repère Anneau | Le lieu › Style du repère | option | `#marks [data-v="ring"]` | kind:map\|map-illustration | `place.marker.style.ring` |
+| Repère Épingle | Le lieu › Style du repère | option | `#marks [data-v="pin"]` | kind:map\|map-illustration | `place.marker.style.pin` |
+| Repère Étoile | Le lieu › Style du repère | option | `#marks [data-v="star"]` | kind:map\|map-illustration | `place.marker.style.star` |
+| Repère Maison | Le lieu › Style du repère | option | `#marks [data-v="house"]` | kind:map\|map-illustration | `place.marker.style.house` |
+| Repère Alliances | Le lieu › Style du repère | option | `#marks [data-v="rings"]` | kind:map\|map-illustration | `place.marker.style.rings` |
+| Repère Ancre | Le lieu › Style du repère | option | `#marks [data-v="anchor"]` | kind:map\|map-illustration | `place.marker.style.anchor` |
+| Repère Petits pieds | Le lieu › Style du repère | option | `#marks [data-v="feet"]` | kind:map\|map-illustration | `place.marker.style.feet` |
+
+#### L’allure (93)
+
+| Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Papier jauni sur l’illustration | L’allure › Plus de réglages › Papier | case | `illustration.paper` | kind:illustration\|map-illustration | `look.paper.illus` |
+| Plis d’une carte dépliée | L’allure › Plus de réglages › Papier | case | `style.folds` |  | `look.paper.folds` |
+| Dorure | L’allure › Plus de réglages › Papier | case | `style.effects.foil` |  | `look.effects.foil` |
+| Marge (passe-partout) | L’allure › Plus de réglages › Mise en page | curseur | `style.margin` | kind:map\|map-illustration | `look.form.margin` |
+| Contour de la forme | L’allure › Plus de réglages › Mise en page | case | `style.ring` | kind:map\|map-illustration | `look.form.ring` |
+| Épaisseur des rues | L’allure › Plus de réglages › Tracé | curseur | `style.stroke` | kind:map\|map-illustration | `look.trace.stroke` |
+| Mise en valeur des cours d’eau | L’allure › Plus de réglages › Tracé | curseur | `style.waterScale` | kind:map\|map-illustration | `look.trace.water` |
+| Eau hachurée | L’allure › Plus de réglages › Effets | case | `style.effects.hatch` | kind:map\|map-illustration | `look.effects.hatch` |
+| Bâtiments en contour | L’allure › Plus de réglages › Effets | case | `style.effects.outline` | kind:map\|map-illustration | `look.effects.outline` |
+| Trait crayon | L’allure › Plus de réglages › Effets | case | `style.effects.pencil` | kind:map\|map-illustration | `look.effects.pencil` |
+| Lueur | L’allure › Plus de réglages › Effets | case | `style.effects.glow` | kind:map\|map-illustration | `look.effects.glow` |
+| Lignes d’eau gravées | L’allure › Plus de réglages › Effets | case | `style.effects.waterlines` | kind:map\|map-illustration | `look.effects.waterlines` |
+| Bâtiments pointillés | L’allure › Plus de réglages › Effets | case | `style.effects.dots` | kind:map\|map-illustration | `look.effects.dots` |
+| Parcs hachurés | L’allure › Plus de réglages › Effets | case | `style.effects.parkHatch` | kind:map\|map-illustration | `look.effects.parkHatch` |
+| Surimpression riso | L’allure › Plus de réglages › Effets | case | `style.effects.riso` | kind:map\|map-illustration | `look.effects.riso` |
+| Halo du souvenir | L’allure › Plus de réglages › Autour du repère | case | `style.effects.halo` | kind:map\|map-illustration | `look.focus.halo` |
+| Quartier en relief | L’allure › Plus de réglages › Autour du repère | case | `style.effects.quarter` | kind:map\|map-illustration | `look.focus.quarter` |
+| Échelle graphique | L’allure › Plus de réglages › Ornements | case | `style.ornaments.scale` | kind:map\|map-illustration | `look.ornaments.scale` |
+| Rose des vents | L’allure › Plus de réglages › Ornements | case | `style.ornaments.compass` | kind:map\|map-illustration | `look.ornaments.compass` |
+| Graduations (latitude et longitude) | L’allure › Plus de réglages › Ornements | case | `style.ornaments.grid` | kind:map\|map-illustration | `look.ornaments.grid` |
+| Calque Parcs et espaces verts | L’allure › Plus de réglages › Calques | case | `style.layers.parks` | kind:map\|map-illustration | `look.layers.parks` |
+| Calque Bâtiments | L’allure › Plus de réglages › Calques | case | `style.layers.buildings` | kind:map\|map-illustration | `look.layers.buildings` |
+| Calque Voies ferrées | L’allure › Plus de réglages › Calques | case | `style.layers.rail` | kind:map\|map-illustration | `look.layers.rail` |
+| Personnaliser les couleurs | L’allure › Plus de réglages › Calques | accès | `#colors-box` | kind:map\|map-illustration | `look.colors` |
+| Mention complète des sources | L’allure › Plus de réglages › Mention des sources | case | `style.attribution` | kind:map\|map-illustration | `look.sources` |
+| Illustration (image, prompt, cadrage) | L’allure › Illustration | accès | `#illustration-section button, #illustration-section input` | kind:illustration\|map-illustration | `look.illustration` |
+| Zoom de l’illustration | L’allure › Illustration | curseur | `illustration.zoom` | kind:illustration\|map-illustration | `look.illus.zoom` |
+| Luminosité de l’illustration | L’allure › Illustration | curseur | `illustration.bright` | kind:illustration\|map-illustration | `look.illus.bright` |
+| Contraste de l’illustration | L’allure › Illustration | curseur | `illustration.contrast` | kind:illustration\|map-illustration | `look.illus.contrast` |
+| Saturation de l’illustration | L’allure › Illustration | curseur | `illustration.satur` | kind:illustration\|map-illustration | `look.illus.satur` |
+| Grain de l’illustration | L’allure › Illustration | curseur | `illustration.grain` | kind:illustration\|map-illustration | `look.illus.grain` |
+| Aplats (couleurs réduites) | L’allure › Illustration | case | `illustration.flat` | kind:illustration\|map-illustration | `look.illus.flat` |
+| Agrandir l’illustration ×2 | L’allure › Illustration | case | `illustration.upscale` | kind:illustration\|map-illustration | `look.illus.upscale` |
+| Plaques des textes | L’allure › Titre et sous-titre | accès | `#t-deco-seg .chip.on, #t-deco-seg .chip` |  | `look.plates.deco` |
+| Décalage de l’ombre du texte | L’allure › Plus de réglages › Plaques | curseur | `style.typography.illusText.off` | kind:illustration\|map-illustration | `look.plates.off` |
+| Transparence des plaques | L’allure › Plus de réglages › Plaques | curseur | `style.typography.illusText.plate.alpha` | kind:illustration\|map-illustration | `look.plates.alpha` |
+| Espace autour des plaques | L’allure › Plus de réglages › Plaques | curseur | `style.typography.illusText.plate.gap` | kind:illustration\|map-illustration | `look.plates.gap` |
+| Trait des plaques | L’allure › Plus de réglages › Plaques | curseur | `style.typography.illusText.plate.w` | kind:illustration\|map-illustration | `look.plates.w` |
+| Ambiance Mariage doré | L’allure › Ambiances | option | `#ambiances [data-v="mariage"]` |  | `look.ambiance.mariage` |
+| Ambiance Naissance sauge | L’allure › Ambiances | option | `#ambiances [data-v="naissance"]` |  | `look.ambiance.naissance` |
+| Ambiance Carnet de voyage | L’allure › Ambiances | option | `#ambiances [data-v="voyage"]` |  | `look.ambiance.voyage` |
+| Ambiance Plan d'architecte | L’allure › Ambiances | option | `#ambiances [data-v="plan"]` |  | `look.ambiance.plan` |
+| Ambiance Nuit en ville | L’allure › Ambiances | option | `#ambiances [data-v="nuit"]` |  | `look.ambiance.nuit` |
+| Ambiance Bord de mer | L’allure › Ambiances | option | `#ambiances [data-v="mer"]` |  | `look.ambiance.mer` |
+| Ambiance Encre de Chine | L’allure › Ambiances | option | `#ambiances [data-v="encre"]` |  | `look.ambiance.encre` |
+| Ambiance Carte ancienne | L’allure › Ambiances | option | `#ambiances [data-v="ancienne"]` |  | `look.ambiance.ancienne` |
+| Ambiance Soirée de gala | L’allure › Ambiances | option | `#ambiances [data-v="gala"]` |  | `look.ambiance.gala` |
+| Ambiance Risographie | L’allure › Ambiances | option | `#ambiances [data-v="riso"]` |  | `look.ambiance.riso` |
+| Ambiance Lettres de ville | L’allure › Ambiances | option | `#ambiances [data-v="lettres"]` |  | `look.ambiance.lettres` |
+| Ambiance Notre quartier | L’allure › Ambiances | option | `#ambiances [data-v="quartier"]` |  | `look.ambiance.quartier` |
+| Ambiance Souvenir | L’allure › Ambiances | option | `#ambiances [data-v="souvenir"]` |  | `look.ambiance.souvenir` |
+| Thème Souvenir | L’allure › Réglages de l’allure › Thème | option | `#themes [data-v="souvenir"]` |  | `look.theme.souvenir` |
+| Thème Galerie Or & Noir | L’allure › Réglages de l’allure › Thème | option | `#themes [data-v="gallery"]` |  | `look.theme.gallery` |
+| Thème Prestige Onyx & Or | L’allure › Réglages de l’allure › Thème | option | `#themes [data-v="onyx"]` |  | `look.theme.onyx` |
+| Thème Blanc minimaliste | L’allure › Réglages de l’allure › Thème | option | `#themes [data-v="white"]` |  | `look.theme.white` |
+| Thème Crème & Encre | L’allure › Réglages de l’allure › Thème | option | `#themes [data-v="cream"]` |  | `look.theme.cream` |
+| Thème Nuit boréale | L’allure › Réglages de l’allure › Thème | option | `#themes [data-v="night"]` |  | `look.theme.night` |
+| Thème Sépia vintage | L’allure › Réglages de l’allure › Thème | option | `#themes [data-v="sepia"]` |  | `look.theme.sepia` |
+| Thème Sauge | L’allure › Réglages de l’allure › Thème | option | `#themes [data-v="sage"]` |  | `look.theme.sage` |
+| Thème Terracotta | L’allure › Réglages de l’allure › Thème | option | `#themes [data-v="terracotta"]` |  | `look.theme.terracotta` |
+| Thème Rose poudré | L’allure › Réglages de l’allure › Thème | option | `#themes [data-v="blush"]` |  | `look.theme.blush` |
+| Thème Automne | L’allure › Réglages de l’allure › Thème | option | `#themes [data-v="autumn"]` |  | `look.theme.autumn` |
+| Thème Marine | L’allure › Réglages de l’allure › Thème | option | `#themes [data-v="navy"]` |  | `look.theme.navy` |
+| Thème Encre de Chine | L’allure › Réglages de l’allure › Thème | option | `#themes [data-v="ink"]` |  | `look.theme.ink` |
+| Thème Plan d'architecte | L’allure › Réglages de l’allure › Thème | option | `#themes [data-v="blueprint"]` |  | `look.theme.blueprint` |
+| Thème Risographie | L’allure › Réglages de l’allure › Thème | option | `#themes [data-v="riso"]` |  | `look.theme.riso` |
+| Thème Néon | L’allure › Réglages de l’allure › Thème | option | `#themes [data-v="neon"]` |  | `look.theme.neon` |
+| Gabarit Souvenir | L’allure › Réglages de l’allure › Gabarit | option | `#layouts [data-v="souvenir"]` | kind:map | `look.layout.souvenir` |
+| Gabarit Cadre | L’allure › Réglages de l’allure › Gabarit | option | `#layouts [data-v="classic"]` | kind:map | `look.layout.classic` |
+| Gabarit Fondu | L’allure › Réglages de l’allure › Gabarit | option | `#layouts [data-v="fade"]` | kind:map | `look.layout.fade` |
+| Gabarit Médaillon | L’allure › Réglages de l’allure › Gabarit | option | `#layouts [data-v="medallion"]` | kind:map | `look.layout.medallion` |
+| Gabarit Cœur | L’allure › Réglages de l’allure › Gabarit | option | `#layouts [data-v="heart"]` | kind:map | `look.layout.heart` |
+| Gabarit Arche | L’allure › Réglages de l’allure › Gabarit | option | `#layouts [data-v="arch"]` | kind:map | `look.layout.arch` |
+| Gabarit Voyage | L’allure › Réglages de l’allure › Gabarit | option | `#layouts [data-v="travel"]` | kind:map | `look.layout.travel` |
+| Gabarit Polaroid | L’allure › Réglages de l’allure › Gabarit | option | `#layouts [data-v="polaroid"]` | kind:map | `look.layout.polaroid` |
+| Gabarit Deux lieux | L’allure › Réglages de l’allure › Gabarit | option | `#layouts [data-v="diptych"]` | kind:map | `look.layout.diptych` |
+| Gabarit Ciel | L’allure › Réglages de l’allure › Gabarit | option | `#layouts [data-v="sky"]` | kind:map | `look.layout.sky` |
+| Gabarit Lettres | L’allure › Réglages de l’allure › Gabarit | option | `#layouts [data-v="typo"]` | kind:map | `look.layout.typo` |
+| Gabarit Carte postale | L’allure › Réglages de l’allure › Gabarit | option | `#layouts [data-v="postcard"]` | kind:map | `look.layout.postcard` |
+| Gabarit Frise | L’allure › Réglages de l’allure › Gabarit | option | `#layouts [data-v="frieze"]` | kind:map | `look.layout.frieze` |
+| Polices Origine | L’allure › Réglages de l’allure › Polices | option | `#duos [data-v="origine"]` |  | `look.duo.origine` |
+| Polices Mariage | L’allure › Réglages de l’allure › Polices | option | `#duos [data-v="mariage"]` |  | `look.duo.mariage` |
+| Polices Voyage | L’allure › Réglages de l’allure › Polices | option | `#duos [data-v="voyage"]` |  | `look.duo.voyage` |
+| Polices Classique | L’allure › Réglages de l’allure › Polices | option | `#duos [data-v="classique"]` |  | `look.duo.classique` |
+| Polices Moderne | L’allure › Réglages de l’allure › Polices | option | `#duos [data-v="moderne"]` |  | `look.duo.moderne` |
+| Polices Chaleureux | L’allure › Réglages de l’allure › Polices | option | `#duos [data-v="chaleureux"]` |  | `look.duo.chaleureux` |
+| Polices Cartographe | L’allure › Réglages de l’allure › Polices | option | `#duos [data-v="cartographe"]` |  | `look.duo.cartographe` |
+| Papier Lisse | L’allure › Réglages de l’allure › Thème | option | `#textures [data-v="none"]` |  | `look.texture.none` |
+| Papier Grain | L’allure › Réglages de l’allure › Thème | option | `#textures [data-v="grain"]` |  | `look.texture.grain` |
+| Papier Aquarelle | L’allure › Réglages de l’allure › Thème | option | `#textures [data-v="watercolor"]` |  | `look.texture.watercolor` |
+| Papier Kraft | L’allure › Réglages de l’allure › Thème | option | `#textures [data-v="kraft"]` |  | `look.texture.kraft` |
+| Papier Toile | L’allure › Réglages de l’allure › Thème | option | `#textures [data-v="canvas"]` |  | `look.texture.canvas` |
+| Papier Ancien | L’allure › Réglages de l’allure › Thème | option | `#textures [data-v="aged"]` |  | `look.texture.aged` |
+
+#### L’objet (10)
+
+| Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Exporter l’affiche | L’objet › Exporter | commande | `#btn-export` |  | `object.export` |
+| Exporter en PDF | L’objet › Exporter | commande | commande `export:pdf` |  | `object.export.pdf` |
+| Exporter en PNG | L’objet › Exporter | commande | commande `export:png` |  | `object.export.png` |
+| Voir l’affiche au mur | L’objet › Exporter | commande | `#btn-mockup` |  | `object.mockup` |
+| Copier le lien de l’affiche | L’objet › Plus de réglages › Partager | commande | `#btn-share` |  | `object.share` |
+| Afficher la zone de sécurité | L’objet › Exporter | case | `#safe-tog` |  | `object.safe` |
+| Télécharger l’affiche en cours (fichier) | L’objet › Plus de réglages › Fichiers | commande | `#btn-cfg-export` |  | `object.cfg` |
+| Ouvrir un fichier d’affiche | L’objet › Plus de réglages › Fichiers | accès | `#cfg-in` |  | `object.open` |
+| Sauvegarder toutes mes affiches | L’objet › Plus de réglages › Fichiers | commande | `#btn-saves-backup` |  | `object.backup` |
+| Enregistrer dans Mes affiches | L’objet › Plus de réglages › Fichiers | accès | `#save-name` |  | `object.saves` |
+
+#### Barre d’actions et commandes (4)
+
+| Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Annuler | Barre d’actions | commande | `#btn-undo` |  | `bar.undo` |
+| Rétablir | Barre d’actions | commande | `#btn-redo` |  | `bar.redo` |
+| Aperçu de l’affiche seule | Barre d’actions | commande | `#btn-clean` |  | `bar.clean` |
+| Modifier sur l’affiche | Barre d’actions | commande | `#btn-edit` |  | `bar.edit` |
+
+<!-- registre:fin -->

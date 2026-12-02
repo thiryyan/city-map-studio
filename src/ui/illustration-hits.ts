@@ -15,6 +15,10 @@ import {doc, ui} from '../core/doc/state.js';
 import {Pt} from '../core/doc/schema.js';
 import {joinPos, splitPos} from '../core/position.js';
 import {textWarn} from '../core/illustration-signals.js';
+import {clearGuides, snapDrag} from './snap-guides.js';
+
+/** Éléments du journal qui appartiennent à chaque bloc déplacé (ignorés comme cibles d'aimantation) */
+const TITLE_KINDS=new Set(['title','subtitle','plate']), FOOT_KINDS=new Set(['dedication','names','date','coords','legend','text','plate']);
 
 export function noteLayout(ctx: Ctx, PW: number, PH: number, B: Record<string, HitSource | null>, avoid?: Rect | null){
   if(ctx.canvas!==$<HTMLCanvasElement>('cv-over')) return;   // seulement l'aperçu (ni l'export, ni les vignettes)
@@ -77,12 +81,15 @@ export function initHits(){
       if(!tdrag || tdrag.id!==e.pointerId) return;
       const I=IS.hitInfo![k]!, A=I.area, P=ui.posterCss;
       let x=tdrag!.c.x+(e.clientX-tdrag!.x)/(A.w*P.w), y=tdrag!.c.y+(e.clientY-tdrag!.y)/(A.h*P.h);
-      if(Math.abs(x-0.5)<0.02) x=0.5; if(Math.abs(y-0.5)<0.02) y=0.5;   // aimantation sur les axes centraux
       if(I.kind==='band') y=0.5;   // vignette : déplacement horizontal dans la bande
       if(Math.hypot(e.clientX-tdrag!.x,e.clientY-tdrag!.y)>3) tdrag!.moved=true;
+      if(tdrag!.moved){   // guides magnétiques (#166) : boîte du bloc en fractions de l'affiche, aimantée aux cibles de snapTargets
+        const cx=A.x+x*A.w, cy=A.y+y*A.h, s=snapDrag({x1:cx-I.w/2,y1:cy-I.h/2,x2:cx+I.w/2,y2:cy+I.h/2},{area:A,skip:e2=>(k==='title'?TITLE_KINDS:FOOT_KINDS).has(e2.kind),altKey:e.altKey,axis:I.kind==='band'?'x':undefined});
+        x+=s.dx/A.w; y+=s.dy/A.h;
+      }
       if(tdrag!.moved) setFree(k,{x:clamp(x,0,1),y:clamp(y,0,1)});
     });
-    const end=(e: PointerEvent)=>{ if(!tdrag || tdrag.id!==e.pointerId) return; const moved=tdrag.moved; tdrag=null; el.classList.remove('dragging');
+    const end=(e: PointerEvent)=>{ if(!tdrag || tdrag.id!==e.pointerId) return; const moved=tdrag.moved; tdrag=null; el.classList.remove('dragging'); clearGuides();
       if(moved){ snapToPreset(k); scheduleOver(); saveState(); } };
     el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end);
     // Clavier : flèches = 1 % de la zone (Maj : 5 %) ; Origine = retour à la grille ; Échap = sortie

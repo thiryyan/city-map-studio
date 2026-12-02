@@ -1,6 +1,7 @@
 /* City Map Studio — Panneau coulissant et mode Cadrer (mobile portrait) (#118, issu de features.ts). */
 import {$} from '../core/dom.js';
 import {onUi} from '../core/port.js';
+import {emit} from '../core/events.js';
 import {editIntent} from './edit-intent.js';
 import {ui} from '../core/doc/state.js';
 // ---------- Panneau coulissant et mode Cadrer (mobile portrait) ----------
@@ -50,8 +51,9 @@ function stageMode(){
   }
 }
 function setFraming(on: boolean){
-  on=!!on; if(on!==ui.framing){ ui.framing=on; if(on) editIntent.begin(); else editIntent.end(); }
+  on=!!on; const was=ui.framing; if(on!==ui.framing){ ui.framing=on; if(on) editIntent.begin(); else editIntent.end(); }
   stageMode();
+  if(was!==on) emit('framing:changed',on);
 }
 
 // Commandes du port de l'interface (src/core/port.ts) réalisées ici

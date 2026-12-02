@@ -8,6 +8,7 @@ import {qrSnapSlot} from '../core/qr-model.js';
 import {qrInfo} from '../render/qr-hook.js';
 import {scheduleOver} from '../view/preview.js';
 import {saveState} from '../storage/documents.js';
+import {clearGuides, snapDrag} from './snap-guides.js';
 
 type Pt = {x: number; y: number};
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -48,11 +49,15 @@ export function initQrHit(): void {
     if (!drag.moved) return;
     const P = ui.posterCss, p = {x: drag.c.x + (e.clientX - drag.x) / P.w, y: drag.c.y + (e.clientY - drag.y) / P.h}, q = qrInfo.v; if (!q) return;
     const c = {x: clamp(p.x, q.lo.x, q.hi.x), y: clamp(p.y, q.lo.y, q.hi.y)}, s = e.altKey ? undefined : snapSlot(c);   // Alt maintenu : sans aimantation
+    if (!s) {   // hors des emplacements du gabarit : guides magnétiques (#166)
+      const g = snapDrag({x1: c.x - q.w / 2, y1: c.y - q.h / 2, x2: c.x + q.w / 2, y2: c.y + q.h / 2}, {skip: j => j.kind === 'qr', altKey: e.altKey});
+      c.x = clamp(c.x + g.dx, q.lo.x, q.hi.x); c.y = clamp(c.y + g.dy, q.lo.y, q.hi.y);
+    } else clearGuides();
     placeQr(c, s);
   });
   const end = (e: PointerEvent) => {
     if (!drag || drag.id !== e.pointerId) return;
-    const moved = drag.moved; drag = null; el.classList.remove('dragging');
+    const moved = drag.moved; drag = null; el.classList.remove('dragging'); clearGuides();
     if (moved) saveState();   // une étape d'historique par geste (enregistrement différé de 300 ms)
   };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);

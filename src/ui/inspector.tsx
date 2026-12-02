@@ -15,26 +15,13 @@ import {setFraming, setSheet, isSheet} from './sheet.js';
 import {showTab} from './panel.js';
 import {panelScroll} from '../view/preview.js';
 import {openMoreAround} from './more-sections.js';
+import {initTextSelect, isText, openWriter, selectedText, selectText} from './text-select.js';
 import type {StepId} from './state.js';
+import {JOURNAL_TARGETS} from '../content/settings-index.js';
 
-/** Où se règle chaque section : étape, champ qui prend le focus (sélecteur) */
-export const TARGETS: Record<string, {step: StepId; focus: string}> = {
-  'story.title': {step: 'story', focus: 'input[data-k="texts.title"]'},
-  'story.subtitle': {step: 'story', focus: 'input[data-k="texts.subtitle"]'},
-  'story.dedication': {step: 'story', focus: 'input[data-k="texts.dedication"]'},
-  'story.names': {step: 'story', focus: 'input[data-k="texts.names"]'},
-  'story.date': {step: 'story', focus: 'input[data-k="texts.date"]'},
-  'story.coords': {step: 'story', focus: '#coordsManual'},
-  'story.sound': {step: 'story', focus: '#qr-content, #sound summary'},
-  'place.marker': {step: 'place', focus: '#marks .card.on, #marks .card'},
-  'place.frame': {step: 'place', focus: '#zoom'},
-  'place.sky': {step: 'place', focus: '#sky-when'},
-  'place.places': {step: 'place', focus: '#btn-add-place'},
-  'look.illustration': {step: 'look', focus: '#illustration-section button, #illustration-section input'},
-  'look.plates': {step: 'look', focus: '#t-deco-seg .chip.on, #t-deco-seg .chip'},
-  'look.ornaments': {step: 'look', focus: 'input[data-k="style.ornaments.scale"]'},
-  'look.sources': {step: 'look', focus: 'input[data-k="style.attribution"]'},
-};
+/** Où se règle chaque section du journal : étape, champ qui prend le focus (sélecteur). Index produit depuis le registre des réglages
+ *  (src/content/settings.ts → settings-index.ts, `npm run registre`, #166) */
+export const TARGETS: Record<string, {step: StepId; focus: string}> = JOURNAL_TARGETS;
 
 /** Ouvre l'étape et la section qui règlent l'élément, et lui donne le focus */
 export function inspect(e: JournalEntry): boolean {
@@ -84,11 +71,12 @@ function InspectLayer() {
 
 export function initInspector(): void {
   render(<InspectLayer />, document.getElementById('inspect-layer')!);
-  document.addEventListener('click', ev => { if (performance.now() < quietUntil) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
+  document.addEventListener('click', ev => { if (performance.now() < quietUntil && !(ev.target as Element).closest?.('#text-minibar, #writer')) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);   // mini-barre et barre d'écriture (#166) : à côté du doigt, pas dessous
   const poster = document.getElementById('poster')!;
   let down: {id: number; x: number; y: number; t: number; moved: boolean; multi: boolean} | null = null, touches = 0;
   poster.addEventListener('pointerdown', ev => {
     if (ev.pointerType !== 'mouse') touches++;
+    if ((ev.target as Element).closest?.('#text-minibar')) return;   // « Écrire · Régler » (#166) : boutons, pas un toucher d'inspection
     if (down) { down.multi = true; return; }
     down = {id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: performance.now(), moved: false, multi: touches > 1};
   }, true);
@@ -101,8 +89,22 @@ export function initInspector(): void {
     const d = down; down = null;
     if (cancelled || d.moved || d.multi || performance.now() - d.t >= MAX_MS) return;
     if (!ui.framing || ui.placing || ui.clean) return;   // inspecter : Modifier seulement, hors pose du repère
-    const e = entryAt(ev.clientX, ev.clientY); if (e && inspect(e)) quietUntil = performance.now() + 500;
+    const e = entryAt(ev.clientX, ev.clientY);
+    if (isText(e)) {   // texte (#166) : premier toucher = choix (contour, « Écrire · Régler ») ; second toucher sur le texte choisi = écriture
+      if (selectedText() === e.kind) openWriter(e.kind, ev.pointerType === 'mouse'); else selectText(e.kind);
+      quietUntil = performance.now() + 500; return;
+    }
+    selectText(null);
+    if (e && inspect(e)) quietUntil = performance.now() + 500;
   };
+  // Ordinateur : double-clic sur un texte = écriture, barre ancrée sous la boîte du texte
+  let lastPointer = '';
+  poster.addEventListener('pointerdown', ev => { lastPointer = ev.pointerType; }, true);
+  poster.addEventListener('dblclick', ev => {
+    if (lastPointer !== 'mouse' || !ui.framing || ui.placing || ui.clean) return;   // deux touchers rapprochés font aussi un dblclick : souris seulement
+    const e = entryAt(ev.clientX, ev.clientY); if (isText(e)) { ev.preventDefault(); openWriter(e.kind, true); }
+  });
+  initTextSelect(inspect);
   poster.addEventListener('pointerup', ev => end(ev, false), true);
   poster.addEventListener('pointercancel', ev => end(ev, true), true);
 }

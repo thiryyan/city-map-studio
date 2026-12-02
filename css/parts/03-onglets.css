@@ -16,3 +16,13 @@
 .tabs button{position:relative}
 .tabs button .tbd{position:absolute;top:7px;right:calc(50% - 2.4em);width:7px;height:7px;border-radius:50%;background:var(--acc)}
 .tabs button .tbd[hidden]{display:none}
+
+/* Badge d'incompatibilité sur l'onglet d'une étape non affichée (#166) */
+.tabs button .cbadge{position:absolute;top:2px;right:4px;min-height:18px;padding:1px 6px;font-size:.6875rem}
+
+/* Barre des étapes et loupe de la palette de commandes sur une rangée (#166) : la bordure basse passe des onglets à la rangée */
+.steprow{display:flex;align-items:stretch;border-bottom:1px solid var(--line);flex:none}
+.steprow .tabs{flex:1;min-width:0;border-bottom:0}
+.cmdk-btn{flex:none;width:48px;min-height:48px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:var(--mut);cursor:pointer}
+.cmdk-btn:hover{color:var(--txt)}
+@media (min-width:900px), (orientation:landscape) and (min-width:560px){.cmdk-btn{margin-top:8px}}

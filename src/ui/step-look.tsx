@@ -7,7 +7,7 @@
 import {Component, render, type ComponentChildren} from 'preact';
 import {doc} from '../core/doc/state.js';
 import {parts, revision} from '../core/doc/store.js';
-import {lum} from '../core/color.js';
+import {conflicts, type ConflictFix} from '../core/conflicts.js';
 import {Slider} from './components/slider.js';
 import {Toggle} from './components/toggle.js';
 import {applyField} from './field.js';
@@ -27,18 +27,17 @@ function DepNote({text, label, onClick}: {text: string; label: string; onClick: 
 }
 const set = (k: string, v: boolean) => applyField(k, v);
 
-/** Notes sur un effet activé mais empêché par un autre choix */
+/** Exécute la correction proposée par un conflit (champ à écrire, ou commande de l'interface) */
+export function applyFix(f: ConflictFix): void {
+  if ('field' in f) { set(f.field, f.value as boolean); return; }
+  if (f.cmd === 'themes:dark') { document.querySelector<HTMLElement>('#theme-cats [data-v=sombre]')?.click(); panelScroll.to(document.getElementById('theme-cats'), 'start', true); }
+}
+
+/** Note sur un effet activé mais empêché par un autre choix : lue dans conflicts(doc) (src/core/conflicts.ts), comme les badges */
 function EffectNote({id}: {id: 'parkHatch' | 'outline' | 'dots' | 'glow'}) {
-  const {effects: fx, layers: ly, colors} = parts.style.value;
-  if (id === 'parkHatch' && fx.parkHatch && !ly.parks) return <DepNote text="Sans effet : le calque « Parcs et espaces verts » est masqué." label="Afficher les parcs" onClick={() => set('style.layers.parks', true)} />;
-  if (id === 'outline' && fx.outline && !ly.buildings) return <DepNote text="Sans effet : le calque « Bâtiments » est masqué." label="Afficher les bâtiments" onClick={() => set('style.layers.buildings', true)} />;
-  if (id === 'dots' && fx.dots && (!ly.buildings || fx.outline))
-    return ly.buildings ? <DepNote text="Sans effet avec « Bâtiments en contour », qui l'emporte." label="Retirer le contour" onClick={() => set('style.effects.outline', false)} />
-      : <DepNote text="Sans effet : le calque « Bâtiments » est masqué." label="Afficher les bâtiments" onClick={() => set('style.layers.buildings', true)} />;
-  if (id === 'glow' && fx.glow && lum(colors.paper) >= 0.3)
-    return <DepNote text="Peu visible sur ce fond clair : la lueur est pensée pour les thèmes sombres." label="Voir les thèmes sombres"
-      onClick={() => { document.querySelector<HTMLElement>('#theme-cats [data-v=sombre]')?.click(); panelScroll.to(document.getElementById('theme-cats'), 'start', true); }} />;
-  return null;
+  revision.value;   // type d'affiche
+  const st = parts.style.value, c = conflicts({kind: doc.kind, style: st}).find(x => x.id === 'look.effects.' + id);
+  return c ? <DepNote text={c.message} label={c.fix.label} onClick={() => applyFix(c.fix)} /> : null;
 }
 
 /** Papier : plis, dorure et, sur une illustration, papier jauni */

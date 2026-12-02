@@ -24,7 +24,7 @@ test('site construit présent', () => expect(existsSync(join(ROOT, 'index.html')
 describe('budgets de poids (28/11/2026 ; #139, décision Q2 du 30/11/2026 : budgets conservés, 185 Ko compressés au démarrage et 520 Ko bruts au total, la section Illustration étant chargée à la demande ; relever un budget se justifie dans la pull request ; lot 2 de l’Horizon 2, #126, décision du propriétaire du 29/11/2026 : le budget porte sur le démarrage et le total page + script + feuille, non sur le script seul, car le balisage est passé de index.html au script ; mesuré : 158,8 Ko compressés au démarrage, 453,2 Ko bruts au total, contre 147,4 et 435,6 avant le lot)', () => {
   // [fichier, brut max, compressé max] (Ko)
   const files: [() => string, number, number][] = [
-    [() => one('css', /^app\..+\.css$/), 41, 9],   // 42 → 41 (#132) : feuille découpée par composant, règles mortes retirées (40,7 Ko mesurés) ; l'historique : 40 → 42 par #135 (groupes repliés, cartes de la procédure, rapport des essais ; confirmé le 30/11/2026, #139)
+    [() => one('css', /^app\..+\.css$/), 46, 10],   // 41 → 46 bruts, 9 → 10 compressés (#166, lot 1 de l'Horizon 5 : badges, palette de commandes, barre d'écriture et guides ; la CSP interdit les styles en ligne et la feuille reste unique ; le démarrage reste sous 250 Ko compressés, D5) ; 42 → 41 (#132) : feuille découpée par composant, règles mortes retirées (40,7 Ko mesurés) ; l'historique : 40 → 42 par #135 (groupes repliés, cartes de la procédure, rapport des essais ; confirmé le 30/11/2026, #139)
     [() => 'index.html', 20, 6],   // coquille seulement : le balisage est dans les composants
     [() => 'sw.js', 6, 3], [() => 'lib/maplibre-gl.js', 790, 210],
   ];
@@ -33,11 +33,24 @@ describe('budgets de poids (28/11/2026 ; #139, décision Q2 du 30/11/2026 : budg
     expect(raw, `${f} : ${raw.toFixed(0)} Ko brut`).toBeLessThanOrEqual(rawMax);
     expect(gz, `${f} : ${gz.toFixed(0)} Ko compressé`).toBeLessThanOrEqual(gzMax);
   });
-  test('démarrage (page, script, feuille de style compressés) ≤ 200 Ko ; page + script + feuille ≤ 600 Ko bruts ; site entier ≤ 2 680 Ko', () => {
+  test('démarrage (page, script, feuille de style compressés) ≤ 250 Ko ; page + script + feuille ≤ 700 Ko bruts ; site entier ≤ 3 000 Ko', () => {
     const start = [...startupJs(), one('css', /^app\..+\.css$/), 'index.html'];
-    expect(start.reduce((s, f) => s + gzipSync(read(f), {level: 9}).length / KO, 0), 'démarrage compressé (Ko)').toBeLessThanOrEqual(200);   // 185 → 200 (#153, valeur relevée par le propriétaire, lot 3 : Histoires ; 184,99 Ko mesurés) ; 175 → 185 (#135) : scénario d'essais, rapport, procédure guidée et parcours complet (≈ +6 Ko compressés) ; confirmé par le propriétaire le 30/11/2026 (#139, Q2)
-    expect(start.reduce((s, f) => s + read(f).length / KO, 0), 'page + script + feuille bruts (Ko)').toBeLessThanOrEqual(600);   // 520 → 600 (#153, valeur relevée par le propriétaire) ; lot 3 (#127) : Variantes, Express, Séries ; relevé à 460 au lot 2 (décision du 29/11), 520 confirmé le 30/11/2026 (#139, Q2)
-    expect(walk('.').reduce((s, f) => s + statSync(join(ROOT, f)).size, 0) / KO).toBeLessThanOrEqual(2680);   // 2 650 → 2 680 (#142) : « Décrire en mots » chargé à la demande (règles, prompt, lecture, panneau : un morceau de 22 Ko bruts, 9 Ko compressés) ; le démarrage ne gagne que l'hôte de la section. 2 600 → 2 650 (#141) : code QR chargé à la demande (encodeur, dessin, section) et copie de l'encodeur dans le Worker d'export (≈ +25 Ko) ; le démarrage ne bouge pas
+    expect(start.reduce((s, f) => s + gzipSync(read(f), {level: 9}).length / KO, 0), 'démarrage compressé (Ko)').toBeLessThanOrEqual(250);   // 200 → 250 (#166, décision D5 de l'Horizon 5 : palette, onde, lumière, Présentoir et vidéo chargés à la demande, le démarrage ne gagne que le registre, les badges, la loupe et la mention de partage ; 187,8 Ko mesurés à la 2.3.0) ; 185 → 200 (#153, valeur relevée par le propriétaire, lot 3 : Histoires ; 184,99 Ko mesurés) ; 175 → 185 (#135) : scénario d'essais, rapport, procédure guidée et parcours complet (≈ +6 Ko compressés) ; confirmé par le propriétaire le 30/11/2026 (#139, Q2)
+    expect(start.reduce((s, f) => s + read(f).length / KO, 0), 'page + script + feuille bruts (Ko)').toBeLessThanOrEqual(700);   // 600 → 700 (#166, D5) ; 520 → 600 (#153, valeur relevée par le propriétaire) ; lot 3 (#127) : Variantes, Express, Séries ; relevé à 460 au lot 2 (décision du 29/11), 520 confirmé le 30/11/2026 (#139, Q2)
+    expect(walk('.').reduce((s, f) => s + statSync(join(ROOT, f)).size, 0) / KO).toBeLessThanOrEqual(3000);   // 2 680 → 3 000 (#166, D5 : morceaux à la demande des trois lots de l'Horizon 5 ; 2 676 Ko mesurés à la 2.3.0) ; 2 650 → 2 680 (#142) : « Décrire en mots » chargé à la demande (règles, prompt, lecture, panneau : un morceau de 22 Ko bruts, 9 Ko compressés) ; le démarrage ne gagne que l'hôte de la section. 2 600 → 2 650 (#141) : code QR chargé à la demande (encodeur, dessin, section) et copie de l'encodeur dans le Worker d'export (≈ +25 Ko) ; le démarrage ne bouge pas
+  });
+  test('palette de commandes chargée à la demande (#166, D4) : hors du démarrage, un morceau de 6 Ko compressés au plus', () => {
+    const MARK = 'Commandes récentes', start = startupJs().map(f => read(f).toString('utf8')).join('\n');
+    expect(start, 'démarrage').not.toContain(MARK);
+    const chunk = lazyJs().filter(f => read(f).toString('utf8').includes(MARK));
+    expect(chunk, 'morceau de la palette').toHaveLength(1);
+    const gz = gzipSync(read(chunk[0]), {level: 9}).length / KO;
+    expect(gz, `${chunk[0]} : ${gz.toFixed(1)} Ko compressés`).toBeLessThanOrEqual(6);
+  });
+  test('barre d’écriture chargée à la demande (#166, D4) : hors du démarrage', () => {
+    const MARK = 'cmsWriter';
+    expect(startupJs().map(f => read(f).toString('utf8')).join('\n'), 'démarrage').not.toContain(MARK);
+    expect(lazyJs().filter(f => read(f).toString('utf8').includes(MARK)), 'morceau de la barre d’écriture').toHaveLength(1);
   });
   test('section Illustration chargée à la demande (#139) : hors du démarrage, présente dans un morceau séparé', () => {
     const text = (fs: string[]) => fs.map(f => read(f).toString('utf8')).join('\n'), MARK = 'Moment de la journée';
@@ -75,7 +88,7 @@ describe('PWA', () => {
   test('version du service worker identique à celle de la page', () => {
     const v = /const VERSION = '([^']+)'/.exec(sw)![1];
     expect(v).toMatch(/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?\+[0-9a-f]+$/);
-    expect(read(one('js', /^app\..+\.js$/)).toString('utf8')).toContain(v);
+    expect(startupJs().map(f => read(f).toString('utf8')).join('\n')).toContain(v);   // script d'entrée ou morceau statique du démarrage (esbuild peut y déplacer le module de la version, #166)
   });
   test('manifeste : identité figée, icônes présentes dont une « maskable »', () => {
     const m = JSON.parse(read('manifest.webmanifest').toString('utf8'));

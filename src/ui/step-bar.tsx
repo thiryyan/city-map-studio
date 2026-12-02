@@ -4,6 +4,8 @@ import {render} from 'preact';
 import {step, stepNotes, STEPS, type StepId} from './state.js';
 import {isSheet, setFraming, setSheet} from './sheet.js';
 import {ui} from '../core/doc/state.js';
+import {Badge, conflictsOf} from './conflict-badges.js';
+import {SearchButton} from './palette-host.js';
 
 type Go = (id: StepId, focus?: boolean) => void;
 let go: Go = () => {};
@@ -28,11 +30,15 @@ function StepBar() {
       const on = s.id === cur, note = notes[s.id];
       return <button key={s.id} role="tab" id={`tb-${s.id}`} data-tab={s.id} class={on ? 'on' : ''} aria-selected={on} aria-controls={`tab-${s.id}`}
         tabIndex={on ? 0 : -1} aria-describedby={note ? `tbdesc-${s.id}` : undefined} title={note || undefined} onClick={() => choose(s.id)}>
-        {s.label}{note && <i class="tbd" aria-hidden="true" />}
+        {s.label}{note && <i class="tbd" aria-hidden="true" />}{!on && <Badge list={conflictsOf(s.id)} />}
       </button>;
     })}
     {STEPS.map(s => <span key={s.id} id={`tbdesc-${s.id}`} hidden>{stepNotes.value[s.id] || ''}</span>)}
   </nav>;
+}
+/** Barre des étapes et loupe de la palette de commandes (#166), sur la même rangée : toujours visibles, panneau replié compris */
+function StepRow() {
+  return <div class="steprow"><StepBar /><SearchButton /></div>;
 }
 
 /** « Étape suivante : le lieu » en bas de chaque étape sauf la dernière */
@@ -47,6 +53,6 @@ function NextStep({from}: {from: StepId}) {
 /** Monte la barre et les boutons « Étape suivante » ; `showStep` change d'étape (src/ui/panel.ts : showTab) */
 export function mountSteps(showStep: Go): void {
   go = showStep;
-  render(<StepBar />, document.getElementById('stepbar')!);
+  render(<StepRow />, document.getElementById('stepbar')!);
   document.querySelectorAll<HTMLElement>('[data-next-step]').forEach(el => render(<NextStep from={el.dataset.nextStep as StepId} />, el));
 }

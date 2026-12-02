@@ -6,26 +6,26 @@ import {DEFAULT_DOC} from '../core/doc/schema.js';
 import {doc} from '../core/doc/state.js';
 import {on} from '../core/events.js';
 import {readMore, writeMore} from './more-memory.js';
+import {WATCHED} from '../content/settings-index.js';
+import {getPath} from '../core/path.js';
 
 type Rec = Record<string, unknown>;
 const J = JSON.stringify;
-const differs = (a: Rec | undefined, b: Rec) => Object.keys(b).some(k => a?.[k] !== b[k]);
 
-/** Un réglage de la section de l'étape diffère du défaut */
-const ACTIVE: Record<string, () => boolean> = {
-  story: () => {
-    const D = DEFAULT_DOC.style.typography, T = doc.style.typography;
-    return differs(T.textScale as Rec, D.textScale as Rec) || T.textScaleAll !== D.textScaleAll || T.dedWrap !== D.dedWrap || T.coordFormat !== D.coordFormat || !!T.lineOrder || !!doc.texts.coordsManual;
-  },
+/** Écarts que le registre ne décrit pas champ par champ : ordre des lignes, polices hors duo, ombre, contour et plaques du texte illustré */
+const EXTRA: Record<string, () => boolean> = {
+  story: () => !!doc.style.typography.lineOrder,
   look: () => {
-    const D = DEFAULT_DOC.style, S = doc.style, T = S.typography, DT = D.typography, I = T.illusText as Rec, DI = DT.illusText as Rec;
+    const T = doc.style.typography, DT = DEFAULT_DOC.style.typography, I = T.illusText as Rec, DI = DT.illusText as Rec;
     const duo = DUOS.some(([, , ft, fx]) => fx === T.font && (T.fontTitle || T.font) === ft);
-    return differs(S.effects as Rec, D.effects as Rec) || differs(S.ornaments as Rec, D.ornaments as Rec) || differs(S.layers as Rec, D.layers as Rec)
-      || S.stroke !== D.stroke || S.waterScale !== D.waterScale || S.attribution !== D.attribution
-      || (!duo && (T.font !== DT.font || T.fontTitle !== DT.fontTitle)) || ['shadow', 'outline', 'off'].some(k => I[k] !== DI[k]) || J(I.plate) !== J(DI.plate);
+    return (!duo && (T.font !== DT.font || T.fontTitle !== DT.fontTitle)) || ['shadow', 'outline'].some(k => I[k] !== DI[k]) || J(I.plate) !== J(DI.plate);
   },
-  object: () => false,
 };
+/** Un réglage de la section de l'étape diffère du défaut */
+const ACTIVE: Record<string, () => boolean> = Object.fromEntries((['story', 'look', 'object'] as const).map(step => {
+  const fields = WATCHED[step] ?? [];   // index produit depuis le registre (settings-index.ts, #166)
+  return [step, () => fields.some(f => J(getPath(doc, f) ?? '') !== J(getPath(DEFAULT_DOC, f) ?? '')) || !!EXTRA[step]?.()];
+}));
 
 let auto = false;
 const sections = () => [...document.querySelectorAll<HTMLDetailsElement>('details[data-more]:not([data-managed])')];

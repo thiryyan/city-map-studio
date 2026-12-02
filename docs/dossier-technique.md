@@ -184,7 +184,7 @@ Base IndexedDB **`city-map-studio`**, `DB_VERSION = 4` (`src/storage/db.ts`). To
 | `images` | empreinte SHA-256 de l'image | image ré-encodée en WebP 95 % | images orphelines nettoyées |
 | `series` | identifiant de Série | `Series` | 20 Séries |
 
-`localStorage` ne garde que des **préférences de l'appareil**, préfixées `cms:` (`src/core/prefs.ts`) : `currentId` (affiche en cours), `consent`, `welcomed`, `wiki`, `uiScale`, `safeZone`, `places`, `more:<étape>`, `perf:reports`, `debug`. Les clés `cityMapStudio.*` et la base `cityMapStudio` appartiennent à la version classique publiée sur la même origine : **jamais lues ni écrites**.
+`localStorage` ne garde que des **préférences de l'appareil**, préfixées `cms:` (`src/core/prefs.ts`) : `currentId` (affiche en cours), `consent`, `welcomed`, `wiki`, `uiScale`, `safeZone`, `places`, `more:<étape>`, `cmdRecent` (5 dernières commandes de la palette, identifiants du registre des réglages, #166), `perf:reports`, `debug`. Le lot 1 de l'Horizon 5 n'ajoute aucun champ au document : aucune migration (D6). Les clés `cityMapStudio.*` et la base `cityMapStudio` appartiennent à la version classique publiée sur la même origine : **jamais lues ni écrites**.
 
 ### 4.4. Échanges
 
@@ -202,7 +202,8 @@ Base IndexedDB **`city-map-studio`**, `DB_VERSION = 4` (`src/storage/db.ts`). To
 * `composeInto(ctx, {doc, W, H, maps, osm, ui})` (`src/render/compose.ts`) est le **seul chemin de composition** : cartes déjà rendues (MapLibre) ou vecteurs du moteur Fichier, puis l'affiche (`drawPoster`, passes `under` et `over`), puis le papier.
 * **Aperçu en trois couches** : canevas du dessous (papier, illustration), conteneur de carte (MapLibre ou canevas vectoriel, découpé par `clip-path` selon la forme du gabarit, même tracé `shapeD` qu'à l'export), canevas du dessus (fondu, filets, repères, textes, attribution). À l'export, tout est recomposé à pleine résolution, jamais agrandi depuis l'aperçu.
 * Canevas de l'aperçu à la densité de l'écran (3 au plus), réalloués seulement quand leur taille change.
-* **Journal d'emprises** (`src/render/layout-journal.ts`) : pendant la passe `over`, chaque élément dessiné inscrit `{key, kind, bbox, section}` ; l'inspecteur, la zone de sécurité et l'accessibilité de l'aperçu le lisent. Il ne dessine rien.
+* **Journal d'emprises** (`src/render/layout-journal.ts`) : pendant la passe `over`, chaque élément dessiné inscrit `{key, kind, bbox, section}` ; l'inspecteur, la zone de sécurité, l'accessibilité de l'aperçu, le choix d'un texte à écrire et les guides magnétiques (#166) le lisent. Il ne dessine rien.
+* **Guides magnétiques** (#166) : `snapTargets(journal, zone)` (`src/core/snap.ts`, pur) rend les lignes d'aimantation en fractions de l'affiche (centre de l'affiche et de la zone, marges du gabarit, zone de sécurité, bords et centres des autres éléments, axe vertical du repère) ; `snapBox` accroche les bords ou le centre d'un bloc à 6 px d'écran. Une seule source, à la place des seuils écrits en dur (axes du centre à 2 %).
 
 ### 5.2. Géométrie
 
@@ -339,7 +340,7 @@ Disque des étoiles au-dessus du repère, à la date et à l'heure locales chois
 
 ### 7.3. Zone de sécurité
 
-Trait à 5 mm du bord, sur l'aperçu seulement (jamais exporté). Les éléments du journal d'emprises qui y entrent sont nommés dans une alerte. Le calcul (bande en pixels selon la largeur imprimée du format, éléments dans la bande, message et conseils) est une fonction pure, `src/core/geo/safe-zone.ts` ; `src/ui/safe-zone.ts` ne fait que le brancher sur la page.
+Trait à 5 mm du bord, sur l'aperçu seulement (jamais exporté) ; il en va de même des lignes des guides magnétiques, du contour du texte choisi et de sa mini-barre (#166), posés en éléments HTML sur l'aperçu, hors du canevas. Le zoom de l'aperçu pendant l'écriture est une transformation CSS de l'aperçu seulement : l'export recompose l'affiche par `composeInto` et ne la voit pas. Les éléments du journal d'emprises qui y entrent sont nommés dans une alerte. Le calcul (bande en pixels selon la largeur imprimée du format, éléments dans la bande, message et conseils) est une fonction pure, `src/core/geo/safe-zone.ts` ; `src/ui/safe-zone.ts` ne fait que le brancher sur la page.
 
 ---
 
@@ -384,11 +385,16 @@ Tests : `tests/node/chrono.test.ts`, deux références (`tests/fixtures/chrono/`
 
 * **Quatre étapes** (`story`, `place`, `look`, `object`), barre en onglets ARIA. Chaque étape montre l'essentiel ; « **Plus de réglages** » est replié, mémorisé par appareil, et **s'ouvre d'office quand un réglage qu'il contient s'écarte du défaut** (aucun effet appliqué n'est caché).
 * **Réglages dépendants** : un réglage sans objet est **masqué** ; un réglage empêché par un autre choix reçoit une **note d'une ligne et un bouton** qui fait la bascule (étape d'historique). Aucun réglage ne dépend du moteur.
+* **Registre des réglages** (#166, D8) : une entrée par réglage ou commande du panneau dans `src/content/settings.ts` (couche 0, données pures : libellé, mots-clés, étape, section, champ `data-k` ou sélecteur, type, contexte `when`), plus une option par élément des catalogues (ambiances, thèmes, gabarits, polices, papiers, repères), soit 175 entrées. Il est chargé à la demande avec la palette ; le démarrage lit `settings-sections.ts` (sections, à la main) et `settings-index.ts` (**produit** par `npm run registre` : cibles de l'inspecteur `TARGETS`, champs qui ouvrent « Plus de réglages » `ACTIVE`). Garde-fous : le parcours 24 échoue si une entrée n'a pas d'élément dans le panneau ou si un `data-k` n'a pas d'entrée ; `tests/node/registre.test.ts` échoue si l'index ou le tableau de `docs/inventaire-interface.md` n'est pas à jour.
+* **Conflits et badges** (#166, D9) : `conflicts(doc)` (`src/core/conflicts.ts`, pur) rend `[{id, section, field, level, message, fix}]` pour un réglage **activé** mais sans effet (`off` : parcs hachurés sans parcs, contour sans bâtiments, pointillés avec contour ou sans bâtiments) ou peu visible (`faint` : lueur sur papier clair). La note « Sans effet » de la section et le badge « ⚠ n » lisent cette seule source. Badge sur le résumé d'une « Plus de réglages » repliée et sur l'onglet d'une étape non affichée ; libellé accessible « Effets, 1 réglage sans effet » ; un toucher mène au réglage (`goToSetting`, `src/ui/settings-nav.ts`). Jamais pour un réglage simplement disponible.
+* **Palette de commandes** (#166, D2, D8) : loupe au bout de la barre des étapes (visible panneau réduit), Ctrl/Cmd + K, « / » hors d'un champ. Coquille au démarrage (`src/ui/palette-host.tsx` : `<dialog>` modal, champ au focus dans le geste pour que le clavier virtuel s'ouvre, retour Android par `history`), liste à la demande (`src/ui/command-palette.tsx`, 2,6 Ko compressés). Motif ARIA `combobox` + `listbox`, cibles de 48 px, annonces `aria-live`. Plein écran sous 700 px, hauteur calée sur `visualViewport` ; boîte de 560 px au-delà. Action directe par `applyField` (une étape d'historique) : bascule et choix gardent la palette ouverte, commande et accès la ferment. Réglage sans objet grisé avec sa raison (`inapplicable`). Recherche (`src/core/search.ts`, pure) : NFD sans diacritiques, minuscules, apostrophes unifiées ; paliers début du libellé > début d'un mot > sous-chaîne (3 caractères et plus) > mot-clé > une faute (Damerau-Levenshtein ≤ 1, mots de 5 lettres et plus) ; moins de 1 ms sur le registre. Pas de bibliothèque (D7) : Fuse.js 7.5 (Apache-2.0, 7,1 Ko compressés) classe par proximité et non par paliers, et ne traite pas les apostrophes.
+* **Écrire sur l'affiche** (#166, D10) : en Modifier, un toucher sur un texte le **choisit** (contour, mini-barre « Écrire · Régler », `src/ui/text-select.ts`) ; un second toucher, « Écrire » ou un double-clic (souris) ouvrent la **barre d'écriture** (`src/ui/text-writer.ts`, à la demande). Téléphone : barre au-dessus du clavier virtuel, placée par `visualViewport` ; l'aperçu se recadre et zoome sur la boîte du texte (transformation CSS de l'aperçu). Ordinateur : barre ancrée sous le texte, sans zoom. Chaque frappe écrit le document et redessine l'aperçu sans enregistrer ; la validation enregistre une fois (une étape d'historique) ; ✕, Échap et le retour Android rendent le texte d'origine. Pas de `contenteditable` sur le canevas : le rendu (graphèmes, capitales, arcs, réduction pour tenir) ne serait pas reproduit.
+* **Guides magnétiques** (#166) : pendant le glissement d'un texte ou du code QR (hors emplacements du gabarit), lignes fines sur `#snap-guides` ; Alt ou un second doigt désactive ; `navigator.vibrate(8)` à l'accroche, jamais sous `prefers-reduced-motion` (§ 5.1).
 * **Disposition** : téléphone = aperçu en haut, panneau coulissant à trois crans (réduit, 55 %, 84 %) ; deux colonnes dès 900 px de large (ou paysage ≥ 560 px).
-* **Lecture et Modifier** : en Lecture, rien ne bouge sur l'affiche ; Modifier active les gestes et « **Que déplacer ?** » (Carte, Repère, Illustration, Textes, Code QR selon le type) : un seul choix actif à la fois. Un toucher court sur l'aperçu ouvre l'**inspecteur** : l'étape et la section qui règlent l'élément touché (journal d'emprises).
+* **Lecture et Modifier** : en Lecture, rien ne bouge sur l'affiche ; Modifier active les gestes et « **Que déplacer ?** » (Carte, Repère, Illustration, Textes, Code QR selon le type) : un seul choix actif à la fois. Un toucher court sur l'aperçu ouvre l'**inspecteur** : l'étape et la section qui règlent l'élément touché (journal d'emprises) ; sur un texte, il le choisit d'abord (« Écrire · Régler », #166).
 * **Barre d'actions** : Aperçu, Modifier / Terminer, Annuler, Rétablir (50 étapes, raccourcis clavier), Comparer (maintenir), Suivant / Exporter.
 * **Comparer avant / après** : après un changement comparable (thème, ambiance, papier, effet…), maintenir montre l'état d'avant sans rien enregistrer.
-* **Accessibilité** : `<dialog>` modales (focus retenu et rendu), motif ARIA des onglets, `aria-pressed` sur les choix, cibles de 44 px, garde contre le réglage accidentel d'un curseur au défilement, taille de l'interface 87,5 à 137,5 % (`rem`), champs ≥ 16 px sous 900 px (pas de zoom iOS), `prefers-reduced-motion`.
+* **Accessibilité** : `<dialog>` modales (focus retenu et rendu), motif ARIA des onglets et de la palette (`combobox` + `listbox`), `aria-pressed` sur les choix, cibles de 44 px, garde contre le réglage accidentel d'un curseur au défilement, taille de l'interface 87,5 à 137,5 % (`rem`), champs ≥ 16 px sous 900 px (pas de zoom iOS), `prefers-reduced-motion`.
 * **Contrastes** (WCAG 2.2, 1.4.3 et 1.4.11) : texte ≥ 4,5:1, composants ≥ 3:1, états inactifs tenus à 3:1. Couleurs uniquement par les variables de `:root` (`css/parts/01-base.css`).
 * **Feuille de style par composant** (#132) : `css/app.css` ne contient que des `@import` vers `css/parts/NN-<composant>.css` (22 feuilles : base, coque, onglets, barre d'actions, voyant d'état, composants communs, scène, fenêtres, étapes, réglages de l'affiche, type d'affiche, illustration, Lecture et Modification, aperçu seul, Variantes, Décrire en mots, Express, Séries, export, À propos, Mes affiches, utilitaires). `scripts/build.mjs` les assemble avec esbuild, dans l'ordre, en une seule feuille minifiée : une requête, un fichier précaché par `sw.js`. **L'ordre des feuilles porte la cascade** (à spécificité égale, la règle la plus basse l'emporte) : déplacer une règle ou une feuille se prouve par les 28 captures du panneau identiques (parcours 16).
 * **Composants** communs (`src/ui/components/`) : `Section`, `MoreSettings`, `Slider`, `ChoiceGrid`, `ColorField`, `Toggle`, `Segmented`.
@@ -467,15 +473,16 @@ Appareil de référence unique : **Appareil S2x** (412 × 892, densité 3,5, Chr
 
 ### 12.2. Poids
 
-Vérifiés à chaque build par `tests/node/site.test.ts` ; un relèvement se justifie dans la pull request et se fait valider par le propriétaire.
+Vérifiés à chaque build par `tests/node/site.test.ts` ; un relèvement se justifie dans la pull request et se fait valider par le propriétaire. Les trois seuils globaux ont été relevés au lot 1 de l'Horizon 5 (#166, décision D5) : les fonctions de l'horizon (palette, onde sonore, lumière, Présentoir, vidéo) sont des morceaux `import()` précachés, qui comptent dans le site entier mais pas au démarrage.
 
 | Élément | Plafond | Mesure au 01/12/2026 |
 | :--- | :--- | :--- |
-| Démarrage compressé (page + script de démarrage et morceaux statiques + feuille) | 200 Ko | sous le plafond |
-| Page + script + feuille, bruts | 600 Ko | sous le plafond |
-| Feuille de style minifiée | 60 Ko bruts, 9 Ko compressés | 41 Ko mesurés |
+| Démarrage compressé (page + script de démarrage et morceaux statiques + feuille) | 250 Ko (200 jusqu'à la 2.3.0) | 197,3 Ko au 02/12/2026 (187,8 à la 2.3.0) |
+| Page + script + feuille, bruts | 700 Ko (600 jusqu'à la 2.3.0) | 537,0 Ko (515,8 à la 2.3.0) |
+| Feuille de style minifiée | 46 Ko bruts, 10 Ko compressés (41 et 9 jusqu'à la 2.3.0, #166) | 45,5 Ko bruts, 9,8 Ko compressés |
+| Palette de commandes (morceau `import()`) | 6 Ko compressés | 2,6 Ko |
 | `index.html` | 20 Ko bruts, 6 Ko compressés | coquille seulement |
-| Site entier | 2 680 Ko | sous le plafond |
+| Site entier | 3 000 Ko (2 680 jusqu'à la 2.3.0) | 2 721 Ko (2 676 à la 2.3.0) |
 
 ---
 
@@ -487,9 +494,11 @@ city-map-studio/
 ├── css/app.css           assemblage : @import des feuilles, dans l'ordre de la cascade
 ├── css/parts/            une feuille par composant (NN-<composant>.css) ; variables de couleur sur :root dans 01-base.css
 ├── src/
-│   ├── content/          catalogue (config.ts, enums.ts), gabarits (layouts/), compositions (compositions/)
+│   ├── content/          catalogue (config.ts, enums.ts), gabarits (layouts/), compositions (compositions/),
+│   │                     registre des réglages (settings.ts ; settings-sections.ts ; settings-index.ts produit)
 │   ├── core/             document (doc/ : schéma, lecture indulgente, migrations, magasin, historique, Séries),
-│   │                     géométrie (geo/), événements, port, mesures, couleurs, textes, modèle du QR
+│   │                     géométrie (geo/), événements, port, mesures, couleurs, textes, modèle du QR,
+│   │                     conflits des réglages, recherche de la palette, guides magnétiques
 │   ├── render/           noyau de rendu : mise en page, affiche, textes, ciel, papier, vecteurs, QR, encodage, Worker
 │   ├── services/         géocodeur, Wikipédia, accord, PWA, messages réseau
 │   ├── storage/          IndexedDB : documents, historique, images, Séries, migrations de base
@@ -501,7 +510,7 @@ city-map-studio/
 │   └── app/main.ts       démarrage, façade de test
 ├── sw.js                 service worker (VERSION et APP générées au build)
 ├── lib/                  MapLibre, polices, données du ciel (avec leurs licences)
-├── scripts/              build.mjs, serve.mjs, check-layers.mjs
+├── scripts/              build.mjs, serve.mjs, check-layers.mjs, registre.mjs (index et inventaire du registre)
 ├── tests/                node/, browser/, e2e/, fixtures/ (voir la stratégie de test)
 ├── docs/                 ce dossier, stratégie de test, inventaire de l'interface, évolution Overpass
 └── .github/              workflow tests.yml, script de publication pages.sh
@@ -521,7 +530,9 @@ Toute la partie test — pyramide, oracles (références d'image, oracle de mise
 
 | Limite | Suivi |
 | :--- | :--- |
-| Feuille de style unique, à 1 Ko de son plafond | #132 (Horizon 4, lot 1) |
+| Feuille de style unique, à 0,5 Ko de son plafond (46 Ko) après le lot 1 de l'Horizon 5 ; un découpage par morceau à la demande demanderait une feuille par morceau (la CSP interdit les styles en ligne) | #132, #166 |
+| Clavier virtuel non émulé par Playwright : barre d'écriture au-dessus du clavier, rotation et passage ‹ › vérifiés par le parcours guidé sur l'Appareil S2x et un iPhone (stratégie de test § 9) | #166 |
+| Guides magnétiques : textes des affiches illustrées et code QR ; l'onde (lot 2) s'y ajoutera, le repère se pose d'un toucher et ne se glisse pas | #166, #167 |
 | Trait de côte marin non tracé par le moteur Fichier | #8 (P3) |
 | Tuiles GPU non disponibles hors ligne ; tuiles autohébergées non prises en charge | #11 (P3) |
 | Données du moteur Fichier non conservées d'une session à l'autre | #10 (P3) |

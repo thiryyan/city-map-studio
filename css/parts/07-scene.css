@@ -60,3 +60,9 @@
 @keyframes inspectflash{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.inspect-flash{animation:none}}
 #inspect-layer{position:absolute;inset:0;pointer-events:none}
+
+/* Guides magnétiques (#166) : lignes fines posées sur l'aperçu pendant un glissement, jamais dans le canevas (donc jamais exportées) */
+#snap-guides{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+.snapline{position:absolute;background:#ff3d8b;box-shadow:0 0 0 .5px #fff8}
+.snapline.v{top:0;bottom:0;width:1px;margin-left:-.5px}
+.snapline.h{left:0;right:0;height:1px;margin-top:-.5px}
