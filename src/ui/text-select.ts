@@ -10,6 +10,8 @@ import {on} from '../core/events.js';
 import {doc, ui} from '../core/doc/state.js';
 import type {JournalEntry} from '../core/ui-state.js';
 import {setField} from './field.js';
+import {IS} from '../core/illustration-state.js';
+import {toast} from '../core/dom.js';
 
 /** Textes que la barre écrit : clé du journal (= champ texts.<clé>) → nom affiché et lu */
 export const TEXT_NAMES: Record<string, string> = {title: 'Titre', subtitle: 'Sous-titre', dedication: 'Dédicace', names: 'Noms', date: 'Date'};
@@ -36,7 +38,7 @@ function place(): void {
   const b = boxOf(e), poster = $('poster'), pad = 4;
   Object.assign(sel.style, {left: b.x - pad + 'px', top: b.y - pad + 'px', width: b.w + 2 * pad + 'px', height: b.h + 2 * pad + 'px'});
   sel.hidden = false; bar.hidden = false;
-  const mv = document.getElementById('btn-text-move'); if (mv) mv.hidden = !intents?.available().includes('text');   // « Position » : seulement si les textes de cette affiche se déplacent
+  const mv = document.getElementById('btn-text-move'); if (mv) { const I = IS.hitInfo?.[selected === 'title' ? 'title' : 'foot']; mv.hidden = !(intents?.available().includes('text') && I && !I.fixed); }   // « Position » : seulement si les textes de cette affiche se déplacent
   const bh = bar.offsetHeight || 48, below = b.y + b.h + pad + 8 + bh <= poster.clientHeight;
   Object.assign(bar.style, {left: Math.max(4, Math.min(poster.clientWidth - bar.offsetWidth - 4, b.x + b.w / 2 - bar.offsetWidth / 2)) + 'px',
     top: (below ? b.y + b.h + pad + 8 : Math.max(4, b.y - pad - 8 - bh)) + 'px'});
@@ -75,7 +77,7 @@ export function initTextSelect(inspect: (e: JournalEntry) => boolean): void {
   add('btn-text-smaller', 'A−', 'Réduire la taille du texte', () => rescale(-1));
   add('btn-text-bigger', 'A+', 'Agrandir la taille du texte', () => rescale(1));
   void import('./edit-intent.js').then(m => { intents = m.editIntent; place(); });
-  add('btn-text-move', 'Position', 'Déplacer le texte (choix « Textes » de Modifier)', () => { selectText(null); void import('./edit-intent.js').then(m => m.editIntent.set('text')); });
+  add('btn-text-move', 'Position', 'Déplacer le texte (choix « Textes » de Modifier)', () => { selectText(null); void import('./edit-intent.js').then(m => { m.editIntent.set('text'); toast('Glissez le texte pour le déplacer'); }); });
   $('btn-write').addEventListener('click', e => { if (selected) openWriter(selected, (e as PointerEvent).pointerType === 'mouse' || matchMedia('(pointer: fine)').matches); });
   $('btn-tune').addEventListener('click', () => { const e = entry(selected); selectText(null); if (e) inspectFn(e); });
   journalEntries.subscribe(() => { if (selected) place(); });

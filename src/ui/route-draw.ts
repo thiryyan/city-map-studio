@@ -102,7 +102,7 @@ function wire(): void {
         if (pinch!.mid) s.places.center = {lon: doc.places.center.lon - (mid.x - pinch!.mid.x) / S * 360, lat: imerc(merc(doc.places.center.lat) + (mid.y - pinch!.mid.y) * 2 * Math.PI / S)};   // deux doigts : cadrer
         pinch!.mid = mid;
       });
-      renderMap(); paint(); return;
+      renderMap(true); paint(); return;
     }
     if (!g || g.id !== e.pointerId) return;
     const p = local(e);
@@ -123,7 +123,7 @@ function wire(): void {
       if (cur.kind === 'vertex') { clearTimeout(cur.timer); if (cur.moved || cur.removed) saveState(); }
       else if (!cur.moved && e.type === 'pointerup') addAt(cur.start);   // simple toucher : un point de plus
     }
-    g = null; if (fingers.size === 0) { renderMap(); paint(); }
+    g = null; if (fingers.size === 0) { renderMap(true); paint(); }
   };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   // Clavier : Entrée pose un point au centre de la carte, Retour arrière retire le dernier, Échap termine

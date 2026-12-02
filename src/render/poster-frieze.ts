@@ -34,7 +34,9 @@ export function friezeZone(g: Geom, W: number, H: number): {x: number; y: number
   const sh = doc.style.friezeShift;
   if (!sh || (!sh.x && !sh.y) || !W || !H) return z;
   const lim = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-  return {...z, x: lim(z.x + sh.x * W, g.m * 0.5, Math.max(g.m * 0.5, W - g.m * 0.5 - z.w)), y: lim(z.y + sh.y * H, g.m * 0.5, Math.max(g.m * 0.5, H - g.m * 0.5 - z.h))};
+  // Horizontalement la frise occupe déjà toute la largeur utile : déplacée de dx, elle se resserre (largeur − 2 |dx|, au plus 60 % de retrait) pour rester entre les marges
+  const dx = lim(sh.x * W, -0.3 * z.w, 0.3 * z.w), w = z.w - 2 * Math.abs(dx);
+  return {...z, w, x: z.x + z.w / 2 + dx - w / 2, y: lim(z.y + sh.y * H, g.m * 0.5, Math.max(g.m * 0.5, H - g.m * 0.5 - z.h))};
 }
 export function drawFrieze(ctx: Ctx, g: Geom, W: number, H: number): void {
   const z = friezeZone(g, W, H); if (!z || doc.kind === 'illustration') return;

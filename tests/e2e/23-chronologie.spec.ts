@@ -122,6 +122,8 @@ test('Gabarit « Frise » : la frise se déplace en Modifier (choix « Frise »)
   const b = (await hit.boundingBox())!;
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 - 60, {steps: 6}); await page.mouse.up();
   await expect.poll(async () => (await shift()).y).toBeLessThan(0);
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 - 60); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2 + 40, b.y + b.height / 2 - 60, {steps: 5}); await page.mouse.up();
+  await expect.poll(async () => (await shift()).x, 'déplacement horizontal').toBeGreaterThan(0);
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y - 3000, {steps: 3}); await page.mouse.up();
   expect((await shift()).y, 'rangée dans l’affiche').toBeGreaterThan(-0.5);
   await hit.focus(); await page.keyboard.press('Home'); await expect.poll(shift).toEqual({x: 0, y: 0});
