@@ -42,6 +42,12 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 - [x] Proposition d'ambiance au premier lancement (non bloquante, fermable) : ambiances, Fermer — `wel-strip`, `wel-amb`, `wel-close`
 - [x] Alerte d'environnement (réseau bloqué, WebGL perdu) — `env-warn`
 - [x] Taille du texte de l'interface : bouton A−, bouton A+, valeur — `btn-ui-smaller`, `btn-ui-larger`, `ui-scale-text` (→ À propos)
+- [x] Loupe « Rechercher un réglage » au bout de la barre des étapes, Ctrl / ⌘ + K, « / » hors d'un champ (2.4.0, #166) — `btn-cmdk`
+- [x] Palette de commandes : champ, résultats (chemin, état, raison si sans objet), récents, Fermer (2.4.0, #166) — `cmdk`, `cmdk-q`, `cmdk-list`, `cmdk-close`
+- [x] Badges « ⚠ n » d'un réglage activé mais sans effet (ou peu visible) : résumé de « Plus de réglages » replié, onglet d'étape (2.4.0, #166) — `.cbadge`
+- [x] Texte choisi sur l'affiche, en Modifier : contour, mini-barre « Écrire · Régler » (2.4.0, #166) — `text-sel`, `text-minibar`, `btn-write`, `btn-tune`
+- [x] Barre d'écriture : nom du texte, champ, ‹ ›, ✕, ✓ ; double-clic sur ordinateur (2.4.0, #166) — `writer`, `writer-in`, `writer-prev`, `writer-next`, `writer-cancel`, `writer-ok`
+- [x] Guides magnétiques pendant le glissement d'un texte ou du code QR (2.4.0, #166) — `snap-guides`
 
 ## 2. Fenêtres et messages (H)
 
@@ -200,7 +206,7 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 - [x] Autres formats : A3, 50 × 70 cm — `format-seg`
 - [x] Zone de sécurité : case et avertissement — `safe-tog`, `safe-warn`
 - [x] Voir l'affiche au mur — `btn-mockup`
-- [x] Partager par lien : Copier le lien et champ du lien — `btn-share`, `share-box`, `share-out`
+- [x] Partager par lien : Copier le lien, mention « Ce lien contient le lieu et les textes » (2.4.0, #166) et champ du lien — `btn-share`, `share-note`, `share-box`, `share-out`
 - [x] Fichier de configuration : Télécharger l'affiche en cours, Ouvrir un fichier — `btn-cfg-export`, `cfg-in`
 - [x] Sauvegarder toutes mes affiches dans un fichier — `btn-saves-backup`
 - [x] Inclure les illustrations dans les fichiers — `cfg-img`

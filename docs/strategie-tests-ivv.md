@@ -122,6 +122,11 @@ Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles 
 | 21 Zone de sécurité | Trait à 5 mm de chaque bord pour les 4 formats × 2 orientations, aperçu seulement, état mémorisé ; éléments signalés et conseil « sans marge » en 10 × 15 |
 | 22 Histoires | Neuf cartes ; « Histoires », « Vos textes » et « Réglages de l'allure » repliés par défaut ; une histoire = textes et ambiance en **une** étape annulable et rétablissable ; noms saisis et date conservés ; type d'affiche jamais changé en silence ; Express : l'histoire en premier geste, ignorable |
 | 23 Chronologie | Six lieux au plus ; nom et date de chaque lieu ; monter / descendre ; style du trait (droit, arc, plein, couleur) visible seulement avec la liaison ; « Cadrer tous les lieux » annulable ; l'histoire « Notre parcours » active numérotation et liaison, annulable ; Modification › Repère : le sélecteur « Quel lieu placer ? » (1 à 3) pose seulement le lieu choisi ; gabarit « Frise » (frise, numéros forcés, jamais proposé seul) ; groupes de 1ᵉʳ niveau « Plusieurs lieux », « Itinéraire » (parcours 06, 08, 20) et « Titre et sous-titre » (parcours 04) |
+| 24 Registre des réglages | Pour les 3 types d'affiche × 4 étapes, sections dépliées : chaque entrée du registre (`src/content/settings.ts`) désigne un élément présent du panneau, chaque `data-k` du panneau a une entrée (#166, D8) |
+| 25 Badges d'incompatibilité | Aucun badge par défaut ni pour un réglage seulement disponible ; badge sur « Plus de réglages » repliée et sur l'onglet d'une étape non affichée ; libellés « sans effet » et « peu visible » ; le badge mène au réglage (focus, contour) ; mention de partage liée au bouton (#166, D9) |
+| 26 Palette de commandes | Téléphone : loupe visible panneau réduit, plein écran, champ au focus, recherche, bascule directe (une étape d'historique, palette ouverte, second toucher annule), récents, retour Android ; navigation vers un curseur ; réglage sans objet grisé avec sa raison ; commande qui ferme ; ordinateur : Ctrl + K, « / » hors d'un champ, Échap rend le focus ; axe-core et cibles de 48 px (#166) |
+| 27 Guides magnétiques | Glisser un texte : ligne de l'axe pendant le geste, accroche, ligne effacée au lâcher ; Alt : pas d'aimantation (cibles testées sous Node, `snap.test.ts`) (#166) |
+| 28 Écrire sur l'affiche | Téléphone : toucher choisit, second toucher ouvre la barre (champ nommé, focus), aperçu zoomé, frappe suivie, ✓ = une étape d'historique, ✕ annule, ‹ ›, retour Android ; ordinateur : double-clic, barre sous le texte, Entrée, Échap. Le clavier virtuel n'étant pas émulé : parcours guidé du § 10.2 (#166, D10) |
 | transverse-csp | Aucune violation de la CSP sur un parcours complet |
 
 Réglages Playwright (`playwright.config.ts`) : `forbidOnly` en CI, **1 relance** en CI (un test qui ne passe qu'à la relance est traité comme instable, § 8.4), 2 workers, traces désactivées, capture d'écran en cas d'échec.
@@ -192,10 +197,10 @@ Exigences du [dossier technique, § 2](dossier-technique.md#2-exigences). **A** 
 | E13 Attribution | Références (mention inscrite) | A |
 | E14 Vie privée | Chaque parcours refuse et note toute requête tierce ; parcours 01 (rien avant l'accord) ; CSP | A |
 | E15 Sécurité | CSP statique et à l'exécution ; 15 réponses hostiles ; bornes des échanges (`schema.test.ts`, parcours 08) | A |
-| E16 Accessibilité | Parcours 11 (noms, contrastes, clavier) ; **parcours 19 (axe-core, 4 étapes × 3 types et fenêtres)** ; `dialogs.test.ts` ; lecteurs d'écran à la porte | A + V (lecteurs d'écran) |
+| E16 Accessibilité | Parcours 11 (noms, contrastes, clavier) ; **parcours 19 (axe-core, 4 étapes × 3 types et fenêtres, badges, mini-barre et barre d'écriture)** ; parcours 26 (palette : axe-core, cibles de 48 px) ; `dialogs.test.ts` ; lecteurs d'écran à la porte | A + V (lecteurs d'écran) |
 | E17 Hors ligne | Parcours 10 ; liste `APP` | A + V (installation réelle) |
 | E18 Performance | 9 vignettes ≤ 2,5 s en CI (parcours 13) ; aucune tâche longue (parcours 13) ; **tendance du scénario d'essais en CI (informative, +30 %)** ; tous les budgets sur l'Appareil S2x | A partiel + V |
-| E19 Poids | `site.test.ts` | A |
+| E19 Poids | `site.test.ts` (démarrage ≤ 250 Ko compressés, palette et barre d'écriture hors du démarrage, palette ≤ 6 Ko) | A |
 | E20 IA | `describe.test.ts`, `route.test.ts`, `illus.test.ts` ; parcours 06, 18 ; trois réponses réelles (Claude, ChatGPT, Gemini) à la porte 4 | A + V |
 
 ---
@@ -442,7 +447,8 @@ Options écartées : piloter le Chrome du téléphone par USB (Playwright `conne
 | Impression | PDF chez un imprimeur, A3 et 50 × 70 sur iPhone, marges d'une imprimante de bureau, dorure et riso imprimés | Quand le rendu d'impression change |
 | Code QR | Tirage 10 × 15 et A4 scanné par un autre téléphone (lien et message) ; le décodage de l'export est automatique (`qr-decode.test.ts`), le tirage et l'appareil photo ne le sont pas | Porte 4, puis si le QR change |
 | IA réelles | Une réponse ChatGPT et une Gemini par fonction d'IA, ajoutées aux fixtures | Chaque porte qui touche un prompt |
-| Gestes tactiles | Panneau coulissant, Modifier, pincement, appui long de Comparer, glisser des textes et du QR (iOS Safari, Chrome Android) | Chaque porte |
+| Gestes tactiles | Panneau coulissant, Modifier, pincement, appui long de Comparer, glisser des textes et du QR, guides magnétiques (ligne, accroche, vibration sous Android, second doigt) (iOS Safari, Chrome Android) | Chaque porte |
+| Clavier virtuel (#166) | **Parcours guidé** sur l'Appareil S2x (Chrome Android) et un iPhone (Safari) : 1. Modifier, toucher le titre puis le retoucher : le clavier s'ouvre d'emblée, la barre d'écriture est collée au-dessus, l'affiche zoomée sur le titre reste visible au-dessus de la barre ; 2. taper : l'affiche suit chaque lettre (budget « réglage visible », 0,4 s) ; 3. ‹ › : passage au sous-titre et retour sans que le clavier se ferme ; 4. tourner l'écran clavier ouvert : la barre reste au-dessus du clavier, le zoom se recalcule ; 5. ✓, puis Annuler : une seule étape ; 6. retour Android (✕ sur iPhone) : texte d'avant ; 7. loupe de la palette : clavier ouvert d'emblée, résultats visibles entre le champ et le clavier, retour Android ferme la palette | Lot 1 de l'Horizon 5, puis chaque porte qui touche l'écriture ou la palette |
 | Fonctions natives | Géolocalisation, calendrier natif, partage natif, collage d'image | Quand elles changent |
 | Stockage | Quotas Safari iOS, effacement des images par Safari après 7 jours, navigation privée | Une fois par an |
 | Lecteurs d'écran | VoiceOver et TalkBack | Chaque porte qui touche l'interface |

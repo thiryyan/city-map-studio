@@ -203,6 +203,21 @@ Le choix de départ suit l'étape ouverte (L'allure d'une affiche illustrée : I
 en Carte + illustration, toucher l'image ouvre sur Illustration, toucher la carte sur Carte. En Illustration seule,
 seuls Illustration et Textes sont proposés.
 
+**Écrire sur l'affiche.** En modification, touchez un texte (titre, sous-titre, dédicace, noms, date) : il est
+**choisi** (contour doré) et une petite barre propose **Écrire** et **Régler**. **Régler** ouvre l'étape et le champ du
+panneau qui le règlent, comme pour les autres éléments de l'affiche. Touchez de nouveau le texte choisi, ou **Écrire** :
+la **barre d'écriture** s'ouvre juste au-dessus du clavier, avec le nom du texte, son champ, **✓** et **✕**, et **‹ ›**
+pour passer au texte précédent ou suivant sans refermer le clavier. L'affiche se recadre et zoome sur le texte, et se
+redessine à chaque lettre. **✓** (ou Entrée) garde le texte ; **✕**, Échap ou le bouton retour du téléphone rendent le
+texte d'avant. Une édition compte pour une seule étape d'**Annuler**. Sur ordinateur, double-cliquez sur le texte : la
+même barre s'ouvre sous lui, sans zoom.
+
+**Guides magnétiques.** Quand vous glissez un texte (affiche illustrée) ou le code QR, le bloc s'accroche aux lignes
+utiles de l'affiche, et une ligne fine rose les montre : centre de l'affiche et de la zone, marges du gabarit, bande de
+sécurité de 5 mm, bords et centres des autres éléments, axe du repère. Ces lignes ne sont jamais exportées. Pour
+placer librement, maintenez **Alt** (ordinateur) ou posez un second doigt immobile. Sur Android, une vibration brève
+signale l'accroche (jamais si le téléphone demande de réduire les animations).
+
 Les **boutons flottants**, à côté de l'affiche, sont :
 
 | Bouton | Action |
@@ -234,6 +249,31 @@ taille de texte choisie dans les réglages du téléphone.
 **Pastilles des étapes** : un point doré sur une étape signale qu'elle contient des réglages modifiés ; au survol (ou
 avec un lecteur d'écran), leur liste s'affiche (« Itinéraire : GPX actif ; Plusieurs lieux : 3 lieux »). Les sections
 repliables indiquent aussi leur nombre de réglages modifiés.
+
+**Badges « ⚠ »** : un réglage **activé mais sans effet** (bâtiments en contour avec le calque Bâtiments masqué, parcs
+hachurés sans parcs, pointillés avec le contour) marque d'un badge ambré « ⚠ 1 » la section **Plus de réglages** repliée
+qui le contient, et l'onglet de son étape quand elle n'est pas affichée. Un badge cerclé signale un réglage **peu
+visible** (la lueur sur un papier clair). Touchez le badge : la section s'ouvre sur le réglage en cause, avec sa note
+et le bouton qui corrige. Un réglage simplement disponible n'a jamais de badge.
+
+### 3.5. Rechercher un réglage (palette de commandes)
+
+La **loupe**, au bout de la barre des étapes, est toujours visible, même panneau réduit. Elle ouvre une recherche sur
+tous les réglages et commandes de l'application ; sur ordinateur, **Ctrl + K** (⌘ + K) ou **/** l'ouvrent aussi.
+Sur téléphone, la recherche occupe tout l'écran, le clavier ouvert : tapez un mot (« dorure », « thème », « exporter »,
+« boussole »). Les accents, les majuscules et une faute de frappe sur un mot de cinq lettres ou plus sont tolérés.
+
+Chaque résultat indique où il se trouve (« L'allure › Plus de réglages › Effets ») et son état (case cochée, valeur).
+Touchez-le, ou choisissez-le avec ↑ ↓ et Entrée :
+
+* une **case** ou un **choix** (thème, gabarit, polices, papier…) s'applique tout de suite, la recherche reste ouverte :
+  touchez de nouveau pour annuler ; chaque changement compte pour une étape d'**Annuler** ;
+* une **commande** (Exporter en PDF, Voir l'affiche au mur, Copier le lien…) s'exécute et ferme la recherche ;
+* un **curseur** ou un **champ** vous mène au réglage dans le panneau, mis en évidence.
+
+Un réglage sans objet pour cette affiche (un effet de carte sur une affiche illustrée) reste affiché, grisé, avec la
+raison. Champ vide, les cinq dernières commandes utilisées sur l'appareil s'affichent en tête. **✕**, Échap ou le
+bouton retour du téléphone ferment la recherche.
 
 ---
 
@@ -1026,7 +1066,7 @@ est refusé sans rien modifier.
 
 **Copier le lien de l'affiche** encode toute l'affiche (sans le moteur) dans l'adresse elle-même : rien n'est
 envoyé à un serveur. À l'ouverture du lien, l'affiche est reconstituée, et « Annuler » retrouve celle du
-destinataire. Le lien contient le lieu et les textes : partagez-le avec des personnes de confiance. Un itinéraire
+destinataire. Le lien contient le lieu et les textes (la mention le rappelle sous le bouton) : partagez-le avec des personnes de confiance. Un itinéraire
 de plus de 400 points n'est pas inclus, et l'illustration jamais.
 
 ### 10.6. Exporter
@@ -1095,7 +1135,12 @@ des textes…), utilisez son bouton **Réinitialiser** dans la relecture.
 | Entrée | Poser le repère au centre | Carte du moteur Fichier, en mode placement |
 | Flèches (Maj : × 5), Origine, Échap | Déplacer un bloc de texte, revenir à la grille, sortir | Titre ou bloc du bas d'une affiche illustrée |
 | Espace / Entrée maintenue | Comparer avant / après | Sur le bouton de comparaison |
-| Échap | Fermer une fenêtre, la liste des résultats, ou l'affiche seule | — |
+| Ctrl / ⌘ + K, / | Rechercher un réglage (palette de commandes) | Partout ; « / » hors d'un champ de texte |
+| ↑ ↓ / Début / Fin, Entrée | Choisir un résultat, l'appliquer | Dans la recherche |
+| Double-clic | Écrire un texte sur l'affiche | Texte de l'affiche, en modification |
+| Entrée / Échap | Valider / annuler l'écriture | Barre d'écriture |
+| Alt maintenu | Glisser sans aimantation | Texte ou code QR, en modification |
+| Échap | Fermer une fenêtre, la liste des résultats, la recherche ou l'affiche seule | — |
 
 ---
 
