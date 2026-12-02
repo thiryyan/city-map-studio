@@ -103,9 +103,9 @@ Rien n'est rechargé sans votre accord ; ✕ reporte la mise à jour. Votre affi
 rechargement. La version (date de publication) est indiquée dans **Lieu › Avancé** ; si la copie hors ligne est en
 retard sur la page, les deux sont affichées.
 
-### 2.5. Créer en quatre gestes (Express)
+### 2.5. Créer en cinq gestes (Express)
 
-Le bouton **Créer en quatre gestes** (proposition du premier lancement, haut de l'étape **L'histoire**) ouvre un parcours plein écran : **1.** le lieu (recherche ou « Ma position actuelle » ; le titre prend le nom de la ville), **2.** le titre et la date, **3.** la grille de Variantes (un toucher adopte), **4.** le format (10 × 15 cm ou A4, PNG) et l'export. **Plus tard** (ou Échap), à chaque écran, ferme le parcours : ce qui a été fait reste sur l'affiche et vous retrouvez les quatre étapes.
+Le bouton **Créer en cinq gestes** (proposition du premier lancement, haut de l'étape **L'histoire**) ouvre un parcours plein écran : **1.** l'histoire (une occasion ; **Passer** pour la laisser de côté), **2.** le lieu (recherche ou « Ma position actuelle » ; le titre prend le nom de la ville), **3.** le titre et la date, **4.** la grille de Variantes (un toucher adopte), **5.** le format (10 × 15 cm ou A4, PNG) et l'export. **Plus tard** (ou Échap), à chaque écran, ferme le parcours : ce qui a été fait reste sur l'affiche et vous retrouvez les quatre étapes.
 
 ---
 
@@ -119,13 +119,13 @@ Le bouton **Créer en quatre gestes** (proposition du premier lancement, haut de
 | **Ordinateur** (≥ 900 px), **tablette ou téléphone en paysage** (≥ 560 px) | Deux colonnes : le panneau à gauche, l'affiche à droite. |
 
 Le **type d'affiche** (**Carte**, **Illustration** ou **Carte + illus.**) se choisit en tête de l'étape 1, **L'histoire**. À l'étape 3,
-**L'allure** (où **Gabarit** et **Typographie** sont repliés par défaut : un toucher sur leur titre les déplie, et la ligne rappelle votre choix), un rappel (« Type d'affiche : … · Changer ») ramène à ce choix.
+**L'allure** (où le groupe **Réglages de l'allure** — ambiances, thème, gabarit, polices —, puis **Gabarit** et **Typographie** sont repliés par défaut : un toucher sur leur titre les déplie, et la ligne rappelle votre choix), un rappel (« Type d'affiche : … · Changer ») ramène à ce choix.
 
 Le parcours tient en **quatre étapes**, qui racontent l'affiche au lieu de lister des réglages :
 
 | Étape | Question | Ce qu'on y règle d'abord | Sous « Plus de réglages » |
 | :--- | :--- | :--- | :--- |
-| **1. L'histoire** | Que célébrez-vous ? | Titre, sous-titre, date, noms, dédicace, modèles de texte | Taille de chaque ligne, ordre des lignes, coupure de la dédicace, coordonnées |
+| **1. L'histoire** | Que célébrez-vous ? | Histoires (une occasion préremplit textes et ambiance) ; dans « Vos textes » : titre, sous-titre, date, noms, dédicace | Taille de chaque ligne, ordre des lignes, coupure de la dédicace, coordonnées |
 | **2. Le lieu** | Où cela s'est-il passé ? | Recherche, position, villes, cadrage, repère | Lieux multiples, itinéraire (GPX, prompt IA), ciel du jour J |
 | **3. L'allure** | À quoi doit-elle ressembler ? | Ambiances, thème, gabarit, polices ; illustration (prompt, image, cadrage) en mode illustré | Couleurs d'après une image, 12 teintes, papier et plis, dorure, tracé, effets, ornements, calques, mise en page des textes, ombre, plaques |
 | **4. L'objet** | Que voulez-vous en faire ? | Format, orientation, relecture, export, Mes affiches | Zone de sécurité, aperçu au mur, lien partagé, fichiers |
@@ -239,7 +239,7 @@ moins 15.
 
 ### 4.3. Villes proposées
 
-Les villes et le cadrage (zoom) forment une même section, **Villes et cadrage**, tout comme le **Lieu de rencontre** : chacune se replie d'un toucher sur son titre, et ce choix est mémorisé par appareil. Dans **L'allure**, **Variantes** et **Ambiances** se replient de la même façon (repliée, la grille de Variantes ne se calcule pas).
+Les villes et le cadrage (zoom) forment une même section, **Villes et cadrage**, tout comme le **Lieu de rencontre** : chacune se replie d'un toucher sur son titre, et ce choix est mémorisé par appareil. Dans **L'allure**, **Variantes** et le groupe **Réglages de l'allure** (qui contient **Ambiances**, **Thème**, **Gabarit** et **Typographie**) se replient de la même façon : **Variantes** est ouverte et **Réglages de l'allure** repliée par défaut (repliée, la grille de Variantes ne se calcule pas).
 
 Trois villes sont proposées en un toucher : **Blois** (par défaut), **Périgueux** et **Fontainebleau**. Le titre et le sous-titre de l'affiche sont remplis en même temps. Sous le titre « Villes »,
 l'application indique la ville affichée (la plus proche du centre, à 5 km au plus, parmi les villes proposées et
@@ -376,7 +376,7 @@ Pour un tracé exact, préférez un calculateur d'itinéraire qui exporte un GPX
 
 L'étape suit l'ordre « quoi, où, comment » :
 
-1. **Vos textes** : les six lignes, à cocher et à remplir, puis les modèles de texte (§ 6.1 à 6.3).
+1. **Histoires** (§ 6.3), puis **Vos textes** : les six lignes, à cocher et à remplir (§ 6.1 et 6.2). Le groupe « Vos textes » est replié par défaut, comme les autres : un toucher sur son titre le déplie, et la ligne rappelle votre titre.
 2. **Mise en page** : mises en page prêtes, puis une carte par bloc, **Titre et sous-titre** et **Lignes du bas**,
    avec sa zone, sa position et sa présentation (§ 6.7 et 6.8).
 3. **Typographie** : duos de polices (dont Vintage), taille de tous les textes, couleur des lettres (§ 6.5 et 6.6).
@@ -417,12 +417,18 @@ pour équilibrer les deux lignes. La carte cède alors un peu de hauteur au text
 > **Astuce** — Quand l'avertissement de réduction s'affiche, il propose directement « Passer la dédicace sur deux
 > lignes ».
 
-### 6.3. Modèles de texte
+### 6.3. Histoires
 
-En fin de « Vos textes », **Partir d'un modèle** : **Rencontre**, **Mariage**, **Naissance**, **Maison**, **Voyage**,
-**Anniversaire**. Chaque modèle propose une
-dédicace. Il remplace aussi les noms, mais seulement s'ils sont encore ceux d'un exemple : vos noms saisis ne sont
-jamais écrasés. Un modèle s'annule comme tout autre changement.
+En tête de l'étape **L'histoire**, huit cartes : **Une rencontre**, **Un mariage**, **Une naissance**, **Une maison**,
+**Un voyage**, **Un anniversaire**, **Une réussite**, **Un hommage**. Un toucher sur une carte prérègle l'affiche pour cette
+occasion : la **dédicace** et l'**ambiance** associée (thème, polices, gabarit, repère, papier, effets), dans les limites du type
+d'affiche courant (sur une illustration, seuls les textes et la dorure s'appliquent). L'histoire remplace aussi les noms, mais
+seulement s'ils sont vides ou encore ceux d'un exemple : vos noms saisis ne sont jamais écrasés ; la date que vous avez saisie est
+conservée, jamais inventée. Le type d'affiche n'est jamais changé sans vous le dire : si l'occasion s'y prête mieux (**Un hommage** :
+Carte + illustration), le message l'indique et vous gardez la main.
+
+Une histoire est un **raccourci appliqué une fois** : elle n'est pas mémorisée dans l'affiche, et tout reste modifiable ensuite. Elle
+s'annule d'un seul geste, et se rétablit de même. Elle est aussi proposée au premier geste du parcours **Express** (§ 2.5).
 
 ### 6.4. Note sur les gabarits
 

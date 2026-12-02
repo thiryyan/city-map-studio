@@ -18,6 +18,8 @@
 .fcats{margin:12px 0 4px}
 .fcats .chip{font-size:.8125rem}
 .duos button{min-width:132px}
+.stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));overflow:visible}
+.stories button{min-width:0;max-width:none}
 .duos .t{font-size:1.2rem;line-height:1.2}
 .duos .d{font-size:1rem;color:var(--mut);line-height:1.3;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .ambs button{min-width:96px;padding:6px 6px 8px}

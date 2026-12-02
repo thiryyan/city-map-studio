@@ -1,12 +1,12 @@
 /* City Map Studio — Étape 1 · L'histoire : « Que célébrez-vous ? » (Horizon 2, lot 2, #126).
- * Essentiel : modèles de texte, titre, sous-titre, date, noms, dédicace (chacun avec sa case « afficher »).
+ * Essentiel : histoires (#151 : textes et ambiance d'une occasion), puis, dans le groupe « Vos textes » (replié par défaut), titre, sous-titre, date, noms, dédicace (chacun avec sa case « afficher »).
  * Plus de réglages : taille de tous les textes et de chaque ligne, coupure de la dédicace, coordonnées, ordre des lignes.
  * Le composant se déduit du document (signals par partie, src/core/doc/store.ts) et de l'ajustement des lignes (src/core/fit.ts) ;
  * il écrit par update() comme le reste de l'application et ne tient aucun état propre. */
 import {render} from 'preact';
 import {signal} from '@preact/signals';
 import {useEffect, useRef} from 'preact/hooks';
-import {LAYOUTS, OCCASIONS} from '../content/config.js';
+import {LAYOUTS} from '../content/config.js';
 import {LINE_KEYS} from '../content/enums.js';
 import {DEFAULT_DOC} from '../core/doc/schema.js';
 import {doc} from '../core/doc/state.js';
@@ -16,7 +16,7 @@ import {coordText} from '../core/geo/geo.js';
 import {currentOrder} from '../core/order.js';
 import {frDate, isoFromFr} from '../core/text.js';
 import {toast} from '../core/dom.js';
-import {applyOccasion, setDedWrap, setLayout} from '../features/presets.js';
+import {setDedWrap, setLayout} from '../features/presets.js';
 import {changed, FIT_NAMES} from '../view/preview.js';
 import {Fold, MoreSettings} from './components/section.js';
 import {ensureQr} from '../render/qr-hook.js';
@@ -26,6 +26,7 @@ import {setField} from './field.js';
 import {LINE_NAMES} from './illustration-text.js';
 import {KindPicker} from './kind-picker.js';
 import {ExpressButton} from './express.js';
+import {StoryCards} from './story-cards.js';
 import {PLAIN_LAYOUT, layoutName, traitsOf} from '../content/layouts/index.js';
 
 type Line = 'title' | 'subtitle' | 'dedication' | 'names' | 'date' | 'coords';
@@ -149,20 +150,20 @@ export function StepStory() {
     <ExpressButton id="btn-express-story" />
     <p class="sublbl" id="kind-label">Type d'affiche</p>
     <KindPicker />
-    <h3 id="h-lines">Vos textes</h3>
-    <p class="hint">Cochez les lignes à afficher : un texte décoché est conservé.</p>
-    <p class="sublbl">En-tête</p>
-    <LineField k="title" label="Titre (ville)" shown={show.title} value={T.title} />
-    <LineField k="subtitle" label="Sous-titre / région" shown={show.subtitle} value={T.subtitle} />
-    <p class="sublbl">Bas de l'affiche</p>
-    <LineField k="dedication" label="Dédicace" shown={show.dedication} value={T.dedication} />
-    <LineField k="names" label="Noms" shown={show.names} value={T.names} />
-    <DateField shown={show.date} value={T.date} />
+    <h3>Histoires</h3>
+    <p class="hint">Textes et ambiance préréglés.</p>
+    <StoryCards id="stories" />
+    <Fold id="fold-texts" headId="h-lines" title="Vos textes" current={T.title || undefined}>
+      <p class="hint">Cochez les lignes à afficher : un texte décoché est conservé.</p>
+      <p class="sublbl">En-tête</p>
+      <LineField k="title" label="Titre (ville)" shown={show.title} value={T.title} />
+      <LineField k="subtitle" label="Sous-titre / région" shown={show.subtitle} value={T.subtitle} />
+      <p class="sublbl">Bas de l'affiche</p>
+      <LineField k="dedication" label="Dédicace" shown={show.dedication} value={T.dedication} />
+      <LineField k="names" label="Noms" shown={show.names} value={T.names} />
+      <DateField shown={show.date} value={T.date} />
+    </Fold>
     <FitNote />
-    <p class="sublbl" id="occ-label">Partir d'un modèle</p>
-    <div class="chips" id="occasions" role="group" aria-labelledby="occ-label">
-      {OCCASIONS.map(([k, n]) => <button type="button" class="chip" key={k} onClick={() => applyOccasion(k)}>{n}</button>)}
-    </div>
     <Notes />
     <SoundFold />
     <MoreSettings step="story" detail="tailles, ordre, coordonnées" forceOpen={moreActive('story')}>

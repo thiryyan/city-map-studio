@@ -55,7 +55,9 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 ### Essentiel (E)
 
 - [x] Type d'affiche : Carte, Illustration, Carte + illustration — `mode-seg` (étape 1) ; rappel `btn-kind-change` (étape 3)
-- [x] Partir d'un modèle (occasions) — `occasions`
+- [x] Histoires (une occasion : dédicace, noms d'exemple, ambiance ; #151) — `stories`
+- [x] Groupe « Vos textes », replié par défaut — `fold-texts`
+- [x] Groupe « Réglages de l'allure » (ambiances, thème, gabarit, polices), replié par défaut — `fold-look-core`
 - [x] Titre (ville) : texte et case « Afficher » — `texts.title`, `show.title`
 - [x] Sous-titre / région : texte et case « Afficher » — `texts.subtitle`, `show.subtitle`
 - [x] Date : texte et case « Afficher » — `texts.date`, `show.date`

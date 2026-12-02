@@ -1,4 +1,4 @@
-/* City Map Studio — Parcours Express (#127) : « Créer en quatre gestes » — (1) lieu, (2) date et titre, (3) une Variante, (4) export.
+/* City Map Studio — Parcours Express (#127) : « Créer en cinq gestes » — (1) une histoire (#151, ignorable), (2) lieu, (3) date et titre, (4) une Variante, (5) export.
  * Aucun réglage nouveau : Express n'enchaîne que des commandes existantes (recherche et position du lieu, champs de texte, adoption d'une
  * Variante, format et export). Chaque écran a « Plus tard » : la fenêtre se ferme et l'on retrouve le parcours complet, rien n'est perdu
  * (chaque geste est déjà appliqué à l'affiche). Fenêtre plein écran ; son contenu n'existe dans la page que pendant le parcours. */
@@ -17,6 +17,7 @@ import {closeDialog, openDialog, showTab} from '../core/port.js';
 import {dlgCancel} from './dialogs.js';
 import {applyField} from './field.js';
 import {Segmented} from './components/segmented.js';
+import {StoryCards} from './story-cards.js';
 import {GPS} from './icons.js';
 import {geoBusy, locateMe, pickWithCity, search, searchView, type Found} from './panel-search.js';
 import {cancelGrid, loadGrid, VariantGrid} from './step-variants.js';
@@ -26,18 +27,19 @@ import {generateVariants} from '../features/variants.js';
 import {addPlace, removePlace} from '../features/series-session.js';
 import {toast} from '../core/dom.js';
 
-type ExStep = 1 | 2 | 3 | 4;
+/** 0 : l'histoire (parcours complet seulement) ; 1 à 4 : lieu, date et titre, Variante, export (en mode « add » : 1 lieu, 2 titre et date) */
+type ExStep = 0 | 1 | 2 | 3 | 4;
 const isOpen = signal(false), exStep = signal<ExStep>(1), picked = signal('');
-/** « full » : les quatre gestes ; « add » : ajouter un lieu à la Série ouverte (lieu, puis titre et date) */
+/** « full » : les cinq gestes ; « add » : ajouter un lieu à la Série ouverte (lieu, puis titre et date) */
 const mode = signal<'full' | 'add'>('full');
 let added: string | null = null;
 const TITLES_ADD: Record<number, string> = {1: 'Où est ce nouveau lieu ?', 2: 'Titre et date de cette affiche'};
-const TITLES: Record<ExStep, string> = {1: 'Où cela s’est-il passé ?', 2: 'Quel titre, quelle date ?', 3: 'Laquelle vous plaît ?', 4: 'Prête à imprimer'};
+const TITLES: Record<ExStep, string> = {0: 'Quelle histoire ?', 1: 'Où cela s’est-il passé ?', 2: 'Quel titre, quelle date ?', 3: 'Laquelle vous plaît ?', 4: 'Prête à imprimer'};
 
 /** Ouvre le parcours (premier lancement, étape L'histoire) */
 export function openExpress(m: 'full' | 'add' = 'full'): void {
   if (m === 'add') { added = addPlace(); if (!added) return; } else added = null;
-  mode.value = m; exStep.value = 1; picked.value = ''; isOpen.value = true; openDialog('express');
+  mode.value = m; exStep.value = m === 'add' ? 1 : 0; picked.value = ''; isOpen.value = true; openDialog('express');
 }
 /** « Plus tard » : ferme le parcours ; l'affiche garde ce qui a été fait, le parcours complet reprend */
 export function closeExpress(): void {
@@ -98,18 +100,18 @@ function Output() {
 
 function Express() {
   if (!isOpen.value) return null;
-  const n = exStep.value, add = mode.value === 'add', total = add ? 2 : 4;
+  const n = exStep.value, add = mode.value === 'add', total = add ? 2 : 5, shown = add ? n : n + 1;
   return <div class="express-box">
-    <p class="ex-count" id="express-count">{add ? 'Lieu' : 'Geste'} {n} sur {total}</p>
-    <div class="ex-dots" aria-hidden="true">{Array.from({length: total}, (_, i) => <i key={i} class={i + 1 <= n ? 'on' : ''} />)}</div>
+    <p class="ex-count" id="express-count">{add ? 'Lieu' : 'Geste'} {shown} sur {total}</p>
+    <div class="ex-dots" aria-hidden="true">{Array.from({length: total}, (_, i) => <i key={i} class={i + 1 <= shown ? 'on' : ''} />)}</div>
     <h2 id="express-title">{add ? TITLES_ADD[n] : TITLES[n]}</h2>
-    <div class="ex-body">{n === 1 ? <Place /> : n === 2 ? <Texts /> : n === 3 ? <Looks /> : <Output />}</div>
+    <div class="ex-body">{n === 0 ? <StoryCards id="ex-stories" onPick={() => { exStep.value = 1; }} /> : n === 1 ? <Place /> : n === 2 ? <Texts /> : n === 3 ? <Looks /> : <Output />}</div>
     <div class="ex-foot">
       <button type="button" class="btn" id="ex-later" onClick={closeExpress}>{add ? 'Annuler' : 'Plus tard'}</button>
       {n === 1 && <button type="button" class="btn pri" id="ex-next" onClick={() => { exStep.value = 2; }}>{add ? 'Garder ce lieu' : 'Garder le lieu actuel'}</button>}
       {n === 2 && (add ? <button type="button" class="btn pri" id="ex-add" onClick={finishAdd}>Ajouter à la Série</button>
       : <button type="button" class="btn pri" id="ex-next" onClick={() => { exStep.value = 3; }}>Continuer</button>)}
-      {n === 3 && <button type="button" class="btn" id="ex-skip" onClick={() => { exStep.value = 4; }}>Passer</button>}
+      {(n === 0 || n === 3) && <button type="button" class="btn" id="ex-skip" onClick={() => { exStep.value = n ? 4 : 1; }}>Passer</button>}
       {n === 4 && <button type="button" class="btn pri" id="ex-export" onClick={() => { closeExpress(); showTab('object'); void exportPoster(); }}>Exporter l’affiche</button>}
     </div>
   </div>;
@@ -122,7 +124,7 @@ export function mountExpress(): void {
 }
 export const expressState = {isOpen, exStep, mode, openExpress, closeExpress};
 
-/** Bouton « Créer en quatre gestes » (premier lancement, L'histoire) */
+/** Bouton « Créer en cinq gestes » (premier lancement, L'histoire) */
 export function ExpressButton({id, class: cls = 'btn wide'}: {id: string; class?: string}) {
-  return <button type="button" class={cls} id={id} onClick={() => openExpress()}>Créer en quatre gestes</button>;
+  return <button type="button" class={cls} id={id} onClick={() => openExpress()}>Créer en cinq gestes</button>;
 }

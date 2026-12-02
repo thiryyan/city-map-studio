@@ -14,6 +14,7 @@ import {applyField} from './field.js';
 import {Colors12} from './look-pickers.js';
 import {panelScroll} from '../view/preview.js';
 import {traitsOf} from '../content/layouts/index.js';
+import {Fold} from './components/section.js';
 
 /** Balisage hébergé : rendu une seule fois, rempli par les modules existants */
 class Once extends Component<{children?: ComponentChildren}> { shouldComponentUpdate() { return false; } render() { return this.props.children; } }
@@ -108,8 +109,20 @@ function MapLook() {
   </>;
 }
 
+/** Groupe « Réglages de l'allure » (#151) : ambiances, thème, gabarit et polices, replié par défaut (état mémorisé par appareil, comme les autres
+ *  groupes) ; il héberge les emplacements que monte `mountPickers` (src/ui/look-pickers.tsx), qui gardent leurs identifiants */
+const LookCore = () => <Fold id="fold-look-core" title="Réglages de l'allure">
+  <Once>
+    <div id="look-ambiances-root"></div>
+    <div id="look-theme-root"></div>
+    <div class="layoutonly"><div id="look-layouts-root"></div></div>
+    <div id="look-duos-root"></div>
+  </Once>
+</Fold>;
+
 /** Monte les composants de l'étape dans leurs emplacements */
 export function mountLook(): void {
+  render(<LookCore />, document.getElementById('look-core-root')!);
   render(<Paper />, document.getElementById('look-paper-root')!);
   render(<MapLook />, document.getElementById('look-map-root')!);
 }
