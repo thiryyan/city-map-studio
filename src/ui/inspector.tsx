@@ -16,25 +16,11 @@ import {showTab} from './panel.js';
 import {panelScroll} from '../view/preview.js';
 import {openMoreAround} from './more-sections.js';
 import type {StepId} from './state.js';
+import {BASE_SETTINGS, selectorOf} from '../content/settings.js';
 
-/** Où se règle chaque section : étape, champ qui prend le focus (sélecteur) */
-export const TARGETS: Record<string, {step: StepId; focus: string}> = {
-  'story.title': {step: 'story', focus: 'input[data-k="texts.title"]'},
-  'story.subtitle': {step: 'story', focus: 'input[data-k="texts.subtitle"]'},
-  'story.dedication': {step: 'story', focus: 'input[data-k="texts.dedication"]'},
-  'story.names': {step: 'story', focus: 'input[data-k="texts.names"]'},
-  'story.date': {step: 'story', focus: 'input[data-k="texts.date"]'},
-  'story.coords': {step: 'story', focus: '#coordsManual'},
-  'story.sound': {step: 'story', focus: '#qr-content, #sound summary'},
-  'place.marker': {step: 'place', focus: '#marks .card.on, #marks .card'},
-  'place.frame': {step: 'place', focus: '#zoom'},
-  'place.sky': {step: 'place', focus: '#sky-when'},
-  'place.places': {step: 'place', focus: '#btn-add-place'},
-  'look.illustration': {step: 'look', focus: '#illustration-section button, #illustration-section input'},
-  'look.plates': {step: 'look', focus: '#t-deco-seg .chip.on, #t-deco-seg .chip'},
-  'look.ornaments': {step: 'look', focus: 'input[data-k="style.ornaments.scale"]'},
-  'look.sources': {step: 'look', focus: 'input[data-k="style.attribution"]'},
-};
+/** Où se règle chaque section du journal : étape, champ qui prend le focus (sélecteur). Déduit du registre des réglages (src/content/settings.ts, #166) */
+export const TARGETS: Record<string, {step: StepId; focus: string}> = Object.fromEntries(BASE_SETTINGS.filter(s => s.journal && s.step)
+  .map(s => [s.journal!, {step: s.step!, focus: selectorOf(s)!}]));
 
 /** Ouvre l'étape et la section qui règlent l'élément, et lui donne le focus */
 export function inspect(e: JournalEntry): boolean {
