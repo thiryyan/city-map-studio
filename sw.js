@@ -17,10 +17,10 @@
  * doit figurer dans APP (tests/pwa.py).
  */
 'use strict';
-const VERSION = '2.3.0-alpha.1+6b63fe8';   // remplacée au build (scripts/build.mjs) : <version de package.json>+<empreinte> (SemVer)
+const VERSION = '2.3.0-alpha.2+0ad0694';   // remplacée au build (scripts/build.mjs) : <version de package.json>+<empreinte> (SemVer)
 // Cache propre à ce dossier : une autre copie de l'application sur la même origine ne touche pas à ses fichiers
 const SCOPE = new URL(self.registration.scope).pathname, CACHE = `${VERSION}@${SCOPE}`;
-const APP = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'css/app.adfb8a6158.css', 'js/app.ROQLOCCZ.js', 'js/chunk.H654FN4W.js', 'js/chunk.RVWCFYEJ.js', 'js/chunk.JJ2DU43W.js', 'js/chunk.BOBVC4UT.js', 'js/chunk.KPQNUGRX.js', 'js/chunk.NRL2V547.js', 'js/chunk.CKS4WXNP.js', 'js/chunk.6CSCB6SF.js', 'js/chunk.FED6KEGZ.js', 'js/chunk.R66LSLXO.js', 'js/chunk.FQLG4ODV.js', 'js/chunk.BGKCLEGX.js', 'js/chunk.PCNOSSBH.js', 'js/chunk.AYK3ZJKV.js', 'js/chunk.GVU4KU44.js', 'js/chunk.IQE6DF3L.js', 'js/chunk.JM7YVVTD.js', 'js/chunk.UTZM6GFZ.js', 'js/chunk.VPZ7BWOI.js', 'js/render.worker.43c067da70.js', 'lib/maplibre-gl.js', 'lib/maplibre-gl.css', 'lib/fonts/fonts.css'];
+const APP = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'css/app.adfb8a6158.css', 'js/app.JLJVOENA.js', 'js/chunk.H654FN4W.js', 'js/chunk.RVWCFYEJ.js', 'js/chunk.JJ2DU43W.js', 'js/chunk.BOBVC4UT.js', 'js/chunk.KPQNUGRX.js', 'js/chunk.NRL2V547.js', 'js/chunk.CKS4WXNP.js', 'js/chunk.6CSCB6SF.js', 'js/chunk.FED6KEGZ.js', 'js/chunk.R66LSLXO.js', 'js/chunk.FQLG4ODV.js', 'js/chunk.BGKCLEGX.js', 'js/chunk.PCNOSSBH.js', 'js/chunk.AYK3ZJKV.js', 'js/chunk.GVU4KU44.js', 'js/chunk.IQE6DF3L.js', 'js/chunk.JM7YVVTD.js', 'js/chunk.UTZM6GFZ.js', 'js/chunk.VPZ7BWOI.js', 'js/render.worker.43c067da70.js', 'lib/maplibre-gl.js', 'lib/maplibre-gl.css', 'lib/fonts/fonts.css'];
 
 self.addEventListener('install', e => {
   // Pas de skipWaiting() ici : à la première installation, le worker s'active seul (aucun autre en place) ;
