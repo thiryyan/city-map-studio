@@ -73,7 +73,7 @@ test('ambiance, thème et police changent l\'affiche et s\'annulent', async ({pa
   await page.getByLabel('Halo du souvenir').check();
   await expect(page.getByLabel('Rayon autour du repère')).toBeVisible();   // le rayon n'apparaît qu'avec le halo ou le quartier
 
-  // Inspecteur : en Modifier, un toucher court sur le titre ouvre L'histoire, section Titre (champ du titre au focus)
+  // Inspecteur : en Modifier, un toucher court sur le titre le choisit, « Régler » ouvre L'histoire, section Titre (champ du titre au focus)
   await tab(page, 'object');
   await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^(Modifier|Terminer)/}).click(); await page.waitForTimeout(600);   // le panneau se réduit, l'affiche s'agrandit
   const at = await page.evaluate(() => {
@@ -84,6 +84,9 @@ test('ambiance, thème et police changent l\'affiche et s\'annulent', async ({pa
   // Le journal donne aussi un libellé à chaque élément, sur la couche d'accessibilité de l'aperçu
   await expect(page.getByRole('button', {name: /^Titre : .+, toucher pour modifier$/})).toHaveCount(1);
   await page.touchscreen.tap(at.x, at.y);
+  // Texte (#166) : le premier toucher le choisit (contour, « Écrire · Régler ») ; « Régler » mène au champ du panneau, comme l'inspecteur
+  await expect(page.locator('#text-sel')).toBeVisible();
+  await page.getByRole('group', {name: 'Texte choisi'}).getByRole('button', {name: 'Régler'}).click();
   await expect(page.getByRole('tab', {name: 'L’histoire'})).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('input[data-k="texts.title"]')).toBeFocused();
   expect(await page.evaluate(() => (window as any).__cms.ui.framing)).toBe(false);   // la Modification est refermée : le panneau est libre

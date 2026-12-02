@@ -24,3 +24,20 @@
 
 /* Modification et placement du repère sur mobile (#131) : ni barre des étapes ni rappel de la Série ; retirés du flux, donc hors du clavier */
 #app.compact #stepbar,#app.compact #series-bar-root{display:none}
+
+/* Texte choisi sur l'affiche (#166) : contour persistant et mini-barre « Écrire · Régler » */
+.textsel{position:absolute;z-index:6;pointer-events:none;border:2px solid var(--acc2);border-radius:4px;box-shadow:0 0 0 2px #0009}
+.textbar{position:absolute;z-index:8;display:flex;gap:6px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;box-shadow:0 4px 16px #0008}
+.textbar .btn{min-height:44px;min-width:72px;border-radius:999px}
+/* Barre d'écriture : au-dessus du clavier virtuel (position calculée par visualViewport), ou ancrée sous le texte (ordinateur) */
+.writer{position:fixed;left:0;right:0;z-index:96;display:flex;align-items:center;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -6px 20px #0009}
+.writer[hidden]{display:none}
+.writer.anchored{position:absolute;width:min(520px,calc(100vw - 16px));border:1px solid var(--line);border-radius:var(--r);padding:6px}
+.wfield{flex:1;min-width:0;display:flex;flex-direction:column}
+.wfield label{font-size:.75rem;color:var(--mut);padding:0 4px 2px}
+.wfield input{min-height:44px;font-size:1rem;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:0 10px}
+.wnav,.wbtn{flex:none;width:44px;height:48px;background:none;border:0;border-radius:10px;color:var(--txt);font-size:1.375rem;cursor:pointer}
+.wnav:disabled{opacity:.35}
+.wbtn.ok{background:var(--acc);color:#1b1406;font-weight:700}
+#poster.writing-zoom{transition:transform .2s ease-out}
+@media (prefers-reduced-motion:reduce){#poster.writing-zoom{transition:none}}

@@ -47,6 +47,11 @@ describe('budgets de poids (28/11/2026 ; #139, décision Q2 du 30/11/2026 : budg
     const gz = gzipSync(read(chunk[0]), {level: 9}).length / KO;
     expect(gz, `${chunk[0]} : ${gz.toFixed(1)} Ko compressés`).toBeLessThanOrEqual(6);
   });
+  test('barre d’écriture chargée à la demande (#166, D4) : hors du démarrage', () => {
+    const MARK = 'cmsWriter';
+    expect(startupJs().map(f => read(f).toString('utf8')).join('\n'), 'démarrage').not.toContain(MARK);
+    expect(lazyJs().filter(f => read(f).toString('utf8').includes(MARK)), 'morceau de la barre d’écriture').toHaveLength(1);
+  });
   test('section Illustration chargée à la demande (#139) : hors du démarrage, présente dans un morceau séparé', () => {
     const text = (fs: string[]) => fs.map(f => read(f).toString('utf8')).join('\n'), MARK = 'Moment de la journée';
     expect(text(startupJs()), 'démarrage').not.toContain(MARK);

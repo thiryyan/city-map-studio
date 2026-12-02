@@ -15,6 +15,7 @@ import {setFraming, setSheet, isSheet} from './sheet.js';
 import {showTab} from './panel.js';
 import {panelScroll} from '../view/preview.js';
 import {openMoreAround} from './more-sections.js';
+import {initTextSelect, isText, openWriter, selectedText, selectText} from './text-select.js';
 import type {StepId} from './state.js';
 import {JOURNAL_TARGETS} from '../content/settings-index.js';
 
@@ -70,11 +71,12 @@ function InspectLayer() {
 
 export function initInspector(): void {
   render(<InspectLayer />, document.getElementById('inspect-layer')!);
-  document.addEventListener('click', ev => { if (performance.now() < quietUntil) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
+  document.addEventListener('click', ev => { if (performance.now() < quietUntil && !(ev.target as Element).closest?.('#text-minibar, #writer')) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);   // mini-barre et barre d'écriture (#166) : à côté du doigt, pas dessous
   const poster = document.getElementById('poster')!;
   let down: {id: number; x: number; y: number; t: number; moved: boolean; multi: boolean} | null = null, touches = 0;
   poster.addEventListener('pointerdown', ev => {
     if (ev.pointerType !== 'mouse') touches++;
+    if ((ev.target as Element).closest?.('#text-minibar')) return;   // « Écrire · Régler » (#166) : boutons, pas un toucher d'inspection
     if (down) { down.multi = true; return; }
     down = {id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: performance.now(), moved: false, multi: touches > 1};
   }, true);
@@ -87,8 +89,22 @@ export function initInspector(): void {
     const d = down; down = null;
     if (cancelled || d.moved || d.multi || performance.now() - d.t >= MAX_MS) return;
     if (!ui.framing || ui.placing || ui.clean) return;   // inspecter : Modifier seulement, hors pose du repère
-    const e = entryAt(ev.clientX, ev.clientY); if (e && inspect(e)) quietUntil = performance.now() + 500;
+    const e = entryAt(ev.clientX, ev.clientY);
+    if (isText(e)) {   // texte (#166) : premier toucher = choix (contour, « Écrire · Régler ») ; second toucher sur le texte choisi = écriture
+      if (selectedText() === e.kind) openWriter(e.kind, ev.pointerType === 'mouse'); else selectText(e.kind);
+      quietUntil = performance.now() + 500; return;
+    }
+    selectText(null);
+    if (e && inspect(e)) quietUntil = performance.now() + 500;
   };
+  // Ordinateur : double-clic sur un texte = écriture, barre ancrée sous la boîte du texte
+  let lastPointer = '';
+  poster.addEventListener('pointerdown', ev => { lastPointer = ev.pointerType; }, true);
+  poster.addEventListener('dblclick', ev => {
+    if (lastPointer !== 'mouse' || !ui.framing || ui.placing || ui.clean) return;   // deux touchers rapprochés font aussi un dblclick : souris seulement
+    const e = entryAt(ev.clientX, ev.clientY); if (isText(e)) { ev.preventDefault(); openWriter(e.kind, true); }
+  });
+  initTextSelect(inspect);
   poster.addEventListener('pointerup', ev => end(ev, false), true);
   poster.addEventListener('pointercancel', ev => end(ev, true), true);
 }
