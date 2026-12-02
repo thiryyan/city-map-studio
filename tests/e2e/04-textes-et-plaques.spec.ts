@@ -77,6 +77,7 @@ test('textes : saisie, affichage, taille, date ; plaque du titre en mode Illustr
   await expect(page.locator('#slider-shadow-off')).toBeVisible();   // le décalage n'apparaît qu'avec une ombre
   await page.locator('#sw-shadow [data-v=""]').click();
   await expect(page.locator('#slider-shadow-off')).toBeHidden();
+  await fold(page, 'fold-foot-pos');   // « Lettres » : en bas du groupe Lignes du bas
   await page.locator('#sw-text [data-v="#FFFFFF"]').click();
   await expect.poll(() => st('st.style.typography.illusText.color')).toBe('#FFFFFF');
   expect(pageErrors).toEqual([]);

@@ -168,11 +168,11 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 - [x] Mise en page : marge (passe-partout) et contour de la forme, avec leur note (Carte + illustration) — `slider-margin`, `ring`, `mix-form-hint`
 - [x] Mention complète des sources sur l'affiche — `style.attribution`
 - [x] Compteur de réglages modifiés (pastille) sur « Plus de réglages » — `chg-*`
-- [x] Mise en page des textes : mises en page prêtes — `text-presets`
+- [x] Titre et sous-titre : mises en page prêtes (en tête du groupe) — `text-presets`
 - [x] Titre et sous-titre : zone (Sur l'illustration / Sur la carte / Toute l'affiche), « Dans le gabarit », position (grille), présentation — `t-zone-seg`, `tLayBtn`, `t-pos-seg`, `t-deco-seg`, `t-deco-note`
 - [x] Lignes du bas : zone, Auto, position (grille), mise en forme, présentation — `f-zone-seg`, `fAutoBtn`, `f-pos-seg`, `f-template-seg`, `f-deco-seg`
 - [x] Polices : catégories, police du titre, police du texte — `font-cats`, `font-title-seg`, `font-seg`
-- [x] Lettres : couleur (pastilles) — `sw-text`
+- [x] Lettres : couleur (pastilles, en bas du groupe Lignes du bas) — `sw-text`
 - [x] Ombre : couleur, contour : couleur, décalage — `sw-shadow`, `sw-outline`, `slider-shadow-off`
 - [x] Plaques : fond, opacité, style du trait, épaisseur, éloignement, couleur — `sw-plate-fill`, `slider-plate-alpha`, `plate-line-seg`, `slider-plate-w`, `slider-plate-gap`, `sw-plate`
 - [x] Fond, transparence et trait des plaques… (raccourci) — `btn-plate-opts`

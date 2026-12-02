@@ -403,8 +403,8 @@ Pour un tracé exact, préférez un calculateur d'itinéraire qui exporte un GPX
 L'étape suit l'ordre « quoi, où, comment » :
 
 1. Le groupe **Histoires** (§ 6.3), puis **Vos textes** : les six lignes, à cocher et à remplir (§ 6.1 et 6.2). Le groupe « Vos textes » est replié par défaut, comme les autres : un toucher sur son titre le déplie, et la ligne rappelle votre titre.
-2. **Mise en page** : mises en page prêtes, puis une carte par bloc, **Titre et sous-titre** et **Lignes du bas**,
-   avec sa zone, sa position et sa présentation (§ 6.7 et 6.8).
+2. **L'allure › Titre et sous-titre** et **L'allure › Lignes du bas** (deux groupes repliables) : zone, position et présentation de chaque bloc
+   (§ 6.7 et 6.8). Les **mises en page prêtes** sont en tête de **Titre et sous-titre**, la couleur des **Lettres** en bas de **Lignes du bas**.
 3. **Typographie** : duos de polices (dont Vintage), taille de tous les textes, couleur des lettres (§ 6.5 et 6.6).
 4. **Plus de réglages** : section repliable, ouverte d'office quand l'un de ses réglages est modifié ; son en-tête
    compte les réglages modifiés. Elle contient les polices détaillées, l'ombre et le contour, la taille de chaque
@@ -487,7 +487,7 @@ police choisie sur une affiche Carte, Vintage sur une affiche illustrée.
 
 ### 6.6. Couleurs des textes
 
-* **Lettres** : **Auto** (couleur Texte du thème, par défaut), une teinte du nuancier ou une couleur libre.
+* **Lettres** (**L'allure › Lignes du bas**, en bas du groupe) : **Auto** (couleur Texte du thème, par défaut), une teinte du nuancier ou une couleur libre ; elle vaut pour le titre comme pour les lignes du bas.
 * **Ombre** (Plus de réglages) : **Auto** (aucune sur une affiche Carte, couleur du papier sur une affiche illustrée), aucune ou
   une teinte ; **décalage de l'ombre** de 1 à 12.
 * **Contour** (Plus de réglages) : aucun (par défaut) ou une teinte.
@@ -558,7 +558,7 @@ Chaque bloc a sa présentation, propre à chaque type d'affiche :
   s'affiche en texte seul.
 * Une affiche enregistrée avec l'ancien **Ruban** s'ouvre en **Capsule**.
 * Cartouche, bandeau, étiquette et capsule sont encadrés d'un seul trait, à bonne distance du texte. Son style se règle dans **Plus de réglages** (§ 6.9).
-* **Mises en page prêtes** (Carte et Carte + illustration) : Titre en cartouche sur la carte, Bandeau à la jonction
+* **Mises en page prêtes** (**L'allure › Titre et sous-titre**, en tête du groupe ; Carte et Carte + illustration) : Titre en cartouche sur la carte, Bandeau à la jonction
   (Haut / bas et Fondu), Titre en arc sur le médaillon, Cachet en coin. Elles règlent zone, position et présentation
   d'un coup ; « Annuler » revient en arrière.
 
