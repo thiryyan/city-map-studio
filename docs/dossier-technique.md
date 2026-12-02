@@ -175,7 +175,7 @@ Source unique : le schéma Valibot `PosterDocSchema` (`src/core/doc/schema.ts`, 
 
 ### 4.3. Stockage
 
-Base IndexedDB **`city-map-studio`**, `DB_VERSION = 4` (`src/storage/db.ts`). Tout accès est protégé : sans stockage (navigation privée, quota), l'application fonctionne sans mémoire.
+Base IndexedDB **`city-map-studio`**, `DB_VERSION = 5` (`src/storage/db.ts`). Tout accès est protégé : sans stockage (navigation privée, quota), l'application fonctionne sans mémoire.
 
 | Magasin | Clé | Valeur | Bornes |
 | :--- | :--- | :--- | :--- |
@@ -183,6 +183,7 @@ Base IndexedDB **`city-map-studio`**, `DB_VERSION = 4` (`src/storage/db.ts`). To
 | `history` | identifiant d'affiche ou `series:<id>` | `{id, cur, past, future}` (copies JSON) | 50 étapes, 2 Mo par affiche |
 | `images` | empreinte SHA-256 de l'image | image ré-encodée en WebP 95 % | images orphelines nettoyées |
 | `series` | identifiant de Série | `Series` | 20 Séries |
+| `recipes` | identifiant de recette | `{id, name, updatedAt, thumb, recipe}` (#167 : `recipe` = `{kind, style, output}`, jamais de lieu, texte, code QR, onde ni image) | 30 recettes |
 
 `localStorage` ne garde que des **préférences de l'appareil**, préfixées `cms:` (`src/core/prefs.ts`) : `currentId` (affiche en cours), `consent`, `welcomed`, `wiki`, `uiScale`, `safeZone`, `places`, `more:<étape>`, `cmdRecent` (5 dernières commandes de la palette, identifiants du registre des réglages, #166), `perf:reports`, `debug`. Le lot 1 de l'Horizon 5 n'ajoute aucun champ au document : aucune migration (D6). Les clés `cityMapStudio.*` et la base `cityMapStudio` appartiennent à la version classique publiée sur la même origine : **jamais lues ni écrites**.
 
@@ -304,6 +305,10 @@ Disque des étoiles au-dessus du repère, à la date et à l'heure locales chois
 ### 5.10. Tracé manuel (#167)
 
 `places.route` reçoit deux champs avec défaut : `mode` (`gpx` ou `drawn`) et `smooth` (aucune migration, D6). Les points restent des `[lat, lon]` : le tracé survit au format et à l'orientation. `drawRoute` (`src/render/poster-marker.ts`) projette les points en pixels puis, en « Lissé », convertit la polyligne en courbes de Bézier cubiques par Catmull-Rom **centripète** (α = 0,5, `catmullRomToBezier`, `src/core/route-draw.ts` : passe par chaque point, sans boucle ni dépassement) ; aucune poignée n'est stockée. `simplify` (Douglas-Peucker) est partagé par l'import GPX et par le lien. Un tracé dessiné compte 400 points au plus (`DRAWN_MAX`). L'interface (`src/ui/route-draw.ts`) est un module chargé à la demande, activé par le choix « Tracé » de « Que déplacer ? » (`edit-intent.ts`) : une zone de prise `#hit-draw` couvre la carte (rendue inerte par CSS) ; un doigt sur un point (rayon 22 px) le saisit, l'appui long immobile (600 ms) le retire, un doigt ailleurs cadre la carte ou, sans mouvement, ajoute un point ; deux doigts pincent. Un seul point reste un brouillon local (le schéma exige deux points). L'inspecteur ne traite pas les touchers de ce choix.
+
+### 5.11. Recettes de style (#167)
+
+Une recette est un sous-ensemble de ce qu'une Série partage (§ 4.2) : `{kind, style, output}` (`RecipeSchema`, `src/core/doc/recipe.ts`). **Frontière style / données personnelles** portée par le schéma : `places`, `texts`, `qr`, `wave` (onde, § 5.12) et `illustration` n'y figurent pas ; `style.typography.illusText` (positions libres `free`, `ffree` comprises) en fait partie, ainsi que `output.format`. `tests/node/recipe.test.ts` vérifie qu'une affiche pleine de lieux, textes, code QR, image et onde ne laisse aucune de ces valeurs dans la recette, le fichier et l'écart du lien. Lecture indulgente (`parseRecipe`, comme un lien). **Lien `#s=`** : `recipeDiff` ne garde que les champs qui diffèrent des valeurs par défaut du schéma, puis `deflate-raw` et base64url comme `#a=` (mêmes bornes) ; aucun service de lien court. **Fichier** `.cms-style.json` : `{format: "city-map-studio/style", version: 1, name, style, kind, output}`. **Stockage** : magasin IndexedDB `recipes` (`DB_VERSION = 5`, 30 recettes ; § 4.3), vignette JPEG ~140 px rendue sur l'affiche de Blois par défaut (`lendDoc`, `recipeThumb`, `src/features/recipes.ts`). **Application** : `applyRecipe` puis `applyConfig` : une étape d'historique ; `noteChange` arme « Comparer » (le format peut changer). Le panneau (`src/ui/recipes-panel.tsx`) et `src/features/recipes.ts` forment un morceau chargé à la demande (hôte : `src/ui/recipes-fold.tsx`) ; `#s=` et le fichier `.cms-style.json` déposé dans « Ouvrir un fichier d'affiche » les chargent aussi.
 
 ## 6. Moteurs cartographiques
 

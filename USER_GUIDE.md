@@ -50,7 +50,7 @@ justification sont dans le [dossier technique](docs/dossier-technique.md).
 > | :--- | :--- |
 > | Histoires · Vos textes · Son et souvenir | **L'histoire** |
 > | Villes et cadrage · Lieu de rencontre · Style du repère · **Plusieurs lieux** · **Itinéraire** · **Ciel du jour J** (gabarit Ciel) | **Le lieu** |
-> | Variantes · Décrire en mots · Réglages de l'allure · **Titre et sous-titre** · **Lignes du bas** | **L'allure** |
+> | Variantes · Décrire en mots · **Mes recettes** · Réglages de l'allure · **Titre et sous-titre** · **Lignes du bas** | **L'allure** |
 > | Rendu · Relecture : ce qui a changé · Mes affiches · Séries | **L'objet** |
 >
 > Trois étapes gardent en plus un groupe **Plus de réglages** (replié) : **L'histoire** (tailles, ordre, coordonnées), **L'allure**
@@ -707,6 +707,24 @@ ignorée » ; nombre hors bornes ; couleur qui n'est pas `#rrggbb` ; réglage sa
 corrigé en silence, et ce qui est valide dans la même proposition reste adoptable. Un texte peu lisible sur le papier
 (contraste faible) est signalé. Une réponse coupée ou sans JSON affiche un message clair et ne change rien. Aucune
 réponse n'est exécutée : c'est du texte lu, jamais du code.
+
+### 7.0.2. Mes recettes (2.4.0)
+
+Une **recette** est une allure à garder : vous réglez l'affiche une fois, puis vous la réutilisez sur n'importe quelle autre.
+Elle garde le gabarit, le thème, les couleurs, les marges, les effets, le papier, les plis, les ornements, le repère, le
+style de l'itinéraire, le ciel, la typographie et les plaques (positions libres des textes comprises), le **type d'affiche**
+et le **format**. Elle ne garde **jamais** le lieu, les textes, le code QR, l'onde sonore ni l'image.
+
+* **Enregistrer** : ouvrez « Mes recettes » (étape L'allure), donnez un nom (ou laissez celui proposé), touchez
+  **Enregistrer**. Une vignette montre l'allure sur l'affiche de Blois. 30 recettes au plus, dans ce navigateur.
+* **Appliquer** : une seule étape d'historique ; le lieu, les textes et le reste de l'affiche ne bougent pas. Comme une
+  recette peut changer le format, **maintenez « Comparer »** pour voir l'affiche avant ; **Annuler** la retire.
+* **Lien** (🔗) : copie un lien `…#s=…` qui ne contient que ce qui diffère des réglages par défaut (150 à 400 caractères
+  en général). Il n'y a pas de service de liens courts : le lien porte la recette elle-même, aucun serveur n'est utilisé.
+  Ouvert, il applique la recette à l'affiche (étape annulable).
+* **Fichier** (⤓) : un fichier `.cms-style.json` à partager ; **Ouvrir un fichier de recette** (ou le sélecteur de fichier
+  d'affiche) l'applique et l'ajoute à vos recettes. Un fichier plus récent ou incomplet se lit sans erreur : réglages
+  inconnus ignorés, réglages invalides remplacés par leur valeur par défaut.
 
 ### 7.1. Ambiances
 

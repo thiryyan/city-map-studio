@@ -51,6 +51,8 @@ async function shareLink(){
   catch(e){ toast('Lien impossible : '+(e as Error).message,true); }
 }
 async function loadFromHash(){
+  const r=/^#s=([zj][A-Za-z0-9_-]+)$/.exec(location.hash);   // recette de style (#167) : module chargé à la demande
+  if(r){ try{ await (await import('./recipes.js')).openRecipeLink(r[1]); } catch(e){ toast('Lien de recette illisible : '+(e as Error).message,true); } finally{ history.replaceState(null,'',location.pathname+location.search); } return; }
   const m=/^#a=([zj][A-Za-z0-9_-]+)$/.exec(location.hash); if(!m) return;
   try{ applyConfig(await decodeShare(m[1]),'Affiche chargée depuis le lien · « Annuler » pour retrouver la vôtre'); }
   catch(e){ toast('Lien d\'affiche illisible : '+(e as Error).message,true); }
