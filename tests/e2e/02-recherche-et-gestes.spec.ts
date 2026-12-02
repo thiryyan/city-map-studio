@@ -49,7 +49,7 @@ test('gestes : Lecture protégée, Modification, glisser, zoomer, poser le repè
   // Modification : sélecteur « Carte / Repère » visible, verrou levé
   await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^(Modifier|Terminer)/}).tap();
   await expect(page.locator('#btn-edit-text')).toHaveText('Terminer'); await expect(page.locator('#shield')).toBeHidden(); await expect(page.locator('#intent-bar')).toBeVisible();
-  expect(await page.evaluate(() => [...document.querySelectorAll('#intent-seg button:not([hidden])')].map(b => (b as HTMLElement).dataset.v))).toEqual(['map', 'mark']);
+  expect(await page.evaluate(() => [...document.querySelectorAll('#intent-seg button:not([hidden])')].map(b => (b as HTMLElement).dataset.v))).toEqual(['map', 'mark', 'draw']);
   // Glisser avec la souris sur la fenêtre de la carte : le centre bouge
   const slot = (await page.locator('#slot').boundingBox())!, cx = slot.x + slot.width / 2, cy = slot.y + slot.height / 2;
   await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + 60, cy + 40, {steps: 8}); await page.mouse.up();
