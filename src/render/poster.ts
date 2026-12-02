@@ -12,6 +12,7 @@ import {hexA, paint, setFoilCtx} from './poster-paint.js';
 import {CART_ROWS, POLA_ROWS, drawCartouche, drawRun, drawText, drawTravelText, fontKey, fontOf, fontStr, noteFit, souvenirFoot, tScale, textW} from './poster-text.js';
 import {drawSky} from './poster-sky.js';
 import {drawPostcard} from './poster-postcard.js';
+import {drawFrieze} from './poster-frieze.js';
 import {draw as drawIllus, drawMapTexts, drawMix} from './illustration-draw.js';
 import {mapMoved, textStyle} from './illustration-text.js';
 import {drawMarkers} from './poster-marker.js';
@@ -149,6 +150,7 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
       ctx.strokeStyle=paint(c.frame); ctx.lineWidth=0.0012*U; ctx.strokeRect(r.x,r.y,r.w,r.h);
     }
     if(hand==='postcard') drawPostcard(ctx,g);
+    if(hand==='frieze') drawFrieze(ctx,g);
     drawCartouche(ctx,U,{...g.text!,rows:T.rows==='photo'?POLA_ROWS:CART_ROWS,only:T.only||null});
   }
   ui.textFx=null; ui.textHide=null;

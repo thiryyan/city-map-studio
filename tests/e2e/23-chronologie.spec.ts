@@ -84,3 +84,29 @@ test('Modification : choisir le lieu à placer quand il y en a plusieurs', async
   await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Terminer/}).click();
   expect(pageErrors).toEqual([]);
 });
+
+test('Gabarit « Frise » : numéros sur la carte, frise des lieux, jamais proposé seul', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  await useFileEngine(page);
+  await page.evaluate(() => { const c = (window as any).__cms; for (let i = 1; i <= 2; i++) { c.addPlace(); c.placeAt(47.59 + i * 0.004, 1.34); } c.setLayout('frieze'); });
+  await tab(page, 'place'); await fold(page, 'fold-places');
+  await expect(page.locator('#frieze-hint')).toContainText('numérote les lieux');
+  await expect(page.locator('[data-k="places.numbered"]')).toHaveCount(0);   // la frise numérote toujours
+  await expect(page.locator('[data-k="places.linkMarkers"]')).toBeVisible();
+  // Le texte dessiné contient les trois étapes (date et nom) et pas la légende numérotée du cartouche
+  await page.getByLabel('Nom du lieu 1').fill('Rencontre'); await page.getByLabel('Date du lieu 1').fill('2009');
+  await page.getByLabel('Nom du lieu 2').fill('Mariage'); await page.getByLabel('Date du lieu 2').fill('2014');
+  const drawn = await page.evaluate(async () => {
+    const seen: string[] = [], f = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (t: string, ...a: [number, number]) { seen.push(String(t)); return f.call(this, t, ...a); };
+    try { await (window as any).__cms.composePoster(310, 439); } finally { CanvasRenderingContext2D.prototype.fillText = f; }
+    return seen;
+  });
+  const flat = drawn.join('');   // les textes espacés sont dessinés lettre à lettre
+  for (const t of ['2009', 'Rencontre', '2014', 'Mariage', 'Lieu 3']) expect(flat, t).toContain(t);
+  expect(drawn.some(t => t.includes('   ·   '))).toBe(false);   // pas de légende numérotée
+  // Un seul lieu : aucune frise, un conseil
+  await page.getByRole('button', {name: 'Retirer le lieu 3'}).click(); await page.getByRole('button', {name: 'Retirer le lieu 2'}).click();
+  await expect(page.locator('#frieze-hint')).toContainText('ajoutez au moins un deuxième lieu');
+  expect(pageErrors).toEqual([]);
+});

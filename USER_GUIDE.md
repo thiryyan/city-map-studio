@@ -19,7 +19,7 @@ justification sont dans le [dossier technique](docs/dossier-technique.md).
 5. [Étape 2 · Le lieu : repère, lieux multiples, itinéraire](#5-étape-2--le-lieu--repère-lieux-multiples-itinéraire)
 6. [Les textes : étapes 1 et 3](#6-les-textes--étapes-1-et-3)
 7. [Étape 3 · L'allure](#7-étape-3--lallure)
-8. [Gabarits particuliers : Deux lieux, Ciel, Lettres](#8-gabarits-particuliers--deux-lieux-ciel-lettres)
+8. [Gabarits particuliers : Deux lieux, Ciel, Lettres, Frise](#8-gabarits-particuliers--deux-lieux-ciel-lettres-frise)
 9. [Affiches illustrées](#9-affiches-illustrées)
 10. [Étape 4 · L'objet](#10-étape-4--lobjet)
 11. [Annuler, comparer, réinitialiser](#11-annuler-comparer-réinitialiser)
@@ -65,7 +65,7 @@ justification sont dans le [dossier technique](docs/dossier-technique.md).
 | **Trois types d'affiche** | **Carte** (affiche cartographique), **Illustration** (affiche de voyage façon vintage, à partir d'une image produite par votre IA) et **Carte + illustration** (les deux associées). |
 | **Carte du monde entier** | Tracé minimaliste des rues, de l'eau, des parcs, des bâtiments et des voies ferrées, sans aucun nom sur la carte. |
 | **Repère** | 10 styles (cœur, épingle, alliances, petits pieds…), jusqu'à 6 lieux datés, numérotés et reliés (droit ou en arc), itinéraire GPX (fichier, GPX collé, ou préparé avec une IA). |
-| **12 gabarits** | Souvenir, Cadre, Fondu, Médaillon, Cœur, Arche, Voyage, Polaroid, Deux lieux, Ciel, Lettres, Carte postale (pensée pour le 10 × 15 en paysage : timbre, cachet de la poste, lignes d'adresse) ; en portrait ou en paysage. |
+| **13 gabarits** | Souvenir, Cadre, Fondu, Médaillon, Cœur, Arche, Voyage, Polaroid, Deux lieux, Ciel, Lettres, Carte postale, Frise (pensée pour le 10 × 15 en paysage : timbre, cachet de la poste, lignes d'adresse) ; en portrait ou en paysage. |
 | **Style** | 13 ambiances prêtes à l'emploi, 16 thèmes de couleurs, palette tirée d'une photo, 6 papiers et des plis. Les 14 polices et 7 duos sont aussi à l'étape L'allure (section Typographie). |
 | **Effets** | Eau hachurée, bâtiments en contour ou pointillés, trait crayon, lueur, lignes d'eau gravées, parcs hachurés, surimpression riso, halo et quartier en relief, dorure, échelle, rose des vents, graduations. |
 | **Ciel du jour J** | Étoiles, constellations, Lune et planètes visibles au-dessus du lieu, à la date et à l'heure choisies. |
@@ -725,7 +725,7 @@ l'impression, c'est une illusion de dorure.
 | **Médaillon**, **Cœur**, **Arche** | Carte découpée dans un cercle, un cœur ou une fenêtre en arche ; contour fin optionnel (« Contour de la forme »). |
 | **Voyage** | Carte pleine largeur, ville en très grand alignée à gauche ; pensé pour une police d'affiche condensée. |
 | **Polaroid** | Carte carrée, large marge basse, dédicace en tête du texte. |
-| **Deux lieux**, **Ciel**, **Lettres** | Voir le § 8. |
+| **Deux lieux**, **Ciel**, **Lettres**, **Frise** | Voir le § 8. |
 
 * **Marge (passe-partout)** : 3 à 12 % de l'affiche (aussi pour la composition Vignette d'une affiche Carte +
   illustration ; le **Contour de la forme** vaut aussi pour son Médaillon).
@@ -772,7 +772,7 @@ autre changement.
 
 ---
 
-## 8. Gabarits particuliers : Deux lieux, Ciel, Lettres
+## 8. Gabarits particuliers : Deux lieux, Ciel, Lettres, Frise
 
 ### 8.1. Deux lieux
 
@@ -811,6 +811,20 @@ que si elles sont au-dessus de l'horizon.
 Le nom de la ville, en capitales géantes de la police du titre, est découpé dans la carte : la ville n'apparaît
 qu'à travers les lettres. Dans l'aperçu, la carte se déplace sous les lettres. Les autres lignes sont dans le
 cartouche, dessous. Un titre court (Paris, Lyon, Nice) donne les lettres les plus grandes.
+
+### 8.4. Frise (Road Trip)
+
+La carte principale, parcourue par vos lieux, et la **frise chronologique** de leurs étapes : un point numéroté par lieu, la **date** au-dessus
+et le **nom** au-dessous. En portrait, la frise est une bande horizontale sous la carte ; en paysage, une colonne verticale à droite de la carte.
+
+* Les lieux se saisissent dans **Le lieu › Plusieurs lieux** (nom et date de chacun, ordre modifiable ↑ ↓, jusqu'à six lieux) : la frise suit
+  exactement la liste. Les pastilles de la carte portent les mêmes numéros ; la numérotation est donc toujours active (la case
+  « Numéroter les lieux » disparaît) et la frise **remplace la légende** du cartouche.
+* **Relier les lieux par un trait** (droit ou en arc, plein ou pointillé) dessine le parcours sur la carte.
+* Un nom trop long pour sa case est d'abord **réduit** (jusqu'à 70 %), puis **tronqué** par « … ». Un lieu sans nom s'affiche « Lieu 3 » ;
+  sans date, seul le nom apparaît.
+* Il faut au moins **deux lieux** : avec un seul, la frise reste vide et le panneau le rappelle. Ce gabarit n'est pas proposé par
+  **Variantes** ni par **Décrire en mots** (il dépend de vos lieux). Il n'existe pas pour une affiche Illustration.
 
 ---
 

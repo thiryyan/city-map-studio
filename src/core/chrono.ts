@@ -25,3 +25,20 @@ export function swapPlaces(main: {marker: LatLon; label: string; date: string}, 
   [all[a], all[b]] = [all[b], all[a]];
   return all;
 }
+
+/** Une étape de la frise : numéro (rang dans la liste), date et nom du lieu, tels que saisis (espaces retirés) */
+export interface FriezeStep { n: number; date: string; label: string }
+/** Étapes de la frise : le lieu principal puis les lieux de plus, dans l'ordre de la liste. Un lieu sans nom ni date garde son rang (« Lieu n »)
+ *  tant qu'il y a d'autres lieux : la frise reste alignée sur les pastilles de la carte. Aucune étape s'il n'y a qu'un lieu. */
+export function friezeSteps(main: {label: string; date: string}, extras: readonly {label: string; date: string}[]): FriezeStep[] {
+  if (!extras.length) return [];
+  return [main, ...extras].map((p, i) => ({n: i + 1, date: (p.date || '').trim(), label: (p.label || '').trim() || `Lieu ${i + 1}`}));
+}
+
+/** Texte tronqué par « … » pour tenir : `fits(texte)` dit si un texte tient ; renvoie le texte entier, ou le plus long début qui tient avec « … » (« … » seul au pire) */
+export function clipToFit(t: string, fits: (s: string) => boolean): string {
+  if (fits(t)) return t;
+  const chars = [...t];
+  for (let n = chars.length - 1; n > 0; n--) { const s = chars.slice(0, n).join('').trimEnd() + '…'; if (fits(s)) return s; }
+  return '…';
+}

@@ -1,6 +1,6 @@
 // Journal d'emprises de chaque gabarit, en portrait et en paysage (#140) : les boîtes de la carte, du titre, des lignes, du repère…
 // sont figées dans journal-layouts.json, arrondies au dixième de pixel et comparées à 8 px près (largeurs de texte du Chromium). Le lot 1 de l'Horizon 3 (gabarits déclaratifs) les a laissées
-// identiques pour les 11 gabarits existants ; « Carte postale » est ajouté, déclaré. Régénération : VITE_UPDATE_JOURNAL=1.
+// identiques pour les 11 gabarits existants ; « Carte postale » puis « Frise » (#152) sont ajoutés, déclarés. Régénération : VITE_UPDATE_JOURNAL=1.
 import {commands} from '@vitest/browser/context';
 import {describe, expect, test} from 'vitest';
 import {composeInto} from '../../src/render/compose.js';
@@ -9,13 +9,13 @@ import {LAYOUTS} from '../../src/content/config.js';
 import {withScene} from '../../src/core/scene.js';
 import type {JournalEntry} from '../../src/core/ui-state.js';
 import {loadFonts} from '../../src/render/fonts.js';
-import {osm, referenceDocs, setupFonts, sizeOf} from './support.js';
+import {chronoDocs, osm, referenceDocs, setupFonts, sizeOf} from './support.js';
 import snapshot from './journal-layouts.json';
 
 const UPDATE = import.meta.env.VITE_UPDATE_JOURNAL === '1';
 const TOL = 8;   // pixels
 const tenth = (v: number) => Math.round(v * 10) / 10;
-const docs = referenceDocs();
+const docs = [...referenceDocs(), ...chronoDocs()];   // « Frise » : sa fixture a des lieux (tests/fixtures/chrono/)
 async function journalOf(layout: string, land: boolean) {
   const base = docs.find(([n]) => n === 'gabarit-' + layout)?.[1] ?? docs.find(([n]) => n === 'gabarit-souvenir')![1];
   const doc = structuredClone(base); doc.style.layout = layout; doc.output.orientation = land ? 'landscape' : 'portrait';

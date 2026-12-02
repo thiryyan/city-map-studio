@@ -23,7 +23,7 @@ function vocabulary(kind: PosterDoc['kind']): string[] {
   if (kind !== 'illustration') L.push(`${AMBIANCE_PATH} (raccourci : thème, polices, repère, papier, effets) : ${list(AMBIANCE_PATH)}`);
   if (has('style.theme')) L.push(`style.theme (les couleurs suivent) : ${list('style.theme')}`);
   if (has('style.colors.paper')) L.push(`style.colors.<${Object.keys(COLOR_LABELS).join('|')}> : "#rrggbb"   (écrase le thème ; texte lisible sur le papier)`);
-  if (has('style.layout')) L.push(`style.layout : ${list('style.layout').split(' | ').filter(x => !/^(diptych|sky) /.test(x)).join(' | ')}`);
+  if (has('style.layout')) L.push(`style.layout : ${list('style.layout').split(' | ').filter(x => !/^(diptych|sky|frieze) /.test(x)).join(' | ')}`);
   if (has('style.margin')) L.push(`style.margin : ${rangeOf('style.margin')} (en % de l'affiche)`);
   L.push(`style.texture : ${list('style.texture')}`, `style.typography.font : ${list('style.typography.font')}`,
     `style.typography.fontTitle : "" (même police) | une police de la liste ci-dessus`, 'style.folds : true | false   (plis d\'une carte dépliée)');

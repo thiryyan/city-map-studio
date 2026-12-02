@@ -119,7 +119,7 @@ export function generateVariants(doc: PosterDoc, seed = 0): Variant[] {
 
   // Cartes partagées : combinaisons de deux ou trois axes qui laissent la carte telle quelle
   const axes: Axis[] = SHARED_AXES.filter(a => !illus || a === 'fonts' || a === 'paper' || a === 'finish') as Axis[];
-  const layouts = LAYOUTS.map(l => l[0]).filter(k => traitsOf(k).family === 'map' && k !== s.layout);
+  const layouts = LAYOUTS.map(l => l[0]).filter(k => traitsOf(k).family === 'map' && !traitsOf(k).frieze && k !== s.layout);
   const fontKeys = FONT_LIST.map(f => f[0]);
   const pick = <T,>(a: readonly T[]): T => a[Math.floor(rnd() * a.length)];
   const target = VARIANT_COUNT;

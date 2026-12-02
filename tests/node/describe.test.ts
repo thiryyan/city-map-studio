@@ -70,10 +70,10 @@ describe('le prompt', () => {
     }
     expect(buildDescribePrompt(D(), ask)).toContain('style.theme (les couleurs suivent) : souvenir');
   });
-  test('les gabarits proposés sont ceux du registre, sans Deux lieux ni Ciel', () => {
+  test('les gabarits proposés sont ceux du registre, sans Deux lieux, Ciel ni Frise', () => {
     const p = buildDescribePrompt(D(), ask), line = p.split('\n').find(l => l.startsWith('style.layout'))!;
     for (const id of ['souvenir', 'classic', 'fade', 'medallion', 'heart', 'arch', 'travel', 'polaroid', 'typo', 'postcard']) expect(line).toContain(id);
-    expect(line).not.toContain('diptych'); expect(line).not.toContain('sky');
+    expect(line).not.toContain('diptych'); expect(line).not.toContain('sky'); expect(line).not.toContain('frieze');
   });
   test('le style seul : ni lieu, ni titre, ni noms, ni date, ni dédicace ne sortent de l\'appareil', () => {
     const doc = D({texts: {title: 'VilleSecrete', subtitle: 'PaysSecret', dedication: 'DedicaceSecrete', names: 'NomsSecrets', date: 'DateSecrete', coordsManual: 'CoordSecrete'},

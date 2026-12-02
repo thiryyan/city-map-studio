@@ -5,7 +5,7 @@ import {project, type Rect} from '../core/geo/geo.js';
 import {MARKER_BASE} from '../content/config.js';
 import {Ctx, MapView, MarkerOpts} from './poster-types.js';
 import {foilCtx, foilGradient} from './poster-paint.js';
-import {needsPlace2} from '../content/layouts/index.js';
+import {needsFrieze, needsPlace2} from '../content/layouts/index.js';
 // ---------- Repères vectoriels (unité : rayon r) ----------
 const STAR_D=(()=>{ let d=''; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, r=i%2?0.42:1; d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(3)+','+(r*Math.sin(a)+0.08).toFixed(3); } return d+'Z'; })();
 const MARKER_D: Record<string, string>={
@@ -126,5 +126,5 @@ export function drawMarkers(ctx: Ctx, r: Rect, view: MapView, U: number, W: numb
   const pts=[view.marker,...extra];
   pts.forEach((p,i)=>{ const q=project(p.lat,p.lon,r,view), s=i?size*0.75:size; drawMarker(ctx,q.x,q.y,s,markerOpts());
     if(ui.journal && q.x>=r.x && q.x<=r.x+r.w && q.y>=r.y && q.y<=r.y+r.h) journal.box(ctx,'marker',q.x-s/2,q.y-s/2,q.x+s/2,q.y+s/2);
-    if(doc.places.numbered && extra.length){ const s=(i?size*0.75:size); drawBadge(ctx,q.x+s*0.55,q.y-s*0.55,i+1,Math.max(U*0.026,s*0.38)); } });
+    if((doc.places.numbered || needsFrieze(doc.style.layout)) && extra.length){ const s=(i?size*0.75:size); drawBadge(ctx,q.x+s*0.55,q.y-s*0.55,i+1,Math.max(U*0.026,s*0.38)); } });
 }

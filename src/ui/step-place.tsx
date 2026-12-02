@@ -28,7 +28,7 @@ import {setZoom} from './panel.js';
 import {MarkerCards, MarkerColors} from './look-pickers.js';
 import {MarkerCommands, PlaceSearch} from './place-search.js';
 import {PlacesList, RouteImport} from './route-panel.js';
-import {DEFAULT_LAYOUT, layoutName, needsPlace2, needsSky} from '../content/layouts/index.js';
+import {DEFAULT_LAYOUT, layoutName, needsFrieze, needsPlace2, needsSky} from '../content/layouts/index.js';
 
 /** Balisage hébergé : rendu une seule fois ; les modules impératifs y écrivent par identifiant, sans que Preact y touche */
 
@@ -147,11 +147,13 @@ function LinkStyle() {
 
 /** Plusieurs lieux : numérotation et liaison, seulement avec au moins deux lieux sur une même carte */
 function MultiToggles() {
-  const pl = parts.places.value, extras = (pl.markers2 || []).length > 0 && !needsPlace2(parts.style.value.layout);
+  const pl = parts.places.value, lay = parts.style.value.layout, frieze = needsFrieze(lay), extras = (pl.markers2 || []).length > 0 && !needsPlace2(lay);
   return <>
-    <p class="hint" id="places-hint" hidden={!needsPlace2(parts.style.value.layout)}>Le gabarit « Deux lieux » n'affiche qu'un repère par carte.</p>
+    <p class="hint" id="places-hint" hidden={!needsPlace2(lay)}>Le gabarit « Deux lieux » n'affiche qu'un repère par carte.</p>
+    {frieze && <p class="hint" id="frieze-hint">{extras ? 'Le gabarit « Frise » numérote les lieux sur la carte et en dresse la frise (numéro, date, nom), dans l\u2019ordre de la liste.'
+      : 'Le gabarit « Frise » dresse la frise des lieux : ajoutez au moins un deuxième lieu.'}</p>}
     {extras && <>
-      <Toggle dataK="places.numbered" label="Numéroter les lieux (légende sous la carte)" checked={!!pl.numbered} onChange={v => setField('places.numbered', v)} />
+      {!frieze && <Toggle dataK="places.numbered" label="Numéroter les lieux (légende sous la carte)" checked={!!pl.numbered} onChange={v => setField('places.numbered', v)} />}
       <Toggle dataK="places.linkMarkers" label="Relier les lieux par un trait" checked={!!pl.linkMarkers} onChange={v => setField('places.linkMarkers', v)} />
       {pl.linkMarkers && <LinkStyle />}
     </>}

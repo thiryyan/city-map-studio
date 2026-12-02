@@ -1105,6 +1105,166 @@ exports[`géométrie par gabarit > fade · portrait 1`] = `
 }
 `;
 
+exports[`géométrie par gabarit > frieze · paysage 1`] = `
+{
+  "U": 620,
+  "aux": {
+    "frieze": {
+      "h": 331.7,
+      "w": 323.35,
+      "x": 513.35,
+      "y": 40.3,
+    },
+  },
+  "land": true,
+  "lay": "frieze",
+  "m": 40.3,
+  "map": {
+    "circle": false,
+    "h": 539.4,
+    "w": 442.05,
+    "x": 40.3,
+    "y": 40.3,
+  },
+  "places": [
+    {
+      "main": true,
+      "rect": {
+        "circle": false,
+        "h": 539.4,
+        "w": 442.05,
+        "x": 40.3,
+        "y": 40.3,
+      },
+      "view": {
+        "active": 0,
+        "center": {
+          "lat": 47.59,
+          "lon": 1.34,
+        },
+        "linkMarkers": false,
+        "linkStyle": {
+          "color": "marker",
+          "dash": true,
+          "shape": "line",
+          "width": 1,
+        },
+        "marker": {
+          "lat": 47.59,
+          "lon": 1.34,
+        },
+        "markerDate": "",
+        "markerLabel": "",
+        "markers2": [],
+        "numbered": false,
+        "place2": null,
+        "route": null,
+        "routePrompt": {
+          "extra": "",
+          "kind": "walk",
+          "lang": "fr",
+          "loop": false,
+          "off": [],
+        },
+        "sky": {
+          "tz": "auto",
+          "when": "",
+        },
+        "zoom": 14,
+      },
+    },
+  ],
+  "text": {
+    "avail": 195.3,
+    "cx": 675.03,
+    "maxW": 323.35,
+    "mode": "center",
+    "w": 323.35,
+    "x": 513.35,
+    "y0": 384.4,
+  },
+}
+`;
+
+exports[`géométrie par gabarit > frieze · portrait 1`] = `
+{
+  "U": 620,
+  "aux": {
+    "frieze": {
+      "h": 124,
+      "w": 539.4,
+      "x": 40.3,
+      "y": 509.72,
+    },
+  },
+  "land": false,
+  "lay": "frieze",
+  "m": 40.3,
+  "map": {
+    "circle": false,
+    "h": 450.82,
+    "w": 539.4,
+    "x": 40.3,
+    "y": 40.3,
+  },
+  "places": [
+    {
+      "main": true,
+      "rect": {
+        "circle": false,
+        "h": 450.82,
+        "w": 539.4,
+        "x": 40.3,
+        "y": 40.3,
+      },
+      "view": {
+        "active": 0,
+        "center": {
+          "lat": 47.59,
+          "lon": 1.34,
+        },
+        "linkMarkers": false,
+        "linkStyle": {
+          "color": "marker",
+          "dash": true,
+          "shape": "line",
+          "width": 1,
+        },
+        "marker": {
+          "lat": 47.59,
+          "lon": 1.34,
+        },
+        "markerDate": "",
+        "markerLabel": "",
+        "markers2": [],
+        "numbered": false,
+        "place2": null,
+        "route": null,
+        "routePrompt": {
+          "extra": "",
+          "kind": "walk",
+          "lang": "fr",
+          "loop": false,
+          "off": [],
+        },
+        "sky": {
+          "tz": "auto",
+          "when": "",
+        },
+        "zoom": 14,
+      },
+    },
+  ],
+  "text": {
+    "avail": 205.46,
+    "cx": 310,
+    "maxW": 514.6,
+    "mode": "top",
+    "y0": 641.16,
+  },
+}
+`;
+
 exports[`géométrie par gabarit > heart · paysage 1`] = `
 {
   "U": 620,

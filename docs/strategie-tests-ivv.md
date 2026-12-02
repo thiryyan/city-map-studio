@@ -1,6 +1,6 @@
 # City Map Studio — Stratégie de test et plan d'IVV
 
-> **Baseline** : version `2.3.0-alpha.4`, état au 02/12/2026 : 746 tests Node (35 fichiers), 11 fichiers de tests en navigateur dont 63 affiches de référence (moteur Fichier, sans tolérance), 10 références du moteur GPU (tolérance bornée) et le décodage indépendant des codes QR, 75 tests Playwright (24 fichiers) dont 28 captures du panneau et l'audit axe-core, typage strict et garde-fous du site. Tout passe en CI en moins de 10 minutes.
+> **Baseline** : version `2.3.0-alpha.4`, état au 02/12/2026 : 756 tests Node (35 fichiers), 11 fichiers de tests en navigateur dont 65 affiches de référence (moteur Fichier, sans tolérance), 10 références du moteur GPU (tolérance bornée) et le décodage indépendant des codes QR, 76 tests Playwright (24 fichiers) dont 28 captures du panneau et l'audit axe-core, typage strict et garde-fous du site. Tout passe en CI en moins de 10 minutes.
 > **Objet** : dire **comment l'application est vérifiée et validée**, ce qui est automatique, ce qui ne l'est pas encore et pourquoi, et **quel flux suivre avant, pendant et après chaque évolution**.
 > **Documents liés** : [dossier technique](dossier-technique.md) (ce qui est vérifié), [`CONTRIBUTING.md`](../CONTRIBUTING.md) (commandes et règles de code).
 
@@ -28,10 +28,10 @@
 ```mermaid
 flowchart TB
   V["Validation sur appareil — porte (Appareil S2x, propriétaire)"]
-  E["Bout en bout — Playwright sur dist/ : 23 parcours + CSP (75 tests)"]
+  E["Bout en bout — Playwright sur dist/ : 23 parcours + CSP (76 tests)"]
   C["Captures du panneau — Playwright, tolérance nulle (28 images)"]
-  R["Rendu en navigateur — Vitest + Chromium : 63 références + 10 GPU, QR, composants"]
-  N["Unitaire sous Node — Vitest : 746 tests, oracle de mise en page (1 134 cas)"]
+  R["Rendu en navigateur — Vitest + Chromium : 65 références + 10 GPU, QR, composants"]
+  N["Unitaire sous Node — Vitest : 756 tests, oracle de mise en page (1 134 cas)"]
   S["Statique — tsc strict, couches, poids, CSP, liste du service worker"]
   S --> N --> R --> C --> E --> V
 ```
@@ -60,11 +60,11 @@ Fonctions pures de `content`, `core`, `render` et `features`. `vitest.config.ts`
 | `schema.test.ts`, `doc.test.ts`, `migrations.test.ts`, `store.test.ts`, `history.test.ts`, `reactive.test.ts` | 55 | Document : défauts, bornes, lecture indulgente, migrations v0 → v1 → v2 sur 57 documents v1 réels, magasin, historique |
 | `series.test.ts` | 13 | Séries : modèle, validation, ZIP |
 | `stories.test.ts` | 21 | Histoires (#151) : catalogue, ambiance et gabarit reconnus, textes tenus par le schéma |
-| `chrono.test.ts` | 10 | Chronologie (#152) : six lieux au plus, dates courtes, style du trait par défaut, légende datée, cadrage de tous les lieux, échange de lieux |
+| `chrono.test.ts` | 17 | Chronologie (#152) : six lieux au plus, dates courtes, style du trait par défaut, légende datée, cadrage de tous les lieux, échange de lieux ; gabarit Frise : étapes, troncature, zone dans l'affiche |
 | `geo.test.ts`, `layout.test.ts`, `layout-oracle.test.ts`, `layout-expr.test.ts`, `layout-registry.test.ts`, `layout-trial.test.ts`, `journal.test.ts` | 41 | Géométrie, gabarits, expressions, registre, journal d'emprises |
 | `catalog.test.ts` | 3 | Thèmes, ambiances, formats : chaque entrée valide |
 | `illus.test.ts`, `route.test.ts`, `wiki.test.ts` | 20 | Prompts, qualité d'impression, GPX, pistes Wikipédia |
-| `qr.test.ts` | 19 | Code QR : contenu, schéma, emplacements, couleurs, lisibilité, matrice 12 gabarits × 2 orientations × 2 formats × légende |
+| `qr.test.ts` | 19 | Code QR : contenu, schéma, emplacements, couleurs, lisibilité, matrice 13 gabarits × 2 orientations × 2 formats × légende |
 | `describe.test.ts` | 32 | « Décrire en mots » : règles, prompt, extraction, **46 réponses** de `tests/fixtures/describe/` (dont trois réponses réelles : Claude, ChatGPT, Gemini) |
 | `variants.test.ts` | 12 | Variantes : déterminisme, exclusions, unicité |
 | `encode.test.ts` | 4 | PNG (`pHYs`), PDF d'une page |
@@ -76,13 +76,13 @@ Fonctions pures de `content`, `core`, `render` et `features`. `vitest.config.ts`
 | `perf-trend.test.ts` | 9 | Tendance de performance : seuil de +30 %, bruit, script informatif (`scripts/perf-trend.mjs`) |
 | `guards.test.ts`, `site.test.ts` | 11 | Garde-fous (§ 2.1) |
 
-Les nombres comptent les déclarations `test` ; `test.each` et l'oracle en déroulent davantage (746 au total).
+Les nombres comptent les déclarations `test` ; `test.each` et l'oracle en déroulent davantage (756 au total).
 
 ### 2.3. Rendu en navigateur
 
 | Fichier | Vérifie |
 | :--- | :--- |
-| `references.test.ts` | **63 affiches de référence**, une par chemin de code du rendu, composées par le chemin de l'export (petit côté 310 px) et comparées **sans tolérance** à `tests/browser/refs/*.png` ; documents d'entrée = documents v1 réels migrés (`tests/fixtures/docs-v1/`) et cas QR (`tests/fixtures/qr/`) |
+| `references.test.ts` | **65 affiches de référence**, une par chemin de code du rendu, composées par le chemin de l'export (petit côté 310 px) et comparées **sans tolérance** à `tests/browser/refs/*.png` ; documents d'entrée = documents v1 réels migrés (`tests/fixtures/docs-v1/`) et cas QR (`tests/fixtures/qr/`) |
 | `gpu.test.ts` | **Moteur GPU** : MapLibre réel sur les **tuiles vectorielles figées** de `tests/fixtures/tiles/` (zone synthétique de `osm.json`, zoom 14, servies par un protocole local : aucun réseau) ; **10 références** (`tests/browser/refs-gpu/` : sans effet + une par effet de tracé GPU : points, lueur, hachures de l'eau, contour, parcs hachurés, crayon, quartier, riso, lignes d'eau), petit côté 620 px (à 310 px les motifs se confondent avec l'aplat), **tolérance** § 3 ; contrôles sans référence : la carte est dessinée, deux rendus sont identiques, chaque effet s'écarte du rendu sans effet bien au-delà de la tolérance |
 | `qr.test.ts` | Exports A4 et 10 × 15 à 300 DPI des trois types d'affiche : chaque module relu dans les pixels = celui de l'encodeur ; marge claire ; modules entiers ; taille ≥ demandée |
 | `qr-decode.test.ts` | **Décodage indépendant** : `jsqr` (Apache-2.0, dépendance de développement) retrouve le contenu exact dans les exports A4 et 10 × 15 des trois types, sur papier texturé avec effets, avec un message accentué, à pleine et à demi-échelle (20 cas) |
@@ -121,7 +121,7 @@ Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles 
 | 20 Réglages dépendants | Chaque règle de `DepNote` et de section masquée **avec et sans sa condition**, bouton de résolution compris : parcs hachurés, contour, points, lueur sur fond clair, rayon du repère, sous-titre (Souvenir), Lettres, ordre des lignes, six lignes masquées, itinéraire en « Deux lieux », contour de la forme, repère sans carte |
 | 21 Zone de sécurité | Trait à 5 mm de chaque bord pour les 4 formats × 2 orientations, aperçu seulement, état mémorisé ; éléments signalés et conseil « sans marge » en 10 × 15 |
 | 22 Histoires | Neuf cartes ; « Histoires », « Vos textes » et « Réglages de l'allure » repliés par défaut ; une histoire = textes et ambiance en **une** étape annulable et rétablissable ; noms saisis et date conservés ; type d'affiche jamais changé en silence ; Express : l'histoire en premier geste, ignorable |
-| 23 Chronologie | Six lieux au plus ; nom et date de chaque lieu ; monter / descendre ; style du trait (droit, arc, plein, couleur) visible seulement avec la liaison ; « Cadrer tous les lieux » annulable ; l'histoire « Notre parcours » active numérotation et liaison, annulable ; Modification › Repère : le sélecteur « Quel lieu placer ? » (1 à 3) pose seulement le lieu choisi ; groupes de 1ᵉʳ niveau « Plusieurs lieux », « Itinéraire » (parcours 06, 08, 20) et « Titre et sous-titre » (parcours 04) |
+| 23 Chronologie | Six lieux au plus ; nom et date de chaque lieu ; monter / descendre ; style du trait (droit, arc, plein, couleur) visible seulement avec la liaison ; « Cadrer tous les lieux » annulable ; l'histoire « Notre parcours » active numérotation et liaison, annulable ; Modification › Repère : le sélecteur « Quel lieu placer ? » (1 à 3) pose seulement le lieu choisi ; gabarit « Frise » (frise, numéros forcés, jamais proposé seul) ; groupes de 1ᵉʳ niveau « Plusieurs lieux », « Itinéraire » (parcours 06, 08, 20) et « Titre et sous-titre » (parcours 04) |
 | transverse-csp | Aucune violation de la CSP sur un parcours complet |
 
 Réglages Playwright (`playwright.config.ts`) : `forbidOnly` en CI, **1 relance** en CI (un test qui ne passe qu'à la relance est traité comme instable, § 8.4), 2 workers, traces désactivées, capture d'écran en cas d'échec.
@@ -153,7 +153,7 @@ Hors CI, à chaque porte, par le propriétaire sur l'**Appareil S2x** et le site
 
 | Oracle | Juge | Tolérance | Mise à jour |
 | :--- | :--- | :--- | :--- |
-| Affiches de référence (`tests/browser/refs/`, 63 PNG) | Rendu de l'affiche | Aucune | Lancement « refs » de la CI ou `npm run test:refs:docker` ; relecture des images dans la PR |
+| Affiches de référence (`tests/browser/refs/`, 65 PNG) | Rendu de l'affiche | Aucune | Lancement « refs » de la CI ou `npm run test:refs:docker` ; relecture des images dans la PR |
 | Oracle de mise en page (`tests/node/__snapshots__/layout-oracle.json`) | Sortie de `geom()` sur 1 134 cas (gabarits, orientations, formats, marges, dédicace, Deux lieux, compositions) | Égalité stricte | Régénéré seulement pour un changement de géométrie déclaré |
 | Instantanés de gabarits (`layout.test.ts.snap`) | Géométrie arrondie de chaque gabarit | Égalité | `vitest -u`, relu dans la PR |
 | Journal par gabarit (`journal-layouts.json`) | Emprises de chaque élément | Égalité | Régénéré avec les références |
@@ -180,7 +180,7 @@ Exigences du [dossier technique, § 2](dossier-technique.md#2-exigences). **A** 
 | :--- | :--- | :--- |
 | E1 Licence | Revue de toute nouvelle dépendance (`package.json`, `lib/`) ; CSP limitée aux hôtes ouverts (`site.test.ts`) | A + revue |
 | E2 Navigateurs | Chromium en CI ; Safari iOS et Firefox à la porte | A (Chromium) + V |
-| E3 Aperçu = export | 63 références composées par le chemin de l'export ; parcours 07 (Worker = fil principal) | A |
+| E3 Aperçu = export | 65 références composées par le chemin de l'export ; parcours 07 (Worker = fil principal) | A |
 | E4 Moteurs | Moteur Fichier : références et parcours ; moteur GPU : 10 références sur tuiles figées (`gpu.test.ts`) ; **tuiles OpenFreeMap réelles : porte** | A + V (tuiles réelles) |
 | E5 Gabarits | Oracle de mise en page, registre, essai d'un gabarit en un fichier, une référence par gabarit | A |
 | E6 Coordonnées | `geo.test.ts` (DMS) ; `coords.test.ts` (45 saisies acceptées et refusées) ; `geocoder.test.ts` (recherche de lieu) | A |
@@ -403,8 +403,8 @@ Le parcours 15 joue « Lancer les essais » en CI (affiches de démonstration, 3
 
 | Indicateur | Source | Valeur au 01/12/2026 | Seuil |
 | :--- | :--- | :--- | :--- |
-| Tests Node | Vitest | 746 verts | 100 % verts |
-| Références d'affiche | `tests/browser/refs/` | 63 identiques | 100 % identiques |
+| Tests Node | Vitest | 756 verts | 100 % verts |
+| Références d'affiche | `tests/browser/refs/` | 65 identiques | 100 % identiques |
 | Références du moteur GPU | `tests/browser/refs-gpu/` | 10, dans la tolérance | 100 % dans la tolérance |
 | Violations axe-core « serious » / « critical » | parcours 19 | 0 | 0 |
 | Tests Playwright | `playwright test --list` | 67 | 100 % verts, aucune relance |

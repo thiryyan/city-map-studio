@@ -15,7 +15,7 @@ export type ZoneDef = Readonly<Record<string, Expr | boolean>>;
 export type ZoneVal = Expr | ZoneDef | {readonly same: string} | readonly (ZoneDef | Expr)[];
 
 /** Dessin propre à un gabarit, au-delà de ce que ses traits décrivent : en-tête et pied (Souvenir, portrait), deux lieux, timbre et cachet */
-export type Paint = 'souvenir' | 'duo' | 'postcard';
+export type Paint = 'souvenir' | 'duo' | 'postcard' | 'frieze';
 
 /** Une orientation : zones évaluées dans l'ordre écrit, puis `after` (corrections) */
 export interface OrientDef {
@@ -51,6 +51,8 @@ export interface Traits {
   noSubtitle?: boolean;
   /** Chaque ligne a sa place : l'ordre des lignes est sans effet */
   fixedOrder?: boolean;
+  /** Frise chronologique des lieux (Chronologie, #152) : les lieux sont numérotés sur la carte et la frise remplace la légende ; demande au moins deux lieux */
+  frieze?: boolean;
   /** Forme de la carte qui porte des textes en arc */
   arc?: 'circle' | 'arch';
 }

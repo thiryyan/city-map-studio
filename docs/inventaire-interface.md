@@ -102,6 +102,7 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 - [x] Lieux multiples : liste, ajouter un lieu, retirer, renommer (jusqu'à trois) — `m-list`, `btn-add-place`, `places-hint`
 - [x] Groupes de 1ᵉʳ niveau de l'étape Le lieu : Plusieurs lieux, Itinéraire, Ciel du jour J — `fold-places`, `fold-route`, `fold-sky`
 - [x] Groupes de 1ᵉʳ niveau de L'allure : Titre et sous-titre, Lignes du bas — `fold-title-pos`, `fold-foot-pos`
+- [x] Gabarit « Frise » : conseil sous « Plusieurs lieux », case « Numéroter » masquée — `frieze-hint`
 - [x] Modification › Repère : choix du lieu à placer (1 à 6) — `mark-bar`, `mark-seg`
 - [x] Numéroter les lieux (légende sous la carte) — `places.numbered`
 - [x] Relier les lieux par un trait — `places.linkMarkers`

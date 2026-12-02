@@ -1,6 +1,8 @@
 // Chronologie (#152) : schéma (6 lieux, dates courtes, style du trait), légende datée, cadrage et ordre des lieux.
 import {describe, expect, test} from 'vitest';
-import {fitPlacesView, swapPlaces} from '../../src/core/chrono.js';
+import {clipToFit, fitPlacesView, friezeSteps, swapPlaces} from '../../src/core/chrono.js';
+import {geom} from '../../src/render/layout.js';
+import {needsFrieze, traitsOf} from '../../src/content/layouts/index.js';
 import {MAX_EXTRA_PLACES} from '../../src/core/doc/schema.js';
 import {useLive} from '../../src/core/scene.js';
 import {textLine} from '../../src/core/geo/geo.js';
@@ -68,5 +70,34 @@ describe('cadrage et ordre', () => {
     expect(swapPlaces(main, ex, 1, 2).map(p => p.label)).toEqual(['Rencontre', 'Maison', 'Mariage']);
     expect(swapPlaces(main, ex, 0, 3).map(p => p.label)).toEqual(['Rencontre', 'Mariage', 'Maison']);
     expect(swapPlaces(main, ex, -1, 1).map(p => p.label)).toEqual(['Rencontre', 'Mariage', 'Maison']);
+  });
+});
+
+describe('frise (gabarit « Frise »)', () => {
+  const p = (label: string, date: string) => ({label, date});
+  test('étapes : le principal puis les lieux de plus, dans l\'ordre ; un nom absent garde son rang ; un seul lieu : pas de frise', () => {
+    expect(friezeSteps(p('Rencontre', ' 2009 '), [p('Mariage', 'Juin 2014'), p('', '')])).toEqual([
+      {n: 1, date: '2009', label: 'Rencontre'}, {n: 2, date: 'Juin 2014', label: 'Mariage'}, {n: 3, date: '', label: 'Lieu 3'}]);
+    expect(friezeSteps(p('Seul', '2009'), [])).toEqual([]);
+  });
+  test('texte tronqué : entier s\'il tient, sinon le plus long début avec « … »', () => {
+    const fits = (n: number) => (s: string) => [...s].length <= n;
+    expect(clipToFit('Mariage', fits(10))).toBe('Mariage');
+    expect(clipToFit('Notre maison à la campagne', fits(12))).toBe('Notre maiso…');   // 12 caractères, « … » compris
+    expect(clipToFit('Notre maison à la campagne', fits(12)).length).toBeLessThanOrEqual(13);
+    expect(clipToFit('Mariage', fits(0))).toBe('…');
+  });
+  test('registre : gabarit à frise, ni Deux lieux ni Ciel, sans légende numérotée dans le cartouche', () => {
+    expect(needsFrieze('frieze')).toBe(true); expect(needsFrieze('classic')).toBe(false);
+    expect(traitsOf('frieze').family).toBe('map'); expect(traitsOf('frieze').only).not.toContain('legend');
+  });
+  test.each([['portrait', 620, 877], ['paysage', 877, 620]] as const)('mise en page %s : la frise est dans l\'affiche, hors de la carte et du cartouche', (_o, W, H) => {
+    const d = D({style: {layout: 'frieze'}, output: {orientation: W > H ? 'landscape' : 'portrait'}}); useLive(d, {} as never);
+    const g = geom(d, W, H), z = g.aux!.frieze, mp = g.map, t = g.text!;
+    expect(z.w).toBeGreaterThan(0); expect(z.h).toBeGreaterThan(0);
+    expect(z.x).toBeGreaterThanOrEqual(0); expect(z.x + z.w).toBeLessThanOrEqual(W); expect(z.y).toBeGreaterThanOrEqual(0); expect(z.y + z.h).toBeLessThanOrEqual(H);
+    const apart = (a: {x: number; y: number; w: number; h: number}, b: {x: number; y: number; w: number; h: number}) => a.x + a.w <= b.x + 0.5 || b.x + b.w <= a.x + 0.5 || a.y + a.h <= b.y + 0.5 || b.y + b.h <= a.y + 0.5;
+    expect(apart(z, mp)).toBe(true);
+    expect(z.y + z.h <= t.y0 + 0.5).toBe(true);   // le cartouche commence sous la frise
   });
 });
