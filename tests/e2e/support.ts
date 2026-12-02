@@ -61,6 +61,8 @@ export const tab = async (page: Page, name: string, o: {folded?: boolean} = {}) 
   if (!o.folded) await page.evaluate(n => document.querySelectorAll<HTMLDetailsElement>(`#tab-${n} details.fold`).forEach(d => { d.open = true; }), name);
 };
 /** Ouvre « À propos et dépannage » (moteur, diagnostic, mesures, version) */
+/** Ouvre un groupe repliable de 1er niveau (« fold-places », « fold-route »…) s'il est fermé */
+export const fold = async (page: Page, id: string) => { const d = page.locator(`#${id}`); if (!(await d.evaluate(e => (e as HTMLDetailsElement).open))) await d.locator('> summary').click(); };
 export const about = async (page: Page) => { await page.getByRole('button', {name: 'À propos et dépannage'}).click(); await expect(page.getByRole('dialog', {name: 'À propos et dépannage'})).toBeVisible(); };
 /** Déplie « Plus de réglages » de l'étape affichée */
 export const more = async (page: Page, step: string) => { const d = page.locator(`#tab-${step} details[data-more]`); if (!(await d.evaluate(e => (e as HTMLDetailsElement).open))) await d.locator('> summary').click(); };

@@ -1,5 +1,5 @@
 // Parcours 4 : textes et plaques : saisie des lignes, affichage, taille, date, puis plaque (cartouche) du titre en mode Illustration.
-import {more, expect, openApp, tab, test, useFileEngine} from './support.js';
+import {fold, more, expect, openApp, tab, test, useFileEngine} from './support.js';
 
 test('textes : saisie, affichage, taille, date ; plaque du titre en mode Illustration', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
@@ -32,8 +32,9 @@ test('textes : saisie, affichage, taille, date ; plaque du titre en mode Illustr
     try { await (window as any).__cms.composePoster(310, 439); } finally { CanvasRenderingContext2D.prototype.fillText = f; }
     return seen.join('|');
   });
-  expect(drawn).toMatch(/p[ée]rigueux/i);
-  expect(drawn).toMatch(/l[ée]a & tom/i);
+  const flat = drawn.replace(/\|/g, '');   // le titre du gabarit Cadre est dessiné lettre à lettre (espacement)
+  expect(flat).toMatch(/p[ée]rigueux/i);
+  expect(flat).toMatch(/l[ée]a & tom/i);
 
   // Taille de tous les textes (curseur) : borne et enregistrée
   await more(page, 'story');
@@ -57,7 +58,7 @@ test('textes : saisie, affichage, taille, date ; plaque du titre en mode Illustr
 
   // Mode Illustration : le titre prend une plaque (cartouche) ; ses réglages de fond et de trait deviennent accessibles
   await page.getByRole('tab', {name: 'L’histoire'}).click(); await page.getByRole('group', {name: "Type d'affiche"}).getByRole('button', {name: 'Illustration', exact: true}).click();
-  await tab(page, 'look'); await more(page, 'look');
+  await tab(page, 'look'); await more(page, 'look'); await fold(page, 'fold-title-pos');
   await page.locator('#t-deco-seg button', {hasText: /cartouche/i}).first().click();
   await expect.poll(() => st('st.style.typography.illusText.deco.title')).toBe('cartouche');
   await expect(page.locator('#btn-plate-opts')).toBeVisible();
@@ -76,6 +77,7 @@ test('textes : saisie, affichage, taille, date ; plaque du titre en mode Illustr
   await expect(page.locator('#slider-shadow-off')).toBeVisible();   // le décalage n'apparaît qu'avec une ombre
   await page.locator('#sw-shadow [data-v=""]').click();
   await expect(page.locator('#slider-shadow-off')).toBeHidden();
+  await fold(page, 'fold-foot-pos');   // « Lettres » : en bas du groupe Lignes du bas
   await page.locator('#sw-text [data-v="#FFFFFF"]').click();
   await expect.poll(() => st('st.style.typography.illusText.color')).toBe('#FFFFFF');
   expect(pageErrors).toEqual([]);

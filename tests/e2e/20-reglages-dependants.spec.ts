@@ -1,7 +1,7 @@
 // Parcours 20 (#150) : réglages dépendants (§ 6.1 du dossier technique). Chaque règle des composants d'étape (`DepNote`, sections masquées) est
 // rejouée AVEC sa condition (la note paraît, son bouton la résout) et SANS (aucune note) : un réglage sans effet n'est jamais muet.
 import type {Page} from '@playwright/test';
-import {expect, more, openApp, tab, test, useFileEngine} from './support.js';
+import {expect, fold, more, openApp, tab, test, useFileEngine} from './support.js';
 
 const note = (page: Page, text: string | RegExp) => page.locator('.depnote').filter({hasText: text});
 const toggle = (page: Page, k: string) => page.locator(`input[data-k="${k}"]`);
@@ -138,7 +138,7 @@ test.describe('Le lieu et le type d\'affiche : sections masquées', () => {
     await ready(page);
     const trk = (pts: [number, number][]) => `<gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>${pts.map(([a, o]) => `<trkpt lat="${a}" lon="${o}"/>`).join('')}</trkseg></trk></gpx>`;
     const pts: [number, number][] = Array.from({length: 40}, (_, i) => [47.5861 + i * 0.0002, 1.3359 + i * 0.0002]);
-    await tab(page, 'place'); await more(page, 'place');
+    await tab(page, 'place'); await fold(page, 'fold-route');
     await page.locator('#route-ai').evaluate(d => { (d as HTMLDetailsElement).open = true; });
     await page.getByRole('textbox', {name: /^GPX à coller/}).fill(trk(pts));
     await page.getByRole('button', {name: 'Importer le GPX collé'}).click();

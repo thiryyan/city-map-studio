@@ -1,6 +1,6 @@
 // Parcours 8 : Mes affiches (enregistrer, restaurer, supprimer, sauvegarde complète) et lien partagé.
 import {readFileSync} from 'node:fs';
-import {expect, more, openApp, tab, test, useFileEngine} from './support.js';
+import {expect, fold, more, openApp, tab, test, useFileEngine} from './support.js';
 
 test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien partagé', async ({page, context, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
@@ -115,7 +115,7 @@ test('« Tout réinitialiser » replie l\'ensemble des groupes du panneau, repli
   await useFileEngine(page);
   // Groupes dépliés dans plusieurs étapes : Variantes et Ambiances (dépliés par défaut), Plus de réglages, Villes et cadrage, Rendu
   await tab(page, 'look'); await more(page, 'look');
-  await tab(page, 'place'); await more(page, 'place');
+  await tab(page, 'place'); await fold(page, 'fold-places');
   await tab(page, 'object');
   const open = () => page.evaluate(() => [...document.querySelectorAll<HTMLDetailsElement>('#panel details')].filter(d => d.open).map(d => d.id || d.dataset.more));
   expect((await open()).length).toBeGreaterThan(3);

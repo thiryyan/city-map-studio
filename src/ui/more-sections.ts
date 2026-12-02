@@ -17,7 +17,6 @@ const ACTIVE: Record<string, () => boolean> = {
     const D = DEFAULT_DOC.style.typography, T = doc.style.typography;
     return differs(T.textScale as Rec, D.textScale as Rec) || T.textScaleAll !== D.textScaleAll || T.dedWrap !== D.dedWrap || T.coordFormat !== D.coordFormat || !!T.lineOrder || !!doc.texts.coordsManual;
   },
-  place: () => doc.places.markers2.length > 0 || !!doc.places.route || !!doc.places.sky.when || doc.places.sky.tz !== 'auto',
   look: () => {
     const D = DEFAULT_DOC.style, S = doc.style, T = S.typography, DT = D.typography, I = T.illusText as Rec, DI = DT.illusText as Rec;
     const duo = DUOS.some(([, , ft, fx]) => fx === T.font && (T.fontTitle || T.font) === ft);

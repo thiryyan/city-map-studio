@@ -26,6 +26,8 @@ export const COORD_FORMATS = ['decimal', 'dms'] as const;
 export const DED_WRAPS = ['auto', 'one-line', 'two-lines'] as const;
 export const ORIENTATIONS = ['portrait', 'landscape'] as const;
 export const FILE_TYPES = ['png', 'pdf'] as const;
+/** Forme du trait qui relie les lieux (Chronologie, #152) */
+export const LINK_SHAPES = ['line', 'arc'] as const;
 export const ROUTE_COLORS = ['marker', 'road-major', 'frame'] as const;
 export const ROUTE_KINDS = ['walk', 'bike', 'car', 'trip'] as const;
 export const LANGS = ['fr', 'en'] as const;

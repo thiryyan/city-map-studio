@@ -11,7 +11,7 @@ import {THEMES} from '../content/config.js';
 import type {PosterDoc} from '../core/doc/schema.js';
 import {contrast} from '../core/color.js';
 import {getPath, setPath} from '../core/path.js';
-import {layoutName, needsPlace2, needsSky} from '../content/layouts/index.js';
+import {layoutName, needsFrieze, needsPlace2, needsSky} from '../content/layouts/index.js';
 import {ambiancePatch, type StylePatch, type TextPatch} from './variants.js';
 import {AMBIANCE_LABEL, AMBIANCE_PATH, EFFECT_NAMES, LAYER_NAMES, ORNAMENT_NAMES, RULES, TEXT_MAX, appliesTo, leafOf, ruleOf, schemaAccepts, valueName, type Rule} from './describe-rules.js';
 
@@ -114,8 +114,8 @@ function check(rule: Rule, value: unknown, doc: PosterDoc): Verdict {
   }
   if (leaf.t === 'hex') return typeof value === 'string' && /^#[0-9A-Fa-f]{6}$/.test(value) ? ok(rule, value) : bad(`${name} : « ${short(value)} » n'est pas une couleur #rrggbb, ignoré`);
   if (!leaf.options.includes(value as string)) return bad(`${name} « ${short(value)} » : valeur inconnue, ignorée`);
-  if (rule.path === 'style.layout' && typeof value === 'string' && (needsPlace2(value) || needsSky(value)))
-    return bad(`gabarit « ${layoutName(value)} » : demande un état propre (deuxième lieu ou ciel), jamais proposé, ignoré`);
+  if (rule.path === 'style.layout' && typeof value === 'string' && (needsPlace2(value) || needsSky(value) || needsFrieze(value)))
+    return bad(`gabarit « ${layoutName(value)} » : demande un état propre (deuxième lieu, ciel ou lieux de la frise), jamais proposé, ignoré`);
   return ok(rule, value);
 }
 /** Dernier contrôle : le sous-schéma de PosterDoc accepte la valeur telle quelle */

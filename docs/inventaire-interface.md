@@ -100,8 +100,14 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 ### Plus de réglages (P)
 
 - [x] Lieux multiples : liste, ajouter un lieu, retirer, renommer (jusqu'à trois) — `m-list`, `btn-add-place`, `places-hint`
+- [x] Groupes de 1ᵉʳ niveau de l'étape Le lieu : Plusieurs lieux, Itinéraire, Ciel du jour J — `fold-places`, `fold-route`, `fold-sky`
+- [x] Groupes de 1ᵉʳ niveau de L'allure : Titre et sous-titre, Lignes du bas — `fold-title-pos`, `fold-foot-pos`
+- [x] Gabarit « Frise » : conseil sous « Plusieurs lieux », case « Numéroter » masquée — `frieze-hint`
+- [x] Modification › Repère : choix du lieu à placer (1 à 6) — `mark-bar`, `mark-seg`
 - [x] Numéroter les lieux (légende sous la carte) — `places.numbered`
 - [x] Relier les lieux par un trait — `places.linkMarkers`
+- [x] Style du trait : forme (droit, en arc), pointillés ou plein, couleur, épaisseur — `link-style`, `linkShape`, `linkDash`, `linkColor`, `link-w`
+- [x] Chronologie : date de chaque lieu, monter / descendre, « Cadrer tous les lieux » — `btn-fit-places`, `.prow`
 - [x] Deux lieux : légendes et lieu édité (voir étape 1 et ci-dessus)
 - [x] Itinéraire : importer un tracé GPX (fichier) — `gpx-in`
 - [x] Itinéraire : Coller le GPX (presse-papiers) et zone de texte — `btn-gpx-paste`, `gpx-text`
@@ -162,11 +168,11 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 - [x] Mise en page : marge (passe-partout) et contour de la forme, avec leur note (Carte + illustration) — `slider-margin`, `ring`, `mix-form-hint`
 - [x] Mention complète des sources sur l'affiche — `style.attribution`
 - [x] Compteur de réglages modifiés (pastille) sur « Plus de réglages » — `chg-*`
-- [x] Mise en page des textes : mises en page prêtes — `text-presets`
+- [x] Titre et sous-titre : mises en page prêtes (en tête du groupe) — `text-presets`
 - [x] Titre et sous-titre : zone (Sur l'illustration / Sur la carte / Toute l'affiche), « Dans le gabarit », position (grille), présentation — `t-zone-seg`, `tLayBtn`, `t-pos-seg`, `t-deco-seg`, `t-deco-note`
 - [x] Lignes du bas : zone, Auto, position (grille), mise en forme, présentation — `f-zone-seg`, `fAutoBtn`, `f-pos-seg`, `f-template-seg`, `f-deco-seg`
 - [x] Polices : catégories, police du titre, police du texte — `font-cats`, `font-title-seg`, `font-seg`
-- [x] Lettres : couleur (pastilles) — `sw-text`
+- [x] Lettres : couleur (pastilles, en bas du groupe Lignes du bas) — `sw-text`
 - [x] Ombre : couleur, contour : couleur, décalage — `sw-shadow`, `sw-outline`, `slider-shadow-off`
 - [x] Plaques : fond, opacité, style du trait, épaisseur, éloignement, couleur — `sw-plate-fill`, `slider-plate-alpha`, `plate-line-seg`, `slider-plate-w`, `slider-plate-gap`, `sw-plate`
 - [x] Fond, transparence et trait des plaques… (raccourci) — `btn-plate-opts`

@@ -12,6 +12,7 @@ import {toast} from '../core/dom.js';
 import {arcShape, decoOf, decoWhy, mapMoved, posOf, textStyle, zoneOf} from '../render/illustration-text.js';
 import {saveState} from '../storage/documents.js';
 import {panelScroll, scheduleOver} from '../view/preview.js';
+import {Fold} from './components/section.js';
 import {Segmented} from './components/segmented.js';
 import {Slider} from './components/slider.js';
 import {applyField} from './field.js';
@@ -36,8 +37,11 @@ function Swatches({id, labelId, list, current, onPick, autoBg, labelPrefix = '',
   </div>;
 }
 
+/** Position d'un bloc, rappelée sur la ligne du groupe replié */
+const posName = (free: unknown, pos: string, auto: boolean) => free ? 'Placé librement' : auto ? 'Dans le gabarit' : `${POS_NAMES[splitPos(pos)[0]]}, ${COL_NAMES[splitPos(pos)[1]]}`;
+
 /** Position, présentation (et mise en forme) d'un bloc : « title » ou « foot » */
-function Block({k}: {k: 'title' | 'foot'}) {
+function Block({k, top, bottom}: {k: 'title' | 'foot'; top?: preact.ComponentChildren; bottom?: preact.ComponentChildren}) {
   const P = posOf(), map = doc.kind === 'map', mix = doc.kind === 'map-illustration', title = k === 'title';
   const vig = mix && doc.illustration.mix.compo === 'vignette', cur = P.deco?.[k] || 'plain', why = decoWhy(k, cur);
   const free = title ? P.free : P.ffree, pos = title ? P.pos : P.fpos, auto = !free && (title ? map && pos === 'auto' : pos === 'auto');
@@ -52,8 +56,9 @@ function Block({k}: {k: 'title' | 'foot'}) {
     : vig && zoneOf('foot') === 'illustration' ? 'Dans la bande de la vignette, la mise en forme reste classique ; une autre pose le bloc sur la carte.' : '') : '';
   const zl = (v: string) => v === 'illustration' && vig ? 'Dans la bande' : v === 'illustration' ? "Sur l'illustration" : v === 'map' ? 'Sur la carte' : "Toute l'affiche";
   const lbl = title ? 'Titre' : 'Lignes du bas', id = title ? 't' : 'f';
-  return <section class="tcard" aria-labelledby={title ? 'hTextPos' : 'hFootPos'}>
-    <h4 id={title ? 'hTextPos' : 'hFootPos'}>{title ? 'Titre et sous-titre' : 'Lignes du bas'}</h4>
+  return <Fold id={title ? 'fold-title-pos' : 'fold-foot-pos'} headId={title ? 'hTextPos' : 'hFootPos'} title={title ? 'Titre et sous-titre' : 'Lignes du bas'}
+    current={posName(free, pos, auto)}><div class="tcard">
+    {top}
     {!title && <p class="hint">Dédicace, noms, date et coordonnées, en un bloc.</p>}
     <Segmented id={id + '-zone-seg'} class="mixonly zseg" label={title ? 'Zone du titre' : 'Zone des lignes du bas'} value={zoneOf(k)} onChange={v => setZone(k, v)}
       options={['illustration', 'map', 'poster'].map(v => ({value: v, label: zl(v)}))} />
@@ -78,7 +83,8 @@ function Block({k}: {k: 'title' | 'foot'}) {
         hidden={d !== 'plain' && ((d === 'arc' && !arcShape()) || (title && map && traitsOf(doc.style.layout).letters))} onClick={() => setDeco(k, d)}>{DECO_NAMES[d]}</button>)}
     </div>
     <p class="hint" id={id + '-deco-note'} aria-live="polite" hidden={!note}>{note}</p>
-  </section>;
+    {bottom}
+  </div></Fold>;
 }
 
 /** Mises en page des textes : prêtes, par bloc, avertissement, couleur des lettres */
@@ -88,20 +94,19 @@ export function TextLayout() {
   useEffect(() => { syncMore(); });   // « Plus de réglages » s'ouvre d'office quand un de ses réglages est actif
   const plates = ['title', 'foot'].some(k => ['cartouche', 'banner', 'label', 'capsule', 'rules'].includes(decoOf(k)));
   return <>
-    <h3 id="h-text-layout">Mise en page</h3>
-    <p class="hint">Sur la carte ou sur une illustration chargée, une plaque (cartouche, bandeau, étiquette, capsule, cachet) garde les lettres lisibles.</p>
-    <div class="chips mb8" id="text-presets" role="group" aria-label="Mises en page prêtes" hidden={!list.length}>
-      {list.map(([name, , apply]) => <button type="button" class="chip" key={name}
-        onClick={() => { update(() => apply(posOf())); wrote(); toast(`Mise en page « ${name} » appliquée · « Annuler » pour revenir`); }}>{name}</button>)}
-    </div>
-    <Block k="title" />
-    <Block k="foot" />
+    <Block k="title" top={<>
+      <p class="hint">Sur la carte ou sur une illustration chargée, une plaque (cartouche, bandeau, étiquette, capsule, cachet) garde les lettres lisibles.</p>
+      <div class="chips mb8" id="text-presets" role="group" aria-label="Mises en page prêtes" hidden={!list.length}>
+        {list.map(([name, , apply]) => <button type="button" class="chip" key={name}
+          onClick={() => { update(() => apply(posOf())); wrote(); toast(`Mise en page « ${name} » appliquée · « Annuler » pour revenir`); }}>{name}</button>)}
+      </div></>} />
+    <Block k="foot" bottom={
+      <div class="swrow"><span id="sw-text-label">Lettres</span>
+        <Swatches id="sw-text" labelId="sw-text-label" list={SW_TEXT} current={T.color} autoBg={R.color || 'transparent'} onPick={v => setTyp('color', v)}
+          custom={{label: 'Autre couleur des lettres', value: R.color, on: !SW_TEXT.some(([x]) => x === T.color), onInput: v => setTyp('color', v)}} /></div>} />
     <div class="row end"><button class="lnk" type="button" id="btn-plate-opts" hidden={!plates}
       onClick={() => { const d = document.getElementById('more-look') as HTMLDetailsElement; d.open = true; panelScroll.to(document.getElementById('h-plate'), 'start', true); }}>Fond, transparence et trait des plaques…</button></div>
     <p class="fitnote" id="text-warn" aria-live="polite">{textWarn.value}</p>
-    <div class="swrow"><span id="sw-text-label">Lettres</span>
-      <Swatches id="sw-text" labelId="sw-text-label" list={SW_TEXT} current={T.color} autoBg={R.color || 'transparent'} onPick={v => setTyp('color', v)}
-        custom={{label: 'Autre couleur des lettres', value: R.color, on: !SW_TEXT.some(([x]) => x === T.color), onInput: v => setTyp('color', v)}} /></div>
   </>;
 }
 

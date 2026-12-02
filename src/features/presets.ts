@@ -46,16 +46,17 @@ function applyAmbiance(k: string){
  *  conservée, jamais inventée ; le type d'affiche n'est jamais changé en silence : s'il diffère du type conseillé, le message le dit. */
 function applyStory(k: string){
   const s=STORIES.find(x=>x[0]===k), a=s && AMBIANCES.find(x=>x[0]===s[4]); if(!s || !a) return;
-  const [,name,ded,names,,kind]=s;
+  const [,name,ded,names,,kind,chrono]=s;
   commitHistory(0);
   const before=cmpSnap();
   update(_s=>(_s.texts.dedication=ded)); update(_s=>(_s.style.typography.show.dedication=true));
   if(!doc.texts.names.trim() || STORIES.some(x=>x[3]===doc.texts.names)){ update(_s=>(_s.texts.names=names)); update(_s=>(_s.style.typography.show.names=true)); }
   if(doc.texts.date.trim()) update(_s=>(_s.style.typography.show.date=true));
   ambianceCore(a[2]);
+  if(chrono){ update(_s=>(_s.places.numbered=true)); update(_s=>(_s.places.linkMarkers=true)); }   // Chronologie (#152) : lieux numérotés et reliés
   noteChange(before,`l'histoire « ${name} »`);
   refreshLook(); commitHistory();
-  toast(`Histoire « ${name} » appliquée${kind && doc.kind!==kind ? ` · type conseillé : ${KIND_LABELS[kind]}` : ''} · « Annuler » pour revenir`);
+  toast(`Histoire « ${name} » appliquée${chrono && !doc.places.markers2.length ? ' · ajoutez vos lieux dans « Le lieu »' : ''}${kind && doc.kind!==kind ? ` · type conseillé : ${KIND_LABELS[kind]}` : ''} · « Annuler » pour revenir`);
 }
 /** Gabarit : met à jour l'état propre à certains gabarits (deux lieux, ciel), puis l'aperçu */
 function setLayout(k: string,quiet?: boolean){

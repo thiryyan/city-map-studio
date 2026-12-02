@@ -18,5 +18,7 @@ export function makeRegistry(defs: readonly LayoutDef[]) {
     qrSlotsOf: (id: string): readonly QrSlot[] => layoutOf(id).qr ?? [],
     needsPlace2: (id: string): boolean => traitsOf(id).family === 'two-places',
     needsSky: (id: string): boolean => traitsOf(id).family === 'sky',
+    /** Gabarit à frise : les lieux de « Plusieurs lieux » en sont le contenu (il ne se propose pas seul : Variantes, Décrire en mots) */
+    needsFrieze: (id: string): boolean => !!traitsOf(id).frieze,
   };
 }

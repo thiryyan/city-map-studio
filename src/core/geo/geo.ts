@@ -57,10 +57,11 @@ function textLine(k: string): string {
   if((doc.style.typography.show as Record<string, boolean>)[k]===false || (ui as {textHide?: Set<string>}).textHide?.has(k)) return '';   // ui.textHide : bloc sorti du gabarit (mode Carte, #75)
   return k==='coords' ? coordText() : ((doc.texts as Record<string, string>)[k]||'').trim();
 }
-/** Légende des lieux numérotés : « 1 Rencontre · 2 Mariage » */
+/** Légende des lieux numérotés : « 1  Rencontre, 2009   ·   2  Mariage, 2014 » (la date, texte libre, suit le nom ; seule, elle suffit) */
 function legendText(): string {
   const ex=doc.places.markers2||[]; if(!doc.places.numbered || !ex.length || doc.kind==='illustration') return '';   // Illustration : ni carte ni repères
-  return [doc.places.markerLabel,...ex.map((p: {label: string})=>p.label)].map((l: string, i: number)=>(l||'').trim()?`${i+1}  ${l.trim()}`:'').filter(Boolean).join('   ·   ');
+  const all=[{label: doc.places.markerLabel, date: doc.places.markerDate}, ...ex];
+  return all.map((p: {label: string, date?: string}, i: number)=>{ const t=[(p.label||'').trim(),(p.date||'').trim()].filter(Boolean).join(', '); return t?`${i+1}  ${t}`:''; }).filter(Boolean).join('   ·   ');
 }
 function placeCoordText(mk: LatLon): string { return doc.style.typography.coordFormat==='dms' ? `${dms(mk.lat,'N','S')}, ${dms(mk.lon,'E','W')}` : `${mk.lat.toFixed(4)}, ${mk.lon.toFixed(4)}`; }
 function coordText(): string {

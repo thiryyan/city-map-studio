@@ -9,6 +9,7 @@ import {IS} from '../core/illustration-state.js';
 import {qrInfo} from '../render/qr-hook.js';
 import {placeQrHit} from './qr-hit.js';
 import {doc, ui} from '../core/doc/state.js';
+import {needsPlace2} from '../content/layouts/index.js';
 // ---------- Lecture et Modification ; « Que déplacer ? » (#82) ----------
 // Lecture (par défaut, mobile et ordinateur) : rien ne bouge sur l'affiche, ni carte, ni illustration, ni textes. Le verrou
 // #shield couvre l'affiche ; le toucher (ou le bouton Modifier de la barre d'actions) ouvre la Modification.
@@ -33,6 +34,8 @@ const editIntent = (() => {
     if(hasText()) a.push('text');
     return a;
   }
+  /** Lieux qu'on peut placer : le repère principal et les lieux de plus (jamais avec le gabarit Deux lieux, ni sans carte) */
+  const placeCount=()=>doc.kind==='illustration' || needsPlace2(doc.style.layout) ? 1 : 1+(doc.places.markers2||[]).length;
   /** Choix par défaut : jamais « Textes » */
   const fallback=(a: string[])=>doc.kind==='illustration' && a.includes('illus') ? 'illus' : a.includes('map') ? 'map' : a.find((v: string)=>v!=='text') || 'map';
   /** Choix de départ : placement en cours, onglet Repère ou Illustration, zone touchée, calque cadré */
@@ -110,20 +113,41 @@ const editIntent = (() => {
     if(bar) app.dataset.intent=ui.intent; else delete app.dataset.intent;
     qrIntent(bar && ui.intent==='qr');
     if(bar && ui.intent==='illus') frame();
-    const s=(bar?'1':'0')+a.join()+ui.intent+hint;
+    const np=bar && ui.intent==='mark' ? placeCount() : 1;   // sélecteur « Quel lieu placer ? » : seulement avec plusieurs lieux
+    const s=(bar?'1':'0')+a.join()+ui.intent+hint+np+':'+ui.placeIdx;
     if(s===sig) return false; sig=s;
     document.querySelectorAll<HTMLElement>('#intent-seg button').forEach(b=>{
       const v=b.dataset.v!, on=a.includes(v), cur=on && v===ui.intent; b.hidden=!on; b.setAttribute('aria-checked',String(cur)); b.tabIndex=cur ? 0 : -1;
     });
     if(bar && $('frame-text').textContent!==hint) $('frame-text').textContent=hint;
+    const hadPlace=!$('mark-bar').hidden;
+    placeSeg(np);
     $('intent-bar').hidden=!bar; shown=!!bar;
-    return was!==bar;
+    return was!==bar || hadPlace!==(np>1);
+  }
+  /** Sélecteur « Quel lieu placer ? » : un bouton par lieu, le lieu en cours de placement enfoncé */
+  function placeSeg(n: number){
+    const bar=$('mark-bar'), seg=$('mark-seg'); bar.hidden=n<2;
+    if(n<2){ seg.textContent=''; return; }
+    while(seg.children.length>n) seg.lastElementChild!.remove();   // boutons réutilisés d'un appel à l'autre : le focus reste sur le bouton touché
+    for(let i=0;i<n;i++){
+      const b=(seg.children[i] as HTMLButtonElement | undefined) ?? seg.appendChild(document.createElement('button')), cur=i===ui.placeIdx;
+      const name=i ? (doc.places.markers2[i-1]?.label||'').trim() : (doc.places.markerLabel||'').trim();
+      b.type='button'; b.dataset.i=String(i); b.setAttribute('role','radio'); b.setAttribute('aria-checked',String(cur)); b.tabIndex=cur ? 0 : -1;
+      b.setAttribute('aria-label',`Lieu ${i+1}${name ? ' : '+name : ''}`); b.title=name || `Lieu ${i+1}`; b.textContent=String(i+1);
+    }
   }
   /** Pour les tests et la console : ouvre la Modification sur un choix */
   function open(v: string){ if(!ui.framing) setFraming(true); if(v && v!==ui.intent) set(v); }
   function init(){
     const seg=$('intent-seg');
     seg.addEventListener('click',e=>{ const b=(e.target as HTMLInputElement).closest('button'); if(b && !b.hidden) set(b.dataset.v!); });
+    const pseg=$('mark-seg');   // choix du lieu à placer : toucher = placer ce lieu ; flèches comme pour les autres choix
+    pseg.addEventListener('click',e=>{ const b=(e.target as HTMLElement).closest('button'); if(b) setPlacing(true,+b.dataset.i!); });
+    pseg.addEventListener('keydown',e=>{
+      const n=pseg.children.length, i=ui.placeIdx, j={ArrowRight:i+1,ArrowDown:i+1,ArrowLeft:i-1,ArrowUp:i-1,Home:0,End:n-1}[e.key]; if(j==null) return;
+      e.preventDefault(); setPlacing(true,(j+n)%n); (pseg.children[(j+n)%n] as HTMLElement | undefined)?.focus();
+    });
     seg.addEventListener('keydown',e=>{   // motif ARIA des boutons radio : flèches, Début, Fin
       const bs=[...seg.querySelectorAll<HTMLElement>('button:not([hidden])')], i=bs.findIndex(x=>x.dataset.v===ui.intent);
       const j={ArrowRight:i+1,ArrowDown:i+1,ArrowLeft:i-1,ArrowUp:i-1,Home:0,End:bs.length-1}[e.key]; if(j==null) return;

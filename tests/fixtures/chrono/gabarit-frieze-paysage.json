@@ -1,0 +1,56 @@
+{
+ "schemaVersion": 2,
+ "style": {
+  "layout": "frieze"
+ },
+ "places": {
+  "markerLabel": "Rencontre",
+  "markerDate": "2009",
+  "markers2": [
+   {
+    "lat": 47.5902,
+    "lon": 1.342,
+    "label": "Mariage",
+    "date": "Juin 2014"
+   },
+   {
+    "lat": 47.5835,
+    "lon": 1.329,
+    "label": "Notre maison à la campagne",
+    "date": "2018"
+   },
+   {
+    "lat": 47.58,
+    "lon": 1.34,
+    "label": "Naissance",
+    "date": "2020"
+   },
+   {
+    "lat": 47.584,
+    "lon": 1.344,
+    "label": "Voyage",
+    "date": "Août 2022"
+   },
+   {
+    "lat": 47.59,
+    "lon": 1.33,
+    "label": "Retour",
+    "date": "2024"
+   }
+  ],
+  "linkMarkers": true,
+  "linkStyle": {
+   "shape": "arc",
+   "dash": false,
+   "color": "marker",
+   "width": 1
+  },
+  "zoom": 13.6
+ },
+ "texts": {
+  "title": "Notre parcours"
+ },
+ "output": {
+  "orientation": "landscape"
+ }
+}

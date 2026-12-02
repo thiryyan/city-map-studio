@@ -39,6 +39,8 @@ const SOUVENIR: Colors = THEMES.souvenir.c;
 const PLACE = {lat: 47.5861, lon: 1.3359};
 
 // ---------- lieux ----------
+/** Lieux de plus que le repère principal : 6 lieux au total (Chronologie, #152 ; 3 auparavant) */
+export const MAX_EXTRA_PLACES = 5;
 const View = v.object({center: LatLon, zoom: num(14, 1, 22), marker: LatLon});
 const RouteSchema = v.object({
   name: str(''),
@@ -49,8 +51,10 @@ const RouteSchema = v.object({
 const places = obj({
   center: latLon(PLACE.lat, PLACE.lon), zoom: num(14, 1, 22), marker: latLon(PLACE.lat, PLACE.lon), markerLabel: str(''),
   place2: v.optional(v.nullable(View), null), active: pick([0, 1] as const, 0),
-  markers2: v.optional(v.pipe(v.array(v.object({lat: LatLon.entries.lat, lon: LatLon.entries.lon, label: str('')})), v.transform(a => a.slice(0, 2))), []),
+  markerDate: str('', 20),   // Chronologie (#152) : date courte du lieu principal (texte libre : « 2009 », « Juin 2014 »)
+  markers2: v.optional(v.pipe(v.array(v.object({lat: LatLon.entries.lat, lon: LatLon.entries.lon, label: str(''), date: str('', 20)})), v.transform(a => a.slice(0, MAX_EXTRA_PLACES))), []),
   numbered: bool(false), linkMarkers: bool(false),
+  linkStyle: obj({shape: pick(E.LINK_SHAPES, 'line'), dash: bool(true), color: pick(E.ROUTE_COLORS, 'marker'), width: num(1, 0.5, 3)}),
   route: v.optional(v.nullable(RouteSchema), null),
   routePrompt: obj({kind: pick(E.ROUTE_KINDS, 'walk'), loop: bool(false),
     off: v.optional(v.pipe(v.array(v.picklist([0, 1, 2])), v.transform(a => [...new Set(a)].sort())), []), extra: str('', 400), lang: pick(E.LANGS, 'fr')}),
@@ -159,8 +163,11 @@ export interface TextStyle { vint: boolean; color: string; shadow: string; outli
 export type Illustration = PosterDoc['illustration'];
 export type Qr = PosterDoc['qr'];
 
-/** Document complet de valeurs par défaut */
-export const defaultDoc = (): PosterDoc => parseLenient(PosterDocSchema, {}) as PosterDoc;
+/** Gabarit d'une nouvelle affiche : « Cadre » (#152). Le schéma garde « souvenir » comme valeur de repli : un document ancien qui ne
+ *  nomme pas son gabarit, un lien ou un fichier existants se lisent comme avant (rien ne change d'aspect). */
+export const NEW_POSTER_LAYOUT = 'classic';
+/** Document complet de valeurs par défaut : celui d'une nouvelle affiche (premier lancement, « Tout réinitialiser ») */
+export const defaultDoc = (): PosterDoc => { const d = parseLenient(PosterDocSchema, {}) as PosterDoc; d.style.layout = NEW_POSTER_LAYOUT; return d; };
 /** Lit un document v2 venu de l'extérieur : chaque champ invalide est corrigé (valeur par défaut) */
 export const normDoc = (input: unknown): PosterDoc => parseLenient(PosterDocSchema, input) as PosterDoc;
 

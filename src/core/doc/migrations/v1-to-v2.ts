@@ -68,7 +68,7 @@ export function v1ToV2(poster: Rec): Rec {
   return {
     schemaVersion: 2,
     kind: tr('mode', s.mode),
-    places: {...pick(s, 'center', 'zoom', 'marker', 'markerLabel', 'place2', 'active', 'markers2', 'numbered', 'linkMarkers', 'route', 'routePrompt'),
+    places: {...pick(s, 'center', 'zoom', 'marker', 'markerLabel', 'place2', 'active', 'markerDate', 'markers2', 'numbered', 'linkMarkers', 'linkStyle', 'route', 'routePrompt'),
       sky: pick(sky, 'when', 'tz')},
     texts: {...obj(s.texts), ...pick(s, 'coordsManual')},
     style: {

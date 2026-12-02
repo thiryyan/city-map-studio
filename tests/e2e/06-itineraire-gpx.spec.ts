@@ -1,5 +1,5 @@
 // Parcours 6 : itinéraire : prompt pour une IA, GPX collé tel que répondu (texte autour, bloc de code), contrôle de vraisemblance, fichier .gpx.
-import {expect, more, openApp, tab, test, useFileEngine} from './support.js';
+import {expect, fold, openApp, tab, test, useFileEngine} from './support.js';
 
 const trk = (pts: [number, number][]) => `<gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1"><wpt lat="${pts[0][0]}" lon="${pts[0][1]}"><name>Départ</name></wpt><trk><trkseg>${pts.map(([a, o]) => `<trkpt lat="${a}" lon="${o}"/>`).join('')}</trkseg></trk></gpx>`;
 const near: [number, number][] = Array.from({length: 40}, (_, i) => [47.5861 + i * 0.0002, 1.3359 + i * 0.0002]);
@@ -9,7 +9,7 @@ test('itinéraire : prompt, GPX collé, contrôles, fichier', async ({page, page
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
   const st = <T,>(expr: string) => page.evaluate(`(()=>{const st=__cms.doc; return ${expr}})()`) as Promise<T>;
-  await tab(page, 'place'); await more(page, 'place');
+  await tab(page, 'place'); await fold(page, 'fold-route');
   await page.locator('#route-ai').evaluate(d => { (d as HTMLDetailsElement).open = true; });
 
   // Prompt : suit la ville, le type de parcours et la langue
@@ -52,15 +52,15 @@ test('itinéraire : prompt, GPX collé, contrôles, fichier', async ({page, page
   await page.locator('#btn-del-route').click();
   await expect.poll(() => st('st.places.route')).toBeNull();
 
-  // Lieux multiples : ajouter, nommer, retirer ; le bouton se désactive à trois lieux
-  await tab(page, 'place'); await more(page, 'place');
+  // Lieux multiples : ajouter, nommer, retirer ; le bouton reste actif sous six lieux (parcours 23)
+  await tab(page, 'place'); await fold(page, 'fold-places');
   const dropPin = () => page.evaluate(() => (window as any).__cms.placeAt(47.59, 1.34));   // l'ajout passe en pose du repère (panneau réduit) : on pose le lieu
   await page.getByRole('button', {name: '+ Ajouter un lieu'}).click(); await dropPin();
   await expect.poll(() => st('st.places.markers2.length')).toBe(1);
   await page.getByLabel('Nom du lieu 2').fill('Mariage');
   await expect.poll(() => st('st.places.markers2[0].label')).toBe('Mariage');
   await page.getByRole('button', {name: '+ Ajouter un lieu'}).click(); await dropPin();
-  await expect(page.getByRole('button', {name: '+ Ajouter un lieu'})).toBeDisabled();
+  await expect(page.getByRole('button', {name: '+ Ajouter un lieu'})).toBeEnabled();
   await page.getByRole('button', {name: 'Retirer le lieu 3'}).click();
   await expect.poll(() => st('st.places.markers2.length')).toBe(1);
   expect(pageErrors).toEqual([]);

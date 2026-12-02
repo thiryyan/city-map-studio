@@ -2,7 +2,7 @@
 import {describe, expect, test} from 'vitest';
 import {parseDoc, SCHEMA_VERSION, toDoc} from '../../src/core/doc/poster-doc.js';
 import {DEFAULT_DOC} from '../../src/core/doc/schema.js';
-import {D} from './support.js';
+import {D, FALLBACK_DOC} from './support.js';
 
 describe('toDoc / parseDoc (version 2)', () => {
   test('toDoc : document de la version courante, copie indépendante', () => {
@@ -32,7 +32,7 @@ describe('versions antérieures', () => {
     expect(s.style.effects.glow).toBe(true); expect(s.style.focusRadius).toBe(40); expect(s.style.ornaments.scale).toBe(true);
     expect(s.style.typography.coordFormat).toBe('dms'); expect((s as Record<string, unknown>).engine).toBeUndefined();
   });
-  test('document par défaut v1 → les valeurs par défaut v2', () => { expect(parseDoc({schemaVersion: 1, poster: {}})).toEqual(DEFAULT_DOC); });
+  test('document par défaut v1 → les valeurs par défaut v2', () => { expect(parseDoc({schemaVersion: 1, poster: {}})).toEqual(FALLBACK_DOC()); });
 });
 
 describe('refus', () => {

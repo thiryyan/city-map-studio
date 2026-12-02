@@ -52,10 +52,10 @@ const changesPanel = (() => {
       s.style.markerSize!==D.style.markerSize && 'taille '+pct(s.style.markerSize), s.style.markerOpacity!==D.style.markerOpacity && 'opacité '+pct(s.style.markerOpacity*100),
       !!s.places.markerLabel && 'nom du lieu'],
       reset:o=>{ copy(o.style,['markerStyle','markerFill','markerSize','markerOpacity'],D.style); copy(o.places,['markerLabel'],D.places); }},
-    {id:'places', tab:'place', at:'h-places', sec:['more-place'], name:'Plusieurs lieux', on:s=>!needsPlace2(s.style.layout), items:s=>[
+    {id:'places', tab:'place', at:'h-places', sec:['fold-places'], name:'Plusieurs lieux', on:s=>!needsPlace2(s.style.layout), items:s=>[
       s.places.markers2.length>0 && (s.places.markers2.length+1)+' lieux', s.places.numbered && 'numérotés', s.places.linkMarkers && 'reliés'],
-      reset:o=>copy(o.places,['markers2','numbered','linkMarkers'],D.places)},
-    {id:'route', tab:'place', at:'h-route', sec:['more-place'], name:'Itinéraire', items:s=>[
+      reset:o=>copy(o.places,['markerDate','markers2','numbered','linkMarkers','linkStyle'],D.places)},
+    {id:'route', tab:'place', at:'h-route', sec:['fold-route'], name:'Itinéraire', items:s=>[
       !!s.places.route && ('GPX actif'+(s.places.route.name?` « ${s.places.route.name} »`:'')+(s.places.route.show===false?' (masqué)':'')),
       !same(s.style.routeStyle,D.style.routeStyle) && 'style du tracé'],
       reset:o=>{ copy(o.places,['route'],D.places); copy(o.style,['routeStyle'],D.style); }},
@@ -80,7 +80,7 @@ const changesPanel = (() => {
     {id:'textFx', tab:'look', at:'h-text-fx', sec:['more-look'], name:'Ombre et contour', items:s=>[
       s.style.typography.illusText.shadow!==D.style.typography.illusText.shadow && 'ombre', s.style.typography.illusText.outline!==D.style.typography.illusText.outline && 'contour', s.style.typography.illusText.off!==D.style.typography.illusText.off && 'décalage de l\'ombre'],
       reset:o=>copy(o.style.typography.illusText,['shadow','outline','off'],D.style.typography.illusText)},
-    {id:'textPos', tab:'look', at:'hTextPos', sec:['more-look'], name:'Positions des textes', items:s=>{ const p=tpos(s), d=dpos(s); return [
+    {id:'textPos', tab:'look', at:'hTextPos', sec:['fold-title-pos','fold-foot-pos'], name:'Positions des textes', items:s=>{ const p=tpos(s), d=dpos(s); return [
       (p.free || p.pos!==d.pos) && (p.free ? 'titre placé à la main' : 'titre déplacé'),
       (p.ffree || p.fpos!==d.fpos) && (p.ffree ? 'lignes du bas placées à la main' : 'lignes du bas déplacées'),
       !!p.zone && !same(p.zone,d.zone) && 'textes posés sur la carte ou sur toute l\'affiche',   // Carte + illustration (#86)
@@ -114,7 +114,7 @@ const changesPanel = (() => {
       reset:o=>{ for(const k of FX) o.style.effects[k]=D.style.effects[k]; o.style.focusRadius=D.style.focusRadius; }},
     {id:'orn', tab:'look', at:'h-orn', on:onMap, sec:['more-look'], name:'Ornements', items:s=>keysOf(D.style.ornaments).map(k=>s.style.ornaments[k]!==D.style.ornaments[k] && lab('style.ornaments.'+k)),
       reset:o=>copy(o.style,['ornaments'],D.style)},
-    {id:'sky', tab:'place', at:'h-sky', on:s=>onMap(s) && needsSky(s.style.layout), sec:['more-place'], name:'Ciel du jour J', items:s=>[
+    {id:'sky', tab:'place', at:'h-sky', on:s=>onMap(s) && needsSky(s.style.layout), sec:['fold-sky'], name:'Ciel du jour J', items:s=>[
       !!s.places.sky.when && 'ciel du '+fmtWhen(s.places.sky.when), s.places.sky.tz!=='auto' && 'fuseau choisi',
       (['lines','grid','moon','planets','milky'] as const).some(k=>s.style.sky[k]!==D.style.sky[k]) && 'options du ciel'],
       reset:o=>{ copy(o.style,['sky'],D.style); copy(o.places,['sky'],D.places); }},

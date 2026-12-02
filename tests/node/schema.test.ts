@@ -5,6 +5,7 @@ import {parseLenient} from '../../src/core/doc/lenient.js';
 import {PosterDocSchema} from '../../src/core/doc/schema.js';
 import {getPath, setPath} from '../../src/core/path.js';
 
+import {FALLBACK_DOC} from './support.js';
 const N = (o: unknown) => normDoc(o);
 
 describe('chemins', () => {
@@ -17,7 +18,7 @@ describe('chemins', () => {
 
 describe('valeurs par défaut', () => {
   test('document vide, nul ou invalide : toutes les valeurs par défaut', () => {
-    for (const x of [{}, null, 'x', 12, []]) expect(N(x)).toEqual(DEFAULT_DOC);
+    for (const x of [{}, null, 'x', 12, []]) expect(N(x)).toEqual(FALLBACK_DOC());
   });
   test('le document par défaut est complet et versionné', () => {
     const d = defaultDoc();
@@ -37,7 +38,7 @@ describe('correction champ par champ', () => {
     const s = N({places: {zoom: 999, center: {lat: 1, lon: 2}}, style: {margin: -5, layout: 'inconnu', theme: 'x', texture: 'bois', stroke: 2}, output: {format: 'A0', orientation: 'diagonal', fileType: 'gif'}});
     expect(s.places.zoom).toBe(DEFAULT_DOC.places.zoom); expect(s.places.center).toEqual({lat: 1, lon: 2});
     expect(s.style.margin).toBe(DEFAULT_DOC.style.margin); expect(s.style.stroke).toBe(2);
-    expect(s.style.layout).toBe(DEFAULT_DOC.style.layout); expect(s.style.texture).toBe(DEFAULT_DOC.style.texture); expect(s.style.theme).toBe('souvenir');
+    expect(s.style.layout).toBe('souvenir');   // repli du schéma : un document qui ne nomme pas son gabarit se lit comme avant expect(s.style.texture).toBe(DEFAULT_DOC.style.texture); expect(s.style.theme).toBe('souvenir');
     expect(s.output).toEqual(DEFAULT_DOC.output);
   });
   test('un champ de mauvais type : défaut ; une couleur invalide : défaut de cette couleur seulement', () => {
@@ -96,5 +97,5 @@ describe('parseLenient', () => {
     parseLenient(PosterDocSchema, {places: {zoom: 'x'}, style: {theme: 'zzz'}}, log);
     expect(log.mock.calls.map(c => c[0])).toEqual(['places.zoom', 'style.theme']);
   });
-  test('une erreur à la racine donne un document par défaut', () => { expect(parseLenient(PosterDocSchema, 'x', () => {})).toEqual(DEFAULT_DOC); });
+  test('une erreur à la racine donne un document par défaut', () => { expect(parseLenient(PosterDocSchema, 'x', () => {})).toEqual(FALLBACK_DOC()); });
 });
