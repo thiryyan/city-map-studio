@@ -7,7 +7,7 @@ import {useEffect, useRef} from 'preact/hooks';
 import {readMore, writeMore} from '../more-memory.js';
 import {moreCounts} from '../state.js';
 import {MoreBadge} from '../conflict-badges.js';
-import type {StepId} from '../../content/settings.js';
+import type {StepId} from '../../content/settings-sections.js';
 
 export function Section({id, title, hint, children}: {id?: string; title: string; hint?: string; children?: ComponentChildren}) {
   return <section class="block" aria-labelledby={id ? `${id}-title` : undefined}>

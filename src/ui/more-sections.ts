@@ -6,14 +6,12 @@ import {DEFAULT_DOC} from '../core/doc/schema.js';
 import {doc} from '../core/doc/state.js';
 import {on} from '../core/events.js';
 import {readMore, writeMore} from './more-memory.js';
-import {BASE_SETTINGS, SECTIONS} from '../content/settings.js';
+import {WATCHED} from '../content/settings-index.js';
 import {getPath} from '../core/path.js';
 
 type Rec = Record<string, unknown>;
 const J = JSON.stringify;
 
-/** Réglages de « Plus de réglages » d'une étape, lus dans le registre (src/content/settings.ts, #166) ; `watch: false` : écart sans ouverture d'office */
-const watched = (step: string) => BASE_SETTINGS.filter(s => s.step === step && SECTIONS[s.section]?.more && s.field && s.watch !== false).map(s => s.field!);
 /** Écarts que le registre ne décrit pas champ par champ : ordre des lignes, polices hors duo, ombre, contour et plaques du texte illustré */
 const EXTRA: Record<string, () => boolean> = {
   story: () => !!doc.style.typography.lineOrder,
@@ -25,7 +23,7 @@ const EXTRA: Record<string, () => boolean> = {
 };
 /** Un réglage de la section de l'étape diffère du défaut */
 const ACTIVE: Record<string, () => boolean> = Object.fromEntries((['story', 'look', 'object'] as const).map(step => {
-  const fields = watched(step);
+  const fields = WATCHED[step] ?? [];   // index produit depuis le registre (settings-index.ts, #166)
   return [step, () => fields.some(f => J(getPath(doc, f) ?? '') !== J(getPath(DEFAULT_DOC, f) ?? '')) || !!EXTRA[step]?.()];
 }));
 

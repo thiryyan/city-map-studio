@@ -2,16 +2,17 @@
  * Partagé par les badges d'incompatibilité (src/ui/conflict-badges.tsx) et la palette de commandes (src/ui/command-palette.tsx) :
  * l'étape s'affiche, les sections repliées qui contiennent le réglage s'ouvrent, le panneau défile jusqu'à lui, le focus s'y pose
  * et un contour bref le signale (même effet que l'inspecteur sur l'affiche). */
-import {selectorOf, settingById, type Setting} from '../content/settings.js';
+import type {Setting} from '../content/settings.js';
+import type {StepId} from '../content/settings-sections.js';
 import {ui} from '../core/doc/state.js';
 import {panelScroll} from '../view/preview.js';
 import {openMoreAround} from './more-sections.js';
 import {showTab} from './panel.js';
 import {isSheet, setFraming, setSheet} from './sheet.js';
 
-/** Élément du panneau qui porte le réglage, ou null (section absente dans ce contexte) */
-export function elementOf(s: Setting): HTMLElement | null {
-  const sel = selectorOf(s); if (!sel) return null;
+/** Élément du panneau qui porte le réglage (`sel`, sinon `[data-k="champ"]`), ou null (section absente dans ce contexte) */
+export function elementOf(s: Pick<Setting, 'step' | 'sel' | 'field'>): HTMLElement | null {
+  const sel = s.sel ?? (s.field ? `[data-k="${s.field}"]` : undefined); if (!sel) return null;
   const root = s.step ? document.getElementById('tab-' + s.step) : document;
   return root?.querySelector<HTMLElement>(sel) ?? null;
 }
@@ -23,9 +24,10 @@ export function flashField(el: HTMLElement): void {
   setTimeout(() => box.classList.remove('field-flash'), 1200);
 }
 
-/** Affiche l'étape et le réglage, lui donne le focus ; rend false s'il n'est pas dans le panneau (barre d'actions, commande) */
-export function goToSetting(s: Setting | string): boolean {
-  const set = typeof s === 'string' ? settingById(s) : s; if (!set?.step) return false;
+/** Affiche l'étape et le réglage, lui donne le focus ; rend false s'il n'est pas dans le panneau (barre d'actions, commande).
+ *  Ne lit pas le registre complet (chargé avec la palette) : l'entrée suffit, ou {step, field} pour un badge. */
+export function goToSetting(set: {step?: StepId; sel?: string; field?: string}): boolean {
+  if (!set.step) return false;
   if (ui.framing) setFraming(false);   // quitter la Modification libère le panneau
   showTab(set.step);
   const el = elementOf(set); if (!el) return false;

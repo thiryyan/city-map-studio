@@ -39,6 +39,14 @@ describe('budgets de poids (28/11/2026 ; #139, décision Q2 du 30/11/2026 : budg
     expect(start.reduce((s, f) => s + read(f).length / KO, 0), 'page + script + feuille bruts (Ko)').toBeLessThanOrEqual(700);   // 600 → 700 (#166, D5) ; 520 → 600 (#153, valeur relevée par le propriétaire) ; lot 3 (#127) : Variantes, Express, Séries ; relevé à 460 au lot 2 (décision du 29/11), 520 confirmé le 30/11/2026 (#139, Q2)
     expect(walk('.').reduce((s, f) => s + statSync(join(ROOT, f)).size, 0) / KO).toBeLessThanOrEqual(3000);   // 2 680 → 3 000 (#166, D5 : morceaux à la demande des trois lots de l'Horizon 5 ; 2 676 Ko mesurés à la 2.3.0) ; 2 650 → 2 680 (#142) : « Décrire en mots » chargé à la demande (règles, prompt, lecture, panneau : un morceau de 22 Ko bruts, 9 Ko compressés) ; le démarrage ne gagne que l'hôte de la section. 2 600 → 2 650 (#141) : code QR chargé à la demande (encodeur, dessin, section) et copie de l'encodeur dans le Worker d'export (≈ +25 Ko) ; le démarrage ne bouge pas
   });
+  test('palette de commandes chargée à la demande (#166, D4) : hors du démarrage, un morceau de 6 Ko compressés au plus', () => {
+    const MARK = 'Commandes récentes', start = startupJs().map(f => read(f).toString('utf8')).join('\n');
+    expect(start, 'démarrage').not.toContain(MARK);
+    const chunk = lazyJs().filter(f => read(f).toString('utf8').includes(MARK));
+    expect(chunk, 'morceau de la palette').toHaveLength(1);
+    const gz = gzipSync(read(chunk[0]), {level: 9}).length / KO;
+    expect(gz, `${chunk[0]} : ${gz.toFixed(1)} Ko compressés`).toBeLessThanOrEqual(6);
+  });
   test('section Illustration chargée à la demande (#139) : hors du démarrage, présente dans un morceau séparé', () => {
     const text = (fs: string[]) => fs.map(f => read(f).toString('utf8')).join('\n'), MARK = 'Moment de la journée';
     expect(text(startupJs()), 'démarrage').not.toContain(MARK);

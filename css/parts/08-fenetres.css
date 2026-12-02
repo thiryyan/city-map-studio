@@ -35,3 +35,30 @@ body:has(#app.clean) #toast{left:50%}
 #mockup .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;max-width:560px;width:100%;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
 #mock-cv{display:block;max-width:100%;max-height:56dvh;width:auto;height:auto;align-self:center;border-radius:8px}
 #mockup .row .btn{flex:1}
+
+/* Palette de commandes (#166) : boîte en haut sur ordinateur ; plein écran sur téléphone (champ en haut, clavier ouvert, résultats entre les deux) */
+dialog.cmdk{align-items:flex-start;padding:10vh 16px 16px}
+.cmdk-box{width:100%;max-width:560px;max-height:100%;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 12px 40px #000a;overflow:hidden}
+.cmdk-head{display:flex;align-items:center;gap:4px;padding:8px;border-bottom:1px solid var(--line)}
+.cmdk-head input{flex:1;min-width:0;min-height:48px;font-size:1rem;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:0 12px}
+.cmdk-x{flex:none;width:48px;height:48px;background:none;border:0;color:var(--mut);font-size:1.125rem;cursor:pointer}
+#cmdk-root{overflow-y:auto;overscroll-behavior:contain;padding:6px 0}
+#cmdk-list{list-style:none;margin:0;padding:0 6px}
+.cmdk-o{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;border-radius:10px;cursor:pointer}
+.cmdk-o.on{background:var(--panel2);box-shadow:inset 3px 0 0 var(--acc)}
+.cmdk-o[aria-disabled=true]{opacity:.55}
+.cmdk-l{flex:1;min-width:0}
+.cmdk-l small{display:block;color:var(--mut);font-size:.8125rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmdk-s{flex:none;width:22px;height:22px;border:2px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#1b1406}
+.cmdk-s.on{background:var(--acc);border-color:var(--acc)}
+.cmdk-v{flex:none;max-width:40%;color:var(--mut);font-size:.875rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmdk-h{margin:4px 16px;color:var(--mut);font-size:.8125rem}
+.cmdk-empty{margin:12px 16px;color:var(--mut)}
+#cmdk-list.chips-list{display:flex;flex-wrap:wrap;gap:8px;padding:4px 12px}
+#cmdk-list.chips-list .cmdk-o{flex:none;max-width:100%;border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+#cmdk-list.chips-list .cmdk-l small,#cmdk-list.chips-list .cmdk-v{display:none}
+@media (max-width:699px){
+  dialog.cmdk{padding:0}
+  .cmdk-box{max-width:none;height:100%;border:0;border-radius:0}
+  #cmdk-root{flex:1}
+}

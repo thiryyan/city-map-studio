@@ -16,11 +16,11 @@ import {showTab} from './panel.js';
 import {panelScroll} from '../view/preview.js';
 import {openMoreAround} from './more-sections.js';
 import type {StepId} from './state.js';
-import {BASE_SETTINGS, selectorOf} from '../content/settings.js';
+import {JOURNAL_TARGETS} from '../content/settings-index.js';
 
-/** Où se règle chaque section du journal : étape, champ qui prend le focus (sélecteur). Déduit du registre des réglages (src/content/settings.ts, #166) */
-export const TARGETS: Record<string, {step: StepId; focus: string}> = Object.fromEntries(BASE_SETTINGS.filter(s => s.journal && s.step)
-  .map(s => [s.journal!, {step: s.step!, focus: selectorOf(s)!}]));
+/** Où se règle chaque section du journal : étape, champ qui prend le focus (sélecteur). Index produit depuis le registre des réglages
+ *  (src/content/settings.ts → settings-index.ts, `npm run registre`, #166) */
+export const TARGETS: Record<string, {step: StepId; focus: string}> = JOURNAL_TARGETS;
 
 /** Ouvre l'étape et la section qui règlent l'élément, et lui donne le focus */
 export function inspect(e: JournalEntry): boolean {

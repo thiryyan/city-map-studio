@@ -240,11 +240,11 @@ Les commandes existent toutes ; ces écarts de **place** par rapport au tableau 
 
 ## 10. Registre des réglages (Horizon 5, lot 1, #166)
 
-Depuis la 2.4.0, chaque réglage et chaque commande du panneau a une entrée dans le registre `src/content/settings.ts` (décision D8). La palette de commandes, les badges d'incompatibilité, l'inspecteur et l'ouverture d'office de « Plus de réglages » en sont déduits. Le tableau ci-dessous est **produit** depuis le registre par `npm run inventaire` : ne pas le modifier à la main. `tests/node/inventaire.test.ts` échoue s'il n'est pas à jour, et le parcours 24 (`tests/e2e/24-registre-des-reglages.spec.ts`) échoue si une entrée n'a pas d'élément dans le panneau ou si un champ `data-k` du panneau n'a pas d'entrée.
+Depuis la 2.4.0, chaque réglage et chaque commande du panneau a une entrée dans le registre `src/content/settings.ts` (décision D8). La palette de commandes, les badges d'incompatibilité, l'inspecteur et l'ouverture d'office de « Plus de réglages » en sont déduits. Le tableau ci-dessous est **produit** depuis le registre par `npm run registre` : ne pas le modifier à la main. `tests/node/inventaire.test.ts` échoue s'il n'est pas à jour, et le parcours 24 (`tests/e2e/24-registre-des-reglages.spec.ts`) échoue si une entrée n'a pas d'élément dans le panneau ou si un champ `data-k` du panneau n'a pas d'entrée.
 
 Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **champ** (texte), **commande**, **accès** (mène au contrôle du panneau). Contexte : `kind:` type d'affiche où le réglage a un objet, `layout:` gabarit.
 
-<!-- registre:début (npm run inventaire) -->
+<!-- registre:début (npm run registre) -->
 
 175 entrées, dont 65 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
 

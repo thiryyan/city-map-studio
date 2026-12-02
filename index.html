@@ -145,6 +145,12 @@
 <div id="busy" role="status" aria-live="polite"><div class="spin" aria-hidden="true"></div><div id="busy-text">Génération de l'affiche…</div></div>
 <dialog class="modal express" id="express" aria-labelledby="express-title"><div class="box" id="express-root"></div></dialog>
 <dialog class="modal" id="mockup" aria-label="Aperçu au mur"><div class="box" id="mockup-root"></div></dialog>
+<!-- Palette de commandes (#166) : coquille au démarrage (src/ui/palette-host.tsx), liste chargée à la demande (src/ui/command-palette.tsx) -->
+<dialog class="modal cmdk" id="cmdk" aria-label="Rechercher un réglage"><div class="cmdk-box">
+  <div class="cmdk-head"><input id="cmdk-q" type="search" role="combobox" aria-label="Rechercher un réglage" aria-autocomplete="list" aria-expanded="false" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Rechercher un réglage…" /><button type="button" class="cmdk-x" id="cmdk-close" aria-label="Fermer la recherche">✕</button></div>
+  <div id="cmdk-root"></div>
+  <p class="sr-only" id="cmdk-live" aria-live="polite"></p>
+</div></dialog>
 
 <!-- Application : module ES (src/app/main.ts), réuni en un script par le build (scripts/build.mjs) ; site servi en http(s), GitHub Pages compris -->
 <script type="module" src="src/app/main.ts"></script>

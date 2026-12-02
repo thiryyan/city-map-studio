@@ -14,6 +14,8 @@ export interface Conflict {
   id: string;
   /** Section du registre qui le contient */
   section: string;
+  /** Champ du document du réglage (= data-k de l'élément du panneau) : cible du badge */
+  field: string;
   level: ConflictLevel;
   message: string;
   fix: ConflictFix;
@@ -30,15 +32,15 @@ export function conflicts(doc: ConflictInput): Conflict[] {
   const {effects: fx, layers: ly, colors} = doc.style, out: Conflict[] = [];
   const showBuildings = {label: 'Afficher les bâtiments', field: 'style.layers.buildings', value: true};
   if (fx.outline && !ly.buildings)
-    out.push({id: 'look.effects.outline', section: 'look.effects', level: 'off', message: 'Sans effet : le calque « Bâtiments » est masqué.', fix: showBuildings});
+    out.push({id: 'look.effects.outline', field: 'style.effects.outline', section: 'look.effects', level: 'off', message: 'Sans effet : le calque « Bâtiments » est masqué.', fix: showBuildings});
   if (fx.glow && lum(colors.paper) >= LIGHT_PAPER)
-    out.push({id: 'look.effects.glow', section: 'look.effects', level: 'faint', message: 'Peu visible sur ce fond clair : la lueur est pensée pour les thèmes sombres.', fix: {label: 'Voir les thèmes sombres', cmd: 'themes:dark'}});
+    out.push({id: 'look.effects.glow', field: 'style.effects.glow', section: 'look.effects', level: 'faint', message: 'Peu visible sur ce fond clair : la lueur est pensée pour les thèmes sombres.', fix: {label: 'Voir les thèmes sombres', cmd: 'themes:dark'}});
   if (fx.dots && !ly.buildings)
-    out.push({id: 'look.effects.dots', section: 'look.effects', level: 'off', message: 'Sans effet : le calque « Bâtiments » est masqué.', fix: showBuildings});
+    out.push({id: 'look.effects.dots', field: 'style.effects.dots', section: 'look.effects', level: 'off', message: 'Sans effet : le calque « Bâtiments » est masqué.', fix: showBuildings});
   else if (fx.dots && fx.outline)
-    out.push({id: 'look.effects.dots', section: 'look.effects', level: 'off', message: "Sans effet avec « Bâtiments en contour », qui l'emporte.", fix: {label: 'Retirer le contour', field: 'style.effects.outline', value: false}});
+    out.push({id: 'look.effects.dots', field: 'style.effects.dots', section: 'look.effects', level: 'off', message: "Sans effet avec « Bâtiments en contour », qui l'emporte.", fix: {label: 'Retirer le contour', field: 'style.effects.outline', value: false}});
   if (fx.parkHatch && !ly.parks)
-    out.push({id: 'look.effects.parkHatch', section: 'look.effects', level: 'off', message: 'Sans effet : le calque « Parcs et espaces verts » est masqué.', fix: {label: 'Afficher les parcs', field: 'style.layers.parks', value: true}});
+    out.push({id: 'look.effects.parkHatch', field: 'style.effects.parkHatch', section: 'look.effects', level: 'off', message: 'Sans effet : le calque « Parcs et espaces verts » est masqué.', fix: {label: 'Afficher les parcs', field: 'style.layers.parks', value: true}});
   return out;
 }
 

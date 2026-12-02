@@ -10,21 +10,21 @@ const STEPS = ['story', 'place', 'look', 'object'] as const;
 test('registre ↔ panneau : chaque entrée a son élément, chaque data-k a son entrée', async ({page, pageErrors}) => {
   test.setTimeout(120_000);
   await openApp(page, {consent: true, welcomed: true});
-  const found = new Set<string>(), missingEntry = new Set<string>(), registry = await page.evaluate(() => (window as any).__cms.settings().map((s: any) => s.id)) as string[];
+  const found = new Set<string>(), missingEntry = new Set<string>(), registry = await page.evaluate(async () => (await (window as any).__cms.registry()).settings().map((s: any) => s.id)) as string[];
   for (const kind of KINDS) {
     await page.evaluate(k => (window as any).__cms.setKind(k), kind);
     for (const step of STEPS) {
       await page.evaluate(s => (window as any).__cms.showTab(s), step);
       if (step === 'look' && kind !== 'map') await page.waitForSelector('#illustration-section', {timeout: 15_000});
-      const r = await page.evaluate(({step, kind}) => {
-        const c = (window as any).__cms, pane = document.getElementById('tab-' + step)!;
+      const r = await page.evaluate(async ({step, kind}) => {
+        const c = (window as any).__cms, R = await c.registry(), pane = document.getElementById('tab-' + step)!;
         pane.querySelectorAll('details').forEach(d => { (d as HTMLDetailsElement).open = true; });
         const ok: string[] = [];
-        for (const s of c.settings()) {
-          if (s.step !== step || c.inapplicable(s, {kind, layout: c.doc.style.layout})) continue;
-          const sel = c.selectorOf(s); if (sel && pane.querySelector(sel)) ok.push(s.id);
+        for (const s of R.settings()) {
+          if (s.step !== step || R.inapplicable(s, {kind, layout: c.doc.style.layout})) continue;
+          const sel = R.selectorOf(s); if (sel && pane.querySelector(sel)) ok.push(s.id);
         }
-        const fields = new Set(c.settings().map((s: any) => s.field).filter(Boolean));
+        const fields = new Set(R.settings().map((s: any) => s.field).filter(Boolean));
         const keys = [...pane.querySelectorAll<HTMLElement>('input[data-k], select[data-k], textarea[data-k]')].map(e => e.dataset.k!).filter(k => !fields.has(k));
         return {ok, keys};
       }, {step, kind});

@@ -5,7 +5,7 @@
  * Toucher le badge ouvre la section et mène au réglage concerné (src/ui/settings-nav.ts). */
 import {computed, signal} from '@preact/signals';
 import {render} from 'preact';
-import {SECTIONS, type StepId} from '../content/settings.js';
+import {SECTIONS, type StepId} from '../content/settings-sections.js';
 import {badgeLabel, conflicts, type Conflict} from '../core/conflicts.js';
 import {doc} from '../core/doc/state.js';
 import {parts, revision} from '../core/doc/store.js';
@@ -30,7 +30,7 @@ export function labelOf(list: Conflict[]): string {
 /** Le badge : n'est pas un bouton (il vit dans un résumé ou un onglet, déjà actionnables) ; un toucher mène au premier réglage en cause */
 export function Badge({list}: {list: Conflict[]}) {
   if (!list.length) return null;
-  const go = (e: Event) => { e.preventDefault(); e.stopPropagation(); goToSetting(list[0].id); };
+  const go = (e: Event) => { e.preventDefault(); e.stopPropagation(); goToSetting({step: SECTIONS[list[0].section]?.step, field: list[0].field}); };
   return <span class={'cbadge' + (list.every(c => c.level === 'faint') ? ' faint' : '')} role="img" aria-label={labelOf(list)} title={labelOf(list)} onClick={go}>
     <span aria-hidden="true">⚠ {list.length}</span>
   </span>;

@@ -3,11 +3,16 @@
  * document ils écrivent, de quel type ils sont, quand ils sont sans objet. La palette de commandes, les badges d'incompatibilité,
  * l'inspecteur (TARGETS), l'ouverture d'office des sections (ACTIVE) et l'inventaire de l'interface (docs/inventaire-interface.md) en
  * sont déduits. Données pures (couche content) : aucun import hors de content/.
- * Ajouter un réglage au panneau : une entrée ici (le parcours 24 échoue sinon), puis `npm run inventaire`. */
+ * Chargé à la demande (palette de commandes) : le démarrage ne lit que les sections (settings-sections.ts) et l'index produit depuis ce
+ * registre (settings-index.ts : cibles de l'inspecteur, champs qui ouvrent « Plus de réglages »).
+ * Ajouter un réglage au panneau : une entrée ici (le parcours 24 échoue sinon), puis `npm run registre`. */
 import {AMBIANCES, DUOS, MARKERS, TEXTURES, THEMES} from './config.js';
 import {LAYOUT_LIST} from './layouts/index.js';
+import {SECTIONS, STEP_LABELS, type StepId} from './settings-sections.js';
 
-export type StepId = 'story' | 'place' | 'look' | 'object';
+export {SECTIONS, STEP_LABELS};
+export type {SectionDef, StepId} from './settings-sections.js';
+
 /** toggle : case ; choice : une valeur parmi d'autres ; range : curseur ; text : champ ; action : commande ; navigate : mène au panneau */
 export type SettingKind = 'toggle' | 'choice' | 'range' | 'text' | 'action' | 'navigate';
 
@@ -37,53 +42,6 @@ export interface Setting {
   /** false : un écart au défaut n'ouvre pas d'office « Plus de réglages » (valeur posée par le gabarit ou l'ambiance) */
   watch?: false;
 }
-
-export interface SectionDef {
-  label: string;
-  step?: StepId;
-  /** Dans « Plus de réglages » de l'étape */
-  more?: boolean;
-  /** Groupe replié qui contient la section (chemin affiché par la palette) */
-  group?: string;
-}
-
-export const STEP_LABELS: Record<StepId, string> = {story: 'L’histoire', place: 'Le lieu', look: 'L’allure', object: 'L’objet'};
-
-export const SECTIONS: Record<string, SectionDef> = {
-  'bar': {label: 'Barre d’actions'},
-  'story.kind': {label: 'Type d’affiche', step: 'story'},
-  'story.stories': {label: 'Histoires', step: 'story', group: 'Histoires'},
-  'story.texts': {label: 'Vos textes', step: 'story', group: 'Vos textes'},
-  'story.sizes': {label: 'Tailles des textes', step: 'story', more: true},
-  'story.order': {label: 'Ordre des lignes', step: 'story', more: true},
-  'story.coords': {label: 'Coordonnées', step: 'story', more: true},
-  'story.labels': {label: 'Légendes des deux lieux', step: 'story'},
-  'story.sound': {label: 'Son et souvenir', step: 'story', group: 'Son et souvenir'},
-  'place.search': {label: 'Villes et cadrage', step: 'place'},
-  'place.marker': {label: 'Lieu de rencontre', step: 'place'},
-  'place.markerStyle': {label: 'Style du repère', step: 'place', group: 'Style du repère'},
-  'place.places': {label: 'Plusieurs lieux', step: 'place', group: 'Plusieurs lieux'},
-  'place.route': {label: 'Itinéraire', step: 'place', group: 'Itinéraire'},
-  'place.sky': {label: 'Ciel du jour J', step: 'place', group: 'Ciel du jour J'},
-  'look.ambiances': {label: 'Ambiances', step: 'look', group: 'Ambiances'},
-  'look.theme': {label: 'Thème', step: 'look', group: 'Réglages de l’allure'},
-  'look.layout': {label: 'Gabarit', step: 'look', group: 'Réglages de l’allure'},
-  'look.fonts': {label: 'Polices', step: 'look', group: 'Réglages de l’allure'},
-  'look.paper': {label: 'Papier', step: 'look', more: true},
-  'look.form': {label: 'Mise en page', step: 'look', more: true},
-  'look.trace': {label: 'Tracé', step: 'look', more: true},
-  'look.effects': {label: 'Effets', step: 'look', more: true},
-  'look.focus': {label: 'Autour du repère', step: 'look', more: true},
-  'look.ornaments': {label: 'Ornements', step: 'look', more: true},
-  'look.layers': {label: 'Calques', step: 'look', more: true},
-  'look.sources': {label: 'Mention des sources', step: 'look', more: true},
-  'look.plates': {label: 'Plaques', step: 'look', more: true},
-  'look.illustration': {label: 'Illustration', step: 'look'},
-  'look.titlePos': {label: 'Titre et sous-titre', step: 'look', group: 'Titre et sous-titre'},
-  'object.export': {label: 'Exporter', step: 'object'},
-  'object.share': {label: 'Partager', step: 'object', more: true},
-  'object.files': {label: 'Fichiers', step: 'object', more: true},
-};
 
 const MAP = 'kind:map|map-illustration', ILLUS = 'kind:illustration|map-illustration';
 const t = (id: string, section: string, field: string, label: string, keywords?: string[], when?: string): Setting => ({id, section, field, label, kind: 'toggle', ...(keywords && {keywords}), ...(when && {when})});

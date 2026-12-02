@@ -19,6 +19,7 @@ import {isStep, step} from './state.js';
 import {mountSteps} from './step-bar.js';
 import {initMoreSections} from './more-sections.js';
 import {mountConflictBadges} from './conflict-badges.js';
+import {initPalette} from './palette-host.js';
 import {installSliderGuard} from './slider-guard.js';
 import {markerDraft} from './panel-coords.js';
 import {emit, on} from '../core/events.js';
@@ -56,7 +57,7 @@ export function undo(){ compareBefore(false); if(!hist.past.length) return; canc
 export function redo(){ compareBefore(false); if(!hist.future.length) return; hist.past.push(hist.cur!); applySnap(hist.future.pop()!); toast('Modification rétablie'); }
 export function buildUI(){
   installSliderGuard(undo);
-  mountSteps(showTab); initMoreSections(); mountConflictBadges();
+  mountSteps(showTab); initMoreSections(); mountConflictBadges(); initPalette();
   $('btn-about').onclick=()=>openDialog('about'); $('about-close').onclick=()=>closeDialog('about');
   // ma position (géolocalisation de l'appareil, demandée par le navigateur)
   // annuler / rétablir
