@@ -1,6 +1,6 @@
 # City Map Studio — Dossier technique de référence
 
-> **Baseline** : version `2.2.0` (branche `main`), état au 01/12/2026.
+> **Baseline** : version `2.3.0-alpha.2` (branche `main`), état au 01/12/2026.
 > **Objet** : atelier web, sans serveur, de création d'affiches souvenir : une carte minimaliste d'une ville avec un repère sur le lieu d'une rencontre, une illustration de voyage, ou les deux ; export d'impression en PNG ou PDF.
 > **Règle de ce document** : il décrit l'application **telle qu'elle est**. L'historique (issues, lots, relevés successifs) est dans Git et dans les issues ; il n'est pas répété ici. Toute évolution qui change un comportement décrit ici met ce dossier à jour dans la même pull request.
 
@@ -339,7 +339,7 @@ Disque des étoiles au-dessus du repère, à la date et à l'heure locales chois
 
 ### 7.3. Zone de sécurité
 
-Trait à 5 mm du bord, sur l'aperçu seulement (jamais exporté). Les éléments du journal d'emprises qui y entrent sont nommés dans une alerte.
+Trait à 5 mm du bord, sur l'aperçu seulement (jamais exporté). Les éléments du journal d'emprises qui y entrent sont nommés dans une alerte. Le calcul (bande en pixels selon la largeur imprimée du format, éléments dans la bande, message et conseils) est une fonction pure, `src/core/geo/safe-zone.ts` ; `src/ui/safe-zone.ts` ne fait que le brancher sur la page.
 
 ---
 

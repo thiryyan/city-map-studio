@@ -36,14 +36,14 @@ export function setupFonts(){
 }
 
 /** Compose l'affiche à W × H dans un canevas de page, après chargement des polices utilisées (moteur Fichier : données de tests/fixtures/osm.json) */
-export async function compose(doc: PosterDoc, w = W, h = H, maps: CanvasImageSource[] = []): Promise<HTMLCanvasElement> {
+export async function compose(doc: PosterDoc, w = W, h = H, maps: CanvasImageSource[] = [], engine: 'file' | 'maplibre' = 'file'): Promise<HTMLCanvasElement> {
   await setupFonts();
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   const ctx = cv.getContext('2d', {willReadFrequently: true})!;
   const {useLive} = await import('../../src/core/scene.js');
   useLive(doc, {});
   await loadFonts();
-  composeInto(ctx, {doc, W: w, H: h, maps, osm, engine: 'file'});
+  composeInto(ctx, {doc, W: w, H: h, maps, osm, engine});
   return cv;
 }
 

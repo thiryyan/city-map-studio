@@ -4,8 +4,13 @@
 import {defineConfig} from '@playwright/test';
 
 const PORT = Number(process.env.PORT || 4173);
+// Deux lots de parcours en CI, en parallèle (#150) : CMS_E2E=core (jobs `e2e` : tout sauf l'audit IVV, sous 3 min) et CMS_E2E=ivv
+// (job `ivv` : axe-core, réglages dépendants, zone de sécurité). Sans variable (local, `npm test`) : tous les parcours.
+const IVV = /(19-axe|20-reglages-dependants|21-zone-de-securite)\.spec\.ts$/;
 export default defineConfig({
   testDir: 'tests/e2e',
+  testMatch: process.env.CMS_E2E === 'ivv' ? IVV : undefined,
+  testIgnore: process.env.CMS_E2E === 'core' ? IVV : undefined,
   timeout: 90_000,
   expect: {timeout: 10_000},
   fullyParallel: true,

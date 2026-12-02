@@ -1,6 +1,7 @@
 // « À propos et dépannage » (#135) : version et appareil en tête, trois groupes repliés, procédure guidée avec raccourcis, parcours à cocher,
 // scénario d'essais (affiches de démonstration, 3 passages, rapport Markdown, historique local) sans toucher à l'affiche de l'utilisateur.
 import type {Locator} from '@playwright/test';
+import {mkdirSync, writeFileSync} from 'node:fs';
 import {about, expect, openApp, test, useFileEngine} from './support.js';
 
 /** Déplie le groupe s'il est replié (l'état déplié est gardé sur l'appareil) */
@@ -90,6 +91,11 @@ test('« Lancer les essais » : confirmation, 3 passages sur affiches de démons
   await expect(dlg.locator('#perf-history')).toContainText('1 gardé');
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('cms:perf:reports') || '[]'));
   expect(stored).toHaveLength(1); expect(stored[0].text).toContain('| Mesure | Résultat | Budget | |'); expect(stored[0].text).toContain('- Appareil :');
+  // Tendance de performance (#150) : le rapport de CI est publié en artefact (perf-report/) ; scripts/perf-trend.mjs le compare à tests/perf/baseline.json
+  // (informatif : alerte au-delà de +30 %, jamais bloquant). Les temps sont ceux de la machine de CI, pas ceux de l'Appareil S2x.
+  mkdirSync('perf-report', {recursive: true});
+  writeFileSync('perf-report/essais-ci.json', JSON.stringify({version: stored[0].version, at: stored[0].at, rows: stored[0].rows.map((r: {k: string; label: string; median: number | null; worst: number | null}) => ({k: r.k, label: r.label, median: r.median, worst: r.worst}))}, null, 2) + '\n');
+  writeFileSync('perf-report/essais-ci.md', stored[0].text + '\n');
   // Les budgets officiels figurent aussi dans la liste des mesures
   await expect(dlg.locator('#perf-out')).toContainText('Variantes, grille de 9 vignettes');
   await dlg.locator('#btn-perf-clear').click(); await expect(dlg.locator('#perf-history')).toHaveCount(0);

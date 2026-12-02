@@ -1,6 +1,6 @@
 # City Map Studio — Stratégie de test et plan d'IVV
 
-> **Baseline** : version `2.2.0`, état au 01/12/2026 : 609 tests Node (28 fichiers), 10 fichiers de tests en navigateur dont 61 affiches de référence et le décodage indépendant des codes QR, 50 tests Playwright (19 fichiers) dont 28 captures du panneau, typage strict et garde-fous du site. Tout passe en CI en moins de 10 minutes.
+> **Baseline** : version `2.3.0-alpha.2`, état au 01/12/2026 : 713 tests Node (33 fichiers), 11 fichiers de tests en navigateur dont 61 affiches de référence (moteur Fichier, sans tolérance), 10 références du moteur GPU (tolérance bornée) et le décodage indépendant des codes QR, 67 tests Playwright (22 fichiers) dont 28 captures du panneau et l'audit axe-core, typage strict et garde-fous du site. Tout passe en CI en moins de 10 minutes.
 > **Objet** : dire **comment l'application est vérifiée et validée**, ce qui est automatique, ce qui ne l'est pas encore et pourquoi, et **quel flux suivre avant, pendant et après chaque évolution**.
 > **Documents liés** : [dossier technique](dossier-technique.md) (ce qui est vérifié), [`CONTRIBUTING.md`](../CONTRIBUTING.md) (commandes et règles de code).
 
@@ -28,10 +28,10 @@
 ```mermaid
 flowchart TB
   V["Validation sur appareil — porte (Appareil S2x, propriétaire)"]
-  E["Bout en bout — Playwright sur dist/ : 18 parcours + CSP (50 tests)"]
+  E["Bout en bout — Playwright sur dist/ : 21 parcours + CSP (67 tests)"]
   C["Captures du panneau — Playwright, tolérance nulle (28 images)"]
-  R["Rendu en navigateur — Vitest + Chromium : 61 références, QR, composants"]
-  N["Unitaire sous Node — Vitest : 609 tests, oracle de mise en page (1 134 cas)"]
+  R["Rendu en navigateur — Vitest + Chromium : 61 références + 10 GPU, QR, composants"]
+  N["Unitaire sous Node — Vitest : 713 tests, oracle de mise en page (1 134 cas)"]
   S["Statique — tsc strict, couches, poids, CSP, liste du service worker"]
   S --> N --> R --> C --> E --> V
 ```
@@ -41,7 +41,7 @@ flowchart TB
 | Statique | `tsc`, `scripts/check-layers.mjs`, `tests/node/guards.test.ts`, `site.test.ts` | `tests/node/` | Node 22 | < 10 s | erreurs de type, règles d'architecture, plafonds |
 | Unitaire | Vitest, projet `node` | `tests/node/` | Node 22, couches DOM remplacées par des modules vides | ~5 s | assertions, instantanés, oracle |
 | Rendu | Vitest, projet `browser` (Playwright) | `tests/browser/` | Chromium de l'image Docker | ~10 s | comparaison au pixel près |
-| Bout en bout | `@playwright/test` | `tests/e2e/` | `dist/` servi en local, Appareil S2x émulé (412 × 892, densité 3,5, tactile), réseau tiers coupé | ~60 s (2 workers) | état par la façade de test, DOM visible, fichiers produits |
+| Bout en bout | `@playwright/test` | `tests/e2e/` | `dist/` servi en local, Appareil S2x émulé (412 × 892, densité 3,5, tactile), réseau tiers coupé | ~2 min 30 s (2 workers) ; audit IVV en parallèle : ~1 min | état par la façade de test, DOM visible, fichiers produits |
 | Captures | `@playwright/test`, `toHaveScreenshot` | `tests/e2e/16-*` | idem, mobile et deux colonnes (1 100 × 760) | inclus | tolérance nulle |
 | Validation | « À propos et dépannage » : scénario d'essais et procédure guidée | — | Appareil S2x réel, site publié | ~30 min, à chaque porte | budgets, parcours, impression |
 
@@ -67,19 +67,27 @@ Fonctions pures de `content`, `core`, `render` et `features`. `vitest.config.ts`
 | `variants.test.ts` | 12 | Variantes : déterminisme, exclusions, unicité |
 | `encode.test.ts` | 4 | PNG (`pHYs`), PDF d'une page |
 | `prefs.test.ts`, `cms.test.ts`, `order-text.test.ts`, `perf-report.test.ts` | 32 | Préférences, bus, version, mesures, ordre des lignes, rapport des essais |
+| `coords.test.ts` | 47 | Saisie des coordonnées (`parseCoords`, `src/core/geo/coords.ts`) : 25 saisies acceptées (décimal, virgule française, DMS, DM, hémisphères, liens Google Maps et OpenStreetMap), 20 refusées avec leur message (hémisphère manquant ou dupliqué, minutes ≥ 60, latitude hors ±85°…) |
+| `safe-zone.test.ts` | 21 | Zone de sécurité (`src/core/geo/safe-zone.ts`) : bande de 5 mm par format, éléments signalés par côté, message et conseils (10 × 15, mention des sources) |
+| `geocoder.test.ts` | 22 | Géocodeur (`src/services/geocoder.ts`), `fetch` et horloge simulés : une requête par seconde, 429 / 403 (attente de 60 s, `Retry-After`), 5xx (une relance), délai de 10 s, annulation, cache de 50 entrées |
+| `gpu-tiles.test.ts` | 5 | Tuiles figées du moteur GPU : reproduites à l'octet près par `scripts/make-gpu-tiles.mjs`, empreinte, schéma OpenMapTiles |
+| `perf-trend.test.ts` | 9 | Tendance de performance : seuil de +30 %, bruit, script informatif (`scripts/perf-trend.mjs`) |
 | `guards.test.ts`, `site.test.ts` | 11 | Garde-fous (§ 2.1) |
 
-Les nombres comptent les déclarations `test` ; `test.each` et l'oracle en déroulent davantage (609 au total).
+Les nombres comptent les déclarations `test` ; `test.each` et l'oracle en déroulent davantage (713 au total).
 
 ### 2.3. Rendu en navigateur
 
 | Fichier | Vérifie |
 | :--- | :--- |
 | `references.test.ts` | **61 affiches de référence**, une par chemin de code du rendu, composées par le chemin de l'export (petit côté 310 px) et comparées **sans tolérance** à `tests/browser/refs/*.png` ; documents d'entrée = documents v1 réels migrés (`tests/fixtures/docs-v1/`) et cas QR (`tests/fixtures/qr/`) |
+| `gpu.test.ts` | **Moteur GPU** : MapLibre réel sur les **tuiles vectorielles figées** de `tests/fixtures/tiles/` (zone synthétique de `osm.json`, zoom 14, servies par un protocole local : aucun réseau) ; **10 références** (`tests/browser/refs-gpu/` : sans effet + une par effet de tracé GPU : points, lueur, hachures de l'eau, contour, parcs hachurés, crayon, quartier, riso, lignes d'eau), petit côté 620 px (à 310 px les motifs se confondent avec l'aplat), **tolérance** § 3 ; contrôles sans référence : la carte est dessinée, deux rendus sont identiques, chaque effet s'écarte du rendu sans effet bien au-delà de la tolérance |
 | `qr.test.ts` | Exports A4 et 10 × 15 à 300 DPI des trois types d'affiche : chaque module relu dans les pixels = celui de l'encodeur ; marge claire ; modules entiers ; taille ≥ demandée |
 | `qr-decode.test.ts` | **Décodage indépendant** : `jsqr` (Apache-2.0, dépendance de développement) retrouve le contenu exact dans les exports A4 et 10 × 15 des trois types, sur papier texturé avec effets, avec un message accentué, à pleine et à demi-échelle (20 cas) |
 | `journal-layouts.test.ts` | Journal d'emprises de chaque gabarit, deux orientations (`journal-layouts.json`) |
 | `journal.test.ts`, `components.test.ts`, `dialogs.test.ts`, `dom.test.ts`, `slider-guard.test.ts` | Journal, composants Preact, fenêtres modales (focus, Échap), socle DOM, garde des curseurs |
+
+**Pourquoi une tolérance pour le GPU seulement** : le rendu WebGL logiciel (SwiftShader) lisse les bords des traits et des motifs ; les références GPU sont pourtant produites et rejouées dans la **même image de la CI** (même Chromium, même rendu) : l'écart attendu est nul, la tolérance n'est qu'une marge de sécurité. Elle est volontairement étroite : le test de sensibilité refuse toute valeur qui ne laisserait pas chaque effet la dépasser d'au moins deux fois. Les 61 références du moteur Fichier restent **sans tolérance**.
 
 **Règle des références** : une affiche par **chemin de code** (gabarit, repère, papier, effet, composition, type d'affiche, format particulier…), jamais une par **valeur de catalogue** : thèmes, ambiances et formats sont des données, vérifiées sous Node.
 
@@ -103,10 +111,13 @@ Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles 
 | 12 Fenêtres et palette | Aperçu au mur, couleurs d'après une photo ; inspecteur : chaque section du journal ouvre son champ |
 | 13 Variantes et Express | Grille, adoption annulable, aucune tâche longue, **9 vignettes ≤ 2,5 s** ; Express en quatre gestes |
 | 14 Série | Créer, ajouter, style commun, export, configuration, rechargement, annuler un ajout |
-| 15 À propos et essais | Fenêtre, procédure guidée, « Lancer les essais » (rapport, affiche intacte), annulation |
+| 15 À propos et essais | Fenêtre, procédure guidée, « Lancer les essais » (rapport, affiche intacte), annulation ; **écrit `perf-report/essais-ci.json`** (tendance, § 8.5) |
 | 16 Captures du panneau | § 2.5 |
 | 17 Son et souvenir | Code QR : lien, message, légende, emplacement, déplacement en Modifier, clavier, annuler |
 | 18 Décrire en mots | Chargement à la demande, prompt, réponses tronquée, hostile, propre ; adoption puis annulation = document identique |
+| 19 axe-core | `@axe-core/playwright` (MPL-2.0, dépendance de développement) : **4 étapes × 3 types d'affiche**, sections ouvertes (un test par type), puis la page entière, la demande d'accord, « À propos et dépannage », Express et l'aperçu au mur ; **échec sur « serious » et « critical »** ; défaut injecté détecté. Complète le parcours 11. Aucune exception à ce jour (`EXCEPTIONS`, avec issue de suivi) |
+| 20 Réglages dépendants | Chaque règle de `DepNote` et de section masquée **avec et sans sa condition**, bouton de résolution compris : parcs hachurés, contour, points, lueur sur fond clair, rayon du repère, sous-titre (Souvenir), Lettres, ordre des lignes, six lignes masquées, itinéraire en « Deux lieux », contour de la forme, repère sans carte |
+| 21 Zone de sécurité | Trait à 5 mm de chaque bord pour les 4 formats × 2 orientations, aperçu seulement, état mémorisé ; éléments signalés et conseil « sans marge » en 10 × 15 |
 | transverse-csp | Aucune violation de la CSP sur un parcours complet |
 
 Réglages Playwright (`playwright.config.ts`) : `forbidOnly` en CI, **1 relance** en CI (un test qui ne passe qu'à la relance est traité comme instable, § 8.4), 2 workers, traces désactivées, capture d'écran en cas d'échec.
@@ -143,6 +154,9 @@ Hors CI, à chaque porte, par le propriétaire sur l'**Appareil S2x** et le site
 | Instantanés de gabarits (`layout.test.ts.snap`) | Géométrie arrondie de chaque gabarit | Égalité | `vitest -u`, relu dans la PR |
 | Journal par gabarit (`journal-layouts.json`) | Emprises de chaque élément | Égalité | Régénéré avec les références |
 | Captures du panneau (28 PNG) | Apparence de l'interface | Aucune | Lancement « refs » de la CI (`npm run test:captures:docker`) |
+| Affiches de référence du moteur GPU (`tests/browser/refs-gpu/`, 10 PNG) | Rendu MapLibre sur tuiles figées (`tests/fixtures/tiles/`) | **Bornée, ces références seulement** : un pixel est différent si un canal s'écarte de plus de 8 ; au plus 0,02 % de pixels différents (≈ 100 pixels à 620 × 877) | Lancement « refs » de la CI (`npm run test:refs`) ; tuiles : `npm run tiles:gpu`, empreinte à reporter dans `gpu-tiles.test.ts` |
+| Tuiles vectorielles figées | `tests/fixtures/tiles/14/*/*.pbf`, 12 tuiles encodées par `scripts/make-gpu-tiles.mjs` | Octet pour octet | `npm run tiles:gpu` ; toute modification change les 10 références GPU |
+| Tendance de performance | Médianes du scénario « Lancer les essais » joué en CI, comparées à `tests/perf/baseline.json` | Alerte au-delà de **+30 %** (et 50 ms d'écart) ; informative, jamais bloquante | `node scripts/perf-trend.mjs --adopt` à chaque porte, après relecture de l'artefact |
 | Réponses d'IA (`tests/fixtures/describe/` + `cases.json`) | Lecture et application des réponses | Attentes écrites par cas | Ajout d'un fichier et de son attente ; réponses réelles ajoutées à chaque porte |
 | Invariants | Propriétés générales : document d'origine intact, prototype intact, aucun champ hors liste blanche, résultat valide pour le schéma, Adopter puis Annuler = identique | — | Écrits une fois, appliqués à chaque nouvelle entrée |
 | Encodeur QR | Modules relus dans les pixels exportés (`qr.test.ts`) | Exact | — |
@@ -163,9 +177,9 @@ Exigences du [dossier technique, § 2](dossier-technique.md#2-exigences). **A** 
 | E1 Licence | Revue de toute nouvelle dépendance (`package.json`, `lib/`) ; CSP limitée aux hôtes ouverts (`site.test.ts`) | A + revue |
 | E2 Navigateurs | Chromium en CI ; Safari iOS et Firefox à la porte | A (Chromium) + V |
 | E3 Aperçu = export | 61 références composées par le chemin de l'export ; parcours 07 (Worker = fil principal) | A |
-| E4 Moteurs | Moteur Fichier : références et parcours ; moteur GPU : porte | A (Fichier) + V (GPU) |
+| E4 Moteurs | Moteur Fichier : références et parcours ; moteur GPU : 10 références sur tuiles figées (`gpu.test.ts`) ; **tuiles OpenFreeMap réelles : porte** | A + V (tuiles réelles) |
 | E5 Gabarits | Oracle de mise en page, registre, essai d'un gabarit en un fichier, une référence par gabarit | A |
-| E6 Coordonnées | `geo.test.ts` (DMS) ; saisie `parseCoords` : à couvrir (§ 11) | A partiel |
+| E6 Coordonnées | `geo.test.ts` (DMS) ; `coords.test.ts` (45 saisies acceptées et refusées) ; `geocoder.test.ts` (recherche de lieu) | A |
 | E7, E8 | Références (aucun libellé) ; parcours 01 | A |
 | E9 Export | `encode.test.ts`, `geo.test.ts` (`exportSpec`), parcours 07 ; A3 et 50 × 70 à la porte | A + V |
 | E10 Livraison | Build en CI, parcours sur `dist/`, `site.test.ts` | A |
@@ -174,9 +188,9 @@ Exigences du [dossier technique, § 2](dossier-technique.md#2-exigences). **A** 
 | E13 Attribution | Références (mention inscrite) | A |
 | E14 Vie privée | Chaque parcours refuse et note toute requête tierce ; parcours 01 (rien avant l'accord) ; CSP | A |
 | E15 Sécurité | CSP statique et à l'exécution ; 15 réponses hostiles ; bornes des échanges (`schema.test.ts`, parcours 08) | A |
-| E16 Accessibilité | Parcours 11 (noms, contrastes, clavier) ; `dialogs.test.ts` ; lecteurs d'écran à la porte | A partiel + V |
+| E16 Accessibilité | Parcours 11 (noms, contrastes, clavier) ; **parcours 19 (axe-core, 4 étapes × 3 types et fenêtres)** ; `dialogs.test.ts` ; lecteurs d'écran à la porte | A + V (lecteurs d'écran) |
 | E17 Hors ligne | Parcours 10 ; liste `APP` | A + V (installation réelle) |
-| E18 Performance | 9 vignettes ≤ 2,5 s en CI (parcours 13) ; aucune tâche longue (parcours 13) ; tous les budgets sur l'Appareil S2x | A partiel + V |
+| E18 Performance | 9 vignettes ≤ 2,5 s en CI (parcours 13) ; aucune tâche longue (parcours 13) ; **tendance du scénario d'essais en CI (informative, +30 %)** ; tous les budgets sur l'Appareil S2x | A partiel + V |
 | E19 Poids | `site.test.ts` | A |
 | E20 IA | `describe.test.ts`, `route.test.ts`, `illus.test.ts` ; parcours 06, 18 ; trois réponses réelles (Claude, ChatGPT, Gemini) à la porte 4 | A + V |
 
@@ -203,7 +217,7 @@ Exigences du [dossier technique, § 2](dossier-technique.md#2-exigences). **A** 
 
 **Critères d'entrée** : branche à jour de `main`, `npm test` vert en local pour ce qui est exécutable localement.
 
-**Contrôles**, dans l'ordre du job `e2e` : dépendances (`npm ci`) → types → construction → Vitest Node et navigateur avec couverture → Playwright. Seuils de couverture : **80 % des lignes** de `src/core` et de `src/render`, chacun (`vitest.config.ts`).
+**Contrôles**, dans l'ordre du job `e2e` : dépendances (`npm ci`) → types → construction → Vitest Node et navigateur avec couverture → Playwright (`CMS_E2E=core`) → tendance de performance ; le job `ivv`, en parallèle : construction → Playwright (`CMS_E2E=ivv`). Seuils de couverture : **80 % des lignes** de `src/core` et de `src/render`, chacun (`vitest.config.ts`).
 
 **Critères de sortie** (définition de « terminé » d'une PR) :
 
@@ -349,8 +363,9 @@ Pour attendre une condition dans un parcours : `expect.poll` ou `page.waitForFun
 
 | Job | Quand | Ce qu'il fait | Limite |
 | :--- | :--- | :--- | :--- |
-| `e2e` | Chaque PR (ouverte, mise à jour, rouverte), chaque push sur `main` | Types, build, Vitest (Node, navigateur, couverture), Playwright ; artefacts en cas d'échec | 10 min |
-| `refs` | Lancement manuel, option « refs » | Régénère références et captures dans l'image de la CI ; commit sur la branche lancée, jamais sur `main` | 10 min |
+| `e2e` | Chaque PR (ouverte, mise à jour, rouverte), chaque push sur `main` | Types, build, Vitest (Node, navigateur, couverture), Playwright, **tendance de performance** (informative) ; artefact `tendance-performance` à chaque exécution, artefacts d'échec | 10 min |
+| `ivv` | Idem `e2e`, **en parallèle** | Construction puis les parcours 19 (axe-core), 20 (réglages dépendants) et 21 (zone de sécurité) : `CMS_E2E=ivv`. Séparé de `e2e` pour garder celui-ci sous 3 min ; `publish` attend les deux | 10 min |
+| `refs` | Lancement manuel, option « refs » | Régénère les références (moteur Fichier **et GPU**) et les captures dans l'image de la CI ; commit sur la branche lancée, jamais sur `main` | 10 min |
 | `publish` | Après `e2e` vert, ou PR fermée | Écrit `gh-pages` (racine, `/pr-N/`, retrait à la fermeture) ; pose `vX.Y.Z` sur `main` ; poste le lien de préversion | 10 min |
 
 * Un nouveau push annule l'exécution en cours de la même branche ; une seule écriture de `gh-pages` à la fois.
@@ -364,7 +379,7 @@ Recommandé : protection de `main` avec le job `e2e` **obligatoire** et la branc
 
 | Étape | Durée visée |
 | :--- | :--- |
-| Job `e2e` complet | ≤ 3 min (plafond dur : 10 min) |
+| Job `e2e` complet | ≤ 3 min (plafond dur : 10 min) ; relevé au 01/12/2026 : 2 min 51 s. Job `ivv` (en parallèle) : 1 min 26 s |
 | Vitest Node | ≤ 10 s |
 | Playwright | ≤ 2 min |
 
@@ -376,16 +391,22 @@ Un test qui échoue puis passe à la relance (la CI en accorde une) est **instab
 
 ---
 
+### 8.5. Tendance de performance
+
+Le parcours 15 joue « Lancer les essais » en CI (affiches de démonstration, 3 passages, moteur Fichier) et écrit `perf-report/essais-ci.json` et `.md`. L'étape **Tendance de performance** (`scripts/perf-trend.mjs`, toujours exécutée, **jamais bloquante**) compare chaque médiane à `tests/perf/baseline.json` : au-delà de **+30 %** (et 50 ms d'écart, sous lequel le bruit de la machine l'emporte), une annotation `::warning` et une ligne du résumé du job. Le rapport complet est publié en artefact `tendance-performance`. Ces temps sont ceux d'un exécuteur de CI partagé : ils ne remplacent ni les budgets ni le relevé sur l'Appareil S2x (§ 10.1) ; seule la **tendance** compte. **Référence initiale** : `tests/perf/baseline.json` n'existe pas encore (un run de `main` est nécessaire pour mesurer l'exécuteur de CI) ; tant qu'il manque, le rapport est publié sans comparaison. Après la fusion du lot, adopter la référence du premier run de `main`, puis à chaque porte : relire l'artefact d'un run de `main` et adopter la référence : `node scripts/perf-trend.mjs --adopt perf-report/essais-ci.json`.
+
 ## 9. Mesures de la qualité
 
 | Indicateur | Source | Valeur au 01/12/2026 | Seuil |
 | :--- | :--- | :--- | :--- |
-| Tests Node | Vitest | 609 verts | 100 % verts |
+| Tests Node | Vitest | 713 verts | 100 % verts |
 | Références d'affiche | `tests/browser/refs/` | 61 identiques | 100 % identiques |
-| Tests Playwright | `playwright test --list` | 50 | 100 % verts, aucune relance |
+| Références du moteur GPU | `tests/browser/refs-gpu/` | 10, dans la tolérance | 100 % dans la tolérance |
+| Violations axe-core « serious » / « critical » | parcours 19 | 0 | 0 |
+| Tests Playwright | `playwright test --list` | 67 | 100 % verts, aucune relance |
 | Captures du panneau | parcours 16 | 28 identiques | 100 % identiques |
 | Couverture des lignes `core` / `render` | `npm run coverage` | ≥ 80 % chacun (94 % et 86 % à la porte 2) | 80 % |
-| Durée du job `e2e` | GitHub Actions | ~1 min 30 s | 10 min |
+| Durée du job `e2e` / `ivv` | GitHub Actions | 2 min 51 s / 1 min 26 s (en parallèle) | ≤ 3 min / 10 min |
 | Marge de poids de la feuille de style | `site.test.ts` | 1 Ko | > 0 |
 | Budgets de temps tenus | Rapport « Lancer les essais » | Porte 3 : tous tenus ; porte 4 : à relever | 100 % |
 
@@ -412,7 +433,7 @@ Options écartées : piloter le Chrome du téléphone par USB (Playwright `conne
 
 | Domaine | Validation | Fréquence |
 | :--- | :--- | :--- |
-| Moteur GPU réel | Vraies tuiles OpenFreeMap : aperçu, gestes, export, Deux lieux, Carte + illustration | Chaque porte |
+| Moteur GPU réel | Vraies tuiles OpenFreeMap : aperçu, gestes, export, Deux lieux, Carte + illustration (le style et les effets sont automatisés sur tuiles figées : `gpu.test.ts`) | Chaque porte |
 | Impression | PDF chez un imprimeur, A3 et 50 × 70 sur iPhone, marges d'une imprimante de bureau, dorure et riso imprimés | Quand le rendu d'impression change |
 | Code QR | Tirage 10 × 15 et A4 scanné par un autre téléphone (lien et message) ; le décodage de l'export est automatique (`qr-decode.test.ts`), le tirage et l'appareil photo ne le sont pas | Porte 4, puis si le QR change |
 | IA réelles | Une réponse ChatGPT et une Gemini par fonction d'IA, ajoutées aux fixtures | Chaque porte qui touche un prompt |
@@ -426,17 +447,24 @@ Options écartées : piloter le Chrome du téléphone par USB (Playwright `conne
 
 ## 11. Dette de test et plan d'automatisation
 
-Vérifications perdues ou jamais automatisées, par priorité. Les lignes P1 et P2 forment le lot 2 de l'Horizon 4 (« Automatisation de l'IVV »).
+Vérifications perdues ou jamais automatisées, par priorité. Les lignes P1 et P2 ont formé le **lot 2 de l'Horizon 4** (« Automatisation de l'IVV », #150, version 2.3.0-alpha.2) : elles sont **soldées**.
+
+| Priorité | Manque | Réalisation (lot 2, #150) | Étage | État |
+| :--- | :--- | :--- | :--- | :--- |
+| P1 | Saisie des coordonnées (`parseCoords`) | `coords.test.ts` : 25 cas acceptés, 20 refusés ; la fonction est extraite sans changement de comportement dans `src/core/geo/coords.ts` | Node | Fait |
+| P1 | Accessibilité au-delà des contrôles du parcours 11 | Parcours 19 : `@axe-core/playwright` sur les 4 étapes × 3 types, fenêtres ouvertes ; échec sur « serious » et « critical » ; 0 violation, 0 exception | Bout en bout | Fait |
+| P2 | Réglages dépendants (masqué / note + bouton) | Parcours 20 : chaque règle avec et sans sa condition | Bout en bout | Fait |
+| P2 | Zone de sécurité | `safe-zone.test.ts` (calcul extrait dans `src/core/geo/safe-zone.ts`) et parcours 21 (trait à 5 mm, 4 formats × 2 orientations) | Node + rendu | Fait |
+| P2 | Géocodeur : débit, 429 / 403, 5xx, délais, cache | `geocoder.test.ts` : `fetch` et horloge simulés | Node | Fait |
+| P2 | Moteur GPU (MapLibre) | `gpu.test.ts` : tuiles figées servies localement, 10 références avec tolérance bornée (§ 3) | Rendu | Fait |
+| P2 | Tendance de performance en CI | Parcours 15 → artefact `tendance-performance`, comparaison informative, alerte au-delà de +30 % (§ 8.5) | Bout en bout | Fait |
+
+Reste à la porte (non automatisable) : tuiles OpenFreeMap réelles, lecteurs d'écran, budgets sur l'Appareil S2x (§ 10).
+
+### Dette restante
 
 | Priorité | Manque | Proposition | Étage |
 | :--- | :--- | :--- | :--- |
-| P1 | Saisie des coordonnées (`parseCoords`) | Table de cas acceptés et refusés | Node |
-| P1 | Accessibilité au-delà des contrôles du parcours 11 | `@axe-core/playwright` sur les 4 étapes × 3 types, fenêtres ouvertes ; échec sur « serious » et « critical » | Bout en bout |
-| P2 | Réglages dépendants (masqué / note + bouton) | Chaque règle des composants d'étape (`DepNote`, sections masquées) rejouée avec et sans sa condition | Bout en bout |
-| P2 | Zone de sécurité | Calcul du trait à 5 mm et éléments signalés, par format | Node + rendu |
-| P2 | Géocodeur : débit, 429 / 403, 5xx, délais, cache | `fetch` simulé, horloge simulée | Node |
-| P2 | Moteur GPU (MapLibre) | Tuiles vectorielles figées servies localement ; une référence par effet côté GPU, comparée avec tolérance (rendu WebGL logiciel) | Rendu |
-| P2 | Tendance de performance en CI | Scénario d'essais lancé en CI, résultat publié en artefact, informatif (non bloquant) ; alerte au-delà de +30 % | Bout en bout |
 | P3 | Formats A3 et 50 × 70, paysage | Parcours 07 étendu (dimensions seulement) | Bout en bout |
 | P3 | Fichiers de configuration malformés, Ctrl + S | Parcours 08 étendu | Bout en bout |
 | P3 | Collage d'image (presse-papiers) | Presse-papiers simulé | Bout en bout |
@@ -453,10 +481,12 @@ npm test                       # types, build, Vitest Node + navigateur avec cou
 npm run typecheck              # tsc strict
 npm run test:node              # Vitest sous Node
 npm run test:render            # Vitest en navigateur (références)
-npm run test:e2e               # Playwright sur dist/ (construire d'abord)
+npm run test:e2e               # Playwright sur dist/ (construire d'abord) ; test:e2e:core et test:e2e:ivv : les deux lots de la CI
 npm run coverage               # Vitest avec couverture et seuils
-npm run test:refs:docker       # régénère les références dans l'image de la CI (local, Docker)
+npm run test:refs:docker       # régénère les références (moteur Fichier et GPU) dans l'image de la CI (local, Docker)
 npm run test:captures:docker   # régénère les captures du panneau dans l'image de la CI (local, Docker)
+npm run tiles:gpu              # régénère les tuiles figées du moteur GPU (puis reporter l'empreinte dans tests/node/gpu-tiles.test.ts et régénérer les références GPU)
+npm run test:perf-trend        # compare perf-report/essais-ci.json à tests/perf/baseline.json (informatif)
 ```
 
 En CI : workflow **Tests**, lancement manuel avec l'option « refs » pour régénérer et committer références et captures sur la branche.
