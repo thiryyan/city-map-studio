@@ -69,7 +69,6 @@ export function RouteImport() {
       toast(done ? ok : 'Copie refusée par le navigateur : le prompt est sélectionné, copiez-le (Ctrl + C)', !done); }
   };
   return <>
-    <h3 id="h-route">Itinéraire</h3>
     <label class="btn wide">Importer un tracé GPX<input type="file" id="gpx-in" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden
       onChange={e => { const t = e.currentTarget as HTMLInputElement; if (t.files?.[0]) void importGpx(t.files[0]); t.value = ''; }} /></label>
     <div class="row mt8"><button class="btn grow" type="button" id="btn-gpx-paste" hidden={!canRead()} onClick={paste}>{CLIP}Coller le GPX</button></div>

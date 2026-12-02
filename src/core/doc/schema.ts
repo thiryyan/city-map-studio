@@ -163,8 +163,11 @@ export interface TextStyle { vint: boolean; color: string; shadow: string; outli
 export type Illustration = PosterDoc['illustration'];
 export type Qr = PosterDoc['qr'];
 
-/** Document complet de valeurs par défaut */
-export const defaultDoc = (): PosterDoc => parseLenient(PosterDocSchema, {}) as PosterDoc;
+/** Gabarit d'une nouvelle affiche : « Cadre » (#152). Le schéma garde « souvenir » comme valeur de repli : un document ancien qui ne
+ *  nomme pas son gabarit, un lien ou un fichier existants se lisent comme avant (rien ne change d'aspect). */
+export const NEW_POSTER_LAYOUT = 'classic';
+/** Document complet de valeurs par défaut : celui d'une nouvelle affiche (premier lancement, « Tout réinitialiser ») */
+export const defaultDoc = (): PosterDoc => { const d = parseLenient(PosterDocSchema, {}) as PosterDoc; d.style.layout = NEW_POSTER_LAYOUT; return d; };
 /** Lit un document v2 venu de l'extérieur : chaque champ invalide est corrigé (valeur par défaut) */
 export const normDoc = (input: unknown): PosterDoc => parseLenient(PosterDocSchema, input) as PosterDoc;
 

@@ -100,6 +100,9 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 ### Plus de réglages (P)
 
 - [x] Lieux multiples : liste, ajouter un lieu, retirer, renommer (jusqu'à trois) — `m-list`, `btn-add-place`, `places-hint`
+- [x] Groupes de 1ᵉʳ niveau de l'étape Le lieu : Plusieurs lieux, Itinéraire, Ciel du jour J — `fold-places`, `fold-route`, `fold-sky`
+- [x] Groupes de 1ᵉʳ niveau de L'allure : Titre et sous-titre, Lignes du bas — `fold-title-pos`, `fold-foot-pos`
+- [x] Modification › Repère : choix du lieu à placer (1 à 6) — `mark-bar`, `mark-seg`
 - [x] Numéroter les lieux (légende sous la carte) — `places.numbered`
 - [x] Relier les lieux par un trait — `places.linkMarkers`
 - [x] Style du trait : forme (droit, en arc), pointillés ou plein, couleur, épaisseur — `link-style`, `linkShape`, `linkDash`, `linkColor`, `link-w`

@@ -1,13 +1,13 @@
 // Parcours 23 (#152) : Chronologie. Jusqu'à six lieux datés, numérotés et reliés (droit ou en arc, plein ou pointillé) ; ordre modifiable ;
 // « Cadrer tous les lieux » en une étape annulable ; l'histoire « Notre parcours » active numérotation et liaison.
-import {expect, more, openApp, tab, test, useFileEngine} from './support.js';
+import {expect, fold, openApp, tab, test, useFileEngine} from './support.js';
 
 const st = <T,>(page: import('@playwright/test').Page, expr: string) => page.evaluate(`(()=>{const st=__cms.doc; return ${expr}})()`) as Promise<T>;
 
 test('Chronologie : six lieux au plus, dates, ordre, trait, cadrage annulable', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
-  await tab(page, 'place'); await more(page, 'place');
+  await tab(page, 'place'); await fold(page, 'fold-places');
   const add = page.getByRole('button', {name: '+ Ajouter un lieu'});
   const drop = (i: number) => page.evaluate(n => (window as any).__cms.placeAt(47.5861 + n * 0.004, 1.3359 + n * 0.003), i);
   await expect(page.locator('#btn-fit-places')).toBeDisabled();   // un seul lieu : rien à cadrer
@@ -52,5 +52,35 @@ test('Histoire « Notre parcours » : lieux numérotés et reliés, en une étap
   await expect(page.locator('.toast, #toast').first()).toContainText('ajoutez vos lieux');
   await page.getByRole('button', {name: /Annuler/}).first().click();
   await expect.poll(() => st(page, '[st.places.numbered, st.places.linkMarkers]')).toEqual([false, false]);
+  expect(pageErrors).toEqual([]);
+});
+
+test('Modification : choisir le lieu à placer quand il y en a plusieurs', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  await useFileEngine(page);
+  const ui = () => page.evaluate(() => { const u = (window as any).__cms.ui; return [u.framing, u.placing, u.placeIdx]; });
+  // Un seul lieu : « Repère » place le repère, sans sélecteur de lieu
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Modifier/}).click();
+  await page.locator('#intent-seg [data-v=mark]').click();
+  await expect(page.locator('#mark-bar')).toBeHidden();
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Terminer/}).click();
+
+  // Trois lieux : le sélecteur apparaît avec « Repère » et pilote le lieu placé
+  await page.evaluate(() => { const c = (window as any).__cms; for (let i = 1; i <= 2; i++) { c.addPlace(); c.placeAt(47.59 + i * 0.004, 1.34); } });
+  await expect.poll(() => st(page, 'st.places.markers2.length')).toBe(2);
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Modifier/}).click();
+  await expect(page.locator('#mark-bar')).toBeHidden();   // pas avant d'avoir choisi « Repère »
+  await page.locator('#intent-seg [data-v=mark]').click();
+  await expect(page.locator('#mark-seg button')).toHaveCount(3);
+  await expect(page.locator('#mark-seg [data-i="0"]')).toHaveAttribute('aria-checked', 'true');
+  await page.locator('#mark-seg [data-i="2"]').click();
+  expect(await ui()).toEqual([true, true, 2]);
+  await expect(page.locator('#mark-seg [data-i="2"]')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('#place-hint')).toContainText('lieu 3');
+  const before = await st<number[]>(page, '[st.places.marker.lat, st.places.markers2[0].lat, st.places.markers2[1].lat]');
+  await page.evaluate(() => (window as any).__cms.placeAt(47.61, 1.36));
+  const after = await st<number[]>(page, '[st.places.marker.lat, st.places.markers2[0].lat, st.places.markers2[1].lat]');
+  expect(after[0]).toBe(before[0]); expect(after[1]).toBe(before[1]); expect(after[2]).toBeCloseTo(47.61, 5);   // seul le lieu 3 a bougé
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Terminer/}).click();
   expect(pageErrors).toEqual([]);
 });

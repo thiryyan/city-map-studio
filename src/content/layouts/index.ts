@@ -20,4 +20,4 @@ const R = makeRegistry([souvenir, classic, fade, medallion, heart, arch, travel,
 export const LAYOUT_DEFS = R.defs, LAYOUT_LIST = R.list;
 export const {layoutOf, traitsOf, layoutName, needsPlace2, needsSky, qrSlotsOf} = R;
 /** Gabarit par défaut d'une nouvelle affiche, et gabarit de repli quand un réglage n'est pas disponible dans le gabarit courant */
-export const DEFAULT_LAYOUT = souvenir.id, PLAIN_LAYOUT = classic.id;
+export const DEFAULT_LAYOUT = classic.id, PLAIN_LAYOUT = classic.id;   // « Cadre » : gabarit d'une nouvelle affiche (NEW_POSTER_LAYOUT, schéma)

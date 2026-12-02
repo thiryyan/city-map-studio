@@ -10,6 +10,7 @@ import type {OrientDef, ZoneVal} from '../../src/content/layouts/types.js';
 import {COMPOSITIONS} from '../../src/content/enums.js';
 import {compile} from '../../src/render/layout-expr.js';
 import {solve} from '../../src/render/layout-solve.js';
+import {normDoc} from '../../src/core/doc/schema.js';
 import {D} from './support.js';
 
 const SIZES: [number, number][] = [[620, 877], [877, 620], [620, 930], [930, 620], [2480, 3508], [3508, 2480], [100, 150], [150, 100]];
@@ -25,10 +26,11 @@ const expressions = (zones: Readonly<Record<string, ZoneVal>>, after: Readonly<R
 const nums = (v: unknown, path = ''): [string, number][] => typeof v === 'number' ? [[path, v]] : Array.isArray(v) ? v.flatMap((x, i) => nums(x, `${path}.${i}`)) : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => nums(x, `${path}.${k}`)) : [];
 
 describe('registre des gabarits', () => {
-  test('identifiants et noms uniques, le premier est le gabarit par défaut', () => {
+  test('identifiants et noms uniques ; le premier est le repli du schéma, « Cadre » le gabarit d\'une nouvelle affiche', () => {
     expect(new Set(LAYOUT_DEFS.map(l => l.id)).size).toBe(LAYOUT_DEFS.length); expect(new Set(LAYOUT_DEFS.map(l => l.name)).size).toBe(LAYOUT_DEFS.length);
     for (const l of LAYOUT_DEFS) expect(l.id).toMatch(/^[a-z]+(-[a-z]+)*$/);
-    expect(LAYOUT_DEFS[0].id).toBe('souvenir'); expect(D().style.layout).toBe(LAYOUT_DEFS[0].id);
+    expect(LAYOUT_DEFS[0].id).toBe('souvenir'); expect(normDoc({}).style.layout).toBe(LAYOUT_DEFS[0].id);   // repli : un document sans gabarit se lit comme avant
+    expect(D().style.layout).toBe('classic'); expect(layoutName('classic')).toBe('Cadre');   // nouvelle affiche (#152)
   });
   test('LAYOUTS, le choix du schéma et les accesseurs sont déduits du registre', () => {
     expect(LAYOUTS).toEqual(LAYOUT_DEFS.map(l => [l.id, l.name]));

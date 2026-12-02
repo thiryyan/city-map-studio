@@ -19,12 +19,11 @@ import {setOsmData} from '../map/map-state.js';
 import {nearestPlace, knownPlaces, type NearPlace} from './panel-coords.js';
 import {saveState} from '../storage/documents.js';
 import {changed, drawUnder, redrawAll, setActivePlace} from '../view/preview.js';
-import {Fold, MoreSettings} from './components/section.js';
+import {Fold} from './components/section.js';
 import {Segmented} from './components/segmented.js';
 import {Slider} from './components/slider.js';
 import {Toggle} from './components/toggle.js';
 import {setField} from './field.js';
-import {moreActive} from './more-sections.js';
 import {setZoom} from './panel.js';
 import {MarkerCards, MarkerColors} from './look-pickers.js';
 import {MarkerCommands, PlaceSearch} from './place-search.js';
@@ -109,12 +108,18 @@ function RouteBox() {
   </div>;
 }
 
+/** Résumé de « Plusieurs lieux » sur la ligne du groupe replié */
+function multiCurrent(pl: {markers2: unknown[]; numbered: boolean; linkMarkers: boolean}, two: boolean): string {
+  if (two) return 'Deux lieux : un repère par carte';
+  const n = (pl.markers2 || []).length + 1;
+  return n === 1 ? 'Un seul lieu' : `${n} lieux${pl.numbered ? ' · numérotés' : ''}${pl.linkMarkers ? ' · reliés' : ''}`;
+}
+
 /** Ciel du jour J (gabarit Ciel) : date, heure, fuseau et options */
 function SkyBox() {
   const sky = parts.places.value.sky, opt = parts.style.value.sky as Record<string, boolean>;
   const skyField = (k: string, v: boolean) => { update(s => { (s.style.sky as Record<string, boolean>)[k] = v; }); drawUnder(); saveState(); };
-  return <div class="layoutonly"><div id="sky-box" hidden={!needsSky(parts.style.value.layout)}>
-    <h3 id="h-sky">Ciel du jour J</h3>
+  return <div class="layoutonly"><div id="sky-box" hidden={!needsSky(parts.style.value.layout)}><Fold id="fold-sky" headId="h-sky" title="Ciel du jour J" current={sky.when ? sky.when.replace('T', ' ') : 'Date du jour'}>
     <p class="hint">Les étoiles visibles au-dessus du repère, à la date et à l'heure choisies.</p>
     <label class="f" for="sky-when">Date et heure (heure locale du lieu)</label>
     <input type="datetime-local" id="sky-when" class="dt" value={sky.when} onChange={e => { update(s => (s.places.sky.when = (e.currentTarget as HTMLInputElement).value)); drawUnder(); saveState(); }} />
@@ -125,7 +130,7 @@ function SkyBox() {
     </select>
     {([['lines', 'Constellations'], ['grid', 'Grille de repérage'], ['moon', 'Lune et sa phase'], ['planets', 'Planètes visibles'], ['milky', 'Voie lactée']] as const).map(([k, n]) =>
       <Toggle key={k} dataK={`style.sky.${k}`} label={n} checked={!!opt[k]} onChange={v => skyField(k, v)} />)}
-  </div></div>;
+  </Fold></div></div>;
 }
 
 /** Trait qui relie les lieux (Chronologie, #152) : forme, trait plein ou pointillé, couleur, épaisseur */
@@ -172,24 +177,25 @@ export function StepPlace() {
         <MarkerColors />
       </Fold>
     </div>
-    <MoreSettings step="place" detail="lieux multiples, itinéraire, ciel du jour J" forceOpen={moreActive('place')}>
-      <div class="maponly" id="multi-section">
-        <h3 id="h-places">Plusieurs lieux</h3>
-        <p class="hint">Jusqu'à trois lieux sur la même carte : rencontre, mariage, maison…</p>
+    <div class="maponly" id="multi-section">
+      <Fold id="fold-places" headId="h-places" title="Plusieurs lieux" current={multiCurrent(parts.places.value, needsPlace2(st.layout))}>
+        <p class="hint">Jusqu'à six lieux sur la même carte, datés, numérotés et reliés : rencontre, mariage, maison…</p>
         <MultiToggles />
         <PlacesList />
-      </div>
-      <div id="labels-box" hidden={!needsPlace2(st.layout)}>
-        <p class="sublbl">Deux lieux</p>
-        <label class="f" for="label1-in">Légende du lieu 1</label><input type="text" id="label1-in" data-k="texts.label1" value={parts.texts.value.label1} onInput={e => setField('texts.label1', (e.currentTarget as HTMLInputElement).value)} />
-        <label class="f" for="label2-in">Légende du lieu 2</label><input type="text" id="label2-in" data-k="texts.label2" value={parts.texts.value.label2} onInput={e => setField('texts.label2', (e.currentTarget as HTMLInputElement).value)} />
-      </div>
-      <div class="maponly" id="route-section">
+      </Fold>
+    </div>
+    <div id="labels-box" hidden={!needsPlace2(st.layout)}>
+      <p class="sublbl">Deux lieux</p>
+      <label class="f" for="label1-in">Légende du lieu 1</label><input type="text" id="label1-in" data-k="texts.label1" value={parts.texts.value.label1} onInput={e => setField('texts.label1', (e.currentTarget as HTMLInputElement).value)} />
+      <label class="f" for="label2-in">Légende du lieu 2</label><input type="text" id="label2-in" data-k="texts.label2" value={parts.texts.value.label2} onInput={e => setField('texts.label2', (e.currentTarget as HTMLInputElement).value)} />
+    </div>
+    <div class="maponly" id="route-section">
+      <Fold id="fold-route" headId="h-route" title="Itinéraire" current={parts.places.value.route ? 'GPX actif' : 'Aucun'}>
         <RouteImport />
         <RouteBox />
-      </div>
-      <SkyBox />
-    </MoreSettings>
+      </Fold>
+    </div>
+    <SkyBox />
   </>;
 }
 

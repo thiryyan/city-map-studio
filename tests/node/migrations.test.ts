@@ -6,6 +6,7 @@ import {FONTS, FORMATS, LAYOUTS, MARKERS, TEXTURES, THEMES} from '../../src/cont
 import {ENUM_MAPS, v1ToV2} from '../../src/core/doc/migrations/v1-to-v2.js';
 import {parseDoc} from '../../src/core/doc/poster-doc.js';
 import {DEFAULT_DOC, normDoc, PosterDocSchema} from '../../src/core/doc/schema.js';
+import {FALLBACK_DOC} from './support.js';
 import {parseLenient} from '../../src/core/doc/lenient.js';
 
 /** Valeurs d'énumération de la version 1 (celles de src/content/config.ts et illusConf avant #125) */
@@ -77,7 +78,7 @@ describe('document v1 par défaut', () => {
   test('le document par défaut de la version 1 (DEFAULT_STATE de 2.0.0, lu par normState) migre vers le document par défaut de la version 2', () => {
     const v1 = JSON.parse(readFileSync(new URL('../fixtures/doc-v1-default.json', import.meta.url), 'utf8'));
     const corrections: string[] = [];
-    expect(parseLenient(PosterDocSchema, v1ToV2(v1.poster), p => corrections.push(p))).toEqual(DEFAULT_DOC); expect(corrections).toEqual([]);
+    expect(parseLenient(PosterDocSchema, v1ToV2(v1.poster), p => corrections.push(p))).toEqual(FALLBACK_DOC()); expect(corrections).toEqual([]);
   });
 });
 
@@ -100,5 +101,5 @@ describe('états anciens', () => {
     const T = s.style.typography.illusText;
     expect([T.pos, T.ftpl, T.deco.title, T.deco.foot, T.mix.pos, T.mix.zone.title, T.mix.zone.foot]).toEqual(['middle-left', 'columns', 'seal', 'rules', 'bottom-right', 'illustration', 'poster']);
   });
-  test('un document sans rien de connu donne le document par défaut', () => { expect(parseDoc({inconnu: true})).toEqual(DEFAULT_DOC); });
+  test('un document sans rien de connu donne le document par défaut', () => { expect(parseDoc({inconnu: true})).toEqual(FALLBACK_DOC()); });
 });

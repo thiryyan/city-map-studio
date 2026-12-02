@@ -158,7 +158,7 @@ exports[`géométrie par gabarit > carte + illustration · fade 1`] = `
     "y": 0,
   },
   "land": false,
-  "lay": "souvenir",
+  "lay": "classic",
   "m": 40.3,
   "map": {
     "circle": false,
@@ -237,7 +237,7 @@ exports[`géométrie par gabarit > carte + illustration · medallion 1`] = `
     "y": 0,
   },
   "land": false,
-  "lay": "souvenir",
+  "lay": "classic",
   "m": 40.3,
   "map": {
     "circle": true,
@@ -316,7 +316,7 @@ exports[`géométrie par gabarit > carte + illustration · side-by-side 1`] = `
     "y": 0,
   },
   "land": false,
-  "lay": "souvenir",
+  "lay": "classic",
   "m": 40.3,
   "map": {
     "circle": false,
@@ -393,7 +393,7 @@ exports[`géométrie par gabarit > carte + illustration · stacked 1`] = `
     "y": 0,
   },
   "land": false,
-  "lay": "souvenir",
+  "lay": "classic",
   "m": 40.3,
   "map": {
     "circle": false,
@@ -475,7 +475,7 @@ exports[`géométrie par gabarit > carte + illustration · vignette 1`] = `
     "y": 62,
   },
   "land": false,
-  "lay": "souvenir",
+  "lay": "classic",
   "m": 40.3,
   "map": {
     "circle": false,
@@ -1263,7 +1263,7 @@ exports[`géométrie par gabarit > illustration : l'image couvre l'affiche, sans
     "y": 0,
   },
   "land": false,
-  "lay": "souvenir",
+  "lay": "classic",
   "m": 40.3,
   "map": {
     "h": 0,

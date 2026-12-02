@@ -12,6 +12,7 @@ import {toast} from '../core/dom.js';
 import {arcShape, decoOf, decoWhy, mapMoved, posOf, textStyle, zoneOf} from '../render/illustration-text.js';
 import {saveState} from '../storage/documents.js';
 import {panelScroll, scheduleOver} from '../view/preview.js';
+import {Fold} from './components/section.js';
 import {Segmented} from './components/segmented.js';
 import {Slider} from './components/slider.js';
 import {applyField} from './field.js';
@@ -36,6 +37,9 @@ function Swatches({id, labelId, list, current, onPick, autoBg, labelPrefix = '',
   </div>;
 }
 
+/** Position d'un bloc, rappelée sur la ligne du groupe replié */
+const posName = (free: unknown, pos: string, auto: boolean) => free ? 'Placé librement' : auto ? 'Dans le gabarit' : `${POS_NAMES[splitPos(pos)[0]]}, ${COL_NAMES[splitPos(pos)[1]]}`;
+
 /** Position, présentation (et mise en forme) d'un bloc : « title » ou « foot » */
 function Block({k}: {k: 'title' | 'foot'}) {
   const P = posOf(), map = doc.kind === 'map', mix = doc.kind === 'map-illustration', title = k === 'title';
@@ -52,8 +56,8 @@ function Block({k}: {k: 'title' | 'foot'}) {
     : vig && zoneOf('foot') === 'illustration' ? 'Dans la bande de la vignette, la mise en forme reste classique ; une autre pose le bloc sur la carte.' : '') : '';
   const zl = (v: string) => v === 'illustration' && vig ? 'Dans la bande' : v === 'illustration' ? "Sur l'illustration" : v === 'map' ? 'Sur la carte' : "Toute l'affiche";
   const lbl = title ? 'Titre' : 'Lignes du bas', id = title ? 't' : 'f';
-  return <section class="tcard" aria-labelledby={title ? 'hTextPos' : 'hFootPos'}>
-    <h4 id={title ? 'hTextPos' : 'hFootPos'}>{title ? 'Titre et sous-titre' : 'Lignes du bas'}</h4>
+  return <Fold id={title ? 'fold-title-pos' : 'fold-foot-pos'} headId={title ? 'hTextPos' : 'hFootPos'} title={title ? 'Titre et sous-titre' : 'Lignes du bas'}
+    current={posName(free, pos, auto)}><div class="tcard">
     {!title && <p class="hint">Dédicace, noms, date et coordonnées, en un bloc.</p>}
     <Segmented id={id + '-zone-seg'} class="mixonly zseg" label={title ? 'Zone du titre' : 'Zone des lignes du bas'} value={zoneOf(k)} onChange={v => setZone(k, v)}
       options={['illustration', 'map', 'poster'].map(v => ({value: v, label: zl(v)}))} />
@@ -78,7 +82,7 @@ function Block({k}: {k: 'title' | 'foot'}) {
         hidden={d !== 'plain' && ((d === 'arc' && !arcShape()) || (title && map && traitsOf(doc.style.layout).letters))} onClick={() => setDeco(k, d)}>{DECO_NAMES[d]}</button>)}
     </div>
     <p class="hint" id={id + '-deco-note'} aria-live="polite" hidden={!note}>{note}</p>
-  </section>;
+  </div></Fold>;
 }
 
 /** Mises en page des textes : prêtes, par bloc, avertissement, couleur des lettres */

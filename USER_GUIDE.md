@@ -36,6 +36,26 @@ justification sont dans le [dossier technique](docs/dossier-technique.md).
 > **Illustration** → étape **L'allure** ; **Export** → étape **L'objet** ; **Avancé** (moteur, diagnostic, mesures) →
 > menu **« À propos et dépannage »**.
 
+> **Comment lire les chemins de ce guide (fil d'Ariane).** Un réglage est toujours désigné de la même façon, du plus large au plus
+> précis : **étape › groupe › réglage**. Exemples : **L'allure › Titre et sous-titre › Position** ; **Le lieu › Plusieurs lieux ›
+> Cadrer tous les lieux**. Les noms sont ceux de l'écran, au caractère près : les quatre étapes (**L'histoire**, **Le lieu**,
+> **L'allure**, **L'objet**), puis le titre du groupe, tel qu'il s'affiche sur sa ligne repliable. Ce qui est technique n'est dans
+> aucune étape : c'est le menu **« À propos et dépannage »** (lien au bas du panneau).
+>
+> **Depuis « Relecture »** (étape **L'objet**), le bouton **Voir** ouvre l'étape et le groupe du réglage modifié, et fait défiler
+> jusqu'à lui. Le chemin se lit comme un saut : **L'objet › Relecture : ce qui a changé** → *étape* › *groupe* (par exemple
+> **L'objet › Relecture** → **L'allure › Titre et sous-titre**). Pour revenir à la Relecture, rouvrez l'étape **L'objet**.
+>
+> | Groupes de 1ᵉʳ niveau | Étape |
+> | :--- | :--- |
+> | Histoires · Vos textes · Son et souvenir | **L'histoire** |
+> | Villes et cadrage · Lieu de rencontre · Style du repère · **Plusieurs lieux** · **Itinéraire** · **Ciel du jour J** (gabarit Ciel) | **Le lieu** |
+> | Variantes · Décrire en mots · Réglages de l'allure · **Titre et sous-titre** · **Lignes du bas** | **L'allure** |
+> | Rendu · Relecture : ce qui a changé · Mes affiches · Séries | **L'objet** |
+>
+> Trois étapes gardent en plus un groupe **Plus de réglages** (replié) : **L'histoire** (tailles, ordre, coordonnées), **L'allure**
+> (couleurs, papier, effets, calques, ombre, plaques) et **L'objet** (zone de sécurité, fichiers, lien partagé). **Le lieu** n'en a plus.
+
 ---
 
 ## 1. En bref
@@ -83,7 +103,7 @@ seulement quand vous lancez une recherche. Aucun cookie et aucune mesure d'audie
 
 Tant que vous n'avez pas donné votre accord, la recherche, le diagnostic et l'export avec le moteur Vectoriel GPU
 reposent la question au lieu de contacter le service. Si vous acceptez, l'action demandée s'exécute aussitôt. Le
-choix se modifie à tout moment dans **Lieu › Avancé** (« Retirer l'accord » recharge la page).
+choix se modifie à tout moment dans **À propos et dépannage** (« Retirer l'accord » recharge la page).
 
 ### 2.3. « Essayer une ambiance »
 
@@ -100,7 +120,7 @@ Vectoriel GPU a toujours besoin d'Internet ; le moteur Fichier, non.
 
 Quand une nouvelle version est publiée, un bandeau **« Nouvelle version disponible »** propose **Mettre à jour**.
 Rien n'est rechargé sans votre accord ; ✕ reporte la mise à jour. Votre affiche en cours est retrouvée après le
-rechargement. La version (date de publication) est indiquée dans **Lieu › Avancé** ; si la copie hors ligne est en
+rechargement. La version (date de publication) est indiquée dans **À propos et dépannage** ; si la copie hors ligne est en
 retard sur la page, les deux sont affichées.
 
 ### 2.5. Créer en cinq gestes (Express)
@@ -126,11 +146,11 @@ Le parcours tient en **quatre étapes**, qui racontent l'affiche au lieu de list
 | Étape | Question | Ce qu'on y règle d'abord | Sous « Plus de réglages » |
 | :--- | :--- | :--- | :--- |
 | **1. L'histoire** | Que célébrez-vous ? | Histoires (une occasion préremplit textes et ambiance) ; dans « Vos textes » : titre, sous-titre, date, noms, dédicace | Taille de chaque ligne, ordre des lignes, coupure de la dédicace, coordonnées |
-| **2. Le lieu** | Où cela s'est-il passé ? | Recherche, position, villes, cadrage, repère | Lieux multiples, itinéraire (GPX, prompt IA), ciel du jour J |
-| **3. L'allure** | À quoi doit-elle ressembler ? | Ambiances, thème, gabarit, polices ; illustration (prompt, image, cadrage) en mode illustré | Couleurs d'après une image, 12 teintes, papier et plis, dorure, tracé, effets, ornements, calques, mise en page des textes, ombre, plaques |
+| **2. Le lieu** | Où cela s'est-il passé ? | Recherche, position, villes, cadrage, repère | — (Plusieurs lieux, Itinéraire et Ciel du jour J sont des groupes de 1ᵉʳ niveau) |
+| **3. L'allure** | À quoi doit-elle ressembler ? | Ambiances, thème, gabarit, polices ; illustration (prompt, image, cadrage) en mode illustré | Couleurs d'après une image, 12 teintes, papier et plis, dorure, tracé, effets, ornements, calques, ombre, plaques ; Titre et sous-titre et Lignes du bas sont des groupes de 1ᵉʳ niveau |
 | **4. L'objet** | Que voulez-vous en faire ? | Format, orientation, relecture, export, Mes affiches | Zone de sécurité, aperçu au mur, lien partagé, fichiers |
 
-« **Plus de réglages** » est replié par défaut ; son état est mémorisé sur l'appareil, et il s'ouvre tout seul quand un
+« **Plus de réglages** » (étapes L'histoire, L'allure et L'objet) est replié par défaut ; son état est mémorisé sur l'appareil, et il s'ouvre tout seul quand un
 réglage qu'il contient s'écarte des valeurs par défaut. Rien n'a disparu : chaque commande de l'ancienne interface se
 retrouve à l'étape indiquée ci-dessus (la liste complète est dans `docs/inventaire-interface.md`).
 
@@ -175,7 +195,7 @@ déplacent. Un seul choix est actif à la fois ; le reste de l'affiche ne bouge 
 | Choix | Ce qu'il fait |
 | :--- | :--- |
 | Carte | Glisser et pincer (molette sur ordinateur) déplacent et zooment la carte, même si le geste part d'un titre posé dessus. |
-| Repère | Le prochain toucher sur la carte pose le repère, puis le choix revient à Carte. |
+| Repère | Le prochain toucher sur la carte pose le repère, puis le choix revient à Carte. Avec plusieurs lieux (**Le lieu › Plusieurs lieux**), une rangée **1, 2, 3…** apparaît au-dessus du sélecteur : touchez le numéro du lieu à placer (le repère principal est le 1), le toucher suivant sur la carte pose ce lieu seulement. |
 | Illustration | Glisser déplace l'image ; pincer (molette sur ordinateur) l'agrandit ou la réduit, de 30 à 300 % ; un double toucher la remet ajustée et centrée. Sous 100 %, l'image laisse voir le papier : vous la posez où vous voulez sur la page. Un contour en pointillés montre sa zone (en Carte + illustration, celle de la composition : l'image n'en sort jamais). La carte reste en place. |
 | Textes | Glisser déplace le titre ou les lignes du bas (cadre en pointillés) ; la carte et l'image restent en place. « Textes » n'est jamais choisi d'office : touchez-le pour l'activer, touchez-le de nouveau pour revenir au choix d'avant. Il n'est proposé que si un bloc peut bouger (en Carte : placé ou glissé sur l'affiche). |
 
@@ -207,7 +227,7 @@ Sur un écran étroit, les boutons n'affichent que leur icône ; leur nom appara
 Le **voyant d'état**, en haut à gauche de l'aperçu, est une simple pastille verte quand tout est prêt (le moteur
 actif s'affiche au survol) ; il s'écrit pendant un chargement, une attente ou une erreur.
 
-**A− / A+**, dans **Lieu › Avancé**, règle la taille de l'interface de 87,5 à 137,5 %. Le réglage est propre à
+**A− / A+**, dans **À propos et dépannage**, règle la taille de l'interface de 87,5 à 137,5 %. Le réglage est propre à
 l'appareil : il n'est pas lié à l'affiche, et « Tout réinitialiser » ne le modifie pas. L'interface suit aussi la
 taille de texte choisie dans les réglages du téléphone.
 
@@ -332,7 +352,7 @@ Dix styles : **Cœur géométrique**, **Point**, **Cœur**, **Anneau**, **Éping
 
 ### 5.2. Plusieurs lieux
 
-C'est la **Chronologie** : jusqu'à **six lieux** sur la même carte, le repère principal et cinq lieux de plus
+Dans le groupe **Le lieu › Plusieurs lieux** (groupe de 1ᵉʳ niveau, replié par défaut ; sa ligne rappelle « 3 lieux · numérotés · reliés »), c'est la **Chronologie** : jusqu'à **six lieux** sur la même carte, le repère principal et cinq lieux de plus
 (rencontre, mariage, maison, naissance…). **+ Ajouter un lieu**, puis un toucher sur la carte pour le placer ; chaque lieu a un
 nom, une **date** courte (texte libre de 20 caractères : « 2009 », « Juin 2014 »), les boutons ↑ et ↓ pour changer son rang,
 **Placer** pour le déplacer et ✕ pour le retirer. Les lieux supplémentaires sont dessinés dans le même style, à 75 % de la taille.
@@ -544,14 +564,14 @@ Chaque bloc a sa présentation, propre à chaque type d'affiche :
 
 ### 6.9. Plus de réglages
 
-Section repliable en bas de l'étape, ouverte d'office quand l'un de ses réglages est modifié (un duo ne
+Section repliable en bas de l'étape **L'allure**, ouverte d'office quand l'un de ses réglages est modifié (un duo ne
 l'ouvre pas). Elle reprend les polices détaillées (§ 6.5), l'ombre et le contour (§ 6.6), la taille de chaque ligne
 (§ 6.1), la coupure de la dédicace (§ 6.2) et le format des coordonnées, puis :
 
 * **Plaques : fond et trait** — **Fond** du cartouche, du bandeau et de l'étiquette : **Auto** (couleur du papier) ou
   une teinte ; **Opacité du fond** de 0 à 100 % (92 % par défaut ; plus bas, l'illustration ou la carte transparaît).
   Les lettres gardent leur couleur si elle se lit sur ce fond, sinon elles prennent une encre lisible. Le lien
-  **Fond, transparence et trait des plaques…**, sous les cartes de la mise en page, ouvre directement ces réglages.
+  **Fond, transparence et trait des plaques…**, sous les groupes **Titre et sous-titre** et **Lignes du bas**, ouvre directement ces réglages.
 * **Trait** : style **Plein** (par défaut), **Double**, **Tirets**, **Pointillés** ou **Aucun** ; épaisseur
   × 0,5 à × 3 ; couleur **Auto** (encre de la plaque, couleur papier sur la capsule, couleur des lettres pour les
   filets art déco) ou une teinte ; **Éloignement du trait et du texte** × 0,5 à × 2,5 (marges intérieures de la
@@ -699,8 +719,8 @@ l'impression, c'est une illusion de dorure.
 
 | Gabarit | Composition |
 | :--- | :--- |
-| **Souvenir** (par défaut) | En-tête sur une ligne (ville et date à gauche, coordonnées à droite), carte rectangulaire, dédicace en grand et noms en italique. |
-| **Cadre** | Carte dans un double filet, cartouche centré dessous. |
+| **Souvenir** | En-tête sur une ligne (ville et date à gauche, coordonnées à droite), carte rectangulaire, dédicace en grand et noms en italique. |
+| **Cadre** (par défaut d'une nouvelle affiche) | Carte dans un double filet, cartouche centré dessous. |
 | **Fondu** | Carte pleine page, fondue vers le papier en bas et sur les bords, texte posé sur le fondu. |
 | **Médaillon**, **Cœur**, **Arche** | Carte découpée dans un cercle, un cœur ou une fenêtre en arche ; contour fin optionnel (« Contour de la forme »). |
 | **Voyage** | Carte pleine largeur, ville en très grand alignée à gauche ; pensé pour une police d'affiche condensée. |
@@ -759,9 +779,9 @@ autre changement.
 Deux cartes sur la même affiche (par exemple « Notre rencontre » et « Notre mariage »), chacune avec son cadrage,
 son repère, ses coordonnées et sa légende.
 
-* Choisissez le lieu à modifier dans **Lieu › Lieu édité** (Lieu 1 / Lieu 2), ou touchez l'autre carte de
+* Choisissez le lieu à modifier dans **Le lieu › Lieu édité** (Lieu 1 / Lieu 2), ou touchez l'autre carte de
   l'affiche (bouton « Modifier le lieu 2 »). La recherche, le repère et le cadrage s'appliquent au lieu choisi.
-* Les légendes se saisissent dans **Textes › Deux lieux**.
+* Les légendes se saisissent dans **Le lieu › Deux lieux** (Légende du lieu 1, Légende du lieu 2).
 * Une seule carte est interactive à la fois ; l'autre est une image figée, redessinée quand ses réglages changent.
 * Ce gabarit n'affiche qu'un repère par carte : ni lieux supplémentaires, ni itinéraire.
 * Avec le moteur Fichier, la seconde carte n'affiche que les données importées : pour deux villes éloignées,
@@ -770,7 +790,7 @@ son repère, ses coordonnées et sa légende.
 ### 8.2. Ciel du jour J
 
 Un disque des étoiles visibles au-dessus du repère principal, à la date et à l'heure choisies, puis la carte en
-bandeau et le texte. Les réglages sont dans **Style › Plus de réglages › Ciel du jour J** :
+bandeau et le texte. Les réglages sont dans **Le lieu › Ciel du jour J** (groupe visible avec le gabarit Ciel) :
 
 | Réglage | Valeur |
 | :--- | :--- |
@@ -1119,7 +1139,7 @@ Fichier avec un fichier déjà téléchargé. Le mode Illustration fonctionne au
 | :--- | :--- | :--- |
 | « Carte indisponible → Diagnostiquer » | Réseau absent ou filtré, service momentanément injoignable. | Touchez **Diagnostiquer** ; passez au moteur Fichier si OpenFreeMap reste injoignable. |
 | « Page ouverte dans un aperçu intégré » | Le fichier a été ouvert depuis une messagerie ou une visionneuse, qui bloque le réseau et les téléchargements. | Ouvrez l'adresse dans le navigateur (Chrome, Safari, Firefox). |
-| La carte reste vide avec le moteur Fichier | Aucun fichier importé (les données ne sont pas conservées d'une visite à l'autre). | **Lieu › Avancé › Importer un fichier de données**. |
+| La carte reste vide avec le moteur Fichier | Aucun fichier importé (les données ne sont pas conservées d'une visite à l'autre). | **À propos et dépannage › Importer un fichier de données**. |
 | La mer n'apparaît pas (moteur Fichier) | Le moteur Fichier ne trace pas le trait de côte marin. | Utilisez le moteur Vectoriel GPU pour une ville côtière. |
 | « Carte GPU suspendue » | Le téléphone a repris la mémoire graphique. | Patientez un instant : la carte revient seule, puis relancez l'export. |
 | « Trop de recherches » | Limite du service Nominatim. | Attendez une minute, ou saisissez des coordonnées (§ 4.4). |

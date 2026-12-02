@@ -6,6 +6,8 @@ function merge(base: Record<string, unknown>, patch: Record<string, unknown>): R
   for (const [k, v] of Object.entries(patch)) base[k] = isObj(v) && isObj(base[k]) ? merge(base[k] as Record<string, unknown>, v) : v;
   return base;
 }
+/** Document lu sans rien de connu (valeurs de repli du schéma) : comme le document d'une nouvelle affiche, sauf le gabarit (« souvenir » ; « Cadre » pour une nouvelle affiche, #152) */
+export const FALLBACK_DOC = (): PosterDoc => { const d = defaultDoc(); d.style.layout = 'souvenir'; return d; };
 export type Patch = Record<string, unknown>;
 /** Document v2 : valeurs par défaut, puis le correctif, le tout lu par le schéma (comme un document venu de l'extérieur) */
 export const D = (patch: Patch = {}): PosterDoc => normDoc(merge(structuredClone(defaultDoc()) as unknown as Record<string, unknown>, patch));
