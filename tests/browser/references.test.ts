@@ -6,7 +6,7 @@
 // @playwright/test) ; un changement visuel voulu : régénération dans cette image (CONTRIBUTING.md), images relues dans la PR.
 import {commands} from '@vitest/browser/context';
 import {describe, expect, test} from 'vitest';
-import {chronoDocs, compose, qrDocs, referenceDocs, sizeOf, withIllustration} from './support.js';
+import {chronoDocs, compose, qrDocs, referenceDocs, sizeOf, traceDocs, withIllustration} from './support.js';
 
 const UPDATE = import.meta.env.VITE_UPDATE_REFS === '1';
 const refs = import.meta.glob('./refs/*.png', {query: '?url', import: 'default', eager: true}) as Record<string, string>;
@@ -22,9 +22,9 @@ async function pixelsOf(url: string) {
 const png = (cv: HTMLCanvasElement) => cv.toDataURL('image/png').split(',')[1];
 
 describe('affiches de référence', () => {
-  const all = [...referenceDocs(), ...qrDocs(), ...chronoDocs()];
+  const all = [...referenceDocs(), ...qrDocs(), ...chronoDocs(), ...traceDocs()];
   test('58 documents + 3 affiches à code QR (#141) + 4 chronologies (#152 : trait droit, arc, gabarit Frise en portrait et en paysage), une image par document, aucune image en trop dans refs/', () => {
-    expect(all).toHaveLength(65);
+    expect(all).toHaveLength(68);
     if (!UPDATE) expect(Object.keys(refs).sort()).toEqual(all.map(([n]) => './' + fileOf(n)).sort());
   });
   test.each(all)('%s', async (name, doc0) => {

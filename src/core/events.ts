@@ -18,6 +18,7 @@ export interface EventMap {
   'layout:changed': void;
   'layer:synced': void;
   'hits:placed': void;
+  'over:drawn': void;         // couche du dessus redessinée à l'aperçu (poignées du tracé, #167)
   'qr:placed': void;          // emprise du code relevée à l'aperçu (src/ui/qr-hit.ts, #146)
   'framing:changed': boolean; // entrée ou sortie de la Modification (src/ui/sheet.ts) ; la sélection d'un texte s'efface (#166)
   'colors:changed': void;

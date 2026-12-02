@@ -19,9 +19,9 @@ import {needsPlace2} from '../content/layouts/index.js';
 // calque cadré. « Textes » n'est jamais choisi d'office : c'est un interrupteur (un second toucher revient au choix d'avant).
 // Le choix reste hors de l'état de l'affiche (pas d'historique, pas d'enregistrement).
 const editIntent = (() => {
-  const NAMES={map:'Carte',mark:'Repère',illus:'Illustration',qr:'Code QR',text:'Textes'};
-  const HINT_TOUCH: Record<string, string>={map:'Glissez · pincez pour zoomer', illus:'Glissez ou pincez l’illustration', text:'Glissez un texte pour le déplacer', qr:'Glissez le code pour le déplacer'};
-  const HINT_MOUSE: Record<string, string>={map:'Glissez · molette pour zoomer', illus:'Glissez l’illustration · molette : taille', text:'Glissez un texte pour le déplacer', qr:'Glissez le code pour le déplacer'};
+  const NAMES={map:'Carte',mark:'Repère',draw:'Tracé',illus:'Illustration',qr:'Code QR',text:'Textes'};
+  const HINT_TOUCH: Record<string, string>={map:'Glissez · pincez pour zoomer', draw:'Touchez : un point · glissez un point · appui long : le retirer', illus:'Glissez ou pincez l’illustration', text:'Glissez un texte pour le déplacer', qr:'Glissez le code pour le déplacer'};
+  const HINT_MOUSE: Record<string, string>={map:'Glissez · molette pour zoomer', draw:'Cliquez : un point · glissez un point · appui long : le retirer', illus:'Glissez l’illustration · molette : taille', text:'Glissez un texte pour le déplacer', qr:'Glissez le code pour le déplacer'};
   let sig='', shown=false, pending: string | null=null, prev='map';
   const illusReady=()=>!!ready();
   const hasText=()=>{ const h=IS.hitInfo; return !!(h && (h.title || h.foot)); };
@@ -29,6 +29,7 @@ const editIntent = (() => {
   function available(){
     const m=doc.kind, a: string[]=[];
     if(m!=='illustration') a.push('map','mark');
+    if(m!=='illustration' && !needsPlace2(doc.style.layout)) a.push('draw');   // Tracé manuel (#167) : jamais avec le gabarit Deux lieux (l'itinéraire n'y est pas dessiné)
     if(m!=='map' && illusReady()) a.push('illus');
     if(qrInfo.v) a.push('qr');   // seulement si le code est valide et affiché (#146)
     if(hasText()) a.push('text');
@@ -97,6 +98,12 @@ const editIntent = (() => {
     h.style.pointerEvents=on ? 'auto' : ''; h.style.outline=on ? '1.5px dashed var(--acc2)' : ''; h.style.background=on ? '#c5a05914' : ''; s.style.pointerEvents=on ? 'none' : '';
     placeQrHit();
   }
+  /** Choix « Tracé » (#167) : la zone de prise du tracé reçoit les gestes, la carte devient inerte (CSS) ; module chargé à la demande */
+  let drawMod: typeof import('./route-draw.js') | null=null;
+  function drawIntent(on: boolean){
+    const run=(m: typeof import('./route-draw.js'))=>m.setActive(on && ui.intent==='draw' && ui.framing,()=>set('map'));
+    if(drawMod) run(drawMod); else if(on) void import('./route-draw.js').then(m=>{ drawMod=m; run(m); });
+  }
   /** Affichage : choix proposés, choix actif (radio ARIA), indication en haut de la scène. Un choix devenu impossible
    *  (texte replacé dans le gabarit, image retirée) est remplacé. Renvoie vrai si le sélecteur apparaît ou disparaît
    *  (le pied change de hauteur). */
@@ -111,7 +118,7 @@ const editIntent = (() => {
     const H=matchMedia('(pointer:coarse)').matches ? HINT_TOUCH : HINT_MOUSE;
     const hint = ui.intent==='mark' ? $('place-hint').textContent : H[ui.intent] || H.map;
     if(bar) app.dataset.intent=ui.intent; else delete app.dataset.intent;
-    qrIntent(bar && ui.intent==='qr');
+    qrIntent(bar && ui.intent==='qr'); drawIntent(!!bar && ui.intent==='draw');
     if(bar && ui.intent==='illus') frame();
     const np=bar && ui.intent==='mark' ? placeCount() : 1;   // sélecteur « Quel lieu placer ? » : seulement avec plusieurs lieux
     const s=(bar?'1':'0')+a.join()+ui.intent+hint+np+':'+ui.placeIdx;

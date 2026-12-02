@@ -436,6 +436,17 @@ Les tracés des IA restent approximatifs. Après l'import, l'application signale
 (vérifiez les étapes) ou fait de longues lignes droites (l'IA n'a pas suivi les rues : **Pointillés** les assume).
 Pour un tracé exact, préférez un calculateur d'itinéraire qui exporte un GPX, puis « Importer un tracé GPX ».
 
+**Dessiner le tracé à la main (2.4.0).** Touchez **Modifier**, puis choisissez **Tracé** dans « Que déplacer ? ».
+Touchez la carte pour poser un point ; glissez un point pour le déplacer ; maintenez le doigt sur un point (une
+demi-seconde) pour le retirer ; touchez sur un segment pour insérer un point entre deux autres. Un doigt qui glisse
+ailleurs cadre la carte, deux doigts pincent pour zoomer : aucun point n'est ajouté par erreur. Deux modes :
+**Droit** (segments) et **Lissé** (courbe douce qui passe par chaque point, sans poignées à manipuler). **Terminer**
+revient à la carte. Les points sont des positions sur la carte : le tracé suit le changement de format ou d'orientation.
+Un tracé dessiné remplace l'itinéraire en place ; si un GPX est chargé, l'application demande d'abord confirmation
+(« Garder » le conserve). 400 points au plus. Au clavier : Entrée pose un point au centre de la carte, Retour arrière
+retire le dernier, Échap termine. Pas d'aimantation aux rues : elle exigerait un calculateur d'itinéraire tiers.
+Dans un lien partagé, un itinéraire de plus de 400 points est d'abord simplifié, puis omis si cela ne suffit pas.
+
 ---
 
 ## 6. Les textes : étapes 1 et 3

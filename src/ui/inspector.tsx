@@ -88,7 +88,7 @@ export function initInspector(): void {
     if (!down || ev.pointerId !== down.id) return;
     const d = down; down = null;
     if (cancelled || d.moved || d.multi || performance.now() - d.t >= MAX_MS) return;
-    if (!ui.framing || ui.placing || ui.clean) return;   // inspecter : Modifier seulement, hors pose du repère
+    if (!ui.framing || ui.placing || ui.clean || ui.intent === 'draw') return;   // inspecter : Modifier seulement, hors pose du repère et hors tracé (#167 : un toucher y ajoute un point)
     const e = entryAt(ev.clientX, ev.clientY);
     if (isText(e)) {   // texte (#166) : premier toucher = choix (contour, « Écrire · Régler ») ; second toucher sur le texte choisi = écriture
       if (selectedText() === e.kind) openWriter(e.kind, ev.pointerType === 'mouse'); else selectText(e.kind);

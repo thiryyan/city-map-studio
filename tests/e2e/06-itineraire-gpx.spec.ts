@@ -65,3 +65,82 @@ test('itinéraire : prompt, GPX collé, contrôles, fichier', async ({page, page
   await expect.poll(() => st('st.places.markers2.length')).toBe(1);
   expect(pageErrors).toEqual([]);
 });
+
+// #167 : tracé manuel — choix « Tracé » de « Que déplacer ? » : poser, déplacer, retirer, lisser, terminer, annuler ; un GPX n'est remplacé qu'après confirmation.
+test('tracé manuel : poser, déplacer, retirer, lisser, terminer, annuler', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  await useFileEngine(page);
+  const route = () => page.evaluate(() => (window as any).__cms.doc.places.route) as Promise<{pts: number[][]; mode: string; smooth: boolean} | null>;
+  const bar = page.getByRole('toolbar', {name: 'Actions'});
+  await bar.getByRole('button', {name: /^Modifier/}).click();
+  const seg = page.locator('#intent-seg [data-v=draw]'); await expect(seg).toBeVisible(); await seg.click();
+  await expect(seg).toHaveAttribute('aria-checked', 'true');
+  const hit = page.locator('#hit-draw'); await expect(hit).toBeVisible();
+  await expect(page.locator('#draw-bar')).toBeVisible();
+  await page.waitForTimeout(1700);   // l'historique fige son étape avant les gestes
+  const b = (await hit.boundingBox())!, at = (fx: number, fy: number) => [b.x + b.width * fx, b.y + b.height * fy] as const;
+  const tap = async (fx: number, fy: number) => { const [x, y] = at(fx, fy); await page.mouse.click(x, y); };
+
+  // Un point : brouillon (pas encore d'itinéraire) ; deux points : itinéraire dessiné
+  await tap(0.25, 0.6); await expect(page.locator('.dhandle')).toHaveCount(1); expect(await route()).toBeNull();
+  await tap(0.5, 0.35); await expect.poll(async () => (await route())?.pts.length).toBe(2);
+  await tap(0.75, 0.6); await expect.poll(async () => (await route())?.pts.length).toBe(3);
+  expect(await route()).toMatchObject({mode: 'drawn', smooth: false});
+  await expect(page.locator('.dhandle')).toHaveCount(3);
+  const pts0 = (await route())!.pts;
+  expect(pts0.every(p => Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180), 'latitude et longitude, jamais des pixels').toBe(true);
+
+  // Glisser le deuxième point
+  const h1 = (await page.locator('.dhandle').nth(1).boundingBox())!;
+  await page.mouse.move(h1.x + h1.width / 2, h1.y + h1.height / 2); await page.mouse.down();
+  await page.mouse.move(h1.x + h1.width / 2 + 40, h1.y + h1.height / 2 + 60, {steps: 6}); await page.mouse.up();
+  await expect.poll(async () => (await route())!.pts[1][0]).not.toBe(pts0[1][0]);
+  expect((await route())!.pts, 'les autres points ne bougent pas').toHaveLength(3);
+  expect((await route())!.pts[0]).toEqual(pts0[0]);
+
+  // Lissé, puis Droit
+  await page.locator('#draw-smooth').click(); await expect.poll(async () => (await route())!.smooth).toBe(true);
+  await expect(page.locator('#draw-smooth')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#draw-straight').click(); await expect.poll(async () => (await route())!.smooth).toBe(false);
+
+  // Appui long : retire le point
+  const h2 = (await page.locator('.dhandle').nth(2).boundingBox())!;
+  await page.mouse.move(h2.x + h2.width / 2, h2.y + h2.height / 2); await page.mouse.down(); await page.waitForTimeout(800); await page.mouse.up();
+  await expect.poll(async () => (await route())?.pts.length).toBe(2);
+  expect(await page.evaluate(() => (window as any).__cms.doc.places.route.pts[0])).toEqual(pts0[0]);
+
+  // Terminer : retour au choix Carte, le tracé reste
+  await page.locator('#draw-done').click();
+  await expect(page.locator('#intent-seg [data-v=map]')).toHaveAttribute('aria-checked', 'true');
+  await expect(hit).toBeHidden(); await expect(page.locator('#draw-bar')).toBeHidden();
+  expect((await route())!.pts).toHaveLength(2);
+
+  // Annuler : le point retiré revient (les poignées suivent)
+  await page.waitForTimeout(1700);
+  await bar.getByRole('button', {name: 'Annuler'}).click();
+  await expect.poll(async () => (await route())?.pts.length).toBe(3);
+  expect(pageErrors).toEqual([]);
+});
+
+test('tracé manuel : un itinéraire importé n\'est remplacé qu\'après confirmation', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  await useFileEngine(page);
+  const route = () => page.evaluate(() => (window as any).__cms.doc.places.route) as Promise<{pts: number[][]; mode: string} | null>;
+  await page.evaluate(({near}) => { (window as any).__cms.applyConfig({...(window as any).__cms.doc, places: {...(window as any).__cms.doc.places, route: {name: 'GR', pts: near, show: true}}}); }, {near});
+  expect((await route())!.mode).toBe('gpx');
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Modifier/}).click();
+  await page.locator('#intent-seg [data-v=draw]').click();
+  await expect(page.locator('#draw-confirm')).toBeVisible();
+  // « Garder » : on sort, l'itinéraire importé est intact
+  await page.locator('#draw-keep').click();
+  expect((await route())!.pts).toHaveLength(near.length); expect((await route())!.mode).toBe('gpx');
+  // « Remplacer » : l'itinéraire disparaît, le dessin commence
+  await page.locator('#intent-seg [data-v=draw]').click();
+  await page.locator('#draw-replace').click();
+  await expect.poll(route).toBeNull();
+  await expect(page.locator('#draw-confirm')).toBeHidden();
+  const b = (await page.locator('#hit-draw').boundingBox())!;
+  await page.mouse.click(b.x + b.width * 0.3, b.y + b.height * 0.5); await page.mouse.click(b.x + b.width * 0.7, b.y + b.height * 0.5);
+  await expect.poll(async () => (await route())?.mode).toBe('drawn');
+  expect(pageErrors).toEqual([]);
+});

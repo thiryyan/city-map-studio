@@ -157,7 +157,7 @@ Source unique : le schéma Valibot `PosterDocSchema` (`src/core/doc/schema.ts`, 
 | Partie | Contenu | Commun à une Série |
 | :--- | :--- | :--- |
 | `kind` | `map`, `illustration`, `map-illustration` | Oui |
-| `places` | centre, zoom, repère, date du repère, deuxième lieu, lieux supplémentaires (5 au plus, nom, date), numérotation, liaison et son style (`linkStyle` : forme droit/arc, pointillés, couleur, épaisseur), itinéraire, prompt d'itinéraire, date et fuseau du ciel | Non |
+| `places` | centre, zoom, repère, date du repère, deuxième lieu, lieux supplémentaires (5 au plus, nom, date), numérotation, liaison et son style (`linkStyle` : forme droit/arc, pointillés, couleur, épaisseur), itinéraire (`route` : `name`, `pts`, `show`, `mode` `gpx` ou `drawn`, `smooth`, `wpts` ; #167), prompt d'itinéraire, date et fuseau du ciel | Non |
 | `texts` | titre, sous-titre, dédicace, noms, date, légendes des deux lieux, coordonnées saisies | Non |
 | `style` | gabarit, thème, 12 couleurs, marge, épaisseurs, calques, papier, plis, effets, halo, ornements, repère, itinéraire, ciel | Oui |
 | `style.typography` | polices, lignes affichées, tailles, format des coordonnées, dédicace sur deux lignes, ordre des lignes, `illusText` (style, couleurs, positions, présentations, plaques, par type d'affiche) | Oui |
@@ -190,7 +190,7 @@ Base IndexedDB **`city-map-studio`**, `DB_VERSION = 4` (`src/storage/db.ts`). To
 
 | Canal | Format | Bornes et contrôles |
 | :--- | :--- | :--- |
-| Lien partagé | `#a=` + état compressé (`deflate-raw`, base64url ; préfixe `z`, ou `j` sans compression) ; sans moteur ni image | 64 Ko dans l'adresse, 512 Ko décompressé ; itinéraire omis au-delà de 400 points ; `parseDoc`, étape d'historique annulable |
+| Lien partagé | `#a=` + état compressé (`deflate-raw`, base64url ; préfixe `z`, ou `j` sans compression) ; sans moteur ni image | 64 Ko dans l'adresse, 512 Ko décompressé ; itinéraire simplifié à 400 points (Douglas-Peucker) puis omis si cela ne suffit pas (#167) ; `parseDoc`, étape d'historique annulable |
 | Fichier de configuration | `{format: "city-map-studio/configuration", version, app, name, savedAt, state, images?}` | 1 Mo (16 Mo pour une sauvegarde complète) ; avec images 60 Mo et 400 Mo, 50 images de 40 Mo au plus, ré-encodées ; empreinte de 64 caractères hexadécimaux ; jamais d'écrasement d'une image existante ; noms tronqués à 80 caractères |
 
 ---
@@ -300,6 +300,10 @@ Disque des étoiles au-dessus du repère, à la date et à l'heure locales chois
 * **Placement** : `auto` = premier emplacement du gabarit qui ne couvre ni repère ni texte ; position libre = centre en fraction de l'affiche, toujours à plus de 5 mm du bord (`QR_SAFE_MM`), que la zone de sécurité soit affichée ou non.
 
 ---
+
+### 5.10. Tracé manuel (#167)
+
+`places.route` reçoit deux champs avec défaut : `mode` (`gpx` ou `drawn`) et `smooth` (aucune migration, D6). Les points restent des `[lat, lon]` : le tracé survit au format et à l'orientation. `drawRoute` (`src/render/poster-marker.ts`) projette les points en pixels puis, en « Lissé », convertit la polyligne en courbes de Bézier cubiques par Catmull-Rom **centripète** (α = 0,5, `catmullRomToBezier`, `src/core/route-draw.ts` : passe par chaque point, sans boucle ni dépassement) ; aucune poignée n'est stockée. `simplify` (Douglas-Peucker) est partagé par l'import GPX et par le lien. Un tracé dessiné compte 400 points au plus (`DRAWN_MAX`). L'interface (`src/ui/route-draw.ts`) est un module chargé à la demande, activé par le choix « Tracé » de « Que déplacer ? » (`edit-intent.ts`) : une zone de prise `#hit-draw` couvre la carte (rendue inerte par CSS) ; un doigt sur un point (rayon 22 px) le saisit, l'appui long immobile (600 ms) le retire, un doigt ailleurs cadre la carte ou, sans mouvement, ajoute un point ; deux doigts pincent. Un seul point reste un brouillon local (le schéma exige deux points). L'inspecteur ne traite pas les touchers de ce choix.
 
 ## 6. Moteurs cartographiques
 

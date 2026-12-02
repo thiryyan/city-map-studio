@@ -46,6 +46,8 @@ const RouteSchema = v.object({
   name: str(''),
   pts: v.pipe(v.array(v.tuple([LatLon.entries.lat, LatLon.entries.lon])), v.transform(a => a.slice(0, 5000)), v.minLength(2)),
   show: bool(true),
+  mode: pick(['gpx', 'drawn'] as const, 'gpx'),   // Tracé manuel (#167) : importé (GPX, IA) ou dessiné au doigt ; champ avec défaut, sans migration (D6)
+  smooth: bool(false),                            // « Lissé » : Catmull-Rom → Bézier au rendu ; « Droit » : segments
   wpts: v.optional(v.pipe(v.array(v.object({lat: LatLon.entries.lat, lon: LatLon.entries.lon, name: str('', 80)})), v.transform(a => a.slice(0, 20)))),
 });
 const places = obj({

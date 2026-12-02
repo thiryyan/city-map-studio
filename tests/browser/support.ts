@@ -21,6 +21,9 @@ export const qrDocs = (): [string, PosterDoc][] => Object.entries(qrFixtures).ma
 /** Chronologies (#152, documents v2 : tests/fixtures/chrono/) : six lieux datés, numérotés et reliés (trait droit pointillé, arc plein) */
 const chronoFixtures = import.meta.glob('../fixtures/chrono/*.json', {eager: true, import: 'default'}) as Record<string, unknown>;
 export const chronoDocs = (): [string, PosterDoc][] => Object.entries(chronoFixtures).map(([path, json]) => [path.replace(/^.*\/|\.json$/g, ''), parseDoc(json)]);
+/** Tracés manuels (#167, documents v2 : tests/fixtures/trace/) : « Droit », « Lissé », « Lissé » avec les effets riso et crayon */
+const traceFixtures = import.meta.glob('../fixtures/trace/*.json', {eager: true, import: 'default'}) as Record<string, unknown>;
+export const traceDocs = (): [string, PosterDoc][] => Object.entries(traceFixtures).map(([path, json]) => [path.replace(/^.*\/|\.json$/g, ''), parseDoc(json)]);
 export const osm = parseOsm(osmJson as {elements: unknown[]});
 
 /** Documents v1 des 57 affiches de référence (tests/fixtures/docs-v1/, enregistrés avec la version 2.0.0), lus comme le fait l'application : parseDoc les convertit en v2 */
