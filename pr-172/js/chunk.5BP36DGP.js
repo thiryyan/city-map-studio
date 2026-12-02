@@ -1,1 +1,0 @@
-var o={paint:null},r={v:null,fresh:!1},e=null;function t(){return o.paint?Promise.resolve():e??(e=import("./chunk.M7CLWFEV.js").then(()=>{}).catch(n=>{e=null,console.warn("Onde sonore indisponible :",n)}))}export{o as a,r as b,t as c};
