@@ -112,3 +112,5 @@ export function paintQr(ctx: Ctx, g: Geom, W: number, H: number): void {
   if (ui.journal) { journal.rect('qr', 'qr', P); noteHit(g, P, W, H); }
 }
 qrPainter.paint = paintQr;
+/** Emprise du bloc du code pour l'onde sonore (« sous » et « à côté du code QR », #167) */
+qrPainter.place = (g, W, H) => { const P = qrPlacement(g, W, H); return P && {x: P.x, y: P.y, w: P.w, h: P.h}; };

@@ -14,6 +14,7 @@ import {applyQrToSeries} from '../features/series-session.js';
 import {active, seriesNow} from '../features/series-session.js';
 import {Segmented} from './components/segmented.js';
 import {setField} from './field.js';
+import {WavePanel} from './step-wave.js';
 
 export function SoundPanel() {
   const Q = parts.qr.value, [over, setOver] = useState(!!qrInfo.v?.overlap);
@@ -55,5 +56,6 @@ export function SoundPanel() {
     {bad.length === 0 && code && <p class="hint">Lisible à l'impression sur tous les formats.</p>}
     {inSeries && <div class="row end"><button type="button" class="lnk" id="btn-qr-series" onClick={applyQrToSeries}>Appliquer à toute la Série</button></div>}
     {Q.content && <div class="row end"><button type="button" class="lnk" id="btn-qr-clear" onClick={() => { setField('qr.content', ''); setField('qr.caption', ''); }}>Retirer le code</button></div>}
+    <WavePanel />
   </>;
 }

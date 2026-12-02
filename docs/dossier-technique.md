@@ -163,6 +163,7 @@ Source unique : le schéma Valibot `PosterDocSchema` (`src/core/doc/schema.ts`, 
 | `style.typography` | polices, lignes affichées, tailles, format des coordonnées, dédicace sur deux lignes, ordre des lignes, `illusText` (style, couleurs, positions, présentations, plaques, par type d'affiche) | Oui |
 | `illustration` | cadrage, retouches, image `{ref, name, w, h}` (référence seulement), prompt, composition `mix` | Image : non |
 | `qr` | `content` (300 car.), `kind` (`url`, `text`), `caption` (60), `pos`, `free` (`null` ou `{x, y}`), `size` (20 à 50 mm), `color` | Non (« Appliquer à toute la Série ») |
+| `wave` | `bars` (une lettre base64url par barre, niveau 0 à 63 ; vide : aucune onde), `n` (40, 60, 80 ou 120), `style` (`bars`, `line`, `circle`), `pos` (emplacements du code QR, `under-qr`, `beside-qr`), `free`, `size` (20 à 120 mm), `color`, `caption` (60) | Non (propre à l'affiche) |
 | `output` | format, orientation, type de fichier | Oui |
 
 * **Lecture indulgente** (`parseLenient`, `src/core/doc/lenient.ts`) : un champ invalide retrouve sa valeur par défaut ; un élément de liste invalide est écarté ; rien n'est corrigé en silence dans une réponse d'IA (§ 8.3).
@@ -309,6 +310,13 @@ Disque des étoiles au-dessus du repère, à la date et à l'heure locales chois
 ### 5.11. Recettes de style (#167)
 
 Une recette est un sous-ensemble de ce qu'une Série partage (§ 4.2) : `{kind, style, output}` (`RecipeSchema`, `src/core/doc/recipe.ts`). **Frontière style / données personnelles** portée par le schéma : `places`, `texts`, `qr`, `wave` (onde, § 5.12) et `illustration` n'y figurent pas ; `style.typography.illusText` (positions libres `free`, `ffree` comprises) en fait partie, ainsi que `output.format`. `tests/node/recipe.test.ts` vérifie qu'une affiche pleine de lieux, textes, code QR, image et onde ne laisse aucune de ces valeurs dans la recette, le fichier et l'écart du lien. Lecture indulgente (`parseRecipe`, comme un lien). **Lien `#s=`** : `recipeDiff` ne garde que les champs qui diffèrent des valeurs par défaut du schéma, puis `deflate-raw` et base64url comme `#a=` (mêmes bornes) ; aucun service de lien court. **Fichier** `.cms-style.json` : `{format: "city-map-studio/style", version: 1, name, style, kind, output}`. **Stockage** : magasin IndexedDB `recipes` (`DB_VERSION = 5`, 30 recettes ; § 4.3), vignette JPEG ~140 px rendue sur l'affiche de Blois par défaut (`lendDoc`, `recipeThumb`, `src/features/recipes.ts`). **Application** : `applyRecipe` puis `applyConfig` : une étape d'historique ; `noteChange` arme « Comparer » (le format peut changer). Le panneau (`src/ui/recipes-panel.tsx`) et `src/features/recipes.ts` forment un morceau chargé à la demande (hôte : `src/ui/recipes-fold.tsx`) ; `#s=` et le fichier `.cms-style.json` déposé dans « Ouvrir un fichier d'affiche » les chargent aussi.
+
+### 5.12. Onde sonore (#167, D13)
+
+**Chaîne** (`src/features/wave-audio.ts`, `src/core/wave.ts`) : un **MP3 seulement** (WAV, M4A… refusés, message qui dit quoi faire ; la signature ID3 ou de trame est vérifiée, pas seulement l'extension) est lu dans l'appareil, décodé par `OfflineAudioContext(1, 1, 8000).decodeAudioData` (le navigateur le rééchantillonne à 8 kHz), ramené en mono, puis : enveloppe de 300 points pour la frise de choix, extrait de 1 à 30 s, `reduceRms` en N blocs, échelle en décibels (plancher −48 dB, normalisée sur le maximum de l'extrait, 64 niveaux), une lettre par barre (`encodeBars`). **Seule la chaîne de lettres entre dans le document** (`wave.bars`, `n` caractères : 80 barres = 80 octets) ; fichier et échantillons sont oubliés à la fermeture (le signal de l'extrait reste en mémoire pendant l'édition du début et de la durée). Limites : 40 Mo, 10 min. Aucun envoi réseau (testé).
+**Rendu** (`src/render/poster-wave.ts`, chargé à la demande par `wave-hook.ts` ; le Worker d'export l'embarque) : pur, dessiné dans la passe `over` (et la passe `all` de l'export), donc avec la dorure, **avant** le code QR ; inscrit au journal d'emprises (`wave`) : inspecteur, zone de sécurité, guides magnétiques, Modifier › « Onde » (`src/ui/wave-hit.ts`, sur le modèle de `qr-hit.ts`). Trois styles : barres arrondies, ligne symétrique, cercle (autour du disque de la carte du gabarit Médaillon, autonome ailleurs). Placement : emplacements du gabarit (ceux du code QR), « sous le code QR » et « à côté du code QR » (bloc « Son et souvenir »), position libre ; l'automatique évite repère, cartouche, texte et code.
+**Barres jamais plus fines que 0,3 mm** (`waveCount`, `src/core/wave-geom.ts`) : le nombre de barres tracées est réduit au plus grand choix permis qui tient ; le panneau l'annonce. Aucune migration (D6) : champ avec valeurs par défaut ; l'onde est propre à chaque affiche (Série : conservée par affiche, jamais partagée ; absente des recettes). **Pas de bibliothèque** (D7) : Douglas-Peucker, Catmull-Rom centripète et réduction RMS sont courts (≈ 60 lignes chacun), testés sur signaux synthétiques (`tests/node/wave.test.ts`) ; une dépendance de plus pèserait davantage au démarrage et ne ferait rien de plus.
+**Performance** : « Onde prête » (`onde-prete`) ≤ 2 s sur l'Appareil S2x pour un MP3 de 3 min (§ 12.1).
 
 ## 6. Moteurs cartographiques
 
@@ -479,6 +487,7 @@ Appareil de référence unique : **Appareil S2x** (412 × 892, densité 3,5, Chr
 | Série (`serie-vignettes`) | 6 vignettes | 3 s |
 | Décrire en mots (`decrire-adoption`) | « Adopter » → premier aperçu redessiné (ou carte GPU au repos) | 0,4 s |
 | Code QR visible (`qr-visible`) | saisie qui rend le lien ou le message valide → code dessiné sur l'aperçu, module déjà chargé | 0,4 s |
+| Onde prête (`onde-prete`) | fichier MP3 de 3 min choisi → décodage, extrait, barres, onde dessinée sur l'aperçu (rejoué sur un signal de démonstration ; le décodage navigateur se relève à la main) | 2 s |
 
 ### 12.2. Poids
 
@@ -541,7 +550,7 @@ Toute la partie test — pyramide, oracles (références d'image, oracle de mise
 | :--- | :--- |
 | Feuille de style unique, à 0,5 Ko de son plafond (46 Ko) après le lot 1 de l'Horizon 5 ; un découpage par morceau à la demande demanderait une feuille par morceau (la CSP interdit les styles en ligne) | #132, #166 |
 | Clavier virtuel non émulé par Playwright : barre d'écriture au-dessus du clavier, rotation et passage ‹ › vérifiés par le parcours guidé sur l'Appareil S2x et un iPhone (stratégie de test § 9) | #166 |
-| Guides magnétiques : textes des affiches illustrées et code QR ; l'onde (lot 2) s'y ajoutera, le repère se pose d'un toucher et ne se glisse pas | #166, #167 |
+| Guides magnétiques : textes des affiches illustrées et code QR ; l'onde sonore s'y ajoute (lot 2) ; le repère se pose d'un toucher et ne se glisse pas | #166, #167 |
 | Trait de côte marin non tracé par le moteur Fichier | #8 (P3) |
 | Tuiles GPU non disponibles hors ligne ; tuiles autohébergées non prises en charge | #11 (P3) |
 | Données du moteur Fichier non conservées d'une session à l'autre | #10 (P3) |

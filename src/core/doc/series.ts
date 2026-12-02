@@ -24,7 +24,7 @@ export function makeId(): string {
 const ID = /^[a-z0-9]{6,24}$/;
 const id = () => v.optional(v.pipe(v.string(), v.regex(ID)), makeId);
 
-const Item = v.object({id: id(), places: E.places, texts: E.texts, qr: E.qr, illustration: v.optional(v.nullable(Illustration), null)});
+const Item = v.object({id: id(), places: E.places, texts: E.texts, qr: E.qr, wave: E.wave, illustration: v.optional(v.nullable(Illustration), null)});
 const Shared = v.object({kind: E.kind, style: E.style, output: E.output, mix: Illustration.entries.mix});
 export const SeriesSchema = v.object({
   schemaVersion: v.optional(v.literal(SERIES_VERSION), SERIES_VERSION),
@@ -36,7 +36,7 @@ export const SeriesSchema = v.object({
 });
 type Raw = v.InferOutput<typeof SeriesSchema>;
 /** Affiche d'une Série : lieux et textes (et illustration propre) */
-export type SeriesItem = Omit<Raw['items'][number], 'places' | 'texts' | 'qr'> & {places: PosterDoc['places']; texts: PosterDoc['texts']; qr: PosterDoc['qr']};
+export type SeriesItem = Omit<Raw['items'][number], 'places' | 'texts' | 'qr' | 'wave'> & {places: PosterDoc['places']; texts: PosterDoc['texts']; qr: PosterDoc['qr']; wave: PosterDoc['wave']};
 /** Série : style commun, affiches, ordre d'affichage */
 export type Series = Omit<Raw, 'items' | 'shared'> & {
   shared: {kind: PosterDoc['kind']; style: PosterDoc['style']; output: PosterDoc['output']; mix: PosterDoc['illustration']['mix']};
@@ -52,7 +52,7 @@ function itemIllustration(p: PosterDoc): SeriesItem['illustration'] {
   const il = clone(p.illustration), d = clone(JSON.parse(DEFAULT_ILLUSTRATION));
   il.mix = d.mix; return JSON.stringify(il) === JSON.stringify(d) ? null : il;
 }
-const itemOf = (id: string, p: PosterDoc): SeriesItem => clone({id, places: p.places, texts: p.texts, qr: p.qr, illustration: itemIllustration(p)}) as SeriesItem;
+const itemOf = (id: string, p: PosterDoc): SeriesItem => clone({id, places: p.places, texts: p.texts, qr: p.qr, wave: p.wave, illustration: itemIllustration(p)}) as SeriesItem;
 
 // ---------- Construction ----------
 /** Série d'une seule affiche : celle du document donné (son style devient le style commun) */
@@ -73,7 +73,7 @@ export function posterOf(s: Series, itemId: string): PosterDoc {
   if (!item) throw new Error(`affiche de la Série introuvable : ${itemId}`);
   const base = defaultDoc().illustration;
   return normDoc(clone({
-    schemaVersion: SCHEMA_VERSION, kind: s.shared.kind, places: item.places, texts: item.texts, qr: item.qr, style: s.shared.style, output: s.shared.output,
+    schemaVersion: SCHEMA_VERSION, kind: s.shared.kind, places: item.places, texts: item.texts, qr: item.qr, wave: item.wave, style: s.shared.style, output: s.shared.output,
     illustration: {...base, ...(item.illustration ?? {}), mix: s.shared.mix},
   }));
 }

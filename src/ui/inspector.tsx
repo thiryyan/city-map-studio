@@ -29,7 +29,7 @@ export function inspect(e: JournalEntry): boolean {
   if (ui.framing) setFraming(false);   // quitter la Modification libère le panneau
   showTab(t.step);
   const pane = document.getElementById('tab-' + t.step)!;
-  if (e.section === 'story.sound') { const d = pane.querySelector<HTMLDetailsElement>('#sound'); if (d) d.open = true; }   // « Son et souvenir » (#141) : se déplie
+  if (e.section === 'story.sound' || e.section === 'story.wave') { const d = pane.querySelector<HTMLDetailsElement>('#sound'); if (d) d.open = true; }   // « Son et souvenir » (#141) : se déplie
   const el = pane.querySelector<HTMLElement>(t.focus);
   if (el) { openMoreAround(el); if (isSheet() && ui.sheet === 'peek') setSheet('half'); setTimeout(() => { panelScroll.to(el, 'center', true); el.focus({preventScroll: true}); }, 60); }
   flash(e);

@@ -2,7 +2,7 @@
  * télécharge que pour une affiche qui porte un code, le Worker d'export les contient. Tant qu'ils ne sont pas là, `paint` est nul (`ensureQr` les charge). */
 import type {Geom} from '../core/geo/geo.js';
 import type {Ctx} from './poster-types.js';
-export const qrPainter: {paint: null | ((ctx: Ctx, g: Geom, W: number, H: number) => void)} = {paint: null};
+export const qrPainter: {paint: null | ((ctx: Ctx, g: Geom, W: number, H: number) => void); place: null | ((g: Geom, W: number, H: number) => {x: number; y: number; w: number; h: number} | null)} = {paint: null, place: null};
 
 /** Emprise du code et repères du geste (fractions de l'affiche), relevés au dessin de l'aperçu et lus par le glisser (src/ui/qr-hit.ts) ;
  *  `null` sans code affiché. `lo` et `hi` : bornes du centre (marge de sécurité comprise) ; `slots` : centres des emplacements du gabarit. */

@@ -77,6 +77,7 @@ const BASE: Setting[] = [
   {...n('story.sound', 'story.sound', '#qr-content, #sound summary', 'Son et souvenir (code QR)', ['qr', 'musique', 'chanson', 'lien', 'vidéo']), kind: 'text', field: 'qr.content', journal: 'story.sound'},
   x('story.sound.caption', 'story.sound', 'qr.caption', 'Légende du code QR', ['scannez']),
   r('story.sound.size', 'story.sound', 'qr.size', 'Taille du code QR', ['qr', 'millimètres']),
+  {...n('story.wave', 'story.sound', '#sound summary', 'Onde sonore (extrait d’un MP3)', ['onde', 'son', 'musique', 'mp3', 'chanson', 'audio']), journal: 'story.wave'},
   {...n('story.coords.format', 'story.coords', '#coord-seg', 'Format des coordonnées', ['degrés', 'décimal', 'dms']), field: 'style.typography.coordFormat'},
   {...x('story.label1', 'story.labels', 'texts.label1', 'Légende du lieu 1'), when: 'layout:diptych'},
   {...x('story.label2', 'story.labels', 'texts.label2', 'Légende du lieu 2'), when: 'layout:diptych'},

@@ -6,6 +6,7 @@
 import {IS} from '../core/illustration-state.js';
 import type {OsmData} from '../core/osm-types.js';
 import {composeInto} from './compose.js';
+import './poster-wave.js';   // onde sonore (#167) : le Worker la contient (chargée à la demande sur la page)
 import './poster-qr.js';   // code QR (#141) : le Worker le contient (chargé à la demande sur la page)
 import {context2d} from '../core/canvas.js';
 import {fontsReady, loadFonts, registerFontFaces} from './fonts.js';

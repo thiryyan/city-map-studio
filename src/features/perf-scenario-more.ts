@@ -5,6 +5,8 @@ import {lendState} from '../core/doc/store.js';
 import {doc} from '../core/doc/state.js';
 import {PASSES, median, type TrialRow} from '../core/perf-report.js';
 import {ensureQr} from '../render/qr-hook.js';
+import {ensureWave} from '../render/wave-hook.js';
+import {ENVELOPE_POINTS, WAVE_RATE, barsOf, envelope} from '../core/wave.js';
 import {changed} from '../view/preview.js';
 import {adoptProposal} from './describe-adopt.js';
 import {parseDescribe} from './describe-parse.js';
@@ -35,6 +37,20 @@ export async function moreTrials(kit: TrialKit): Promise<void> {
   }
   if (qr.passes.length) perf.add('qr-visible', median(qr.passes), `médiane de ${qr.passes.length} (essais)`);
   lendState({'qr.content': ''}); perf.forget('qr-visible');
+
+  // 6 bis. Onde prête : signal de démonstration de 3 min (8 kHz) → enveloppe, extrait, barres → onde dessinée (le décodage MP3 du navigateur se relève à la main)
+  const wv = row('onde-prete', 'Onde prête après le choix du fichier', '≤ 2 s');
+  await ensureWave();
+  const demo = new Float32Array(180 * WAVE_RATE); for (let i = 0; i < demo.length; i++) demo[i] = Math.sin(i / 37) * (0.3 + 0.7 * Math.abs(Math.sin(i / 9000)));
+  for (let p = 0; p < PASSES && !cancelled(); p++) {
+    say(`Onde prête, passage ${p + 1} / ${PASSES}…`);
+    await pause(300);
+    const wait = nextMeasure('onde-prete', timeout); perf.forget('onde-prete'); perf.start('onde-prete', 'onde');
+    envelope(demo, ENVELOPE_POINTS); lendState({'wave.n': 80, 'wave.bars': barsOf(demo, 80, 0, 15 * WAVE_RATE)}); changed();
+    const ms = await wait; wv.passes.push(ms ?? timeout); if (ms === null) wv.info = 'délai dépassé (onde non dessinée)'; tick('');
+  }
+  if (wv.passes.length) perf.add('onde-prete', median(wv.passes), `médiane de ${wv.passes.length} (essais)`);
+  lendState({'wave.bars': ''}); perf.forget('onde-prete');
 
   // 7. Décrire en mots : même adoption que « Adopter », affiche de démonstration rétablie entre deux passages
   const dec = row('decrire-adoption', 'Décrire en mots, proposition adoptée', '≤ 0,4 s');

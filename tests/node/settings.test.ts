@@ -30,6 +30,7 @@ describe('registre des réglages', () => {
       'story.date': {step: 'story', focus: '[data-k="texts.date"]'},
       'story.coords': {step: 'story', focus: '#coordsManual'},
       'story.sound': {step: 'story', focus: '#qr-content, #sound summary'},
+      'story.wave': {step: 'story', focus: '#sound summary'},
       'place.marker': {step: 'place', focus: '#marks .card.on, #marks .card'},
       'place.frame': {step: 'place', focus: '#zoom'},
       'place.sky': {step: 'place', focus: '#sky-when'},

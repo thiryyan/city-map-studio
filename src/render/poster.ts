@@ -19,6 +19,7 @@ import {drawMarkers} from './poster-marker.js';
 import {attributionText, drawHalo, drawOrnaments} from './poster-ornaments.js';
 import {type TextFx} from '../core/ui-state.js';
 import {qrPainter} from './qr-hook.js';
+import {wavePainter} from './wave-hook.js';
 // ---------- Trait « letters » (gabarit Lettres) : le nom de la ville découpé dans la carte ----------
 // La carte n'apparaît pleinement qu'à travers les lettres du titre ; ailleurs, un voile de papier la laisse deviner.
 const TYPO_VEIL=0.9;
@@ -61,7 +62,8 @@ function drawLetters(ctx: Ctx, g: Geom){
  *  mapFn(ctx, rect, view, index) dessine la carte d'une vue (export : une ou deux vues). */
 export function drawPoster(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapFn){
   setFoilCtx(doc.style.effects?.foil ? {W,H,cache:new Map()} : null);   // dorure : dégradés propres à ce rendu
-  try{ const g=drawPosterAt(ctx,W,H,pass,mapFn); if(pass==='over') qrPainter.paint?.(ctx,g,W,H); return g; } finally{ setFoilCtx(null); ui.textFx=null; ui.textHide=null; }
+  try{ const g=drawPosterAt(ctx,W,H,pass,mapFn); if(pass!=='under') wavePainter.paint?.(ctx,g,W,H);   // onde sonore (#167) : passe « over », avant le code QR
+    if(pass==='over') qrPainter.paint?.(ctx,g,W,H); return g; } finally{ setFoilCtx(null); ui.textFx=null; ui.textHide=null; }
 }
 function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapFn){
   const c=doc.style.colors, g=geom(doc,W,H), m=g.m, U=g.U, r=g.map;

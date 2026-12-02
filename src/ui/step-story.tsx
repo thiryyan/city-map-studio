@@ -20,6 +20,7 @@ import {setDedWrap, setLayout} from '../features/presets.js';
 import {changed, FIT_NAMES} from '../view/preview.js';
 import {Fold, MoreSettings} from './components/section.js';
 import {ensureQr} from '../render/qr-hook.js';
+import {ensureWave} from '../render/wave-hook.js';
 import {Segmented} from './components/segmented.js';
 import {moreActive} from './more-sections.js';
 import {setField} from './field.js';
@@ -133,11 +134,11 @@ function Notes() {
 
 /** « Son et souvenir » (#141) : section repliée ; son contenu (src/ui/step-sound.tsx) et l'encodeur du code se chargent à la demande, à l'ouverture */
 const soundPanel = signal<(() => preact.ComponentChildren) | null>(null);
-const loadSound = () => { void Promise.all([import('./step-sound.js'), ensureQr()]).then(([m]) => { soundPanel.value = m.SoundPanel; }).catch(e => console.warn('Section « Son et souvenir » indisponible :', e)); };
+const loadSound = () => { void Promise.all([import('./step-sound.js'), ensureQr(), ensureWave()]).then(([m]) => { soundPanel.value = m.SoundPanel; }).catch(e => console.warn('Section « Son et souvenir » indisponible :', e)); };
 function SoundFold() {
-  const Q = parts.qr.value, Panel = soundPanel.value;
-  useEffect(() => { if (Q.content && !soundPanel.peek()) loadSound(); }, [!!Q.content]);
-  return <Fold id="sound" headId="h-sound" title="Son et souvenir" current={Q.content ? (Q.kind === 'url' ? 'lien' : 'message') : undefined} onToggle={o => { if (o && !soundPanel.peek()) loadSound(); }}>
+  const Q = parts.qr.value, Wv = parts.wave.value, Panel = soundPanel.value, used = !!Q.content || !!Wv.bars;
+  useEffect(() => { if (used && !soundPanel.peek()) loadSound(); }, [used]);
+  return <Fold id="sound" headId="h-sound" title="Son et souvenir" current={Q.content ? (Q.kind === 'url' ? 'lien' : 'message') + (Wv.bars ? ' + onde' : '') : Wv.bars ? 'onde' : undefined} onToggle={o => { if (o && !soundPanel.peek()) loadSound(); }}>
     {Panel ? <Panel /> : <p class="hint">Chargement…</p>}
   </Fold>;
 }
