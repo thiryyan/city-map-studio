@@ -1,5 +1,5 @@
 /* City Map Studio — Étape 1 · L'histoire : « Que célébrez-vous ? » (Horizon 2, lot 2, #126).
- * Essentiel : histoires (#151 : textes et ambiance d'une occasion), puis, dans le groupe « Vos textes » (replié par défaut), titre, sous-titre, date, noms, dédicace (chacun avec sa case « afficher »).
+ * Essentiel : histoires (#151 : textes et ambiance d'une occasion), dans le groupe « Histoires » (replié par défaut), puis, dans le groupe « Vos textes » (replié par défaut), titre, sous-titre, date, noms, dédicace (chacun avec sa case « afficher »).
  * Plus de réglages : taille de tous les textes et de chaque ligne, coupure de la dédicace, coordonnées, ordre des lignes.
  * Le composant se déduit du document (signals par partie, src/core/doc/store.ts) et de l'ajustement des lignes (src/core/fit.ts) ;
  * il écrit par update() comme le reste de l'application et ne tient aucun état propre. */
@@ -150,9 +150,10 @@ export function StepStory() {
     <ExpressButton id="btn-express-story" />
     <p class="sublbl" id="kind-label">Type d'affiche</p>
     <KindPicker />
-    <h3>Histoires</h3>
-    <p class="hint">Textes et ambiance préréglés.</p>
-    <StoryCards id="stories" />
+    <Fold id="fold-stories" title="Histoires">
+      <p class="hint">Textes et ambiance préréglés.</p>
+      <StoryCards id="stories" />
+    </Fold>
     <Fold id="fold-texts" headId="h-lines" title="Vos textes" current={T.title || undefined}>
       <p class="hint">Cochez les lignes à afficher : un texte décoché est conservé.</p>
       <p class="sublbl">En-tête</p>

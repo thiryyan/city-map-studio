@@ -376,7 +376,7 @@ Pour un tracé exact, préférez un calculateur d'itinéraire qui exporte un GPX
 
 L'étape suit l'ordre « quoi, où, comment » :
 
-1. **Histoires** (§ 6.3), puis **Vos textes** : les six lignes, à cocher et à remplir (§ 6.1 et 6.2). Le groupe « Vos textes » est replié par défaut, comme les autres : un toucher sur son titre le déplie, et la ligne rappelle votre titre.
+1. Le groupe **Histoires** (§ 6.3), puis **Vos textes** : les six lignes, à cocher et à remplir (§ 6.1 et 6.2). Le groupe « Vos textes » est replié par défaut, comme les autres : un toucher sur son titre le déplie, et la ligne rappelle votre titre.
 2. **Mise en page** : mises en page prêtes, puis une carte par bloc, **Titre et sous-titre** et **Lignes du bas**,
    avec sa zone, sa position et sa présentation (§ 6.7 et 6.8).
 3. **Typographie** : duos de polices (dont Vintage), taille de tous les textes, couleur des lettres (§ 6.5 et 6.6).
@@ -419,7 +419,7 @@ pour équilibrer les deux lignes. La carte cède alors un peu de hauteur au text
 
 ### 6.3. Histoires
 
-En tête de l'étape **L'histoire**, huit cartes : **Une rencontre**, **Un mariage**, **Une naissance**, **Une maison**,
+En tête de l'étape **L'histoire**, le groupe **Histoires** (replié par défaut, comme les autres) contient huit cartes : **Une rencontre**, **Un mariage**, **Une naissance**, **Une maison**,
 **Un voyage**, **Un anniversaire**, **Une réussite**, **Un hommage**. Un toucher sur une carte prérègle l'affiche pour cette
 occasion : la **dédicace** et l'**ambiance** associée (thème, polices, gabarit, repère, papier, effets), dans les limites du type
 d'affiche courant (sur une illustration, seuls les textes et la dorure s'appliquent). L'histoire remplace aussi les noms, mais

@@ -8,9 +8,13 @@ const doc = (page: import('@playwright/test').Page) => page.evaluate(() => {
     show: {...d.style.typography.show}};
 });
 
-test('L\'histoire : huit cartes, textes et allure repliés par défaut', async ({page}) => {
+test('L\'histoire : groupes Histoires, textes et allure repliés par défaut', async ({page}) => {
   await openApp(page, {consent: true, welcomed: true});
   await tab(page, 'story', {folded: true});
+  // « Histoires » : groupe replié par défaut, comme les autres ; les huit cartes reviennent à l'ouverture
+  await expect(page.locator('#fold-stories')).toHaveJSProperty('open', false);
+  await expect(page.locator('#stories')).toBeHidden();
+  await page.locator('#fold-stories > summary').click();
   await expect(page.locator('#stories button')).toHaveCount(8);
   await expect(page.locator('#stories button').first()).toContainText('Une rencontre');
   // « Vos textes » : replié par défaut, comme les autres groupes ; les champs reviennent à l'ouverture
