@@ -1,6 +1,6 @@
 # City Map Studio — Dossier technique de référence
 
-> **Baseline** : version `2.3.0-alpha.2` (branche `main`), état au 01/12/2026.
+> **Baseline** : version `2.3.0-alpha.3` (branche `main`), état au 01/12/2026.
 > **Objet** : atelier web, sans serveur, de création d'affiches souvenir : une carte minimaliste d'une ville avec un repère sur le lieu d'une rencontre, une illustration de voyage, ou les deux ; export d'impression en PNG ou PDF.
 > **Règle de ce document** : il décrit l'application **telle qu'elle est**. L'historique (issues, lots, relevés successifs) est dans Git et dans les issues ; il n'est pas répété ici. Toute évolution qui change un comportement décrit ici met ce dossier à jour dans la même pull request.
 
@@ -19,12 +19,12 @@
 | Domaine | Capacité | Modules principaux |
 | :--- | :--- | :--- |
 | Types d'affiche | **Carte** (`map`), **Illustration** (`illustration`), **Carte + illustration** (`map-illustration`) | `src/core/doc/schema.ts` |
-| Parcours | Quatre étapes : 1 L'histoire, 2 Le lieu, 3 L'allure, 4 L'objet ; parcours **Express** en quatre gestes | `src/ui/step-*.tsx`, `src/ui/express.tsx` |
+| Parcours | Quatre étapes : 1 L'histoire, 2 Le lieu, 3 L'allure, 4 L'objet ; **Histoires** (#151) ; parcours **Express** en cinq gestes | `src/ui/step-*.tsx`, `src/ui/express.tsx` |
 | Lieu | Recherche d'adresse, position actuelle, 6 villes proposées, saisie de coordonnées, repère (10 styles), 2 lieux de plus, itinéraire GPX (importé, collé ou préparé avec une IA) | `src/features/places.ts`, `gpx.ts`, `route.ts` |
 | Carte | Deux moteurs : **Vectoriel GPU** (MapLibre + OpenFreeMap, par défaut) et **Fichier** (import `.osm`, JSON OSM, GeoJSON ; hors ligne) | `src/map/` |
 | Mise en page | 12 gabarits déclaratifs (dont Deux lieux, Ciel, Lettres, Carte postale), 5 compositions Carte + illustration, portrait ou paysage | `src/content/layouts/`, `src/content/compositions/` |
 | Allure | 16 thèmes, 13 ambiances, 14 familles de polices et 7 duos, 6 papiers et plis, 11 effets de tracé, dorure, ornements, couleurs d'après une image ; **Variantes** (9 propositions) ; **Décrire en mots** (IA externe) | `src/content/config.ts`, `src/features/variants.ts`, `describe-*.ts` |
-| Textes | 6 lignes, 6 modèles, tailles, positions libres, présentations (cartouche, bandeau, étiquette, capsule, arc, cachet…), ordre des lignes | `src/render/poster-text.ts`, `illustration-text.ts` |
+| Textes | 6 lignes, 8 histoires, tailles, positions libres, présentations (cartouche, bandeau, étiquette, capsule, arc, cachet…), ordre des lignes | `src/render/poster-text.ts`, `illustration-text.ts` |
 | Ciel | Carte des étoiles, Lune, planètes, Voie lactée au lieu et à la date choisis | `src/render/poster-sky.ts`, `lib/sky/` |
 | Illustration | Prompt pour l'IA de l'utilisateur, import de l'image, cadrage, retouches, qualité d'impression | `src/features/illustration-prompt.ts`, `src/render/illustration-*.ts` |
 | Code QR | Lien `https:` ou court message, sur l'affiche, déplaçable | `src/core/qr-model.ts`, `src/render/poster-qr.ts` |
@@ -364,7 +364,11 @@ Règle commune (E20) : **aucun appel** ; l'application rédige un prompt **pur**
 
 ### 8.4. Variantes et Express
 
-`src/features/variants.ts` (pur, déterministe par document et tirage) : 9 correctifs de style, jamais l'état courant ni deux fois le même ; ni Deux lieux ni Ciel. `variants-grid.ts` rend les vignettes cartes partagées d'abord. Express n'enchaîne que des fonctions existantes (`pickWithCity`, `applyField`, `adoptVariant`, `setFormat`, `exportPoster`).
+`src/features/variants.ts` (pur, déterministe par document et tirage) : 9 correctifs de style, jamais l'état courant ni deux fois le même ; ni Deux lieux ni Ciel. `variants-grid.ts` rend les vignettes cartes partagées d'abord. Express n'enchaîne que des fonctions existantes (`applyStory`, `pickWithCity`, `applyField`, `adoptVariant`, `setFormat`, `exportPoster`) : cinq gestes, le premier (l'histoire) étant ignorable.
+
+### 8.5. Histoires (#151)
+
+Une histoire réunit un modèle de texte et une ambiance pour une occasion. **Données pures** dans `src/content/stories.ts` : huit tuples `[clé, nom, dédicace, noms d'exemple, clé d'ambiance, type conseillé?]` ; les réglages visuels restent dans `AMBIANCES` (`src/content/config.ts`) : une seule source de vérité, l'ancien `OCCASIONS` est supprimé. `applyStory` (`src/features/presets.ts`) partage `ambianceCore` avec `applyAmbiance` et pose dédicace, noms (seulement s'ils sont vides ou d'exemple), case « date » (la date saisie est conservée, jamais inventée) et ambiance en **une** étape d'historique (`commitHistory(0)` … `commitHistory()`), annulable et rétablissable. C'est un **raccourci appliqué une fois** : aucun champ du document, aucune migration, aucune nouvelle référence de rendu (aucun chemin de dessin ajouté). Le type d'affiche n'est jamais changé : s'il diffère du type conseillé, le message le dit. Interface : `src/ui/story-cards.tsx` (cartes, partagées par L'histoire et le geste 1 d'Express) ; groupes repliables « Histoires » (`fold-stories`), « Vos textes » (`fold-texts`) et « Réglages de l'allure » (`fold-look-core`), repliés par défaut, état mémorisé par appareil comme les autres `Fold`. Tests : `tests/node/stories.test.ts` (catalogue), parcours 22 (`tests/e2e/22-histoires.spec.ts`).
 
 ---
 
@@ -459,9 +463,9 @@ Vérifiés à chaque build par `tests/node/site.test.ts` ; un relèvement se jus
 
 | Élément | Plafond | Mesure au 01/12/2026 |
 | :--- | :--- | :--- |
-| Démarrage compressé (page + script de démarrage et morceaux statiques + feuille) | 185 Ko | sous le plafond |
-| Page + script + feuille, bruts | 520 Ko | sous le plafond |
-| Feuille de style minifiée | 42 Ko bruts, 9 Ko compressés | **41 Ko** (1 Ko de marge) |
+| Démarrage compressé (page + script de démarrage et morceaux statiques + feuille) | 200 Ko | sous le plafond |
+| Page + script + feuille, bruts | 600 Ko | sous le plafond |
+| Feuille de style minifiée | 60 Ko bruts, 9 Ko compressés | 41 Ko mesurés |
 | `index.html` | 20 Ko bruts, 6 Ko compressés | coquille seulement |
 | Site entier | 2 680 Ko | sous le plafond |
 

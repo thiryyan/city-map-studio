@@ -124,15 +124,6 @@ const AMBIANCES: [string, string, Ambiance][]=[
   ['quartier','Notre quartier',{theme:'souvenir',fontTitle:'',font:'garamond',layout:'classic',markerStyle:'heart',texture:'none',fx:{halo:true,quarter:true}}],
   ['souvenir','Souvenir',{theme:'souvenir',fontTitle:'',font:'serif',layout:'souvenir',markerStyle:'heart',texture:'none'}]
 ];
-// Modèles de texte par occasion : la dédicace change ; les noms seulement s'ils sont encore ceux de l'exemple
-const OCCASIONS=[
-  ['rencontre','Rencontre','Là où tout a commencé','Alice & Mathias'],
-  ['mariage','Mariage','Le plus beau jour de notre vie','Alice & Mathias'],
-  ['naissance','Naissance','Bienvenue, petit trésor','Léa'],
-  ['maison','Maison','Bienvenue à la maison','Famille Martin'],
-  ['voyage','Voyage','Le voyage d\'une vie','Alice & Mathias'],
-  ['anniversaire','Anniversaire','Dix ans, et toujours ici','Alice & Mathias']
-];
 const MARKER_COLORS = [['Or','#C5A059'],['Rouge','#D0312D'],['Noir','#111111'],['Blanc','#FFFFFF']];
 
 const PRESETS: [string, number, number, number, string, string][] = [
@@ -151,4 +142,4 @@ const HW_CLASS: Record<string, string> = {motorway:'motorway',motorway_link:'mot
   unclassified:'minor',service:'service',footway:'path',path:'path',cycleway:'path',steps:'path',track:'path',pedestrian:'path'};
 const WATERWAY_W: Record<string, number> = {river:3,canal:2,stream:0.8};
 
-export {AMBIANCES, CANVAS_MAX_PX, COLOR_LABELS, DUOS, EXPORT_MAX_DPI, FONTS, FONT_CATS, FONT_LIST, FORMATS, GL_TILE_MAX, GOLD, HW_CLASS, LAYOUTS, MARKERS, MARKER_BASE, MARKER_COLORS, ML_BASE, ML_VERSION, NOMINATIM, OCCASIONS, OFM_ATTRIBUTION, OFM_URL, PRESETS, REF_W, ROADS, TEXTURES, THEMES, THEME_CATS, WATERWAY_W};
+export {AMBIANCES, CANVAS_MAX_PX, COLOR_LABELS, DUOS, EXPORT_MAX_DPI, FONTS, FONT_CATS, FONT_LIST, FORMATS, GL_TILE_MAX, GOLD, HW_CLASS, LAYOUTS, MARKERS, MARKER_BASE, MARKER_COLORS, ML_BASE, ML_VERSION, NOMINATIM, OFM_ATTRIBUTION, OFM_URL, PRESETS, REF_W, ROADS, TEXTURES, THEMES, THEME_CATS, WATERWAY_W};

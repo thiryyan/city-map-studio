@@ -1,7 +1,8 @@
-/* City Map Studio — Ambiances, modèles de texte, gabarit, orientation, format (#118, issu de features.ts). */
+/* City Map Studio — Ambiances, histoires, gabarit, orientation, format (#118, issu de features.ts). */
 import {emit} from '../core/events.js';
 import {$, setSeg, toast} from '../core/dom.js';
-import {AMBIANCES, OCCASIONS, THEMES} from '../content/config.js';
+import {AMBIANCES, THEMES, type Ambiance} from '../content/config.js';
+import {KIND_LABELS, STORIES} from '../content/stories.js';
 import {DEFAULT_DOC, type PosterDoc} from '../core/doc/schema.js';
 import {commitHistory} from '../core/doc/history.js';
 import {drawTexture, layoutPreview, redrawAll, scheduleOver} from '../view/preview.js';
@@ -14,11 +15,9 @@ import {update} from '../core/doc/store.js';
 import {saveState} from '../storage/documents.js';
 import {doc, ui} from '../core/doc/state.js';
 import {needsPlace2, needsSky, traitsOf} from '../content/layouts/index.js';
-// ---------- Ambiances et modèles de texte ----------
-function applyAmbiance(k: string){
-  const a=AMBIANCES.find(x=>x[0]===k); if(!a) return; const p=a[2];
-  commitHistory(0);   // étape d'historique explicite : un choix fait juste après le démarrage reste annulable
-  const before=cmpSnap();
+// ---------- Ambiances et histoires ----------
+/** Cœur d'une ambiance : réglages posés dans le document, sans étape d'historique ni message ; renvoie les parties changées */
+function ambianceCore(p: Ambiance): string[] {
   // Seulement ce qui existe dans le type d'affiche courant (#77) : rien ne change en silence pour un autre type.
   // Illustration : ni carte ni repère ; Carte + illustration : sans gabarit (la composition en tient lieu).
   const map=doc.kind==='map', withMap=doc.kind!=='illustration', parts=['thème','polices','papier'];
@@ -27,17 +26,36 @@ function applyAmbiance(k: string){
   if(withMap){ update(_s=>(_s.style.markerStyle=p.markerStyle)); update(_s=>(_s.style.effects=fx)); update(_s=>(_s.style.ornaments={...DEFAULT_DOC.style.ornaments,...(p.orn||{})})); parts.push('repère','effets'); }
   else update(_s=>(_s.style.effects.foil=fx.foil));   // dorure des textes : seul effet d'une affiche illustrée
   if(map){ setLayout(p.layout,true); parts.push('gabarit'); }
+  return parts;
+}
+/** Après un changement de réglages visuels : état relu, polices chargées, aperçu, vignettes et papier redessinés */
+function refreshLook(): void {
+  emit('state:synced'); loadFonts().then(()=>{ scheduleOver(); bumpThumbs(); }); redrawAll(true); drawTexture();
+}
+function applyAmbiance(k: string){
+  const a=AMBIANCES.find(x=>x[0]===k); if(!a) return; const p=a[2];
+  commitHistory(0);   // étape d'historique explicite : un choix fait juste après le démarrage reste annulable
+  const before=cmpSnap();
+  const parts=ambianceCore(p);
   noteChange(before,`l'ambiance « ${a[1]} »`);
-  emit('state:synced'); loadFonts().then(()=>{ scheduleOver(); bumpThumbs(); }); redrawAll(true); drawTexture(); commitHistory();
+  refreshLook(); commitHistory();
   toast(`Ambiance « ${a[1]} » : ${parts.slice(0,-1).join(', ')} et ${parts.at(-1)} · « Annuler » pour revenir`);
 }
-function applyOccasion(k: string){
-  const o=OCCASIONS.find(x=>x[0]===k); if(!o) return; commitHistory(0);
+/** Histoire (#151) : textes de l'occasion (dédicace, noms d'exemple, date affichée) et ambiance associée, en UNE étape d'historique annulable.
+ *  Raccourci appliqué une fois : le document ne mémorise pas l'histoire. Les noms saisis ne sont jamais remplacés ; la date saisie est
+ *  conservée, jamais inventée ; le type d'affiche n'est jamais changé en silence : s'il diffère du type conseillé, le message le dit. */
+function applyStory(k: string){
+  const s=STORIES.find(x=>x[0]===k), a=s && AMBIANCES.find(x=>x[0]===s[4]); if(!s || !a) return;
+  const [,name,ded,names,,kind]=s;
+  commitHistory(0);
   const before=cmpSnap();
-  update(_s=>(_s.texts.dedication=o[2])); update(_s=>(_s.style.typography.show.dedication=true));
-  if(!doc.texts.names.trim() || OCCASIONS.some(x=>x[3]===doc.texts.names)) update(_s=>(_s.texts.names=o[3]));
-  noteChange(before,`le modèle « ${o[1]} »`);
-  emit('state:synced'); scheduleOver(); commitHistory(); toast(`Modèle « ${o[1]} » appliqué · « Annuler » pour revenir`);
+  update(_s=>(_s.texts.dedication=ded)); update(_s=>(_s.style.typography.show.dedication=true));
+  if(!doc.texts.names.trim() || STORIES.some(x=>x[3]===doc.texts.names)){ update(_s=>(_s.texts.names=names)); update(_s=>(_s.style.typography.show.names=true)); }
+  if(doc.texts.date.trim()) update(_s=>(_s.style.typography.show.date=true));
+  ambianceCore(a[2]);
+  noteChange(before,`l'histoire « ${name} »`);
+  refreshLook(); commitHistory();
+  toast(`Histoire « ${name} » appliquée${kind && doc.kind!==kind ? ` · type conseillé : ${KIND_LABELS[kind]}` : ''} · « Annuler » pour revenir`);
 }
 /** Gabarit : met à jour l'état propre à certains gabarits (deux lieux, ciel), puis l'aperçu */
 function setLayout(k: string,quiet?: boolean){
@@ -67,4 +85,4 @@ function updateLayoutUI(){
 // Demandes du port (src/core/port.ts) réalisées ici
 onUi('setDedWrap', setDedWrap);
 
-export {applyAmbiance, applyOccasion, setDedWrap, setFileType, setFormat, setLayout, setOrient, updateLayoutUI};
+export {applyAmbiance, applyStory, setDedWrap, setFileType, setFormat, setLayout, setOrient, updateLayoutUI};

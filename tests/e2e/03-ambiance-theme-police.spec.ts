@@ -93,6 +93,7 @@ test('ambiance, thème et police changent l\'affiche et s\'annulent', async ({pa
 test('Sections repliables : repliées par défaut, choix rappelé sur la ligne, état gardé après rechargement', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
   await tab(page, 'look', {folded: true});
+  await page.locator('#fold-look-core > summary').click();   // « Réglages de l'allure » (#151) : replié par défaut, il contient Thème, Gabarit et Typographie
   for (const id of ['fold-layout', 'fold-typo']) await expect(page.locator(`#${id}`)).toHaveJSProperty('open', false);   // comme « Thème »
   await expect(page.locator('#fold-layout-cur')).not.toBeEmpty();   // le gabarit courant est rappelé sur la ligne
   await expect(page.locator('#fold-typo-cur')).not.toBeEmpty();

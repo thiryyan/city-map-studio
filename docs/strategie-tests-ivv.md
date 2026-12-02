@@ -1,6 +1,6 @@
 # City Map Studio — Stratégie de test et plan d'IVV
 
-> **Baseline** : version `2.3.0-alpha.2`, état au 01/12/2026 : 713 tests Node (33 fichiers), 11 fichiers de tests en navigateur dont 61 affiches de référence (moteur Fichier, sans tolérance), 10 références du moteur GPU (tolérance bornée) et le décodage indépendant des codes QR, 67 tests Playwright (22 fichiers) dont 28 captures du panneau et l'audit axe-core, typage strict et garde-fous du site. Tout passe en CI en moins de 10 minutes.
+> **Baseline** : version `2.3.0-alpha.3`, état au 02/12/2026 : 733 tests Node (34 fichiers), 11 fichiers de tests en navigateur dont 61 affiches de référence (moteur Fichier, sans tolérance), 10 références du moteur GPU (tolérance bornée) et le décodage indépendant des codes QR, 71 tests Playwright (23 fichiers) dont 28 captures du panneau et l'audit axe-core, typage strict et garde-fous du site. Tout passe en CI en moins de 10 minutes.
 > **Objet** : dire **comment l'application est vérifiée et validée**, ce qui est automatique, ce qui ne l'est pas encore et pourquoi, et **quel flux suivre avant, pendant et après chaque évolution**.
 > **Documents liés** : [dossier technique](dossier-technique.md) (ce qui est vérifié), [`CONTRIBUTING.md`](../CONTRIBUTING.md) (commandes et règles de code).
 
@@ -28,10 +28,10 @@
 ```mermaid
 flowchart TB
   V["Validation sur appareil — porte (Appareil S2x, propriétaire)"]
-  E["Bout en bout — Playwright sur dist/ : 21 parcours + CSP (67 tests)"]
+  E["Bout en bout — Playwright sur dist/ : 22 parcours + CSP (71 tests)"]
   C["Captures du panneau — Playwright, tolérance nulle (28 images)"]
   R["Rendu en navigateur — Vitest + Chromium : 61 références + 10 GPU, QR, composants"]
-  N["Unitaire sous Node — Vitest : 713 tests, oracle de mise en page (1 134 cas)"]
+  N["Unitaire sous Node — Vitest : 733 tests, oracle de mise en page (1 134 cas)"]
   S["Statique — tsc strict, couches, poids, CSP, liste du service worker"]
   S --> N --> R --> C --> E --> V
 ```
@@ -59,6 +59,7 @@ Fonctions pures de `content`, `core`, `render` et `features`. `vitest.config.ts`
 | :--- | ---: | :--- |
 | `schema.test.ts`, `doc.test.ts`, `migrations.test.ts`, `store.test.ts`, `history.test.ts`, `reactive.test.ts` | 55 | Document : défauts, bornes, lecture indulgente, migrations v0 → v1 → v2 sur 57 documents v1 réels, magasin, historique |
 | `series.test.ts` | 13 | Séries : modèle, validation, ZIP |
+| `stories.test.ts` | 20 | Histoires (#151) : catalogue, ambiance et gabarit reconnus, textes tenus par le schéma |
 | `geo.test.ts`, `layout.test.ts`, `layout-oracle.test.ts`, `layout-expr.test.ts`, `layout-registry.test.ts`, `layout-trial.test.ts`, `journal.test.ts` | 41 | Géométrie, gabarits, expressions, registre, journal d'emprises |
 | `catalog.test.ts` | 3 | Thèmes, ambiances, formats : chaque entrée valide |
 | `illus.test.ts`, `route.test.ts`, `wiki.test.ts` | 20 | Prompts, qualité d'impression, GPX, pistes Wikipédia |
@@ -74,7 +75,7 @@ Fonctions pures de `content`, `core`, `render` et `features`. `vitest.config.ts`
 | `perf-trend.test.ts` | 9 | Tendance de performance : seuil de +30 %, bruit, script informatif (`scripts/perf-trend.mjs`) |
 | `guards.test.ts`, `site.test.ts` | 11 | Garde-fous (§ 2.1) |
 
-Les nombres comptent les déclarations `test` ; `test.each` et l'oracle en déroulent davantage (713 au total).
+Les nombres comptent les déclarations `test` ; `test.each` et l'oracle en déroulent davantage (733 au total).
 
 ### 2.3. Rendu en navigateur
 
@@ -109,7 +110,7 @@ Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles 
 | 10 Hors ligne et mise à jour | Démarrage depuis le cache, export hors ligne, bandeau de mise à jour (service worker réel, `?test&sw`) |
 | 11 Accessibilité | Noms accessibles, `alt`, identifiants uniques, contraste du texte sur les quatre étapes ; barre d'étapes au clavier, ordre de tabulation |
 | 12 Fenêtres et palette | Aperçu au mur, couleurs d'après une photo ; inspecteur : chaque section du journal ouvre son champ |
-| 13 Variantes et Express | Grille, adoption annulable, aucune tâche longue, **9 vignettes ≤ 2,5 s** ; Express en quatre gestes |
+| 13 Variantes et Express | Grille, adoption annulable, aucune tâche longue, **9 vignettes ≤ 2,5 s** ; Express en cinq gestes (l'histoire d'abord, ignorable) |
 | 14 Série | Créer, ajouter, style commun, export, configuration, rechargement, annuler un ajout |
 | 15 À propos et essais | Fenêtre, procédure guidée, « Lancer les essais » (rapport, affiche intacte), annulation ; **écrit `perf-report/essais-ci.json`** (tendance, § 8.5) |
 | 16 Captures du panneau | § 2.5 |
@@ -118,6 +119,7 @@ Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles 
 | 19 axe-core | `@axe-core/playwright` (MPL-2.0, dépendance de développement) : **4 étapes × 3 types d'affiche**, sections ouvertes (un test par type), puis la page entière, la demande d'accord, « À propos et dépannage », Express et l'aperçu au mur ; **échec sur « serious » et « critical »** ; défaut injecté détecté. Complète le parcours 11. Aucune exception à ce jour (`EXCEPTIONS`, avec issue de suivi) |
 | 20 Réglages dépendants | Chaque règle de `DepNote` et de section masquée **avec et sans sa condition**, bouton de résolution compris : parcs hachurés, contour, points, lueur sur fond clair, rayon du repère, sous-titre (Souvenir), Lettres, ordre des lignes, six lignes masquées, itinéraire en « Deux lieux », contour de la forme, repère sans carte |
 | 21 Zone de sécurité | Trait à 5 mm de chaque bord pour les 4 formats × 2 orientations, aperçu seulement, état mémorisé ; éléments signalés et conseil « sans marge » en 10 × 15 |
+| 22 Histoires | Huit cartes ; « Histoires », « Vos textes » et « Réglages de l'allure » repliés par défaut ; une histoire = textes et ambiance en **une** étape annulable et rétablissable ; noms saisis et date conservés ; type d'affiche jamais changé en silence ; Express : l'histoire en premier geste, ignorable |
 | transverse-csp | Aucune violation de la CSP sur un parcours complet |
 
 Réglages Playwright (`playwright.config.ts`) : `forbidOnly` en CI, **1 relance** en CI (un test qui ne passe qu'à la relance est traité comme instable, § 8.4), 2 workers, traces désactivées, capture d'écran en cas d'échec.
@@ -399,7 +401,7 @@ Le parcours 15 joue « Lancer les essais » en CI (affiches de démonstration, 3
 
 | Indicateur | Source | Valeur au 01/12/2026 | Seuil |
 | :--- | :--- | :--- | :--- |
-| Tests Node | Vitest | 713 verts | 100 % verts |
+| Tests Node | Vitest | 733 verts | 100 % verts |
 | Références d'affiche | `tests/browser/refs/` | 61 identiques | 100 % identiques |
 | Références du moteur GPU | `tests/browser/refs-gpu/` | 10, dans la tolérance | 100 % dans la tolérance |
 | Violations axe-core « serious » / « critical » | parcours 19 | 0 | 0 |

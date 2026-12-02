@@ -1,5 +1,5 @@
 // Parcours 13 (#127) : Variantes — grille 3 × 3 en tête de L'allure, adoption en une étape annulable, nouveau tirage, 9 vignettes dans le budget
-// du Chromium de test, aucune tâche longue ; puis Express (quatre gestes jusqu'à l'export). Moteur Fichier : le réseau est coupé, la carte GPU
+// du Chromium de test, aucune tâche longue ; puis Express (cinq gestes jusqu'à l'export, le premier étant l'histoire). Moteur Fichier : le réseau est coupé, la carte GPU
 // attendrait ses tuiles (elle se mesure sur l'Appareil S2x, porte 3).
 // Numérotation : l'issue parlait du « parcours 11 » ; 11 et 12 existent déjà (accessibilité, fenêtres), d'où 13 et 14.
 import {expect, openApp, tab, test, useFileEngine} from './support.js';
@@ -64,44 +64,50 @@ test('Variantes : aucune tâche longue sur la page pendant le calcul de la grill
   expect(pageErrors).toEqual([]);
 });
 
-// ---------- Express : quatre gestes ----------
+// ---------- Express : cinq gestes ----------
 const PARIS = [{lat: '48.8584', lon: '2.2945', name: 'Tour Eiffel', display_name: 'Tour Eiffel, Paris, Île-de-France, France', type: 'attraction', importance: 0.8, address: {city: 'Paris', state: 'Île-de-France', country: 'France'}}];
 
-test('Express : lieu, date et titre, une Variante, export en quatre gestes', async ({page, pageErrors}) => {
+test('Express : histoire, lieu, date et titre, une Variante, export en cinq gestes', async ({page, pageErrors}) => {
   await page.route('https://nominatim.openstreetmap.org/**', route => {
     const u = new URL(route.request().url());
     route.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: u.pathname.endsWith('/status') ? '{"status":0,"message":"OK"}' : JSON.stringify(PARIS)});
   });
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
-  await page.getByRole('button', {name: 'Créer en quatre gestes'}).click();
+  await page.getByRole('button', {name: 'Créer en cinq gestes'}).click();
   const dlg = page.locator('#express');
   await expect(dlg).toBeVisible();
-  await expect(dlg.getByText('Geste 1 sur 4')).toBeVisible();
+  await expect(dlg.getByText('Geste 1 sur 5')).toBeVisible();
 
-  // 1. lieu : recherche puis choix ; le titre suit la ville
+  // 1. histoire : un toucher applique textes et ambiance (une étape annulable) puis le lieu s'affiche
+  await dlg.locator('#ex-stories [data-v="voyage"]').click();
+  expect(await page.evaluate(() => (window as any).__cms.doc.texts.dedication)).toBe('Le voyage d\'une vie');
+  expect(await page.evaluate(() => (window as any).__cms.doc.style.theme)).toBe('terracotta');
+  await expect(dlg.getByText('Geste 2 sur 5')).toBeVisible();
+
+  // 2. lieu : recherche puis choix ; le titre suit la ville
   await dlg.getByLabel('Adresse ou ville').fill('Tour Eiffel');
   await dlg.getByRole('button', {name: 'Chercher'}).click();
   await dlg.getByRole('button', {name: 'Choisir ce lieu'}).first().click();
-  await expect(dlg.getByText('Geste 2 sur 4')).toBeVisible();
+  await expect(dlg.getByText('Geste 3 sur 5')).toBeVisible();
   expect(await page.evaluate(() => (window as any).__cms.doc.texts.title)).toBe('Paris');
 
-  // 2. date et titre
+  // 3. date et titre
   await dlg.locator('#ex-title').fill('Paris, notre voyage');
   await dlg.locator('#ex-date').fill('2024-06-01');
   expect(await page.evaluate(() => (window as any).__cms.doc.texts.title)).toBe('Paris, notre voyage');
   expect(await page.evaluate(() => (window as any).__cms.doc.texts.date)).toBe('Le 1er juin 2024');
   await dlg.getByRole('button', {name: 'Continuer'}).click();
 
-  // 3. une Variante : grille plein écran, un toucher adopte
-  await expect(dlg.getByText('Geste 3 sur 4')).toBeVisible();
+  // 4. une Variante : grille plein écran, un toucher adopte
+  await expect(dlg.getByText('Geste 4 sur 5')).toBeVisible();
   await expect.poll(() => dlg.locator('.vthumb.ready').count(), {timeout: 15000}).toBe(9);
   const before = await page.evaluate(() => JSON.stringify((window as any).__cms.doc.style));
   await dlg.locator('.vthumb').nth(1).click();
   expect(await page.evaluate(() => JSON.stringify((window as any).__cms.doc.style))).not.toBe(before);
 
-  // 4. export : 10 × 15 en PNG
-  await expect(dlg.getByText('Geste 4 sur 4')).toBeVisible();
+  // 5. export : 10 × 15 en PNG
+  await expect(dlg.getByText('Geste 5 sur 5')).toBeVisible();
   await dlg.locator('#ex-format [data-v="10x15"]').click();
   const [download] = await Promise.all([page.waitForEvent('download', {timeout: 60000}), dlg.getByRole('button', {name: 'Exporter l’affiche'}).click()]);
   expect(download.suggestedFilename()).toMatch(/paris.*10x15.*\.png$/i);
@@ -112,8 +118,9 @@ test('Express : lieu, date et titre, une Variante, export en quatre gestes', asy
 test('Express : « Plus tard » ramène au parcours complet sans rien perdre', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
-  await page.getByRole('button', {name: 'Créer en quatre gestes'}).click();
+  await page.getByRole('button', {name: 'Créer en cinq gestes'}).click();
   const dlg = page.locator('#express');
+  await dlg.getByRole('button', {name: 'Passer'}).click();   // l'histoire est ignorable
   await dlg.getByRole('button', {name: 'Garder le lieu actuel'}).click();
   await dlg.locator('#ex-title').fill('Mon titre');
   await dlg.getByRole('button', {name: 'Plus tard'}).click();
@@ -121,7 +128,7 @@ test('Express : « Plus tard » ramène au parcours complet sans rien perdre', a
   expect(await page.evaluate(() => (window as any).__cms.doc.texts.title)).toBe('Mon titre');   // rien n'est perdu
   await expect(page.getByRole('tab', {name: 'L’histoire'})).toBeVisible();
   // Échap ferme aussi
-  await page.getByRole('button', {name: 'Créer en quatre gestes'}).click();
+  await page.getByRole('button', {name: 'Créer en cinq gestes'}).click();
   await page.keyboard.press('Escape');
   await expect(page.locator('#express')).not.toHaveClass(/show/);
   expect(pageErrors).toEqual([]);
@@ -130,8 +137,11 @@ test('Express : « Plus tard » ramène au parcours complet sans rien perdre', a
 test('Variantes, ambiances, villes et lieu de rencontre se replient ; seules trois villes sont proposées', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
-  // L'allure : ouvertes par défaut ; repliées, elles se masquent et la grille ne se calcule plus
+  // L'allure : « Réglages de l'allure » (#151) est replié par défaut ; Variantes et Ambiances sont ouvertes par défaut ; repliées, elles se masquent et la grille ne se calcule plus
   await page.getByRole('tab', {name: 'L’allure'}).click();
+  await expect(page.locator('#fold-look-core')).toHaveJSProperty('open', false);
+  await expect(page.locator('#fold-variants')).toHaveJSProperty('open', true);
+  await page.locator('#fold-look-core > summary').click();
   for (const id of ['fold-variants', 'fold-ambiances']) await expect(page.locator(`#${id}`)).toHaveJSProperty('open', true);
   await expect.poll(() => readyCount(page), {timeout: 15000}).toBe(9);
   await page.locator('#fold-ambiances > summary').click();
@@ -142,6 +152,7 @@ test('Variantes, ambiances, villes et lieu de rencontre se replient ; seules tro
   await expect.poll(() => page.evaluate(() => [localStorage.getItem('cms:fold:fold-ambiances'), localStorage.getItem('cms:fold:fold-variants')])).toEqual(['0', '0']);
   await page.reload(); await page.waitForFunction(() => !!(window as any).__cms?.doc && document.getElementById('poster'), null, {timeout: 20000});
   await page.getByRole('tab', {name: 'L’allure'}).click();
+  await expect(page.locator('#fold-look-core')).toHaveJSProperty('open', true);   // ouvert par l'utilisateur : mémorisé
   await expect(page.locator('#fold-ambiances')).toHaveJSProperty('open', false);
   await expect(page.locator('#fold-variants')).toHaveJSProperty('open', false);
   // Le lieu : villes et cadrage regroupés, lieu de rencontre repliable
