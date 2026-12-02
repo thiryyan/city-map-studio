@@ -99,12 +99,29 @@ function drawRoute(ctx: Ctx, pts: number[][], r: Rect, view: MapView, U: number,
   if(dashed) ctx.setLineDash([U*0.012,U*0.009]);
   ctx.beginPath(); pts.forEach(([la,lo],i)=>{ const p=project(la,lo,r,view); i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); }); ctx.stroke(); ctx.restore();
 }
+/** Trait qui relie les lieux dans l'ordre de la liste (Chronologie, #152) : droit ou en arc (courbe quadratique, flèche du côté droit du sens de marche,
+ *  courbure proportionnelle à la distance), plein ou pointillé, couleur et épaisseur propres. */
+function drawLink(ctx: Ctx, pts: number[][], r: Rect, view: MapView, U: number){
+  if(pts.length<2) return;
+  const ls=doc.places.linkStyle, INK={marker:'marker','road-major':'roadMajor',frame:'frame'} as const;
+  ctx.save(); ctx.strokeStyle=doc.style.colors[INK[ls.color]]||doc.style.colors.marker; ctx.lineWidth=U*0.0035*ls.width; ctx.lineJoin='round'; ctx.lineCap='round'; ctx.globalAlpha=0.92;
+  if(ls.dash) ctx.setLineDash([U*0.012,U*0.009]);
+  const q=pts.map(([la,lo])=>project(la,lo,r,view));
+  ctx.beginPath(); ctx.moveTo(q[0].x,q[0].y);
+  for(let i=1;i<q.length;i++){
+    if(ls.shape==='arc'){ const a=q[i-1], b=q[i], k=ARC_BEND; ctx.quadraticCurveTo((a.x+b.x)/2+(a.y-b.y)*k,(a.y+b.y)/2+(b.x-a.x)*k,b.x,b.y); }
+    else ctx.lineTo(q[i].x,q[i].y);
+  }
+  ctx.stroke(); ctx.restore();
+}
+/** Courbure des arcs : décalage du point de contrôle, en part de la corde */
+const ARC_BEND=0.25;
 /** Repère principal, lieux supplémentaires numérotés et itinéraires d'une vue */
 export function drawMarkers(ctx: Ctx, r: Rect, view: MapView, U: number, W: number, main: boolean){
   const size=W*MARKER_BASE*doc.style.markerSize/100*(U/W), extra=(main && !needsPlace2(doc.style.layout)) ? (doc.places.markers2||[]) : [];
   if(main && !needsPlace2(doc.style.layout)){
     if(doc.places.route?.pts?.length && doc.places.route.show!==false) drawRoute(ctx,doc.places.route.pts,r,view,U,!!doc.style.routeStyle?.dash);
-    if(doc.places.linkMarkers && extra.length) drawRoute(ctx,[[view.marker.lat,view.marker.lon],...extra.map(p=>[p.lat,p.lon])],r,view,U,true);
+    if(doc.places.linkMarkers && extra.length) drawLink(ctx,[[view.marker.lat,view.marker.lon],...extra.map(p=>[p.lat,p.lon])],r,view,U);
   }
   const pts=[view.marker,...extra];
   pts.forEach((p,i)=>{ const q=project(p.lat,p.lon,r,view), s=i?size*0.75:size; drawMarker(ctx,q.x,q.y,s,markerOpts());

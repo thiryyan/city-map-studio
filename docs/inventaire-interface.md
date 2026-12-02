@@ -102,6 +102,8 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 - [x] Lieux multiples : liste, ajouter un lieu, retirer, renommer (jusqu'à trois) — `m-list`, `btn-add-place`, `places-hint`
 - [x] Numéroter les lieux (légende sous la carte) — `places.numbered`
 - [x] Relier les lieux par un trait — `places.linkMarkers`
+- [x] Style du trait : forme (droit, en arc), pointillés ou plein, couleur, épaisseur — `link-style`, `linkShape`, `linkDash`, `linkColor`, `link-w`
+- [x] Chronologie : date de chaque lieu, monter / descendre, « Cadrer tous les lieux » — `btn-fit-places`, `.prow`
 - [x] Deux lieux : légendes et lieu édité (voir étape 1 et ci-dessus)
 - [x] Itinéraire : importer un tracé GPX (fichier) — `gpx-in`
 - [x] Itinéraire : Coller le GPX (presse-papiers) et zone de texte — `btn-gpx-paste`, `gpx-text`

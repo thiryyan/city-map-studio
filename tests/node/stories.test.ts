@@ -6,9 +6,9 @@ import {KIND_LABELS, STORIES} from '../../src/content/stories.js';
 import {D} from './support.js';
 
 describe('histoires', () => {
-  test('huit histoires aux clés et aux noms uniques, les six modèles historiques en tête', () => {
-    expect(STORIES).toHaveLength(8);
-    expect(new Set(STORIES.map(s => s[0])).size).toBe(8); expect(new Set(STORIES.map(s => s[1])).size).toBe(8);
+  test('neuf histoires aux clés et aux noms uniques, les six modèles historiques en tête', () => {
+    expect(STORIES).toHaveLength(9);
+    expect(new Set(STORIES.map(s => s[0])).size).toBe(9); expect(new Set(STORIES.map(s => s[1])).size).toBe(9);
     expect(STORIES.slice(0, 6).map(s => s[0])).toEqual(['rencontre', 'mariage', 'naissance', 'maison', 'voyage', 'anniversaire']);
   });
   test('chaque histoire a une ambiance différente (aucune ne fait double emploi)', () => {
@@ -30,6 +30,9 @@ describe('histoires', () => {
     for (const [k, , ded, names] of STORIES) { expect(names.length, k).toBeLessThanOrEqual(24); expect(ded.length, k).toBeLessThanOrEqual(40); }
   });
   test('un seul type conseillé autre que la carte : l\'hommage (carte + illustration)', () => {
-    expect(STORIES.filter(s => s[5]).map(s => [s[0], s[5]])).toEqual([['hommage', 'map-illustration']]);
+    expect(STORIES.filter(s => s[5] && s[5] !== 'map').map(s => [s[0], s[5]])).toEqual([['hommage', 'map-illustration']]);
+  });
+  test('Chronologie (#152) : une seule histoire, « Notre parcours », active la numérotation et le trait qui relie les lieux', () => {
+    expect(STORIES.filter(s => s[6]).map(s => s[0])).toEqual(['parcours']);
   });
 });

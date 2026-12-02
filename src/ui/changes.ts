@@ -54,7 +54,7 @@ const changesPanel = (() => {
       reset:o=>{ copy(o.style,['markerStyle','markerFill','markerSize','markerOpacity'],D.style); copy(o.places,['markerLabel'],D.places); }},
     {id:'places', tab:'place', at:'h-places', sec:['more-place'], name:'Plusieurs lieux', on:s=>!needsPlace2(s.style.layout), items:s=>[
       s.places.markers2.length>0 && (s.places.markers2.length+1)+' lieux', s.places.numbered && 'numérotés', s.places.linkMarkers && 'reliés'],
-      reset:o=>copy(o.places,['markers2','numbered','linkMarkers'],D.places)},
+      reset:o=>copy(o.places,['markerDate','markers2','numbered','linkMarkers','linkStyle'],D.places)},
     {id:'route', tab:'place', at:'h-route', sec:['more-place'], name:'Itinéraire', items:s=>[
       !!s.places.route && ('GPX actif'+(s.places.route.name?` « ${s.places.route.name} »`:'')+(s.places.route.show===false?' (masqué)':'')),
       !same(s.style.routeStyle,D.style.routeStyle) && 'style du tracé'],

@@ -6,7 +6,8 @@ import {parts, revision, update} from '../core/doc/store.js';
 import {routeWarning} from '../core/ui-signals.js';
 import {toast} from '../core/dom.js';
 import {importGpx} from '../features/gpx.js';
-import {addPlace} from '../features/places.js';
+import {addPlace, fitPlaces, movePlace} from '../features/places.js';
+import {MAX_EXTRA_PLACES} from '../core/doc/schema.js';
 import {routeModule} from '../features/route.js';
 import {setPlacing} from '../core/port.js';
 import {saveState} from '../storage/documents.js';
@@ -14,21 +15,32 @@ import {changed} from '../view/preview.js';
 import {Segmented} from './components/segmented.js';
 import {CLIP, COPY} from './icons.js';
 
-/** Liste des lieux : nom du lieu principal et des deux lieux supplémentaires (placer, retirer) ; « + Ajouter un lieu » */
+/** Liste des lieux (Chronologie, #152) : nom et date courte de chaque lieu, ordre modifiable, placer, retirer ; « + Ajouter un lieu » (6 au plus) ;
+ *  « Cadrer tous les lieux » recadre la carte en une étape annulable */
 export function PlacesList() {
-  const pl = parts.places.value, extra = pl.markers2 || [];
-  const row = (n: number, label: string, onLabel: (v: string) => void, more?: preact.ComponentChildren) =>
+  const pl = parts.places.value, extra = pl.markers2 || [], total = extra.length + 1;
+  const row = (n: number, label: string, date: string, onLabel: (v: string) => void, onDate: (v: string) => void, more?: preact.ComponentChildren) =>
     <div class="prow" key={n}><b>{n}</b>
       <input type="text" value={label} placeholder={n === 1 ? 'Lieu principal (ex. Rencontre)' : 'Nom du lieu (ex. Mariage)'} aria-label={`Nom du lieu ${n}`}
-        onInput={e => { onLabel((e.currentTarget as HTMLInputElement).value); changed(); }} />{more}</div>;
+        onInput={e => { onLabel((e.currentTarget as HTMLInputElement).value); changed(); }} />
+      <input type="text" class="pdate" maxLength={20} value={date} placeholder="Date" aria-label={`Date du lieu ${n}`}
+        onInput={e => { onDate((e.currentTarget as HTMLInputElement).value); changed(); }} />
+      {total > 1 && <>
+        <button type="button" class="btn sm" aria-label={`Monter le lieu ${n}`} disabled={n === 1} onClick={() => movePlace(n - 1, -1)}>↑</button>
+        <button type="button" class="btn sm" aria-label={`Descendre le lieu ${n}`} disabled={n === total} onClick={() => movePlace(n - 1, 1)}>↓</button></>}
+      {more}</div>;
   return <>
     <div id="m-list" class="plist">
-      {row(1, pl.markerLabel || '', v => update(s => (s.places.markerLabel = v)))}
-      {extra.map((p, k) => row(k + 2, p.label || '', v => update(s => { s.places.markers2[k].label = v; }), <>
+      {row(1, pl.markerLabel || '', pl.markerDate || '', v => update(s => (s.places.markerLabel = v)), v => update(s => (s.places.markerDate = v)))}
+      {extra.map((p, k) => row(k + 2, p.label || '', p.date || '', v => update(s => { s.places.markers2[k].label = v; }), v => update(s => { s.places.markers2[k].date = v; }), <>
         <button type="button" class="btn sm" onClick={() => setPlacing(true, k + 1)}>Placer</button>
         <button type="button" class="btn sm" aria-label={`Retirer le lieu ${k + 2}`} onClick={() => { update(s => { s.places.markers2.splice(k, 1); }); changed(); }}>✕</button></>))}
     </div>
-    <button class="btn wide mt6" type="button" id="btn-add-place" disabled={extra.length >= 2} onClick={addPlace}>+ Ajouter un lieu</button>
+    <div class="row mt6">
+      <button class="btn grow" type="button" id="btn-add-place" disabled={extra.length >= MAX_EXTRA_PLACES} onClick={addPlace}>+ Ajouter un lieu</button>
+      <button class="btn grow" type="button" id="btn-fit-places" disabled={!extra.length} onClick={fitPlaces}>Cadrer tous les lieux</button>
+    </div>
+    {extra.length >= MAX_EXTRA_PLACES && <p class="hint" id="places-max">Six lieux au plus sur une carte.</p>}
   </>;
 }
 

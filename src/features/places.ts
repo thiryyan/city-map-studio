@@ -7,6 +7,8 @@ import {update} from '../core/doc/store.js';
 import {mlMap} from '../map/map-state.js';
 import {saveState} from '../storage/documents.js';
 import {doc, ui} from '../core/doc/state.js';
+import {MAX_EXTRA_PLACES} from '../core/doc/schema.js';
+import {fitPlacesView, swapPlaces} from '../core/chrono.js';
 // ---------- Plusieurs lieux ----------
 function placeAt(lat: number,lon: number){
   const i=ui.placeIdx||0;
@@ -14,8 +16,8 @@ function placeAt(lat: number,lon: number){
   else setMarker(lat,lon);
 }
 function addPlace(){
-  if((doc.places.markers2||[]).length>=2) return;
-  update(_s=>{ _s.places.markers2.push({lat:doc.places.center.lat,lon:doc.places.center.lon,label:''}); }); changed();
+  if((doc.places.markers2||[]).length>=MAX_EXTRA_PLACES) return;
+  update(_s=>{ _s.places.markers2.push({lat:doc.places.center.lat,lon:doc.places.center.lon,label:'',date:''}); }); changed();
   setPlacing(true,doc.places.markers2.length);
 }
 
@@ -28,4 +30,16 @@ function goTo(lat: number,lon: number,zoom?: number){
 }
 function setMarker(lat: number,lon: number){ update(_s=>(_s.places.marker={lat,lon})); setPlacing(false); if(doc.style.effects.quarter){ ui.snap=null; redrawAll(true); } else changed(); }
 
-export {addPlace, goTo, placeAt, setMarker};
+/** Chronologie (#152) : recadre la carte sur tous les lieux (une étape d'historique, annulable) */
+function fitPlaces(){
+  const v=fitPlacesView(doc.places.marker,doc.places.markers2||[],ui.slotCss); if(!v) return;
+  goTo(v.lat,v.lon,v.zoom); changed();
+}
+/** Chronologie : échange le lieu n (0 = principal) avec le suivant ; nom, date et position suivent le lieu */
+function movePlace(n: number, dir: -1|1){
+  const m=n+dir; if(m<0 || m>(doc.places.markers2||[]).length || n<0) return;
+  update(s=>{ const p=s.places, all=swapPlaces({marker:p.marker,label:p.markerLabel,date:p.markerDate},p.markers2,n,m);
+    p.marker={lat:all[0].lat,lon:all[0].lon}; p.markerLabel=all[0].label; p.markerDate=all[0].date; p.markers2=all.slice(1).map(a=>({lat:a.lat,lon:a.lon,label:a.label,date:a.date})); });
+  changed();
+}
+export {addPlace, fitPlaces, movePlace, goTo, placeAt, setMarker};

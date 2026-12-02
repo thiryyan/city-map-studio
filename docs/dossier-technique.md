@@ -1,6 +1,6 @@
 # City Map Studio — Dossier technique de référence
 
-> **Baseline** : version `2.3.0-alpha.3` (branche `main`), état au 01/12/2026.
+> **Baseline** : version `2.3.0-alpha.4` (branche `main`), état au 01/12/2026.
 > **Objet** : atelier web, sans serveur, de création d'affiches souvenir : une carte minimaliste d'une ville avec un repère sur le lieu d'une rencontre, une illustration de voyage, ou les deux ; export d'impression en PNG ou PDF.
 > **Règle de ce document** : il décrit l'application **telle qu'elle est**. L'historique (issues, lots, relevés successifs) est dans Git et dans les issues ; il n'est pas répété ici. Toute évolution qui change un comportement décrit ici met ce dossier à jour dans la même pull request.
 
@@ -20,11 +20,11 @@
 | :--- | :--- | :--- |
 | Types d'affiche | **Carte** (`map`), **Illustration** (`illustration`), **Carte + illustration** (`map-illustration`) | `src/core/doc/schema.ts` |
 | Parcours | Quatre étapes : 1 L'histoire, 2 Le lieu, 3 L'allure, 4 L'objet ; **Histoires** (#151) ; parcours **Express** en cinq gestes | `src/ui/step-*.tsx`, `src/ui/express.tsx` |
-| Lieu | Recherche d'adresse, position actuelle, 6 villes proposées, saisie de coordonnées, repère (10 styles), 2 lieux de plus, itinéraire GPX (importé, collé ou préparé avec une IA) | `src/features/places.ts`, `gpx.ts`, `route.ts` |
+| Lieu | Recherche d'adresse, position actuelle, 6 villes proposées, saisie de coordonnées, repère (10 styles), 5 lieux de plus datés (Chronologie), itinéraire GPX (importé, collé ou préparé avec une IA) | `src/features/places.ts`, `gpx.ts`, `route.ts` |
 | Carte | Deux moteurs : **Vectoriel GPU** (MapLibre + OpenFreeMap, par défaut) et **Fichier** (import `.osm`, JSON OSM, GeoJSON ; hors ligne) | `src/map/` |
 | Mise en page | 12 gabarits déclaratifs (dont Deux lieux, Ciel, Lettres, Carte postale), 5 compositions Carte + illustration, portrait ou paysage | `src/content/layouts/`, `src/content/compositions/` |
 | Allure | 16 thèmes, 13 ambiances, 14 familles de polices et 7 duos, 6 papiers et plis, 11 effets de tracé, dorure, ornements, couleurs d'après une image ; **Variantes** (9 propositions) ; **Décrire en mots** (IA externe) | `src/content/config.ts`, `src/features/variants.ts`, `describe-*.ts` |
-| Textes | 6 lignes, 8 histoires, tailles, positions libres, présentations (cartouche, bandeau, étiquette, capsule, arc, cachet…), ordre des lignes | `src/render/poster-text.ts`, `illustration-text.ts` |
+| Textes | 6 lignes, 9 histoires, tailles, positions libres, présentations (cartouche, bandeau, étiquette, capsule, arc, cachet…), ordre des lignes | `src/render/poster-text.ts`, `illustration-text.ts` |
 | Ciel | Carte des étoiles, Lune, planètes, Voie lactée au lieu et à la date choisis | `src/render/poster-sky.ts`, `lib/sky/` |
 | Illustration | Prompt pour l'IA de l'utilisateur, import de l'image, cadrage, retouches, qualité d'impression | `src/features/illustration-prompt.ts`, `src/render/illustration-*.ts` |
 | Code QR | Lien `https:` ou court message, sur l'affiche, déplaçable | `src/core/qr-model.ts`, `src/render/poster-qr.ts` |
@@ -157,7 +157,7 @@ Source unique : le schéma Valibot `PosterDocSchema` (`src/core/doc/schema.ts`, 
 | Partie | Contenu | Commun à une Série |
 | :--- | :--- | :--- |
 | `kind` | `map`, `illustration`, `map-illustration` | Oui |
-| `places` | centre, zoom, repère, deuxième lieu, lieux supplémentaires, numérotation, liaison, itinéraire, prompt d'itinéraire, date et fuseau du ciel | Non |
+| `places` | centre, zoom, repère, date du repère, deuxième lieu, lieux supplémentaires (5 au plus, nom, date), numérotation, liaison et son style (`linkStyle` : forme droit/arc, pointillés, couleur, épaisseur), itinéraire, prompt d'itinéraire, date et fuseau du ciel | Non |
 | `texts` | titre, sous-titre, dédicace, noms, date, légendes des deux lieux, coordonnées saisies | Non |
 | `style` | gabarit, thème, 12 couleurs, marge, épaisseurs, calques, papier, plis, effets, halo, ornements, repère, itinéraire, ciel | Oui |
 | `style.typography` | polices, lignes affichées, tailles, format des coordonnées, dédicace sur deux lignes, ordre des lignes, `illusText` (style, couleurs, positions, présentations, plaques, par type d'affiche) | Oui |
@@ -368,7 +368,11 @@ Règle commune (E20) : **aucun appel** ; l'application rédige un prompt **pur**
 
 ### 8.5. Histoires (#151)
 
-Une histoire réunit un modèle de texte et une ambiance pour une occasion. **Données pures** dans `src/content/stories.ts` : huit tuples `[clé, nom, dédicace, noms d'exemple, clé d'ambiance, type conseillé?]` ; les réglages visuels restent dans `AMBIANCES` (`src/content/config.ts`) : une seule source de vérité, l'ancien `OCCASIONS` est supprimé. `applyStory` (`src/features/presets.ts`) partage `ambianceCore` avec `applyAmbiance` et pose dédicace, noms (seulement s'ils sont vides ou d'exemple), case « date » (la date saisie est conservée, jamais inventée) et ambiance en **une** étape d'historique (`commitHistory(0)` … `commitHistory()`), annulable et rétablissable. C'est un **raccourci appliqué une fois** : aucun champ du document, aucune migration, aucune nouvelle référence de rendu (aucun chemin de dessin ajouté). Le type d'affiche n'est jamais changé : s'il diffère du type conseillé, le message le dit. Interface : `src/ui/story-cards.tsx` (cartes, partagées par L'histoire et le geste 1 d'Express) ; groupes repliables « Histoires » (`fold-stories`), « Vos textes » (`fold-texts`) et « Réglages de l'allure » (`fold-look-core`), repliés par défaut, état mémorisé par appareil comme les autres `Fold`. Tests : `tests/node/stories.test.ts` (catalogue), parcours 22 (`tests/e2e/22-histoires.spec.ts`).
+Une histoire réunit un modèle de texte et une ambiance pour une occasion. **Données pures** dans `src/content/stories.ts` : neuf tuples `[clé, nom, dédicace, noms d'exemple, clé d'ambiance, type conseillé?, chronologie?]` ; les réglages visuels restent dans `AMBIANCES` (`src/content/config.ts`) : une seule source de vérité, l'ancien `OCCASIONS` est supprimé. `applyStory` (`src/features/presets.ts`) partage `ambianceCore` avec `applyAmbiance` et pose dédicace, noms (seulement s'ils sont vides ou d'exemple), case « date » (la date saisie est conservée, jamais inventée) et ambiance en **une** étape d'historique (`commitHistory(0)` … `commitHistory()`), annulable et rétablissable. C'est un **raccourci appliqué une fois** : aucun champ du document, aucune migration, aucune nouvelle référence de rendu (aucun chemin de dessin ajouté). Le type d'affiche n'est jamais changé : s'il diffère du type conseillé, le message le dit. Interface : `src/ui/story-cards.tsx` (cartes, partagées par L'histoire et le geste 1 d'Express) ; groupes repliables « Histoires » (`fold-stories`), « Vos textes » (`fold-texts`) et « Réglages de l'allure » (`fold-look-core`), repliés par défaut, état mémorisé par appareil comme les autres `Fold`. Tests : `tests/node/stories.test.ts` (catalogue), parcours 22 (`tests/e2e/22-histoires.spec.ts`).
+
+#### Chronologie (lot 4, #152)
+
+Les lieux multiples deviennent une chronologie : **6 lieux au plus** (repère principal + `markers2`, 5 au plus ; `MAX_EXTRA_PLACES`, `src/core/doc/schema.ts`), chacun avec une **date** en texte libre de 20 caractères (`places.markerDate`, `markers2[].date`). Nouveaux champs avec valeur par défaut, aucun sens existant modifié : **pas de migration** (`v1ToV2` laisse passer `markerDate` et `linkStyle`, absents des documents v1). La légende (`legendText`, `src/core/geo/geo.ts`) devient « 1  Nom, date   ·   2  Nom, date » : un lieu sans nom garde sa date, sans nom ni date il est omis. Le trait qui relie les lieux a son **style propre** (`places.linkStyle` : `shape` `line`|`arc`, `dash`, `color`, `width`), par défaut identique au trait d'avant (droit, pointillé, couleur du repère, épaisseur 1) ; `drawLink` (`src/render/poster-marker.ts`) dessine chaque tronçon en ligne droite ou en courbe quadratique dont le point de contrôle est décalé de 25 % de la corde. L'ordre du trait est celui de la liste, modifiable (↑ ↓ : `movePlace`, `swapPlaces` échange nom, date et position, le repère principal comprenant). `fitPlacesView` (`src/core/chrono.ts`, pur) calcule centre et zoom (marge de 18 %, zoom 10–18, même calcul que le cadrage d'un itinéraire) ; « Cadrer tous les lieux » est une action ponctuelle annulable, pas un cadrage automatique permanent : le zoom reste à l'utilisateur. L'histoire « Notre parcours » (7ᵉ élément du tuple) active `numbered` et `linkMarkers` dans la même étape d'historique. Tests : `tests/node/chrono.test.ts`, deux références (`tests/fixtures/chrono/`, `chronologie-droit`, `chronologie-arc`), parcours 23 (`tests/e2e/23-chronologie.spec.ts`).
 
 ---
 

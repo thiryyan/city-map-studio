@@ -128,6 +128,18 @@ function SkyBox() {
   </div></div>;
 }
 
+/** Trait qui relie les lieux (Chronologie, #152) : forme, trait plein ou pointillé, couleur, épaisseur */
+function LinkStyle() {
+  const ls = parts.places.value.linkStyle, set = (k: string, v: unknown) => { update(s => { (s.places.linkStyle as Record<string, unknown>)[k] = v; }); changed(); };
+  return <div id="link-style">
+    <Segmented id="linkShape" label="Forme du trait" value={ls.shape} onChange={v => set('shape', v)} options={[{value: 'line', label: 'Droit'}, {value: 'arc', label: 'En arc'}]} />
+    <Segmented id="linkDash" label="Style du trait" value={ls.dash ? '1' : '0'} onChange={v => set('dash', v === '1')} options={[{value: '1', label: 'Pointillés'}, {value: '0', label: 'Plein'}]} />
+    <Segmented id="linkColor" label="Couleur du trait" value={ls.color} onChange={v => set('color', v)}
+      options={[{value: 'marker', label: 'Couleur du repère'}, {value: 'road-major', label: 'Rues'}, {value: 'frame', label: 'Filets'}]} />
+    <Slider id="link-w" outId="out-link-w" label="Épaisseur du trait" min={0.5} max={3} step={0.25} value={ls.width} format={v => '× ' + v} onInput={v => set('width', v)} />
+  </div>;
+}
+
 /** Plusieurs lieux : numérotation et liaison, seulement avec au moins deux lieux sur une même carte */
 function MultiToggles() {
   const pl = parts.places.value, extras = (pl.markers2 || []).length > 0 && !needsPlace2(parts.style.value.layout);
@@ -136,6 +148,7 @@ function MultiToggles() {
     {extras && <>
       <Toggle dataK="places.numbered" label="Numéroter les lieux (légende sous la carte)" checked={!!pl.numbered} onChange={v => setField('places.numbered', v)} />
       <Toggle dataK="places.linkMarkers" label="Relier les lieux par un trait" checked={!!pl.linkMarkers} onChange={v => setField('places.linkMarkers', v)} />
+      {pl.linkMarkers && <LinkStyle />}
     </>}
   </>;
 }

@@ -18,6 +18,9 @@ export function sizeOf(doc: PosterDoc, short = 310): [number, number] {
 /** Affiches à code QR (#141, documents v2 : tests/fixtures/qr/) : une par type d'affiche, ajoutées aux 58 références */
 const qrFixtures = import.meta.glob('../fixtures/qr/*.json', {eager: true, import: 'default'}) as Record<string, unknown>;
 export const qrDocs = (): [string, PosterDoc][] => Object.entries(qrFixtures).map(([path, json]) => [path.replace(/^.*\/|\.json$/g, ''), parseDoc(json)]);
+/** Chronologies (#152, documents v2 : tests/fixtures/chrono/) : six lieux datés, numérotés et reliés (trait droit pointillé, arc plein) */
+const chronoFixtures = import.meta.glob('../fixtures/chrono/*.json', {eager: true, import: 'default'}) as Record<string, unknown>;
+export const chronoDocs = (): [string, PosterDoc][] => Object.entries(chronoFixtures).map(([path, json]) => [path.replace(/^.*\/|\.json$/g, ''), parseDoc(json)]);
 export const osm = parseOsm(osmJson as {elements: unknown[]});
 
 /** Documents v1 des 57 affiches de référence (tests/fixtures/docs-v1/, enregistrés avec la version 2.0.0), lus comme le fait l'application : parseDoc les convertit en v2 */

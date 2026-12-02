@@ -44,7 +44,7 @@ justification sont dans le [dossier technique](docs/dossier-technique.md).
 | :--- | :--- |
 | **Trois types d'affiche** | **Carte** (affiche cartographique), **Illustration** (affiche de voyage façon vintage, à partir d'une image produite par votre IA) et **Carte + illustration** (les deux associées). |
 | **Carte du monde entier** | Tracé minimaliste des rues, de l'eau, des parcs, des bâtiments et des voies ferrées, sans aucun nom sur la carte. |
-| **Repère** | 10 styles (cœur, épingle, alliances, petits pieds…), jusqu'à 3 lieux numérotés et reliés, itinéraire GPX (fichier, GPX collé, ou préparé avec une IA). |
+| **Repère** | 10 styles (cœur, épingle, alliances, petits pieds…), jusqu'à 6 lieux datés, numérotés et reliés (droit ou en arc), itinéraire GPX (fichier, GPX collé, ou préparé avec une IA). |
 | **12 gabarits** | Souvenir, Cadre, Fondu, Médaillon, Cœur, Arche, Voyage, Polaroid, Deux lieux, Ciel, Lettres, Carte postale (pensée pour le 10 × 15 en paysage : timbre, cachet de la poste, lignes d'adresse) ; en portrait ou en paysage. |
 | **Style** | 13 ambiances prêtes à l'emploi, 16 thèmes de couleurs, palette tirée d'une photo, 6 papiers et des plis. Les 14 polices et 7 duos sont aussi à l'étape L'allure (section Typographie). |
 | **Effets** | Eau hachurée, bâtiments en contour ou pointillés, trait crayon, lueur, lignes d'eau gravées, parcs hachurés, surimpression riso, halo et quartier en relief, dorure, échelle, rose des vents, graduations. |
@@ -332,15 +332,21 @@ Dix styles : **Cœur géométrique**, **Point**, **Cœur**, **Anneau**, **Éping
 
 ### 5.2. Plusieurs lieux
 
-Jusqu'à **trois lieux** sur la même carte : le repère principal et deux lieux de plus (rencontre, mariage,
-maison…). **+ Ajouter un lieu**, puis un toucher sur la carte pour le placer ; chaque lieu a un nom, un bouton
-**Placer** pour le déplacer et ✕ pour le retirer. Les lieux supplémentaires sont dessinés dans le même style, à
-75 % de la taille.
+C'est la **Chronologie** : jusqu'à **six lieux** sur la même carte, le repère principal et cinq lieux de plus
+(rencontre, mariage, maison, naissance…). **+ Ajouter un lieu**, puis un toucher sur la carte pour le placer ; chaque lieu a un
+nom, une **date** courte (texte libre de 20 caractères : « 2009 », « Juin 2014 »), les boutons ↑ et ↓ pour changer son rang,
+**Placer** pour le déplacer et ✕ pour le retirer. Les lieux supplémentaires sont dessinés dans le même style, à 75 % de la taille.
+**Cadrer tous les lieux** recadre la carte pour que les six tiennent dans le cadre (une étape, annulable avec « Annuler »).
 
 Dès qu'il y a au moins deux lieux, deux options apparaissent :
 
-* **Numéroter les lieux** : pastilles 1, 2, 3 sur la carte et légende sous la carte (« 1 Rencontre · 2 Mariage ») ;
-* **Relier les lieux par un trait** : trait en pointillés d'un lieu à l'autre.
+* **Numéroter les lieux** : pastilles 1 à 6 sur la carte et légende sous la carte, dans l'ordre de la liste
+  (« 1 Rencontre, 2009 · 2 Mariage, 2014 · 3 Notre maison, 2018 ») ; la date suit le nom, et un lieu sans nom garde sa date ;
+* **Relier les lieux par un trait** : trait d'un lieu au suivant, dans l'ordre de la liste. Réglages : **Droit** ou **En arc**,
+  **Pointillés** ou **Plein**, couleur (repère, rues, filets) et épaisseur.
+
+Le gabarit « Deux lieux » n'affiche qu'un repère par carte : la Chronologie n'y apparaît pas. L'histoire **Notre parcours**
+(étape L'histoire) active la numérotation et le trait en une étape.
 
 ### 5.3. Itinéraire GPX
 
@@ -419,8 +425,8 @@ pour équilibrer les deux lignes. La carte cède alors un peu de hauteur au text
 
 ### 6.3. Histoires
 
-En tête de l'étape **L'histoire**, le groupe **Histoires** (replié par défaut, comme les autres) contient huit cartes : **Une rencontre**, **Un mariage**, **Une naissance**, **Une maison**,
-**Un voyage**, **Un anniversaire**, **Une réussite**, **Un hommage**. Un toucher sur une carte prérègle l'affiche pour cette
+En tête de l'étape **L'histoire**, le groupe **Histoires** (replié par défaut, comme les autres) contient neuf cartes : **Une rencontre**, **Un mariage**, **Une naissance**, **Une maison**,
+**Un voyage**, **Un anniversaire**, **Une réussite**, **Un hommage**, **Notre parcours** (lieux numérotés et reliés : ajoutez ensuite vos lieux datés dans « Le lieu »). Un toucher sur une carte prérègle l'affiche pour cette
 occasion : la **dédicace** et l'**ambiance** associée (thème, polices, gabarit, repère, papier, effets), dans les limites du type
 d'affiche courant (sur une illustration, seuls les textes et la dorure s'appliquent). L'histoire remplace aussi les noms, mais
 seulement s'ils sont vides ou encore ceux d'un exemple : vos noms saisis ne sont jamais écrasés ; la date que vous avez saisie est

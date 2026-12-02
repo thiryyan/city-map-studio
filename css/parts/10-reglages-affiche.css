@@ -25,9 +25,10 @@
 .ambs button{min-width:96px;padding:6px 6px 8px}
 .ambs canvas{display:block;width:84px;height:auto;border-radius:3px;box-shadow:0 1px 3px #0006}
 .ambs button.land canvas{width:110px}
-.prow{display:grid;grid-template-columns:28px 1fr auto auto;gap:6px;align-items:center;margin:6px 0}
+.prow{display:grid;grid-template-columns:28px 1fr repeat(4,auto);gap:6px;align-items:center;margin:6px 0}
 .prow b{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#141414;display:flex;align-items:center;justify-content:center;font-size:.8125rem}
 .prow input{min-width:0}
+.prow .pdate{grid-row:2;grid-column:2/-1}
 
 /* Taille des lignes de texte de l'affiche */
 .tsz{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin:2px 0 0}
