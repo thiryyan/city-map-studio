@@ -467,15 +467,15 @@ Appareil de référence unique : **Appareil S2x** (412 × 892, densité 3,5, Chr
 
 ### 12.2. Poids
 
-Vérifiés à chaque build par `tests/node/site.test.ts` ; un relèvement se justifie dans la pull request et se fait valider par le propriétaire.
+Vérifiés à chaque build par `tests/node/site.test.ts` ; un relèvement se justifie dans la pull request et se fait valider par le propriétaire. Les trois seuils globaux ont été relevés au lot 1 de l'Horizon 5 (#166, décision D5) : les fonctions de l'horizon (palette, onde sonore, lumière, Présentoir, vidéo) sont des morceaux `import()` précachés, qui comptent dans le site entier mais pas au démarrage.
 
 | Élément | Plafond | Mesure au 01/12/2026 |
 | :--- | :--- | :--- |
-| Démarrage compressé (page + script de démarrage et morceaux statiques + feuille) | 200 Ko | sous le plafond |
-| Page + script + feuille, bruts | 600 Ko | sous le plafond |
+| Démarrage compressé (page + script de démarrage et morceaux statiques + feuille) | 250 Ko (200 jusqu'à la 2.3.0) | sous le plafond |
+| Page + script + feuille, bruts | 700 Ko (600 jusqu'à la 2.3.0) | sous le plafond |
 | Feuille de style minifiée | 60 Ko bruts, 9 Ko compressés | 41 Ko mesurés |
 | `index.html` | 20 Ko bruts, 6 Ko compressés | coquille seulement |
-| Site entier | 2 680 Ko | sous le plafond |
+| Site entier | 3 000 Ko (2 680 jusqu'à la 2.3.0) | sous le plafond |
 
 ---
 
