@@ -104,7 +104,8 @@ export function FilesAndShare() {
     <label class="tog">Inclure les illustrations dans les fichiers<input type="checkbox" id="cfg-img" checked={includeImages.value} onChange={e => { includeImages.value = (e.currentTarget as HTMLInputElement).checked; }} /></label>
     <p class="hint">Les affiches illustrées gardent leur image dans ce navigateur. Incluse dans le fichier, elle voyage avec lui (fichier plus lourd) ; sinon, il faudra la réimporter sur un autre appareil. Le lien partagé ne contient jamais l'image.</p>
     <h3>Partager par lien</h3>
-    <button class="btn wide" type="button" id="btn-share" onClick={() => { void shareLink(); }}>Copier le lien de l'affiche</button>
+    <button class="btn wide" type="button" id="btn-share" aria-describedby="share-note" onClick={() => { void shareLink(); }}>Copier le lien de l'affiche</button>
+    <p class="hint" id="share-note">Ce lien contient le lieu et les textes.</p>
     <div id="share-box" hidden={!url}><input type="text" id="share-out" readOnly aria-label="Lien de l'affiche" value={url} /><p class="hint">Le lien contient le lieu, les textes et les réglages, encodés dans l'adresse : rien n'est envoyé à un serveur. Partagez-le seulement avec des personnes de confiance.</p></div>
     {/* Emplacement réservé aux Séries (lot 3) */}
     <div id="series-slot" hidden></div>

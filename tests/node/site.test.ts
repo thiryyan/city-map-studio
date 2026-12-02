@@ -24,7 +24,7 @@ test('site construit présent', () => expect(existsSync(join(ROOT, 'index.html')
 describe('budgets de poids (28/11/2026 ; #139, décision Q2 du 30/11/2026 : budgets conservés, 185 Ko compressés au démarrage et 520 Ko bruts au total, la section Illustration étant chargée à la demande ; relever un budget se justifie dans la pull request ; lot 2 de l’Horizon 2, #126, décision du propriétaire du 29/11/2026 : le budget porte sur le démarrage et le total page + script + feuille, non sur le script seul, car le balisage est passé de index.html au script ; mesuré : 158,8 Ko compressés au démarrage, 453,2 Ko bruts au total, contre 147,4 et 435,6 avant le lot)', () => {
   // [fichier, brut max, compressé max] (Ko)
   const files: [() => string, number, number][] = [
-    [() => one('css', /^app\..+\.css$/), 41, 9],   // 42 → 41 (#132) : feuille découpée par composant, règles mortes retirées (40,7 Ko mesurés) ; l'historique : 40 → 42 par #135 (groupes repliés, cartes de la procédure, rapport des essais ; confirmé le 30/11/2026, #139)
+    [() => one('css', /^app\..+\.css$/), 46, 10],   // 41 → 46 bruts, 9 → 10 compressés (#166, lot 1 de l'Horizon 5 : badges, palette de commandes, barre d'écriture et guides ; la CSP interdit les styles en ligne et la feuille reste unique ; le démarrage reste sous 250 Ko compressés, D5) ; 42 → 41 (#132) : feuille découpée par composant, règles mortes retirées (40,7 Ko mesurés) ; l'historique : 40 → 42 par #135 (groupes repliés, cartes de la procédure, rapport des essais ; confirmé le 30/11/2026, #139)
     [() => 'index.html', 20, 6],   // coquille seulement : le balisage est dans les composants
     [() => 'sw.js', 6, 3], [() => 'lib/maplibre-gl.js', 790, 210],
   ];
@@ -75,7 +75,7 @@ describe('PWA', () => {
   test('version du service worker identique à celle de la page', () => {
     const v = /const VERSION = '([^']+)'/.exec(sw)![1];
     expect(v).toMatch(/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?\+[0-9a-f]+$/);
-    expect(read(one('js', /^app\..+\.js$/)).toString('utf8')).toContain(v);
+    expect(startupJs().map(f => read(f).toString('utf8')).join('\n')).toContain(v);   // script d'entrée ou morceau statique du démarrage (esbuild peut y déplacer le module de la version, #166)
   });
   test('manifeste : identité figée, icônes présentes dont une « maskable »', () => {
     const m = JSON.parse(read('manifest.webmanifest').toString('utf8'));

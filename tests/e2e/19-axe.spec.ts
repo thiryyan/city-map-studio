@@ -69,3 +69,18 @@ test('axe-core : le contrôle détecte bien un défaut injecté', async ({page})
   await page.evaluate(() => { const b = document.createElement('button'); b.id = 'zz-axe'; b.style.cssText = 'width:20px;height:20px;display:block'; document.getElementById('panel')!.prepend(b); });
   expect((await audit(page, '#panel')).some(l => l.startsWith('button-name'))).toBe(true);
 });
+
+test('axe-core : badges d’incompatibilité visibles (section repliée et onglet, #166)', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
+  await tab(page, 'look');
+  await page.evaluate(() => { const d = document.getElementById('more-look') as HTMLDetailsElement; d.open = true; });
+  await page.locator('input[data-k="style.layers.buildings"]').setChecked(false);
+  await page.locator('input[data-k="style.effects.outline"]').setChecked(true);
+  await page.locator('#more-look > summary').click();
+  await expect(page.locator('#more-look > summary .cbadge')).toBeVisible();
+  const look = await audit(page, '#panel');
+  await tab(page, 'story');
+  await expect(page.locator('#tabs .cbadge')).toBeVisible();
+  expect([...look, ...await audit(page, '#panel')], 'violations axe-core « serious » ou « critical »').toEqual([]);
+  expect(pageErrors).toEqual([]);
+});

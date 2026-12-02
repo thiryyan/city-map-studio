@@ -16,3 +16,6 @@
 .tabs button{position:relative}
 .tabs button .tbd{position:absolute;top:7px;right:calc(50% - 2.4em);width:7px;height:7px;border-radius:50%;background:var(--acc)}
 .tabs button .tbd[hidden]{display:none}
+
+/* Badge d'incompatibilité sur l'onglet d'une étape non affichée (#166) */
+.tabs button .cbadge{position:absolute;top:2px;right:4px;min-height:18px;padding:1px 6px;font-size:.6875rem}
