@@ -72,13 +72,16 @@ export function wavePlacement(g: Geom, W: number, H: number): WavePlacement | nu
   // « Sous » et « à côté du code QR » : le bloc « Son et souvenir » ; sans code, l'emplacement automatique
   if ((wv.pos === 'under-qr' || wv.pos === 'beside-qr') && qrBox) {
     const gap = Math.round(GAP * U); let r: Rect;
-    if (wv.pos === 'under-qr') {
-      r = {x: clamp(Math.round(qrBox.x + qrBox.w / 2 - w / 2), bx), y: qrBox.y + qrBox.h + gap, w, h};
-      if (r.y > by[1]) r.y = qrBox.y - gap - h;   // pas la place dessous : au-dessus du code
+    const free = (c: Rect) => !obs.some(o => o !== qrBox && hit(c, o)) && !hit(c, qrBox);
+    if (wv.pos === 'under-qr') {   // dessous ; au-dessus du code si la place manque ou si le dessous recouvre un texte ou le repère
+      const cx = clamp(Math.round(qrBox.x + qrBox.w / 2 - w / 2), bx), below: Rect = {x: cx, y: qrBox.y + qrBox.h + gap, w, h}, above: Rect = {x: cx, y: qrBox.y - gap - h, w, h};
+      const ok = (c: Rect) => c.y >= by[0] && c.y <= by[1] && free(c);
+      r = ok(below) || !ok(above) ? below : above;
     } else {
-      const left = qrBox.x + qrBox.w / 2 > W / 2;
-      r = {x: left ? qrBox.x - gap - w : qrBox.x + qrBox.w + gap, y: Math.round(qrBox.y + qrBox.h / 2 - h / 2), w, h};
-      if (r.x < bx[0] || r.x > bx[1]) r.x = left ? qrBox.x + qrBox.w + gap : qrBox.x - gap - w;   // pas la place de ce côté : de l'autre
+      const left = qrBox.x + qrBox.w / 2 > W / 2, y = Math.round(qrBox.y + qrBox.h / 2 - h / 2);
+      const near: Rect = {x: left ? qrBox.x - gap - w : qrBox.x + qrBox.w + gap, y, w, h}, far: Rect = {...near, x: left ? qrBox.x + qrBox.w + gap : qrBox.x - gap - w};
+      const ok = (c: Rect) => c.x >= bx[0] && c.x <= bx[1] && free(c);
+      r = ok(near) || !ok(far) ? near : far;
     }
     r = {...r, x: clamp(r.x, bx), y: clamp(r.y, by)}; return done(r, wv.pos, !obs.some(o => o !== qrBox && hit(r, o)) && !hit(r, qrBox));
   }
