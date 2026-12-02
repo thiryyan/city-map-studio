@@ -98,6 +98,8 @@
 <!-- Décrire en mots (lot 3 de l'Horizon 3, #142) : section montée par src/ui/describe-fold.tsx, panneau chargé à la demande -->
 <div id="describe-slot" hidden></div>
         <div id="look-core-root"></div>
+        <!-- Titre et sous-titre, lignes du bas : groupes de 1er niveau (mise en page des textes) -->
+        <div id="look-textlayout-root"></div>
         <details class="adv" id="more-look" data-more="look">
           <summary><span>Plus de réglages</span><small>couleurs, papier, effets, calques, textes, plaques</small><b class="chg" id="chg-more-look" hidden></b></summary>
         <!-- Couleurs d'après une image (#77) : une seule entrée pour les trois types d'affiche, depuis l'illustration importée ou une photo -->
@@ -106,7 +108,6 @@
         <div id="look-textures-root"></div>
         <div id="look-paper-root"></div>
 <div class="maponly" id="map-look-section"><div id="look-map-root"></div></div>
-        <div id="look-textlayout-root"></div>
         <div id="look-fonts-root"></div>
           <div id="look-textfx-root"></div>
         </details>
@@ -120,6 +121,10 @@
     <!-- Barre d'actions (toujours visible, panneau réduit compris) : aperçu, historique, comparaison, étape suivante ou export -->
     <div class="foot">
       <!-- Que déplacer ? (mobile, mode Cadrer) : un seul choix à la fois ; ce qui n'est pas choisi ne bouge pas -->
+      <!-- Quel lieu placer ? (Modification, choix « Repère », plusieurs lieux : Chronologie, #152) -->
+      <div class="intentbar" id="mark-bar" hidden>
+        <div class="iseg" id="mark-seg" role="radiogroup" aria-label="Quel lieu placer ?"></div>
+      </div>
       <div class="intentbar" id="intent-bar" hidden>
         <div class="iseg" id="intent-seg" role="radiogroup" aria-label="Que déplacer sur l'affiche ?"><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="map" aria-label="Carte" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5l5-2 6 2 5-2v12l-5 2-6-2-5 2zM7 3v12M13 5v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Carte</span></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="mark" aria-label="Repère" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17.5S3.5 12.6 3.5 7.6A3.6 3.6 0 0 1 10 5.4a3.6 3.6 0 0 1 6.5 2.2c0 5-6.5 9.9-6.5 9.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Repère</span></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="illus" aria-label="Illustration" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13" cy="7" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 15l5-5 4 4 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="tl">Illustration</span><span class="ts" aria-hidden="true">Illus.</span></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="qr" aria-label="Code QR" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h2v2h-2zM16 12h1v5h-5v-2M14 16h1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Code QR</span></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="text" aria-label="Textes" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M10 5v11M7 16h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Textes</span></button></div>
       </div>
@@ -142,6 +147,6 @@
 <dialog class="modal" id="mockup" aria-label="Aperçu au mur"><div class="box" id="mockup-root"></div></dialog>
 
 <!-- Application : module ES (src/app/main.ts), réuni en un script par le build (scripts/build.mjs) ; site servi en http(s), GitHub Pages compris -->
-<script type="module" src="js/app.FUWLFJSI.js"></script>
+<script type="module" src="js/app.6VYEQ5JX.js"></script>
 </body>
 </html>
