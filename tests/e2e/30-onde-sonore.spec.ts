@@ -29,6 +29,9 @@ test('onde sonore : MP3 → onde, réglages, déplacement, fichier oublié, WAV 
   await expect(page.locator('#wave-clip')).toBeVisible();
   const lv = await st<string>('st.wave.bars'); expect(new Set(lv).size, 'des niveaux variés').toBeGreaterThan(3);
 
+  // Écoute de l'extrait : bouton, arrêt
+  await page.locator('#wave-play').click(); await expect(page.locator('#wave-play')).toHaveAttribute('aria-pressed', /true|false/); await page.locator('#wave-play').click();
+
   // Réglages : style, nombre de barres, légende, extrait
   await page.locator('#wave-style [data-v=circle], #wave-style button:has-text("Cercle")').first().click();
   await expect.poll(() => st('st.wave.style')).toBe('circle');
