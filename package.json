@@ -1,6 +1,6 @@
 {
   "name": "city-map-studio",
-  "version": "2.4.0-alpha.2",
+  "version": "2.4.0-alpha.3",
   "private": true,
   "description": "Atelier web de création d'affiches cartographiques souvenir",
   "license": "MIT",
@@ -38,6 +38,7 @@
   "dependencies": {
     "@preact/signals": "^2.11.4",
     "@preact/signals-core": "1.14.5",
+    "mp4-muxer": "5.2.2",
     "preact": "^11.2.0",
     "valibot": "1.5.0"
   }

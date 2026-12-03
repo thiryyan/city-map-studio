@@ -69,7 +69,7 @@ justification sont dans le [dossier technique](docs/dossier-technique.md).
 | **Style** | 13 ambiances prêtes à l'emploi, 16 thèmes de couleurs, palette tirée d'une photo, 6 papiers et des plis. Les 14 polices et 7 duos sont aussi à l'étape L'allure (section Typographie). |
 | **Effets** | Eau hachurée, bâtiments en contour ou pointillés, trait crayon, lueur, lignes d'eau gravées, parcs hachurés, surimpression riso, halo et quartier en relief, dorure, échelle, rose des vents, graduations. |
 | **Ciel du jour J** | Étoiles, constellations, Lune et planètes visibles au-dessus du lieu, à la date et à l'heure choisies. |
-| **Export** | PNG 300 DPI (2480 × 3508 px en A4) ou PDF à la taille exacte d'impression ; aperçu au mur. |
+| **Export** | PNG 300 DPI (2480 × 3508 px en A4) ou PDF à la taille exacte d'impression ; aperçu au mur, lumière sur l'affiche, vidéo en boucle et lien Présentoir. |
 | **Sauvegarde** | Mes affiches dans le navigateur, fichiers de configuration, sauvegarde complète, partage par lien. |
 | **Sans compte, sans clé** | Aucune inscription. Seuls le fond de carte et la recherche d'adresse utilisent un service en ligne, et seulement après votre accord. |
 | **Hors ligne** | Moteur Fichier : la carte est tracée depuis un fichier OpenStreetMap, sans réseau. Application installable. |
@@ -1076,6 +1076,35 @@ alerte le nomme et conseille d'augmenter la marge. En 10 × 15 cm, la mention de
 
 **Voir l'affiche au mur** : l'affiche dans un cadre (chêne, noir, blanc, doré), avec ou sans passe-partout, sur un
 mur au choix (blanc cassé, sauge, terracotta, béton, nuit). L'image se télécharge.
+
+**Lumière sur l'affiche** (étape L'objet, section Aperçu, bouton « Lumière sur l'affiche ») : l'affiche s'ouvre en plein écran sur
+un mur (clair, sombre ou papier kraft), éclairée par une source de lumière que vous déplacez.
+
+* **Les effets** s'allument ou s'éteignent chacun à leur tour, et se combinent : **Lumières de la ville** (les rues et les
+  bâtiments scintillent, plus vifs la nuit), **Jour et nuit** (un curseur fond l'affiche du jour vers sa version de nuit),
+  **Dorure** (reflet de feuille d'or sur les textes et les filets : seulement si le réglage « Dorure » de l'allure est actif ;
+  sinon le bouton est grisé) et **Eau** (l'eau ondule et reflète la lumière : seulement pour une affiche avec une carte).
+* **Déplacer la lumière** : à l'ordinateur, bougez la souris au-dessus de l'affiche. Sur téléphone, **inclinez l'appareil** : sur
+  iPhone, touchez d'abord **« Activer l'effet de lumière »** et acceptez la demande de Safari (le site doit être en HTTPS) ;
+  « Recalibrer » prend la position actuelle pour référence. Sans autorisation, ou sans capteur, **glissez le doigt** sur l'affiche.
+* **Mouvement réduit** : si votre appareil demande de réduire les animations, l'effet reste figé sur une image fixe, sans rien
+  d'animé. Si le navigateur ne sait pas faire le rendu WebGL, une version plus simple (reflets en CSS) prend le relais.
+* Tout est calculé sur votre appareil. Avec le moteur GPU, la carte (et sa version de nuit, ses masques d'eau et de lumières)
+  est rechargée depuis OpenFreeMap, comme à l'export.
+
+**Vidéo en boucle** (étape L'objet, section « Vidéo en boucle ») : un fichier **MP4** de 4 secondes où un rayon de lumière
+balaie l'affiche, avec une légère inclinaison, et qui tourne en boucle sans à-coup. Choisissez le format (**4:5**, 1080 × 1350, pour
+une publication ; **Story**, 1080 × 1920) et le fond (mur clair, mur sombre, papier kraft), touchez **Créer la vidéo** : le fichier,
+d'environ 1,5 Mo, est calculé sur l'appareil en quelques secondes, se lit sur iPhone, Android, iMessage et WhatsApp, et se télécharge
+ou se partage. Toutes les affiches sont possibles, illustration comprise. Si le navigateur ne sait pas créer de vidéo MP4, le
+message l'explique : exportez alors l'image fixe de l'affiche.
+
+**Lien Présentoir** (étape L'objet, « Plus de réglages », partage, bouton « Copier le lien Présentoir ») : pour offrir l'affiche.
+La personne qui ouvre le lien voit un écran « Une affiche vous attend » et un bouton **Découvrir** ; en le touchant, elle accepte
+le chargement de la carte depuis OpenFreeMap (avant, rien n'est chargé), puis découvre l'affiche éclairée, sans aucun menu ni lien vers
+l'atelier. Le lien n'écrit rien dans le navigateur de la personne (ni
+Mes affiches, ni fichier téléchargé) tant qu'elle ne le décide pas. Les affiches illustrées (l'image n'est pas dans le lien) et
+celles du moteur Fichier ne peuvent pas être offertes ainsi.
 
 ### 10.3. Mes affiches
 

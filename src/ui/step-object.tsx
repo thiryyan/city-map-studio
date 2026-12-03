@@ -12,6 +12,7 @@ import {setFileType, setFormat, setOrient} from '../features/presets.js';
 import {Fold, MoreSettings} from './components/section.js';
 import {Segmented} from './components/segmented.js';
 import {SeriesSection} from './series-panel.js';
+import {VideoSection} from './video-panel.js';
 import {ExportButton, ExportResultView, FilesAndShare, Review, Saves} from './object-panels.js';
 
 class Once extends Component<{children?: ComponentChildren}> { shouldComponentUpdate() { return false; } render() { return this.props.children; } }
@@ -42,6 +43,7 @@ function Render() {
 const Preview = hosted(<>
   <h2 class="sec">Aperçu</h2>
   <button class="btn wide mt8" type="button" id="btn-mockup">Voir l'affiche au mur</button>
+  <button class="btn wide mt8" type="button" id="btn-light">Lumière sur l'affiche</button>
 </>);
 
 /** Bouton d'export : les dimensions annoncées suivent le format ; l'état « bloqué » et le résultat viennent de src/ui/object-panels.tsx */
@@ -63,6 +65,7 @@ export function StepObject() {
     <Review />
     <Preview />
     <ExportSection />
+    <VideoSection />
     <Saves />
     <SeriesSection />
     <MoreSettings step="object" detail="zone de sécurité, fichiers, partage par lien"><FilesAndShare /></MoreSettings>

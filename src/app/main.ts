@@ -69,7 +69,7 @@ import {frDate, isoFromFr} from '../core/text.js';
 import {loadFonts} from '../render/fonts.js';
 import {addPlace, placeAt} from '../features/places.js';
 import {applyAmbiance, applyStory, setDedWrap, setFileType, setFormat, setLayout, setOrient} from '../features/presets.js';
-import {applyConfig, decodeShare, encodeShare, loadFromHash} from '../features/share.js';
+import {applyConfig, decodeShare, encodeShare, giftData, loadFromHash} from '../features/share.js';
 import {applySheet, setFraming, setSheet} from '../ui/sheet.js';
 import {deleteSave, downloadBackup, downloadConfig, importConfigFile, initSaves, loadSaves, openSaves, restoreSave, saveCurrent} from '../features/saves.js';
 import {fitRoute, parseGpx} from '../features/gpx.js';
@@ -98,6 +98,9 @@ import {parseDoc} from '../core/doc/poster-doc.js';
 // ---------- Démarrage ----------
 useLive(doc, ui);   // le rendu (src/render) suit l'état vivant : il ne lit rien d'autre (#119)
 async function boot(){
+  // Présentoir (#169) : lien #view=gift&a=… ; ce chemin remplace le démarrage de l'atelier (ni IndexedDB, ni interface, ni enregistrement)
+  const gift=giftData(location.hash);
+  if(gift){ try{ await (await import('../features/gift.js')).runGift(gift); }catch(e){ console.error(e); } return; }
   // Affiche en cours, Mes affiches et historique relus d'IndexedDB (après la migration unique des données cms3.*, #118)
   const stored=await loadStorage();
   await initSeries();   // Séries enregistrées (#127)

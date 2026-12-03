@@ -37,9 +37,9 @@ test('procédure guidée : une carte par test, raccourci « Aller à… » qui f
   await about(page);
   const dlg = page.getByRole('dialog', {name: 'À propos et dépannage'});
   await dlg.locator('#fold-about-perf > summary').click();
-  // Deux parties distinctes : essais automatiques (un bouton) et essais à la main (ouverture, geste) ; les autres cartes servent à recouper
+  // Deux parties distinctes : essais automatiques (un bouton) et essais à la main (ouverture, geste, vidéo prête) ; les autres cartes servent à recouper
   await expect(dlg.locator('#perf-h-auto')).toBeVisible(); await expect(dlg.locator('#btn-perf-run')).toBeVisible();
-  await expect(dlg.locator('#perf-manual .perf-card')).toHaveCount(2); await expect(dlg.locator('#perf-recoup .perf-card')).toHaveCount(8);
+  await expect(dlg.locator('#perf-manual .perf-card')).toHaveCount(3); await expect(dlg.locator('#perf-recoup .perf-card')).toHaveCount(8);
   await dlg.locator('#perf-recoup > summary').click(); await dlg.locator('#perf-card-variantes > summary').click();
   await expect(dlg.locator('#perf-card-variantes')).toContainText('≤ 2,5 s'); await expect(dlg.locator('#perf-card-variantes')).toContainText('à relever');
   await dlg.locator('#perf-card-variantes [data-go]').click();

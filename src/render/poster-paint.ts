@@ -2,6 +2,7 @@
 import {context2d, createCanvas} from '../core/canvas.js';
 import {shade, tint} from '../core/color.js';
 import {Ctx} from './poster-types.js';
+import {MASK_ON, maskKind} from './mask.js';
 // ---------- Couleurs dérivées ----------
 // ---------- Dorure ----------
 // Textes, filets et repères en dégradé métallique tiré de leur propre couleur (or, argent, cuivre…) :
@@ -15,6 +16,7 @@ export function foilGradient(ctx: Ctx, hex: string, x0: number, y0: number, x1: 
 /** Peinture d'un élément d'encre : la couleur, ou son dégradé doré pendant un rendu avec dorure */
 export function paint(color?: string){
   if(!foilCtx || typeof color!=='string' || !/^#[0-9A-Fa-f]{6}$/.test(color)) return color as string;
+  if(maskKind==='foil') return MASK_ON;   // masque de dorure (#169) : blanc là où le dégradé doré serait appliqué
   let g=foilCtx.cache.get(color);
   if(!g){ const {W,H}=foilCtx; g=foilGradient(context2d(createCanvas(1,1)),color,0,0,W*0.7,H,6); foilCtx.cache.set(color,g); }
   return g;

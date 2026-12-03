@@ -1,6 +1,9 @@
 # City Map Studio — Stratégie de test et plan d'IVV
 
 > **Baseline** : version `2.4.0-alpha.2` (lot 2 de l'Horizon 5, #167), état au 03/12/2026 : 858 tests Node (43 fichiers), 11 fichiers de tests en navigateur dont 75 affiches de référence (moteur Fichier, sans tolérance), 10 références du moteur GPU (tolérance bornée) et le décodage indépendant des codes QR, 77 tests Playwright (24 fichiers) dont 28 captures du panneau et l'audit axe-core, typage strict et garde-fous du site. Tout passe en CI en moins de 10 minutes.
+>
+> **Lot 3 de l'Horizon 5 (#169, `2.4.0-alpha.3`)** : + 1 fichier Node (`tests/node/light.test.ts`, 13 tests : boucle de 4 s sans couture, commandes, contexte de masque, style MapLibre de masque, variante nuit, lien Présentoir) soit 875 tests Node (45 fichiers) ; + 1 fichier navigateur (`tests/browser/masks.test.ts`, 25 tests : masques de dorure par gabarit, eau, lumières, nuit ; références pixel de masque à produire dans l'image Docker, `tests/browser/refs-masks/`) ; + 1 parcours Playwright (`31-lumiere-presentoir-video`, 5 tests : lumière WebGL et repli CSS, mouvement réduit, Présentoir sans écriture IndexedDB ni téléchargement, MP4 H.264 réel, axe-core sur les deux écrans). Les captures du panneau (parcours 16) sont à régénérer dans l'image Docker : l'étape L'objet gagne trois blocs.
+
 > **Objet** : dire **comment l'application est vérifiée et validée**, ce qui est automatique, ce qui ne l'est pas encore et pourquoi, et **quel flux suivre avant, pendant et après chaque évolution**.
 > **Documents liés** : [dossier technique](dossier-technique.md) (ce qui est vérifié), [`CONTRIBUTING.md`](../CONTRIBUTING.md) (commandes et règles de code).
 

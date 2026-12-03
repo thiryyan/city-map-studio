@@ -44,10 +44,17 @@ async function decodeShare(t: string){
   if(!o || typeof o!=='object' || Array.isArray(o)) throw new Error('contenu invalide');
   return parseDoc(o);   // PosterDoc, ou état nu d'un lien d'avant #118
 }
-async function shareLink(){
-  try{ const {url,dropped}=await encodeShare(); shareUrl.value=url; setTimeout(()=>(document.getElementById('share-out') as HTMLInputElement | null)?.select(),30);
+/** Lien Présentoir (#169) : même ancre `a=` et même validation ; `view=gift` ne change que l'affichage (aucune action sans geste du destinataire) */
+const giftUrl=(url: string)=>url.replace('#a=','#view=gift&a=');
+/** Ancre d'un lien Présentoir (`#view=gift&a=…`, paramètres dans n'importe quel ordre) : la donnée `a`, ou null */
+function giftData(hash: string): string | null {
+  const p=new URLSearchParams(hash.replace(/^#/,'')); const a=p.get('a');
+  return p.get('view')==='gift' && a && /^[zj][A-Za-z0-9_-]+$/.test(a) ? a : null;
+}
+async function shareLink(gift=false){
+  try{ const r=await encodeShare(), {dropped}=r, url=gift?giftUrl(r.url):r.url; shareUrl.value=url; setTimeout(()=>(document.getElementById('share-out') as HTMLInputElement | null)?.select(),30);
     let ok=false; try{ await navigator.clipboard.writeText(url); ok=true; }catch(e){}
-    toast((ok?'Lien copié':'Copiez le lien affiché')+(dropped?' · itinéraire non inclus (trop long)':'')+(doc.illustration.img?' · l\'illustration n\'est pas dans le lien : le destinataire devra l\'importer':'')); }
+    toast((ok?(gift?'Lien Présentoir copié':'Lien copié'):'Copiez le lien affiché')+(dropped?' · itinéraire non inclus (trop long)':'')+(doc.illustration.img?' · l\'illustration n\'est pas dans le lien : le destinataire devra l\'importer':'')); }
   catch(e){ toast('Lien impossible : '+(e as Error).message,true); }
 }
 async function loadFromHash(){
@@ -74,4 +81,4 @@ function applyConfig(o: unknown,msg?: string){
   }
 }
 
-export {applyConfig, b64u, decodeShare, encodeShare, loadFromHash, pipeBytes, shareLink};
+export {applyConfig, b64u, decodeShare, encodeShare, giftData, giftUrl, loadFromHash, pipeBytes, shareLink};

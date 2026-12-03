@@ -43,7 +43,7 @@ export function vecPaths(data: OsmData,S: number): Paths {
   return P;
 }
 /** Vecteurs du moteur Fichier dans le cadre r, pour une vue {center, zoom} (par défaut la vue éditée) */
-export function drawVectors(ctx: Ctx, r: Rect, data: OsmData, view: MapView=doc.places){
+export function drawVectors(ctx: Ctx, r: Rect, data: OsmData, view: MapView=doc.places, mask?: 'water' | 'lights' | 'foil'){
   const c=doc.style.colors, S=worldSize(r.w,view.zoom), cx=r.x+r.w/2, cy=r.y+r.h/2, lon0=view.center.lon, m0=merc(view.center.lat);
   const kx=S/360, ky=S/(2*Math.PI);
   const k=r.w/REF_W*doc.style.stroke*zoomFactor(view.zoom);
@@ -55,6 +55,17 @@ export function drawVectors(ctx: Ctx, r: Rect, data: OsmData, view: MapView=doc.
   const visPath=(cells: Cell[])=>{ const path=new Path2D(); for(const f of cells) if(vis(f)) path.addPath(f.path); return path; };
   const strokeCells=(cells: Cell[])=>ctx.stroke(visPath(cells));
   const fx=doc.style.effects||{}, scale=r.w/REF_W, wk=k/doc.style.stroke*doc.style.waterScale;
+  if(mask==='water' || mask==='lights'){   // masque d'effet (#169) : mêmes tracés et mêmes emprises, tout en blanc sur le noir de la terre
+    ctx.save(); ctx.translate(tx,ty); ctx.lineCap='round'; ctx.lineJoin='round'; ctx.fillStyle='#fff'; ctx.strokeStyle='#fff';
+    if(mask==='water'){
+      for(const [cls,cells] of P.waterLines){ ctx.lineWidth=WATERWAY_W[cls]*wk; strokeCells(cells); }
+      for(const f of P.water) if(vis(f)) ctx.fill(f.path,'evenodd');
+    } else {
+      if(data.buildings.length) ctx.fill(visPath(P.buildings));
+      for(const [cls,w] of ROADS){ if(!data.roads[cls].length) continue; ctx.lineWidth=w*k; strokeCells(P.roads[cls].open); strokeCells(P.roads[cls].tun); }
+    }
+    ctx.restore(); return;
+  }
   /** Motif fixé au cadre, pas aux données (pas N en px) */
   const pattern=(kind: string,N: number,a: string,b: string)=>{ const tile=patTile(kind,N*2,a,b), pat=ctx.createPattern(tile,'repeat')!;
     pat.setTransform(new DOMMatrix().translate(r.x-tx,r.y-ty).scale(N/tile.width)); return pat; };

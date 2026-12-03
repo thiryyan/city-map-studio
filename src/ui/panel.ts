@@ -75,6 +75,7 @@ export function buildUI(){
   $('place-switch').onclick=()=>setActivePlace(1-(doc.places.active||0));
   // plusieurs lieux, itinéraire, aperçu au mur, lien
   $('btn-mockup').onclick=openMockup;
+  $('btn-light').onclick=()=>{ import('../view/light-stage.js').then(m=>m.openLight()).catch(e=>toast('Lumière indisponible : '+((e as Error).message||e),true)); };   // lumière sur l'affiche (#169) : chargée à la demande
   initCompare();
   document.querySelectorAll<HTMLElement>('[data-gold]').forEach(b=>b.onclick=()=>{ update(_s=>(_s.style.colors[b.dataset.gold!]=GOLD)); drawTexture(); emit('colors:changed'); changed({all:true,cards:true}); toast('Touche d\'or appliquée'); });
   // segments

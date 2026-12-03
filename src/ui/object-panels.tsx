@@ -106,6 +106,8 @@ export function FilesAndShare() {
     <h3>Partager par lien</h3>
     <button class="btn wide" type="button" id="btn-share" aria-describedby="share-note" onClick={() => { void shareLink(); }}>Copier le lien de l'affiche</button>
     <p class="hint" id="share-note">Ce lien contient le lieu et les textes.</p>
+    <button class="btn wide" type="button" id="btn-gift" aria-describedby="gift-note" onClick={() => { void shareLink(true); }}>Copier le lien Présentoir</button>
+    <p class="hint" id="gift-note">Pour offrir l'affiche : le destinataire voit « Une affiche vous attend », sans menus, avec l'effet de lumière. Les affiches illustrées et celles du moteur Fichier n'y sont pas disponibles.</p>
     <div id="share-box" hidden={!url}><input type="text" id="share-out" readOnly aria-label="Lien de l'affiche" value={url} /><p class="hint">Le lien contient le lieu, les textes et les réglages, encodés dans l'adresse : rien n'est envoyé à un serveur. Partagez-le seulement avec des personnes de confiance.</p></div>
     {/* Emplacement réservé aux Séries (lot 3) */}
     <div id="series-slot" hidden></div>
