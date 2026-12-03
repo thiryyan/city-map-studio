@@ -341,28 +341,28 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Papier jauni sur l’illustration | L’allure › Plus de réglages › Papier | case | `illustration.paper` | kind:illustration\|map-illustration | `look.paper.illus` |
 | Plis d’une carte dépliée | L’allure › Plus de réglages › Papier | case | `style.folds` |  | `look.paper.folds` |
 | Dorure | L’allure › Plus de réglages › Papier | case | `style.effects.foil` |  | `look.effects.foil` |
-| Marge (passe-partout) | L’allure › Plus de réglages › Mise en page | curseur | `style.margin` | kind:map\|map-illustration | `look.form.margin` |
-| Contour de la forme | L’allure › Plus de réglages › Mise en page | case | `style.ring` | kind:map\|map-illustration | `look.form.ring` |
-| Épaisseur des rues | L’allure › Plus de réglages › Tracé | curseur | `style.stroke` | kind:map\|map-illustration | `look.trace.stroke` |
-| Mise en valeur des cours d’eau | L’allure › Plus de réglages › Tracé | curseur | `style.waterScale` | kind:map\|map-illustration | `look.trace.water` |
-| Eau hachurée | L’allure › Plus de réglages › Effets | case | `style.effects.hatch` | kind:map\|map-illustration | `look.effects.hatch` |
-| Bâtiments en contour | L’allure › Plus de réglages › Effets | case | `style.effects.outline` | kind:map\|map-illustration | `look.effects.outline` |
-| Trait crayon | L’allure › Plus de réglages › Effets | case | `style.effects.pencil` | kind:map\|map-illustration | `look.effects.pencil` |
-| Lueur | L’allure › Plus de réglages › Effets | case | `style.effects.glow` | kind:map\|map-illustration | `look.effects.glow` |
-| Lignes d’eau gravées | L’allure › Plus de réglages › Effets | case | `style.effects.waterlines` | kind:map\|map-illustration | `look.effects.waterlines` |
-| Bâtiments pointillés | L’allure › Plus de réglages › Effets | case | `style.effects.dots` | kind:map\|map-illustration | `look.effects.dots` |
-| Parcs hachurés | L’allure › Plus de réglages › Effets | case | `style.effects.parkHatch` | kind:map\|map-illustration | `look.effects.parkHatch` |
-| Surimpression riso | L’allure › Plus de réglages › Effets | case | `style.effects.riso` | kind:map\|map-illustration | `look.effects.riso` |
-| Halo du souvenir | L’allure › Plus de réglages › Autour du repère | case | `style.effects.halo` | kind:map\|map-illustration | `look.focus.halo` |
-| Quartier en relief | L’allure › Plus de réglages › Autour du repère | case | `style.effects.quarter` | kind:map\|map-illustration | `look.focus.quarter` |
-| Échelle graphique | L’allure › Plus de réglages › Ornements | case | `style.ornaments.scale` | kind:map\|map-illustration | `look.ornaments.scale` |
-| Rose des vents | L’allure › Plus de réglages › Ornements | case | `style.ornaments.compass` | kind:map\|map-illustration | `look.ornaments.compass` |
-| Graduations (latitude et longitude) | L’allure › Plus de réglages › Ornements | case | `style.ornaments.grid` | kind:map\|map-illustration | `look.ornaments.grid` |
-| Calque Parcs et espaces verts | L’allure › Plus de réglages › Calques | case | `style.layers.parks` | kind:map\|map-illustration | `look.layers.parks` |
-| Calque Bâtiments | L’allure › Plus de réglages › Calques | case | `style.layers.buildings` | kind:map\|map-illustration | `look.layers.buildings` |
-| Calque Voies ferrées | L’allure › Plus de réglages › Calques | case | `style.layers.rail` | kind:map\|map-illustration | `look.layers.rail` |
-| Personnaliser les couleurs | L’allure › Plus de réglages › Calques | accès | `#colors-box` | kind:map\|map-illustration | `look.colors` |
-| Mention complète des sources | L’allure › Plus de réglages › Mention des sources | case | `style.attribution` | kind:map\|map-illustration | `look.sources` |
+| Marge (passe-partout) | L’allure › Éléments de la carte › Mise en page | curseur | `style.margin` | kind:map\|map-illustration | `look.form.margin` |
+| Contour de la forme | L’allure › Éléments de la carte › Mise en page | case | `style.ring` | kind:map\|map-illustration | `look.form.ring` |
+| Épaisseur des rues | L’allure › Éléments de la carte › Tracé | curseur | `style.stroke` | kind:map\|map-illustration | `look.trace.stroke` |
+| Mise en valeur des cours d’eau | L’allure › Éléments de la carte › Tracé | curseur | `style.waterScale` | kind:map\|map-illustration | `look.trace.water` |
+| Eau hachurée | L’allure › Éléments de la carte › Effets | case | `style.effects.hatch` | kind:map\|map-illustration | `look.effects.hatch` |
+| Bâtiments en contour | L’allure › Éléments de la carte › Effets | case | `style.effects.outline` | kind:map\|map-illustration | `look.effects.outline` |
+| Trait crayon | L’allure › Éléments de la carte › Effets | case | `style.effects.pencil` | kind:map\|map-illustration | `look.effects.pencil` |
+| Lueur | L’allure › Éléments de la carte › Effets | case | `style.effects.glow` | kind:map\|map-illustration | `look.effects.glow` |
+| Lignes d’eau gravées | L’allure › Éléments de la carte › Effets | case | `style.effects.waterlines` | kind:map\|map-illustration | `look.effects.waterlines` |
+| Bâtiments pointillés | L’allure › Éléments de la carte › Effets | case | `style.effects.dots` | kind:map\|map-illustration | `look.effects.dots` |
+| Parcs hachurés | L’allure › Éléments de la carte › Effets | case | `style.effects.parkHatch` | kind:map\|map-illustration | `look.effects.parkHatch` |
+| Surimpression riso | L’allure › Éléments de la carte › Effets | case | `style.effects.riso` | kind:map\|map-illustration | `look.effects.riso` |
+| Halo du souvenir | L’allure › Éléments de la carte › Autour du repère | case | `style.effects.halo` | kind:map\|map-illustration | `look.focus.halo` |
+| Quartier en relief | L’allure › Éléments de la carte › Autour du repère | case | `style.effects.quarter` | kind:map\|map-illustration | `look.focus.quarter` |
+| Échelle graphique | L’allure › Éléments de la carte › Ornements | case | `style.ornaments.scale` | kind:map\|map-illustration | `look.ornaments.scale` |
+| Rose des vents | L’allure › Éléments de la carte › Ornements | case | `style.ornaments.compass` | kind:map\|map-illustration | `look.ornaments.compass` |
+| Graduations (latitude et longitude) | L’allure › Éléments de la carte › Ornements | case | `style.ornaments.grid` | kind:map\|map-illustration | `look.ornaments.grid` |
+| Calque Parcs et espaces verts | L’allure › Éléments de la carte › Calques | case | `style.layers.parks` | kind:map\|map-illustration | `look.layers.parks` |
+| Calque Bâtiments | L’allure › Éléments de la carte › Calques | case | `style.layers.buildings` | kind:map\|map-illustration | `look.layers.buildings` |
+| Calque Voies ferrées | L’allure › Éléments de la carte › Calques | case | `style.layers.rail` | kind:map\|map-illustration | `look.layers.rail` |
+| Personnaliser les couleurs | L’allure › Éléments de la carte › Calques | accès | `#colors-box` | kind:map\|map-illustration | `look.colors` |
+| Mention complète des sources | L’allure › Éléments de la carte › Mention des sources | case | `style.attribution` | kind:map\|map-illustration | `look.sources` |
 | Illustration (image, prompt, cadrage) | L’allure › Illustration | accès | `#illustration-section button, #illustration-section input` | kind:illustration\|map-illustration | `look.illustration` |
 | Zoom de l’illustration | L’allure › Illustration | curseur | `illustration.zoom` | kind:illustration\|map-illustration | `look.illus.zoom` |
 | Luminosité de l’illustration | L’allure › Illustration | curseur | `illustration.bright` | kind:illustration\|map-illustration | `look.illus.bright` |

@@ -48,8 +48,18 @@ function step(d: number){
   setZoom(STEPS[j]);
 }
 function reset(){ const was=ui.vzoom!==1; ui.vzoom=1; ui.vpan={x:0,y:0}; setPan(false); if(was) layoutPreview(); apply(); }
+/** Bouton « Déplacer la vue » et couche qui reçoit le glissé : créés ici, pour garder la page de démarrage légère */
+function mount(){
+  const NS='http://www.w3.org/2000/svg', b=document.createElement('button'), svg=document.createElementNS(NS,'svg'), path=document.createElementNS(NS,'path');
+  b.id='btn-pan'; b.type='button'; b.hidden=true; b.title='Déplacer la vue'; b.setAttribute('aria-label','Déplacer la vue'); b.setAttribute('aria-pressed','false');
+  svg.setAttribute('width','20'); svg.setAttribute('height','20'); svg.setAttribute('viewBox','0 0 20 20');
+  path.setAttribute('d','M10 2v16M2 10h16M10 2 7.5 4.5M10 2l2.5 2.5M10 18l-2.5-2.5M10 18l2.5-2.5M2 10l2.5-2.5M2 10l2.5 2.5M18 10l-2.5-2.5M18 10l-2.5 2.5');
+  for(const [k,v] of Object.entries({fill:'none',stroke:'currentColor','stroke-width':'1.6','stroke-linecap':'round','stroke-linejoin':'round'})) path.setAttribute(k,v);
+  svg.append(path); b.append(svg); $('btn-to-marker').before(b);
+  const L=document.createElement('div'); L.id='pan-layer'; L.className='panlayer'; L.hidden=true; L.setAttribute('aria-hidden','true'); $('stage').append(L);
+}
 function init(){
-  const L=$('pan-layer'); let drag: {id: number; x: number; y: number} | null=null;
+  mount(); const L=$('pan-layer'); let drag: {id: number; x: number; y: number} | null=null;
   $('btn-pan').onclick=()=>setPan(!panning);
   L.addEventListener('pointerdown',e=>{ drag={id:e.pointerId,x:e.clientX,y:e.clientY}; try{ L.setPointerCapture(e.pointerId); }catch(_){ /* geste simulé */ } });
   L.addEventListener('pointermove',e=>{
