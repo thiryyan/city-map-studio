@@ -22,6 +22,8 @@ export interface UiState {
   tab: string; sheet: string; sheetBefore: string | null;
   /** Tailles de l'aperçu en px CSS : affiche, cadre de la carte, densité de pixels */
   posterCss: {w: number; h: number}; slotCss: Rect; dpr: number;
+  /** Zoom de la vue en Modification (1 = affiche ajustée à la scène) et décalage de l'affiche agrandie, en px */
+  vzoom: number; vpan: {x: number; y: number};
   geomCss: Geom | null; snap: PlaceSnap | null;
   /** Valeurs d'avant la comparaison « avant / après » */
   cmpKeep: Record<string, unknown> | null;

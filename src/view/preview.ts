@@ -41,10 +41,10 @@ function layoutPreview(){
   else if(SH<250){ mode='none'; w=fit(SW-pad*2,SH-pad*2); }
   else{ const side=SH>=264?fit(SW-pad*2-FAB,SH-pad*2):0, bot=fit(SW-pad*2,SH-pad*2-FAB); if(bot>side+1){ mode='bottom'; w=bot; } else w=side; }
   stage.dataset.fab=mode;
-  w=Math.max(60,w); const h=w*RATIO;
+  w=Math.max(60,w)*(ui.framing ? ui.vzoom : 1); const h=w*RATIO;   // zoom de la vue (Modification) : l'affiche est réellement plus grande, les gestes restent exacts
   if(mode==='bottom') poster.style.marginBottom=FAB+'px'; else poster.style.marginBottom='';
   if(mode==='side') poster.style.marginRight=FAB+'px'; else poster.style.marginRight='';
-  ui.posterCss={w,h}; ui.dpr=Math.min(window.devicePixelRatio||1,3);
+  ui.posterCss={w,h}; ui.dpr=Math.min(window.devicePixelRatio||1,ui.framing && ui.vzoom>1 ? 2 : 3);
   poster.style.width=w+'px'; poster.style.height=h+'px';
   // Sources de la carte : juste sous l'affiche, alignées sur son bord droit (hors de l'affiche, dans la marge de la scène)
   Object.assign($('map-credit').style,{left:poster.offsetLeft+'px',width:w+'px',top:(poster.offsetTop+h+2)+'px'});

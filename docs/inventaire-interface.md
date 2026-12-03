@@ -21,9 +21,10 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 - [x] Pastille d'état (Prêt, chargement, erreur) — `st-pill`
 - [x] Zoom avant — `btn-zoom-in`
 - [x] Zoom arrière — `btn-zoom-out`
+- [x] Modification : + et − zooment l'affiche entière (× 1,5 par cran, jusqu'à × 3) ; « Déplacer la vue » fait glisser l'affiche agrandie — `btn-pan`, `pan-layer` (tests/e2e/33-zoom-de-la-vue.spec.ts)
 - [x] Centrer sur le repère — `btn-to-marker`
 - [x] Barre d'état : indication « Touchez la carte pour placer le repère » — `place-hint`
-- [x] Barre d'état : cadrage (« Glissez · pincez pour zoomer ») et badge de zoom — `frame-bar`, `zoom-badge`
+- [x] Barre d'état : cadrage (« Glissez · pincez pour zoomer », effacée après quelques secondes) et badge de zoom — `frame-bar`, `zoom-badge`
 - [x] Vue « affiche seule » : entrée (bouton Aperçu), sortie (toucher, Échap, Revenir aux réglages), pincer / double toucher / molette / + − / 0 pour zoomer, flèches pour déplacer — `btn-clean`, `clean-exit`, `btn-zoom-exit`
 - [x] Vue « affiche seule » : Ajuster à l'écran et badge « Mise au net… » — `btn-zoom-fit`, `zoom-sharp-badge`
 - [x] Barre d'actions : Aperçu — `btn-clean`
