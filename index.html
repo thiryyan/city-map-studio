@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="lib/fonts/fonts.css">
 <!-- MapLibre (copie locale, aucun tiers) : téléchargé pendant l'analyse de la page, exécuté au démarrage -->
 <link rel="preload" href="lib/maplibre-gl.js" as="script">
-<link rel="stylesheet" href="css/app.93eab3655b.css">
+<link rel="stylesheet" href="css/app.3a1c0f7f37.css">
 </head>
 <body>
 <div id="app">
@@ -42,7 +42,9 @@
       <div class="illushit" id="illustration-hit" hidden aria-hidden="true"></div>
       <div class="texthit" id="hit-title" tabindex="0" role="button" hidden aria-label="Titre de l'affiche : glisser pour le déplacer, ou flèches (Maj : plus loin) ; Origine : revenir à la grille"></div>
       <div class="texthit" id="hit-foot" tabindex="0" role="button" hidden aria-label="Lignes du bas (dédicace, noms, date, coordonnées) : glisser pour les déplacer, ou flèches (Maj : plus loin) ; Origine : placement automatique"></div>
+      <div class="texthit" id="hit-wave" tabindex="0" role="button" hidden aria-label="Onde sonore : glisser, ou flèches"></div>
       <div class="texthit" id="hit-qr" tabindex="0" role="button" hidden aria-label="Code QR : glisser pour le déplacer, ou flèches (Maj : plus loin) ; Origine : revenir à un emplacement du gabarit"></div>
+      <div id="hit-draw" tabindex="0" role="application" hidden aria-label="Tracé : toucher pour ajouter un point"></div>
       <canvas id="cv-tex" hidden aria-hidden="true"></canvas>
       <div class="cmpbadge" id="cmp-badge" role="status" hidden></div>
       <div class="safeguide" id="safe-guide" aria-hidden="true" hidden></div>
@@ -101,6 +103,7 @@
 <div id="variants-slot" hidden></div>
 <!-- Décrire en mots (lot 3 de l'Horizon 3, #142) : section montée par src/ui/describe-fold.tsx, panneau chargé à la demande -->
 <div id="describe-slot" hidden></div>
+<div id="recipes-slot" hidden></div>
         <div id="look-core-root"></div>
         <!-- Titre et sous-titre, lignes du bas : groupes de 1er niveau (mise en page des textes) -->
         <div id="look-textlayout-root"></div>
@@ -129,8 +132,12 @@
       <div class="intentbar" id="mark-bar" hidden>
         <div class="iseg" id="mark-seg" role="radiogroup" aria-label="Quel lieu placer ?"></div>
       </div>
+      <div class="intentbar drawbar" id="draw-bar" hidden>
+        <div class="dbtns" id="draw-tools"><button type="button" class="btn sm" id="draw-straight" aria-pressed="true">Droit</button><button type="button" class="btn sm" id="draw-smooth" aria-pressed="false">Lissé</button><button type="button" class="btn sm" id="draw-done">Terminer</button></div>
+        <div class="dbtns" id="draw-confirm" role="group" aria-label="Remplacer l'itinéraire importé ?" hidden><span>Un itinéraire importé est chargé : le remplacer par un tracé à la main ?</span><button type="button" class="btn sm" id="draw-replace">Remplacer</button><button type="button" class="btn sm" id="draw-keep">Garder</button></div>
+      </div>
       <div class="intentbar" id="intent-bar" hidden>
-        <div class="iseg" id="intent-seg" role="radiogroup" aria-label="Que déplacer sur l'affiche ?"><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="map" aria-label="Carte" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5l5-2 6 2 5-2v12l-5 2-6-2-5 2zM7 3v12M13 5v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Carte</span></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="mark" aria-label="Repère" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17.5S3.5 12.6 3.5 7.6A3.6 3.6 0 0 1 10 5.4a3.6 3.6 0 0 1 6.5 2.2c0 5-6.5 9.9-6.5 9.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Repère</span></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="illus" aria-label="Illustration" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13" cy="7" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 15l5-5 4 4 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="tl">Illustration</span><span class="ts" aria-hidden="true">Illus.</span></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="qr" aria-label="Code QR" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h2v2h-2zM16 12h1v5h-5v-2M14 16h1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Code QR</span></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="text" aria-label="Textes" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M10 5v11M7 16h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Textes</span></button></div>
+        <div class="iseg" id="intent-seg" role="radiogroup" aria-label="Que déplacer sur l'affiche ?"><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="map" aria-label="Carte" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5l5-2 6 2 5-2v12l-5 2-6-2-5 2zM7 3v12M13 5v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Carte</span></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="mark" aria-label="Repère" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17.5S3.5 12.6 3.5 7.6A3.6 3.6 0 0 1 10 5.4a3.6 3.6 0 0 1 6.5 2.2c0 5-6.5 9.9-6.5 9.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Repère</span></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="draw" aria-label="Tracé" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15c3-9 5 2 8-6 1.5-4 4-3 6-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="3" cy="15" r="1.7" fill="currentColor"/><circle cx="17" cy="5" r="1.7" fill="currentColor"/></svg><span>Tracé</span></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="illus" aria-label="Illustration" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13" cy="7" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 15l5-5 4 4 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="tl">Illustration</span><span class="ts" aria-hidden="true">Illus.</span></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="qr" aria-label="Code QR" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h2v2h-2zM16 12h1v5h-5v-2M14 16h1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Code QR</span></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="wave" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8v4M6.5 5v10M10 7v6M13.5 3.5v13M17 8v4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span>Onde</span></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="text" aria-label="Textes" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M10 5v11M7 16h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Textes</span></button></div>
       </div>
       <div class="actbar" role="toolbar" aria-label="Actions">
         <button class="abtn" id="btn-clean" type="button" title="Voir l'affiche seule" aria-label="Voir l'affiche seule"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.8 10S5 4.5 10 4.5 18.2 10 18.2 10 15 15.5 10 15.5 1.8 10 1.8 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="al">Aperçu</span></button>
@@ -165,6 +172,6 @@
 </div></dialog>
 
 <!-- Application : module ES (src/app/main.ts), réuni en un script par le build (scripts/build.mjs) ; site servi en http(s), GitHub Pages compris -->
-<script type="module" src="js/app.DLR6RZGZ.js"></script>
+<script type="module" src="js/app.XNRS62FE.js"></script>
 </body>
 </html>
