@@ -15,7 +15,7 @@ Appareils jugés : Appareil S2x : oui · iPhone : à confirmer
 - [ ] CSS seul
 - [x] WebGL
 
-Raisons (rendu, fluidité p95 ≤ 20 ms, repli) : à compléter. Relevé sur l'Appareil S2x : les 12 cas (6 CSS, 6 WebGL) tiennent 60 i/s, p95 ≤ 16,8 ms ; les deux paliers sont donc indiscernables à la mesure, le choix repose sur le rendu.
+Raisons (rendu, fluidité p95 ≤ 20 ms, repli) : meilleur rendu sur WebGL. Relevé sur l'Appareil S2x : les 12 cas (6 CSS, 6 WebGL) tiennent 60 i/s, p95 ≤ 16,8 ms ; les deux paliers sont donc indiscernables à la mesure, le choix repose sur le rendu.
 
 ### 3. Coût de chaque effet (confirmé ou révisé)
 | Effet | Coût prévu | Coût confirmé / révisé | Remarque |
