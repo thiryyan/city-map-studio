@@ -1,6 +1,6 @@
 {
   "name": "city-map-studio",
-  "version": "2.4.0-alpha.3",
+  "version": "2.4.0",
   "private": true,
   "description": "Atelier web de création d'affiches cartographiques souvenir",
   "license": "MIT",
