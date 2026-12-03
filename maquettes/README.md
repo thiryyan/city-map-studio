@@ -50,6 +50,6 @@ Hypothèse de travail : **CSS d'abord** (jour et nuit, lumières, dorure), puis 
 
 ## Critères de clôture (issue #168)
 
-- [ ] Page essayée sur l'Appareil S2x et un iPhone, relevés de fluidité joints à l'issue.
+- [ ] Page essayée sur l'Appareil S2x (fait, relevé dans `DECISION.md`) et un iPhone (à faire), relevés de fluidité joints à l'issue.
 - [ ] Décision de l'effet et du palier inscrite dans la revue et dans #169.
 - [x] `maquettes/` ne pèse rien dans `dist/` (`tests/node/site.test.ts` inchangé ; `tests/node/maquettes.test.ts` garde « sans réseau », images présentes, absente de la compilation).
