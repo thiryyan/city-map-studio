@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="lib/fonts/fonts.css">
 <!-- MapLibre (copie locale, aucun tiers) : téléchargé pendant l'analyse de la page, exécuté au démarrage -->
 <link rel="preload" href="lib/maplibre-gl.js" as="script">
-<link rel="stylesheet" href="css/app.55e46ba1b1.css">
+<link rel="stylesheet" href="css/app.42970b93be.css">
 </head>
 <body>
 <div id="app">
@@ -98,14 +98,15 @@
       <div class="tab" id="tab-look" role="tabpanel" aria-labelledby="tb-look">
         <h2 class="sec step-head" id="h-look">L’allure <small>À quoi doit-elle ressembler ?</small></h2>
 <div id="kind-note-root"></div>
-<div class="illusonly" id="illustration-section"><div id="illustration-root"></div></div>
+<div class="illusonly" id="illustration-section"></div>
 <!-- Variantes (lot 3, #127) : section montée par src/ui/step-variants.tsx -->
 <div id="variants-slot" hidden></div>
 <!-- Décrire en mots (lot 3 de l'Horizon 3, #142) : section montée par src/ui/describe-fold.tsx, panneau chargé à la demande -->
 <div id="describe-slot" hidden></div>
 <div id="recipes-slot" hidden></div>
         <div id="look-core-root"></div>
-        <!-- Titre et sous-titre, lignes du bas : groupes de 1er niveau (mise en page des textes) -->
+        <div class="maponly" id="map-look-section"><div id="look-map-root"></div></div>
+        <!-- Textes : groupes de 1er niveau -->
         <div id="look-textlayout-root"></div>
         <details class="adv" id="more-look" data-more="look">
           <summary><span>Plus de réglages</span><small>couleurs, papier, effets, calques, textes, plaques</small><b class="chg" id="chg-more-look" hidden></b></summary>
@@ -114,7 +115,6 @@
         <h3 id="h-paper">Papier</h3>
         <div id="look-textures-root"></div>
         <div id="look-paper-root"></div>
-<div class="maponly" id="map-look-section"><div id="look-map-root"></div></div>
         <div id="look-fonts-root"></div>
           <div id="look-textfx-root"></div>
         </details>
@@ -172,6 +172,6 @@
 </div></dialog>
 
 <!-- Application : module ES (src/app/main.ts), réuni en un script par le build (scripts/build.mjs) ; site servi en http(s), GitHub Pages compris -->
-<script type="module" src="js/app.MLEY4DKM.js"></script>
+<script type="module" src="js/app.TJNGHY5J.js"></script>
 </body>
 </html>
