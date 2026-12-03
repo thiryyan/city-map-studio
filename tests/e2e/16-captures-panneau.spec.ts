@@ -55,6 +55,7 @@ for (const [view, size] of VIEWS) {
       await start(page);
       await kind(page, 'Carte + illus.');
       await page.getByRole('tab', {name: 'L’allure'}).click(); await setFolds(page, 'look', false);
+      await page.locator('#fold-look-illus').evaluate((d: HTMLDetailsElement) => { d.open = true; });   // groupe « Éléments de l'illustration » : replié par setFolds
       for (const [seg, label] of [['compo', 'Composition'], ['prompt', 'Prompt'], ['image', 'Image']] as const) {
         await page.locator('#illustration-step-seg').getByRole('button', {name: label, exact: true}).click();
         await expect(page.locator(`#illustration-${seg}`)).toBeVisible();
