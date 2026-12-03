@@ -42,9 +42,8 @@ function EffectNote({id}: {id: 'parkHatch' | 'outline' | 'dots' | 'glow'}) {
 
 /** Papier : plis, dorure et, sur une illustration, papier jauni */
 function Paper() {
-  const st = parts.style.value, il = parts.illustration.value;
+  const st = parts.style.value;
   return <>
-    <Toggle dataK="illustration.paper" class="illusonly" label="Papier jauni sur l'illustration" checked={!!il.paper} onChange={(v, el) => applyField('illustration.paper', v, el)} />
     {flag('style.folds', "Plis d'une carte dépliée", !!st.folds)}
     {flag('style.effects.foil', 'Dorure (reflets métalliques des textes, filets et repères)', !!st.effects.foil)}
   </>;
@@ -119,9 +118,20 @@ const LookCore = () => <Fold id="fold-look-core" title="Réglages de l'allure">
   </Once>
 </Fold>;
 
+/** Groupe « Éléments de l'illustration » (modes illustrés) : composition, prompt, image (montés à la demande dans #illustration-root par
+ *  src/ui/step-illustration.tsx) et papier jauni. Ouvert par défaut : c'est le cœur d'une affiche illustrée ; le repli choisi est mémorisé. */
+function IllusGroup() {
+  const il = parts.illustration.value;
+  return <Fold id="fold-look-illus" title="Éléments de l'illustration" current="composition, prompt, image, papier" defaultOpen>
+    <Once><div id="illustration-root"></div></Once>
+    <Toggle id="illus-paper" dataK="illustration.paper" label="Papier jauni sur l'illustration" checked={!!il.paper} onChange={(v, el) => applyField('illustration.paper', v, el)} />
+  </Fold>;
+}
+
 /** Monte les composants de l'étape dans leurs emplacements */
 export function mountLook(): void {
   render(<LookCore />, document.getElementById('look-core-root')!);
+  render(<IllusGroup />, document.getElementById('illustration-section')!);
   render(<Paper />, document.getElementById('look-paper-root')!);
   render(<MapLook />, document.getElementById('look-map-root')!);
 }

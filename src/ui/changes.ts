@@ -103,8 +103,10 @@ const changesPanel = (() => {
       reset:o=>copy(o.style.typography,['coordFormat','dedWrap'],D.style.typography)},
     {id:'paper', tab:'look', at:'h-paper', sec:['more-look'], name:'Papier et dorure', items:s=>[
       s.style.texture!==D.style.texture && `papier « ${nm(TEXTURES,s.style.texture)} »`, s.style.folds && lab('style.folds'),
-      s.kind!=='map' && s.illustration.paper && lab('illustration.paper'), s.style.effects.foil && lab('style.effects.foil')],
-      reset:o=>{ copy(o.style,['texture','folds'],D.style); o.illustration.paper=D.illustration.paper; o.style.effects.foil=D.style.effects.foil; }},
+      s.style.effects.foil && lab('style.effects.foil')],
+      reset:o=>{ copy(o.style,['texture','folds'],D.style); o.style.effects.foil=D.style.effects.foil; }},
+    {id:'illusPaper', tab:'look', at:'illus-paper', sec:['fold-look-illus'], on:s=>s.kind!=='map', name:'Papier jauni de l\'illustration', items:s=>[s.illustration.paper && lab('illustration.paper')],
+      reset:o=>{ o.illustration.paper=D.illustration.paper; }},
     {id:'colors', tab:'look', at:'colors-box', on:onMap, sec:['fold-look-map','colors-box'], name:'Couleurs', items:s=>{
       const t=THEMES[s.style.theme], n=t ? keysOf(s.style.colors).filter(k=>s.style.colors[k]!==(t.c as unknown as Record<string,string>)[k as string]).length : 0;
       return [n>0 && (n>1 ? n+' teintes personnalisées' : '1 teinte personnalisée')+(t?` (thème « ${t.name} »)`:'')]; },

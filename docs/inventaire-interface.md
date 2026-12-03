@@ -338,7 +338,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 
 | Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Papier jauni sur l’illustration | L’allure › Plus de réglages › Papier | case | `illustration.paper` | kind:illustration\|map-illustration | `look.paper.illus` |
+| Papier jauni sur l’illustration | L’allure › Éléments de l’illustration › Illustration | case | `illustration.paper` | kind:illustration\|map-illustration | `look.paper.illus` |
 | Plis d’une carte dépliée | L’allure › Plus de réglages › Papier | case | `style.folds` |  | `look.paper.folds` |
 | Dorure | L’allure › Plus de réglages › Papier | case | `style.effects.foil` |  | `look.effects.foil` |
 | Marge (passe-partout) | L’allure › Éléments de la carte › Mise en page | curseur | `style.margin` | kind:map\|map-illustration | `look.form.margin` |
@@ -363,14 +363,14 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Calque Voies ferrées | L’allure › Éléments de la carte › Calques | case | `style.layers.rail` | kind:map\|map-illustration | `look.layers.rail` |
 | Personnaliser les couleurs | L’allure › Éléments de la carte › Calques | accès | `#colors-box` | kind:map\|map-illustration | `look.colors` |
 | Mention complète des sources | L’allure › Éléments de la carte › Mention des sources | case | `style.attribution` | kind:map\|map-illustration | `look.sources` |
-| Illustration (image, prompt, cadrage) | L’allure › Illustration | accès | `#illustration-section button, #illustration-section input` | kind:illustration\|map-illustration | `look.illustration` |
-| Zoom de l’illustration | L’allure › Illustration | curseur | `illustration.zoom` | kind:illustration\|map-illustration | `look.illus.zoom` |
-| Luminosité de l’illustration | L’allure › Illustration | curseur | `illustration.bright` | kind:illustration\|map-illustration | `look.illus.bright` |
-| Contraste de l’illustration | L’allure › Illustration | curseur | `illustration.contrast` | kind:illustration\|map-illustration | `look.illus.contrast` |
-| Saturation de l’illustration | L’allure › Illustration | curseur | `illustration.satur` | kind:illustration\|map-illustration | `look.illus.satur` |
-| Grain de l’illustration | L’allure › Illustration | curseur | `illustration.grain` | kind:illustration\|map-illustration | `look.illus.grain` |
-| Aplats (couleurs réduites) | L’allure › Illustration | case | `illustration.flat` | kind:illustration\|map-illustration | `look.illus.flat` |
-| Agrandir l’illustration ×2 | L’allure › Illustration | case | `illustration.upscale` | kind:illustration\|map-illustration | `look.illus.upscale` |
+| Illustration (image, prompt, cadrage) | L’allure › Éléments de l’illustration › Illustration | accès | `#illustration-section button, #illustration-section input` | kind:illustration\|map-illustration | `look.illustration` |
+| Zoom de l’illustration | L’allure › Éléments de l’illustration › Illustration | curseur | `illustration.zoom` | kind:illustration\|map-illustration | `look.illus.zoom` |
+| Luminosité de l’illustration | L’allure › Éléments de l’illustration › Illustration | curseur | `illustration.bright` | kind:illustration\|map-illustration | `look.illus.bright` |
+| Contraste de l’illustration | L’allure › Éléments de l’illustration › Illustration | curseur | `illustration.contrast` | kind:illustration\|map-illustration | `look.illus.contrast` |
+| Saturation de l’illustration | L’allure › Éléments de l’illustration › Illustration | curseur | `illustration.satur` | kind:illustration\|map-illustration | `look.illus.satur` |
+| Grain de l’illustration | L’allure › Éléments de l’illustration › Illustration | curseur | `illustration.grain` | kind:illustration\|map-illustration | `look.illus.grain` |
+| Aplats (couleurs réduites) | L’allure › Éléments de l’illustration › Illustration | case | `illustration.flat` | kind:illustration\|map-illustration | `look.illus.flat` |
+| Agrandir l’illustration ×2 | L’allure › Éléments de l’illustration › Illustration | case | `illustration.upscale` | kind:illustration\|map-illustration | `look.illus.upscale` |
 | Plaques des textes | L’allure › Titre et sous-titre | accès | `#t-deco-seg .chip.on, #t-deco-seg .chip` |  | `look.plates.deco` |
 | Décalage de l’ombre du texte | L’allure › Plus de réglages › Plaques | curseur | `style.typography.illusText.off` | kind:illustration\|map-illustration | `look.plates.off` |
 | Transparence des plaques | L’allure › Plus de réglages › Plaques | curseur | `style.typography.illusText.plate.alpha` | kind:illustration\|map-illustration | `look.plates.alpha` |

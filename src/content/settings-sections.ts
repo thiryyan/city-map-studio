@@ -42,7 +42,7 @@ export const SECTIONS: Record<string, SectionDef> = {
   'look.layers': {label: 'Calques', step: 'look', group: 'Éléments de la carte'},
   'look.sources': {label: 'Mention des sources', step: 'look', group: 'Éléments de la carte'},
   'look.plates': {label: 'Plaques', step: 'look', more: true},
-  'look.illustration': {label: 'Illustration', step: 'look'},
+  'look.illustration': {label: 'Illustration', step: 'look', group: 'Éléments de l’illustration'},
   'look.titlePos': {label: 'Titre et sous-titre', step: 'look', group: 'Titre et sous-titre'},
   'object.export': {label: 'Exporter', step: 'object'},
   'object.share': {label: 'Partager', step: 'object', more: true},

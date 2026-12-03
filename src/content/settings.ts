@@ -111,7 +111,7 @@ const BASE: Setting[] = [
   t('place.sky.planets', 'place.sky', 'style.sky.planets', 'Planètes visibles'),
   t('place.sky.milky', 'place.sky', 'style.sky.milky', 'Voie lactée', ['galaxie']),
   // L'allure
-  {...t('look.paper.illus', 'look.paper', 'illustration.paper', 'Papier jauni sur l’illustration', ['vieilli', 'ancien'], ILLUS), watch: false},
+  {...t('look.paper.illus', 'look.illustration', 'illustration.paper', 'Papier jauni sur l’illustration', ['vieilli', 'ancien'], ILLUS), watch: false},
   {...t('look.paper.folds', 'look.paper', 'style.folds', 'Plis d’une carte dépliée', ['pliure', 'papier']), watch: false},
   t('look.effects.foil', 'look.paper', 'style.effects.foil', 'Dorure', ['or', 'doré', 'métal', 'gold', 'reflets']),
   {...r('look.form.margin', 'look.form', 'style.margin', 'Marge (passe-partout)', ['bord', 'cadre'], MAP), watch: false},
