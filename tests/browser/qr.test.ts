@@ -26,7 +26,7 @@ describe('exports : le code relu dans les pixels est celui de l\'encodeur', () =
     const f = FORMATS.find(x => x[0] === format)!, W = Math.round(f[2] / 25.4 * 300), H = Math.round(f[3] / 25.4 * 300);
     const cv = await compose(d, W, H), g = geom(sceneDoc, W, H), P = qrPlacement(g, W, H)!;
     expect(P, 'le code est placé').not.toBeNull();
-    const chk = qrPayload(d.qr), code = qrEncode(chk.ok ? chk.data : '')!, ink = qrInk(d.style.colors, d.qr.color);
+    const chk = qrPayload(d.qr), code = qrEncode(chk.ok ? chk.data : '')!, ink = qrInk(d.style.colors, d.qr.color, d.qr.bg);
     expect(Number.isInteger(P.mod) && P.mod >= 4, `modules entiers (${P.mod})`).toBe(true);
     if (d.qr.free) { const safe = QR_SAFE_MM / shortSideMm(format) * g.U; expect(P.slot).toBe('free'); expect(P.x).toBeGreaterThanOrEqual(Math.floor(safe)); expect(P.y).toBeGreaterThanOrEqual(Math.floor(safe)); expect(P.x + P.w).toBeLessThanOrEqual(Math.ceil(W - safe)); expect(P.y + P.h).toBeLessThanOrEqual(Math.ceil(H - safe)); }
     expect(P.sym.w / g.U * shortSideMm(format), 'symbole ≥ taille demandée (mm)').toBeGreaterThanOrEqual(d.qr.size - 1e-6);

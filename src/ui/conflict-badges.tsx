@@ -10,7 +10,7 @@ import {badgeLabel, conflicts, type Conflict} from '../core/conflicts.js';
 import {doc} from '../core/doc/state.js';
 import {parts, revision} from '../core/doc/store.js';
 import {goToSetting} from './settings-nav.js';
-import {moreBadge} from './components/section.js';
+import {foldBadge, moreBadge} from './components/section.js';
 
 /** Conflits du document courant */
 export const currentConflicts = computed<Conflict[]>(() => { revision.value; return conflicts({kind: doc.kind, style: parts.style.value}); });
@@ -40,6 +40,9 @@ export function Badge({list}: {list: Conflict[]}) {
 /** Badge d'une section « Plus de réglages » (rendu par MoreSettings, ou posé par mountConflictBadges dans le balisage de index.html) */
 export const MoreBadge = ({step}: {step: string}) => moreOpen.value[step] ? null : <Badge list={conflictsOf(step as StepId, true)} />;
 moreBadge.value = MoreBadge;   // emplacement du résumé de MoreSettings (src/ui/components/section.tsx)
+
+/** Badge d'un groupe replié (« Éléments de la carte ») : les conflits des sections qui en font partie */
+foldBadge.value = ({group, open}) => open ? null : <Badge list={currentConflicts.value.filter(c => SECTIONS[c.section]?.group === group)} />;
 
 /** Pose un badge dans le résumé de chaque « Plus de réglages » (avant le compte des réglages modifiés) */
 export function mountConflictBadges(): void {

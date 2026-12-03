@@ -103,22 +103,24 @@ const changesPanel = (() => {
       reset:o=>copy(o.style.typography,['coordFormat','dedWrap'],D.style.typography)},
     {id:'paper', tab:'look', at:'h-paper', sec:['more-look'], name:'Papier et dorure', items:s=>[
       s.style.texture!==D.style.texture && `papier « ${nm(TEXTURES,s.style.texture)} »`, s.style.folds && lab('style.folds'),
-      s.kind!=='map' && s.illustration.paper && lab('illustration.paper'), s.style.effects.foil && lab('style.effects.foil')],
-      reset:o=>{ copy(o.style,['texture','folds'],D.style); o.illustration.paper=D.illustration.paper; o.style.effects.foil=D.style.effects.foil; }},
-    {id:'colors', tab:'look', at:'colors-box', on:onMap, sec:['more-look','colors-box'], name:'Couleurs', items:s=>{
+      s.style.effects.foil && lab('style.effects.foil')],
+      reset:o=>{ copy(o.style,['texture','folds'],D.style); o.style.effects.foil=D.style.effects.foil; }},
+    {id:'illusPaper', tab:'look', at:'illus-paper', sec:['fold-look-illus'], on:s=>s.kind!=='map', name:'Papier jauni de l\'illustration', items:s=>[s.illustration.paper && lab('illustration.paper')],
+      reset:o=>{ o.illustration.paper=D.illustration.paper; }},
+    {id:'colors', tab:'look', at:'colors-box', on:onMap, sec:['fold-look-map','colors-box'], name:'Couleurs', items:s=>{
       const t=THEMES[s.style.theme], n=t ? keysOf(s.style.colors).filter(k=>s.style.colors[k]!==(t.c as unknown as Record<string,string>)[k as string]).length : 0;
       return [n>0 && (n>1 ? n+' teintes personnalisées' : '1 teinte personnalisée')+(t?` (thème « ${t.name} »)`:'')]; },
       reset:o=>{ const t=THEMES[o.style.theme]; if(t) o.style.colors={...t.c}; }},
-    {id:'fx', tab:'look', at:'h-fx', on:onMap, sec:['more-look'], name:'Effets de tracé', items:s=>[
+    {id:'fx', tab:'look', at:'h-fx', on:onMap, sec:['fold-look-map'], name:'Effets de tracé', items:s=>[
       ...FX.map(k=>s.style.effects[k] && lab('style.effects.'+k)), (s.style.effects.halo||s.style.effects.quarter) && s.style.focusRadius!==D.style.focusRadius && 'rayon '+pct(s.style.focusRadius)],
       reset:o=>{ for(const k of FX) o.style.effects[k]=D.style.effects[k]; o.style.focusRadius=D.style.focusRadius; }},
-    {id:'orn', tab:'look', at:'h-orn', on:onMap, sec:['more-look'], name:'Ornements', items:s=>keysOf(D.style.ornaments).map(k=>s.style.ornaments[k]!==D.style.ornaments[k] && lab('style.ornaments.'+k)),
+    {id:'orn', tab:'look', at:'h-orn', on:onMap, sec:['fold-look-map'], name:'Ornements', items:s=>keysOf(D.style.ornaments).map(k=>s.style.ornaments[k]!==D.style.ornaments[k] && lab('style.ornaments.'+k)),
       reset:o=>copy(o.style,['ornaments'],D.style)},
     {id:'sky', tab:'place', at:'h-sky', on:s=>onMap(s) && needsSky(s.style.layout), sec:['fold-sky'], name:'Ciel du jour J', items:s=>[
       !!s.places.sky.when && 'ciel du '+fmtWhen(s.places.sky.when), s.places.sky.tz!=='auto' && 'fuseau choisi',
       (['lines','grid','moon','planets','milky'] as const).some(k=>s.style.sky[k]!==D.style.sky[k]) && 'options du ciel'],
       reset:o=>{ copy(o.style,['sky'],D.style); copy(o.places,['sky'],D.places); }},
-    {id:'trace', tab:'look', at:'h-trace', on:onMap, sec:['more-look'], name:'Tracé, calques et mise en page', items:s=>[
+    {id:'trace', tab:'look', at:'h-trace', on:onMap, sec:['fold-look-map'], name:'Tracé, calques et mise en page', items:s=>[
       s.style.stroke!==D.style.stroke && 'trait '+pct(s.style.stroke*100), s.style.waterScale!==D.style.waterScale && 'eau '+pct(s.style.waterScale*100),
       ...keysOf(D.style.layers).map(k=>s.style.layers[k]!==D.style.layers[k] && `sans « ${lab('style.layers.'+k)} »`),
       s.style.margin!==D.style.margin && 'marge '+String(s.style.margin).replace('.',',')+' %', s.style.ring!==D.style.ring && 'sans contour de la forme',

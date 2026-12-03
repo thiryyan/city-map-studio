@@ -25,6 +25,7 @@ import {installSliderGuard} from './slider-guard.js';
 import {markerDraft} from './panel-coords.js';
 import {emit, on} from '../core/events.js';
 import {layer, recenter, zoomBy} from './illustration.js';
+import {viewZoom} from './view-zoom.js';
 import {mlLib, mlMap, osmData, setMlFailMsg} from '../map/map-state.js';
 import {cancelSave, saveState} from '../storage/documents.js';
 import {doc, setEngineValue, type Engine, ui} from '../core/doc/state.js';
@@ -81,7 +82,8 @@ export function buildUI(){
   // segments
   // Boutons flottants : ils agissent sur le calque cadré, carte ou illustration (#77)
   const onIllus=()=>layer()==='illus';
-  $('btn-zoom-in').onclick=()=>onIllus() ? zoomBy(10) : setZoom(doc.places.zoom+0.5); $('btn-zoom-out').onclick=()=>onIllus() ? zoomBy(-10) : setZoom(doc.places.zoom-0.5);
+  $('btn-zoom-in').onclick=()=>ui.framing ? viewZoom.step(1) : onIllus() ? zoomBy(10) : setZoom(doc.places.zoom+0.5); $('btn-zoom-out').onclick=()=>ui.framing ? viewZoom.step(-1) : onIllus() ? zoomBy(-10) : setZoom(doc.places.zoom-0.5);
+  viewZoom.init();
   $('btn-to-marker').onclick=()=>onIllus() ? recenter() : goTo(doc.places.marker.lat,doc.places.marker.lon);
   $('file-in').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) importFile(f); (e.target as HTMLInputElement).value=''; };
 }

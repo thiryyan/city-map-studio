@@ -26,7 +26,7 @@ const editIntent = (() => {
   const NAMES={map:'Carte',mark:'Repère',draw:'Tracé',illus:'Illustration',qr:'Code QR',wave:'Onde',frieze:'Frise',text:'Textes'};
   const HINT_TOUCH: Record<string, string>={map:'Glissez · pincez pour zoomer', draw:'Touchez : un point · glissez un point · appui long : le retirer · deux doigts : cadrer', illus:'Glissez ou pincez l’illustration', text:'Glissez un texte pour le déplacer', qr:'Glissez le code pour le déplacer', wave:'Glissez l’onde pour la déplacer', frieze:'Glissez la frise pour la déplacer'};
   const HINT_MOUSE: Record<string, string>={map:'Glissez · molette pour zoomer', draw:'Cliquez : un point · glissez un point · appui long : le retirer · « Carte » pour cadrer', illus:'Glissez l’illustration · molette : taille', text:'Glissez un texte pour le déplacer', qr:'Glissez le code pour le déplacer', wave:'Glissez l’onde pour la déplacer', frieze:'Glissez la frise pour la déplacer'};
-  let sig='', shown=false, pending: string | null=null, prev='map';
+  let fadeT=0, sig='', shown=false, pending: string | null=null, prev='map';
   const illusReady=()=>!!ready();
   const hasText=()=>{ const h=IS.hitInfo; return !!(h && (h.title || h.foot)); };
   /** Choix proposés selon le type d'affiche : Illustration seule = image et textes ; sinon carte, repère, image (si importée), textes (s'il y a un bloc à déplacer) */
@@ -145,6 +145,8 @@ const editIntent = (() => {
       const v=b.dataset.v!, on=a.includes(v), cur=on && v===ui.intent; b.hidden=!on; b.setAttribute('aria-checked',String(cur)); b.tabIndex=cur ? 0 : -1;
     });
     if(bar && $('frame-text').textContent!==hint) $('frame-text').textContent=hint;
+    // L'indication couvre le haut de l'affiche : visible quelques secondes à chaque changement de choix, puis effacée
+    const fb=$('frame-bar'); fb.classList.remove('faded'); clearTimeout(fadeT); if(bar) fadeT=setTimeout(()=>fb.classList.add('faded'),3500);
     const hadPlace=!$('mark-bar').hidden;
     placeSeg(np);
     $('intent-bar').hidden=!bar; shown=!!bar;

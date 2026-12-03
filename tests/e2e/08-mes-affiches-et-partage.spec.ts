@@ -147,3 +147,23 @@ test('Mes affiches : remplacer une autre affiche demande confirmation', async ({
   await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);   // « Deux » a pris la place de « Un » : toujours deux affiches, et le nom saisi est repris
   expect(pageErrors).toEqual([]);
 });
+
+test('Mes affiches : enregistrer sous un autre nom fige la première affiche, la restaurer la retrouve telle qu\'enregistrée', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  await useFileEngine(page);
+  const title = () => page.evaluate(() => (window as any).__cms.doc.texts.title);
+  const name = page.getByRole('textbox', {name: /^Nom de l.affiche à enregistrer/});
+  await tab(page, 'object'); await more(page, 'object');
+  await name.fill('Première'); await page.getByRole('button', {name: 'Enregistrer', exact: true}).click();
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(1);
+  await page.waitForTimeout(2600);
+  await tab(page, 'story'); await page.locator('input[data-k="texts.title"]').fill('Seconde'); await page.waitForTimeout(700);
+  await tab(page, 'object'); await more(page, 'object');
+  await name.fill('Deuxième'); await page.getByRole('button', {name: 'Enregistrer', exact: true}).click();
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
+  await page.getByRole('button', {name: 'Restaurer « Première »'}).click();
+  await expect.poll(title).toBe('Blois');
+  await page.getByRole('button', {name: 'Restaurer « Deuxième »'}).click();
+  await expect.poll(title).toBe('Seconde');
+  expect(pageErrors).toEqual([]);
+});

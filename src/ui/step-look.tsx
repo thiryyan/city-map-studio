@@ -2,7 +2,7 @@
  * Composants montés dans deux emplacements de l'étape (le reste du balisage — ambiances, thème, gabarit, polices, illustration, mise en
  * page des textes, plaques, couleurs — reste dans index.html et dans les modules existants, qui gardent leurs identifiants) :
  *   - `#look-paper-root` : plis, dorure, papier jauni sur l'illustration ;
- *   - `#look-map-root`   : mise en page (marge, contour), touche d'or, tracé, effets, halo et quartier, ornements, calques, 12 teintes,
+ *   - `#look-map-root`   : groupe « Éléments de la carte » : mise en page (marge, contour), touche d'or, tracé, effets, halo et quartier, ornements, calques, 12 teintes,
  *                          mention des sources, avec les notes « Sans effet… » des réglages dépendants (§ 6.1 du dossier technique). */
 import {Component, render, type ComponentChildren} from 'preact';
 import {doc} from '../core/doc/state.js';
@@ -42,9 +42,8 @@ function EffectNote({id}: {id: 'parkHatch' | 'outline' | 'dots' | 'glow'}) {
 
 /** Papier : plis, dorure et, sur une illustration, papier jauni */
 function Paper() {
-  const st = parts.style.value, il = parts.illustration.value;
+  const st = parts.style.value;
   return <>
-    <Toggle dataK="illustration.paper" class="illusonly" label="Papier jauni sur l'illustration" checked={!!il.paper} onChange={(v, el) => applyField('illustration.paper', v, el)} />
     {flag('style.folds', "Plis d'une carte dépliée", !!st.folds)}
     {flag('style.effects.foil', 'Dorure (reflets métalliques des textes, filets et repères)', !!st.effects.foil)}
   </>;
@@ -70,7 +69,7 @@ function MapLook() {
   const ringHidden = mix ? cp !== 'medallion' : !traitsOf(L).ring;
   const marginHidden = mix && cp !== 'vignette', formHidden = mix && cp !== 'medallion' && cp !== 'vignette';
   const hint = cp === 'medallion' ? 'Médaillon : trait autour de la forme de la carte.' : cp === 'vignette' ? 'Vignette : marge autour de la carte et de sa bande de texte.' : '';
-  return <>
+  return <Fold id="fold-look-map" title="Éléments de la carte" badgeGroup="Éléments de la carte" current="mise en page, tracé, effets, ornements, calques, couleurs">
     {/* Marge et contour de la forme (#77) : gabarits de la Carte, et compositions de la Carte + illustration où ils agissent */}
     <h3 class="mixonly" id="mix-form-h" hidden={formHidden}>Mise en page</h3>
     <Slider id="slider-margin" outId="out-margin" dataK="style.margin" label="Marge (passe-partout)" min={3} max={12} step={0.5} value={st.margin} format={v => v + ' %'}
@@ -105,7 +104,7 @@ function MapLook() {
     <ColorsBox />
     {flag('style.attribution', 'Mention complète des sources sur l\'affiche', !!st.attribution, 'mt8')}
     <p class="hint">« © OpenStreetMap » (et « © OpenMapTiles » avec le moteur Vectoriel GPU) reste toujours inscrit : les licences ODbL et CC-BY l'exigent.</p>
-  </>;
+  </Fold>;
 }
 
 /** Groupe « Réglages de l'allure » (#151) : ambiances, thème, gabarit et polices, replié par défaut (état mémorisé par appareil, comme les autres
@@ -119,9 +118,20 @@ const LookCore = () => <Fold id="fold-look-core" title="Réglages de l'allure">
   </Once>
 </Fold>;
 
+/** Groupe « Éléments de l'illustration » (modes illustrés) : composition, prompt, image (montés à la demande dans #illustration-root par
+ *  src/ui/step-illustration.tsx) et papier jauni. Ouvert par défaut : c'est le cœur d'une affiche illustrée ; le repli choisi est mémorisé. */
+function IllusGroup() {
+  const il = parts.illustration.value;
+  return <Fold id="fold-look-illus" title="Éléments de l'illustration" current="composition, prompt, image, papier" defaultOpen>
+    <Once><div id="illustration-root"></div></Once>
+    <Toggle id="illus-paper" dataK="illustration.paper" label="Papier jauni sur l'illustration" checked={!!il.paper} onChange={(v, el) => applyField('illustration.paper', v, el)} />
+  </Fold>;
+}
+
 /** Monte les composants de l'étape dans leurs emplacements */
 export function mountLook(): void {
   render(<LookCore />, document.getElementById('look-core-root')!);
+  render(<IllusGroup />, document.getElementById('illustration-section')!);
   render(<Paper />, document.getElementById('look-paper-root')!);
   render(<MapLook />, document.getElementById('look-map-root')!);
 }

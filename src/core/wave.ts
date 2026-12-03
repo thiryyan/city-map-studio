@@ -75,7 +75,16 @@ export function decodeBars(s: string): number[] | null {
   return [...s].map(c => ALPHABET.indexOf(c));
 }
 /** Du signal au texte du document : réduction, échelle, codage de l'extrait [start, end) en `n` barres */
-export const barsOf = (x: Float32Array, n: number, start = 0, end = x.length): string => encodeBars(toLevels(reduceRms(x, n, start, end)));
+export const barsOf = (x: Float32Array, n: number, start = 0, end = x.length): string => encodeBars(stretch(toLevels(reduceRms(x, n, start, end))));
+/** Un morceau actuel est très compressé : presque toutes les barres tombent à quelques décibels du maximum, donc dans les derniers niveaux, et l'onde
+ *  paraît plate. Quand l'essentiel des barres est groupé dans le haut de l'échelle, l'étendue réelle (du 10e centile au maximum) est étirée sur
+ *  presque toute la hauteur ; les niveaux plus bas sont comprimés dans le bas. Un signal déjà contrasté, constant ou presque, n'est pas modifié. */
+export function stretch(levels: number[]): number[] {
+  const hi = Math.max(0, ...levels), s = [...levels].sort((a, b) => a - b), lo = s[Math.floor(s.length * 0.1)] ?? 0;
+  if (hi - lo < 2 || hi - lo >= 36) return levels;   // plat (sinus, silence) ou déjà contrasté
+  const FLOORL = 10;   // niveau donné au 10e centile
+  return levels.map(l => l >= lo ? Math.round(FLOORL + (l - lo) / (hi - lo) * (LEVELS - 1 - FLOORL)) : Math.round(l / Math.max(1, lo) * FLOORL));
+}
 /** Un `bars` est utilisable s'il a pour longueur `n` et ne contient que des lettres de l'alphabet */
 export const barsValid = (bars: string, n: number): boolean => bars.length === n && BARS_RE.test(bars);
 /** Niveau → hauteur relative de 0 à 1 (niveau 0 : une barre minimale reste visible, voir `drawWave`) */

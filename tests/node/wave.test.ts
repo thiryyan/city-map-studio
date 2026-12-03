@@ -1,6 +1,6 @@
 // Onde sonore (#167, D13) : réduction, échelle perceptive, quantification, codage sur signaux synthétiques (silence, sinus, rampe, clic isolé).
 import {describe, expect, it} from 'vitest';
-import {ALPHABET, barsOf, barsValid, clipRange, decodeBars, effectiveN, encodeBars, envelope, FLOOR_DB, LEVELS, reduceRms, resampleLevels, toLevels, WAVE_N, WAVE_RATE} from '../../src/core/wave.js';
+import {ALPHABET, barsOf, barsValid, clipRange, decodeBars, effectiveN, encodeBars, envelope, FLOOR_DB, LEVELS, reduceRms, resampleLevels, stretch, toLevels, WAVE_N, WAVE_RATE} from '../../src/core/wave.js';
 
 const N = 8000;   // 1 s
 const silence = new Float32Array(N);
@@ -106,4 +106,20 @@ describe('géométrie : jamais de barre plus fine que 0,3 mm', () => {
   });
   it('épaisseur d’une barre = pas × remplissage', () => { expect(waveThickMm('bars', 80, 80)).toBeCloseTo(80 / 80 * BAR_FILL); });
   it('la ligne n’est jamais contrainte', () => { expect(waveCount({style: 'line', n: 120, size: 20})).toEqual({n: 120, reduced: false}); });
+});
+
+describe('contraste d\'un morceau compressé', () => {
+  it('des barres groupées dans le haut de l\'échelle sont étirées', () => {
+    const flat = [63, 62, 61, 60, 62, 63, 59, 61, 62, 60], out = stretch(flat);
+    expect(Math.max(...out) - Math.min(...out)).toBeGreaterThan(Math.max(...flat) - Math.min(...flat) + 20);
+    expect(Math.max(...out)).toBe(63);
+  });
+  it('un signal constant ou déjà contrasté n\'est pas modifié', () => {
+    expect(stretch(Array(10).fill(63))).toEqual(Array(10).fill(63));
+    const wide = [0, 10, 20, 30, 40, 50, 63, 5, 15, 25]; expect(stretch(wide)).toEqual(wide);
+  });
+  it('l\'ordre des barres est conservé', () => {
+    const flat = [63, 55, 60, 50, 62, 58], out = stretch(flat);
+    for (let i = 0; i < flat.length; i++) for (let j = 0; j < flat.length; j++) if (flat[i] < flat[j]) expect(out[i]).toBeLessThanOrEqual(out[j]);
+  });
 });

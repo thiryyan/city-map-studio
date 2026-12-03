@@ -23,6 +23,9 @@
 #slot.placing #vec-canvas,#slot.placing .maplibregl-canvas-container{cursor:crosshair!important}
 .fab{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:10}
 .fab button{width:44px;height:44px;border-radius:10px;border:1px solid #ffffff22;background:#1e1e23e6;color:var(--txt);cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.fab button[hidden]{display:none}
+.panlayer{position:absolute;inset:0;z-index:9;touch-action:none;cursor:grab}
+.panlayer[hidden]{display:none}
 .fab button.on{background:var(--acc);color:#141414}
 #stage[data-fab=bottom] .fab{top:auto;right:auto;left:50%;bottom:10px;transform:translateX(-50%);flex-direction:row}
 #stage[data-fab=none] .fab{display:none}
@@ -34,7 +37,9 @@
 .placehint{background:var(--acc);color:#141414;border-radius:999px;padding:6px 14px;font-size:.875rem;font-weight:600;display:none;text-align:center}
 .placehint.show{display:block}
 .framebar{display:none;align-items:center;gap:10px;text-align:center;background:#1e1e23f2;border:1px solid var(--acc);border-radius:999px;padding:6px 14px;font-size:.875rem;box-shadow:0 6px 20px #0008}
-.framebar.show{display:flex}
+.framebar.show{display:flex;transition:opacity .4s ease}
+.framebar.faded{opacity:0}   /* l'indication s'efface après quelques secondes : elle ne masque plus l'affiche */
+@media (prefers-reduced-motion:reduce){.framebar.show{transition:none}}
 
 /* Comparer avant / après un changement de thème */
 .compare{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
