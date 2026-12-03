@@ -58,7 +58,7 @@ export function lightControls(st: Stage, onWall?: (i: number) => void): HTMLElem
   const sliderRow = h('label', {className: 'light-night-row', htmlFor: 'light-night'}, h('span', {}, 'Jour'), slider, h('span', {}, 'Nuit'));
   slider.addEventListener('input', () => st.setNight(+slider.value / 100));
   for (const e of EFFECTS) {
-    const ok = L.available.has(e.id), b = h('button', {type: 'button', className: 'chip', disabled: !ok, title: ok ? '' : e.id === 'foil' ? 'Activez le réglage « Dorure » de l\'affiche' : 'Cet effet suppose une carte'}, e.label);
+    const ok = L.available.has(e.id), b = h('button', {type: 'button', className: 'chip', disabled: !ok, title: ok ? '' : 'Cet effet suppose une carte'}, e.label);
     pressed(b, st.state.fx[e.id]);
     b.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') !== 'true'; pressed(b, on); st.set(e.id, on); if (e.id === 'night') sliderRow.hidden = !on; });
     bar.append(b);

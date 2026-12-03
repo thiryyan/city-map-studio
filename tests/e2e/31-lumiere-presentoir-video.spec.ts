@@ -20,8 +20,7 @@ test('Lumière : fenêtre, effets combinables, jour et nuit, mouvement réduit',
   await expect(dlg.locator('.light-poster')).toBeVisible({timeout: 30000});
   await expect(dlg.locator('.light-poster')).toHaveAttribute('data-mode', /webgl|css/);
   const chips = dlg.getByRole('toolbar', {name: 'Effets de lumière'});
-  for (const n of ['Lumières de la ville', 'Jour et nuit', 'Eau']) await expect(chips.getByRole('button', {name: n})).toHaveAttribute('aria-pressed', 'true');
-  await expect(chips.getByRole('button', {name: 'Dorure'}), 'sans le réglage Dorure, l\'effet est indisponible').toBeDisabled();
+  for (const n of ['Lumières de la ville', 'Jour et nuit', 'Dorure', 'Eau']) await expect(chips.getByRole('button', {name: n})).toHaveAttribute('aria-pressed', 'true');
   await chips.getByRole('button', {name: 'Eau'}).click();
   await expect(chips.getByRole('button', {name: 'Eau'})).toHaveAttribute('aria-pressed', 'false');
   await chips.getByRole('button', {name: 'Lumières de la ville'}).click();   // cumul libre : un effet se coupe sans toucher aux autres
@@ -58,7 +57,7 @@ test('Présentoir : accueil, accord réseau au clic, rien d\'écrit ni de télé
   await gift.goto(link.replace(/^.*?\/index\.html/, '/index.html?test'));
   await expect(gift.getByRole('heading', {name: 'Une affiche vous attend'})).toBeVisible({timeout: 20000});
   await expect(gift.getByRole('button', {name: 'Découvrir'})).toBeVisible();
-  await expect(gift.getByRole('button', {name: 'Ouvrir dans l\'atelier'})).toBeVisible();
+  await expect(gift.getByRole('button', {name: /atelier/i}), 'le Présentoir ne renvoie pas vers l\'atelier').toHaveCount(0);
   await expect(gift.locator('#tabs, [role=tablist]'), 'aucun menu de l\'atelier').toHaveCount(0);
   expect(external.slice(before), 'aucune connexion avant « Découvrir »').toEqual([]);
   await expect(gift.getByText(/OpenFreeMap/)).toBeVisible();   // l'écran annonce le chargement de la carte

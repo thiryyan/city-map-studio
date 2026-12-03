@@ -9,6 +9,7 @@ import {geom} from './layout.js';
 import {layoutOf} from '../content/layouts/index.js';
 import {Ctx, GlyphFn, MapFn, MapView} from './poster-types.js';
 import {hexA, paint, setFoilCtx} from './poster-paint.js';
+import {maskKind} from './mask.js';
 import {CART_ROWS, POLA_ROWS, drawCartouche, drawRun, drawText, drawTravelText, fontKey, fontOf, fontStr, noteFit, souvenirFoot, tScale, textW} from './poster-text.js';
 import {drawSky} from './poster-sky.js';
 import {drawPostcard} from './poster-postcard.js';
@@ -61,7 +62,7 @@ function drawLetters(ctx: Ctx, g: Geom){
 /** pass: 'under' (papier, ciel) | 'over' (tout ce qui est au-dessus de la carte) | 'all'.
  *  mapFn(ctx, rect, view, index) dessine la carte d'une vue (export : une ou deux vues). */
 export function drawPoster(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapFn){
-  setFoilCtx(doc.style.effects?.foil ? {W,H,cache:new Map()} : null);   // dorure : dégradés propres à ce rendu
+  setFoilCtx(doc.style.effects?.foil || maskKind==='foil' ? {W,H,cache:new Map()} : null);   // dorure : dégradés propres à ce rendu
   try{ const g=drawPosterAt(ctx,W,H,pass,mapFn); if(pass!=='under') wavePainter.paint?.(ctx,g,W,H);   // onde sonore (#167) : passe « over », avant le code QR
     if(pass==='over') qrPainter.paint?.(ctx,g,W,H); return g; } finally{ setFoilCtx(null); ui.textFx=null; ui.textHide=null; }
 }

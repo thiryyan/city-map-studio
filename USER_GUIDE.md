@@ -1101,8 +1101,8 @@ message l'explique : exportez alors l'image fixe de l'affiche.
 
 **Lien Présentoir** (étape L'objet, « Plus de réglages », partage, bouton « Copier le lien Présentoir ») : pour offrir l'affiche.
 La personne qui ouvre le lien voit un écran « Une affiche vous attend » et un bouton **Découvrir** ; en le touchant, elle accepte
-le chargement de la carte depuis OpenFreeMap (avant, rien n'est chargé), puis découvre l'affiche éclairée, sans aucun menu. Un
-bouton discret « Ouvrir dans l'atelier » ouvre l'affiche dans l'atelier. Le lien n'écrit rien dans le navigateur de la personne (ni
+le chargement de la carte depuis OpenFreeMap (avant, rien n'est chargé), puis découvre l'affiche éclairée, sans aucun menu ni lien vers
+l'atelier. Le lien n'écrit rien dans le navigateur de la personne (ni
 Mes affiches, ni fichier téléchargé) tant qu'elle ne le décide pas. Les affiches illustrées (l'image n'est pas dans le lien) et
 celles du moteur Fichier ne peuvent pas être offertes ainsi.
 

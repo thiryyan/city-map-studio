@@ -16,16 +16,14 @@ dialog.light::backdrop{background:#000}
 .light-css{position:absolute;inset:0;--lx:34%;--ly:26%}
 .light-css>div{position:absolute;inset:0;background-size:100% 100%;-webkit-mask-size:100% 100%;mask-size:100% 100%}
 .lc-night{opacity:0}
-.lc-foil{background:radial-gradient(circle at var(--lx) var(--ly),rgba(255,244,214,.95),rgba(255,244,214,.3) 24%,transparent 46%);mix-blend-mode:soft-light}
-.lc-water{background:radial-gradient(ellipse at calc(var(--lx) + var(--wt,0%) * .1) var(--ly),rgba(240,250,255,.9),transparent 40%);mix-blend-mode:overlay}
+.lc-foil{background:radial-gradient(circle at var(--lx) var(--ly),rgba(255,244,214,1),rgba(255,236,190,.55) 26%,transparent 52%);mix-blend-mode:overlay}
+.lc-water{background:radial-gradient(ellipse at calc(var(--lx) + var(--wt,0%) * .1) var(--ly),rgba(240,250,255,1),transparent 50%);mix-blend-mode:hard-light}
 .lc-lights{background:radial-gradient(circle,#ffbd61,#ff9a2e);mix-blend-mode:screen}
-.lc-grain{opacity:.12;mix-blend-mode:overlay;background-size:256px!important;background-repeat:repeat}
+.lc-grain{opacity:.2;mix-blend-mode:overlay;background-size:256px!important;background-repeat:repeat}
 /* Présentoir (#view=gift) */
 .gift{position:fixed;inset:0;z-index:50;background:#111;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1rem;text-align:center}
 .gift h1{font-size:1.6rem;margin:0}
 .gift .btn.pri{min-height:3rem;min-width:11rem}
-.gift .gift-open{position:absolute;right:.6rem;bottom:.6rem;opacity:.85}
-.gift.staged .gift-open{position:static;align-self:flex-end;margin:.4rem .6rem}
 .gift.staged{padding:0;gap:0;justify-content:flex-start}
 .gift .gift-stage{flex:1}
 @media (prefers-reduced-motion:reduce){.light-wall{transition:none}}

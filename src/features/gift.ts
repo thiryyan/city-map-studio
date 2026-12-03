@@ -22,10 +22,7 @@ export async function runGift(a: string): Promise<void> {
   document.getElementById('app')?.setAttribute('inert', '');   // l'atelier, jamais monté, reste hors d'atteinte
   const root = h('main', {className: 'gift', role: 'dialog'}); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Une affiche vous attend');
   document.body.append(root);
-  const open = h('button', {type: 'button', className: 'btn sm gift-open'}, 'Ouvrir dans l\'atelier');
-  // « Ouvrir dans l'atelier » : geste du destinataire ; la page repart en mode atelier avec le même lien `#a=`
-  open.addEventListener('click', () => { location.replace(location.pathname + location.search + '#a=' + a); location.reload(); });
-  const say = (title: string, text: string, extra: Node[] = []) => { root.classList.remove('staged'); root.replaceChildren(h('h1', {}, title), h('p', {role: 'status'}, text), ...extra, open); };
+  const say = (title: string, text: string, extra: Node[] = []) => { root.classList.remove('staged'); root.replaceChildren(h('h1', {}, title), h('p', {role: 'status'}, text), ...extra); };
   let d: PosterDoc;
   try { d = await decodeShare(a); }
   catch (e) { say('Lien illisible', 'Ce lien d\'affiche ne peut pas être lu : ' + ((e as Error).message || e)); return; }
@@ -36,14 +33,14 @@ export async function runGift(a: string): Promise<void> {
   go.addEventListener('click', async () => {
     go.disabled = true; acceptConsent();   // « Découvrir » vaut accord réseau (D15, E14)
     const status = h('p', {role: 'status', className: 'light-status'}, 'Chargement de la carte…');
-    root.replaceChildren(status, open);
+    root.replaceChildren(status);
     try {
       replaceState(d); ui.engine = 'maplibre';   // en mémoire seulement : rien n'est enregistré
       if (!(await loadMaplibre())) throw new Error('la librairie cartographique est injoignable');
       const spec = exportSpec(), ar = spec.W / spec.H, dpr = Math.min(2, devicePixelRatio || 1);
       const maxH = Math.min(innerHeight * 0.74, innerWidth * 0.92 / ar), H = Math.min(1500, Math.round(maxH * dpr)), W = Math.round(H * ar);
       const L = await buildLightLayers(W, H, EFFECTS.map(e => e.id), t => { status.textContent = t; });
-      const host = h('div', {className: 'gift-stage light-wall'}); root.classList.add('staged'); root.replaceChildren(host, status, open);
+      const host = h('div', {className: 'gift-stage light-wall'}); root.classList.add('staged'); root.replaceChildren(host, status);
       const st = mountStage(host, L); status.textContent = '';
       root.insertBefore(lightControls(st), status);
       addEventListener('pagehide', () => { st.dispose(); freeLayers(L); }, {once: true});

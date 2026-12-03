@@ -16,11 +16,11 @@ void main(){
   vec2 ps = uv * uPaperScale;
   float hx = texture2D(uPaper, ps + vec2(.004,0.)).r - texture2D(uPaper, ps - vec2(.004,0.)).r;
   float hy = texture2D(uPaper, ps + vec2(0.,.004)).r - texture2D(uPaper, ps - vec2(0.,.004)).r;
-  vec3 n = normalize(vec3(-hx * 5.5, -hy * 5.5, 1.));
+  vec3 n = normalize(vec3(-hx * 9., -hy * 9., 1.));
   float t = uTime * (1. - uStill);
   // eau : l'image ondule dans son masque, la surface reflète
   float w = uFx.y * m.g;
-  vec2 d = vec2(sin(uv.y*58.+t*1.3) + sin(uv.x*41.-t*.9), cos(uv.x*49.+t*1.1) + cos(uv.y*35.-t*.7)) * .0016 * w;
+  vec2 d = vec2(sin(uv.y*58.+t*1.3) + sin(uv.x*41.-t*.9), cos(uv.x*49.+t*1.1) + cos(uv.y*35.-t*.7)) * .0034 * w;
   vec3 wn = normalize(vec3(-d.x*90., -d.y*90., 1.));
   vec3 day = texture2D(uPoster, uv + d).rgb;
   float k = uFx.w * uNightT;
@@ -28,14 +28,14 @@ void main(){
   vec3 L = normalize(vec3(uLight - uv, .42)), Hh = normalize(L + vec3(0.,0.,1.));
   // lumières de la ville : points chauds qui scintillent, plus vifs la nuit
   float ph = texture2D(uPaper, ps).g * 6.2832, tw = .62 + .38 * sin(t * 2.6 + ph);
-  col += vec3(1., .74, .38) * m.b * uFx.z * (.18 + .82 * k) * tw * .85;
+  col += vec3(1., .74, .38) * m.b * uFx.z * (.4 + .6 * k) * tw * 1.6;
   // dorure : reflet spéculaire serré sur le relief du papier, limité au masque
-  col += vec3(1., .86, .55) * pow(max(dot(n, Hh), 0.), 46.) * m.r * uFx.x * 1.35;
-  col += vec3(1., .9, .7) * pow(max(dot(n, Hh), 0.), 12.) * m.r * uFx.x * .22;
+  col += vec3(1., .86, .55) * pow(max(dot(n, Hh), 0.), 46.) * m.r * uFx.x * 3.2;
+  col += vec3(1., .9, .7) * pow(max(dot(n, Hh), 0.), 12.) * m.r * uFx.x * .7;
   // eau : reflet mouvant
-  col += vec3(.9, .96, 1.) * pow(max(dot(normalize(n + wn - vec3(0.,0.,1.)), Hh), 0.), 60.) * m.g * uFx.y * .9;
+  col += vec3(.9, .96, 1.) * pow(max(dot(normalize(n + wn - vec3(0.,0.,1.)), Hh), 0.), 60.) * m.g * uFx.y * 1.7;
   // grain du papier : léger éclat de surface, partout
-  col += vec3(1.,.97,.9) * pow(max(dot(n, Hh), 0.), 18.) * .035;
+  col += vec3(1.,.97,.9) * pow(max(dot(n, Hh), 0.), 18.) * .07;
   gl_FragColor = vec4(col, 1.);
 }`;
 

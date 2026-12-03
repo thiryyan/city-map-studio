@@ -19,7 +19,7 @@ export const EFFECTS: {id: LightEffect; label: string}[] = [
 export type LightLayers = {
   W: number; H: number; poster: HTMLCanvasElement; night: HTMLCanvasElement | null;
   foil: HTMLCanvasElement | null; water: HTMLCanvasElement | null; lights: HTMLCanvasElement | null; paper: HTMLCanvasElement;
-  /** Effets disponibles pour cette affiche (la dorure suppose le réglage « Dorure ») */
+  /** Effets disponibles pour cette affiche (l'eau et les lumières supposent une carte) */
   available: Set<LightEffect>;
 };
 /** Fonds d'affichage de la lumière et de la vidéo : mur clair, mur sombre, papier kraft */
@@ -27,11 +27,10 @@ export const BACKGROUNDS: {id: 'clair' | 'sombre' | 'kraft'; label: string; colo
   {id: 'clair', label: 'Mur clair', color: '#ECE8E1'}, {id: 'sombre', label: 'Mur sombre', color: '#2B2F36'}, {id: 'kraft', label: 'Papier kraft', color: '#B89A6E'}];
 const canvas = (W: number, H: number) => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
 
-/** Effets possibles : la dorure suppose le réglage ; l'eau et les lumières supposent une carte (pas d'affiche illustrée seule) */
+/** Effets possibles : l'eau et les lumières supposent une carte (pas d'affiche illustrée seule) */
 export function availableEffects(): Set<LightEffect> {
   const has = doc.kind !== 'illustration';
-  const a = new Set<LightEffect>(['night']);
-  if (doc.style.effects.foil) a.add('foil');
+  const a = new Set<LightEffect>(['night', 'foil']);   // dorure : reflet sur l'encre, même sans le réglage « Dorure » de l'affiche
   if (has) { a.add('water'); a.add('lights'); }
   return a;
 }
