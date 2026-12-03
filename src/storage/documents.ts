@@ -18,7 +18,7 @@ import {migrateLegacy} from './migrate.js';
 import {newId} from './migrate-db.js';
 
 /** Affiche enregistrée */
-interface PosterRecord { id: string; name: string; savedAt: string; updatedAt: string; thumbnail?: string; doc: PosterDoc }
+interface PosterRecord { id: string; name: string; savedAt: string; updatedAt: string; thumbnail?: string; doc: PosterDoc; /** Affiche telle qu'à son dernier enregistrement explicite : l'affiche en cours suit les modifications, celle-ci non */ savedDoc?: PosterDoc }
 /** Historique enregistré : instantanés (JSON) du document de l'affiche */
 type HistRec = {id?: string; cur: string; past: string[]; future: string[]};
 const SAVES_MAX = 40;
@@ -56,7 +56,7 @@ const currentRecord = (): PosterRecord | undefined => records.get(currentId);
 function saveCurrent(){
   if (!ready || slot) return;
   const now = new Date().toISOString(), prev = records.get(currentId);
-  const rec: PosterRecord = {id: currentId, name: prev?.name ?? '', savedAt: prev?.savedAt ?? now, updatedAt: now, ...(prev?.thumbnail ? {thumbnail: prev.thumbnail} : {}), doc: JSON.parse(JSON.stringify(doc))};
+  const rec: PosterRecord = {id: currentId, name: prev?.name ?? '', savedAt: prev?.savedAt ?? now, updatedAt: now, ...(prev?.thumbnail ? {thumbnail: prev.thumbnail} : {}), ...(prev?.savedDoc ? {savedDoc: prev.savedDoc} : {}), doc: JSON.parse(JSON.stringify(doc))};
   records.set(currentId, rec);
   dbPut('documents', currentId, rec).catch(() => {});
 }
@@ -82,13 +82,16 @@ async function deletePoster(id: string){
 /** Nomme l'affiche en cours (elle entre dans Mes affiches) ; `thumbnail` : vignette */
 async function nameCurrent(name: string, thumbnail: string){
   saveCurrent();
-  const rec = records.get(currentId)!; await putPoster({...rec, name, ...(thumbnail ? {thumbnail} : {})});
+  const rec = records.get(currentId)!; await putPoster({...rec, name, ...(thumbnail ? {thumbnail} : {}), savedDoc: JSON.parse(JSON.stringify(doc))});
 }
 /** Copie de l'affiche en cours sous un autre nom, désormais l'affiche en cours ; l'historique suit la copie */
 async function copyCurrentAs(name: string, thumbnail: string){
   saveCurrent(); flushHistory();
+  // L'affiche quittée retrouve son état d'enregistrement : sans cela, la copie et l'original auraient le même contenu
+  const prev = records.get(currentId);
+  if (prev?.name && prev.savedDoc) { await putPoster({...prev, doc: prev.savedDoc}); await dbDelete('history', prev.id).catch(() => {}); }
   const now = new Date().toISOString(), id = newId();
-  const h = histRecord(id); await putPoster({id, name, savedAt: now, updatedAt: now, ...(thumbnail ? {thumbnail} : {}), doc: JSON.parse(JSON.stringify(doc))});
+  const h = histRecord(id); await putPoster({id, name, savedAt: now, updatedAt: now, ...(thumbnail ? {thumbnail} : {}), doc: JSON.parse(JSON.stringify(doc)), savedDoc: JSON.parse(JSON.stringify(doc))});
   await dbPut('history', id, h).catch(() => {});
   currentId = id; writePref(id);
 }
@@ -98,7 +101,7 @@ async function replacePosterWithCurrent(id: string, thumbnail: string, name = ''
   const target = records.get(id); if (!target) return;
   saveCurrent(); flushHistory();
   const old = records.get(currentId), h = histRecord(id), now = new Date().toISOString();
-  await putPoster({...target, ...(name ? {name} : {}), updatedAt: now, ...(thumbnail ? {thumbnail} : {}), doc: JSON.parse(JSON.stringify(doc))});
+  await putPoster({...target, ...(name ? {name} : {}), updatedAt: now, ...(thumbnail ? {thumbnail} : {}), doc: JSON.parse(JSON.stringify(doc)), savedDoc: JSON.parse(JSON.stringify(doc))});
   await dbPut('history', id, h).catch(() => {});
   if (old && !old.name && old.id !== id) await deletePoster(old.id).catch(() => {});
   currentId = id; writePref(id);
@@ -141,7 +144,7 @@ function adoptHistory(h: HistRec | null){
 /** Reprend l'historique de l'affiche qui vient de remplacer le document : le sien s'il correspond, sinon une page blanche */
 function swapHistory(h: HistRec | null){
   hist.past = []; hist.future = []; hist.cur = histSnap(); hist.quietUntil = Date.now() + 2500;
-  adoptHistory(h);
+  return adoptHistory(h) && (hist.past.length > 0 || hist.future.length > 0);
 }
 on('state:saved', saveCurrent);
 on('state:save', saveState);

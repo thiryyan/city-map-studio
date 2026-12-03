@@ -84,9 +84,9 @@ async function restoreSave(id: string){
   if(id===currentIdOf()){ toast(`« ${e.name} » est déjà l'affiche en cours`); return; }
   try{
     const opened=await openPoster(id,defaultSaveName()); if(!opened) return;
-    replaceState(opened.doc); swapHistory(opened.history);
+    replaceState(opened.doc); const withHist=swapHistory(opened.history);
     emit('history:applied',{viewChanged:true}); emit('history:changed'); renderSaves();
-    toast(`« ${e.name} » ouverte · son historique est repris`);
+    toast(`« ${e.name} » ouverte`+(withHist ? ' · son historique est repris' : ''));
   }catch(err){ toast('Restauration impossible : '+(err as Error).message,true); }
 }
 /** Retire une affiche de Mes affiches ; l'affiche en cours reste ouverte, sans nom */
