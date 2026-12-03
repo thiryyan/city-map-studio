@@ -16,6 +16,8 @@ import {Segmented} from './components/segmented.js';
 import {setField} from './field.js';
 import {WavePanel} from './step-wave.js';
 import {Fold} from './components/section.js';
+import {ColorField} from './components/color-field.js';
+import {lum} from '../core/color.js';
 
 export function SoundPanel() {
   const Q = parts.qr.value, [over, setOver] = useState(!!qrInfo.v?.overlap);
@@ -52,6 +54,12 @@ export function SoundPanel() {
     <p class="sublbl">Couleur</p>
     <Segmented id="qr-color" label="Couleur du code" value={Q.color === 'auto' ? 'auto' : 'custom'} onChange={v => setField('qr.color', v === 'auto' ? 'auto' : '#000000')}
       options={[{value: 'auto', label: 'Couleur du texte', title: 'Sinon noir, si le contraste avec le papier est insuffisant'}, {value: 'custom', label: 'Noir'}]} />
+    <p class="sublbl">Fond du code</p>
+    <Segmented id="qr-bg" label="Fond du code" value={Q.bg === 'auto' ? 'auto' : Q.bg.toLowerCase() === '#ffffff' ? 'white' : 'custom'}
+      onChange={v => setField('qr.bg', v === 'auto' ? 'auto' : v === 'white' ? '#ffffff' : (Q.bg === 'auto' || Q.bg.toLowerCase() === '#ffffff' ? '#f4e9c8' : Q.bg))}
+      options={[{value: 'auto', label: 'Papier', title: 'La couleur du papier de l\'affiche'}, {value: 'white', label: 'Blanc'}, {value: 'custom', label: 'Autre'}]} />
+    {Q.bg !== 'auto' && Q.bg.toLowerCase() !== '#ffffff' && <ColorField id="qr-bg-color" label="Couleur du fond du code" value={Q.bg} onChange={v => setField('qr.bg', v)} />}
+    {Q.bg !== 'auto' && lum(Q.bg) < 0.3 && <p class="hint">Fond sombre : le code est clair sur fond sombre, et certains lecteurs ne le lisent pas. Un fond clair est plus sûr.</p>}
     {code && <ul class="qr-read" id="qr-read" aria-label="Lisible à l'impression">
       {read.map(r => <li key={r.format} class={r.ok ? 'ok' : 'warn'}>{r.ok ? '✓' : '⚠'} {r.label} : module de {r.moduleMm.toFixed(2).replace('.', ',')} mm{r.why === 'dense' ? ' — trop fin, agrandissez le code ou raccourcissez le contenu' : r.why === 'large' ? ' — trop grand pour ce format' : ''}</li>)}
     </ul>}

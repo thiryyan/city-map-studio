@@ -127,3 +127,24 @@ test('Code QR : glisser en mode Modifier, annuler, rétablir, revenir à un empl
   await page.keyboard.press('Home'); await expect.poll(async () => (await qr()).free).toBeNull();
   expect(pageErrors).toEqual([]);
 });
+
+test('Code QR : fond du code (papier, blanc, autre couleur)', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  await useFileEngine(page);
+  await tab(page, 'story', {folded: true});
+  await page.locator('#sound summary').click();
+  await page.locator('#qr-content').fill(LINK);
+  await qrBox(page);
+  const bg = () => page.evaluate(() => (window as any).__cms.doc.qr.bg);
+  expect(await bg()).toBe('auto');
+  const seg = page.locator('#qr-bg');
+  await seg.getByRole('button', {name: 'Blanc'}).click();
+  await expect.poll(bg).toBe('#ffffff');
+  await seg.getByRole('button', {name: 'Autre'}).click();
+  await expect(page.locator('#qr-bg-color')).toBeVisible();
+  await page.locator('#qr-bg-color').fill('#f4e9c8');
+  await expect.poll(bg).toBe('#f4e9c8');
+  await seg.getByRole('button', {name: 'Papier'}).click();
+  await expect.poll(bg).toBe('auto');
+  expect(pageErrors).toEqual([]);
+});

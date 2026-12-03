@@ -27,7 +27,12 @@ export function qrEncode(data: string): qrcodegen.QrCode | null {
 }
 /** Couleurs du code : couleur choisie (le texte par défaut) si elle contraste ≥ 4,5:1 avec le papier, sinon noir (blanc sur papier sombre).
  *  Papier sombre : le panneau reprend la couleur du texte et les modules celle du papier, pour garder un code sombre sur fond clair. */
-export function qrInk(colors: {paper: string; text: string}, color: string): QrInk {
+export function qrInk(colors: {paper: string; text: string}, color: string, bg = 'auto'): QrInk {
+  if (bg !== 'auto') {   // fond choisi : le panneau l'adopte ; les modules gardent leur couleur si elle contraste ≥ 4,5:1 avec lui, sinon noir ou blanc
+    let ink = color === 'auto' ? colors.text : color;
+    if (contrast(ink, bg) < 4.5) ink = contrast('#000000', bg) >= contrast('#ffffff', bg) ? '#000000' : '#ffffff';
+    return {modules: ink, panel: bg};
+  }
   const paper = colors.paper;
   let ink = color === 'auto' ? colors.text : color;
   if (contrast(ink, paper) < 4.5) ink = contrast('#000000', paper) >= 4.5 ? '#000000' : '#ffffff';
@@ -99,7 +104,7 @@ function noteHit(g: Geom, P: QrPlacement, W: number, H: number): void {
 export function paintQr(ctx: Ctx, g: Geom, W: number, H: number): void {
   const P = qrPlacement(g, W, H); if (!P) return;
   const chk = qrPayload(doc.qr), code = chk.ok ? qrEncode(chk.data) : null; if (!code) return;
-  const ink = qrInk(doc.style.colors, doc.qr.color);
+  const ink = qrInk(doc.style.colors, doc.qr.color, doc.qr.bg);
   ctx.save(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.shadowColor = 'transparent';
   ctx.fillStyle = ink.panel; ctx.fillRect(P.x, P.y, P.w, P.h);
   ctx.fillStyle = ink.modules; ctx.beginPath();

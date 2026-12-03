@@ -41,7 +41,7 @@ describe('contenu du code', () => {
 
 describe('schéma', () => {
   test('valeurs par défaut : aucun code, 22 mm, emplacement automatique', () => {
-    expect(D().qr).toEqual({content: '', kind: 'url', caption: '', pos: 'auto', free: null, size: 22, color: 'auto'});
+    expect(D().qr).toEqual({content: '', kind: 'url', caption: '', pos: 'auto', free: null, size: 22, color: 'auto', bg: 'auto'});
   });
   test('chaque champ invalide reprend sa valeur par défaut, sans migration', () => {
     const q = normDoc({schemaVersion: 2, qr: {content: 'x'.repeat(500), kind: 'audio', caption: 'y'.repeat(200), pos: 'nulle-part', size: 5, color: 'rouge'}}).qr;
@@ -134,6 +134,8 @@ describe('couleurs', () => {
     expect(qrInk({paper: '#FFFFFF', text: '#CCCCCC'}, 'auto')).toEqual({modules: '#000000', panel: '#FFFFFF'});   // texte trop clair : noir
     expect(qrInk({paper: '#101820', text: '#F0E8D8'}, 'auto')).toEqual({modules: '#101820', panel: '#F0E8D8'});   // papier sombre : code sombre sur fond clair
     expect(qrInk({paper: '#FFFFFF', text: '#111111'}, '#112233').modules).toBe('#112233');
+    expect(qrInk({paper: '#101820', text: '#F0E8D8'}, 'auto', '#ffffff')).toEqual({modules: '#000000', panel: '#ffffff'});   // fond choisi : panneau blanc, texte clair trop pâle dessus → noir
+    expect(qrInk({paper: '#FFFFFF', text: '#111111'}, 'auto', '#f4e9c8')).toEqual({modules: '#111111', panel: '#f4e9c8'});   // fond crème : le texte contraste
   });
 });
 
