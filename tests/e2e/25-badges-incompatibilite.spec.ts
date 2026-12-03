@@ -2,12 +2,14 @@
 // réglages » repliée qui le contient et l'onglet de son étape quand elle n'est pas affichée ; un réglage simplement disponible, jamais.
 // Le badge mène au réglage. Même source que la note « Sans effet » : conflicts(doc), testée sous Node (tests/node/conflicts.test.ts).
 import type {Page} from '@playwright/test';
-import {expect, more, openApp, tab, test, useFileEngine} from './support.js';
+import {expect, fold as openFold, more as baseMore, openApp, tab, test, useFileEngine} from './support.js';
 
 const toggle = (page: Page, k: string) => page.locator(`input[data-k="${k}"]`);
 const set = async (page: Page, k: string, on: boolean) => { await toggle(page, k).setChecked(on); await expect(toggle(page, k)).toBeChecked({checked: on}); };
-const summary = (page: Page) => page.locator('#more-look > summary');
-const fold = async (page: Page) => { if (await page.locator('#more-look').evaluate(d => (d as HTMLDetailsElement).open)) await summary(page).click(); };
+const MAP = 'fold-look-map';   // groupe « Éléments de la carte » (effets, calques…)
+const more = async (page: Page, step: string) => step === 'look' ? openFold(page, MAP) : baseMore(page, step);
+const summary = (page: Page) => page.locator(`#${MAP} > summary`);
+const fold = async (page: Page) => { if (await page.locator(`#${MAP}`).evaluate(d => (d as HTMLDetailsElement).open)) await summary(page).click(); };
 const allBadges = (page: Page) => page.locator('.cbadge');
 
 test('badge : seulement pour un réglage activé mais sans effet ; section repliée, onglet, libellé, accès au réglage', async ({page, pageErrors}) => {
@@ -27,7 +29,7 @@ test('badge : seulement pour un réglage activé mais sans effet ; section repli
   await expect(tb).toBeVisible();
   await tb.click();                                                                        // le badge mène au réglage
   await expect(page.locator('#tab-look')).toHaveClass(/\bon\b/);
-  await expect(page.locator('#more-look')).toHaveJSProperty('open', true);
+  await expect(page.locator(`#${MAP}`)).toHaveJSProperty('open', true);
   await expect(toggle(page, 'style.effects.outline')).toBeFocused();
   await expect(page.locator('.field-flash')).toHaveCount(1);
   await set(page, 'style.effects.dots', true);                                             // deuxième conflit dans la même section
@@ -45,7 +47,7 @@ test('badge « peu visible » : lueur sur un papier clair', async ({page, pageEr
   await tab(page, 'look'); await more(page, 'look'); await set(page, 'style.effects.glow', true); await fold(page);
   await expect(summary(page).getByRole('img', {name: 'Effets, 1 réglage peu visible'})).toHaveClass(/faint/);
   await summary(page).locator('.cbadge').click();                                           // le badge ouvre la section sur le réglage
-  await expect(page.locator('#more-look')).toHaveJSProperty('open', true);
+  await expect(page.locator(`#${MAP}`)).toHaveJSProperty('open', true);
   await expect(toggle(page, 'style.effects.glow')).toBeFocused();
   expect(pageErrors).toEqual([]);
 });
