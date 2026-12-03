@@ -142,6 +142,8 @@ test('Code QR : fond du code (papier, blanc, autre couleur)', async ({page, page
   await expect.poll(bg).toBe('#ffffff');
   await seg.getByRole('button', {name: 'Autre'}).click();
   await expect(page.locator('#qr-bg-color')).toBeVisible();
+  await page.locator('#qr-bg-theme button').nth(1).click();   // une couleur du thème
+  await expect.poll(bg).toMatch(/^#[0-9a-f]{6}$/i); expect(await bg()).not.toBe('auto');
   await page.locator('#qr-bg-color').fill('#f4e9c8');
   await expect.poll(bg).toBe('#f4e9c8');
   await seg.getByRole('button', {name: 'Papier'}).click();

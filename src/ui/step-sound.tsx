@@ -7,6 +7,7 @@ import {qrInfo} from '../render/qr-hook.js';
 import {perf} from '../core/perf.js';
 import {QR_CAPTION_MAX, QR_MAX, QR_MAX_MM, QR_MIN_MM, QR_POS_LABELS} from '../content/enums.js';
 import {doc} from '../core/doc/state.js';
+import {COLOR_LABELS} from '../content/config.js';
 import {parts, revision} from '../core/doc/store.js';
 import {qrPayload, qrReadability, qrReasonText} from '../core/qr-model.js';
 import {qrEncode, qrSlots} from '../render/poster-qr.js';
@@ -18,6 +19,13 @@ import {WavePanel} from './step-wave.js';
 import {Fold} from './components/section.js';
 import {ColorField} from './components/color-field.js';
 import {lum} from '../core/color.js';
+
+/** Couleurs du thème en cours, sans doublon (la première teinte qui porte la valeur donne son nom) */
+function themeColors(): [string, string][] {
+  const seen = new Set<string>(), out: [string, string][] = [];
+  for (const [k, name] of Object.entries(COLOR_LABELS)) { const hex = (doc.style.colors as Record<string, string>)[k]; if (hex && !seen.has(hex.toLowerCase())) { seen.add(hex.toLowerCase()); out.push([hex, name]); } }
+  return out;
+}
 
 export function SoundPanel() {
   const Q = parts.qr.value, [over, setOver] = useState(!!qrInfo.v?.overlap);
@@ -58,7 +66,13 @@ export function SoundPanel() {
     <Segmented id="qr-bg" label="Fond du code" value={Q.bg === 'auto' ? 'auto' : Q.bg.toLowerCase() === '#ffffff' ? 'white' : 'custom'}
       onChange={v => setField('qr.bg', v === 'auto' ? 'auto' : v === 'white' ? '#ffffff' : (Q.bg === 'auto' || Q.bg.toLowerCase() === '#ffffff' ? '#f4e9c8' : Q.bg))}
       options={[{value: 'auto', label: 'Papier', title: 'La couleur du papier de l\'affiche'}, {value: 'white', label: 'Blanc'}, {value: 'custom', label: 'Autre'}]} />
-    {Q.bg !== 'auto' && Q.bg.toLowerCase() !== '#ffffff' && <ColorField id="qr-bg-color" label="Couleur du fond du code" value={Q.bg} onChange={v => setField('qr.bg', v)} />}
+    {Q.bg !== 'auto' && Q.bg.toLowerCase() !== '#ffffff' && <>
+      <div class="swatches" id="qr-bg-theme" role="group" aria-label="Couleurs du thème">
+        {themeColors().map(([hex, name]) => <button type="button" key={hex} data-v={hex} title={name} aria-label={`Fond : ${name}`} aria-pressed={hex.toLowerCase() === Q.bg.toLowerCase()}
+          class={'sw' + (hex.toLowerCase() === Q.bg.toLowerCase() ? ' on' : '')} style={{background: hex}} onClick={() => setField('qr.bg', hex)} />)}
+      </div>
+      <ColorField id="qr-bg-color" label="Autre couleur" value={Q.bg} onChange={v => setField('qr.bg', v)} />
+    </>}
     {Q.bg !== 'auto' && lum(Q.bg) < 0.3 && <p class="hint">Fond sombre : le code est clair sur fond sombre, et certains lecteurs ne le lisent pas. Un fond clair est plus sûr.</p>}
     {code && <ul class="qr-read" id="qr-read" aria-label="Lisible à l'impression">
       {read.map(r => <li key={r.format} class={r.ok ? 'ok' : 'warn'}>{r.ok ? '✓' : '⚠'} {r.label} : module de {r.moduleMm.toFixed(2).replace('.', ',')} mm{r.why === 'dense' ? ' — trop fin, agrandissez le code ou raccourcissez le contenu' : r.why === 'large' ? ' — trop grand pour ce format' : ''}</li>)}
