@@ -10,6 +10,7 @@ import {drawPoster, paintQrAfterPaper} from './poster.js';
 import type {Ctx, MapView} from './poster-types.js';
 import {drawVectors} from './vectors.js';
 import {PosterDoc} from '../core/doc/schema.js';
+import {type MaskKind, maskedCtx, setMaskKind} from './mask.js';
 
 /** Entrée d'une composition : document, taille (px), cartes rendues par lieu, données du moteur Fichier, réglages du rendu */
 export type ComposeInput = {
@@ -17,14 +18,29 @@ export type ComposeInput = {
   maps: (CanvasImageSource | null)[]; osm: OsmData | null; ui?: RenderUi;
   /** Moteur cartographique de l'appareil : cartes MapLibre rendues (« maplibre ») ou données du moteur Fichier (« file ») */
   engine: 'maplibre' | 'file';
+  /** Mode masque (#169) : blanc ce qui porte l'effet, noir le reste ; papier, texture, illustrations sautés. Pour « water » et
+   *  « lights » avec le moteur GPU, `maps` contient les cartes déjà rendues avec le style de masque (src/map/mask-style.ts). */
+  mask?: MaskKind;
 };
 
 /** Dessine l'affiche entière dans ctx (W × H px) : cartes, textes, ornements, papier. Renvoie la géométrie du gabarit. */
 export function composeInto(ctx: Ctx, input: ComposeInput): Geom {
-  const {doc, W, H, maps, osm, engine} = input;
-  const mapFn=(c: Ctx, rect: Rect, view: MapView, i: number)=> engine==='maplibre'
-    ? c.drawImage(maps[i] as CanvasImageSource,rect.x,rect.y,rect.w,rect.h)
-    : drawVectors(c,rect,osm!,view);
+  const {doc, W, H, maps, osm, engine, mask} = input;
+  const mapFn=(c: Ctx, rect: Rect, view: MapView, i: number)=>{
+    if(mask==='foil') return;   // la dorure ne porte que sur l'encre : la carte reste noire
+    if(engine==='maplibre') c.drawImage(maps[i] as CanvasImageSource,rect.x,rect.y,rect.w,rect.h);
+    else drawVectors(c,rect,osm!,view,mask);
+  };
+  if(mask){   // même chemin de composition, contexte « masque » : tout ce qui n'est pas marqué est noir (src/render/mask.ts)
+    const mctx=maskedCtx(ctx);
+    // la carte se dessine sur le contexte réel (blanc sur le noir de la terre), dans la découpe posée sur le contexte masqué
+    const mm=(_c: Ctx, rect: Rect, view: MapView, i: number)=>mapFn(ctx,rect,view,i);
+    return withScene({doc, ui: {...input.ui, engine}}, ()=>{
+      setMaskKind(mask);
+      try{ const g=drawPoster(mctx,W,H,'all',mm); paintQrAfterPaper(mctx,g,W,H); return g; }
+      finally{ setMaskKind(null); }
+    });
+  }
   return withScene({doc, ui: {...input.ui, engine}}, ()=>{
     const g=drawPoster(ctx,W,H,'all',mapFn);
     applyTexture(ctx,W,H);

@@ -11,10 +11,11 @@ const BUDGET: Record<string, number> = {ouverture: 3000, reglage: 400, 'export-a
   'variantes-grille': 2500, 'variantes-premiere': 500, 'serie-vignettes': 3000,   // grille et série : budgets du 30/11/2026 (#135)
   'decrire-adoption': 400,   // « Décrire en mots » : réponse collée appliquée en 0,4 s au plus sur l'Appareil S2x (#142, porte 4)
   'qr-visible': 400,
-  'onde-prete': 2000};   // onde sonore : fichier MP3 de 3 min choisi → onde dessinée sur l'aperçu, 2 s au plus sur l'Appareil S2x (#167, D13)   // code QR : visible sur l'aperçu 0,4 s au plus après la saisie qui le rend valide, module déjà chargé (#141, #149)
+  'onde-prete': 2000,   // onde sonore : fichier MP3 de 3 min choisi → onde dessinée sur l'aperçu, 2 s au plus sur l'Appareil S2x (#167, D13)
+  'video-prete': 15000};   // vidéo en boucle : du clic au fichier MP4, 15 s au plus sur l'Appareil S2x (#169, D16) ; code QR : voir 'qr-visible' (#141, #149)
 const LABEL: Record<string, string> = {ouverture: 'Ouverture jusqu\'à l\'aperçu', reglage: 'Réglage visible', 'export-a4': 'Export A4',
   'export-10x15': 'Export 10 × 15', 'export-a3': 'Export A3', 'export-50x70': 'Export 50 × 70', geste: 'Geste sur la carte',
-  'variantes-grille': 'Variantes, grille de 9 vignettes', 'variantes-premiere': 'Variantes, première vignette', 'serie-vignettes': 'Série de 6 vignettes', 'decrire-adoption': 'Décrire en mots, proposition adoptée', 'qr-visible': 'Code QR visible après la saisie', 'onde-prete': 'Onde prête après le choix du fichier'};
+  'variantes-grille': 'Variantes, grille de 9 vignettes', 'variantes-premiere': 'Variantes, première vignette', 'serie-vignettes': 'Série de 6 vignettes', 'decrire-adoption': 'Décrire en mots, proposition adoptée', 'qr-visible': 'Code QR visible après la saisie', 'onde-prete': 'Onde prête après le choix du fichier', 'video-prete': 'Vidéo prête après le clic'};
 const log: PerfMeasure[] = [], pending = new Map<string, {t0: number, waitFor: string}>();
 let opened = false;
 const now = () => performance.now();

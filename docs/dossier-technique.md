@@ -170,6 +170,8 @@ Source unique : le schéma Valibot `PosterDocSchema` (`src/core/doc/schema.ts`, 
 * **Migrations** (`src/core/doc/migrations/`) : `MIGRATIONS[n]` passe de la version n à n + 1 (0 : état nu d'avant l'enveloppe ; 1 : v1 → v2 avec tables de correspondance exhaustives). **Ajouter un champ** avec sa valeur par défaut n'exige pas de migration ; **renommer, déplacer ou changer une valeur enregistrée** en exige une.
 * **Moteur cartographique** : état de session (`ui.engine`), jamais dans le document.
 
+**Lot 3 de l'Horizon 5 (#169) : aucun champ nouveau, aucune migration (D6).** La lumière, le Présentoir et la vidéo se déduisent du document existant : les masques et la variante nuit sont **dérivés** (`nightDoc`, `src/render/night.ts`, copie dont seules les couleurs changent), jamais enregistrés. Le **lien Présentoir** réutilise le lien `#a=` tel quel : `#view=gift&a=<données>` (paramètres dans n'importe quel ordre, `giftData` / `giftUrl`, `src/features/share.ts`) ; `a` passe par `decodeShare` puis `parseDoc`, comme pour tout lien (limites de taille, flux de décompression borné). `view=gift` ne change que l'affichage.
+
 ### 4.2. Séries
 
 `src/core/doc/series.ts` : `Series = {id, name, shared: {kind, style, output, mix}, items: [{id, places, texts, illustration?, qr?}], order}`. `posterOf(series, itemId)` recompose une affiche ; `splitPoster` répartit l'affiche ouverte entre style commun et affiche. 12 affiches par Série, 20 Séries au plus. Export de la Série en ZIP (`src/core/zip.ts`, `src/features/series-export.ts`).
@@ -320,6 +322,25 @@ Une recette est un sous-ensemble de ce qu'une Série partage (§ 4.2) : `{kind, 
 **Barres jamais plus fines que 0,3 mm** (`waveCount`, `src/core/wave-geom.ts`) : le nombre de barres tracées est réduit au plus grand choix permis qui tient ; le panneau l'annonce. Aucune migration (D6) : champ avec valeurs par défaut ; l'onde est propre à chaque affiche (Série : conservée par affiche, jamais partagée ; absente des recettes). **Pas de bibliothèque** (D7) : Douglas-Peucker, Catmull-Rom centripète et réduction RMS sont courts (≈ 60 lignes chacun), testés sur signaux synthétiques (`tests/node/wave.test.ts`) ; une dépendance de plus pèserait davantage au démarrage et ne ferait rien de plus.
 **Performance** : « Onde prête » (`onde-prete`) ≤ 2 s sur l'Appareil S2x pour un MP3 de 3 min (§ 12.1).
 
+### 5.13. Masques d'effet, lumière et vidéo en boucle (#169, D14 à D16)
+
+**Masques (bloc A, socle de la lumière).** `composeInto` reçoit un **mode `mask`** (`'foil' | 'water' | 'lights'`, `src/render/compose.ts`) : **même chemin de composition**, donc mêmes emprises au pixel près (E3) ; il n'existe aucune copie de `composeInto`. Le mode passe le contexte dans `maskedCtx` (`src/render/mask.ts`, un `Proxy`) : tout `fillStyle` / `strokeStyle` est ramené à noir **sauf** la sentinelle `MASK_ON` que `paint()` (`src/render/poster-paint.ts`) renvoie à la place du dégradé doré ; `drawImage` est ignoré, donc papier (le papier n'est pas appliqué), texture, illustrations et images n'entrent pas dans le masque. Limite : les éléments dessinés d'abord sur un canevas intermédiaire puis posés par `drawImage` (veine du gabarit Lettres) n'entrent pas dans la dorure ; ils sont couverts par les références.
+
+| Masque | Ce qui est blanc | Moteur Fichier | Moteur GPU |
+| :--- | :--- | :--- | :--- |
+| Dorure (`foil`) | encre au dégradé doré : textes, filets, repères ; noir si le réglage « Dorure » est absent | `paint()` | `paint()` (la carte reste noire) |
+| Eau (`water`) | surfaces et cours d'eau | `drawVectors(…, 'water')` : mêmes tracés que l'affiche | style MapLibre de masque (`src/render/mask-style.ts`, pur : couches `water` et `waterway` en blanc, fond noir, motifs retirés) |
+| Lumières de la ville (`lights`) | bâtiments et rues | idem, `'lights'` | idem : `building` et `road-*` |
+| Jour et nuit | deux rendus : le thème et sa variante nuit (`nightColors` : fond sombre teinté du papier, rues claires `#E2E8F0`, repère et filets conservés s'ils se voient ; un thème sombre reste tel quel) | `composeInto` sur `nightDoc` | cartes rendues avec les couleurs de la nuit (`buildStyle(…, colors)`) |
+
+`renderMaplibreOffscreen(w, h, view, {mask, colors})` rend la carte avec le style demandé ; même file d'attente GPU que l'export. **Oracle** : `tests/browser/masks.test.ts` (noir et blanc, aucune couleur, emprise identique, dorure là où l'affiche a de l'encre, eau = couleur d'eau de l'affiche, lumières distinctes de l'eau, aucune image dans le masque d'une illustration) ; références pixel par gabarit doré et par effet dans `tests/browser/refs-masks/`, **à produire dans l'image Docker de la CI** (`npm run test:refs:docker`) puis à relire dans la pull request. **Calque de dorure à chaud** (PNG ou PDF noir et blanc) : **non livré** (question ouverte de la revue non tranchée en sa faveur).
+
+**Lumière à l'écran (bloc B, palier WebGL retenu à la maquette #168).** `src/view/light-layers.ts` rend, à la taille de l'écran (1 500 px de haut au plus, densité 2 au plus), l'affiche, sa variante nuit et les masques demandés, et en tire `packMasks` (R dorure, G eau, B lumières : une texture). `src/view/light-gl.ts` : un quad, quatre textures (affiche, nuit, masques, hauteur du papier : R relief, G phase de scintillement, tuile de 256 px à graine fixe), éclairage Blinn-Phong sur la normale tirée du relief du papier ; la dorure ne reflète que dans son masque, l'eau déforme l'image et reflète dans le sien, les lumières de la ville scintillent (plus vives la nuit), le jour et la nuit se fondent par un curseur. **Cumul libre** : un interrupteur par effet (la maquette valide « tous combinés » à 60 i/s sur l'Appareil S2x). **Repli palier 1** (`src/view/light-css.ts`) si WebGL manque, si le contexte est perdu (`webglcontextlost`) ou avec `?lumiere=css` : l'affiche, la nuit en fondu d'opacité, un reflet `radial-gradient` en `mix-blend-mode` limité au masque par `mask-image` (masques convertis en alpha), le grain du papier en `overlay`. **Commandes** (`src/view/light-input.ts`, calcul pur `posFromTilt` dans `src/core/light.ts`) : pointeur sur ordinateur ; `DeviceOrientationEvent` sur téléphone (iPhone : `requestPermission()` dans le geste du bouton « Activer l'effet de lumière », HTTPS exigé par Safari ; recalibrage) ; glisser le doigt sans autorisation. **`prefers-reduced-motion`** : image fixe (lumière à sa position de repos, aucune boucle d'animation, aucun capteur). La fenêtre « Lumière sur l'affiche » (`#btn-light`, étape L'objet › Aperçu) et le Présentoir partagent `mountStage` / `lightControls` (`src/view/light-stage.ts`) ; le tout est un morceau `import()` précaché. La mesure de fluidité réutilise le budget « geste » (`perf.watchFrames`, 95e centile ≤ 20 ms).
+
+**Présentoir (bloc C, D15, E14).** `#view=gift&a=…` : `boot()` (`src/app/main.ts`) **remplace** le démarrage de l'atelier par `runGift` (`src/features/gift.ts`, morceau à la demande) : ni `loadStorage`, ni interface, ni enregistrement, donc **aucune lecture ni écriture d'IndexedDB** ; l'atelier (`#app`) est `inert`. Écran « Une affiche vous attend », bouton **« Découvrir »** qui annonce le chargement de la carte depuis OpenFreeMap et **vaut accord réseau** (`acceptConsent`) ; avant ce clic, aucune requête. Bouton discret « Ouvrir dans l'atelier » (geste du destinataire : le lien repart en `#a=` et l'atelier démarre). Seules les affiches de carte sont offertes (illustrations et moteur Fichier : écran explicatif). Le lien ne déclenche ni export ni téléchargement. Test e2e (`tests/e2e/31-lumiere-presentoir-video.spec.ts`) : navigateur neuf, aucune base IndexedDB, aucun téléchargement, aucune connexion avant « Découvrir ».
+
+**Vidéo en boucle (bloc D, D16).** MP4 H.264 **seulement** (aucun WebM). `src/features/video-loop.ts` : composition de l'affiche par le chemin de l'export (illustration comprise), rendu des images en WebGL hors écran (`src/view/video-gl.ts`), **WebCodecs `VideoEncoder`** (profil Main niveau 4.0, `avc1.4d0028`, 3 Mbit/s, 30 i/s, une image clé par seconde) dans un conteneur MP4 par **mp4-muxer 5.2.2 (MIT)**, images calculées une à une, plus vite que le temps réel. Repli **`MediaRecorder` en MP4** (temps réel, 4 s) ; sinon la raison est affichée et l'image fixe proposée. Contenu : un rayon de lumière balaie l'affiche en 4 s avec une inclinaison 3D de ±6° ; **boucle sans couture** (`loopParams`, `src/core/light.ts`) : tout est périodique, le rayon entre et sort hors cadre, l'image 0 et l'image N sont identiques ; fond mur clair, mur sombre ou papier kraft ; 1080 × 1350 (4:5) et 1080 × 1920 (story). **Choix de la bibliothèque (D7)** : mp4-muxer (MIT, même licence que l'application, `lib/LICENSE-mp4-muxer.txt`) contre Mediabunny (MPL-2.0, maintenue) : mp4-muxer est figée (`npm` la déclare « supersedée par Mediabunny »), mais minuscule, d'API stable pour l'usage (H.264 seul) et sans obligation de licence ; **poids mesuré** : morceau de la vidéo (muxer, encodeur, rendu) **38 Ko bruts, 12,5 Ko compressés**, hors démarrage. Migration vers Mediabunny possible sans changer le format. Aucun domaine de plus dans `connect-src` ; tout est calculé sur l'appareil.
+
 ## 6. Moteurs cartographiques
 
 | Moteur | Source | Atouts | Limites |
@@ -356,6 +377,10 @@ Une recette est un sous-ensemble de ce qu'une Série partage (§ 4.2) : `{kind, 
 4. **Worker** (`src/render/worker.ts`, si Worker module et `OffscreenCanvas` disponibles) : composition, papier, encodage ; sinon le même code sur la page.
 5. **PNG** avec chunk `pHYs` (résolution réelle) ; **PDF** écrit sans bibliothèque (`pdfFromJpeg` : une page à la taille d'impression, image JPEG 0,95, `MediaBox` et `TrimBox`, titre UTF-16).
 6. Téléchargement, partage natif sur mobile, ou appui long sur l'aperçu du résultat. Noms : `affiche-<type>-<ville>[-<format>]-<dpi>dpi.<ext>`.
+
+### 7.2 bis. Vidéo en boucle (#169, D16)
+
+La vidéo part de la composition de l'export (§ 5.13) : toute affiche, illustration comprise, y compris les affiches d'une Série. **Budget « Vidéo prête »** (`video-prete`, `src/core/perf.ts`) : du clic au fichier MP4, ≤ 15 s sur l'Appareil S2x (carte de la procédure d'essais, relevé à la main : le codeur du téléphone ne se rejoue pas sans geste). Fichier : `affiche-<ville>-boucle-4x5.mp4` ou `-story.mp4`, environ 1,5 Mo ; téléchargement ou partage natif (`navigator.share` avec fichier). Relevé en intégration (Chromium, rendu logiciel) : 5,9 s pour 1080 × 1350, 1,4 Mo.
 
 ### 7.3. Zone de sécurité
 
@@ -415,7 +440,8 @@ Tests : `tests/node/chrono.test.ts`, deux références (`tests/fixtures/chrono/`
 * **Comparer avant / après** : après un changement comparable (thème, ambiance, papier, effet…), maintenir montre l'état d'avant sans rien enregistrer.
 * **Accessibilité** : `<dialog>` modales (focus retenu et rendu), motif ARIA des onglets et de la palette (`combobox` + `listbox`), `aria-pressed` sur les choix, cibles de 44 px, garde contre le réglage accidentel d'un curseur au défilement, taille de l'interface 87,5 à 137,5 % (`rem`), champs ≥ 16 px sous 900 px (pas de zoom iOS), `prefers-reduced-motion`.
 * **Contrastes** (WCAG 2.2, 1.4.3 et 1.4.11) : texte ≥ 4,5:1, composants ≥ 3:1, états inactifs tenus à 3:1. Couleurs uniquement par les variables de `:root` (`css/parts/01-base.css`).
-* **Feuille de style par composant** (#132) : `css/app.css` ne contient que des `@import` vers `css/parts/NN-<composant>.css` (22 feuilles : base, coque, onglets, barre d'actions, voyant d'état, composants communs, scène, fenêtres, étapes, réglages de l'affiche, type d'affiche, illustration, Lecture et Modification, aperçu seul, Variantes, Décrire en mots, Express, Séries, export, À propos, Mes affiches, utilitaires). `scripts/build.mjs` les assemble avec esbuild, dans l'ordre, en une seule feuille minifiée : une requête, un fichier précaché par `sw.js`. **L'ordre des feuilles porte la cascade** (à spécificité égale, la règle la plus basse l'emporte) : déplacer une règle ou une feuille se prouve par les 28 captures du panneau identiques (parcours 16).
+* **Feuille de style par composant** (#132) : `css/app.css` ne contient que des `@import` vers `css/parts/NN-<composant>.css` (23 feuilles : base, coque, onglets, barre d'actions, voyant d'état, composants communs, scène, fenêtres, étapes, réglages de l'affiche, type d'affiche, illustration, Lecture et Modification, aperçu seul, Variantes, Décrire en mots, Express, Séries, export, À propos, Mes affiches, utilitaires). `scripts/build.mjs` les assemble avec esbuild, dans l'ordre, en une seule feuille minifiée : une requête, un fichier précaché par `sw.js`. **L'ordre des feuilles porte la cascade** (à spécificité égale, la règle la plus basse l'emporte) : déplacer une règle ou une feuille se prouve par les 28 captures du panneau identiques (parcours 16).
+* **Lumière, Présentoir et vidéo** (#169) : étape L'objet › Aperçu, bouton « Lumière sur l'affiche » (`<dialog>` plein écran : l'affiche sur un mur clair, sombre ou kraft, un interrupteur par effet, curseur jour–nuit, bouton « Activer l'effet de lumière » sur téléphone) ; section « Vidéo en boucle » (`src/ui/video-panel.tsx` : format, fond, « Créer la vidéo », lecture, téléchargement, partage) ; « Copier le lien Présentoir » (Plus de réglages › partage). Aucune violation axe-core « serious » ou « critical » (tests/e2e/31). La vue au mur par canevas (« Voir l'affiche au mur ») n'est pas éclairée : la fenêtre Lumière en tient lieu.
 * **Composants** communs (`src/ui/components/`) : `Section`, `MoreSettings`, `Slider`, `ChoiceGrid`, `ColorField`, `Toggle`, `Segmented`.
 
 ---
@@ -426,8 +452,8 @@ Tests : `tests/node/chrono.test.ts`, deux références (`tests/fixtures/chrono/`
 * **Nominatim** (`src/services/geocoder.ts`) : à la validation seulement (jamais à la frappe), une requête par seconde au plus, la plus récente annule la précédente, délai de 10 s, 429/403 → 60 s sans requête, 5xx → une relance, cache de 50 requêtes, réponses validées et insérées par `textContent`.
 * **Wikipédia** (`src/services/wikipedia.ts`) : option désactivée par défaut, accord requis ; seules les coordonnées arrondies à 4 décimales et le rayon sont transmis (`credentials: 'omit'`, `no-referrer`) ; cache de 30 requêtes.
 * **CSP** (balise meta de `index.html`) :
-  `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://tiles.openfreemap.org https://nominatim.openstreetmap.org https://fr.wikipedia.org; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'`.
-  Tout nouveau service s'ajoute à `connect-src` **et** passe par `needConsent()`.
+  `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://tiles.openfreemap.org https://nominatim.openstreetmap.org https://fr.wikipedia.org; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'`.
+  Tout nouveau service s'ajoute à `connect-src` **et** passe par `needConsent()`. `media-src 'self' blob:` (#169) ne sert qu'à lire la vidéo calculée sur l'appareil ; `connect-src` est inchangé (la vidéo n'ajoute aucun domaine). **Présentoir** : « Découvrir » vaut accord réseau et enregistre `cms:consent` comme la demande ordinaire ; le chemin du lien ne touche pas à IndexedDB (§ 5.13).
 * **Entrées externes** : lien, fichier, stockage et réponses d'IA lus comme des données hostiles (§ 4.4, § 8.3) ; éléments créés par `h()` sans `innerHTML`.
 * **Mesures** : en mémoire et sur l'appareil seulement ; rien n'est envoyé.
 
@@ -489,6 +515,7 @@ Appareil de référence unique : **Appareil S2x** (412 × 892, densité 3,5, Chr
 | Série (`serie-vignettes`) | 6 vignettes | 3 s |
 | Décrire en mots (`decrire-adoption`) | « Adopter » → premier aperçu redessiné (ou carte GPU au repos) | 0,4 s |
 | Code QR visible (`qr-visible`) | saisie qui rend le lien ou le message valide → code dessiné sur l'aperçu, module déjà chargé | 0,4 s |
+| Vidéo prête (`video-prete`) | clic sur « Créer la vidéo » → fichier MP4 prêt (4 s, 30 i/s, 1080 × 1350) | 15 s |
 | Onde prête (`onde-prete`) | fichier MP3 de 3 min choisi → décodage, extrait, barres, onde dessinée sur l'aperçu (rejoué sur un signal de démonstration ; le décodage navigateur se relève à la main) | 2 s |
 
 ### 12.2. Poids
@@ -497,12 +524,13 @@ Vérifiés à chaque build par `tests/node/site.test.ts` ; un relèvement se jus
 
 | Élément | Plafond | Mesure au 01/12/2026 |
 | :--- | :--- | :--- |
-| Démarrage compressé (page + script de démarrage et morceaux statiques + feuille) | 250 Ko (200 jusqu'à la 2.3.0) | 197,3 Ko au 02/12/2026 (187,8 à la 2.3.0) |
-| Page + script + feuille, bruts | 700 Ko (600 jusqu'à la 2.3.0) | 537,0 Ko (515,8 à la 2.3.0) |
-| Feuille de style minifiée | 46 Ko bruts, 10 Ko compressés (41 et 9 jusqu'à la 2.3.0, #166) | 45,5 Ko bruts, 9,8 Ko compressés |
+| Démarrage compressé (page + script de démarrage et morceaux statiques + feuille) | 250 Ko (200 jusqu'à la 2.3.0) | 210,5 Ko (207,0 à l'alpha 2 ; 187,8 à la 2.3.0) : le lot 3 ne coûte au démarrage que 3,5 Ko (feuille, coque du lien Présentoir, boutons) |
+| Page + script + feuille, bruts | 700 Ko (600 jusqu'à la 2.3.0) | 568,7 Ko (560,5 à l'alpha 2 ; 515,8 à la 2.3.0) |
+| Feuille de style minifiée | 49 Ko bruts, 11 Ko compressés (46 et 10 jusqu'à l'alpha 2 ; 41 et 9 jusqu'à la 2.3.0) : fenêtre Lumière, repli CSS et Présentoir (#169) | 48,2 Ko bruts, 10,4 Ko compressés |
 | Palette de commandes (morceau `import()`) | 6 Ko compressés | 2,6 Ko |
-| `index.html` | 20 Ko bruts, 6 Ko compressés | coquille seulement |
-| Site entier | 3 000 Ko (2 680 jusqu'à la 2.3.0) | 2 721 Ko (2 676 à la 2.3.0) |
+| `index.html` | 20 Ko bruts, 6 Ko compressés | coquille seulement ; `media-src 'self' blob:` ajouté à la CSP (#169) |
+| Morceau de la vidéo en boucle (`import()` : encodeur, rendu, mp4-muxer) | hors démarrage | 38 Ko bruts, 12,5 Ko compressés (#169) |
+| Site entier | 3 000 Ko (2 680 jusqu'à la 2.3.0) | 2 851 Ko (2 721 à l'alpha 2 ; 2 676 à la 2.3.0) |
 
 ---
 
@@ -550,7 +578,7 @@ Toute la partie test — pyramide, oracles (références d'image, oracle de mise
 
 | Limite | Suivi |
 | :--- | :--- |
-| Feuille de style unique, à 0,5 Ko de son plafond (46 Ko) après le lot 1 de l'Horizon 5 ; un découpage par morceau à la demande demanderait une feuille par morceau (la CSP interdit les styles en ligne) | #132, #166 |
+| Feuille de style unique, à 1 Ko de son plafond (49 Ko) après le lot 3 de l'Horizon 5 (fenêtre Lumière, repli CSS, Présentoir) ; un découpage par morceau à la demande demanderait une feuille par morceau (la CSP interdit les styles en ligne) | #132, #166 |
 | Clavier virtuel non émulé par Playwright : barre d'écriture au-dessus du clavier, rotation et passage ‹ › vérifiés par le parcours guidé sur l'Appareil S2x et un iPhone (stratégie de test § 9) | #166 |
 | Guides magnétiques : textes des affiches illustrées et code QR ; l'onde sonore s'y ajoute (lot 2) ; le repère se pose d'un toucher et ne se glisse pas | #166, #167 |
 | Trait de côte marin non tracé par le moteur Fichier | #8 (P3) |
@@ -558,7 +586,10 @@ Toute la partie test — pyramide, oracles (références d'image, oracle de mise
 | Données du moteur Fichier non conservées d'une session à l'autre | #10 (P3) |
 | Images HEIC non acceptées | #47 (P3) |
 | Moteur Overpass retiré | #24 (P3), [proposition](evolution-overpass.md) |
-| Dorure : illusion à l'impression, pas de calque séparé pour la dorure à chaud | — |
+| Dorure : illusion à l'impression, pas de calque séparé pour la dorure à chaud (le masque de dorure existe, § 5.13 ; le calque PNG ou PDF noir et blanc n'est pas livré, question ouverte de la revue) | #169 |
+| Lumière : références pixel des masques à produire dans l'image Docker de la CI ; mesures 60 i/s et « Vidéo prête » ≤ 15 s sur l'Appareil S2x, et lecture du Présentoir et de la vidéo sur un iPhone et un Android réels (iMessage, WhatsApp), à relever à la main avant la fusion | #169 |
+| mp4-muxer est figée (successeur : Mediabunny, MPL-2.0) ; la vidéo exige WebCodecs H.264 ou `MediaRecorder` MP4, sinon l'image fixe est proposée | #169 |
+| Lumière : un thème sombre garde sa variante nuit à l'identique (seuls les effets s'allument) ; les éléments passés par un canevas intermédiaire (veine du gabarit Lettres) n'entrent pas dans le masque de dorure | #169 |
 | Fond perdu de 3 mm non proposé pour le 10 × 15 | — |
 
 ---

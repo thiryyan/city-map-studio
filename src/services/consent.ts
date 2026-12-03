@@ -16,8 +16,10 @@ function needConsent(next?: () => void){
 }
 /** Accord donné (bouton de la demande) : enregistré ; renvoie l'action en attente (needConsent), à exécuter par
  *  l'interface après le chargement de la carte (src/ui/consent.ts) */
+/** Accord enregistré, sans fenêtre : le bouton « Découvrir » du Présentoir vaut accord réseau (#169, D15, E14) */
+function acceptConsent(){ consent = true; try { localStorage.setItem(CONSENT_KEY, '1'); } catch (e) {} }
 function grantConsent(): (() => void) | null {
-  consent = true; try { localStorage.setItem(CONSENT_KEY, '1'); } catch (e) {}
+  acceptConsent();
   closeDialog('consent');
   updateConsentInfo();
   const next = consentNext; consentNext = null; return next;
@@ -33,4 +35,4 @@ function updateConsentInfo(){
   consentOn.value = consent;   // la ligne d'état est un composant (src/ui/about.tsx)
 }
 
-export {consent, grantConsent, needConsent, refuseConsent, updateConsentInfo, withdrawConsent};
+export {acceptConsent, consent, grantConsent, needConsent, refuseConsent, updateConsentInfo, withdrawConsent};

@@ -13,6 +13,7 @@ type LL = {lat: number; lon: number};
 export type {Extent, Feature, OsmData} from '../core/osm-types.js';
 import type {Extent, Feature, OsmData} from '../core/osm-types.js';
 import {perf} from '../core/perf.js';
+import {maskStyle, type MapMask} from '../render/mask-style.js';
 import {maplibre} from './maplibre-loader.js';
 import {needConsent} from '../services/consent.js';
 import {type MlMap, mlFailMsg, mlLib, mlMap, osmData, setMlSource, setMlFailMsg, setMlLib, setMlMap} from './map-state.js';
@@ -125,8 +126,8 @@ function focusPolygon(view: MapView){
  *  live : carte interactive ({off : zoom de la carte − zoom de l'affiche}). Avec live, les épaisseurs suivent le zoom de la carte
  *  par des expressions (interpolation exponentielle de base √2 entre les paliers 12 et 16 = zoomFactor, borné entre 0,5 et 2,
  *  exact pour toute épaisseur affine en k) : les gestes ne reconstruisent plus le style. Sans live, valeurs figées (exports). */
-function buildStyle(k: number, scale=k/(doc.style.stroke*zoomFactor(doc.places.zoom)), pr=window.devicePixelRatio||1, view: MapView=doc.places, live: {off: number} | null=null){
-  const c=doc.style.colors, L: Json[]=[], fx=doc.style.effects||{}, kz=k/zoomFactor(view.zoom);
+function buildStyle(k: number, scale=k/(doc.style.stroke*zoomFactor(doc.places.zoom)), pr=window.devicePixelRatio||1, view: MapView=doc.places, live: {off: number} | null=null, colors?: typeof doc.style.colors){
+  const c=colors||doc.style.colors, L: Json[]=[], fx=doc.style.effects||{}, kz=k/zoomFactor(view.zoom);
   /** Valeur dépendant de l'épaisseur K : f(K) figée, ou expression de zoom */
   const Z=(f: (K: number)=>Json): Json=>live ? ['interpolate',['exponential',Math.SQRT2],['zoom'],12+live.off,f(kz*0.5),16+live.off,f(kz*2)] : f(k);
   const ZA=(f: (K: number)=>Json)=>live ? Z(K=>['literal',f(K)]) : f(k);   // tableau de nombres (line-translate) : littéral dans une expression
@@ -277,7 +278,10 @@ const gpuQueue=(()=>{ let tail: Promise<unknown>=Promise.resolve(); return <T,>(
 const SNAP_TIMEOUT=45000;
 /** Une carte MapLibre hors écran (cssW × cssH px CSS, densité pr) ; draw(canevas WebGL) est appelé une fois la carte prête.
  *  Échec immédiat si le contexte WebGL est perdu ou si le rendu échoue ; au bout de SNAP_TIMEOUT, la carte est livrée telle quelle (warn). */
-function mlSnapshot(cssW: number,cssH: number,pr: number,center: LatLon,view: MapView,draw: (cv: HTMLCanvasElement, map: Json)=>void){
+type SnapOpts={mask?: MapMask; colors?: typeof doc.style.colors};
+/** Style d'un rendu hors écran : celui de l'affiche, ou son masque d'effet (eau, lumières, #169), ou ses couleurs de nuit */
+const snapStyle=(pr: number,view: MapView,o?: SnapOpts)=>{ const st=buildStyle(doc.style.stroke*zoomFactor(view.zoom),1,pr,view,null,o?.colors); return o?.mask ? maskStyle(st as never,o.mask) : st; };
+function mlSnapshot(cssW: number,cssH: number,pr: number,center: LatLon,view: MapView,draw: (cv: HTMLCanvasElement, map: Json)=>void,opts?: SnapOpts){
   return gpuQueue(()=>new Promise<boolean>((resolve,reject)=>{
     const rkey=`${cssW}x${cssH}@${pr}`;
     let div: HTMLElement | null=null, map: Json=null, done=false, timer=0;
@@ -291,7 +295,7 @@ function mlSnapshot(cssW: number,cssH: number,pr: number,center: LatLon,view: Ma
       map=reuse.map; div=reuse.div; reuseStats.reused++;
       try{
         map.once('idle',()=>finish(false));
-        map.setStyle(buildStyle(doc.style.stroke*zoomFactor(view.zoom),1,pr,view));
+        map.setStyle(snapStyle(pr,view,opts));
         map.jumpTo({center:[center.lon,center.lat],zoom:view.zoom}); map.triggerRepaint();
       }catch(e){ fail(e); return; }
       timer=setTimeout(()=>finish(true),SNAP_TIMEOUT);
@@ -303,7 +307,7 @@ function mlSnapshot(cssW: number,cssH: number,pr: number,center: LatLon,view: Ma
     div.style.cssText=`position:fixed;left:-20000px;top:0;width:${cssW}px;height:${cssH}px;pointer-events:none`;
     document.body.appendChild(div);
     try{
-      map=new maplibre.lib!.Map({container:div,style:buildStyle(doc.style.stroke*zoomFactor(view.zoom),1,pr,view),center:[center.lon,center.lat],zoom:view.zoom,
+      map=new maplibre.lib!.Map({container:div,style:snapStyle(pr,view,opts),center:[center.lon,center.lat],zoom:view.zoom,
         pixelRatio:pr,interactive:false,preserveDrawingBuffer:true,fadeDuration:0,attributionControl:false,renderWorldCopies:false,maxCanvasSize:[8192,8192]});
     }catch(e){ fail(e); return; }
     reuseStats.created++;
@@ -336,11 +340,11 @@ function mlReuse(on: boolean){
 async function mlQuery<T>(view: MapView, fn: (map: Json)=>T): Promise<T | undefined> {
   let out: T | undefined; await mlSnapshot(900,900,1,view.center,view,(_cv,map)=>{ out=fn(map); }); return out;
 }
-async function renderMaplibreOffscreen(wPx: number,hPx: number,view: MapView=doc.places){
+async function renderMaplibreOffscreen(wPx: number,hPx: number,view: MapView=doc.places,opts?: SnapOpts){
   const pr=wPx/REF_W, out=document.createElement('canvas'); out.width=wPx; out.height=hPx; const o=out.getContext('2d')!;
   const max=glMax(), B=Math.ceil(8*pr), nx=Math.ceil(wPx/(max-2*B-4*pr)), ny=Math.ceil(hPx/(max-2*B-4*pr));
   if(nx*ny===1){   // cas courant (A4) : une seule carte, étirée au pixel près
-    const warn=await mlSnapshot(REF_W,Math.round(REF_W*hPx/wPx),pr,view.center,view,c=>o.drawImage(c,0,0,wPx,hPx));
+    const warn=await mlSnapshot(REF_W,Math.round(REF_W*hPx/wPx),pr,view.center,view,c=>o.drawImage(c,0,0,wPx,hPx),opts);
     return {canvas:out,warn};
   }
   const ws=512*2**view.zoom, cx=mercX(view.center.lon,ws), cy=mercY(view.center.lat,ws);
@@ -354,7 +358,7 @@ async function renderMaplibreOffscreen(wPx: number,hPx: number,view: MapView=doc
       warn = await mlSnapshot(cw,ch,pr,center,view,c=>{
         o.save(); o.beginPath(); o.rect(x0,y0,x1-x0,y1-y0); o.clip();
         o.drawImage(c,0,0,c.width,c.height,mx-cw*pr/2,my-ch*pr/2,cw*pr,ch*pr); o.restore();
-      }) || warn;
+      },opts) || warn;
     }
   }catch(e){ out.width=out.height=0; throw e; }
   return {canvas:out,warn};

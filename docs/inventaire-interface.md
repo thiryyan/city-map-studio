@@ -252,7 +252,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 
 <!-- registre:début (npm run registre) -->
 
-176 entrées, dont 65 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
+179 entrées, dont 65 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
 
 #### L’histoire (31)
 
@@ -431,7 +431,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Papier Toile | L’allure › Réglages de l’allure › Thème | option | `#textures [data-v="canvas"]` |  | `look.texture.canvas` |
 | Papier Ancien | L’allure › Réglages de l’allure › Thème | option | `#textures [data-v="aged"]` |  | `look.texture.aged` |
 
-#### L’objet (10)
+#### L’objet (13)
 
 | Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -439,7 +439,10 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Exporter en PDF | L’objet › Exporter | commande | commande `export:pdf` |  | `object.export.pdf` |
 | Exporter en PNG | L’objet › Exporter | commande | commande `export:png` |  | `object.export.png` |
 | Voir l’affiche au mur | L’objet › Exporter | commande | `#btn-mockup` |  | `object.mockup` |
+| Lumière sur l’affiche | L’objet › Exporter | commande | `#btn-light` |  | `object.light` |
+| Créer la vidéo en boucle | L’objet › Exporter | commande | `#btn-video` |  | `object.video` |
 | Copier le lien de l’affiche | L’objet › Plus de réglages › Partager | commande | `#btn-share` |  | `object.share` |
+| Copier le lien Présentoir | L’objet › Plus de réglages › Partager | commande | `#btn-gift` |  | `object.gift` |
 | Afficher la zone de sécurité | L’objet › Exporter | case | `#safe-tog` |  | `object.safe` |
 | Télécharger l’affiche en cours (fichier) | L’objet › Plus de réglages › Fichiers | commande | `#btn-cfg-export` |  | `object.cfg` |
 | Ouvrir un fichier d’affiche | L’objet › Plus de réglages › Fichiers | accès | `#cfg-in` |  | `object.open` |

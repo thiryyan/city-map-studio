@@ -249,16 +249,16 @@ function drawTexture(){
 
 // ---------- Composition complète (export et aperçu au mur) ----------
 /** Prépare une composition : polices, ciel, cartes MapLibre rendues (une par lieu) ; le reste se dessine avec composeInto, sur la page ou dans le Worker */
-async function prepareCompose(W: number,H: number,step: (msg: string)=>void=()=>{}){
+async function prepareCompose(W: number,H: number,step: (msg: string)=>void=()=>{},withMaps=true){
   if(doc.qr.content) await ensureQr();   // code QR (#141)
   if(doc.wave.bars) await ensureWave();   // onde sonore (#167)
   step('Chargement des polices…'); await loadFonts(); const fontWarn=!fontsReady();
   const g=geom(doc,W,H); if(g.sky){ step('Chargement du ciel…'); await ensureSky(); }
   let warn=false; const imgs: HTMLCanvasElement[]=[];
-  if(ui.engine==='maplibre'){
+  if(ui.engine==='maplibre' && withMaps){
     step('Rendu vectoriel haute définition…');
     for(const [i,p] of g.places.entries()){ const r=await renderMaplibreOffscreen(Math.round(p.rect.w),Math.round(p.rect.h),p.view); imgs[i]=r.canvas; warn=warn||r.warn; }
-  } else step('Re-projection des vecteurs…');
+  } else if(ui.engine!=='maplibre') step('Re-projection des vecteurs…');
   return {imgs,warn,fontWarn};
 }
 /** Composition sur le fil principal (aperçu au mur, références) : canevas de la page */
