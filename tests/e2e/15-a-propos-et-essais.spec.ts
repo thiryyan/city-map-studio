@@ -39,7 +39,7 @@ test('procédure guidée : une carte par test, raccourci « Aller à… » qui f
   await dlg.locator('#fold-about-perf > summary').click();
   // Deux parties distinctes : essais automatiques (un bouton) et essais à la main (ouverture, geste) ; les autres cartes servent à recouper
   await expect(dlg.locator('#perf-h-auto')).toBeVisible(); await expect(dlg.locator('#btn-perf-run')).toBeVisible();
-  await expect(dlg.locator('#perf-manual .perf-card')).toHaveCount(2); await expect(dlg.locator('#perf-recoup .perf-card')).toHaveCount(7);
+  await expect(dlg.locator('#perf-manual .perf-card')).toHaveCount(2); await expect(dlg.locator('#perf-recoup .perf-card')).toHaveCount(8);
   await dlg.locator('#perf-recoup > summary').click(); await dlg.locator('#perf-card-variantes > summary').click();
   await expect(dlg.locator('#perf-card-variantes')).toContainText('≤ 2,5 s'); await expect(dlg.locator('#perf-card-variantes')).toContainText('à relever');
   await dlg.locator('#perf-card-variantes [data-go]').click();
@@ -79,9 +79,9 @@ test('« Lancer les essais » : confirmation, 3 passages sur affiches de démons
   await expect(dlg.locator('#perf-running')).toBeVisible(); await expect(dlg.locator('#btn-perf-cancel')).toBeVisible();
   await expect(dlg.locator('#perf-report')).toBeVisible({timeout: 200000});
   const rows = dlg.locator('#perf-report-rows > div');
-  await expect(rows).toHaveCount(9);
+  await expect(rows).toHaveCount(10);
   const text = await dlg.locator('#perf-report-rows').innerText();
-  for (const l of ['Variantes, grille de 9 vignettes', 'Variantes, première vignette', 'Série de 6 vignettes', 'Export A4', 'Export 10 × 15', 'Réglage visible', 'Geste sur la carte', 'Code QR visible après la saisie', 'Décrire en mots, proposition adoptée']) expect(text).toContain(l);
+  for (const l of ['Variantes, grille de 9 vignettes', 'Variantes, première vignette', 'Série de 6 vignettes', 'Export A4', 'Export 10 × 15', 'Réglage visible', 'Geste sur la carte', 'Code QR visible après la saisie', 'Onde prête après le choix du fichier', 'Décrire en mots, proposition adoptée']) expect(text).toContain(l);
   expect(text).toMatch(/médiane .* · pire .* \(3 passages\)/);
   expect(text, 'code QR et Décrire en mots rejoués, sans délai dépassé').not.toMatch(/interrompu|non joué|illisible|délai dépassé/);
   // L'affiche en cours est celle d'avant, à l'octet près, et rien n'a été enregistré à sa place

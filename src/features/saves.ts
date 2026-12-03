@@ -119,6 +119,7 @@ async function importConfigFile(file: File){
     if(file.size>F.bakMax) throw new Error('fichier trop volumineux');
     let o: any; try{ o=JSON.parse(await file.text()); }catch(e){ throw new Error('ce n\'est pas un fichier JSON'); }
     if(!o || typeof o!=='object' || Array.isArray(o)) throw new Error('contenu invalide');
+    if(o.format==='city-map-studio/style'){ await (await import('./recipes.js')).importRecipeFile(file,o); return; }   // recette de style (#167) : chargée à la demande
     // Sans illustration, les limites habituelles ; avec, des limites propres (images vérifiées une à une)
     const hasImg=!!o.images && typeof o.images==='object' && !Array.isArray(o.images);
     if(file.size>(o.format===BAK_FORMAT ? (hasImg?F.bakMax:BAK_MAX_BYTES) : (hasImg?F.cfgMax:CFG_MAX_BYTES))) throw new Error('fichier trop volumineux');

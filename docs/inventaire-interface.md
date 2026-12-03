@@ -252,9 +252,9 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 
 <!-- registre:début (npm run registre) -->
 
-175 entrées, dont 65 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
+176 entrées, dont 65 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
 
-#### L’histoire (30)
+#### L’histoire (31)
 
 | Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -285,6 +285,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Son et souvenir (code QR) | L’histoire › Son et souvenir | champ | `qr.content` |  | `story.sound` |
 | Légende du code QR | L’histoire › Son et souvenir | champ | `qr.caption` |  | `story.sound.caption` |
 | Taille du code QR | L’histoire › Son et souvenir | curseur | `qr.size` |  | `story.sound.size` |
+| Onde sonore (extrait d’un MP3) | L’histoire › Son et souvenir | accès | `#sound summary` |  | `story.wave` |
 | Format des coordonnées | L’histoire › Plus de réglages › Coordonnées | accès | `style.typography.coordFormat` |  | `story.coords.format` |
 | Légende du lieu 1 | L’histoire › Légendes des deux lieux | champ | `texts.label1` | layout:diptych | `story.label1` |
 | Légende du lieu 2 | L’histoire › Légendes des deux lieux | champ | `texts.label2` | layout:diptych | `story.label2` |

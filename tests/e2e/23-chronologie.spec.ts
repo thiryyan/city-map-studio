@@ -1,6 +1,6 @@
 // Parcours 23 (#152) : Chronologie. Jusqu'à six lieux datés, numérotés et reliés (droit ou en arc, plein ou pointillé) ; ordre modifiable ;
 // « Cadrer tous les lieux » en une étape annulable ; l'histoire « Notre parcours » active numérotation et liaison.
-import {expect, fold, openApp, tab, test, useFileEngine} from './support.js';
+import {state, expect, fold, openApp, tab, test, useFileEngine} from './support.js';
 
 const st = <T,>(page: import('@playwright/test').Page, expr: string) => page.evaluate(`(()=>{const st=__cms.doc; return ${expr}})()`) as Promise<T>;
 
@@ -108,5 +108,45 @@ test('Gabarit « Frise » : numéros sur la carte, frise des lieux, jamais propo
   // Un seul lieu : aucune frise, un conseil
   await page.getByRole('button', {name: 'Retirer le lieu 3'}).click(); await page.getByRole('button', {name: 'Retirer le lieu 2'}).click();
   await expect(page.locator('#frieze-hint')).toContainText('ajoutez au moins un deuxième lieu');
+  expect(pageErrors).toEqual([]);
+});
+
+test('Gabarit « Frise » : la frise se déplace en Modifier (choix « Frise »), reste dans l’affiche, Origine la remet', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
+  await page.evaluate(() => { const c = (window as any).__cms; for (let i = 1; i <= 2; i++) { c.addPlace(); c.placeAt(47.59 + i * 0.004, 1.34); } c.setLayout('frieze'); });
+  const shift = () => page.evaluate(() => (window as any).__cms.doc.style.friezeShift) as Promise<{x: number; y: number}>;
+  expect(await shift()).toEqual({x: 0, y: 0});
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Modifier/}).click();
+  const seg = page.locator('#intent-seg [data-v=frieze]'); await expect(seg).toBeVisible(); await seg.click();
+  const hit = page.locator('#hit-frieze'); await expect(hit).toBeVisible();
+  const b = (await hit.boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 - 60, {steps: 6}); await page.mouse.up();
+  await expect.poll(async () => (await shift()).y).toBeLessThan(0);
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 - 60); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2 + 40, b.y + b.height / 2 - 60, {steps: 5}); await page.mouse.up();
+  await expect.poll(async () => (await shift()).x, 'déplacement horizontal').toBeGreaterThan(0);
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y - 3000, {steps: 3}); await page.mouse.up();
+  expect((await shift()).y, 'rangée dans l’affiche').toBeGreaterThan(-0.5);
+  await hit.focus(); await page.keyboard.press('Home'); await expect.poll(shift).toEqual({x: 0, y: 0});
+  // Largeur réglable : la frise se resserre, puis se déplace à gauche comme à droite
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Terminer/}).click();
+  await tab(page, 'place');
+  await page.locator('#frieze-w').fill('50'); await expect.poll(() => state(page, 'st.style.friezeScale')).toBe(0.5);
+  expect(pageErrors).toEqual([]);
+});
+
+test('Modifier : un toucher sur la frise ouvre un menu (Régler, Déplacer, largeur, style) au lieu d’aller au panneau (#167)', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
+  await page.evaluate(() => { const c = (window as any).__cms; for (let i = 1; i <= 2; i++) { c.addPlace(); c.placeAt(47.59 + i * 0.004, 1.34); } c.setLayout('frieze'); });
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Modifier/}).click(); await page.waitForTimeout(600);
+  const at = await page.evaluate(() => { const e = (window as any).__cms.journal.find((x: any) => x.kind === 'legend'), cv = document.getElementById('cv-over') as HTMLCanvasElement, r = document.getElementById('poster')!.getBoundingClientRect();
+    return {x: r.left + (e.bbox.x1 + e.bbox.x2) / 2 * r.width / cv.width, y: r.top + (e.bbox.y1 + e.bbox.y2) / 2 * r.height / cv.height}; });
+  await page.mouse.click(at.x, at.y);
+  const menu = page.locator('#ctx-menu'); await expect(menu).toBeVisible();
+  await expect(page.locator('#intent-seg [data-v=map]')).toBeVisible();   // toujours en Modifier : le panneau ne s'est pas ouvert
+  const st = (e: string) => state(page, e);
+  await page.locator('#ctx-narrower').click(); await expect.poll(() => st('st.style.friezeScale')).toBe(0.9);
+  await page.locator('#ctx-style').click(); await expect.poll(() => st('st.style.friezeStyle')).toBe('dashed');
+  await page.locator('#ctx-move').click(); await expect(menu).toBeHidden();
+  await expect(page.locator('#intent-seg [data-v=frieze]')).toHaveAttribute('aria-checked', 'true');
   expect(pageErrors).toEqual([]);
 });

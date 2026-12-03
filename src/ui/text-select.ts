@@ -9,11 +9,15 @@ import {journalEntries} from '../core/journal.js';
 import {on} from '../core/events.js';
 import {doc, ui} from '../core/doc/state.js';
 import type {JournalEntry} from '../core/ui-state.js';
+import {setField} from './field.js';
+import {IS} from '../core/illustration-state.js';
+import {toast} from '../core/dom.js';
 
 /** Textes que la barre écrit : clé du journal (= champ texts.<clé>) → nom affiché et lu */
 export const TEXT_NAMES: Record<string, string> = {title: 'Titre', subtitle: 'Sous-titre', dedication: 'Dédicace', names: 'Noms', date: 'Date'};
 export const isText = (e: JournalEntry | null | undefined): e is JournalEntry => !!e && e.kind in TEXT_NAMES;
 
+let intents: typeof import('./edit-intent.js').editIntent | null = null;
 let selected: string | null = null, inspectFn: (e: JournalEntry) => boolean = () => false;
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
 
@@ -56,8 +60,28 @@ export function openWriter(k: string, anchored: boolean): void {
   (loading ??= import('./text-writer.js')).then(m => m.start(k, anchored));
 }
 
+/** Taille d'un texte : pas de 10 %, dans les bornes du réglage (60 à 150 %) */
+const SCALE_STEP = 10, SCALE_MIN = 60, SCALE_MAX = 150;
+function rescale(dir: number): void {
+  if (!selected) return;
+  const cur = (doc.style.typography.textScale as Record<string, number>)[selected] ?? 100, v = Math.max(SCALE_MIN, Math.min(SCALE_MAX, Math.round(cur / SCALE_STEP) * SCALE_STEP + dir * SCALE_STEP));
+  if (v !== cur) setField(`style.typography.textScale.${selected}`, v);
+}
 export function initTextSelect(inspect: (e: JournalEntry) => boolean): void {
   inspectFn = inspect;
+  // Allure du texte choisi (#167) : taille et position, sans passer par le panneau. Boutons créés ici (le balisage de la page tient son budget).
+  const bar = $('text-minibar'), add = (id: string, label: string, title: string, fn: () => void) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.id = id; b.textContent = label; b.title = title; b.setAttribute('aria-label', title); b.addEventListener('click', fn); bar.append(b);
+  };
+  add('btn-text-smaller', 'A−', 'Réduire la taille du texte', () => rescale(-1));
+  add('btn-text-bigger', 'A+', 'Agrandir la taille du texte', () => rescale(1));
+  void import('./edit-intent.js').then(m => { intents = m.editIntent; place(); });
+  add('btn-text-move', 'Position', 'Déplacer le texte', () => {
+    const k = selected, I = IS.hitInfo?.[k === 'title' ? 'title' : 'foot'];
+    if (intents?.available().includes('text') && I && !I.fixed) { selectText(null); intents.set('text'); toast('Glissez le texte pour le déplacer'); return; }
+    // Texte non déplaçable : il suit la mise en page du gabarit ; on propose de la changer
+    toast('Ce texte suit la mise en page du gabarit : il ne se déplace pas.', false, {label: 'Changer de gabarit', fn: () => { selectText(null); void import('./inspector.js').then(m => m.goToLayouts()); }});
+  });
   $('btn-write').addEventListener('click', e => { if (selected) openWriter(selected, (e as PointerEvent).pointerType === 'mouse' || matchMedia('(pointer: fine)').matches); });
   $('btn-tune').addEventListener('click', () => { const e = entry(selected); selectText(null); if (e) inspectFn(e); });
   journalEntries.subscribe(() => { if (selected) place(); });

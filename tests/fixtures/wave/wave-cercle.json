@@ -1,0 +1,13 @@
+{
+ "schemaVersion": 2,
+ "kind": "map",
+ "style": {
+  "layout": "medallion"
+ },
+ "wave": {
+  "bars": "IWkw34xjRSlz781oYIXhnmiaSMNYjswvnZIbs5-8yjQSisxvodSIQWekmkbORiw683raJcs250qcNPZe",
+  "n": 80,
+  "style": "circle",
+  "caption": "Notre chanson"
+ }
+}

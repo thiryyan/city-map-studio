@@ -1,6 +1,6 @@
 # City Map Studio — Stratégie de test et plan d'IVV
 
-> **Baseline** : version `2.3.0` (porte 5), état au 02/12/2026 : 756 tests Node (35 fichiers), 11 fichiers de tests en navigateur dont 65 affiches de référence (moteur Fichier, sans tolérance), 10 références du moteur GPU (tolérance bornée) et le décodage indépendant des codes QR, 77 tests Playwright (24 fichiers) dont 28 captures du panneau et l'audit axe-core, typage strict et garde-fous du site. Tout passe en CI en moins de 10 minutes.
+> **Baseline** : version `2.3.0` (porte 5), état au 02/12/2026 : 756 tests Node (35 fichiers), 11 fichiers de tests en navigateur dont 75 affiches de référence (moteur Fichier, sans tolérance), 10 références du moteur GPU (tolérance bornée) et le décodage indépendant des codes QR, 77 tests Playwright (24 fichiers) dont 28 captures du panneau et l'audit axe-core, typage strict et garde-fous du site. Tout passe en CI en moins de 10 minutes.
 > **Objet** : dire **comment l'application est vérifiée et validée**, ce qui est automatique, ce qui ne l'est pas encore et pourquoi, et **quel flux suivre avant, pendant et après chaque évolution**.
 > **Documents liés** : [dossier technique](dossier-technique.md) (ce qui est vérifié), [`CONTRIBUTING.md`](../CONTRIBUTING.md) (commandes et règles de code).
 
@@ -30,7 +30,7 @@ flowchart TB
   V["Validation sur appareil — porte (Appareil S2x, propriétaire)"]
   E["Bout en bout — Playwright sur dist/ : 23 parcours + CSP (77 tests)"]
   C["Captures du panneau — Playwright, tolérance nulle (28 images)"]
-  R["Rendu en navigateur — Vitest + Chromium : 65 références + 10 GPU, QR, composants"]
+  R["Rendu en navigateur — Vitest + Chromium : 75 références + 10 GPU, QR, composants"]
   N["Unitaire sous Node — Vitest : 756 tests, oracle de mise en page (1 134 cas)"]
   S["Statique — tsc strict, couches, poids, CSP, liste du service worker"]
   S --> N --> R --> C --> E --> V
@@ -82,7 +82,7 @@ Les nombres comptent les déclarations `test` ; `test.each` et l'oracle en déro
 
 | Fichier | Vérifie |
 | :--- | :--- |
-| `references.test.ts` | **65 affiches de référence**, une par chemin de code du rendu, composées par le chemin de l'export (petit côté 310 px) et comparées **sans tolérance** à `tests/browser/refs/*.png` ; documents d'entrée = documents v1 réels migrés (`tests/fixtures/docs-v1/`) et cas QR (`tests/fixtures/qr/`) |
+| `references.test.ts` | **75 affiches de référence**, une par chemin de code du rendu, composées par le chemin de l'export (petit côté 310 px) et comparées **sans tolérance** à `tests/browser/refs/*.png` ; documents d'entrée = documents v1 réels migrés (`tests/fixtures/docs-v1/`) et cas QR (`tests/fixtures/qr/`) |
 | `gpu.test.ts` | **Moteur GPU** : MapLibre réel sur les **tuiles vectorielles figées** de `tests/fixtures/tiles/` (zone synthétique de `osm.json`, zoom 14, servies par un protocole local : aucun réseau) ; **10 références** (`tests/browser/refs-gpu/` : sans effet + une par effet de tracé GPU : points, lueur, hachures de l'eau, contour, parcs hachurés, crayon, quartier, riso, lignes d'eau), petit côté 620 px (à 310 px les motifs se confondent avec l'aplat), **tolérance** § 3 ; contrôles sans référence : la carte est dessinée, deux rendus sont identiques, chaque effet s'écarte du rendu sans effet bien au-delà de la tolérance |
 | `qr.test.ts` | Exports A4 et 10 × 15 à 300 DPI des trois types d'affiche : chaque module relu dans les pixels = celui de l'encodeur ; marge claire ; modules entiers ; taille ≥ demandée |
 | `qr-decode.test.ts` | **Décodage indépendant** : `jsqr` (Apache-2.0, dépendance de développement) retrouve le contenu exact dans les exports A4 et 10 × 15 des trois types, sur papier texturé avec effets, avec un message accentué, à pleine et à demi-échelle (20 cas) |
@@ -158,7 +158,7 @@ Hors CI, à chaque porte, par le propriétaire sur l'**Appareil S2x** et le site
 
 | Oracle | Juge | Tolérance | Mise à jour |
 | :--- | :--- | :--- | :--- |
-| Affiches de référence (`tests/browser/refs/`, 65 PNG) | Rendu de l'affiche | Aucune | Lancement « refs » de la CI ou `npm run test:refs:docker` ; relecture des images dans la PR |
+| Affiches de référence (`tests/browser/refs/`, 75 PNG) | Rendu de l'affiche | Aucune | Lancement « refs » de la CI ou `npm run test:refs:docker` ; relecture des images dans la PR |
 | Oracle de mise en page (`tests/node/__snapshots__/layout-oracle.json`) | Sortie de `geom()` sur 1 134 cas (gabarits, orientations, formats, marges, dédicace, Deux lieux, compositions) | Égalité stricte | Régénéré seulement pour un changement de géométrie déclaré |
 | Instantanés de gabarits (`layout.test.ts.snap`) | Géométrie arrondie de chaque gabarit | Égalité | `vitest -u`, relu dans la PR |
 | Journal par gabarit (`journal-layouts.json`) | Emprises de chaque élément | Égalité | Régénéré avec les références |
@@ -185,7 +185,7 @@ Exigences du [dossier technique, § 2](dossier-technique.md#2-exigences). **A** 
 | :--- | :--- | :--- |
 | E1 Licence | Revue de toute nouvelle dépendance (`package.json`, `lib/`) ; CSP limitée aux hôtes ouverts (`site.test.ts`) | A + revue |
 | E2 Navigateurs | Chromium en CI ; Safari iOS et Firefox à la porte | A (Chromium) + V |
-| E3 Aperçu = export | 65 références composées par le chemin de l'export ; parcours 07 (Worker = fil principal) | A |
+| E3 Aperçu = export | 75 références composées par le chemin de l'export ; parcours 07 (Worker = fil principal) | A |
 | E4 Moteurs | Moteur Fichier : références et parcours ; moteur GPU : 10 références sur tuiles figées (`gpu.test.ts`) ; **tuiles OpenFreeMap réelles : porte** | A + V (tuiles réelles) |
 | E5 Gabarits | Oracle de mise en page, registre, essai d'un gabarit en un fichier, une référence par gabarit | A |
 | E6 Coordonnées | `geo.test.ts` (DMS) ; `coords.test.ts` (45 saisies acceptées et refusées) ; `geocoder.test.ts` (recherche de lieu) | A |
@@ -409,7 +409,7 @@ Le parcours 15 joue « Lancer les essais » en CI (affiches de démonstration, 3
 | Indicateur | Source | Valeur au 01/12/2026 | Seuil |
 | :--- | :--- | :--- | :--- |
 | Tests Node | Vitest | 756 verts | 100 % verts |
-| Références d'affiche | `tests/browser/refs/` | 65 identiques | 100 % identiques |
+| Références d'affiche | `tests/browser/refs/` | 75 identiques | 100 % identiques |
 | Références du moteur GPU | `tests/browser/refs-gpu/` | 10, dans la tolérance | 100 % dans la tolérance |
 | Violations axe-core « serious » / « critical » | parcours 19 | 0 | 0 |
 | Tests Playwright | `playwright test --list` | 77 | 100 % verts, aucune relance |

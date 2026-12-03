@@ -8,6 +8,7 @@
 import {emit} from '../core/events.js';
 import {render} from 'preact';
 import {doc} from '../core/doc/state.js';
+import {FRIEZE_STYLES, FRIEZE_STYLE_LABELS} from '../content/enums.js';
 import {parts, revision, update} from '../core/doc/store.js';
 import {toast} from '../core/dom.js';
 import {fitRoute} from '../features/gpx.js';
@@ -152,6 +153,10 @@ function MultiToggles() {
     <p class="hint" id="places-hint" hidden={!needsPlace2(lay)}>Le gabarit « Deux lieux » n'affiche qu'un repère par carte.</p>
     {frieze && <p class="hint" id="frieze-hint">{extras ? 'Le gabarit « Frise » numérote les lieux sur la carte et en dresse la frise (numéro, date, nom), dans l\u2019ordre de la liste.'
       : 'Le gabarit « Frise » dresse la frise des lieux : ajoutez au moins un deuxième lieu.'}</p>}
+    {frieze && <Segmented id="frieze-style" wrap label="Style de la frise" value={parts.style.value.friezeStyle} onChange={v => { update(s => { s.style.friezeStyle = v as typeof s.style.friezeStyle; }); changed(); }}
+      options={FRIEZE_STYLES.map(k => ({value: k, label: FRIEZE_STYLE_LABELS[k]}))} />}
+    {frieze && <Slider id="frieze-w" outId="out-frieze-w" label="Largeur de la frise" min={30} max={100} step={5} value={Math.round(parts.style.value.friezeScale * 100)} format={v => v + ' %'}
+      onInput={v => { update(s => { s.style.friezeScale = v / 100; }); changed(); }} />}
     {extras && <>
       {!frieze && <Toggle dataK="places.numbered" label="Numéroter les lieux (légende sous la carte)" checked={!!pl.numbered} onChange={v => setField('places.numbered', v)} />}
       <Toggle dataK="places.linkMarkers" label="Relier les lieux par un trait" checked={!!pl.linkMarkers} onChange={v => setField('places.linkMarkers', v)} />

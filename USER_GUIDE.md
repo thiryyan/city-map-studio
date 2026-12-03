@@ -50,7 +50,7 @@ justification sont dans le [dossier technique](docs/dossier-technique.md).
 > | :--- | :--- |
 > | Histoires · Vos textes · Son et souvenir | **L'histoire** |
 > | Villes et cadrage · Lieu de rencontre · Style du repère · **Plusieurs lieux** · **Itinéraire** · **Ciel du jour J** (gabarit Ciel) | **Le lieu** |
-> | Variantes · Décrire en mots · Réglages de l'allure · **Titre et sous-titre** · **Lignes du bas** | **L'allure** |
+> | Variantes · Décrire en mots · **Mes recettes** · Réglages de l'allure · **Titre et sous-titre** · **Lignes du bas** | **L'allure** |
 > | Rendu · Relecture : ce qui a changé · Mes affiches · Séries | **L'objet** |
 >
 > Trois étapes gardent en plus un groupe **Plus de réglages** (replié) : **L'histoire** (tailles, ordre, coordonnées), **L'allure**
@@ -436,6 +436,22 @@ Les tracés des IA restent approximatifs. Après l'import, l'application signale
 (vérifiez les étapes) ou fait de longues lignes droites (l'IA n'a pas suivi les rues : **Pointillés** les assume).
 Pour un tracé exact, préférez un calculateur d'itinéraire qui exporte un GPX, puis « Importer un tracé GPX ».
 
+**Dessiner le tracé à la main (2.4.0).** Touchez **Modifier**, puis choisissez **Tracé** dans « Que déplacer ? ».
+Touchez la carte pour poser un point ; glissez un point pour le déplacer ; maintenez le doigt sur un point (une
+demi-seconde) pour le retirer ; touchez sur un segment pour insérer un point entre deux autres. Un doigt qui glisse
+ailleurs ne fait rien (le tracé n'entraîne pas la carte ni les repères) ; deux doigts pincent pour zoomer et
+cadrent la carte. Deux modes :
+**Droit** (segments) et **Lissé** (courbe douce qui passe par chaque point, sans poignées à manipuler). La barre règle
+aussi l'**apparence** : couleur, épaisseur (− / +) et **Pointillés**. **Terminer**
+revient à la carte. Les points sont des positions sur la carte : le tracé suit le changement de format ou d'orientation.
+Un tracé dessiné remplace l'itinéraire en place ; si un GPX est chargé, l'application demande d'abord confirmation
+(« Garder » le conserve). 400 points au plus. Au clavier : Entrée pose un point au centre de la carte, Retour arrière
+retire le dernier, Échap termine. Pas d'aimantation aux rues : elle exigerait un calculateur d'itinéraire tiers.
+En mode Modifier, toucher un élément (code QR, onde, repère, frise, carte, image) ouvre un **menu** : **Régler** (mène au réglage du panneau) et **Déplacer**. Pour la frise, le menu règle aussi la **largeur** et le **style**.
+Avec le gabarit **Frise**, le choix **Frise** de « Que déplacer ? » glisse la frise n'importe où sur l'affiche ; sa **largeur** (30 à 100 %) et son **style** (axe et pastilles, pointillé, cartes, sobre) se règlent dans l'étape Le lieu ou par le menu. Quand vous choisissez un
+texte dans Modifier, la mini-barre propose aussi **A−** / **A+** (taille) et **Position** : il déplace le texte quand le gabarit le permet, sinon il propose de changer de gabarit.
+Dans un lien partagé, un itinéraire de plus de 400 points est d'abord simplifié, puis omis si cela ne suffit pas.
+
 ---
 
 ## 6. Les textes : étapes 1 et 3
@@ -696,6 +712,36 @@ ignorée » ; nombre hors bornes ; couleur qui n'est pas `#rrggbb` ; réglage sa
 corrigé en silence, et ce qui est valide dans la même proposition reste adoptable. Un texte peu lisible sur le papier
 (contraste faible) est signalé. Une réponse coupée ou sans JSON affiche un message clair et ne change rien. Aucune
 réponse n'est exécutée : c'est du texte lu, jamais du code.
+
+### 7.0.2. Mes recettes (2.4.0)
+
+Une **recette** est une allure à garder : vous réglez l'affiche une fois, puis vous la réutilisez sur n'importe quelle autre.
+Elle garde le gabarit, le thème, les couleurs, les marges, les effets, le papier, les plis, les ornements, le repère, le
+style de l'itinéraire, le ciel, la typographie et les plaques (positions libres des textes comprises), le **type d'affiche**
+et le **format**. Elle ne garde **jamais** le lieu, les textes, le code QR, l'onde sonore ni l'image.
+
+* **Enregistrer** : ouvrez « Mes recettes » (étape L'allure), donnez un nom (ou laissez celui proposé), touchez
+  **Enregistrer**. Une vignette montre l'allure sur l'affiche de Blois. 30 recettes au plus, dans ce navigateur.
+* **Appliquer** : une seule étape d'historique ; le lieu, les textes et le reste de l'affiche ne bougent pas. Comme une
+  recette peut changer le format, **maintenez « Comparer »** pour voir l'affiche avant ; **Annuler** la retire.
+* **Lien** (🔗) : copie un lien `…#s=…` qui ne contient que ce qui diffère des réglages par défaut (150 à 400 caractères
+  en général). Il n'y a pas de service de liens courts : le lien porte la recette elle-même, aucun serveur n'est utilisé.
+  Ouvert, il applique la recette à l'affiche (étape annulable).
+* **Fichier** (⤓) : un fichier `.cms-style.json` à partager ; **Ouvrir un fichier de recette** (ou le sélecteur de fichier
+  d'affiche) l'applique et l'ajoute à vos recettes. Un fichier plus récent ou incomplet se lit sans erreur : réglages
+  inconnus ignorés, réglages invalides remplacés par leur valeur par défaut.
+
+### 7.0.3. Onde sonore (2.4.0)
+
+> « Son et souvenir » compte deux sous-groupes : **Code QR** et **Onde sonore**.
+
+Une **onde** est le dessin d'un extrait de votre morceau, à poser sur l'affiche près du code QR (étape L'histoire, « Son et souvenir »).
+
+* **Choisir un MP3** : touchez « Choisir un MP3 ». Le fichier reste sur votre appareil, rien n'est envoyé ; seule la forme de l'onde est gardée. Les autres formats (WAV, M4A…) sont refusés : convertissez-les d'abord en MP3 (40 Mo et 10 minutes au plus).
+* **L'extrait** : 1 à 30 secondes, que l'on place avec « Début » et « Durée » sur la forme du morceau.
+* **Style** : barres arrondies, ligne symétrique ou cercle (autour de la carte avec le gabarit Médaillon). **Nombre de barres** : 40, 60, 80 ou 120 ; elles ne deviennent jamais plus fines que 0,3 mm à l'impression, l'application en trace moins si l'onde est petite et vous le dit.
+* **Emplacement** : automatique, aux emplacements du gabarit, sous ou à côté du code QR, ou libre : mode **Modifier**, choix « Onde », puis glissez.
+* **Légende, taille, couleur** (texte, filets ou repère). « Retirer l'onde » l'enlève. L'onde est propre à chaque affiche et n'entre pas dans les recettes.
 
 ### 7.1. Ambiances
 

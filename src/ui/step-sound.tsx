@@ -14,6 +14,8 @@ import {applyQrToSeries} from '../features/series-session.js';
 import {active, seriesNow} from '../features/series-session.js';
 import {Segmented} from './components/segmented.js';
 import {setField} from './field.js';
+import {WavePanel} from './step-wave.js';
+import {Fold} from './components/section.js';
 
 export function SoundPanel() {
   const Q = parts.qr.value, [over, setOver] = useState(!!qrInfo.v?.overlap);
@@ -28,6 +30,7 @@ export function SoundPanel() {
   };
   const inSeries = !!active.value && !!seriesNow.value && seriesNow.value.items.length > 1;
   return <>
+    <Fold id="sound-qr" title="Code QR" defaultOpen current={Q.content ? (Q.kind === 'url' ? 'lien' : 'message') : undefined}>
     <p class="hint">Un code discret sur l'affiche : en le scannant, on retrouve votre chanson, votre vidéo ou votre message. Aucun appel réseau : le code est calculé sur l'appareil.</p>
     <Segmented id="qr-kind" label="Contenu du code" value={Q.kind} onChange={v => setField('qr.kind', v)}
       options={[{value: 'url', label: 'Lien'}, {value: 'text', label: 'Message'}]} />
@@ -55,5 +58,7 @@ export function SoundPanel() {
     {bad.length === 0 && code && <p class="hint">Lisible à l'impression sur tous les formats.</p>}
     {inSeries && <div class="row end"><button type="button" class="lnk" id="btn-qr-series" onClick={applyQrToSeries}>Appliquer à toute la Série</button></div>}
     {Q.content && <div class="row end"><button type="button" class="lnk" id="btn-qr-clear" onClick={() => { setField('qr.content', ''); setField('qr.caption', ''); }}>Retirer le code</button></div>}
+    </Fold>
+    <Fold id="sound-wave" title="Onde sonore" defaultOpen current={doc.wave.bars ? 'oui' : undefined}><WavePanel /></Fold>
   </>;
 }

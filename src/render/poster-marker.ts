@@ -6,6 +6,7 @@ import {MARKER_BASE} from '../content/config.js';
 import {Ctx, MapView, MarkerOpts} from './poster-types.js';
 import {foilCtx, foilGradient} from './poster-paint.js';
 import {needsFrieze, needsPlace2} from '../content/layouts/index.js';
+import {catmullRomToBezier} from '../core/route-draw.js';
 // ---------- Repères vectoriels (unité : rayon r) ----------
 const STAR_D=(()=>{ let d=''; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, r=i%2?0.42:1; d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(3)+','+(r*Math.sin(a)+0.08).toFixed(3); } return d+'Z'; })();
 const MARKER_D: Record<string, string>={
@@ -92,12 +93,16 @@ function drawBadge(ctx: Ctx, x: number, y: number, n: number, d: number){
   ctx.fillText(String(n),x,y+d*0.04); ctx.restore();
 }
 /** Tracé d'un itinéraire (GPX ou lieux reliés) dans un cadre de carte */
-function drawRoute(ctx: Ctx, pts: number[][], r: Rect, view: MapView, U: number, dashed: boolean){
+function drawRoute(ctx: Ctx, pts: number[][], r: Rect, view: MapView, U: number, dashed: boolean, smooth=false){
   if(!pts || pts.length<2) return;
   const rs=doc.style.routeStyle, ROUTE_INK={marker:'marker','road-major':'roadMajor',frame:'frame'} as const;
   ctx.save(); ctx.strokeStyle=doc.style.colors[ROUTE_INK[rs.color]]||doc.style.colors.marker; ctx.lineWidth=U*0.0035*(rs.width||1); ctx.lineJoin='round'; ctx.lineCap='round'; ctx.globalAlpha=0.92;
   if(dashed) ctx.setLineDash([U*0.012,U*0.009]);
-  ctx.beginPath(); pts.forEach(([la,lo],i)=>{ const p=project(la,lo,r,view); i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); }); ctx.stroke(); ctx.restore();
+  const q=pts.map(([la,lo])=>project(la,lo,r,view));
+  ctx.beginPath();
+  if(smooth && q.length>2){ ctx.moveTo(q[0].x,q[0].y); for(const s of catmullRomToBezier(q)) ctx.bezierCurveTo(s.c1.x,s.c1.y,s.c2.x,s.c2.y,s.to.x,s.to.y); }   // « Lissé » (#167) : courbes calculées en pixels, aucune poignée stockée
+  else q.forEach((p,i)=>{ i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); });
+  ctx.stroke(); ctx.restore();
 }
 /** Trait qui relie les lieux dans l'ordre de la liste (Chronologie, #152) : droit ou en arc (courbe quadratique, flèche du côté droit du sens de marche,
  *  courbure proportionnelle à la distance), plein ou pointillé, couleur et épaisseur propres. */
@@ -120,7 +125,7 @@ const ARC_BEND=0.25;
 export function drawMarkers(ctx: Ctx, r: Rect, view: MapView, U: number, W: number, main: boolean){
   const size=W*MARKER_BASE*doc.style.markerSize/100*(U/W), extra=(main && !needsPlace2(doc.style.layout)) ? (doc.places.markers2||[]) : [];
   if(main && !needsPlace2(doc.style.layout)){
-    if(doc.places.route?.pts?.length && doc.places.route.show!==false) drawRoute(ctx,doc.places.route.pts,r,view,U,!!doc.style.routeStyle?.dash);
+    if(doc.places.route?.pts?.length && doc.places.route.show!==false) drawRoute(ctx,doc.places.route.pts,r,view,U,!!doc.style.routeStyle?.dash,!!doc.places.route.smooth);
     if(doc.places.linkMarkers && extra.length) drawLink(ctx,[[view.marker.lat,view.marker.lon],...extra.map(p=>[p.lat,p.lon])],r,view,U);
   }
   const pts=[view.marker,...extra];

@@ -13,6 +13,7 @@ import {replaceState, snapshotDoc} from '../core/doc/store.js';
 import {parseDoc, toDoc} from '../core/doc/poster-doc.js';
 import {doc, SHARE_MAX_BYTES, SHARE_MAX_CHARS} from '../core/doc/state.js';
 import {PosterDoc} from '../core/doc/schema.js';
+import {SHARE_MAX_POINTS, simplifyTo, type LatLng} from '../core/route-draw.js';
 // ---------- Partage par lien ----------
 // Le document de l'affiche (sans un itinéraire long) est compressé dans l'ancre de l'adresse (#a=…) :
 // rien n'est envoyé à un serveur ; le lien contient le lieu et les textes.
@@ -28,7 +29,8 @@ async function pipeBytes(bytes: Uint8Array,stream: CompressionStream | Decompres
 }
 async function encodeShare(){
   const o=snapshotDoc(); let dropped=false;
-  if(o.places.route && o.places.route.pts.length>400){ o.places.route=null; dropped=true; }
+  const r=o.places.route;   // budget du lien : 400 points ; un itinéraire plus long est d'abord simplifié (Douglas-Peucker, #167), omis seulement si cela ne suffit pas
+  if(r && r.pts.length>SHARE_MAX_POINTS){ const s=simplifyTo(r.pts as LatLng[],SHARE_MAX_POINTS); if(s) r.pts=s; else { o.places.route=null; dropped=true; } }
   const raw=new TextEncoder().encode(JSON.stringify(toDoc(o)));   // PosterDoc (#118)
   const data=window.CompressionStream ? 'z'+b64u.enc(await pipeBytes(raw,new CompressionStream('deflate-raw'))) : 'j'+b64u.enc(raw);
   return {url:location.href.split('#')[0]+'#a='+data, dropped};
@@ -49,6 +51,8 @@ async function shareLink(){
   catch(e){ toast('Lien impossible : '+(e as Error).message,true); }
 }
 async function loadFromHash(){
+  const r=/^#s=([zj][A-Za-z0-9_-]+)$/.exec(location.hash);   // recette de style (#167) : module chargé à la demande
+  if(r){ try{ await (await import('./recipes.js')).openRecipeLink(r[1]); } catch(e){ toast('Lien de recette illisible : '+(e as Error).message,true); } finally{ history.replaceState(null,'',location.pathname+location.search); } return; }
   const m=/^#a=([zj][A-Za-z0-9_-]+)$/.exec(location.hash); if(!m) return;
   try{ applyConfig(await decodeShare(m[1]),'Affiche chargée depuis le lien · « Annuler » pour retrouver la vôtre'); }
   catch(e){ toast('Lien d\'affiche illisible : '+(e as Error).message,true); }

@@ -1,0 +1,19 @@
+{
+ "schemaVersion": 2,
+ "kind": "map",
+ "style": {
+  "layout": "souvenir"
+ },
+ "wave": {
+  "bars": "IWkw34xjRSlz781oYIXhnmiaSMNYjswvnZIbs5-8yjQSisxvodSIQWekmkbORiw683raJcs250qcNPZe",
+  "n": 80,
+  "style": "bars",
+  "caption": "Notre chanson",
+  "pos": "under-qr"
+ },
+ "qr": {
+  "content": "https://example.org/notre-chanson",
+  "kind": "url",
+  "caption": "Scannez pour écouter"
+ }
+}

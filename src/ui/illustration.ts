@@ -27,6 +27,8 @@ import {FADE_STOP} from '../render/illustration-draw.js';
 import {loadSaves} from '../features/saves.js';
 import {initHits, placeHits} from './illustration-hits.js';
 import {initQrHit} from './qr-hit.js';
+import {initWaveHit} from './wave-hit.js';
+import {initFriezeHit} from './frieze-hit.js';
 import {ensureIllustrationSection} from './illustration-section.js';
 import {IS} from '../core/illustration-state.js';
 import {emit, on} from '../core/events.js';
@@ -289,7 +291,7 @@ export function init(){
     clearTimeout(wheelT); wheelT=setTimeout(()=>{ emit('state:synced'); saveState(); },300);
   },{passive:false});
   new ResizeObserver(()=>placeHit()).observe(poster);
-  initHits(); initQrHit();
+  initHits(); initQrHit(); initWaveHit(); initFriezeHit();
   sync();
   if(doc.kind==='illustration' && ui.tab==='story') showTab('look');   // reprise d'une affiche illustrée : son étape principale
   setTimeout(()=>collect().catch(()=>{}),2000);   // images orphelines (affiches supprimées, autre image importée)

@@ -3,11 +3,12 @@
  * (`minValue`, `maxValue`) et ses listes (`picklist`). Un document invalide est corrigé champ par champ (parseLenient,
  * ./lenient.ts), jamais rejeté en bloc. Découpage : le style se sépare des lieux et des textes, pour qu'une Série partage son
  * style et fasse varier ses lieux et ses dates (lot 3) :
- *   kind (partagé) · places · texts · style (partagé, avec style.typography) · illustration (image : non partagée) · output (partagé). */
+ *   kind (partagé) · places · texts · style (partagé, avec style.typography) · illustration (image : non partagée) · qr et wave (propres à l'affiche) · output (partagé). */
 import * as v from 'valibot';
 import {FONTS, FORMATS, LAYOUTS, MARKERS, TEXTURES, THEMES, type Colors} from '../../content/config.js';
 import * as E from '../../content/enums.js';
 import {parseLenient} from './lenient.js';
+import {BARS_RE} from '../wave.js';
 
 export const SCHEMA_VERSION = 2;
 
@@ -46,6 +47,8 @@ const RouteSchema = v.object({
   name: str(''),
   pts: v.pipe(v.array(v.tuple([LatLon.entries.lat, LatLon.entries.lon])), v.transform(a => a.slice(0, 5000)), v.minLength(2)),
   show: bool(true),
+  mode: pick(['gpx', 'drawn'] as const, 'gpx'),   // Tracé manuel (#167) : importé (GPX, IA) ou dessiné au doigt ; champ avec défaut, sans migration (D6)
+  smooth: bool(false),                            // « Lissé » : Catmull-Rom → Bézier au rendu ; « Droit » : segments
   wpts: v.optional(v.pipe(v.array(v.object({lat: LatLon.entries.lat, lon: LatLon.entries.lon, name: str('', 80)})), v.transform(a => a.slice(0, 20)))),
 });
 const places = obj({
@@ -98,6 +101,11 @@ const style = obj({
   focusRadius: num(30, 10, 60),
   ornaments: obj({scale: bool(false), compass: bool(false), grid: bool(false)}),
   markerStyle: pick(keys(MARKERS), 'heart'), markerFill: bool(true), markerSize: num(100, 10, 300), markerOpacity: num(1, 0.2, 1),
+  /** Déplacement de la frise du gabarit Frise (#167), en part de la largeur et de la hauteur de l'affiche ; (0, 0) : place du gabarit */
+  friezeShift: obj({x: num(0, -0.5, 0.5), y: num(0, -0.5, 0.5)}),
+  /** Largeur de la frise, en part de la largeur du gabarit (30 à 100 %) */
+  friezeScale: num(1, 0.3, 1),
+  friezeStyle: pick(E.FRIEZE_STYLES, 'axis'),
   routeStyle: obj({color: pick(E.ROUTE_COLORS, 'marker'), width: num(1, 0.5, 3), dash: bool(false)}),
   sky: obj({lines: bool(true), grid: bool(true), moon: bool(true), planets: bool(true), milky: bool(false)}),
   typography,
@@ -125,13 +133,21 @@ const illustration = obj({
 const qr = obj({content: str('', E.QR_MAX), kind: pick(E.QR_KINDS, 'url'), caption: str('', E.QR_CAPTION_MAX), pos: pick(E.QR_POS, 'auto'), free,
   size: num(E.QR_DEFAULT_MM, E.QR_MIN_MM, E.QR_MAX_MM), color: hexOrAuto('auto')});
 
+// ---------- onde sonore (#167, D13) : propre à chaque affiche, comme le code QR (ni Série partagée, ni recette) ----------
+/** `bars` : une lettre base64url par barre (le niveau 0 à 63 est l'indice de la lettre), de longueur `n` ; vide : aucune onde */
+const WaveEntries = {
+  bars: v.optional(v.pipe(v.string(), v.regex(BARS_RE), v.maxLength(120)), ''), n: pick(E.WAVE_N, 80), style: pick(E.WAVE_STYLES, 'bars'), pos: pick(E.WAVE_POS, 'auto'), free,
+  size: num(E.WAVE_DEFAULT_MM, E.WAVE_MIN_MM, E.WAVE_MAX_MM), color: pick(E.WAVE_COLORS, 'text'), caption: str('', E.WAVE_CAPTION_MAX)};
+const WaveSchema = v.pipe(v.object(WaveEntries), v.check(w => w.bars === '' || w.bars.length === w.n, 'barres : longueur différente de n'));
+const wave = v.optional(WaveSchema, () => v.getDefaults(v.object(WaveEntries)) as unknown as v.InferOutput<typeof WaveSchema>);
+
 // ---------- sortie ----------
 const output = obj({format: pick(keys(FORMATS), 'a4'), orientation: pick(E.ORIENTATIONS, 'portrait'), fileType: pick(E.FILE_TYPES, 'png')});
 
 /** Document d'affiche, version 2 */
 export const PosterDocSchema = v.object({
   schemaVersion: v.optional(v.literal(SCHEMA_VERSION), SCHEMA_VERSION),
-  kind: pick(E.KINDS, 'map'), places, texts, style, illustration, qr, output,
+  kind: pick(E.KINDS, 'map'), places, texts, style, illustration, qr, wave, output,
 });
 type Raw = v.InferOutput<typeof PosterDocSchema>;
 /** Objet à clés fixes lu aussi par nom de clé calculé (doc.texts[k], doc.style.effects[k]…) */
@@ -162,6 +178,7 @@ export interface PosBag { pos: string; free: IllusText['free']; fpos: string; ff
 export interface TextStyle { vint: boolean; color: string; shadow: string; outline: string; off: number }
 export type Illustration = PosterDoc['illustration'];
 export type Qr = PosterDoc['qr'];
+export type Wave = PosterDoc['wave'];
 
 /** Gabarit d'une nouvelle affiche : « Cadre » (#152). Le schéma garde « souvenir » comme valeur de repli : un document ancien qui ne
  *  nomme pas son gabarit, un lien ou un fichier existants se lisent comme avant (rien ne change d'aspect). */

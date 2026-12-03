@@ -27,6 +27,9 @@ export const DED_WRAPS = ['auto', 'one-line', 'two-lines'] as const;
 export const ORIENTATIONS = ['portrait', 'landscape'] as const;
 export const FILE_TYPES = ['png', 'pdf'] as const;
 /** Forme du trait qui relie les lieux (Chronologie, #152) */
+/** Styles de la frise du gabarit Frise (#167) */
+export const FRIEZE_STYLES = ['axis', 'dashed', 'cards', 'minimal'] as const;
+export const FRIEZE_STYLE_LABELS: Record<string, string> = {axis: 'Axe et pastilles', dashed: 'Pointillé', cards: 'Cartes', minimal: 'Sobre'};
 export const LINK_SHAPES = ['line', 'arc'] as const;
 export const ROUTE_COLORS = ['marker', 'road-major', 'frame'] as const;
 export const ROUTE_KINDS = ['walk', 'bike', 'car', 'trip'] as const;
@@ -46,3 +49,14 @@ export const QR_MAX = 300, QR_CAPTION_MAX = 60, QR_MIN_MM = 20, QR_MAX_MM = 50, 
 export const QR_POS = ['auto', 'map-br', 'map-bl', 'map-tr', 'map-tl', 'page-br', 'page-bl', 'page-tr', 'page-tl'] as const;
 export const QR_POS_LABELS: Record<string, string> = {auto: 'Automatique', 'map-br': 'Carte, en bas à droite', 'map-bl': 'Carte, en bas à gauche', 'map-tr': 'Carte, en haut à droite', 'map-tl': 'Carte, en haut à gauche',
   'page-br': 'En bas à droite', 'page-bl': 'En bas à gauche', 'page-tr': 'En haut à droite', 'page-tl': 'En haut à gauche'};
+
+/** Onde sonore (#167, D13) : tirée d'un MP3 décodé sur l'appareil, seul le tableau quantifié entre dans le document. Nombres de barres, styles, couleur,
+ *  emplacements (ceux du code QR, plus « sous » et « à côté du » code : le bloc « Son et souvenir »), taille (largeur du bloc, diamètre du cercle) en mm */
+export const WAVE_N = [40, 60, 80, 120] as const;
+export const WAVE_STYLES = ['bars', 'line', 'circle'] as const;
+export const WAVE_STYLE_LABELS: Record<string, string> = {bars: 'Barres arrondies', line: 'Ligne symétrique', circle: 'Cercle'};
+export const WAVE_COLORS = ['text', 'frame', 'marker'] as const;
+export const WAVE_COLOR_LABELS: Record<string, string> = {text: 'Texte', frame: 'Filets', marker: 'Repère'};
+export const WAVE_POS = [...QR_POS, 'under-qr', 'beside-qr'] as const;
+export const WAVE_POS_LABELS: Record<string, string> = {...QR_POS_LABELS, 'under-qr': 'Sous le code QR', 'beside-qr': 'À côté du code QR'};
+export const WAVE_MIN_MM = 20, WAVE_MAX_MM = 120, WAVE_DEFAULT_MM = 60, WAVE_CAPTION_MAX = 60;

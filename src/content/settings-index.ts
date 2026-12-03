@@ -11,6 +11,7 @@ export const JOURNAL_TARGETS: Record<string, {step: StepId; focus: string}> = {
   "story.date": {step: 'story', focus: "[data-k=\"texts.date\"]"},
   "story.coords": {step: 'story', focus: "#coordsManual"},
   "story.sound": {step: 'story', focus: "#qr-content, #sound summary"},
+  "story.wave": {step: 'story', focus: "#sound summary"},
   "place.frame": {step: 'place', focus: "#zoom"},
   "place.marker": {step: 'place', focus: "#marks .card.on, #marks .card"},
   "place.places": {step: 'place', focus: "#btn-add-place"},
