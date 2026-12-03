@@ -39,9 +39,9 @@ const png = (cv: HTMLCanvasElement) => cv.toDataURL('image/png').split(',')[1];
 const gabarits = [...docs].filter(([n]) => n.startsWith('gabarit-'));
 
 describe('masque de dorure', () => {
-  test('sans dorure : tout noir', async () => {
+  test('sans le réglage Dorure : le masque couvre quand même l\'encre', async () => {
     const {px} = await render(withFoil(docs.get('gabarit-souvenir')!, false), 'foil');
-    expect(stats(px).white).toBe(0);
+    expect(stats(px).white, 'reflet possible sur l\'encre').toBeGreaterThan(0);
   });
   test.each(gabarits)('%s doré : noir et blanc, du blanc sur l\'encre', async (name, doc) => {
     const {cv, px} = await render(withFoil(doc), 'foil'), s = stats(px);
