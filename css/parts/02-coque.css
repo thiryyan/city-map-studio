@@ -10,7 +10,6 @@
 #app[data-sheet=peek] .tabbody{display:none}
 #app.dragging .tabbody{overflow:hidden}
 #app.sheetmode .foot{padding-top:6px;padding-bottom:calc(6px + var(--sab))}
-#app.sheetmode .btn.pri{min-height:46px}
 
 /* Ordinateur, tablette paysage et téléphone en paysage : deux colonnes */
 @media (min-width:900px), (orientation:landscape) and (min-width:560px){

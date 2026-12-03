@@ -1,26 +1,29 @@
-/* City Map Studio — feuille de styles de l'application (#132)
-   Une feuille par composant dans css/parts/, assemblées dans cet ordre par scripts/build.mjs (esbuild, une seule feuille minifiée).
-   L'ordre porte la cascade : à spécificité égale, la règle la plus basse l'emporte. Ajouter une règle dans la feuille du composant qui la porte ;
-   ne changer l'ordre des feuilles qu'avec les captures du panneau (parcours 16) identiques. Contraste, focus et cibles tactiles : CONTRIBUTING.md. */
-@import './parts/01-base.css';
-@import './parts/02-coque.css';
-@import './parts/03-onglets.css';
-@import './parts/04-barre-actions.css';
-@import './parts/05-voyant-etat.css';
-@import './parts/06-composants.css';
-@import './parts/07-scene.css';
-@import './parts/08-fenetres.css';
-@import './parts/09-etapes.css';
-@import './parts/10-reglages-affiche.css';
-@import './parts/11-type-affiche.css';
-@import './parts/12-illustration.css';
-@import './parts/13-lecture-modification.css';
-@import './parts/14-apercu-seul.css';
-@import './parts/15-variantes.css';
-@import './parts/16-decrire-en-mots.css';
-@import './parts/17-parcours-express.css';
-@import './parts/18-series.css';
-@import './parts/19-export-diagnostic.css';
-@import './parts/20-a-propos-essais.css';
-@import './parts/21-mes-affiches.css';
-@import './parts/22-utilitaires.css';
+/* City Map Studio — feuille de styles de l'application (#132, couches #173)
+   Une feuille par composant dans css/parts/, assemblées par scripts/build.mjs (esbuild, une seule feuille minifiée) dans des couches natives (@layer).
+   La priorité entre familles est déclarée ci-dessous : la dernière couche l'emporte, quelle que soit la spécificité (les !important s'inversent : la
+   première l'emporte). Dans une couche, l'ordre des feuilles et la spécificité jouent comme avant. Une règle va dans la feuille du composant qui la porte ;
+   aucune règle hors couche (tests/node/css-layers.test.ts, qui fige aussi la table feuille → couche). MapLibre est enveloppé dans `vendor` par le build.
+   Contraste, focus et cibles tactiles : CONTRIBUTING.md. */
+@layer vendor, base, shell, components, views, utilities;
+@import './parts/01-base.css' layer(base);
+@import './parts/02-coque.css' layer(shell);
+@import './parts/03-onglets.css' layer(shell);
+@import './parts/04-barre-actions.css' layer(views);
+@import './parts/05-voyant-etat.css' layer(shell);
+@import './parts/06-composants.css' layer(components);
+@import './parts/07-scene.css' layer(views);
+@import './parts/08-fenetres.css' layer(components);
+@import './parts/09-etapes.css' layer(views);
+@import './parts/10-reglages-affiche.css' layer(views);
+@import './parts/11-type-affiche.css' layer(views);
+@import './parts/12-illustration.css' layer(views);
+@import './parts/13-lecture-modification.css' layer(views);
+@import './parts/14-apercu-seul.css' layer(views);
+@import './parts/15-variantes.css' layer(views);
+@import './parts/16-decrire-en-mots.css' layer(views);
+@import './parts/17-parcours-express.css' layer(views);
+@import './parts/18-series.css' layer(views);
+@import './parts/19-export-diagnostic.css' layer(views);
+@import './parts/20-a-propos-essais.css' layer(views);
+@import './parts/21-mes-affiches.css' layer(views);
+@import './parts/22-utilitaires.css' layer(utilities);

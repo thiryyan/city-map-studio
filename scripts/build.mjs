@@ -80,6 +80,10 @@ await writeFile(path.join(OUT, workerName), workerCode);
 await writeFile(path.join(OUT, cssName), css.code);
 for (const f of ['lib', 'icons', 'manifest.webmanifest', '.nojekyll'])
   await cp(path.join(SRC, f), path.join(OUT, f), {recursive: true});
+// MapLibre injecte sa feuille après css/app.css (src/map/maplibre-loader.ts) : hors couche, elle l'emporterait sur toute règle couchée de
+// l'application (ex. `.maplibregl-map{position:relative}` contre `#ml-map{position:absolute}`). Copie publiée enveloppée dans la couche `vendor`,
+// déclarée la plus basse en tête de css/app.css ; la source de lib/ reste telle que livrée par MapLibre.
+await writeFile(path.join(OUT, 'lib/maplibre-gl.css'), `@layer vendor{${await read('lib/maplibre-gl.css')}}`);
 
 // 6. sw.js : VERSION et APP générés (mêmes règles qu'avant : application, MapLibre, polices déclarées ; lib/sky/,
 //    woff2 et licences mis en cache à leur premier usage)
