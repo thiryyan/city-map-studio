@@ -738,7 +738,7 @@ et le **format**. Elle ne garde **jamais** le lieu, les textes, le code QR, l'on
 Une **onde** est le dessin d'un extrait de votre morceau, à poser sur l'affiche près du code QR (étape L'histoire, « Son et souvenir »).
 
 * **Choisir un MP3** : touchez « Choisir un MP3 ». Le fichier reste sur votre appareil, rien n'est envoyé ; seule la forme de l'onde est gardée. Les autres formats (WAV, M4A…) sont refusés : convertissez-les d'abord en MP3 (40 Mo et 10 minutes au plus).
-* **L'extrait** : 1 à 30 secondes, que l'on place avec « Début » et « Durée » sur la forme du morceau.
+* **L'extrait** : 1 à 30 secondes, que l'on place avec « Début » et « Durée » sur la forme du morceau ; **Écouter l'extrait** le fait entendre (rien n'est enregistré).
 * **Style** : barres arrondies, ligne symétrique ou cercle (autour de la carte avec le gabarit Médaillon). **Nombre de barres** : 40, 60, 80 ou 120 ; elles ne deviennent jamais plus fines que 0,3 mm à l'impression, l'application en trace moins si l'onde est petite et vous le dit.
 * **Emplacement** : automatique, aux emplacements du gabarit, sous ou à côté du code QR, ou libre : mode **Modifier**, choix « Onde », puis glissez.
 * **Légende, taille, couleur** (texte, filets ou repère). « Retirer l'onde » l'enlève. L'onde est propre à chaque affiche et n'entre pas dans les recettes.

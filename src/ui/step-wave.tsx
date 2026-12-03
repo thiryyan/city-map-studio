@@ -7,7 +7,7 @@ import {WAVE_CAPTION_MAX, WAVE_COLOR_LABELS, WAVE_COLORS, WAVE_MAX_MM, WAVE_MIN_
 import {doc} from '../core/doc/state.js';
 import {parts, revision, update} from '../core/doc/store.js';
 import {on} from '../core/events.js';
-import {WAVE_MAX_S, WAVE_MIN_S, decodeBars, encodeBars, resampleLevels} from '../core/wave.js';
+import {WAVE_MAX_S, WAVE_MIN_S, WAVE_RATE, clipRange, decodeBars, encodeBars, resampleLevels} from '../core/wave.js';
 import {waveCount} from '../core/wave-geom.js';
 import {AUDIO_MESSAGES, AudioError, barsFor, decodeMp3, type Decoded} from '../features/wave-audio.js';
 import {scheduleOver} from '../view/preview.js';
@@ -21,10 +21,24 @@ import {setField} from './field.js';
 const source = signal<Decoded | null>(null);
 const sel = signal({start: 0, len: 15});
 const busy = signal('');
+/** Écoute de l'extrait (#167) : un AudioBufferSourceNode sur le signal à 8 kHz déjà en mémoire ; aucune écriture, aucun envoi */
+const playing = signal(false);
+let ctx: AudioContext | null = null, node: AudioBufferSourceNode | null = null;
+function stop(): void { try { node?.stop(); } catch { /* déjà arrêté */ } node = null; playing.value = false; }
+function listen(d: Decoded): void {
+  if (playing.peek()) { stop(); return; }
+  const [a, b] = clipRange(d.signal.length, sel.peek().start, sel.peek().start + sel.peek().len); if (b <= a) return;
+  try {
+    ctx ??= new AudioContext(); void ctx.resume();
+    const buf = ctx.createBuffer(1, b - a, WAVE_RATE); buf.getChannelData(0).set(d.signal.subarray(a, b));
+    node = ctx.createBufferSource(); node.buffer = buf; node.connect(ctx.destination); node.onended = () => { node = null; playing.value = false; }; node.start(); playing.value = true;
+  } catch { toast('Écoute impossible sur cet appareil', true); }
+}
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function writeBars(bars: string, n: number): void { update(d => { d.wave.bars = bars; d.wave.n = n as typeof d.wave.n; }); scheduleOver(); saveState(); }
 function extract(d: Decoded, start: number, len: number, n: number): void {
+  stop();
   const L = Math.min(WAVE_MAX_S, Math.max(Math.min(WAVE_MIN_S, d.seconds), len)), S = Math.min(Math.max(0, start), Math.max(0, d.seconds - L));
   sel.value = {start: S, len: L}; writeBars(barsFor(d, S, L, n), n);
 }
@@ -56,6 +70,7 @@ export function WavePanel() {
       <input type="file" id="wave-file" accept="audio/mpeg,.mp3" hidden onChange={e => { const i = e.currentTarget as HTMLInputElement; void pick(i.files?.[0]); i.value = ''; }} /></div>
     <p class="hint" id="wave-status" aria-live="polite">{busy.value || (has ? (d ? `« ${d.name} » · extrait de ${Math.round(sel.value.len)} s` : 'Onde enregistrée dans l’affiche') : 'Aucune onde.')}</p>
     {d && <div id="wave-clip">
+      <div class="row"><button type="button" class="btn sm" id="wave-play" aria-pressed={playing.value} onClick={() => listen(d)}>{playing.value ? 'Arrêter' : 'Écouter l’extrait'}</button></div>
       <svg viewBox={`0 0 ${d.env.length} 1`} preserveAspectRatio="none" class="wave-env" role="img" aria-label={`Forme du morceau, ${fmt(d.seconds)}`} height="48" width="100%">
         <path d={path} fill="none" stroke="currentColor" stroke-width="0.8" vector-effect="non-scaling-stroke" opacity="0.5" />
         <rect x={sel.value.start / d.seconds * d.env.length} y="0" width={sel.value.len / d.seconds * d.env.length} height="1" fill="var(--acc2)" opacity="0.25" />
@@ -82,7 +97,7 @@ export function WavePanel() {
         <input type="range" id="wave-size" data-k="wave.size" min={WAVE_MIN_MM} max={WAVE_MAX_MM} step={1} value={W.size} onInput={e => setField('wave.size', parseFloat((e.currentTarget as HTMLInputElement).value))} /></div>
       <p class="sublbl">Couleur</p>
       <Segmented id="wave-color" label="Couleur de l’onde" value={W.color} onChange={v => setField('wave.color', v)} options={WAVE_COLORS.map(c => ({value: c, label: WAVE_COLOR_LABELS[c]}))} />
-      <div class="row end"><button type="button" class="lnk" id="btn-wave-clear" onClick={() => { source.value = null; update(x => { x.wave.bars = ''; x.wave.caption = ''; x.wave.free = null; }); scheduleOver(); saveState(); }}>Retirer l’onde</button></div>
+      <div class="row end"><button type="button" class="lnk" id="btn-wave-clear" onClick={() => { stop(); source.value = null; update(x => { x.wave.bars = ''; x.wave.caption = ''; x.wave.free = null; }); scheduleOver(); saveState(); }}>Retirer l’onde</button></div>
     </>}
   </div>;
 }
