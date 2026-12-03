@@ -1,6 +1,6 @@
-# Inventaire de non-régression de l'interface (Horizon 2, lot 2, #126)
+# Inventaire de l'interface
 
-Liste de **chaque** commande de l'interface de la version 2.0.1 (`index.html`, `src/ui/`, `src/features/`), avec sa place dans le parcours en quatre étapes. Une case est cochée quand la commande existe dans la nouvelle interface (même libellé, même effet, accessible au pouce et au clavier). **Critère de fusion : 100 % cochées, ou retrait justifié et validé dans la PR.**
+Liste de **chaque** commande de l'interface (`index.html`, `src/ui/`, `src/features/`), avec sa place dans le parcours en quatre étapes ; elle est issue de l'inventaire de la version 2.0.1, complété des fonctions ajoutées depuis (la section 10, produite par `npm run registre`, en est le recoupement automatique). Une case est cochée quand la commande existe dans la nouvelle interface (même libellé, même effet, accessible au pouce et au clavier). **Critère : 100 % cochées, ou retrait justifié et validé dans la PR.**
 
 Légende : **E** = essentiel (visible) · **P** = « Plus de réglages » (replié, mémorisé par appareil en `cms:more:<étape>`) · **H** = hors étapes (menu « À propos et dépannage », barre d'actions, aperçu, fenêtres).
 Étapes : 1 L'histoire · 2 Le lieu · 3 L'allure · 4 L'objet.
@@ -43,12 +43,12 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 - [x] Proposition d'ambiance au premier lancement (non bloquante, fermable) : ambiances, Fermer — `wel-strip`, `wel-amb`, `wel-close`
 - [x] Alerte d'environnement (réseau bloqué, WebGL perdu) — `env-warn`
 - [x] Taille du texte de l'interface : bouton A−, bouton A+, valeur — `btn-ui-smaller`, `btn-ui-larger`, `ui-scale-text` (→ À propos)
-- [x] Loupe « Rechercher un réglage » au bout de la barre des étapes, Ctrl / ⌘ + K, « / » hors d'un champ (2.4.0, #166) — `btn-cmdk`
-- [x] Palette de commandes : champ, résultats (chemin, état, raison si sans objet), récents, Fermer (2.4.0, #166) — `cmdk`, `cmdk-q`, `cmdk-list`, `cmdk-close`
-- [x] Badges « ⚠ n » d'un réglage activé mais sans effet (ou peu visible) : résumé de « Plus de réglages » replié, onglet d'étape (2.4.0, #166) — `.cbadge`
-- [x] Texte choisi sur l'affiche, en Modifier : contour, mini-barre « Écrire · Régler » (2.4.0, #166) — `text-sel`, `text-minibar`, `btn-write`, `btn-tune`
-- [x] Barre d'écriture : nom du texte, champ, ‹ ›, ✕, ✓ ; double-clic sur ordinateur (2.4.0, #166) — `writer`, `writer-in`, `writer-prev`, `writer-next`, `writer-cancel`, `writer-ok`
-- [x] Guides magnétiques pendant le glissement d'un texte ou du code QR (2.4.0, #166) — `snap-guides`
+- [x] Loupe « Rechercher un réglage » au bout de la barre des étapes, Ctrl / ⌘ + K, « / » hors d'un champ — `btn-cmdk`
+- [x] Palette de commandes : champ, résultats (chemin, état, raison si sans objet), récents, Fermer — `cmdk`, `cmdk-q`, `cmdk-list`, `cmdk-close`
+- [x] Badges « ⚠ n » d'un réglage activé mais sans effet (ou peu visible) : résumé de « Plus de réglages » replié, onglet d'étape — `.cbadge`
+- [x] Texte choisi sur l'affiche, en Modifier : contour, mini-barre « Écrire · Régler » — `text-sel`, `text-minibar`, `btn-write`, `btn-tune`
+- [x] Barre d'écriture : nom du texte, champ, ‹ ›, ✕, ✓ ; double-clic sur ordinateur — `writer`, `writer-in`, `writer-prev`, `writer-next`, `writer-cancel`, `writer-ok`
+- [x] Guides magnétiques pendant le glissement d'un texte ou du code QR — `snap-guides`
 
 ## 2. Fenêtres et messages (H)
 
@@ -155,7 +155,8 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 - [x] Illustration · Messages (image absente, erreur) — `illustration-missing`, `illustration-err`
 - [x] Illustration · Cadrage : Remplir l'affiche / Image entière, zoom, Recentrer — `illustration-fit-seg`, `slider-illustration-zoom`, `btn-illustration-center`
 - [x] Illustration · Qualité d'impression par format — `illustration-quality`
-- [x] Emplacement réservé aux Variantes (lot 3) — nouveau
+- [x] Variantes : grille de neuf propositions, Autres variantes, adoption d'un toucher — `variants-grid`
+- [x] Décrire en mots, Mes recettes — `describe-slot`, `recipes-slot`
 
 ### Plus de réglages (P)
 
@@ -193,8 +194,10 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 
 ### Essentiel (E)
 
-- [x] Format : A4, 10 × 15 cm et indication de taille — `format-seg`, `format-hint`
+- [x] Format : A4, A3, 50 × 70 cm, 10 × 15 cm et indication de taille — `format-seg`, `format-hint`
 - [x] Orientation : Portrait / Paysage — `orient-seg`
+- [x] Aperçu : Voir l'affiche au mur, Lumière sur l'affiche — `btn-mockup`, `btn-light`
+- [x] Vidéo en boucle — `fold-video`
 - [x] Relecture : ce qui a changé (liste, Voir, Réinitialiser une partie) — `changes-list`, `changes-empty`
 - [x] Tout réinitialiser — `btn-reset`
 - [x] Fichier exporté : PNG / PDF — `file-seg`
@@ -204,14 +207,12 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 
 ### Plus de réglages (P)
 
-- [x] Autres formats : A3, 50 × 70 cm — `format-seg`
 - [x] Zone de sécurité : case et avertissement — `safe-tog`, `safe-warn`
-- [x] Voir l'affiche au mur — `btn-mockup`
-- [x] Partager par lien : Copier le lien, mention « Ce lien contient le lieu et les textes » (2.4.0, #166) et champ du lien — `btn-share`, `share-note`, `share-box`, `share-out`
+- [x] Partager par lien : Copier le lien, mention « Ce lien contient le lieu et les textes » et champ du lien — `btn-share`, `share-note`, `share-box`, `share-out`
 - [x] Fichier de configuration : Télécharger l'affiche en cours, Ouvrir un fichier — `btn-cfg-export`, `cfg-in`
 - [x] Sauvegarder toutes mes affiches dans un fichier — `btn-saves-backup`
 - [x] Inclure les illustrations dans les fichiers — `cfg-img`
-- [x] Emplacement réservé aux Séries (lot 3) — nouveau
+- [x] Séries : créer, ajouter un lieu, ordonner, exporter, enregistrer, quitter — `fold-series`
 
 ## 7. « À propos et dépannage » (H, menu hors des étapes)
 
@@ -233,17 +234,16 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 
 Aucun. Toute commande retirée est inscrite ici avec sa justification, puis validée par le propriétaire dans la PR.
 
-## 9. Écarts de place restant à résorber
+## 9. Écarts de place assumés
 
-Les commandes existent toutes ; ces écarts de **place** par rapport au tableau de l'issue (#126) sont connus, à valider ou à corriger avant la fusion :
+Les commandes existent toutes ; ces choix de **place** diffèrent du tableau initial de l'issue (#126) et sont validés :
 
 - Sections repliables, comme « Thème » (repliées par défaut, choix courant rappelé sur la ligne, état déplié mémorisé) : Gabarit et Typographie (étape 3), Style du repère (étape 2), Rendu, Relecture et Mes affiches (étape 4).
-- Type d'affiche (Carte, Illustration, Carte + illustration) : en tête de l'étape 1, avec rappel et « Changer » en tête de l'étape 3 (#130, option C choisie par le propriétaire).
-- Format : les quatre formats (A4, A3, 50 × 70 cm, 10 × 15 cm) et l'aperçu au mur sont visibles à l'étape 4 (décision du propriétaire), au lieu de « Plus de réglages ». Sous « Plus de réglages » : zone de sécurité affichée à l'écran, fichier de configuration, sauvegarde de toutes les affiches, illustrations dans les fichiers, partage par lien.
-- Illustration : retouches, filtre et qualité d'impression restent dans la section Illustration de l'étape 3 (essentiel), au lieu de « Plus de réglages ».
-- Composition carte + illustration : reste à l'étape « Composition » de la section Illustration.
-- Les composants communs (`src/ui/components/`) sont écrits et testés. Les étapes 1 et 2 sont des composants (`src/ui/step-story.tsx` ; `src/ui/step-place.tsx`, qui héberge encore, en balisage posé une fois, la recherche, les villes, le repère à placer, ses cartes et couleurs, la liste des lieux et l'import de l'itinéraire) ; l'étape 3 est en composants pour les réglages de la carte (`src/ui/step-look.tsx`, deux emplacements) ; l'étape 4 est un composant (`src/ui/step-object.tsx` : format, orientation et fichier réactifs ; relecture, zone de sécurité, résultat de l'export et Mes affiches hébergés), qui passera en composants une étape à la fois.
-
+- Type d'affiche (Carte, Illustration, Carte + illustration) : en tête de l'étape 1, avec rappel et « Changer » en tête de l'étape 3.
+- Format : les quatre formats et l'aperçu au mur sont visibles à l'étape 4, au lieu de « Plus de réglages ». Sous « Plus de réglages » : zone de sécurité, fichier de configuration, sauvegarde de toutes les affiches, illustrations dans les fichiers, partage par lien.
+- Illustration : retouches, filtre et qualité d'impression restent dans la section Illustration de l'étape 3 (essentiel).
+- Composition carte + illustration : à l'étape « Composition » de la section Illustration.
+- Onde sonore : dans « Son et souvenir » (étape 1), sous le code QR.
 
 ## 10. Registre des réglages (Horizon 5, lot 1, #166)
 
