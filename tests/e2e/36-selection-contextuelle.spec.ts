@@ -55,6 +55,8 @@ test('toucher un texte le choisit et le rend déplaçable ; toucher à vide choi
   await expect.poll(() => intentOf(page)).toBe('text');
   await expect(page.locator('#text-minibar')).toBeVisible();
   await expect(page.locator('#hit-title')).toBeVisible();
+  await expect(page.locator('#hit-title')).toHaveCSS('pointer-events', 'auto');
+  await page.waitForTimeout(400);   // le choix est posé : les gestes passent au bloc de texte (lent en CI)
   // Glisser le titre : il bouge (et seulement lui)
   const cy = async () => (await centerOf(page, 'title'))!.y, y0 = await cy();
   const hb = (await page.locator('#hit-title').boundingBox())!;
