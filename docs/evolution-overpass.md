@@ -42,7 +42,7 @@ Le pipeline de rendu reste en place pour le moteur Fichier, sous des noms neutre
 
 | # | Exigence |
 |---|---|
-| OP-1 | Un troisième bouton « Overpass » dans le sélecteur de moteur (onglet Lieu, section **Avancé**), entre « Vectoriel GPU » et « Fichier (hors ligne) ». Libellé d'aide : « Géométrie OSM brute, détail maximal, chargée à la demande. Ne trace pas le littoral marin. » |
+| OP-1 | Un troisième bouton « Overpass » dans le sélecteur de moteur (menu **À propos et dépannage**, groupe **Moteur cartographique**), entre « Vectoriel GPU » et « Fichier (hors ligne) ». Libellé d'aide : « Géométrie OSM brute, détail maximal, chargée à la demande. Ne trace pas le littoral marin. » |
 | OP-2 | Les requêtes partent **uniquement à la demande** (choix du moteur, bouton « Actualiser les vecteurs Overpass », bandeau « Zone modifiée »), **une seule à la fois**, et jamais avant l'accord préalable aux services tiers (RGPD). |
 | OP-3 | Le zoom minimal est 11,5. En deçà, une notification invite à zoomer ou à utiliser le moteur Vectoriel GPU, sans émettre de requête. |
 | OP-4 | La zone demandée est le cadre visible élargi de 20 % (`OP_PAD`) pour absorber les petits déplacements. Si la vue sort de la zone chargée ou si les calques changent, un bandeau « Zone modifiée → Actualiser les vecteurs » s'affiche. |
@@ -92,17 +92,20 @@ tous en échec → message panne serveurs / injoignable + bandeau « Diagnostiqu
 
 ### 3.2. Modules et fonctions à restaurer
 
-| Fichier | Éléments | Rôle |
-|---|---|---|
-| `js/config.js` | `OVERPASS` (liste des miroirs), `OP_TIMEOUT = {fetch:100000, diag:20000, probe:5000, retry:1500}`, `OP_SERVER_TIMEOUT = 90`, `OP_PAD = 0.2` ; mention « Overpass API » dans les crédits | Paramétrage |
-| `js/state.js` | `OP_BLOCK_KEY` (`cityMapStudio.opBlocked`), `OP_BLOCK_MS`, `opBlock`, `opBlockInfo`, `opSuspend`, `OP_ORDER`, `opAvailable`, `hhmm`, `opBlockMsg`, `opFailText`, `opQuery`, `opProbeOrder`, `opServerSide` ; `'overpass'` dans `normState` (`engine`) ; reprise de l'action en attente après accord | Politique réseau |
-| `js/engines.js` | `buildQuery`, `fetchOverpass`, `checkOpCoverage` (zone modifiée) ; reconnaissance des bâtiments demandés en `out skel geom` dans `parseOsm` (voir § 4.2) | Moteur |
-| `js/export.js` | Sondes Overpass dans `runDiagnostics` et conclusion dédiée ; `currentQuery`, `overpassGetUrl` (liens du moteur Fichier) ; message « Chargez d'abord les vecteurs Overpass » à l'export | Diagnostic, export |
-| `js/ui.js` | Bloc `#opBlock`, bouton `#bRefresh2`, liens `#lnkApi` et `#lnkTurbo`, texte d'aide du moteur, branche `'overpass'` de `setEngine`, notification « actualisez les vecteurs » après un recentrage | Interface |
-| `js/preview.js` | Rechargement à la sélection d'un lieu (`setActivePlace`), invalidation de `osmData` au changement de lieu | Deux lieux |
-| `js/features.js` | Action par défaut du bandeau : `fetchOverpass` | Bandeau |
-| `js/main.js` | Chargement au démarrage si le moteur enregistré est Overpass ; crochets de test (`buildQuery`, `OP_ORDER`, `OP_TIMEOUT`, `opBlock`, `opAvailable`, `fetchOverpass`) | Démarrage |
-| `index.html` | Bouton `data-v="overpass"`, bloc `#opBlock`, liens d'aide du moteur Fichier, texte d'accord préalable, CSP | Structure |
+Les noms de l'ancien code (`js/*.js`, à lire dans le commit de référence) correspondent aujourd'hui aux modules TypeScript de `src/`, qui respectent la règle des couches (CONTRIBUTING.md) :
+
+| Ancien fichier | Module actuel | Éléments à restaurer | Rôle |
+|---|---|---|---|
+| `js/config.js` | `src/content/config.ts` | `OVERPASS` (liste des miroirs), `OP_TIMEOUT = {fetch:100000, diag:20000, probe:5000, retry:1500}`, `OP_SERVER_TIMEOUT = 90`, `OP_PAD = 0.2` ; mention « Overpass API » dans les crédits (`src/ui/about.tsx`) | Paramétrage |
+| `js/state.js` | `src/core/prefs.ts` (suspension, clé `cms:`), `src/core/doc/schema.ts` et `src/content/enums.ts` (`'overpass'` dans la liste des moteurs), `src/map/map-state.ts` | Suspension (`OP_BLOCK_MS`, `opBlock`, `opSuspend`), `OP_ORDER`, `opAvailable`, `opBlockMsg`, `opFailText`, `opQuery`, `opProbeOrder`, `opServerSide` ; reprise de l'action en attente après l'accord | État, politique |
+| `js/engines.js` | `src/map/engines.ts` | `buildQuery`, `fetchOverpass`, zone modifiée (`checkDataBanner`) ; reconnaissance des bâtiments demandés en `out skel geom` dans `parseOsm` (§ 4.2) | Moteur |
+| `js/export.js` | `src/features/export.ts`, `src/map/engines.ts` (`runDiagnostics`) | Sondes Overpass du diagnostic et conclusion dédiée ; liens « requête Overpass » et overpass-turbo du moteur Fichier ; message d'export sans données | Diagnostic, export |
+| `js/ui.js`, `js/features.js` | `src/ui/about.tsx` (groupe « Moteur cartographique » : `engine-seg`, aide, bloc de suspension, bouton d'actualisation, liens d'aide), `src/ui/panel.ts`, `src/ui/consent.ts` | Choix « Overpass » du sélecteur de moteur ; action par défaut du bandeau (`showBanner`) ; notification « actualisez les vecteurs » après un recentrage | Interface |
+| `js/preview.js` | `src/view/preview.ts` | Rechargement à la sélection d'un lieu (`setActivePlace`), invalidation de `osmData` au changement de lieu | Deux lieux |
+| `js/main.js` | `src/app/main.ts` | Chargement au démarrage si le moteur enregistré est Overpass ; crochets de test de la façade `window.__cms` | Démarrage |
+| `index.html` | `index.html` | CSP (§ 3.3) | Structure |
+
+Toute nouvelle entrée du panneau s'inscrit aussi au registre des réglages (`src/content/settings.ts`, puis `npm run registre`) et au guide de l'utilisateur.
 
 ### 3.3. Sécurité, hors ligne, vie privée
 
@@ -163,7 +166,7 @@ Le mieux est de l'appliquer dans `fetchOverpass` seulement, avant l'appel à `pa
 | Sondage | Pages `/api/status` en parallèle, 5 s, `mode:'no-cors'` : les miroirs qui répondent passent devant, aucun n'est écarté | Ne pas perdre 100 s par miroir muet |
 | Second essai | Une seule fois, 1,5 s plus tard, si l'échec est rapide (< 4 s : 5xx ou absence de réponse). Jamais après un délai dépassé. | Les passerelles surchargées alternent 504 et réponse valide |
 | Calcul interrompu | Réponse 200 dont `remark` contient `runtime error`, `timed out`, `out of memory` ou `rate_limited` → échec du miroir | Éviter une carte vide ou partielle |
-| Suspension | 406 → 24 h ; 429 → 1 h ou `Retry-After` s'il est plus long ; persistée dans `localStorage` (`cityMapStudio.opBlocked`) | Les clients insistants sont bannis |
+| Suspension | 406 → 24 h ; 429 → 1 h ou `Retry-After` s'il est plus long ; persistée dans les préférences de l'appareil (clé `cms:`, `src/core/prefs.ts`) | Les clients insistants sont bannis |
 | Échecs 5xx et délai | Pas de suspension | Pannes passagères |
 
 **Messages d'échec.** Chaque échec est enregistré sous la forme `{host, status?, kind:'http'|'timeout'|'nores'|'heavy'}`. Une passerelle en 502/504 répond souvent sans en-tête CORS : la page ne voit qu'un `TypeError` (« Failed to fetch »), indiscernable d'une coupure réseau. Si au moins un miroir a répondu en HTTP ou a dépassé le délai, la connexion fonctionne. Les messages affichés sont alors :
@@ -178,14 +181,15 @@ Si aucun miroir n'a répondu du tout, la barre d'état affiche « Overpass injoi
 
 ## 5. Tests à rétablir
 
-| Test | Contenu |
-|---|---|
-| `tests/overpass_policy.py` | Miroir 1 → 406, miroir 2 → 429 (`Retry-After: 7200`), miroir 3 → succès. Vérifie la bascule, les durées de suspension, l'absence de nouvel essai (actualisation, rechargement, diagnostic) et le message quand tous les miroirs sont suspendus. Préparer le stockage avec `tests/seed.py` : un `add_init_script` qui touche à `localStorage` fait perdre des écritures au rechargement. |
-| `tests/overpass_outage.py` | Deux miroirs hors délai, un en 504, un en 502 sans CORS (simulé par `route.abort('failed')`, car Chromium lit la réponse en `file://`). Vérifie les messages « serveurs en panne », le détail par miroir, la conclusion du diagnostic et l'absence de suspension. |
-| `tests/run.py`, `texts.py`, `textsize.py`, `mobile.py`, `fonts.py`, `consent.py`, `ux.py` | Variantes où le moteur Overpass est sélectionné, avec une réponse simulée par `page.route` (fichier `tests/osm.json`). |
-| `tests/consent.py` | Sans accord, le passage au moteur Overpass n'émet aucune requête et redemande l'accord. |
+Les anciens tests Python ont disparu avec la pyramide actuelle (Vitest et Playwright, [stratégie de test](strategie-tests-ivv.md)). À écrire, à l'étage le plus bas possible :
 
-Les deux premiers tests sont récupérables tels quels : `git show 89c36f8:tests/overpass_policy.py` et `git show 89c36f8:tests/overpass_outage.py`. Il faut seulement y remplacer `overpass.json` par `osm.json` et `parseOverpass` par `parseOsm`.
+| Test | Étage | Contenu |
+|---|---|---|
+| `tests/node/overpass-policy.test.ts` | Node | Politique réseau (§ 4.3) avec `fetch` et horloge simulés, comme `geocoder.test.ts` : miroir 1 → 406, miroir 2 → 429 (`Retry-After: 7200`), miroir 3 → succès ; bascule, durées de suspension, aucun nouvel essai, message quand tous les miroirs échouent ; panne (délai dépassé, 504, 502 sans CORS) et messages « serveurs en panne » avec le détail par miroir |
+| Parcours Playwright dédié | Bout en bout | Moteur Overpass sélectionné, réponse simulée par `page.route` à partir de `tests/fixtures/osm.json` ; sans accord, le passage au moteur n'émet aucune requête et redemande l'accord (comme le parcours 01) ; diagnostic et conclusion sur Overpass |
+| Registre et captures | Node, captures | Entrée du registre pour chaque nouveau réglage (parcours 24), captures du panneau régénérées dans l'image de la CI |
+
+L'ancien code et ses tests (`tests/overpass_policy.py`, `tests/overpass_outage.py`) se lisent dans le commit de référence (`git show 89c36f8:tests/overpass_policy.py`), qui peut être absent d'un clone superficiel : `git fetch --unshallow` d'abord. Les scénarios sont réutilisables en remplaçant `overpass.json` par `osm.json` et `parseOverpass` par `parseOsm`.
 
 ## 6. Pistes pour rendre le moteur fiable
 

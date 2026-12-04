@@ -30,12 +30,6 @@ justification sont dans le [dossier technique](docs/dossier-technique.md).
 
 ---
 
-> **Anciens onglets, nouvelles étapes.** Les versions précédentes avaient six onglets. Dans les paragraphes qui les
-> citent encore : **Lieu** et **Repère** → étape **Le lieu** ; **Textes** → étape **L'histoire** (les lignes, leur
-> taille, leur ordre) et étape **L'allure** (polices, position, présentation, ombre, plaques) ; **Style** et
-> **Illustration** → étape **L'allure** ; **Export** → étape **L'objet** ; **Avancé** (moteur, diagnostic, mesures) →
-> menu **« À propos et dépannage »**.
-
 > **Comment lire les chemins de ce guide (fil d'Ariane).** Un réglage est toujours désigné de la même façon, du plus large au plus
 > précis : **étape › groupe › réglage**. Exemples : **L'allure › Titre et sous-titre › Position** ; **Le lieu › Plusieurs lieux ›
 > Cadrer tous les lieux**. Les noms sont ceux de l'écran, au caractère près : les quatre étapes (**L'histoire**, **Le lieu**,
@@ -198,6 +192,8 @@ déplacent. Un seul choix est actif à la fois ; le reste de l'affiche ne bouge 
 | Repère | Le prochain toucher sur la carte pose le repère, puis le choix revient à Carte. Avec plusieurs lieux (**Le lieu › Plusieurs lieux**), une rangée **1, 2, 3…** apparaît au-dessus du sélecteur : touchez le numéro du lieu à placer (le repère principal est le 1), le toucher suivant sur la carte pose ce lieu seulement. |
 | Illustration | Glisser déplace l'image ; pincer (molette sur ordinateur) l'agrandit ou la réduit, de 30 à 300 % ; un double toucher la remet ajustée et centrée. Sous 100 %, l'image laisse voir le papier : vous la posez où vous voulez sur la page. Un contour en pointillés montre sa zone (en Carte + illustration, celle de la composition : l'image n'en sort jamais). La carte reste en place. |
 | Textes | Glisser déplace le titre ou les lignes du bas (cadre en pointillés) ; la carte et l'image restent en place. « Textes » n'est jamais choisi d'office : touchez-le pour l'activer, touchez-le de nouveau pour revenir au choix d'avant. Il n'est proposé que si un bloc peut bouger (en Carte : placé ou glissé sur l'affiche). |
+| Tracé | Disponible avec une carte (sauf gabarit Deux lieux) : touchez la carte pour poser un point du tracé à la main (§ 5.3). |
+| Code QR · Onde · Frise | Proposés seulement quand l'élément est affiché (code QR valide, onde choisie, gabarit Frise) : glisser le déplace (§ 6.10, § 8.4). |
 
 Le choix de départ suit l'étape ouverte (L'allure d'une affiche illustrée : Illustration), sinon l'endroit touché :
 en Carte + illustration, toucher l'image ouvre sur Illustration, toucher la carte sur Carte. En Illustration seule,
@@ -222,7 +218,8 @@ Les **boutons flottants**, à côté de l'affiche, sont :
 
 | Bouton | Action |
 | :--- | :--- |
-| + / − | Zoom d'un demi-cran (affiche illustrée, ou choix Illustration : agrandit ou réduit l'image de 10 %). |
+| + / − | **En Modification** : agrandit ou réduit **l'affiche entière** (× 1,5 par cran, jusqu'à × 3), quel que soit le choix de « Que déplacer ? », pour viser avec précision ; l'affiche devient réellement plus grande, et le zoom revient à 1 en quittant la Modification. **En Lecture** : zoom d'un demi-cran de la carte (affiche illustrée : agrandit ou réduit l'image de 10 %). |
+| Déplacer la vue | Apparaît quand l'affiche est agrandie (en Modification) : une fois touché, un glissé fait défiler l'affiche agrandie dans la scène. Hors de ce bouton, les gestes déplacent la carte ou les textes comme d'habitude. |
 | Centrer sur le repère | Ramène la carte sur le repère (affiche illustrée : recentre l'illustration). |
 
 ### 3.4. La barre d'actions
@@ -436,7 +433,7 @@ Les tracés des IA restent approximatifs. Après l'import, l'application signale
 (vérifiez les étapes) ou fait de longues lignes droites (l'IA n'a pas suivi les rues : **Pointillés** les assume).
 Pour un tracé exact, préférez un calculateur d'itinéraire qui exporte un GPX, puis « Importer un tracé GPX ».
 
-**Dessiner le tracé à la main (2.4.0).** Touchez **Modifier**, puis choisissez **Tracé** dans « Que déplacer ? ».
+**Dessiner le tracé à la main.** Touchez **Modifier**, puis choisissez **Tracé** dans « Que déplacer ? ».
 Touchez la carte pour poser un point ; glissez un point pour le déplacer ; maintenez le doigt sur un point (une
 demi-seconde) pour le retirer ; touchez sur un segment pour insérer un point entre deux autres. Un doigt qui glisse
 ailleurs ne fait rien (le tracé n'entraîne pas la carte ni les repères) ; deux doigts pincent pour zoomer et
@@ -638,6 +635,14 @@ l'ouvre pas). Elle reprend les polices détaillées (§ 6.5), l'ombre et le cont
   coordonnées partagent une ligne, dans l'ordre choisi). Les gabarits Souvenir, Voyage et Deux lieux gardent leur
   disposition : l'ordre y est signalé sans effet.
 
+**Onde sonore.** Sous le code QR, « Son et souvenir » propose une seconde section repliable, **Onde sonore** (les deux sont des sous-groupes de « Son et souvenir »). Une **onde** est le dessin d'un extrait de votre morceau, à poser sur l'affiche près du code QR.
+
+* **Choisir un MP3** : touchez « Choisir un MP3 ». Le fichier reste sur votre appareil, rien n'est envoyé ; seule la forme de l'onde est gardée. Les autres formats (WAV, M4A…) sont refusés : convertissez-les d'abord en MP3 (40 Mo et 10 minutes au plus).
+* **L'extrait** : 1 à 30 secondes, que l'on place avec « Début » et « Durée » sur la forme du morceau ; **Écouter l'extrait** le fait entendre (rien n'est enregistré).
+* **Style** : barres arrondies, ligne symétrique ou cercle (autour de la carte avec le gabarit Médaillon). **Nombre de barres** : 40, 60, 80 ou 120 ; elles ne deviennent jamais plus fines que 0,3 mm à l'impression, l'application en trace moins si l'onde est petite et vous le dit.
+* **Emplacement** : automatique, aux emplacements du gabarit, sous ou à côté du code QR, ou libre : mode **Modifier**, choix « Onde », puis glissez.
+* **Légende, taille, couleur** (texte, filets ou repère). « Retirer l'onde » l'enlève. L'onde est propre à chaque affiche et n'entre pas dans les recettes.
+
 ---
 
 ### 6.10. Son et souvenir : un code QR sur l'affiche
@@ -713,7 +718,7 @@ corrigé en silence, et ce qui est valide dans la même proposition reste adopta
 (contraste faible) est signalé. Une réponse coupée ou sans JSON affiche un message clair et ne change rien. Aucune
 réponse n'est exécutée : c'est du texte lu, jamais du code.
 
-### 7.0.2. Mes recettes (2.4.0)
+### 7.0.2. Mes recettes
 
 Une **recette** est une allure à garder : vous réglez l'affiche une fois, puis vous la réutilisez sur n'importe quelle autre.
 Elle garde le gabarit, le thème, les couleurs, les marges, les effets, le papier, les plis, les ornements, le repère, le
@@ -730,18 +735,6 @@ et le **format**. Elle ne garde **jamais** le lieu, les textes, le code QR, l'on
 * **Fichier** (⤓) : un fichier `.cms-style.json` à partager ; **Ouvrir un fichier de recette** (ou le sélecteur de fichier
   d'affiche) l'applique et l'ajoute à vos recettes. Un fichier plus récent ou incomplet se lit sans erreur : réglages
   inconnus ignorés, réglages invalides remplacés par leur valeur par défaut.
-
-### 7.0.3. Onde sonore (2.4.0)
-
-> « Son et souvenir » compte deux sous-groupes : **Code QR** et **Onde sonore**.
-
-Une **onde** est le dessin d'un extrait de votre morceau, à poser sur l'affiche près du code QR (étape L'histoire, « Son et souvenir »).
-
-* **Choisir un MP3** : touchez « Choisir un MP3 ». Le fichier reste sur votre appareil, rien n'est envoyé ; seule la forme de l'onde est gardée. Les autres formats (WAV, M4A…) sont refusés : convertissez-les d'abord en MP3 (40 Mo et 10 minutes au plus).
-* **L'extrait** : 1 à 30 secondes, que l'on place avec « Début » et « Durée » sur la forme du morceau ; **Écouter l'extrait** le fait entendre (rien n'est enregistré).
-* **Style** : barres arrondies, ligne symétrique ou cercle (autour de la carte avec le gabarit Médaillon). **Nombre de barres** : 40, 60, 80 ou 120 ; elles ne deviennent jamais plus fines que 0,3 mm à l'impression, l'application en trace moins si l'onde est petite et vous le dit.
-* **Emplacement** : automatique, aux emplacements du gabarit, sous ou à côté du code QR, ou libre : mode **Modifier**, choix « Onde », puis glissez.
-* **Légende, taille, couleur** (texte, filets ou repère). « Retirer l'onde » l'enlève. L'onde est propre à chaque affiche et n'entre pas dans les recettes.
 
 ### 7.1. Ambiances
 
@@ -1207,6 +1200,7 @@ des textes…), utilisez son bouton **Réinitialiser** dans la relecture.
 | ↑ ↓ | Agrandir ou réduire le panneau | Sur la poignée (téléphone) |
 | Flèches (Maj : × 5) | Déplacer la carte de 10 % (50 %) | Carte du moteur Fichier, atteinte par Tab |
 | + / − | Zoomer d'un demi-cran | Carte du moteur Fichier |
+| + / − / 0, flèches | Zoomer, ajuster à l'écran, déplacer l'affiche agrandie | Affiche seule (Aperçu) |
 | Entrée | Poser le repère au centre | Carte du moteur Fichier, en mode placement |
 | Flèches (Maj : × 5), Origine, Échap | Déplacer un bloc de texte, revenir à la grille, sortir | Titre ou bloc du bas d'une affiche illustrée |
 | Espace / Entrée maintenue | Comparer avant / après | Sur le bouton de comparaison |
