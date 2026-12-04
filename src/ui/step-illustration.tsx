@@ -26,6 +26,8 @@ import {applyField} from './field.js';
 import {GRADES, importFile, pasteImage, recenter, redraw, removeImage, setMix, setStep, setWiki} from './illustration.js';
 import {step} from './state.js';
 
+const SHAPE_OPTS = [{value: 'circle', label: 'Rond'}, {value: 'heart', label: 'Cœur'}, {value: 'arch', label: 'Arche'}, {value: 'square', label: 'Carré'}, {value: 'rect', label: 'Rectangle'}];
+const cutDefault = (M: {compo: string; split: string}) => M.compo === 'fade' ? 58 : M.compo === 'stacked' && M.split === 'two-thirds' ? 67 : 50;
 const SVG = (d: preact.ComponentChildren) => <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">{d}</svg>;
 const ICON_SCAN = SVG(<><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></>);
 const ICON_WIKI = SVG(<><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12" fill="none" stroke="currentColor" stroke-width="1.3" /></>);
@@ -53,10 +55,24 @@ function Compo(_: {rev: number}) {
     </div>
     <div id="med-opts" hidden={M.compo !== 'medallion'}>
       <h3>Forme de la carte</h3>
-      <Segmented id="mix-shape-seg" label="Forme de la carte" value={M.shape} onChange={v => setMix('shape', v)} options={[{value: 'circle', label: 'Rond'}, {value: 'heart', label: 'Cœur'}, {value: 'arch', label: 'Arche'}]} />
+      <Segmented id="mix-shape-seg" label="Forme de la carte" value={M.shape} onChange={v => setMix('shape', v)} options={SHAPE_OPTS} />
       <h3>Position de la carte</h3>
       <Segmented id="mix-pos-seg" label="Position de la carte" value={M.pos} onChange={v => setMix('pos', v)} options={[{value: 'top', label: 'Haut'}, {value: 'middle', label: 'Centre'}, {value: 'bottom', label: 'Bas'}]} />
     </div>
+    <div id="vig-opts" hidden={M.compo !== 'vignette'}>
+      <h3>Forme de la vignette</h3>
+      <Segmented id="mix-vshape-seg" label="Forme de la vignette" value={M.vshape} onChange={v => setMix('vshape', v)} options={SHAPE_OPTS} />
+    </div>
+    <div id="mix-free" hidden={M.compo !== 'medallion' && M.compo !== 'vignette'}>
+      <Slider id="slider-mix-size" outId="out-mix-size" label={M.swap ? 'Taille de l’illustration' : M.compo === 'vignette' ? 'Taille de la vignette' : 'Taille de la carte'} min={20} max={150} step={5} value={M.size} format={v => v + ' %'} onInput={v => setMix('size', v)} />
+      <Slider id="slider-mix-px" outId="out-mix-px" label="Position horizontale" min={0} max={100} value={M.px ?? (M.compo === 'vignette' ? 100 : 50)} format={v => v + ' %'} onInput={v => setMix('px', v)} />
+      <Slider id="slider-mix-py" outId="out-mix-py" label="Position verticale" min={0} max={100} value={M.py ?? (M.compo === 'vignette' ? 0 : ({top: 15, middle: 50, bottom: 90} as Record<string, number>)[M.pos] ?? 50)} format={v => v + ' %'} onInput={v => setMix('py', v)} />
+    </div>
+    <div id="mix-cut" hidden={M.compo !== 'stacked' && M.compo !== 'side-by-side' && M.compo !== 'fade'}>
+      <Slider id="slider-mix-cut" outId="out-mix-cut" label={M.compo === 'side-by-side' ? 'Ligne de jonction (largeur)' : 'Ligne de jonction (hauteur)'} min={15} max={85} value={M.cut ?? cutDefault(M)} format={v => v + ' %'} onInput={v => setMix('cut', v)} />
+    </div>
+    <div hidden={M.px == null && M.py == null && M.cut == null && M.size === 100}><button class="btn wide mt8" type="button" id="btn-mix-reset" onClick={() => { for (const k of ['px', 'py', 'cut']) setMix(k, null); setMix('size', 100); }}>Remettre taille et position de la composition</button></div>
+    <Toggle id="mix-swap" label="Échanger carte et illustration" checked={M.swap} onChange={v => setMix('swap', v)} />
     <div class="cur mt10"><b>Transmis au prompt</b><span class="mono" id="compo-prompt">{'« ' + compoLine(doc) + ' »'}</span></div>
     <p class="hint">Couleurs de la carte d'après l'illustration : étape L'allure, « Couleurs d'après une image ». Dans l'autre sens, la palette « Thème de l'affiche » de l'étape Prompt transmet à l'IA les couleurs de la carte.</p>
     <button class="btn wide mt8" type="button" id="btn-to-prompt" onClick={() => setStep('prompt')}>Étape suivante : le prompt</button>

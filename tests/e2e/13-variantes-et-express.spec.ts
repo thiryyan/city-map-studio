@@ -12,7 +12,8 @@ test('Variantes : grille, adoption annulable, nouveau tirage', async ({page, pag
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
   await tab(page, 'look');
-  await expect(page.locator('#fold-variants > summary')).toContainText('Variantes');
+  await expect(page.locator('#fold-inspire > summary')).toContainText('Inspirez-moi');
+  await expect(page.locator('#insp-tb-variants')).toHaveAttribute('aria-selected', 'true');
   await expect(grid(page)).toHaveCount(9);
   // Les neuf vignettes arrivent, chacune avec un nom accessible
   await expect.poll(() => readyCount(page), {timeout: 15000}).toBe(9);
@@ -134,27 +135,27 @@ test('Express : « Plus tard » ramène au parcours complet sans rien perdre', a
   expect(pageErrors).toEqual([]);
 });
 
-test('Variantes, ambiances, villes et lieu de rencontre se replient ; seules trois villes sont proposées', async ({page, pageErrors}) => {
+test('Inspirez-moi, ambiances, villes et lieu de rencontre se replient ; seules trois villes sont proposées', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
-  // L'allure : « Réglages de l'allure » (#151) est replié par défaut ; Variantes et Ambiances sont ouvertes par défaut ; repliées, elles se masquent et la grille ne se calcule plus
+  // L'allure : « Réglages de l'allure » (#151) est replié par défaut ; Inspirez-moi et Ambiances sont ouvertes par défaut ; repliées, elles se masquent et la grille ne se calcule plus
   await page.getByRole('tab', {name: 'L’allure'}).click();
   await expect(page.locator('#fold-look-core')).toHaveJSProperty('open', false);
-  await expect(page.locator('#fold-variants')).toHaveJSProperty('open', true);
+  await expect(page.locator('#fold-inspire')).toHaveJSProperty('open', true);
   await page.locator('#fold-look-core > summary').click();
-  for (const id of ['fold-variants', 'fold-ambiances']) await expect(page.locator(`#${id}`)).toHaveJSProperty('open', true);
+  for (const id of ['fold-inspire', 'fold-ambiances']) await expect(page.locator(`#${id}`)).toHaveJSProperty('open', true);
   await expect.poll(() => readyCount(page), {timeout: 15000}).toBe(9);
   await page.locator('#fold-ambiances > summary').click();
   await expect(page.locator('#ambiances')).toBeHidden();
-  await page.locator('#fold-variants > summary').click();
+  await page.locator('#fold-inspire > summary').click();
   await expect(page.locator('#variants-grid')).toBeHidden();
   // Le repli est mémorisé par appareil (écrit à l'événement « toggle », asynchrone : attendre avant de recharger)
-  await expect.poll(() => page.evaluate(() => [localStorage.getItem('cms:fold:fold-ambiances'), localStorage.getItem('cms:fold:fold-variants')])).toEqual(['0', '0']);
+  await expect.poll(() => page.evaluate(() => [localStorage.getItem('cms:fold:fold-ambiances'), localStorage.getItem('cms:fold:fold-inspire')])).toEqual(['0', '0']);
   await page.reload(); await page.waitForFunction(() => !!(window as any).__cms?.doc && document.getElementById('poster'), null, {timeout: 20000});
   await page.getByRole('tab', {name: 'L’allure'}).click();
   await expect(page.locator('#fold-look-core')).toHaveJSProperty('open', true);   // ouvert par l'utilisateur : mémorisé
   await expect(page.locator('#fold-ambiances')).toHaveJSProperty('open', false);
-  await expect(page.locator('#fold-variants')).toHaveJSProperty('open', false);
+  await expect(page.locator('#fold-inspire')).toHaveJSProperty('open', false);
   // Le lieu : villes et cadrage regroupés, lieu de rencontre repliable
   await page.getByRole('tab', {name: 'Le lieu'}).click();
   const cities = page.locator('#fold-cities');

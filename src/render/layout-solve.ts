@@ -5,8 +5,8 @@ import {evaluate, type Scope} from './layout-expr.js';
 
 export interface Env {
   W: number; H: number; U: number; m: number; land: boolean;
-  /** Réglages lus par les expressions des compositions : `shape`, `pos`, `split` */
-  params?: Record<string, string | undefined>;
+  /** Réglages lus par les expressions des compositions : `shape`, `vshape`, `pos`, `split`, `sz` (taille), `px`, `py`, `cut` (positions ; -1 : celle de la composition), `swap` */
+  params?: Record<string, string | number | undefined>;
 }
 /** Hauteur demandée par la dédicace, selon `ex` du bloc : appelée une fois, à la première lecture de `ex` */
 export type ExHooks = Partial<Record<'foot' | 'cart', (zones: Scope) => number>>;

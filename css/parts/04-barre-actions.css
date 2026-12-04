@@ -5,12 +5,19 @@
 .actbar{display:flex;gap:6px;align-items:center}
 .abtn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;height:44px;padding:0 9px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);cursor:pointer;font-size:.8125rem}
 .abtn[disabled]{opacity:var(--off);cursor:default}
+/* Annuler et Rétablir : une seule pastille à deux moitiés (#182, F) */
+.abgroup{flex:none;display:flex}
+.abgroup .abtn{min-width:48px}
+.abgroup .abtn:first-child{border-radius:10px 0 0 10px}
+.abgroup .abtn+.abtn{border-left:0;border-radius:0 10px 10px 0}
 .abtn .al{display:none}
 @container (min-width:460px){.abtn .al{display:inline}}
 .abnext .nxp{display:none}
 @container (min-width:420px){.abnext .nxp{display:inline}}
 .abnext[data-act=export] .nxa{display:none}
 .abtn.compare.on{background:var(--acc);border-color:var(--acc);color:#141414}
+/* Au toucher, la comparaison se fait en maintenant l'affiche (#182, F) : le bouton ne reste que pour les lecteurs d'écran et les écrans larges */
+@media (pointer:coarse){.abtn.compare{position:absolute;width:1px;height:1px;min-width:0;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0)}}
 .btn.pri.abnext{flex:1;width:auto;min-width:0;min-height:44px;font-size:.9375rem;padding:6px 10px}
 #app.sheetmode .btn.pri.abnext{min-height:44px}
 .abnext span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

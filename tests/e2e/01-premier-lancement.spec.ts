@@ -13,13 +13,13 @@ test('premier lancement : accord seul d\'abord, puis ambiance, annulation, mémo
   await page.getByRole('button', {name: 'Travailler hors ligne'}).click();
   await expect(page.locator('dialog[open]')).toHaveCount(0);
   expect(await page.evaluate(() => (window as any).__cms.ui.engine)).toBe('file');
-  await expect(page.locator('#st-dot')).toHaveClass(/wait/);
+  await expect(page.locator('#banner')).toHaveClass(/show/); await expect(page.locator('#banner-text')).toContainText('Hors ligne');   // attente : écrite dans le bandeau (#182)
   expect(external).toEqual([]);
   // « À propos et dépannage » : le moteur Fichier est choisi et son bloc d'import est affiché (déduits de l'état)
   await aboutEngine(page);
   await expect(page.getByRole('button', {name: 'Fichier (hors ligne)'})).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#file-block')).toBeVisible();
-  await page.locator('#about-close').click();
+  await page.locator('#prefs-close').click();
 
   // Proposition d'ambiance : 13 vignettes distinctes, dans le panneau, sous l'affiche
   await expect(page.locator('#wel-strip')).toBeVisible();
@@ -37,7 +37,7 @@ test('premier lancement : accord seul d\'abord, puis ambiance, annulation, mémo
   await expect.poll(() => page.evaluate(() => (window as any).__cms.doc.style.layout)).toBe('classic');
 
   // Fermer la proposition ; au rechargement, plus de proposition (l'accord, lui, est redemandé hors ligne)
-  await page.getByRole('button', {name: /Fermer la proposition d.ambiance/}).click();
+  await page.getByRole('button', {name: /Fermer la proposition de départ/}).click();
   await expect(page.locator('#wel-strip')).toBeHidden();
   await page.reload();
   if (await page.locator('#consent.show').isVisible({timeout: 3000}).catch(() => false)) await page.getByRole('button', {name: 'Travailler hors ligne'}).click();

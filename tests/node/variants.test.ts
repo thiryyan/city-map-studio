@@ -9,6 +9,11 @@ describe('génération des Variantes', () => {
   const doc = D();
   const vs = generateVariants(doc, 0);
 
+  test('basculer la dorure ou la lueur ne rebat pas les ambiances et gabarits proposés (#182)', () => {
+    const d2 = D(); d2.style.effects.glow = !d2.style.effects.glow; d2.style.effects.foil = !d2.style.effects.foil;
+    const pick = (l: ReturnType<typeof generateVariants>) => l.map(v => JSON.stringify([v.patch.theme, v.patch.layout, v.patch.ambiance]));
+    expect(pick(generateVariants(d2, 0))).toEqual(pick(vs));
+  });
   test('neuf variantes, dont trois à carte propre et six à carte partagée', () => {
     expect(vs).toHaveLength(VARIANT_COUNT);
     expect(vs.filter(v => v.needsOwnMap)).toHaveLength(OWN_MAP_COUNT);

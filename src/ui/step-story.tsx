@@ -22,7 +22,9 @@ import {Fold, MoreSettings} from './components/section.js';
 import {ensureQr} from '../render/qr-hook.js';
 import {ensureWave} from '../render/wave-hook.js';
 import {Segmented} from './components/segmented.js';
-import {moreActive} from './more-sections.js';
+import {moreActive, openMoreAround} from './more-sections.js';
+import {showTab} from '../core/port.js';
+import {panelScroll} from '../view/preview.js';
 import {setField} from './field.js';
 import {LINE_NAMES} from './illustration-text.js';
 import {KindPicker} from './kind-picker.js';
@@ -72,11 +74,11 @@ function FitNote() {
   </p>;
 }
 
-/** Taille d'une ligne : curseur de 60 à 150 %, marqué ↘ quand la ligne est réduite pour tenir */
+/** Taille d'une ligne : curseur de 30 à 250 %, marqué ↘ quand la ligne est réduite pour tenir */
 function LineSize({k, name, label, value}: {k: Line; name: string; label: string; value: number}) {
   const f = fitState.value.fit[k];
   return <div class="tsz"><span>{name}</span>
-    <input type="range" data-k={`style.typography.textScale.${k}`} min={60} max={150} step={5} aria-label={label} value={value}
+    <input type="range" data-k={`style.typography.textScale.${k}`} min={30} max={250} step={5} aria-label={label} value={value}
       onInput={e => setField(`style.typography.textScale.${k}`, parseFloat((e.currentTarget as HTMLInputElement).value))} />
     <output id={`out-ts-${k}`} class={f ? 'shrunk' : ''} title={f ? `Réduit à ${Math.round(f * 100)} % pour tenir dans l'affiche` : ''}>{value} %{f ? ' ↘' : ''}</output></div>;
 }
@@ -156,7 +158,7 @@ export function StepStory() {
       <StoryCards id="stories" />
     </Fold>
     <Fold id="fold-texts" headId="h-lines" title="Vos textes" current={T.title || undefined}>
-      <p class="hint">Cochez les lignes à afficher : un texte décoché est conservé.</p>
+      <p class="hint">Cochez les lignes à afficher : un texte décoché est conservé. Polices, couleurs et effets des textes : <button type="button" class="lnk" id="lnk-text-look" onClick={goTextLook}>L'allure › Plus de réglages › Textes</button> ; sur l'affiche, touchez un texte puis <b>Régler</b>.</p>
       <p class="sublbl">En-tête</p>
       <LineField k="title" label="Titre (ville)" shown={show.title} value={T.title} />
       <LineField k="subtitle" label="Sous-titre / région" shown={show.subtitle} value={T.subtitle} />
@@ -170,7 +172,7 @@ export function StepStory() {
     <SoundFold />
     <MoreSettings step="story" detail="tailles, ordre, coordonnées" forceOpen={moreActive('story')}>
       <div class="slider" id="h-text-size"><label for="slider-ts-all">Taille de tous les textes</label><output id="out-ts-all">{Ty.textScaleAll} %</output>
-        <input type="range" id="slider-ts-all" data-k="style.typography.textScaleAll" min={70} max={140} step={5} value={Ty.textScaleAll}
+        <input type="range" id="slider-ts-all" data-k="style.typography.textScaleAll" min={40} max={200} step={5} value={Ty.textScaleAll}
           onInput={e => setField('style.typography.textScaleAll', parseFloat((e.currentTarget as HTMLInputElement).value))} /></div>
       <div class="row end"><button class="lnk" id="btn-ts-reset" type="button" onClick={() => {
         update(s => (s.style.typography.textScale = {...DEFAULT_DOC.style.typography.textScale})); update(s => (s.style.typography.textScaleAll = DEFAULT_DOC.style.typography.textScaleAll));
@@ -195,6 +197,14 @@ export function StepStory() {
       <LineOrder show={show} />
     </MoreSettings>
   </>;
+}
+
+/** Renvoi vers les réglages d'allure des textes (étape 3, groupe « Textes » de « Plus de réglages ») : une seule adresse, trois chemins (#182, chantier C) */
+function goTextLook() {
+  showTab('look');
+  const f = document.getElementById('fold-more-texts'); if (!f) return;
+  openMoreAround(f); (f as HTMLDetailsElement).open = true;
+  setTimeout(() => panelScroll.to(f, 'start', true), 60);
 }
 
 /** Monte l'étape dans `#story-root` */

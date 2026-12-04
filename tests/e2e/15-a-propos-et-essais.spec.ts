@@ -1,4 +1,4 @@
-// « À propos et dépannage » (#135) : version et appareil en tête, trois groupes repliés, procédure guidée avec raccourcis, parcours à cocher,
+// « À propos et dépannage » (#135) : version et appareil en tête, deux groupes repliés, procédure guidée avec raccourcis, parcours à cocher,
 // scénario d'essais (affiches de démonstration, 3 passages, rapport Markdown, historique local) sans toucher à l'affiche de l'utilisateur.
 import type {Locator} from '@playwright/test';
 import {mkdirSync, writeFileSync} from 'node:fs';
@@ -7,27 +7,28 @@ import {about, expect, openApp, test, useFileEngine} from './support.js';
 /** Déplie le groupe s'il est replié (l'état déplié est gardé sur l'appareil) */
 const unfold = async (dlg: Locator, id: string) => { const d = dlg.locator('#' + id); if (!(await d.evaluate((e: HTMLDetailsElement) => e.open))) await d.locator('> summary').click(); };
 
-test('la fenêtre : version, appareil et écran en tête, trois groupes repliés', async ({page, pageErrors}) => {
+test('la fenêtre : version, appareil et écran en tête, deux groupes repliés', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
   await about(page);
   const dlg = page.getByRole('dialog', {name: 'À propos et dépannage'});
   // En tête : version (numéro et empreinte), appareil, écran ; la version précède les groupes
   await expect(dlg.locator('#app-version')).toContainText(/Version : \d+\.\d+\.\d+/);
   await expect(dlg.locator('#about-device')).toContainText('Appareil :'); await expect(dlg.locator('#about-screen')).toContainText('Écran :');
-  const order = await dlg.evaluate(d => [...d.querySelectorAll('#app-version, #fold-about-engine, #fold-about-perf, #fold-about-size')].map(e => e.id));
-  expect(order).toEqual(['app-version', 'fold-about-engine', 'fold-about-perf', 'fold-about-size']);
-  // Trois groupes, repliés par défaut ; le bouton « Mettre à jour » n'apparaît que si une version est disponible
-  for (const id of ['fold-about-engine', 'fold-about-perf', 'fold-about-size']) await expect(dlg.locator('#' + id)).not.toHaveAttribute('open', '');
+  const order = await dlg.evaluate(d => [...d.querySelectorAll('#app-version, #fold-about-diag, #fold-about-perf')].map(e => e.id));
+  expect(order).toEqual(['app-version', 'fold-about-diag', 'fold-about-perf']);
+  // Deux groupes, repliés par défaut ; le bouton « Mettre à jour » n'apparaît que si une version est disponible
+  for (const id of ['fold-about-diag', 'fold-about-perf']) await expect(dlg.locator('#' + id)).not.toHaveAttribute('open', '');
   await expect(dlg.locator('#about-update')).toHaveCount(0);
-  // Diagnostic et accord restent dans « Moteur cartographique »
+  // Le diagnostic reste ici ; moteur, accord et taille du texte sont dans « Préférences » (#182)
   await expect(dlg.locator('#btn-diag')).toBeHidden();
-  await dlg.locator('#fold-about-engine > summary').click();
-  await expect(dlg.locator('#btn-diag')).toBeVisible(); await expect(dlg.locator('#consent-info')).toBeVisible();
-  // Les autres groupes restent repliés ; l'ancien bouton d'essai des Variantes n'existe plus
-  await expect(dlg.locator('#fold-about-perf')).not.toHaveAttribute('open', ''); await expect(page.locator('#btn-perf-variants')).toHaveCount(0);
-  // Taille de l'interface graphique : se déplie et agit
-  await dlg.locator('#fold-about-size > summary').click();
-  await dlg.locator('#btn-ui-larger').click(); await expect(dlg.locator('#ui-scale-text')).not.toHaveText('100 %');
+  await dlg.locator('#fold-about-diag > summary').click();
+  await expect(dlg.locator('#btn-diag')).toBeVisible(); await expect(dlg.locator('#lnk-prefs')).toBeVisible();
+  await expect(dlg.locator('#engine-seg, #btn-ui-larger')).toHaveCount(0);
+  await dlg.locator('#lnk-prefs').click();
+  await expect(page.locator('#prefs')).toBeVisible(); await expect(page.locator('#about')).toBeHidden();
+  await expect(page.locator('#prefs #engine-seg')).toBeVisible(); await expect(page.locator('#prefs #consent-info')).toBeVisible();
+  await page.locator('#btn-ui-larger').click(); await expect(page.locator('#ui-scale-text')).not.toHaveText('100 %');
+  await page.locator('#prefs-close').click(); await expect(page.locator('#prefs')).toBeHidden();
   expect(pageErrors).toEqual([]);
 });
 
@@ -45,7 +46,8 @@ test('procédure guidée : une carte par test, raccourci « Aller à… » qui f
   await dlg.locator('#perf-card-variantes [data-go]').click();
   await expect(page.locator('dialog[open]')).toHaveCount(0);
   await expect(page.getByRole('tab', {name: 'L’allure'})).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('#fold-variants')).toHaveJSProperty('open', true);
+  await expect(page.locator('#fold-inspire')).toHaveJSProperty('open', true);
+  await expect(page.locator('#insp-tb-variants')).toHaveAttribute('aria-selected', 'true');
   // Parcours complet : cases cochées gardées après rechargement
   await about(page); await unfold(dlg, 'fold-about-perf');
   await dlg.locator('#perf-course > summary').click();

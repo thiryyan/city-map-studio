@@ -1,5 +1,5 @@
 // Parcours 6 : itinéraire : prompt pour une IA, GPX collé tel que répondu (texte autour, bloc de code), contrôle de vraisemblance, fichier .gpx.
-import {expect, fold, openApp, tab, test, useFileEngine} from './support.js';
+import {expect, fold, intentOf, openApp, tab, test, useFileEngine} from './support.js';
 
 const trk = (pts: [number, number][]) => `<gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1"><wpt lat="${pts[0][0]}" lon="${pts[0][1]}"><name>Départ</name></wpt><trk><trkseg>${pts.map(([a, o]) => `<trkpt lat="${a}" lon="${o}"/>`).join('')}</trkseg></trk></gpx>`;
 const near: [number, number][] = Array.from({length: 40}, (_, i) => [47.5861 + i * 0.0002, 1.3359 + i * 0.0002]);
@@ -72,9 +72,9 @@ test('tracé manuel : poser, déplacer, retirer, lisser, terminer, annuler', asy
   await useFileEngine(page);
   const route = () => page.evaluate(() => (window as any).__cms.doc.places.route) as Promise<{pts: number[][]; mode: string; smooth: boolean} | null>;
   const bar = page.getByRole('toolbar', {name: 'Actions'});
-  await bar.getByRole('button', {name: /^Modifier/}).click();
-  const seg = page.locator('#intent-seg [data-v=draw]'); await expect(seg).toBeVisible(); await seg.click();
-  await expect(seg).toHaveAttribute('aria-checked', 'true');
+  // « Dessiner le tracé à la main » (Le lieu › Itinéraire) ouvre la Modification sur le tracé : le sélecteur « Que déplacer ? » n'existe plus (#182)
+  await tab(page, 'place'); await fold(page, 'fold-route'); await page.locator('#btn-route-draw').click();
+  await expect.poll(() => intentOf(page)).toBe('draw');
   const hit = page.locator('#hit-draw'); await expect(hit).toBeVisible();
   await expect(page.locator('#draw-bar')).toBeVisible();
   await page.waitForTimeout(1700);   // l'historique fige son étape avant les gestes
@@ -123,7 +123,7 @@ test('tracé manuel : poser, déplacer, retirer, lisser, terminer, annuler', asy
 
   // Terminer : retour au choix Carte, le tracé reste
   await page.locator('#draw-done').click();
-  await expect(page.locator('#intent-seg [data-v=map]')).toHaveAttribute('aria-checked', 'true');
+  expect(await intentOf(page)).toBe('map');
   await expect(hit).toBeHidden(); await expect(page.locator('#draw-bar')).toBeHidden();
   expect((await route())!.pts).toHaveLength(2);
 
@@ -140,14 +140,14 @@ test('tracé manuel : un itinéraire importé n\'est remplacé qu\'après confir
   const route = () => page.evaluate(() => (window as any).__cms.doc.places.route) as Promise<{pts: number[][]; mode: string} | null>;
   await page.evaluate(({near}) => { (window as any).__cms.applyConfig({...(window as any).__cms.doc, places: {...(window as any).__cms.doc.places, route: {name: 'GR', pts: near, show: true}}}); }, {near});
   expect((await route())!.mode).toBe('gpx');
-  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Modifier/}).click();
-  await page.locator('#intent-seg [data-v=draw]').click();
+  await tab(page, 'place'); await fold(page, 'fold-route'); await page.locator('#btn-route-draw').click();
   await expect(page.locator('#draw-confirm')).toBeVisible();
   // « Garder » : on sort, l'itinéraire importé est intact
   await page.locator('#draw-keep').click();
   expect((await route())!.pts).toHaveLength(near.length); expect((await route())!.mode).toBe('gpx');
   // « Remplacer » : l'itinéraire disparaît, le dessin commence
-  await page.locator('#intent-seg [data-v=draw]').click();
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Terminer/}).click();
+  await tab(page, 'place'); await page.locator('#btn-route-draw').click();
   await page.locator('#draw-replace').click();
   await expect.poll(route).toBeNull();
   await expect(page.locator('#draw-confirm')).toBeHidden();

@@ -2,7 +2,7 @@
 // rien n'est téléchargé tant qu'on ne l'ouvre pas ; le code apparaît sur l'affiche à la saisie (entrée du journal d'emprises), un lien http est refusé,
 // l'emplacement et la légende se règlent, le toucher du code ouvre la section, le code survit au rechargement. Moteur Fichier, aucun réseau tiers.
 import {type Page} from '@playwright/test';
-import {expect, openApp, tab, test, useFileEngine} from './support.js';
+import {expect, intentOf, openApp, setIntent, tab, test, useFileEngine} from './support.js';
 
 const LINK = 'https://example.org/notre-chanson';
 const entries = (page: Page) => page.evaluate(() => ((window as any).__cms.journal as any[]).filter(e => e.kind === 'qr').map(e => e.bbox));
@@ -85,8 +85,8 @@ test('Code QR : glisser en mode Modifier, annuler, rétablir, revenir à un empl
 
   // Sans code, pas de choix « Code QR » ; avec code valide, il apparaît
   await toggleEdit();
-  const seg = page.locator('#intent-seg [data-v=qr]'); await expect(seg).toBeVisible(); await seg.click();
-  await expect(seg).toHaveAttribute('aria-checked', 'true'); await expect(page.locator('#frame-text')).toHaveText('Glissez le code pour le déplacer');
+  expect(await page.evaluate(() => (window as any).__cms.editIntent.available())).toContain('qr'); await setIntent(page, 'qr');
+  expect(await intentOf(page)).toBe('qr'); await expect(page.locator('#toast')).toHaveText('Code QR · Glissez le code pour le déplacer');
   const hit = page.locator('#hit-qr'); await expect(hit).toBeVisible();
 
   // Glisser vers le centre de l'affiche : position libre, bloc entier dans l'affiche
@@ -119,7 +119,7 @@ test('Code QR : glisser en mode Modifier, annuler, rétablir, revenir à un empl
   await expect(page.locator('#btn-qr-unfree')).toHaveCount(0);
 
   // Clavier : flèches en mode Modifier (1 %, Maj : 5 %), Origine revient à un emplacement
-  await toggleEdit(); await page.locator('#intent-seg [data-v=qr]').click();
+  await toggleEdit(); await setIntent(page, 'qr');
   await hit.focus(); await page.keyboard.press('ArrowRight');
   await expect.poll(async () => (await qr()).free).not.toBeNull();
   const k1 = (await qr()).free!; await page.keyboard.press('Shift+ArrowDown');

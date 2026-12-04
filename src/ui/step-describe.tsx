@@ -11,7 +11,8 @@ import {revision} from '../core/doc/store.js';
 import {toast} from '../core/dom.js';
 import {consent, needConsent} from '../services/consent.js';
 import {adoptProposal, toVariant} from '../features/describe-adopt.js';
-import {REQUEST_MAX, buildDescribePrompt, cleanRequest} from '../features/describe-prompt.js';
+import {REQUEST_MAX, SUBJECT_MAX, buildDescribePrompt, cleanRequest, type DescribeMode} from '../features/describe-prompt.js';
+import {optionsFor, type Chosen, type Option} from '../features/describe-rules.js';
 import {MAX_RESPONSE, parseDescribe, type Proposal} from '../features/describe-parse.js';
 import {applyVariant, type Variant} from '../features/variants.js';
 import {startThumbs, thumbSize, type GridRun} from '../features/variants-grid.js';
@@ -20,11 +21,17 @@ import {describeOpen} from './describe-fold.js';
 import {CLIP} from './icons.js';
 import {step} from './state.js';
 import {Thumb} from './step-variants.js';
+import {Toggle} from './components/toggle.js';
+import {Segmented} from './components/segmented.js';
 
 /** La demande, la réponse collée (texte brut) et ce qu'on en tire */
-const request = signal(''), answer = signal(''), draft = signal('');
+const request = signal(''), answer = signal(''), draft = signal(''), subject = signal('');
+/** Familles facultatives cochées (composition, retouches, style des textes) : rien n'est coché au départ, rien ne quitte la page ; le sujet reste en mémoire */
+const chosen = signal<Chosen>({}), mode = signal<DescribeMode>('guided');
+const OPT_LABEL: Record<Option, [string, string]> = {compo: ['Composition', 'forme, taille, position, échange carte et illustration'], retouch: ['Retouches de l’illustration', 'luminosité, contraste, saturation, vieillissement, grain'],
+  text: ['Style des textes', 'lettres, ombre, plaques, décors, position du titre']};
 const result = computed(() => { revision.value; return answer.value.trim() ? parseDescribe(answer.value, doc) : null; });
-const prompt = computed(() => { revision.value; return buildDescribePrompt(doc, request.value); });
+const prompt = computed(() => { revision.value; return buildDescribePrompt(doc, request.value, {...chosen.value, subject: subject.value, mode: mode.value}); });
 /** Vignettes : [avant, proposition 1…] ; `state` : calcul en cours, terminé ou en attente de l'accord aux services de carte */
 const bitmaps = signal<(ImageBitmap | null)[]>([]), state = signal<'idle' | 'loading' | 'done' | 'blocked'>('idle');
 let run: GridRun | null = null, runKey = '';
@@ -36,7 +43,7 @@ const before: Variant = {id: 'avant', label: 'Avant', patch: {}, needsOwnMap: fa
 
 /** Lance (ou relance) les vignettes : l'affiche d'abord, puis chaque proposition adoptable */
 function startPreview(list: Proposal[]) {
-  const vs = [before, ...list.map(toVariant)], key = `${revision.value}:${JSON.stringify(vs.map(v => [v.patch, v.texts]))}`;
+  const vs = [before, ...list.map(toVariant)], key = `${revision.value}:${JSON.stringify(vs.map(v => [v.patch, v.texts, v.illus]))}`;
   if (key === runKey) return;
   stopPreview();
   if (ui.engine === 'maplibre' && doc.kind !== 'illustration' && !consent) { state.value = 'blocked'; return; }
@@ -92,7 +99,7 @@ function Card({p, bm, w, h}: {p: Proposal; bm: ImageBitmap | null; w: number; h:
 
 export function DescribePanel() {
   const r = result.value, ask = request.value, text = prompt.value, list = r?.ok ? r.proposals : [], bms = bitmaps.value;
-  const active = step.value === 'look' && describeOpen.value, [w, h] = thumbSize(doc, 100), key = JSON.stringify(list.map(p => [p.patch, p.texts]));
+  const active = step.value === 'look' && describeOpen.value, [w, h] = thumbSize(doc, 100), key = JSON.stringify(list.map(p => [p.patch, p.texts, p.illus]));
   useEffect(() => {
     if (!active || !list.length) { stopPreview(); return; }
     holdWorker(true);
@@ -105,7 +112,19 @@ export function DescribePanel() {
     <p class="hint">Écrivez l'allure voulue : l'application rédige la demande pour votre IA. Collez sa réponse, voyez ce qui change, puis adoptez ou abandonnez.</p>
     <label class="f" for="describe-request">Votre demande</label>
     <textarea id="describe-request" rows={2} maxLength={REQUEST_MAX} placeholder="Plus chaleureuse, style années 50" value={ask} onInput={e => { request.value = (e.currentTarget as HTMLTextAreaElement).value; }}></textarea>
-    <p class="hint">Seuls les réglages de style partent dans le prompt : ni lieu, ni titre, ni noms, ni date, ni dédicace.</p>
+    <label class="f" for="describe-subject">Sujet de l'affiche <span class="hint">(facultatif)</span></label>
+    <input type="text" id="describe-subject" maxLength={SUBJECT_MAX} placeholder="Mariage à Blois, été" value={subject.value} onInput={e => { subject.value = (e.currentTarget as HTMLInputElement).value; }} />
+    <p class="hint">Ni lieu, ni titre, ni noms, ni date, ni dédicace ne partent dans le prompt ; le sujet n'y figure que si vous l'écrivez.</p>
+    <h3 id="describe-mode-h">Déroulement avec l'IA</h3>
+    <Segmented id="describe-mode-seg" label="Déroulement avec l'IA" value={mode.value} onChange={v => { mode.value = v as DescribeMode; }}
+      options={[{value: 'guided', label: 'Guidé : ses questions'}, {value: 'options', label: '3 options à choisir'}, {value: 'direct', label: 'Réponse directe'}]} />
+    <p class="hint" id="describe-mode-hint">{mode.value === 'guided' ? 'Comme pour le prompt de l\'illustration : l\'IA propose des directions, pose ses questions en une fois, résume, puis ne répond par le bloc JSON qu\'après votre accord.'
+      : mode.value === 'options' ? 'L\'IA propose des directions, vous en choisissez une, puis elle décide seule des détails et répond par 3 propositions que vous comparez ici avant d\'en adopter une.'
+      : 'L\'IA répond tout de suite par le bloc JSON, sans question.'}</p>
+    <div role="group" aria-labelledby="describe-opts-h" id="describe-opts">
+      <h3 id="describe-opts-h">L'IA peut aussi régler</h3>
+      {optionsFor(doc.kind).map(o => <Toggle key={o} id={`describe-opt-${o}`} label={`${OPT_LABEL[o][0]} (${OPT_LABEL[o][1]})`} checked={!!chosen.value[o]} onChange={v => { chosen.value = {...chosen.value, [o]: v}; }} />)}
+    </div>
     <button class="btn wide mt6" type="button" id="btn-describe-copy" disabled={!cleanRequest(ask)} onClick={copyPrompt}>{CLIP}Copier le prompt</button>
     <details class="adv" id="describe-prompt-box">
       <summary><span>Voir le prompt</span></summary>
@@ -135,4 +154,4 @@ export function DescribePanel() {
 }
 
 /** Façade de test et de mesure */
-export const describeState = {request, answer, draft, result, prompt, state, bitmaps};
+export const describeState = {request, answer, draft, subject, chosen, mode, result, prompt, state, bitmaps};

@@ -83,8 +83,10 @@ const illusText = obj({
 const typography = obj({
   font: pick(Object.keys(FONTS), 'serif'), fontTitle: pick(['', ...Object.keys(FONTS)], ''),
   show: obj({title: bool(true), subtitle: bool(true), coords: bool(true), dedication: bool(true), names: bool(true), date: bool(true)}),
-  textScale: obj({title: num(100, 60, 150), subtitle: num(100, 60, 150), coords: num(100, 60, 150), dedication: num(100, 60, 150), names: num(100, 60, 150), date: num(100, 60, 150)}),
-  textScaleAll: num(100, 70, 140), coordFormat: pick(E.COORD_FORMATS, 'decimal'), dedWrap: pick(E.DED_WRAPS, 'auto'),
+  textScale: obj({title: num(100, 30, 250), subtitle: num(100, 30, 250), coords: num(100, 30, 250), dedication: num(100, 30, 250), names: num(100, 30, 250), date: num(100, 30, 250)}),
+  textScaleAll: num(100, 40, 200),
+  /** Tailles mémorisées par gabarit (#182) : chaque gabarit retrouve les tailles réglées pour lui (clé : identifiant du gabarit) */
+  textScaleBy: v.optional(v.record(v.string(), obj({scale: obj({title: num(100, 30, 250), subtitle: num(100, 30, 250), coords: num(100, 30, 250), dedication: num(100, 30, 250), names: num(100, 30, 250), date: num(100, 30, 250)}), all: num(100, 40, 200)})), {}), coordFormat: pick(E.COORD_FORMATS, 'decimal'), dedWrap: pick(E.DED_WRAPS, 'auto'),
   lineOrder: v.optional(v.nullable(v.pipe(v.array(v.string()), v.length(E.LINE_KEYS.length), v.check(a => E.LINE_KEYS.every(k => a.includes(k)), 'ordre incomplet'))), null),
   illusText,
 });
@@ -126,7 +128,17 @@ const illustration = obj({
   prompt: obj({
     hints: v.optional(v.pipe(v.array(v.string()), v.transform(a => [...new Set(a.map(x => x.replace(/\s+/g, ' ').trim().slice(0, 80)).filter(Boolean))].slice(0, E.PISTES_MAX))), []),
     moment: pick(E.MOMENTS.map(m => m[0]), 'any'), season: pick(E.SEASONS.map(m => m[0]), 'any'), palette: pick(E.PALETTES, 'ai'), lang: pick(E.LANGS, 'fr')}),
-  mix: obj({compo: pick(E.COMPOSITIONS, 'medallion'), shape: pick(E.SHAPES, 'circle'), pos: pick(E.MIX_POSITIONS, 'bottom'), split: pick(E.SPLITS, 'half')}),
+  mix: obj({compo: pick(E.COMPOSITIONS, 'medallion'), shape: pick(E.SHAPES, 'circle'), pos: pick(E.MIX_POSITIONS, 'bottom'), split: pick(E.SPLITS, 'half'),
+    /** Forme de l'illustration dans la vignette (#182) */
+    vshape: pick(E.SHAPES, 'arch'),
+    /** Taille de la forme, en % de sa taille d'origine (#182) */
+    size: num(100, 20, 150),
+    /** Position libre de la forme, 0 à 100 (course disponible) ; null : celle de la composition (#182) */
+    px: v.optional(v.nullable(num(50, 0, 100)), null), py: v.optional(v.nullable(num(50, 0, 100)), null),
+    /** Ligne de jonction des compositions à deux zones (empilé, côte à côte, fondu), en % de l'affiche ; null : celle de la composition (#182) */
+    cut: v.optional(v.nullable(num(50, 15, 85)), null),
+    /** Les deux images échangent leur rôle : la carte devient le fond, l'illustration entre dans la forme (#182) */
+    swap: bool(false)}),
 });
 
 // ---------- code QR (#141) : propre à chaque affiche (Séries : « Appliquer à toute la Série ») ----------
@@ -186,7 +198,17 @@ export const NEW_POSTER_LAYOUT = 'classic';
 /** Document complet de valeurs par défaut : celui d'une nouvelle affiche (premier lancement, « Tout réinitialiser ») */
 export const defaultDoc = (): PosterDoc => { const d = parseLenient(PosterDocSchema, {}) as PosterDoc; d.style.layout = NEW_POSTER_LAYOUT; return d; };
 /** Lit un document v2 venu de l'extérieur : chaque champ invalide est corrigé (valeur par défaut) */
-export const normDoc = (input: unknown): PosterDoc => parseLenient(PosterDocSchema, input) as PosterDoc;
+/** Polices retirées (#182) → la plus proche : une affiche enregistrée garde une allure voisine au lieu de retomber sur la police par défaut */
+const FONT_RENAMED: Record<string, string> = {bodoni: 'serif', italiana: 'marcellus', mono: 'jost', conte: 'satisfy'};
+function renameFonts(input: unknown): unknown {
+  const t = (input as {style?: {typography?: Record<string, unknown>}} | null)?.style?.typography;
+  if (!t || typeof t !== 'object') return input;
+  const fix = (x: unknown) => typeof x === 'string' && Object.hasOwn(FONT_RENAMED, x) ? FONT_RENAMED[x] : x;
+  if (fix(t.font) === t.font && fix(t.fontTitle) === t.fontTitle) return input;
+  const c = JSON.parse(JSON.stringify(input)); c.style.typography.font = fix(t.font); c.style.typography.fontTitle = fix(t.fontTitle);
+  return c;
+}
+export const normDoc = (input: unknown): PosterDoc => parseLenient(PosterDocSchema, renameFonts(input)) as PosterDoc;
 
 /** Document de valeurs par défaut (lecture seule : comparaisons, réinitialisations) */
 export const DEFAULT_DOC: PosterDoc = defaultDoc();

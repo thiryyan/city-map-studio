@@ -12,7 +12,7 @@ const isSheet = () => !TWO_COL.matches;
 const app = $<HTMLDivElement>('app');
 function sheetHeights(){
   const vh=app.clientHeight||innerHeight;
-  const peek=Math.ceil($('grab').offsetHeight+$('stepbar').offsetHeight+document.querySelector<HTMLElement>('.foot')!.offsetHeight+['banner','upd-banner'].reduce((s,id)=>s+($(id).classList.contains('show')?$(id).offsetHeight:0),0))+1;
+  const peek=Math.ceil($('grab').offsetHeight+$('stepbar').offsetHeight+document.querySelector<HTMLElement>('.foot')!.offsetHeight+($('banner').classList.contains('show')?$('banner').offsetHeight:0))+1;
   return {peek, half:Math.max(peek+120,Math.round(vh*0.55)), full:Math.max(peek+120,Math.round(vh*0.84)), max:Math.round(vh*0.92)};
 }
 /** Applique la hauteur du panneau : cran nommé, ou hauteur libre en px pendant un glissement */
@@ -36,7 +36,6 @@ function stageMode(){
   if(active && isSheet() && ui.sheetBefore==null){ ui.sheetBefore=ui.sheet; setSheet('peek'); }
   else if(!active && ui.sheetBefore!=null){ const s=ui.sheetBefore; ui.sheetBefore=null; setSheet(s); }
   app.classList.toggle('editing',ui.framing);
-  $('frame-bar').classList.toggle('show',ui.framing);
   $('place-hint').classList.toggle('show',ui.placing && !ui.framing);
   const e=$('btn-edit'); e.classList.toggle('on',ui.framing); e.setAttribute('aria-pressed',String(ui.framing));
   $('btn-edit-text').textContent=ui.framing ? 'Terminer' : 'Modifier';

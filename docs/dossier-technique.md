@@ -79,7 +79,7 @@ Chaque exigence est vérifiée par au moins un test ou une validation ; la matri
 | Tuiles | OpenFreeMap (`tiles.openfreemap.org/planet`, schéma OpenMapTiles, sans clé) | ODbL, CC-BY 4.0 |
 | Géocodage | Nominatim (`nominatim.openstreetmap.org`) | ODbL |
 | Pistes d'illustration | Wikipédia (`fr.wikipedia.org`, option désactivée par défaut) | CC BY-SA |
-| Polices | 14 familles woff2 auto-hébergées (`lib/fonts/`, sous-ensembles latin et latin-ext) | SIL OFL 1.1 |
+| Polices | 14 familles woff2 auto-hébergées (`lib/fonts/`, sous-ensembles latin et latin-ext) | SIL OFL 1.1 (Satisfy : Apache 2.0) |
 | Ciel | Données d3-celestial (`lib/sky/`, chargées à la demande) | BSD-3-Clause |
 | Code QR | *QR Code generator* de Project Nayuki, copié dans `src/render/qrcodegen.ts` | MIT |
 | Rendu | Canvas 2D natif, `OffscreenCanvas` dans un Worker | — |
@@ -119,7 +119,7 @@ flowchart LR
 ```
 
 * **Un seul document** `doc` (PosterDoc v2, § 4.1), lisible partout, **modifiable seulement par `update(d => …)`** (`src/core/doc/store.ts`), qui incrémente le signal `revision`. En mode test, une écriture faite ailleurs lève une erreur de page.
-* **État de session** `ui` (moteur, mode Modifier, étape, choix « Que déplacer ? ») : jamais enregistré, partagé ni mis dans l'historique.
+* **État de session** `ui` (moteur, mode Modifier, étape, élément choisi (sélection contextuelle, #182)) : jamais enregistré, partagé ni mis dans l'historique.
 * **Enregistrement** : 300 ms après la dernière modification (`state:saved`), ou immédiatement à une étape figée (`state:commit` : ambiance, Variante, restauration, lien, réinitialisation).
 * **Rendu** : le noyau lit le document par `src/core/scene.ts` (`useLive` sur la page, `withScene` dans le Worker) ; il n'importe que `core` et `content`, sans `document`, `window` ni bus.
 
@@ -252,8 +252,8 @@ Un gabarit = un fichier de **données pures** `src/content/layouts/<id>.ts` + un
 ### 5.4. Typographie
 
 * Texte tracé **graphème par graphème** (`Intl.Segmenter`, repli NFC), largeurs en cache par police.
-* 14 familles (`FONTS`, `src/content/config.ts`), chacune avec un coefficient de corps et une graisse ; 7 duos titre / texte. **Police manuscrite** : jamais en capitales, espacée ni penchée ; réservée aux lignes d'émotion.
-* Taille : curseur par ligne (60 à 150 %) × curseur global (70 à 140 %). Un bloc trop long est réduit pour tenir ; au-delà de 10 % de réduction, l'interface le signale (`noteFit`).
+* 14 familles (`FONTS` ; Bodoni, Italiana et Mono retirées en #182 : `normDoc` les remplace par Playfair, Marcellus et Jost ; Satisfy, Bangers et Courgette ajoutées ; Satisfy est sous Apache 2.0, les autres sous SIL OFL), `src/content/config.ts`), chacune avec un coefficient de corps et une graisse ; 7 duos titre / texte. **Police manuscrite** : jamais en capitales, espacée ni penchée ; réservée aux lignes d'émotion.
+* Taille : curseur par ligne (30 à 250 %) × curseur global (40 à 200 %), mémorisés par gabarit (`style.typography.textScaleBy`, #182). Un bloc trop long est réduit pour tenir ; au-delà de 10 % de réduction, l'interface le signale (`noteFit`).
 * **Dédicace sur deux lignes** (`dedWrap`) : en Auto, dès qu'une seule ligne serait réduite de plus de 20 % ; coupure qui minimise la plus longue ligne (`splitBalanced`) ; la carte cède la hauteur nécessaire dans les gabarits qui en dépendent.
 * **Style des textes commun aux trois types** (`illusText`) : valeurs `auto` résolues par `textStyle()` (police choisie en Carte, Vintage dans les modes illustrés ; ombre couleur papier dans les modes illustrés). Encre des plaques : couleur des lettres si contraste ≥ 4,5:1 sur le fond, sinon couleur Texte du thème.
 * **Positions** : dans le gabarit (défaut), 9 positions, ou libre (centre du bloc en fraction de la zone, identique à tout format). Une seule fonction `textLayout` sert au rendu, aux zones de prise, à l'aimantation et au prompt.
@@ -404,7 +404,8 @@ Règle commune (E20) : **aucun appel** ; l'application rédige un prompt **pur**
 ### 8.3. Décrire en mots
 
 * **Règles** (`src/features/describe-rules.ts`) : liste blanche des chemins modifiables (style et deux textes : sous-titre, dédicace) ; types, listes et bornes lus dans les sous-schémas de `PosterDocSchema` (aucune liste recopiée). Hors liste : `kind`, `places`, titre, noms, date, `qr`, `output`, `illustration`, attribution.
-* **Prompt** (`describe-prompt.ts`, 6 Ko au plus) : demande, état utile, vocabulaire tiré du catalogue, contrat `{"proposals":[{"title","explanation","changes"}]}`.
+* **Prompt** (`describe-prompt.ts`, 20 Ko au plus) : demande, sujet facultatif, état utile, vocabulaire tiré du catalogue, déroulement choisi par `mode` (`guided` au départ : directions, questions, résumé validé, puis JSON, comme le prompt d'illustration ; `options` : directions puis trois propositions sans autre question ; `direct` : JSON tout de suite), contrat `{"proposals":[{"title","explanation","changes"}]}`.
+* **Familles facultatives** (#182) : `Rule.opt` (`compo`, `retouch`, `text`) ; le prompt n'expose une règle facultative que si sa case est cochée (`offered`), la lecture accepte toute la liste blanche. Les réglages d'illustration (`illustration.mix.*`, retouches) forment un `IllusPatch` porté par la proposition et la `Variant` (`applyVariant`, `adoptVariant`). Un test de couverture compare les feuilles du schéma à `RULES` et à une liste d'exclusions motivées : un nouveau réglage doit être classé.
 * **Lecture** (`describe-parse.ts`) : premier objet JSON équilibré (20 Ko au plus, temps linéaire) ; `__proto__`, `constructor`, `prototype` refusés ; 120 clés et 6 niveaux au plus ; chaque valeur contrôlée strictement (aucune valeur arrondie ni bornée) ; **une valeur refusée est signalée, jamais corrigée**.
 * **Application** : jusqu'à 3 propositions en vignettes ; adoption par le même chemin qu'une Variante (`adoptVariant`) : un `update`, une étape d'historique.
 
@@ -436,7 +437,7 @@ Tests : `tests/node/chrono.test.ts`, deux références (`tests/fixtures/chrono/`
 * **Écrire sur l'affiche** (#166, D10) : en Modifier, un toucher sur un texte le **choisit** (contour, mini-barre « Écrire · Régler », `src/ui/text-select.ts`) ; un second toucher, « Écrire » ou un double-clic (souris) ouvrent la **barre d'écriture** (`src/ui/text-writer.ts`, à la demande). Téléphone : barre au-dessus du clavier virtuel, placée par `visualViewport` ; l'aperçu se recadre et zoome sur la boîte du texte (transformation CSS de l'aperçu). Ordinateur : barre ancrée sous le texte, sans zoom. Chaque frappe écrit le document et redessine l'aperçu sans enregistrer ; la validation enregistre une fois (une étape d'historique) ; ✕, Échap et le retour Android rendent le texte d'origine. Pas de `contenteditable` sur le canevas : le rendu (graphèmes, capitales, arcs, réduction pour tenir) ne serait pas reproduit.
 * **Guides magnétiques** (#166) : pendant le glissement d'un texte ou du code QR (hors emplacements du gabarit), lignes fines sur `#snap-guides` ; Alt ou un second doigt désactive ; `navigator.vibrate(8)` à l'accroche, jamais sous `prefers-reduced-motion` (§ 5.1).
 * **Disposition** : téléphone = aperçu en haut, panneau coulissant à trois crans (réduit, 55 %, 84 %) ; deux colonnes dès 900 px de large (ou paysage ≥ 560 px).
-* **Lecture et Modifier** : en Lecture, rien ne bouge sur l'affiche ; Modifier active les gestes et « **Que déplacer ?** » (Carte, Repère, Tracé, Illustration, Code QR, Onde, Frise, Textes selon le type et les éléments affichés) : un seul choix actif à la fois. Un toucher court sur l'aperçu ouvre l'**inspecteur** : l'étape et la section qui règlent l'élément touché (journal d'emprises) ; sur un texte, il le choisit d'abord (« Écrire · Régler », #166).
+* **Lecture et Modifier** : en Lecture, rien ne bouge sur l'affiche ; Modifier active les gestes et la **sélection contextuelle** (Carte, Repère, Tracé, Illustration, Code QR, Onde, Frise, Textes selon le type et les éléments affichés) : un seul choix actif à la fois. Un toucher court sur l'aperçu ouvre l'**inspecteur** : l'étape et la section qui règlent l'élément touché (journal d'emprises) ; sur un texte, il le choisit d'abord (« Écrire · Régler », #166).
 * **Zoom de la vue** (`src/ui/view-zoom.ts`) : en Modifier, + et − agrandissent l'**affiche entière** (× 1,5 par cran : 1 ; 1,5 ; 2,25 ; 3), quel que soit le choix actif. L'aperçu est réellement plus grand (`src/view/preview.ts`, résolution d'écran plafonnée à 2), donc le journal d'emprises et toutes les zones de prise restent exacts ; le bouton « Déplacer la vue » (`#btn-pan`) active une couche qui fait glisser l'affiche, décalage recalé pour qu'elle couvre toujours la scène. Le zoom et le décalage (`ui.vzoom`, `ui.vpan`) ne sont ni dans le document ni dans l'historique, et reviennent à 1 en quittant Modifier. La mini-indication du cadrage (« Glissez · pincez pour zoomer ») s'efface après quelques secondes. Hors Modifier, + et − gardent leur rôle (zoom de la carte, taille de l'image).
 * **Barre d'actions** : Aperçu, Modifier / Terminer, Annuler, Rétablir (50 étapes, raccourcis clavier), Comparer (maintenir), Suivant / Exporter.
 * **Comparer avant / après** : après un changement comparable (thème, ambiance, papier, effet…), maintenir montre l'état d'avant sans rien enregistrer.

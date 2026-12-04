@@ -3,6 +3,7 @@
  * champ, les raccourcis (Ctrl + K, Cmd + K, « / » hors d'un champ) et le retour Android. Le champ prend le focus dans le geste même
  * de l'ouverture : iOS et Android ouvrent alors le clavier tout de suite, avant que le composant (src/ui/command-palette.tsx,
  * morceau import() précaché) ne soit chargé ; ce qui est tapé pendant le chargement est gardé. */
+import {toast} from '../core/dom.js';
 import {closeDialog, dlgCancel, openDialog} from './dialogs.js';
 
 const ID = 'cmdk';
@@ -22,8 +23,27 @@ function fit(): void {
   d.style.height = vv.height + 'px'; d.style.top = vv.offsetTop + 'px';
 }
 
+/** Aide après inactivité (#182, chantier D) : une seule fois par appareil, tant que la palette n'a pas été ouverte, un message bref la rappelle */
+const HINT_KEY = 'cms:hint:cmdk', IDLE_MS = 90_000;
+const hintDone = (): boolean => { try { return !!localStorage.getItem(HINT_KEY); } catch (_) { return true; } };
+const markHint = (): void => { try { localStorage.setItem(HINT_KEY, '1'); } catch (_) { /* sans localStorage */ } };
+function armIdleHint(): void {
+  if (hintDone()) return;
+  let t = 0;
+  const arm = () => {
+    clearTimeout(t); if (hintDone()) return;
+    t = window.setTimeout(() => {
+      if (hintDone() || document.querySelector('dialog[open]') || document.hidden) { arm(); return; }
+      markHint(); toast(matchMedia('(pointer:coarse)').matches ? 'Astuce : la loupe retrouve n\'importe quel réglage' : 'Astuce : Ctrl / ⌘ + K retrouve n\'importe quel réglage');
+    }, IDLE_MS);
+  };
+  for (const ev of ['pointerdown', 'keydown'] as const) addEventListener(ev, arm, {passive: true, capture: true});
+  arm();
+}
+
 export function openPalette(): void {
   const d = dialog(), q = input(); if (!d || d.open) return;
+  markHint();
   q.value = ''; openDialog(ID); q.focus();   // dans le geste : clavier virtuel ouvert d'emblée
   fit();
   try { history.pushState({cmsCmdk: 1}, ''); pushed = true; } catch (_) { pushed = false; }
@@ -44,6 +64,7 @@ export function initPalette(): void {
   dialog().addEventListener('close', () => { dialog().style.height = ''; dialog().style.top = ''; });
   dialog().addEventListener('click', e => { if (e.target === dialog()) closePalette(); });   // toucher hors de la boîte (ordinateur)
   addEventListener('popstate', () => { if (dialog()?.open) closePalette(true); });
+  armIdleHint();
   addEventListener('keydown', e => {
     const t = e.target as HTMLElement, field = t.matches?.('input,textarea,select,[contenteditable=true]');
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') { e.preventDefault(); dialog()?.open ? closePalette() : openPalette(); }

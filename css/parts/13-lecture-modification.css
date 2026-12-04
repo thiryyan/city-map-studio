@@ -11,15 +11,10 @@
 .iseg button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .iseg button[aria-checked=true]{background:var(--acc);color:#141414;font-weight:600}
 .iseg button:focus-visible{outline:2px solid var(--acc2);outline-offset:-3px}
-.iseg .ts{display:inline}
-.iseg .tl{display:none}
-@container (min-width:400px){.iseg .ts{display:none}.iseg .tl{display:inline}}
 .texthit,.illushit{pointer-events:none}   /* Lecture : inertes au pointeur (le clavier reste possible sur les textes) */
 #app[data-intent=text] .texthit{pointer-events:auto;outline:1.5px dashed var(--acc2);background:#c5a05914}
 #app[data-intent=illus] .illushit{pointer-events:auto}
 #app[data-intent=text] #slot{pointer-events:none}
-.framebar{pointer-events:none}
-#app[data-intent] .stpill{display:none}   /* l'indication de la Modification prend la place du voyant d'état */
 #app.editing .abnext,#app.editing #btn-compare{display:none!important}
 
 /* Modification et placement du repère sur mobile (#131) : ni barre des étapes ni rappel de la Série ; retirés du flux, donc hors du clavier */

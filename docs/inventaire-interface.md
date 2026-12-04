@@ -29,20 +29,19 @@ Les identifiants sont en kebab-case anglais ; les sélecteurs de test passent pa
 - [x] Vue « affiche seule » : Ajuster à l'écran et badge « Mise au net… » — `btn-zoom-fit`, `zoom-sharp-badge`
 - [x] Barre d'actions : Aperçu — `btn-clean`
 - [x] Barre d'actions : Modifier / Lecture (bascule, `aria-pressed`) — `btn-edit`, `btn-edit-text`
-- [x] Barre d'actions : Annuler (Ctrl+Z) — `btn-undo`
+- [x] Barre d'actions : groupe « Historique » — Annuler (Ctrl+Z) `btn-undo`
 - [x] Barre d'actions : Rétablir (Ctrl+Maj+Z) — `btn-redo`
-- [x] Barre d'actions : Comparer (maintenir pour comparer ; Espace / Entrée au clavier) — `btn-compare`
+- [x] Barre d'actions : Comparer (maintenir le bouton, ou, au toucher, maintenir l'affiche ; Espace / Entrée au clavier) — `btn-compare`
 - [x] Barre d'actions : « Étape suivante » (devient « Exporter » à la dernière étape) — `btn-next`
 - [x] Enregistrer l'affiche en cours : Ctrl+S (⌘+S) — raccourci (`saves.ts`)
-- [x] « Que déplacer ? » (mobile, mode Cadrer) : Carte, Repère, Illustration, Textes ; radiogroupe au clavier (flèches, Début, Fin) — `intent-bar`, `intent-seg`
+- [x] Sélection contextuelle en Modification (remplace « Que déplacer ? », #182) : toucher un élément le choisit, l'indication brève le nomme ; le repère et le tracé sont des commandes (`btn-place2`, `btn-route-draw`) — `edit-intent.ts` (`pick`)
 - [x] Panneau coulissant : poignée (peek / half / full ; flèches haut et bas) — `grab`
 - [x] Marque « City Map Studio » en tête de panneau — `brand`
 - [x] Barre des étapes (onglets ARIA, flèches, Début, Fin) — `tabs`
-- [x] Bandeau d'état avec action (hors ligne, moteur, erreur) — `banner`, `btn-banner`
-- [x] Bandeau « Nouvelle version disponible » : Mettre à jour, Plus tard — `upd-banner`, `btn-update`, `btn-upd-later`
+- [x] Bandeau d'état unique et persistant (hors ligne, moteur, erreur, attente, mise à jour : Mettre à jour, Plus tard) — `banner`, `btn-banner`, `btn-banner-later`
 - [x] Proposition d'ambiance au premier lancement (non bloquante, fermable) : ambiances, Fermer — `wel-strip`, `wel-amb`, `wel-close`
 - [x] Alerte d'environnement (réseau bloqué, WebGL perdu) — `env-warn`
-- [x] Taille du texte de l'interface : bouton A−, bouton A+, valeur — `btn-ui-smaller`, `btn-ui-larger`, `ui-scale-text` (→ À propos)
+- [x] Taille du texte de l'interface : bouton A−, bouton A+, valeur — `btn-ui-smaller`, `btn-ui-larger`, `ui-scale-text` (→ Préférences)
 - [x] Loupe « Rechercher un réglage » au bout de la barre des étapes, Ctrl / ⌘ + K, « / » hors d'un champ — `btn-cmdk`
 - [x] Palette de commandes : champ, résultats (chemin, état, raison si sans objet), récents, Fermer — `cmdk`, `cmdk-q`, `cmdk-list`, `cmdk-close`
 - [x] Badges « ⚠ n » d'un réglage activé mais sans effet (ou peu visible) : résumé de « Plus de réglages » replié, onglet d'étape — `.cbadge`
@@ -52,7 +51,6 @@ Les identifiants sont en kebab-case anglais ; les sélecteurs de test passent pa
 
 ## 2. Fenêtres et messages (H)
 
-- [x] Accord préalable : Afficher la carte / Travailler hors ligne, « En savoir plus » — `consent`, `btn-consent-yes`, `btn-consent-file`
 - [x] Message bref (toast, `role="status"`) — `toast`
 - [x] Indicateur d'occupation (génération, import) — `busy`, `busy-text`
 - [x] Aperçu au mur : couleur du mur, cadre, passe-partout, Télécharger l'aperçu, Fermer — `mockup`, `mock-walls`, `mock-frames`, `mock-mat`, `mock-dl`, `mock-close`
@@ -214,15 +212,15 @@ Les identifiants sont en kebab-case anglais ; les sélecteurs de test passent pa
 - [x] Inclure les illustrations dans les fichiers — `cfg-img`
 - [x] Séries : créer, ajouter un lieu, ordonner, exporter, enregistrer, quitter — `fold-series`
 
-## 7. « À propos et dépannage » (H, menu hors des étapes)
+## 7. « Préférences » et « À propos et dépannage » (H, menus hors des étapes)
+
+**Préférences** (`prefs`, #182) : moteur cartographique — `engine-seg`, `engine-hint` ; import d'un fichier de données — `file-block`, `file-in` ; accord préalable (état, retrait) — `consent-info` ; taille du texte de l'interface — `btn-ui-smaller`, `btn-ui-larger`, `ui-scale-text` ; Fermer — `prefs-close`. Ouverte par `btn-prefs` (bas du panneau) ou par `lnk-prefs` depuis « À propos ».
+
+**À propos et dépannage** :
 
 - [x] En tête : version (numéro et empreinte) — `app-version` ; appareil — `about-device` ; écran — `about-screen` ; « Mettre à jour » quand une version est disponible — `about-update`
-- [x] Trois groupes repliés par défaut (état gardé par appareil en `cms:fold:<id>`) : Moteur cartographique — `fold-about-engine` ; Mesures de performance — `fold-about-perf` ; Taille de l'interface graphique — `fold-about-size`
-- [x] Moteur cartographique : Vectoriel GPU / Fichier (hors ligne) et aide — `engine-seg`, `engine-hint`
-- [x] Importer un fichier de données (OSM, JSON OSM, GeoJSON) et mode d'emploi — `file-block`, `file-in`
+- [x] Deux groupes repliés par défaut (état gardé par appareil en `cms:fold:<id>`) : Connexion et diagnostic — `fold-about-diag` ; Mesures de performance — `fold-about-perf`
 - [x] Diagnostiquer la connexion et résultat — `btn-diag`, `diag`
-- [x] Accord préalable : état et retrait — `consent-info`
-- [x] Taille du texte de l'interface (A−, A+, valeur) — `btn-ui-smaller`, `btn-ui-larger`, `ui-scale-text`
 - [x] Mesures de performance : affichage, Copier les mesures — `perf-out`, `btn-perf-copy`
 - [x] Lancer les essais (confirmation avec durée annoncée, progression, Annuler), rapport Markdown et copie, historique local des 5 derniers rapports (comparer, copier, effacer) — `btn-perf-run`, `perf-confirm`, `btn-perf-go`, `btn-perf-nogo`, `perf-running`, `btn-perf-cancel`, `perf-report`, `btn-perf-report-copy`, `perf-history`, `btn-perf-clear`
 - [x] À faire à la main : cartes repliées (ouverture, geste ; les autres sous « Recouper un essai automatique à la main » — `perf-recoup`), une carte par test avec raccourci « Aller à… » et dernier état ✓/✗ — `perf-guide`, `perf-card-<test>`
@@ -330,23 +328,23 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Contour de la forme | L’allure › Éléments de la carte › Mise en page | case | `style.ring` | kind:map\|map-illustration | `look.form.ring` |
 | Épaisseur des rues | L’allure › Éléments de la carte › Tracé | curseur | `style.stroke` | kind:map\|map-illustration | `look.trace.stroke` |
 | Mise en valeur des cours d’eau | L’allure › Éléments de la carte › Tracé | curseur | `style.waterScale` | kind:map\|map-illustration | `look.trace.water` |
-| Eau hachurée | L’allure › Éléments de la carte › Effets | case | `style.effects.hatch` | kind:map\|map-illustration | `look.effects.hatch` |
-| Bâtiments en contour | L’allure › Éléments de la carte › Effets | case | `style.effects.outline` | kind:map\|map-illustration | `look.effects.outline` |
-| Trait crayon | L’allure › Éléments de la carte › Effets | case | `style.effects.pencil` | kind:map\|map-illustration | `look.effects.pencil` |
-| Lueur | L’allure › Éléments de la carte › Effets | case | `style.effects.glow` | kind:map\|map-illustration | `look.effects.glow` |
-| Lignes d’eau gravées | L’allure › Éléments de la carte › Effets | case | `style.effects.waterlines` | kind:map\|map-illustration | `look.effects.waterlines` |
-| Bâtiments pointillés | L’allure › Éléments de la carte › Effets | case | `style.effects.dots` | kind:map\|map-illustration | `look.effects.dots` |
-| Parcs hachurés | L’allure › Éléments de la carte › Effets | case | `style.effects.parkHatch` | kind:map\|map-illustration | `look.effects.parkHatch` |
-| Surimpression riso | L’allure › Éléments de la carte › Effets | case | `style.effects.riso` | kind:map\|map-illustration | `look.effects.riso` |
-| Halo du souvenir | L’allure › Éléments de la carte › Autour du repère | case | `style.effects.halo` | kind:map\|map-illustration | `look.focus.halo` |
-| Quartier en relief | L’allure › Éléments de la carte › Autour du repère | case | `style.effects.quarter` | kind:map\|map-illustration | `look.focus.quarter` |
-| Échelle graphique | L’allure › Éléments de la carte › Ornements | case | `style.ornaments.scale` | kind:map\|map-illustration | `look.ornaments.scale` |
-| Rose des vents | L’allure › Éléments de la carte › Ornements | case | `style.ornaments.compass` | kind:map\|map-illustration | `look.ornaments.compass` |
-| Graduations (latitude et longitude) | L’allure › Éléments de la carte › Ornements | case | `style.ornaments.grid` | kind:map\|map-illustration | `look.ornaments.grid` |
-| Calque Parcs et espaces verts | L’allure › Éléments de la carte › Calques | case | `style.layers.parks` | kind:map\|map-illustration | `look.layers.parks` |
-| Calque Bâtiments | L’allure › Éléments de la carte › Calques | case | `style.layers.buildings` | kind:map\|map-illustration | `look.layers.buildings` |
-| Calque Voies ferrées | L’allure › Éléments de la carte › Calques | case | `style.layers.rail` | kind:map\|map-illustration | `look.layers.rail` |
-| Personnaliser les couleurs | L’allure › Éléments de la carte › Calques | accès | `#colors-box` | kind:map\|map-illustration | `look.colors` |
+| Eau hachurée | L’allure › Plus de réglages › Effets | case | `style.effects.hatch` | kind:map\|map-illustration | `look.effects.hatch` |
+| Bâtiments en contour | L’allure › Plus de réglages › Effets | case | `style.effects.outline` | kind:map\|map-illustration | `look.effects.outline` |
+| Trait crayon | L’allure › Plus de réglages › Effets | case | `style.effects.pencil` | kind:map\|map-illustration | `look.effects.pencil` |
+| Lueur | L’allure › Plus de réglages › Effets | case | `style.effects.glow` | kind:map\|map-illustration | `look.effects.glow` |
+| Lignes d’eau gravées | L’allure › Plus de réglages › Effets | case | `style.effects.waterlines` | kind:map\|map-illustration | `look.effects.waterlines` |
+| Bâtiments pointillés | L’allure › Plus de réglages › Effets | case | `style.effects.dots` | kind:map\|map-illustration | `look.effects.dots` |
+| Parcs hachurés | L’allure › Plus de réglages › Effets | case | `style.effects.parkHatch` | kind:map\|map-illustration | `look.effects.parkHatch` |
+| Surimpression riso | L’allure › Plus de réglages › Effets | case | `style.effects.riso` | kind:map\|map-illustration | `look.effects.riso` |
+| Halo du souvenir | L’allure › Plus de réglages › Autour du repère | case | `style.effects.halo` | kind:map\|map-illustration | `look.focus.halo` |
+| Quartier en relief | L’allure › Plus de réglages › Autour du repère | case | `style.effects.quarter` | kind:map\|map-illustration | `look.focus.quarter` |
+| Échelle graphique | L’allure › Plus de réglages › Ornements | case | `style.ornaments.scale` | kind:map\|map-illustration | `look.ornaments.scale` |
+| Rose des vents | L’allure › Plus de réglages › Ornements | case | `style.ornaments.compass` | kind:map\|map-illustration | `look.ornaments.compass` |
+| Graduations (latitude et longitude) | L’allure › Plus de réglages › Ornements | case | `style.ornaments.grid` | kind:map\|map-illustration | `look.ornaments.grid` |
+| Calque Parcs et espaces verts | L’allure › Plus de réglages › Calques | case | `style.layers.parks` | kind:map\|map-illustration | `look.layers.parks` |
+| Calque Bâtiments | L’allure › Plus de réglages › Calques | case | `style.layers.buildings` | kind:map\|map-illustration | `look.layers.buildings` |
+| Calque Voies ferrées | L’allure › Plus de réglages › Calques | case | `style.layers.rail` | kind:map\|map-illustration | `look.layers.rail` |
+| Personnaliser les couleurs | L’allure › Plus de réglages › Couleurs | accès | `#colors-box` | kind:map\|map-illustration | `look.colors` |
 | Mention complète des sources | L’allure › Éléments de la carte › Mention des sources | case | `style.attribution` | kind:map\|map-illustration | `look.sources` |
 | Illustration (image, prompt, cadrage) | L’allure › Éléments de l’illustration › Illustration | accès | `#illustration-section button, #illustration-section input` | kind:illustration\|map-illustration | `look.illustration` |
 | Zoom de l’illustration | L’allure › Éléments de l’illustration › Illustration | curseur | `illustration.zoom` | kind:illustration\|map-illustration | `look.illus.zoom` |

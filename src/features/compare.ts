@@ -1,5 +1,5 @@
 /* City Map Studio — Comparer avant / après un changement (#63 ; sorti de l'interface au #118). */
-import {$} from '../core/dom.js';
+import {$, toast} from '../core/dom.js';
 import {THEMES} from '../content/config.js';
 import {commitHistory} from '../core/doc/history.js';
 import {drawTexture, drawUnder, layoutPreview, renderMap, scheduleOver} from '../view/preview.js';
@@ -51,6 +51,12 @@ const COMPARE = (() => {
     const n=(el.closest('label')?.textContent||k).trim().replace(/\s*\(.*\)$/,''), what=`${k.startsWith('style.ornaments.')?'l\'ornement':'l\'effet'} « ${n} »`;
     return el.checked ? what : 'le retrait de '+what;
   }
+  /** Au toucher, une seule fois par appareil : comment comparer (le bouton n'est plus visible, #182) */
+  function hintHold(){
+    if(!matchMedia('(pointer:coarse)').matches) return;
+    try{ if(localStorage.getItem('cms:hint:compare')) return; localStorage.setItem('cms:hint:compare','1'); }catch(e){ return; }
+    setTimeout(()=>{ if(compareAvailable() && !ui.framing) toast('Astuce : maintenez l\u2019affiche pour la comparer à l\u2019avant'); },1500);
+  }
   const compareAvailable=()=>!!cmp && cmp.after===cmp.pick(doc,ui.comparing ? ui.cmpKeep : null);
   const themeName=(t: PosterDoc)=>THEMES[t.style.theme] && JSON.stringify(THEMES[t.style.theme].c)===JSON.stringify(t.style.colors) ? THEMES[t.style.theme].name : 'couleurs précédentes';
   function updateCompare(){
@@ -58,6 +64,7 @@ const COMPARE = (() => {
     b.hidden=!ok; if(!ok) cmp=null;   // champs modifiés depuis : comparaison périmée
     else { b.querySelector<HTMLElement>('.cmp-text')!.textContent=cmp!.button; b.title=cmp!.button; }
     if(was!==ok && ui.sheet==='peek') applySheet();   // bouton dans le pied du panneau
+    if(ok && !was) hintHold();
   }
   on('state:saved',updateCompare);
   function compareBefore(on: boolean){
@@ -80,6 +87,16 @@ const COMPARE = (() => {
     b.addEventListener('keyup',e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); stop(); } });
     b.addEventListener('blur',stop); b.addEventListener('contextmenu',e=>e.preventDefault());   // appui long sur mobile : pas de menu
     addEventListener('blur',stop); document.addEventListener('visibilitychange',stop);
+    // Maintien sur l'affiche en Lecture (#182, F) : après 0,45 s, l'affiche d'avant ; relâcher revient ; le toucher qui suit ne rouvre pas la Modification
+    const sh=$('shield'); let t=0, held=false, id=-1;
+    sh.addEventListener('pointerdown',e=>{
+      if(e.button || !compareAvailable()) return; id=e.pointerId; held=false; clearTimeout(t);
+      t=window.setTimeout(()=>{ if(compareAvailable()){ held=true; compareBefore(true); } },450);
+    });
+    const release=(e: PointerEvent)=>{ if(e.pointerId!==id) return; clearTimeout(t); id=-1; if(held) compareBefore(false); };
+    sh.addEventListener('pointerup',release); sh.addEventListener('pointercancel',release); sh.addEventListener('pointerleave',release);
+    sh.addEventListener('click',e=>{ if(held){ held=false; e.preventDefault(); e.stopImmediatePropagation(); } },true);
+    sh.addEventListener('contextmenu',e=>{ if(compareAvailable()) e.preventDefault(); });
   }
   return {snap:cmpSnap,note:noteChange,update:updateCompare,hold:compareBefore,init:initCompare,fxLabel};
 })();

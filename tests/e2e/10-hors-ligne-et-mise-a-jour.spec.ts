@@ -50,7 +50,7 @@ test('hors ligne : l\'application démarre depuis le cache et exporte ; mise à 
   await page.waitForFunction(() => ((window as any).__cms.saved() || '').includes('Mise à jour'), null, {timeout: 5000});
   site.deploy();
   await page.evaluate(() => (window as any).__cms.pwa.check(Date.now() + 7200e3));
-  await expect(page.locator('#upd-banner')).toHaveClass(/show/, {timeout: 20000});
+  await expect(page.locator('#banner')).toHaveClass(/show/, {timeout: 20000}); await expect(page.locator('#banner-text')).toHaveText('Nouvelle version disponible');   // bandeau unique (#182)
   await expect(page.getByRole('button', {name: 'Mettre à jour'})).toBeVisible();
   let loads = 0; page.on('load', () => loads++);
   await page.evaluate(() => { (window as any).__avant = 1; });
@@ -60,7 +60,7 @@ test('hors ligne : l\'application démarre depuis le cache et exporte ; mise à 
   await page.waitForTimeout(1500); expect(loads).toBe(1);
   expect(await page.evaluate(() => typeof (window as any).__avant)).toBe('undefined');
   expect(await page.evaluate(() => (window as any).__cms.doc.texts.title)).toBe('Mise à jour');
-  await expect(page.locator('#upd-banner')).not.toHaveClass(/show/);
+  await expect(page.locator('#banner-text')).not.toHaveText('Nouvelle version disponible');   // l'invite de mise à jour disparaît (un autre message du bandeau peut rester)
 
   // Hors ligne : rechargement servi par le cache, moteur Fichier, export d'une affiche
   await context.setOffline(true);

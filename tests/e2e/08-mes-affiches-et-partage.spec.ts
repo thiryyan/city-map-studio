@@ -113,7 +113,7 @@ test('relecture : réglage modifié listé, réinitialisé par partie ; « Tout 
 test('« Tout réinitialiser » replie l\'ensemble des groupes du panneau, repli mémorisé', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
-  // Groupes dépliés dans plusieurs étapes : Variantes et Ambiances (dépliés par défaut), Plus de réglages, Villes et cadrage, Rendu
+  // Groupes dépliés dans plusieurs étapes : Inspirez-moi et Ambiances (dépliés par défaut), Plus de réglages, Villes et cadrage, Rendu
   await tab(page, 'look'); await more(page, 'look');
   await tab(page, 'place'); await fold(page, 'fold-places');
   await tab(page, 'object');
@@ -123,10 +123,10 @@ test('« Tout réinitialiser » replie l\'ensemble des groupes du panneau, repli
   await btn.click(); await btn.click();
   await expect.poll(open).toEqual([]);   // plus aucun groupe déplié, dans toutes les étapes
   // Mémorisé : après rechargement, ils restent repliés, y compris ceux qui sont dépliés par défaut
-  await expect.poll(() => page.evaluate(() => [localStorage.getItem('cms:fold:fold-variants'), localStorage.getItem('cms:fold:fold-ambiances'), localStorage.getItem('cms:fold:fold-cities')])).toEqual(['0', '0', '0']);
+  await expect.poll(() => page.evaluate(() => [localStorage.getItem('cms:fold:fold-inspire'), localStorage.getItem('cms:fold:fold-ambiances'), localStorage.getItem('cms:fold:fold-cities')])).toEqual(['0', '0', '0']);
   await page.reload(); await page.waitForFunction(() => !!(window as any).__cms?.doc && document.getElementById('poster'), null, {timeout: 20000});
   await page.getByRole('tab', {name: 'L’allure'}).click();
-  await expect(page.locator('#fold-variants')).toHaveJSProperty('open', false);
+  await expect(page.locator('#fold-inspire')).toHaveJSProperty('open', false);
   await expect(page.locator('#fold-ambiances')).toHaveJSProperty('open', false);
   expect(pageErrors).toEqual([]);
 });

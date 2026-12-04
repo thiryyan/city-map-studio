@@ -47,15 +47,20 @@ function AmbThumb({k}: {k: string}) {
   return <canvas ref={ref} width={70} height={99} />;
 }
 
-/** Proposition d'ambiance du premier lancement : non bloquante, fermée d'un toucher, ne revient plus une fois fermée ou utilisée */
+/** Proposition du premier lancement (#59, #182 chantier D) : le choix explicite du parcours (Express ou Atelier complet), la palette de commandes en avant,
+ *  puis des ambiances ; non bloquante, fermée d'un toucher, elle ne revient plus une fois fermée ou utilisée */
 function Welcome() {
-  const picked = welcomePicked.value;
+  const picked = welcomePicked.value, touch = matchMedia('(pointer:coarse)').matches;
   return <section class="welstrip" id="wel-strip" aria-labelledby="wel-title" hidden={!welcomeShown.value}>
-    <div class="welhead"><h2 id="wel-title">Essayer une ambiance</h2>
-      <button class="btn sm" type="button" id="wel-close" aria-label="Fermer la proposition d'ambiance" onClick={() => { closeWelcome(); toast('Les ambiances restent proposées dans l\'étape L\'allure'); }}>✕</button></div>
+    <div class="welhead"><h2 id="wel-title">Par où commencer ?</h2>
+      <button class="btn sm" type="button" id="wel-close" aria-label="Fermer la proposition de départ" onClick={() => { closeWelcome(); toast('Express reste proposé dans l\'étape L\'histoire, les ambiances dans L\'allure'); }}>✕</button></div>
+    <div class="row mb8">
+      <ExpressButton id="wel-express" class="btn pri grow" label="Créer en cinq gestes (Express)" />
+      <button type="button" class="btn grow" id="wel-full" onClick={() => { closeWelcome(); toast('Atelier complet : quatre étapes, du texte à l\'objet'); }}>Atelier complet</button></div>
+    <p class="hint" id="wel-search">Un réglage à retrouver ? {touch ? 'Touchez la loupe, à droite des étapes.' : <>Tapez <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>K</kbd> ou touchez la loupe, à droite des étapes.</>}</p>
+    <p class="sublbl" id="wel-amb-label">Ou partir d'une ambiance</p>
     <p class="hint">Thème, polices, gabarit, repère et papier assortis, en un toucher ; tout reste modifiable, et « Annuler » revient en arrière.</p>
-    <ExpressButton id="wel-express" class="btn wide mb8" />
-    <div class="fonts ambs" id="wel-amb" role="group" aria-label="Ambiances proposées">
+    <div class="fonts ambs" id="wel-amb" role="group" aria-labelledby="wel-amb-label">
       {welcomeShown.value && AMBIANCES.map(([k, n]) =>
         <button type="button" key={k} data-v={k} aria-pressed={picked === k} class={picked === k ? 'on' : ''} onClick={() => { closeWelcome(false); applyAmbiance(k); welcomePicked.value = k; }}><AmbThumb k={k} /><small>{n}</small></button>)}
     </div>

@@ -7,7 +7,7 @@ import type {Proposal} from './describe-parse.js';
 import {adoptVariant} from './adopt-variant.js';
 import {changesMap, type Variant} from './variants.js';
 
-export const toVariant = (p: Proposal): Variant => ({id: `d${p.index}`, label: `Proposition ${p.index} : ${p.title}`, patch: p.patch, texts: p.texts, needsOwnMap: changesMap(doc, p.patch)});
+export const toVariant = (p: Proposal): Variant => ({id: `d${p.index}`, label: `Proposition ${p.index} : ${p.title}`, patch: p.patch, texts: p.texts, illus: p.illus, needsOwnMap: changesMap(doc, p.patch)});
 
 /** Adopte la proposition (une étape d'historique) et relève le temps jusqu'au premier aperçu redessiné (ou carte GPU au repos),
  *  comme le réglage visible (src/view/preview.ts, src/map/engines.ts) ; `quiet` : sans message (essais) */

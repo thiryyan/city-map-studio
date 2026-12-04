@@ -491,7 +491,7 @@ Reste à la porte (non automatisable) : tuiles OpenFreeMap réelles, lecteurs d'
 | P3 | Formats A3 et 50 × 70, paysage | Parcours 07 étendu (dimensions seulement) | Bout en bout |
 | P3 | Fichiers de configuration malformés, Ctrl + S | Parcours 08 étendu | Bout en bout |
 | P3 | Collage d'image (presse-papiers) | Presse-papiers simulé | Bout en bout |
-| P3 | « Que déplacer ? », double toucher, textes déplaçables en détail | Parcours 02 étendu | Bout en bout |
+| P3 | sélection contextuelle, double toucher, textes déplaçables en détail | Parcours 02 étendu | Bout en bout |
 | P3 | Perte de contexte WebGL | Extension `WEBGL_lose_context` | Bout en bout |
 | P2 | Références pixel des masques d'effet (dorure, eau, lumières, nuit) | Produire `tests/browser/refs-masks/` dans l'image Docker de la CI : `masks.test.ts` ne vérifie aujourd'hui que des propriétés (encre dorée, absence de couleur) : les images ne sont comparées que si le dossier existe | Rendu |
 

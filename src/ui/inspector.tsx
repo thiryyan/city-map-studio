@@ -7,6 +7,7 @@
  * (« Titre : Blois, toucher pour modifier »). */
 import {render} from 'preact';
 import {journalEntries} from '../core/journal.js';
+import {grabText} from './illustration-hits.js';
 import {labelOf, pickEntry} from '../render/layout-journal.js';
 import type {JournalEntry} from '../core/ui-state.js';
 import {doc, ui} from '../core/doc/state.js';
@@ -80,7 +81,7 @@ function InspectLayer() {
 
 export function initInspector(): void {
   render(<InspectLayer />, document.getElementById('inspect-layer')!);
-  document.addEventListener('click', ev => { if (performance.now() < quietUntil && !(ev.target as Element).closest?.('#text-minibar, #writer, #ctx-menu')) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);   // mini-barre et barre d'écriture (#166) : à côté du doigt, pas dessous
+  document.addEventListener('click', ev => { if (performance.now() < quietUntil && !(ev.target as Element).closest?.('#text-minibar, #writer, #ctx-menu, #toast')) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);   // mini-barre et barre d'écriture (#166) : à côté du doigt, pas dessous
   const poster = document.getElementById('poster')!;
   let down: {id: number; x: number; y: number; t: number; moved: boolean; multi: boolean} | null = null, touches = 0;
   poster.addEventListener('pointerdown', ev => {
@@ -88,6 +89,10 @@ export function initInspector(): void {
     if ((ev.target as Element).closest?.('#text-minibar, #ctx-menu')) return;   // « Écrire · Régler » (#166) : boutons, pas un toucher d'inspection
     if (down) { down.multi = true; return; }
     down = {id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: performance.now(), moved: false, multi: touches > 1};
+    // Sélection contextuelle (#182) : un geste qui part d'un texte le choisit et le déplace d'un seul mouvement (la carte ne bouge pas)
+    if (ui.framing && !ui.placing && !ui.clean && (ui.intent === 'map' || ui.intent === 'illus' || ui.intent === 'mark') && !down.multi) {
+      if (grabText(ev)) { ev.stopPropagation(); void import('./edit-intent.js').then(m => m.editIntent.pick('title', ev.clientX, ev.clientY)); }
+    }
   }, true);
   poster.addEventListener('pointermove', ev => {
     if (down && ev.pointerId === down.id && Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > SLOP) down.moved = true;
@@ -99,6 +104,7 @@ export function initInspector(): void {
     if (cancelled || d.moved || d.multi || performance.now() - d.t >= MAX_MS) return;
     if (!ui.framing || ui.placing || ui.clean || ui.intent === 'draw') return;   // inspecter : Modifier seulement, hors pose du repère et hors tracé (#167 : un toucher y ajoute un point)
     const e = entryAt(ev.clientX, ev.clientY);
+    void import('./edit-intent.js').then(m => m.editIntent.pick(e?.kind ?? '', ev.clientX, ev.clientY));   // sélection contextuelle (#182) : l'élément touché reçoit les gestes
     if (isText(e)) {   // texte (#166) : premier toucher = choix (contour, « Écrire · Régler ») ; second toucher sur le texte choisi = écriture
       if (selectedText() === e.kind) openWriter(e.kind, ev.pointerType === 'mouse'); else selectText(e.kind);
       quietUntil = performance.now() + 500; return;

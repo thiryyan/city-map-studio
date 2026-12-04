@@ -16,6 +16,8 @@ type Style = PosterDoc['style'];
 export type StylePatch = Partial<Style>;
 /** Textes qu'une proposition de « Décrire en mots » peut changer (#142) : sous-titre et dédicace */
 export type TextPatch = Partial<Pick<PosterDoc['texts'], 'subtitle' | 'dedication'>>;
+/** Composition et retouches de l'illustration qu'une proposition de « Décrire en mots » peut changer (famille facultative, #182) */
+export type IllusPatch = Partial<Pick<PosterDoc['illustration'], 'zoom' | 'bright' | 'contrast' | 'satur' | 'vintage' | 'grain' | 'paper' | 'flat' | 'mix'>>;
 export interface Variant {
   /** Identifiant stable pour un document et un tirage (clé de cache, de liste et de test) */
   id: string;
@@ -24,6 +26,8 @@ export interface Variant {
   patch: StylePatch;
   /** Textes changés avec le style (lot 3 de l'Horizon 3, #142 : « Décrire en mots » ; les Variantes n'en changent jamais) */
   texts?: TextPatch;
+  /** Composition et retouches de l'illustration (« Décrire en mots » seulement) */
+  illus?: IllusPatch;
   /** Vrai si le correctif change les couleurs ou le tracé de la carte : sa vignette demande sa propre carte */
   needsOwnMap: boolean;
 }
@@ -56,9 +60,10 @@ const names = {
 /** Style obtenu en appliquant le correctif */
 export const styleWith = (style: Style, patch: StylePatch): Style => ({...JSON.parse(JSON.stringify(style)), ...JSON.parse(JSON.stringify(patch))});
 /** Le document avec le style corrigé (copie) */
-export const applyVariant = (doc: PosterDoc, v: Pick<Variant, 'patch' | 'texts'>): PosterDoc => {
+export const applyVariant = (doc: PosterDoc, v: Pick<Variant, 'patch' | 'texts' | 'illus'>): PosterDoc => {
   const next: PosterDoc = {...JSON.parse(JSON.stringify(doc)), style: styleWith(doc.style, v.patch)};
   if (v.texts) Object.assign(next.texts, v.texts);
+  if (v.illus) Object.assign(next.illustration, JSON.parse(JSON.stringify(v.illus)));
   return next;
 };
 /** Empreinte de ce qui fait la carte : couleurs, tracé, calques */
@@ -92,7 +97,8 @@ const themePatch = (k: string): StylePatch => ({theme: k, colors: {...THEMES[k].
 // ---------- Génération ----------
 /** Neuf variantes distinctes du document pour le tirage `seed` (0, 1, 2…) */
 export function generateVariants(doc: PosterDoc, seed = 0): Variant[] {
-  const s = doc.style, illus = doc.kind === 'illustration', rnd = prng(hash(JSON.stringify([doc.kind, s, doc.output.orientation, doc.output.format])) ^ Math.imul(seed + 1, 2654435761));
+  // La graine ignore les effets (dorure, lueur…) : les basculer ne rebat pas les ambiances et gabarits proposés (#182)
+  const s = doc.style, illus = doc.kind === 'illustration', rnd = prng(hash(JSON.stringify([doc.kind, {...s, effects: null}, doc.output.orientation, doc.output.format])) ^ Math.imul(seed + 1, 2654435761));
   const seen = new Set<string>([JSON.stringify(s)]);
   const out: {patch: StylePatch; parts: string[]; own: boolean}[] = [];
   const accept = (patch: StylePatch, parts: string[], own: boolean): boolean => {

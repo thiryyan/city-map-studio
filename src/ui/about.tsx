@@ -12,16 +12,18 @@ import {askScenario, cancelScenario, clearPerfHistory, copyReport, deviceInfo, D
 import {compareEntries, markOf, PASSES, reportMarkdown, resultText} from '../core/perf-report.js';
 import {needConsent, withdrawConsent} from '../services/consent.js';
 import {pwa} from '../services/pwa.js';
-import {closeDialog, showTab} from '../core/port.js';
+import {closeDialog, openDialog, showTab} from '../core/port.js';
 import {ui} from '../core/doc/state.js';
 import {Segmented} from './components/segmented.js';
 import {Fold} from './components/section.js';
 import {setEngine} from './panel.js';
 import {stepUiScale} from './panel-coords.js';
 import {setFraming} from './sheet.js';
+import {chooseInspireTab} from './inspire-state.js';
 import {CARDS, COURSE, LIMITS, type Shortcut} from './perf-guide.js';
 
-function Engine() {
+/** Moteur cartographique (choix, fichier de données) : « Préférences » (#182, chantier H) */
+export function Engine() {
   const engine = ui.engine, fail = mlLibSignal.value === 'fail';
   const hint = engine === 'maplibre'
     ? fail ? 'Librairie MapLibre impossible à charger (copie locale introuvable).' : 'Tuiles vectorielles OpenFreeMap : instantané, mers et côtes correctes, idéal sur mobile.'
@@ -41,11 +43,17 @@ function Engine() {
 }
 
 
+/** Accord aux services cartographiques : « Préférences » (avec le moteur) */
+export function Consent() {
+  return <>
+    <p class="hint" id="consent-info">{consentOn.value ? 'Services cartographiques autorisés (OpenFreeMap, Nominatim). ' : 'Aucun service tiers n\'est contacté sans votre accord. '}
+      <button type="button" class="btn sm" onClick={() => { if (consentOn.value) withdrawConsent(); else needConsent(); }}>{consentOn.value ? 'Retirer l\'accord' : 'Autoriser la carte'}</button></p>
+  </>;
+}
+
 function Diagnostic() {
   return <>
     <button class="btn wide mt10" id="btn-diag" type="button" disabled={diagBusy.value} onClick={() => { void runDiagnostics(); }}>Diagnostiquer la connexion</button>
-    <p class="hint" id="consent-info">{consentOn.value ? 'Services cartographiques autorisés (OpenFreeMap, Nominatim). ' : 'Aucun service tiers n\'est contacté sans votre accord. '}
-      <button type="button" class="btn sm" onClick={() => { if (consentOn.value) withdrawConsent(); else needConsent(); }}>{consentOn.value ? 'Retirer l\'accord' : 'Autoriser la carte'}</button></p>
     <div class="diag" id="diag">
       {diagLines.value.map((l, i) => <div key={i}><span class={l.ok === null ? 'wt' : l.ok ? 'ok' : 'ko'}>{l.ok === null ? '…' : l.ok ? '✓' : '✗'}</span><span>{l.label}</span><small>{l.info}</small></div>)}
       {diagNote.value && <div class="note">{diagNote.value}</div>}
@@ -53,7 +61,8 @@ function Diagnostic() {
   </>;
 }
 
-function UiSize() {
+/** Taille du texte de l'interface : « Préférences » (#182, chantier H) */
+export function UiSize() {
   const v = uiScaleView.value;
   return <>
     <div class="row"><span class="uisz" role="group" aria-label="Taille du texte de l'interface">
@@ -75,6 +84,7 @@ function goTo(g: Shortcut): void {
   closeDialog('about');
   if (g.step) showTab(g.step);
   if (g.edit) setFraming(true);
+  if (g.tab) chooseInspireTab(g.tab);
   if (g.target) setTimeout(() => {
     const el = document.querySelector<HTMLElement>(g.target!); if (!el) return;
     if (el instanceof HTMLDetailsElement) el.open = true;
@@ -193,18 +203,16 @@ function Header() {
 }
 
 function About() {
-  const engine = ui.engine, fail = mlLibSignal.value === 'fail', u = uiScaleView.value, pr = perfRows.value, ko = pr.filter(r => !r.ok).length;
+  const engine = ui.engine, fail = mlLibSignal.value === 'fail', pr = perfRows.value, ko = pr.filter(r => !r.ok).length;
   return <>
     <h2 id="about-title">À propos et dépannage</h2>
     <Header />
-    <Fold id="fold-about-engine" title="Moteur cartographique" current={engine === 'maplibre' ? (fail ? 'Vectoriel GPU indisponible' : 'Vectoriel GPU') : 'Fichier (hors ligne)'}>
-      <Engine /><Diagnostic />
+    <Fold id="fold-about-diag" title="Connexion et diagnostic" current={engine === 'maplibre' ? (fail ? 'Vectoriel GPU indisponible' : 'Vectoriel GPU') : 'Fichier (hors ligne)'}>
+      <p class="hint">Le choix du moteur de carte et la taille du texte sont dans <button type="button" class="lnk" id="lnk-prefs" onClick={() => { closeDialog('about'); openDialog('prefs'); }}>Préférences</button>.</p>
+      <Diagnostic />
     </Fold>
     <Fold id="fold-about-perf" title="Mesures de performance" current={pr.length ? `${pr.length - ko} ✓${ko ? ` · ${ko} ✗` : ''}` : 'aucune mesure'}>
       <Perf />
-    </Fold>
-    <Fold id="fold-about-size" title="Taille de l'interface graphique" current={`${u.pct} %`}>
-      <UiSize />
     </Fold>
     <p class="credit">Données © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a> (ODbL) · Tuiles <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · Rendu MapLibre GL · Géocodage Nominatim</p>
     <button class="btn wide mt10" id="about-close" type="button">Fermer</button>

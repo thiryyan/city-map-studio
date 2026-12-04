@@ -60,7 +60,7 @@ export function redo(){ compareBefore(false); if(!hist.future.length) return; hi
 export function buildUI(){
   installSliderGuard(undo);
   mountSteps(showTab); initMoreSections(); mountConflictBadges(); initPalette(); initSnapGuides();
-  $('btn-about').onclick=()=>openDialog('about'); $('about-close').onclick=()=>closeDialog('about');
+  $('btn-prefs').onclick=()=>openDialog('prefs'); $('btn-about').onclick=()=>openDialog('about'); $('about-close').onclick=()=>closeDialog('about');
   // ma position (géolocalisation de l'appareil, demandée par le navigateur)
   // annuler / rétablir
   $('btn-undo').onclick=undo; $('btn-redo').onclick=redo;

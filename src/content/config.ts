@@ -47,11 +47,6 @@ const FONTS: Record<string, Font> = {
   // Géométrique Art déco : capitales élancées, esprit affiche de voyage
   deco:{fam:'"Josefin Sans", "Futura", "Century Gothic", sans-serif', scale:1.04, load:['400 20px "Josefin Sans"','italic 400 20px "Josefin Sans"']},
   sans:{fam:'Montserrat, "Helvetica Neue", Arial, sans-serif', load:['400 20px Montserrat','italic 400 20px Montserrat']},
-  mono:{fam:'"Space Mono", "Courier New", monospace', load:['400 20px "Space Mono"','italic 400 20px "Space Mono"']},
-  // Didone très contrastée : titres « magazine », luxe
-  bodoni:{fam:'"Bodoni Moda", Didot, "Times New Roman", serif', load:['400 20px "Bodoni Moda"','italic 400 20px "Bodoni Moda"']},
-  // Capitales fines et élancées (pas d'italique : penchée par le navigateur si besoin)
-  italiana:{fam:'Italiana, Didot, Georgia, serif', scale:1.05, load:['400 20px Italiana']},
   // Serif douce et chaleureuse
   fraunces:{fam:'Fraunces, Georgia, serif', load:['400 20px Fraunces','italic 400 20px Fraunces']},
   // Géométrique façon Futura
@@ -63,18 +58,23 @@ const FONTS: Record<string, Font> = {
   // Gravées : lettres des inscriptions et des cartes anciennes
   // Capitales romaines lapidaires (les minuscules sont des petites capitales ; pas d'italique : penchée par le navigateur si besoin)
   cinzel:{fam:'Cinzel, "Trajan Pro", Georgia, serif', load:['400 20px Cinzel']},
+  // Scripts : Satisfy (pinceau détendu, Apache 2.0), Courgette (ronde et lisible) ; jamais en capitales ni espacées (script:true), petit œil compensé
+  satisfy:{fam:'Satisfy, "Brush Script MT", cursive', scale:1.2, script:true, load:['400 20px Satisfy']},
+  courgette:{fam:'Courgette, "Brush Script MT", cursive', scale:1.15, script:true, load:['400 20px Courgette']},
+  // Capitales de bande dessinée, épaisses et penchées : titres percutants
+  bangers:{fam:'Bangers, Impact, "Arial Black", sans-serif', scale:1.1, load:['400 20px Bangers']},
   // Romain du XVIIe siècle, encrage irrégulier : l'écriture des cartes anciennes, avec son italique
   fell:{fam:'"IM Fell English", Garamond, Georgia, serif', scale:1.05, load:['400 20px "IM Fell English"','italic 400 20px "IM Fell English"']},
   // Capitales évasées à la manière des inscriptions romaines, minuscules douces (pas d'italique)
   marcellus:{fam:'Marcellus, "Trajan Pro", Georgia, serif', load:['400 20px Marcellus']}
 };
 // Cartes de police : [clé, nom, catégorie]
-const FONT_LIST=[['serif','Playfair','classique'],['garamond','Garamond','classique'],['bodoni','Bodoni','classique'],['italiana','Italiana','classique'],['fraunces','Fraunces','classique'],
-  ['sans','Montserrat','moderne'],['jost','Jost','moderne'],['mono','Mono','moderne'],['deco','Art déco','affiche'],['bebas','Bebas','affiche'],['vibes','Calligraphie','manuscrite'],
+const FONT_LIST=[['serif','Playfair','classique'],['garamond','Garamond','classique'],['fraunces','Fraunces','classique'],
+  ['sans','Montserrat','moderne'],['jost','Jost','moderne'],['deco','Art déco','affiche'],['bebas','Bebas','affiche'],['bangers','Bangers','affiche'],['vibes','Calligraphie','manuscrite'],['satisfy','Satisfy','manuscrite'],['courgette','Courgette','manuscrite'],
   ['cinzel','Cinzel','gravure'],['fell','Fell','gravure'],['marcellus','Marcellus','gravure']];
 const FONT_CATS=[['','Toutes'],['classique','Classiques'],['moderne','Modernes'],['manuscrite','Manuscrites'],['affiche','Affiche'],['gravure','Gravées']];
 // Duos typographiques : [clé, nom, police du titre, police du texte]
-const DUOS=[['origine','Origine','serif','serif'],['mariage','Mariage','italiana','vibes'],['voyage','Voyage','bebas','jost'],['classique','Classique','bodoni','garamond'],
+const DUOS=[['origine','Origine','serif','serif'],['mariage','Mariage','marcellus','vibes'],['voyage','Voyage','bebas','jost'],['classique','Classique','serif','garamond'],
   ['moderne','Moderne','jost','jost'],['chaleureux','Chaleureux','fraunces','sans'],['cartographe','Cartographe','cinzel','fell']];
 
 const COLOR_LABELS: Record<keyof Colors, string> = {paper:'Papier',land:'Terre',water:'Eau',park:'Parcs',building:'Bâtiments',roadMajor:'Rues principales',roadMinor:'Rues secondaires',path:'Chemins',rail:'Voies ferrées',text:'Texte',frame:'Filets',marker:'Repère'};
@@ -110,15 +110,15 @@ const TEXTURES=[['none','Lisse'],['grain','Grain'],['watercolor','Aquarelle'],['
 /** Ambiance : réglages posés d'un toucher (thème, polices, gabarit, repère, papier, effets, ornements, plis) */
 export interface Ambiance { theme: string; font: string; fontTitle: string; layout: string; markerStyle: string; texture: string; fx?: Record<string, boolean>; orn?: Record<string, boolean>; folds?: boolean }
 const AMBIANCES: [string, string, Ambiance][]=[
-  ['mariage','Mariage doré',{theme:'gallery',fontTitle:'italiana',font:'vibes',layout:'heart',markerStyle:'rings',texture:'none'}],
+  ['mariage','Mariage doré',{theme:'gallery',fontTitle:'marcellus',font:'vibes',layout:'heart',markerStyle:'rings',texture:'none'}],
   ['naissance','Naissance sauge',{theme:'sage',fontTitle:'fraunces',font:'fraunces',layout:'arch',markerStyle:'feet',texture:'grain'}],
   ['voyage','Carnet de voyage',{theme:'terracotta',fontTitle:'bebas',font:'jost',layout:'travel',markerStyle:'pin',texture:'kraft',fx:{pencil:true}}],
-  ['plan','Plan d\'architecte',{theme:'blueprint',fontTitle:'mono',font:'mono',layout:'classic',markerStyle:'dot',texture:'none',fx:{outline:true}}],
+  ['plan','Plan d\'architecte',{theme:'blueprint',fontTitle:'jost',font:'jost',layout:'classic',markerStyle:'dot',texture:'none',fx:{outline:true}}],
   ['nuit','Nuit en ville',{theme:'neon',fontTitle:'bebas',font:'jost',layout:'fade',markerStyle:'ring',texture:'none',fx:{glow:true}}],
-  ['mer','Bord de mer',{theme:'navy',fontTitle:'italiana',font:'jost',layout:'polaroid',markerStyle:'anchor',texture:'canvas'}],
-  ['encre','Encre de Chine',{theme:'ink',fontTitle:'bodoni',font:'garamond',layout:'medallion',markerStyle:'heart-geo',texture:'watercolor',fx:{hatch:true}}],
+  ['mer','Bord de mer',{theme:'navy',fontTitle:'marcellus',font:'jost',layout:'polaroid',markerStyle:'anchor',texture:'canvas'}],
+  ['encre','Encre de Chine',{theme:'ink',fontTitle:'cinzel',font:'garamond',layout:'medallion',markerStyle:'heart-geo',texture:'watercolor',fx:{hatch:true}}],
   ['ancienne','Carte ancienne',{theme:'sepia',fontTitle:'garamond',font:'garamond',layout:'classic',markerStyle:'star',texture:'aged',folds:true,fx:{waterlines:true,parkHatch:true},orn:{scale:true,compass:true,grid:true}}],
-  ['gala','Soirée de gala',{theme:'onyx',fontTitle:'italiana',font:'garamond',layout:'medallion',markerStyle:'rings',texture:'none',fx:{foil:true,glow:true}}],
+  ['gala','Soirée de gala',{theme:'onyx',fontTitle:'marcellus',font:'garamond',layout:'medallion',markerStyle:'rings',texture:'none',fx:{foil:true,glow:true}}],
   ['riso','Risographie',{theme:'riso',fontTitle:'bebas',font:'jost',layout:'travel',markerStyle:'pin',texture:'grain',fx:{riso:true,dots:true}}],
   ['lettres','Lettres de ville',{theme:'cream',fontTitle:'bebas',font:'jost',layout:'typo',markerStyle:'dot',texture:'grain'}],
   ['quartier','Notre quartier',{theme:'souvenir',fontTitle:'',font:'garamond',layout:'classic',markerStyle:'heart',texture:'none',fx:{halo:true,quarter:true}}],
