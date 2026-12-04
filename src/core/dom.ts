@@ -17,22 +17,46 @@ function setSeg(id: string,v: string){ document.querySelectorAll<HTMLElement>(`#
   if(b.getAttribute('role')==='radio') b.setAttribute('aria-checked',String(on)); else b.setAttribute('aria-pressed',String(on)); }); }
 /** État « choisi » d'un bouton de sélection : classe visuelle et état ARIA */
 function pressed(b: Element,on: boolean){ b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); }
-/** Ligne d'état (voyant sur la scène) : « Prêt » réduit à la pastille ; un message sans gravité s'efface après 4 s ;
- *  chargement, attente et erreur restent écrits tant qu'ils durent. */
+// ---------- Retours d'état (#182, chantier G) : deux canaux seulement ----------
+// Le message bref (toast) pour ce qui passe, le bandeau pour ce qui dure (état de la carte, mise à jour). Plusieurs sources se partagent le bandeau,
+// la première présente l'emporte : « engine » (carte indisponible, aucun fichier), « update » (nouvelle version), « status » (chargement, attente, erreur).
+type BannerSrc='engine' | 'update' | 'status';
+interface BannerOpts { txt: string; label?: string; action?: (()=>void) | null; later?: (()=>void) | null }
+const banners: Partial<Record<BannerSrc,BannerOpts>>={};
+let bannerHook=()=>{};
+/** Le module de l'interface qui recalcule la hauteur du panneau quand le bandeau apparaît ou disparaît (couche basse : rien d'importé) */
+function setBannerHook(f: ()=>void){ bannerHook=f; }
+function bannerSet(src: BannerSrc,o: BannerOpts | null){
+  if(o) banners[src]=o; else delete banners[src];
+  const cur=(['update','status','engine'] as BannerSrc[]).map(k=>banners[k]).find(Boolean);
+  $('banner').classList.toggle('show',!!cur);
+  if(cur){
+    $('banner-text').textContent=cur.txt;
+    const b=$('btn-banner'); b.textContent=cur.label||''; b.onclick=cur.action||null; b.hidden=!cur.action;
+    const l=$('btn-banner-later'); l.onclick=cur.later||null; l.hidden=!cur.later;
+  }
+  bannerHook();
+}
+let curStatus='Prêt';
+/** Dernier état écrit (message du module qui l'a posé) */
+const statusText=()=>curStatus;
+/** État de l'application : « Prêt » ne dit rien ; un message sans gravité passe en message bref ; chargement (s'il dure plus de 0,6 s), attente et erreur
+ *  restent écrits dans le bandeau tant qu'ils durent. */
 function setStatus(t: string,kind?: string,detail?: string){
-  $('st-text').textContent=t; $('st-pill').title=$('st-text').title=detail?t+' — '+detail:t; $('st-dot').className='dot'+(kind?' '+kind:'');
-  const ready=!kind && /^Prêt/.test(t); clearTimeout(statusT);
-  $('st-pill').classList.toggle('quiet',ready);
-  if(!kind && !ready) statusT=setTimeout(()=>$('st-pill').classList.add('quiet'),4000);
+  curStatus=t; clearTimeout(statusT);
+  if(kind==='busy'){ statusT=setTimeout(()=>bannerSet('status',{txt:t}),600); return; }
+  if(kind){ bannerSet('status',{txt:detail?t+' — '+detail:t}); return; }
+  bannerSet('status',null);
+  if(!/^Prêt/.test(t)) toast(t);
 }
 let toastT=0, statusT=0;
-/** Message bref ; `action` {label,fn} ajoute un bouton (ex. « Annuler » après un réglage) et prolonge l'affichage. */
-function toast(msg: string,err?: boolean,action?: {label: string; fn: ()=>void}){
+/** Message bref ; `action` {label,fn} ajoute un bouton (ex. « Annuler » après un réglage) et prolonge l'affichage ; `ms` : durée d'affichage. */
+function toast(msg: string,err?: boolean,action?: {label: string; fn: ()=>void},ms?: number){
   const t=$('toast'); t.textContent=msg;
   if(action){ const b=document.createElement('button'); b.type='button'; b.textContent=action.label;
     b.onclick=()=>{ t.className=''; action.fn(); }; t.append(b); }
   t.className='show'+(err?' err':'')+(action?' act':''); clearTimeout(toastT);
-  toastT=setTimeout(()=>t.className='',err?6000:action?5000:3200); }
+  toastT=setTimeout(()=>t.className='',ms ?? (err?6000:action?5000:3200)); }
 /** Charge un script local (données du ciel) ; `integrity` (SRI) pour un fichier servi par un tiers */
 function loadScript(src: string,ms: number,integrity?: string){
   return new Promise<void>((res,rej)=>{ const sc=document.createElement('script'); sc.src=src; sc.async=true;
@@ -42,4 +66,4 @@ function loadScript(src: string,ms: number,integrity?: string){
     document.head.appendChild(sc); });
 }
 
-export {$, h, loadScript, pressed, setSeg, setStatus, toast};
+export {$, bannerSet, h, loadScript, pressed, setBannerHook, setSeg, setStatus, statusText, toast};

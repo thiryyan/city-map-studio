@@ -1,5 +1,5 @@
-/* City Map Studio — Lecture et Modification ; « Que déplacer ? » (#82) (#118, issu de features.ts). */
-import {$} from '../core/dom.js';
+/* City Map Studio — Aperçu (Lecture) et Modification ; sélection de ce qui se déplace (#82, #182) (#118, issu de features.ts). */
+import {$, toast} from '../core/dom.js';
 import {app, setFraming} from './sheet.js';
 import {setPlacing} from './shell.js';
 import {on} from '../core/events.js';
@@ -17,16 +17,18 @@ import {needsPlace2} from '../content/layouts/index.js';
 // ---------- Lecture et Modification ; « Que déplacer ? » (#82) ----------
 // Lecture (par défaut, mobile et ordinateur) : rien ne bouge sur l'affiche, ni carte, ni illustration, ni textes. Le verrou
 // #shield couvre l'affiche ; le toucher (ou le bouton Modifier de la barre d'actions) ouvre la Modification.
-// Modification : un seul choix actif à la fois (Carte · Repère · Illustration · Code QR · Textes, selon le type d'affiche) ; ce qui
+// Modification : un seul choix actif à la fois (Carte · Repère · Illustration · Code QR · Textes, selon le type d'affiche), fait en touchant l'élément
+// (sélection contextuelle, #182 : `pick`, appelé par l'inspecteur) ; ce qui
 // est choisi reçoit les gestes, le reste est inerte (CSS `#app[data-intent]`, calque cadré de l'illustration (src/ui/illustration.ts), gestes de l'image
 // dans src/ui/illustration.ts). Choix de départ : onglet Repère ou Illustration, sinon la zone touchée (carte ou illustration), sinon le
 // calque cadré. « Textes » n'est jamais choisi d'office : c'est un interrupteur (un second toucher revient au choix d'avant).
 // Le choix reste hors de l'état de l'affiche (pas d'historique, pas d'enregistrement).
+const TEXT_KINDS: Record<string, 1>={title:1,subtitle:1,dedication:1,names:1,date:1};
 const editIntent = (() => {
   const NAMES={map:'Carte',mark:'Repère',draw:'Tracé',illus:'Illustration',qr:'Code QR',wave:'Onde',frieze:'Frise',text:'Textes'};
   const HINT_TOUCH: Record<string, string>={map:'Glissez · pincez pour zoomer', draw:'Touchez : un point · glissez un point · appui long : le retirer · deux doigts : cadrer', illus:'Glissez ou pincez l’illustration', text:'Glissez un texte pour le déplacer', qr:'Glissez le code pour le déplacer', wave:'Glissez l’onde pour la déplacer', frieze:'Glissez la frise pour la déplacer'};
   const HINT_MOUSE: Record<string, string>={map:'Glissez · molette pour zoomer', draw:'Cliquez : un point · glissez un point · appui long : le retirer · « Carte » pour cadrer', illus:'Glissez l’illustration · molette : taille', text:'Glissez un texte pour le déplacer', qr:'Glissez le code pour le déplacer', wave:'Glissez l’onde pour la déplacer', frieze:'Glissez la frise pour la déplacer'};
-  let fadeT=0, sig='', shown=false, pending: string | null=null, prev='map';
+  let sig='', shown=false, pending: string | null=null, prev='map';
   const illusReady=()=>!!ready();
   const hasText=()=>{ const h=IS.hitInfo; return !!(h && (h.title || h.foot)); };
   /** Choix proposés selon le type d'affiche : Illustration seule = image et textes ; sinon carte, repère, image (si importée), textes (s'il y a un bloc à déplacer) */
@@ -68,12 +70,26 @@ const editIntent = (() => {
     if(v===ui.intent){ if(v==='text') apply(a.includes(prev) && prev!=='text' ? prev : fallback(a),false); return; }
     apply(v,false);
   }
-  /** Ouvre la Modification depuis un point de l'affiche (coordonnées écran) : la zone touchée donne le choix de départ */
-  function enterAt(x: number,y: number){
+  /** Calque sous un point de l'affiche (coordonnées écran) : l'image si le point n'est que dans sa zone (Carte + illustration), sinon la carte */
+  function areaAt(x: number,y: number){
     const P=$('poster').getBoundingClientRect(), G=ui.geomCss, px=x-P.left, py=y-P.top;
     const inR=(r?: {x: number; y: number; w: number; h: number})=>!!r && r.w>0 && px>=r.x && px<=r.x+r.w && py>=r.y && py<=r.y+r.h;
-    pending = doc.kind==='illustration' ? 'illus' : doc.kind==='map-illustration' && illusReady() && inR(G?.illus) && !inR(G?.map) ? 'illus' : 'map';
+    return doc.kind==='illustration' ? 'illus' : doc.kind==='map-illustration' && illusReady() && inR(G?.illus) && !inR(G?.map) ? 'illus' : 'map';
+  }
+  /** Ouvre la Modification depuis un point de l'affiche (coordonnées écran) : la zone touchée donne le choix de départ */
+  function enterAt(x: number,y: number){
+    pending=areaAt(x,y);
     setFraming(true); pending=null;
+  }
+  /** Sélection contextuelle (#182, chantier E) : en Modification, un toucher court sur un élément le choisit (il reçoit alors les gestes, le reste est inerte) ;
+   *  un toucher à vide choisit le calque touché (carte, ou image en Carte + illustration). Le repère et le tracé restent des commandes (« Placer le repère »,
+   *  « Dessiner à la main ») : pendant leur geste, le toucher ne change rien. `kind` : sorte d'élément du journal d'emprises, ou '' */
+  function pick(kind: string,x: number,y: number){
+    if(!ui.framing || ui.placing || ui.intent==='draw') return;
+    const a=available();
+    const v=kind in TEXT_KINDS ? 'text' : kind==='qr' || kind==='wave' ? kind : kind==='legend' ? 'frieze' : kind==='illustration' ? 'illus' : areaAt(x,y);
+    const to=a.includes(v) ? v : fallback(a);
+    if(to!==ui.intent) apply(to,false);
   }
   /** Début de la Modification */
   function begin(){
@@ -134,22 +150,18 @@ const editIntent = (() => {
       return was!==shown;
     }
     const H=matchMedia('(pointer:coarse)').matches ? HINT_TOUCH : HINT_MOUSE;
-    const hint = ui.intent==='mark' ? $('place-hint').textContent : H[ui.intent] || H.map;
+    const hint = ui.intent==='mark' ? $('place-hint').textContent : (NAMES[ui.intent as keyof typeof NAMES] || NAMES.map)+' · '+(H[ui.intent] || H.map);   // l'élément choisi en tête de l'indication (sélection contextuelle)
     if(bar) app.dataset.intent=ui.intent; else delete app.dataset.intent;
     qrIntent(bar && ui.intent==='qr'); waveIntent(bar && ui.intent==='wave'); friezeIntent(bar && ui.intent==='frieze'); drawIntent(!!bar && ui.intent==='draw');
     if(bar && ui.intent==='illus') frame();
     const np=bar && ui.intent==='mark' ? placeCount() : 1;   // sélecteur « Quel lieu placer ? » : seulement avec plusieurs lieux
     const s=(bar?'1':'0')+a.join()+ui.intent+hint+np+':'+ui.placeIdx;
     if(s===sig) return false; sig=s;
-    document.querySelectorAll<HTMLElement>('#intent-seg button').forEach(b=>{
-      const v=b.dataset.v!, on=a.includes(v), cur=on && v===ui.intent; b.hidden=!on; b.setAttribute('aria-checked',String(cur)); b.tabIndex=cur ? 0 : -1;
-    });
-    if(bar && $('frame-text').textContent!==hint) $('frame-text').textContent=hint;
-    // L'indication couvre le haut de l'affiche : visible quelques secondes à chaque changement de choix, puis effacée
-    const fb=$('frame-bar'); fb.classList.remove('faded'); clearTimeout(fadeT); if(bar) fadeT=setTimeout(()=>fb.classList.add('faded'),3500);
+    // L'indication est un message bref (toast, #182) : l'élément choisi et le geste, quelques secondes à chaque changement de choix
+    if(bar && hint) toast(hint,false,undefined,3500);
     const hadPlace=!$('mark-bar').hidden;
     placeSeg(np);
-    $('intent-bar').hidden=!bar; shown=!!bar;
+    shown=!!bar;
     return was!==bar || hadPlace!==(np>1);
   }
   /** Sélecteur « Quel lieu placer ? » : un bouton par lieu, le lieu en cours de placement enfoncé */
@@ -167,24 +179,17 @@ const editIntent = (() => {
   /** Pour les tests et la console : ouvre la Modification sur un choix */
   function open(v: string){ if(!ui.framing) setFraming(true); if(v && v!==ui.intent) set(v); }
   function init(){
-    const seg=$('intent-seg');
-    seg.addEventListener('click',e=>{ const b=(e.target as HTMLInputElement).closest('button'); if(b && !b.hidden) set(b.dataset.v!); });
     const pseg=$('mark-seg');   // choix du lieu à placer : toucher = placer ce lieu ; flèches comme pour les autres choix
     pseg.addEventListener('click',e=>{ const b=(e.target as HTMLElement).closest('button'); if(b) setPlacing(true,+b.dataset.i!); });
     pseg.addEventListener('keydown',e=>{
       const n=pseg.children.length, i=ui.placeIdx, j={ArrowRight:i+1,ArrowDown:i+1,ArrowLeft:i-1,ArrowUp:i-1,Home:0,End:n-1}[e.key]; if(j==null) return;
       e.preventDefault(); setPlacing(true,(j+n)%n); (pseg.children[(j+n)%n] as HTMLElement | undefined)?.focus();
     });
-    seg.addEventListener('keydown',e=>{   // motif ARIA des boutons radio : flèches, Début, Fin
-      const bs=[...seg.querySelectorAll<HTMLElement>('button:not([hidden])')], i=bs.findIndex(x=>x.dataset.v===ui.intent);
-      const j={ArrowRight:i+1,ArrowDown:i+1,ArrowLeft:i-1,ArrowUp:i-1,Home:0,End:bs.length-1}[e.key]; if(j==null) return;
-      e.preventDefault(); const b=bs[(j+bs.length)%bs.length]; set(b.dataset.v!); b.focus();
-    });
     // les blocs de texte, l'illustration, le type d'affiche et la mise en page changent les choix possibles ou le contour
     for(const ev of ['hits:placed','qr:placed','wave:placed','layer:synced','state:synced','layout:changed'] as const) on(ev,()=>{ if(ui.framing){ sync(); if(ui.intent==='illus') frame(); } else hint(); });
     hint();
   }
-  return {init, begin, end, placing, sync, set, open, enterAt, hint, available, NAMES};
+  return {init, begin, end, placing, sync, set, pick, open, enterAt, hint, available, NAMES};
 })();
 
 export {editIntent};

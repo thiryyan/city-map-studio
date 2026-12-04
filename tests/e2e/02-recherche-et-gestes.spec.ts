@@ -1,5 +1,5 @@
 // Parcours 2 : recherche et lieu, gestes sur la carte (Lecture, puis Modification : glisser, zoomer, poser le repère).
-import {BLOIS, expect, openApp, tab, test, useFileEngine} from './support.js';
+import {BLOIS, expect, openApp, tab, test, useFileEngine, intentOf, setIntent} from './support.js';
 
 const PARIS = [{lat: '48.8582599', lon: '2.2945006', name: 'Tour Eiffel', display_name: 'Tour Eiffel, Paris, France', type: 'attraction', importance: 0.9}];
 
@@ -43,13 +43,14 @@ test('gestes : Lecture protégée, Modification, glisser, zoomer, poser le repè
   await useFileEngine(page);
   const st = (expr: string) => page.evaluate(`(()=>{const st=__cms.doc; return ${expr}})()`);
   // Lecture : le verrou couvre l'affiche ; un glissement ne déplace rien
-  await expect(page.locator('#shield')).toBeVisible(); await expect(page.locator('#intent-bar')).toBeHidden();
+  await expect(page.locator('#shield')).toBeVisible(); expect(await intentOf(page)).toBeNull();
   await expect(page.locator('#btn-edit-text')).toHaveText('Modifier');
   const c0 = await st('JSON.stringify(st.places.center)'), z0 = await st('st.places.zoom');
-  // Modification : sélecteur « Carte / Repère » visible, verrou levé
+  // Modification : la carte est choisie d'office (aucun sélecteur « Que déplacer ? »), verrou levé
   await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^(Modifier|Terminer)/}).tap();
-  await expect(page.locator('#btn-edit-text')).toHaveText('Terminer'); await expect(page.locator('#shield')).toBeHidden(); await expect(page.locator('#intent-bar')).toBeVisible();
-  expect(await page.evaluate(() => [...document.querySelectorAll('#intent-seg button:not([hidden])')].map(b => (b as HTMLElement).dataset.v))).toEqual(['map', 'mark', 'draw']);
+  await expect(page.locator('#btn-edit-text')).toHaveText('Terminer'); await expect(page.locator('#shield')).toBeHidden(); expect(await intentOf(page)).toBe('map');
+  await expect(page.locator('#intent-bar, #intent-seg')).toHaveCount(0);
+  expect(await page.evaluate(() => (window as any).__cms.editIntent.available())).toEqual(['map', 'mark', 'draw']);
   // Glisser avec la souris sur la fenêtre de la carte : le centre bouge
   const slot = (await page.locator('#slot').boundingBox())!, cx = slot.x + slot.width / 2, cy = slot.y + slot.height / 2;
   await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + 60, cy + 40, {steps: 8}); await page.mouse.up();
@@ -57,9 +58,9 @@ test('gestes : Lecture protégée, Modification, glisser, zoomer, poser le repè
   // Zoom à la molette sur la carte (le pincement des deux doigts est vérifié sur l'image, parcours 5)
   await page.mouse.move(cx, cy); await page.mouse.wheel(0, -400);
   await expect.poll(() => st('st.places.zoom')).toBeGreaterThan(z0 as number);
-  // Repère : toucher la carte le pose, la Modification reste ouverte, retour à « Carte »
+  // Repère : « Placer le repère » (menu du repère, au toucher), puis toucher la carte le pose ; la Modification reste ouverte, retour à « Carte »
   const m0 = await st('JSON.stringify(st.places.marker)');
-  await page.locator('#intent-seg [data-v=mark]').tap();
+  await setIntent(page, 'mark');
   await page.mouse.click(slot.x + slot.width * 0.3, slot.y + slot.height * 0.3);
   await expect.poll(() => st('JSON.stringify(st.places.marker)')).not.toBe(m0);
   expect(await page.evaluate(() => { const u = (window as any).__cms.ui; return [u.framing, u.placing]; })).toEqual([true, false]);
@@ -82,7 +83,7 @@ test('Modifier et placement du repère : la barre des étapes est masquée sur m
   await edit().tap();
   await expect(page.locator('#app')).toHaveClass(/compact/);
   await expect(page.locator('#tabs')).toBeHidden(); await expect(page.getByRole('tab', {name: 'L’allure'})).toHaveCount(0);   // hors de l'arbre d'accessibilité : pas atteignable au clavier
-  await expect(page.locator('#intent-bar')).toBeVisible();
+  expect(await intentOf(page)).toBe('map');
   const peekEdit = await sheetH();
   expect(peekEdit).toBeLessThan(halfH);
   // Terminer : la barre revient, le panneau reprend son cran, le focus est sur l'étape affichée

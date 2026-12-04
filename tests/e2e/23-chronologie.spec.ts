@@ -1,6 +1,6 @@
 // Parcours 23 (#152) : Chronologie. Jusqu'à six lieux datés, numérotés et reliés (droit ou en arc, plein ou pointillé) ; ordre modifiable ;
 // « Cadrer tous les lieux » en une étape annulable ; l'histoire « Notre parcours » active numérotation et liaison.
-import {state, expect, fold, openApp, tab, test, useFileEngine} from './support.js';
+import {state, expect, fold, intentOf, openApp, setIntent, tab, test, useFileEngine} from './support.js';
 
 const st = <T,>(page: import('@playwright/test').Page, expr: string) => page.evaluate(`(()=>{const st=__cms.doc; return ${expr}})()`) as Promise<T>;
 
@@ -61,7 +61,7 @@ test('Modification : choisir le lieu à placer quand il y en a plusieurs', async
   const ui = () => page.evaluate(() => { const u = (window as any).__cms.ui; return [u.framing, u.placing, u.placeIdx]; });
   // Un seul lieu : « Repère » place le repère, sans sélecteur de lieu
   await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Modifier/}).click();
-  await page.locator('#intent-seg [data-v=mark]').click();
+  await setIntent(page, 'mark');
   await expect(page.locator('#mark-bar')).toBeHidden();
   await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Terminer/}).click();
 
@@ -70,7 +70,7 @@ test('Modification : choisir le lieu à placer quand il y en a plusieurs', async
   await expect.poll(() => st(page, 'st.places.markers2.length')).toBe(2);
   await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Modifier/}).click();
   await expect(page.locator('#mark-bar')).toBeHidden();   // pas avant d'avoir choisi « Repère »
-  await page.locator('#intent-seg [data-v=mark]').click();
+  await setIntent(page, 'mark');
   await expect(page.locator('#mark-seg button')).toHaveCount(3);
   await expect(page.locator('#mark-seg [data-i="0"]')).toHaveAttribute('aria-checked', 'true');
   await page.locator('#mark-seg [data-i="2"]').click();
@@ -117,7 +117,7 @@ test('Gabarit « Frise » : la frise se déplace en Modifier (choix « Frise »)
   const shift = () => page.evaluate(() => (window as any).__cms.doc.style.friezeShift) as Promise<{x: number; y: number}>;
   expect(await shift()).toEqual({x: 0, y: 0});
   await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Modifier/}).click();
-  const seg = page.locator('#intent-seg [data-v=frieze]'); await expect(seg).toBeVisible(); await seg.click();
+  await setIntent(page, 'frieze'); expect(await intentOf(page)).toBe('frieze');
   const hit = page.locator('#hit-frieze'); await expect(hit).toBeVisible();
   const b = (await hit.boundingBox())!;
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 - 60, {steps: 6}); await page.mouse.up();
@@ -142,11 +142,11 @@ test('Modifier : un toucher sur la frise ouvre un menu (Régler, Déplacer, larg
     return {x: r.left + (e.bbox.x1 + e.bbox.x2) / 2 * r.width / cv.width, y: r.top + (e.bbox.y1 + e.bbox.y2) / 2 * r.height / cv.height}; });
   await page.mouse.click(at.x, at.y);
   const menu = page.locator('#ctx-menu'); await expect(menu).toBeVisible();
-  await expect(page.locator('#intent-seg [data-v=map]')).toBeVisible();   // toujours en Modifier : le panneau ne s'est pas ouvert
+  expect(await intentOf(page)).not.toBeNull();   // toujours en Modifier : le panneau ne s'est pas ouvert
   const st = (e: string) => state(page, e);
   await page.locator('#ctx-narrower').click(); await expect.poll(() => st('st.style.friezeScale')).toBe(0.9);
   await page.locator('#ctx-style').click(); await expect.poll(() => st('st.style.friezeStyle')).toBe('dashed');
   await page.locator('#ctx-move').click(); await expect(menu).toBeHidden();
-  await expect(page.locator('#intent-seg [data-v=frieze]')).toHaveAttribute('aria-checked', 'true');
+  expect(await intentOf(page)).toBe('frieze');
   expect(pageErrors).toEqual([]);
 });

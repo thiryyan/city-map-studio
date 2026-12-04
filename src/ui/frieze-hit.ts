@@ -25,11 +25,6 @@ const shiftBy = (dx: number, dy: number, from: {x: number; y: number}, box: {x: 
   update(d => { d.style.friezeShift = {x: clamp(from.x + mx / P.w, -0.5, 0.5), y: clamp(from.y + my / P.h, -0.5, 0.5)}; }); scheduleOver();
 };
 export function initFriezeHit(): void {
-  const wave = document.querySelector<HTMLElement>('#intent-seg [data-v=wave]'), seg = $('intent-seg');
-  const b = (wave ?? seg.firstElementChild as HTMLElement).cloneNode(true) as HTMLElement;
-  b.dataset.v = 'frieze'; b.setAttribute('aria-label', 'Frise'); b.hidden = true; b.setAttribute('aria-checked', 'false');
-  b.querySelector('svg')!.innerHTML = '<path d="M2.5 10h15" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="5" cy="10" r="2" fill="currentColor"/><circle cx="10" cy="10" r="2" fill="currentColor"/><circle cx="15" cy="10" r="2" fill="currentColor"/>';
-  b.querySelector('span')!.textContent = 'Frise'; (wave ?? seg.lastElementChild)!.after(b);
   hit = document.createElement('div'); hit.id = 'hit-frieze'; hit.className = 'texthit'; hit.tabIndex = 0; hit.setAttribute('role', 'button'); hit.hidden = true;
   hit.setAttribute('aria-label', 'Frise : glisser pour la déplacer, ou flèches ; Origine : retour à la place du gabarit'); $('hit-qr').after(hit);
   let drag: {id: number; x: number; y: number; from: {x: number; y: number}; box: {x: number; y: number; w: number; h: number}; moved: boolean} | null = null;

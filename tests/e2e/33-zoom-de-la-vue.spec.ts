@@ -11,7 +11,7 @@ test('Modification : + et − zooment la vue entière, déplacer la vue, retour 
   await edit().tap();
   await page.waitForTimeout(600);   // le panneau se réduit : la scène (donc l'affiche) change de taille
   const w0 = await width();
-  await expect(page.locator('#frame-bar')).toHaveClass(/show/);
+  await expect(page.locator('#toast')).toHaveClass(/show/); await expect(page.locator('#toast')).toContainText('Carte ·');   // l'indication est un message bref (#182)
   await page.locator('#btn-zoom-in').tap();
   await expect.poll(width).toBeGreaterThan(w0 * 1.4);
   expect(await mapZoom()).toBe(z0);   // la carte elle-même n'a pas changé de zoom
@@ -25,8 +25,8 @@ test('Modification : + et − zooment la vue entière, déplacer la vue, retour 
   await page.locator('#btn-zoom-out').tap();
   await expect.poll(async () => Math.abs((await width()) - w0)).toBeLessThan(1);
   await expect(page.locator('#btn-pan')).toBeHidden();
-  // L'indication du haut disparaît d'elle-même
-  await expect(page.locator('#frame-bar')).toHaveClass(/faded/, {timeout: 6000});
+  // L'indication disparaît d'elle-même
+  await expect(page.locator('#toast')).not.toHaveClass(/show/, {timeout: 8000});
   // Zoom puis fin de la modification : retour à la taille normale
   await page.locator('#btn-zoom-in').tap(); await page.locator('#btn-zoom-in').tap();
   await edit().tap();

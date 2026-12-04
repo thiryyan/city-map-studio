@@ -67,9 +67,11 @@ export const about = async (page: Page) => { await page.getByRole('button', {nam
 /** Déplie « Plus de réglages » de l'étape affichée */
 export const more = async (page: Page, step: string) => { const d = page.locator(`#tab-${step} details[data-more]`); if (!(await d.evaluate(e => (e as HTMLDetailsElement).open))) await d.locator('> summary').click(); };
 
-/** Ouvre « À propos et dépannage » et déplie le groupe « Moteur cartographique » (replié par défaut ; état gardé sur l'appareil) */
-export const aboutEngine = async (page: Page) => {
-  await about(page);
-  const d = page.locator('#fold-about-engine');
-  if (!(await d.evaluate((e: HTMLDetailsElement) => e.open))) await d.locator('> summary').click();
-};
+/** Ouvre « Préférences » (#182, chantier H : moteur cartographique et taille du texte y ont quitté « À propos et dépannage ») */
+export const aboutEngine = async (page: Page) => { await page.locator('#btn-prefs').click(); await expect(page.locator('#prefs')).toBeVisible(); };
+
+/** Ce qui se déplace en Modification (#182 : la sélection est contextuelle, un toucher sur l'élément le choisit ; le sélecteur « Que déplacer ? » n'existe plus).
+ *  Les parcours qui testent le geste lui-même choisissent par ce raccourci ; la sélection par le toucher a son propre parcours (36). */
+export const setIntent = (page: Page, v: string) => page.evaluate(x => (window as any).__cms.editIntent.set(x), v);
+/** Choix actif de la Modification (`data-intent` de l'application), ou null en Lecture */
+export const intentOf = (page: Page) => page.evaluate(() => document.getElementById('app')!.getAttribute('data-intent'));

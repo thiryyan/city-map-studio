@@ -2,7 +2,7 @@
 // (6 px d'écran de tolérance) ; elle disparaît au lâcher et n'est jamais dans le canevas. Alt maintenu : pas d'aimantation.
 // Les cibles elles-mêmes (marges, zone de sécurité, autres éléments, repère) sont testées sous Node (tests/node/snap.test.ts).
 import type {Page} from '@playwright/test';
-import {expect, openApp, tab, test, useFileEngine} from './support.js';
+import {expect, openApp, setIntent, tab, test, useFileEngine} from './support.js';
 
 /** Affiche illustrée avec une image (le choix « Textes » de la Modification n'existe que sur une affiche illustrée) */
 async function illustrated(page: Page) {
@@ -24,7 +24,7 @@ test('texte : ligne de guide pendant le glissement, accroche à l’axe, rien av
   await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page); await illustrated(page);
   await page.waitForTimeout(1700);
   await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Modifier/}).click();
-  await page.locator('#intent-seg [data-v=text]').click();
+  await setIntent(page, 'text');
   const hit = page.locator('#hit-title'); await expect(hit).toBeVisible();
   const P = (await page.locator('#poster').boundingBox())!, b = (await hit.boundingBox())!, t0 = await title(page);
   expect(Math.abs(t0.cx - 0.5)).toBeLessThan(0.002);                                       // titre centré au départ

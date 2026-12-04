@@ -10,7 +10,7 @@
  * pistes et prompt → src/features/illustration-prompt.ts, zones de prise et textes → src/ui/illustration-*.ts. */
 import * as C from '../content/enums.js';
 import {update} from '../core/doc/store.js';
-import {$, setStatus, toast} from '../core/dom.js';
+import {$, setStatus, statusText, toast} from '../core/dom.js';
 import {drawUnder, layoutPreview, poster, scheduleOver, slot, stage} from '../view/preview.js';
 import {geom} from '../render/layout.js';
 import {setOrient, updateLayoutUI} from '../features/presets.js';
@@ -159,13 +159,13 @@ export function bound(ox: number,oy: number,z: number,snap: boolean){
   const lx=Math.max(0.5,Math.abs(ex)), ly=Math.max(0.5,Math.abs(ey));
   return {ox:clamp(ox,-lx,lx), oy:clamp(oy,-ly,ly)};
 }
-export function badge(z: number){ const b=$('zoom-badge'); b.textContent=Math.round(z)+' %'; b.hidden=false; clearTimeout(IS.badgeT); IS.badgeT=setTimeout(()=>{ b.hidden=true; },900); }
+export function badge(z: number){ toast('Zoom '+Math.round(z)+' %',false,undefined,900); }
 export function recenter(){ if(!ready()) return; update(_s=>Object.assign(_s.illustration,{ox:0,oy:0})); redraw(); saveState(); }
 export function exportState(){
   syncLayer();
   const off=doc.kind!=='map' && !ready();
   { const t=off?'Importez d’abord votre illustration (étape L\u2019allure)':''; const c=exportBlocked.peek(); if(c.off!==off || c.title!==t) exportBlocked.value={off,title:t}; }
-  const own=/illustration/i.test($('st-text').textContent);   // message posé par ce module (sinon : état de la carte, à laisser)
+  const own=/illustration/i.test(statusText());   // message posé par ce module (sinon : état de la carte, à laisser)
   if(doc.kind==='map-illustration' && ready()){ if(own) setStatus('Prêt'); return; }
   if(doc.kind==='map'){ if(own) setStatus('Prêt'); return; }
   setStatus(ready() ? 'Prêt' : IS.loading ? 'Chargement de l\u2019illustration…' : IS.missing ? 'Illustration à réimporter' : 'Importez votre illustration pour exporter', ready() ? '' : IS.loading ? 'busy' : 'wait');

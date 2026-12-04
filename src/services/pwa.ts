@@ -1,11 +1,9 @@
 /* City Map Studio — Application installable et utilisable hors ligne : manifeste et service worker (sw.js).
  * Module ES, importé par src/app/main.ts (démarrage) et src/features/export.ts (diagnostic). */
-import {$, h} from '../core/dom.js';
+import {bannerSet, h} from '../core/dom.js';
 import {TEST_HOOKS} from '../core/cms.js';
-import {applySheet} from '../core/port.js';
 import {build} from '../core/build.js';
 import {updateReady, versionInfo} from '../core/ui-signals.js';
-import {ui} from '../core/doc/state.js';
 /** Application installable et utilisable hors ligne : manifeste et service worker (sw.js), seulement en http(s) (le site est toujours servi en http ou https).
  *  Désactivé pendant les tests (?test), sauf demande explicite (?test&sw) : le cache fausserait le réseau simulé.
  *  Mises à jour (issue #65) : un nouveau worker attend ; un bandeau propose « Mettre à jour », jamais de rechargement
@@ -15,8 +13,7 @@ const pwa = (() => {
   let reg: ServiceWorkerRegistration | null=null, last=0, wanted=false, refreshing=false, checks=0;
   const sw=()=>('serviceWorker' in navigator) ? navigator.serviceWorker : null;
   function showUpdate(on: boolean){
-    $('upd-banner').classList.toggle('show',!!on); updateReady.value=!!on;
-    if(ui.sheet==='peek') applySheet();
+    bannerSet('update',on ? {txt:'Nouvelle version disponible',label:'Mettre à jour',action:apply,later:()=>showUpdate(false)} : null); updateReady.value=!!on;
   }
   /** Version servie par le worker actif (copie hors ligne) ; null sans worker, hors ligne sans réponse, */
   function version(): Promise<string | null> {
@@ -59,7 +56,6 @@ const pwa = (() => {
     const l=h('link',{rel:'manifest',href:'manifest.webmanifest'}); document.head.appendChild(l);
     const on=!TEST_HOOKS || /[?&]sw(?:[=&]|$)/.test(location.search);
     if(!on || !sw()) return;
-    $('btn-update').onclick=apply; $('btn-upd-later').onclick=()=>showUpdate(false);
     const hadController=!!sw()!.controller;
     sw()!.addEventListener('controllerchange',()=>{
       showVersion();

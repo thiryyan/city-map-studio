@@ -14,6 +14,7 @@ import {saveState} from '../storage/documents.js';
 import {changed} from '../view/preview.js';
 import {Segmented} from './components/segmented.js';
 import {CLIP, COPY} from './icons.js';
+import {needsPlace2} from '../content/layouts/index.js';
 
 /** Liste des lieux (Chronologie, #152) : nom et date courte de chaque lieu, ordre modifiable, placer, retirer ; « + Ajouter un lieu » (6 au plus) ;
  *  « Cadrer tous les lieux » recadre la carte en une étape annulable */
@@ -68,7 +69,9 @@ export function RouteImport() {
     catch (_) { const o = document.getElementById('route-prompt-out') as HTMLTextAreaElement; o.focus(); o.select(); let done = false; try { done = document.execCommand('copy'); } catch (__) { /* refusé */ }
       toast(done ? ok : 'Copie refusée par le navigateur : le prompt est sélectionné, copiez-le (Ctrl + C)', !done); }
   };
+  const canDraw = doc.kind !== 'illustration' && !needsPlace2(doc.style.layout);   // jamais avec le gabarit Deux lieux : l'itinéraire n'y est pas dessiné
   return <>
+    <button class="btn wide mb8" type="button" id="btn-route-draw" hidden={!canDraw} onClick={() => { void import('./edit-intent.js').then(m => m.editIntent.open('draw')); }}>Dessiner le tracé à la main</button>
     <label class="btn wide">Importer un tracé GPX<input type="file" id="gpx-in" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden
       onChange={e => { const t = e.currentTarget as HTMLInputElement; if (t.files?.[0]) void importGpx(t.files[0]); t.value = ''; }} /></label>
     <div class="row mt8"><button class="btn grow" type="button" id="btn-gpx-paste" hidden={!canRead()} onClick={paste}>{CLIP}Coller le GPX</button></div>

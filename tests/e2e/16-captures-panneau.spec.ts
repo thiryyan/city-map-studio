@@ -70,7 +70,7 @@ for (const [view, size] of VIEWS) {
     test('Modifier et fenêtre « À propos et dépannage »', async ({page, pageErrors}) => {
       await start(page);
       await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Modifier/}).click();
-      await expect(page.locator('#intent-bar')).toBeVisible();
+      await expect(page.locator('#app')).toHaveAttribute('data-intent', /.+/);
       await shot(page, 'modifier');
       await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Terminer/}).click();
       await page.getByRole('button', {name: 'À propos et dépannage'}).click();
