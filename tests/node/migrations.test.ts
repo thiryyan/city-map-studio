@@ -103,3 +103,10 @@ describe('états anciens', () => {
   });
   test('un document sans rien de connu donne le document par défaut', () => { expect(parseDoc({inconnu: true})).toEqual(FALLBACK_DOC()); });
 });
+
+describe('polices retirées (#182)', () => {
+  test('Bodoni, Italiana et Mono deviennent la police voisine, les autres restent', () => {
+    const f = (font: string, fontTitle: string) => { const t = normDoc({style: {typography: {font, fontTitle}}}).style.typography; return [t.font, t.fontTitle]; };
+    expect(f('bodoni', 'italiana')).toEqual(['serif', 'marcellus']); expect(f('mono', '')).toEqual(['jost', '']); expect(f('garamond', 'conte')).toEqual(['garamond', 'conte']);
+  });
+});

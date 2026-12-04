@@ -60,7 +60,7 @@ justification sont dans le [dossier technique](docs/dossier-technique.md).
 | **Carte du monde entier** | Tracé minimaliste des rues, de l'eau, des parcs, des bâtiments et des voies ferrées, sans aucun nom sur la carte. |
 | **Repère** | 10 styles (cœur, épingle, alliances, petits pieds…), jusqu'à 6 lieux datés, numérotés et reliés (droit ou en arc), itinéraire GPX (fichier, GPX collé, ou préparé avec une IA). |
 | **13 gabarits** | Souvenir, Cadre, Fondu, Médaillon, Cœur, Arche, Voyage, Polaroid, Deux lieux, Ciel, Lettres, Carte postale, Frise (pensée pour le 10 × 15 en paysage : timbre, cachet de la poste, lignes d'adresse) ; en portrait ou en paysage. |
-| **Style** | 13 ambiances prêtes à l'emploi, 16 thèmes de couleurs, palette tirée d'une photo, 6 papiers et des plis. Les 14 polices et 7 duos sont aussi à l'étape L'allure (section Typographie). |
+| **Style** | 13 ambiances prêtes à l'emploi, 16 thèmes de couleurs, palette tirée d'une photo, 6 papiers et des plis. Les 12 polices et 7 duos sont aussi à l'étape L'allure (section Typographie). |
 | **Effets** | Eau hachurée, bâtiments en contour ou pointillés, trait crayon, lueur, lignes d'eau gravées, parcs hachurés, surimpression riso, halo et quartier en relief, dorure, échelle, rose des vents, graduations. |
 | **Ciel du jour J** | Étoiles, constellations, Lune et planètes visibles au-dessus du lieu, à la date et à l'heure choisies. |
 | **Export** | PNG 300 DPI (2480 × 3508 px en A4) ou PDF à la taille exacte d'impression ; aperçu au mur, lumière sur l'affiche, vidéo en boucle et lien Présentoir. |
@@ -527,14 +527,14 @@ Les réglages de textes (étapes L'histoire et L'allure) sont les mêmes pour le
 ### 6.5. Typographie
 
 
-* **Duos** préassortis : Origine (Playfair), Mariage (Italiana + Calligraphie), Voyage (Bebas + Jost), Classique
-  (Bodoni + Garamond), Moderne (Jost), Chaleureux (Fraunces + Montserrat), Cartographe (Cinzel + Fell), puis
+* **Duos** préassortis : Origine (Playfair), Mariage (Marcellus + Calligraphie), Voyage (Bebas + Jost), Classique
+  (Playfair + Garamond), Moderne (Jost), Chaleureux (Fraunces + Montserrat), Cartographe (Cinzel + Fell), puis
   **Vintage** : le titre en grandes capitales condensées, la police du texte inchangée. Vintage est coché quand le
   titre est en Vintage (par défaut sur une affiche illustrée).
 * **Police du titre** et **police du texte**, choisies séparément dans **Plus de réglages**. La police du titre propose d'abord **Vintage** :
-  grandes capitales condensées, à la manière des affiches de voyage. Viennent ensuite « Comme le texte » et quatorze
-  familles : Playfair, Garamond, Bodoni, Italiana, Fraunces (classiques), Montserrat, Jost, Mono (modernes), Art
-  déco, Bebas (affiche), Calligraphie (manuscrite), Cinzel, Fell et Marcellus (gravées : lettres des inscriptions
+  grandes capitales condensées, à la manière des affiches de voyage. Viennent ensuite « Comme le texte » et douze
+  familles : Playfair, Garamond, Fraunces (classiques), Montserrat, Jost (modernes), Art
+  déco, Bebas (affiche), Calligraphie et Disney (manuscrites : script de pinceau façon dessin animé classique), Cinzel, Fell et Marcellus (gravées : lettres des inscriptions
   et des cartes anciennes). Les cartes se filtrent par catégorie et montrent votre titre
   ou vos noms.
 * **Règle de la police manuscrite** : elle n'est jamais mise en capitales ni espacée. Elle ne sert qu'à la dédicace,
@@ -762,15 +762,15 @@ Un toucher applique un ensemble assorti, en gardant le lieu et les textes :
 
 | Ambiance | Thème | Polices | Gabarit | Repère | Papier et effets |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Mariage doré | Galerie Or & Noir | Italiana / Calligraphie | Cœur | Alliances | Lisse |
+| Mariage doré | Galerie Or & Noir | Marcellus / Calligraphie | Cœur | Alliances | Lisse |
 | Naissance sauge | Sauge | Fraunces | Arche | Petits pieds | Grain |
 | Carnet de voyage | Terracotta | Bebas / Jost | Voyage | Épingle | Kraft, trait crayon |
-| Plan d'architecte | Plan d'architecte | Mono | Cadre | Point | Lisse, bâtiments en contour |
+| Plan d'architecte | Plan d'architecte | Jost | Cadre | Point | Lisse, bâtiments en contour |
 | Nuit en ville | Néon | Bebas / Jost | Fondu | Anneau | Lisse, lueur |
-| Bord de mer | Marine | Italiana / Jost | Polaroid | Ancre | Toile |
-| Encre de Chine | Encre de Chine | Bodoni / Garamond | Médaillon | Cœur géométrique | Aquarelle, eau hachurée |
+| Bord de mer | Marine | Marcellus / Jost | Polaroid | Ancre | Toile |
+| Encre de Chine | Encre de Chine | Cinzel / Garamond | Médaillon | Cœur géométrique | Aquarelle, eau hachurée |
 | Carte ancienne | Sépia vintage | Garamond | Cadre | Étoile | Ancien et plis, lignes d'eau, parcs hachurés, échelle, rose des vents, graduations |
-| Soirée de gala | Prestige Onyx & Or | Italiana / Garamond | Médaillon | Alliances | Lisse, lueur, dorure |
+| Soirée de gala | Prestige Onyx & Or | Marcellus / Garamond | Médaillon | Alliances | Lisse, lueur, dorure |
 | Risographie | Risographie | Bebas / Jost | Voyage | Épingle | Grain, surimpression riso, bâtiments pointillés |
 | Lettres de ville | Crème & Encre | Bebas / Jost | Lettres | Point | Grain |
 | Notre quartier | Souvenir | Garamond | Cadre | Cœur | Lisse, halo, quartier en relief |

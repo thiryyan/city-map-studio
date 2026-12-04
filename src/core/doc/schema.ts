@@ -198,7 +198,17 @@ export const NEW_POSTER_LAYOUT = 'classic';
 /** Document complet de valeurs par défaut : celui d'une nouvelle affiche (premier lancement, « Tout réinitialiser ») */
 export const defaultDoc = (): PosterDoc => { const d = parseLenient(PosterDocSchema, {}) as PosterDoc; d.style.layout = NEW_POSTER_LAYOUT; return d; };
 /** Lit un document v2 venu de l'extérieur : chaque champ invalide est corrigé (valeur par défaut) */
-export const normDoc = (input: unknown): PosterDoc => parseLenient(PosterDocSchema, input) as PosterDoc;
+/** Polices retirées (#182) → la plus proche : une affiche enregistrée garde une allure voisine au lieu de retomber sur la police par défaut */
+const FONT_RENAMED: Record<string, string> = {bodoni: 'serif', italiana: 'marcellus', mono: 'jost'};
+function renameFonts(input: unknown): unknown {
+  const t = (input as {style?: {typography?: Record<string, unknown>}} | null)?.style?.typography;
+  if (!t || typeof t !== 'object') return input;
+  const fix = (x: unknown) => typeof x === 'string' && Object.hasOwn(FONT_RENAMED, x) ? FONT_RENAMED[x] : x;
+  if (fix(t.font) === t.font && fix(t.fontTitle) === t.fontTitle) return input;
+  const c = JSON.parse(JSON.stringify(input)); c.style.typography.font = fix(t.font); c.style.typography.fontTitle = fix(t.fontTitle);
+  return c;
+}
+export const normDoc = (input: unknown): PosterDoc => parseLenient(PosterDocSchema, renameFonts(input)) as PosterDoc;
 
 /** Document de valeurs par défaut (lecture seule : comparaisons, réinitialisations) */
 export const DEFAULT_DOC: PosterDoc = defaultDoc();
