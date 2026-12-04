@@ -60,8 +60,8 @@ export function openWriter(k: string, anchored: boolean): void {
   (loading ??= import('./text-writer.js')).then(m => m.start(k, anchored));
 }
 
-/** Taille d'un texte : pas de 10 %, dans les bornes du réglage (60 à 150 %) */
-const SCALE_STEP = 10, SCALE_MIN = 60, SCALE_MAX = 150;
+/** Taille d'un texte : pas de 10 %, dans les bornes du réglage (30 à 250 %) */
+const SCALE_STEP = 10, SCALE_MIN = 30, SCALE_MAX = 250;
 function rescale(dir: number): void {
   if (!selected) return;
   const cur = (doc.style.typography.textScale as Record<string, number>)[selected] ?? 100, v = Math.max(SCALE_MIN, Math.min(SCALE_MAX, Math.round(cur / SCALE_STEP) * SCALE_STEP + dir * SCALE_STEP));

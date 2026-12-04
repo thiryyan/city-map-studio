@@ -482,8 +482,8 @@ L'étape suit l'ordre « quoi, où, comment » :
 
 * **Afficher ou masquer** : la case devant chaque ligne la retire de l'affiche sans effacer le texte. Les lignes
   suivantes remontent.
-* **Taille** : **Taille de tous les textes** (Typographie) agit sur l'ensemble (70 à 140 %), et chaque ligne a son
-  curseur (60 à 150 %, Plus de réglages).
+* **Taille** : **Taille de tous les textes** (Typographie) agit sur l'ensemble (40 à 200 %), et chaque ligne a son
+  curseur (30 à 250 %, Plus de réglages). **Chaque gabarit garde ses propres tailles** : en changer restitue celles que vous y aviez réglées (un gabarit encore jamais réglé reprend les tailles courantes).
   Les deux se combinent. **Tailles par défaut** remet tout à 100 %. Dans le gabarit Lettres, le titre prend toujours
   la plus grande taille possible : son curseur n'y a pas d'effet.
 * **Réduction automatique** : un texte trop long est réduit pour tenir. Au-delà de 10 %, l'étape L'histoire le signale

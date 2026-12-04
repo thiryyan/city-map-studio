@@ -83,8 +83,10 @@ const illusText = obj({
 const typography = obj({
   font: pick(Object.keys(FONTS), 'serif'), fontTitle: pick(['', ...Object.keys(FONTS)], ''),
   show: obj({title: bool(true), subtitle: bool(true), coords: bool(true), dedication: bool(true), names: bool(true), date: bool(true)}),
-  textScale: obj({title: num(100, 60, 150), subtitle: num(100, 60, 150), coords: num(100, 60, 150), dedication: num(100, 60, 150), names: num(100, 60, 150), date: num(100, 60, 150)}),
-  textScaleAll: num(100, 70, 140), coordFormat: pick(E.COORD_FORMATS, 'decimal'), dedWrap: pick(E.DED_WRAPS, 'auto'),
+  textScale: obj({title: num(100, 30, 250), subtitle: num(100, 30, 250), coords: num(100, 30, 250), dedication: num(100, 30, 250), names: num(100, 30, 250), date: num(100, 30, 250)}),
+  textScaleAll: num(100, 40, 200),
+  /** Tailles mémorisées par gabarit (#182) : chaque gabarit retrouve les tailles réglées pour lui (clé : identifiant du gabarit) */
+  textScaleBy: v.optional(v.record(v.string(), obj({scale: obj({title: num(100, 30, 250), subtitle: num(100, 30, 250), coords: num(100, 30, 250), dedication: num(100, 30, 250), names: num(100, 30, 250), date: num(100, 30, 250)}), all: num(100, 40, 200)})), {}), coordFormat: pick(E.COORD_FORMATS, 'decimal'), dedWrap: pick(E.DED_WRAPS, 'auto'),
   lineOrder: v.optional(v.nullable(v.pipe(v.array(v.string()), v.length(E.LINE_KEYS.length), v.check(a => E.LINE_KEYS.every(k => a.includes(k)), 'ordre incomplet'))), null),
   illusText,
 });

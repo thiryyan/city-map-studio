@@ -253,7 +253,7 @@ Un gabarit = un fichier de **données pures** `src/content/layouts/<id>.ts` + un
 
 * Texte tracé **graphème par graphème** (`Intl.Segmenter`, repli NFC), largeurs en cache par police.
 * 14 familles (`FONTS`, `src/content/config.ts`), chacune avec un coefficient de corps et une graisse ; 7 duos titre / texte. **Police manuscrite** : jamais en capitales, espacée ni penchée ; réservée aux lignes d'émotion.
-* Taille : curseur par ligne (60 à 150 %) × curseur global (70 à 140 %). Un bloc trop long est réduit pour tenir ; au-delà de 10 % de réduction, l'interface le signale (`noteFit`).
+* Taille : curseur par ligne (30 à 250 %) × curseur global (40 à 200 %), mémorisés par gabarit (`style.typography.textScaleBy`, #182). Un bloc trop long est réduit pour tenir ; au-delà de 10 % de réduction, l'interface le signale (`noteFit`).
 * **Dédicace sur deux lignes** (`dedWrap`) : en Auto, dès qu'une seule ligne serait réduite de plus de 20 % ; coupure qui minimise la plus longue ligne (`splitBalanced`) ; la carte cède la hauteur nécessaire dans les gabarits qui en dépendent.
 * **Style des textes commun aux trois types** (`illusText`) : valeurs `auto` résolues par `textStyle()` (police choisie en Carte, Vintage dans les modes illustrés ; ombre couleur papier dans les modes illustrés). Encre des plaques : couleur des lettres si contraste ≥ 4,5:1 sur le fond, sinon couleur Texte du thème.
 * **Positions** : dans le gabarit (défaut), 9 positions, ou libre (centre du bloc en fraction de la zone, identique à tout format). Une seule fonction `textLayout` sert au rendu, aux zones de prise, à l'aimantation et au prompt.

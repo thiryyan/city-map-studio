@@ -24,10 +24,27 @@ function syncParts() {
 }
 /** Modifie l'état ; renvoie la valeur de la recette */
 function update<R>(recipe: (d: PosterDoc) => R): R {
-  const r = writeState(() => recipe(doc));
+  const r = writeState(() => {
+    const L0 = doc.style?.layout, T0 = doc.style?.typography, S0 = T0?.textScale ? {scale: {...T0.textScale}, all: T0.textScaleAll} : null, k0 = S0 && JSON.stringify(S0);
+    const out = recipe(doc);
+    keepTextScales(L0, S0, k0);
+    return out;
+  });
   syncParts();
   revision.value++;
   return r;
+}
+/** Tailles des textes par gabarit (#182) : chaque gabarit garde ses tailles. Un changement de gabarit seul (les tailles n'ont pas bougé dans la même
+ *  écriture) restitue celles mémorisées pour le nouveau gabarit, s'il y en a ; sinon il reprend les tailles courantes. Toute écriture met à jour la mémoire. */
+function keepTextScales(L0: string | undefined, S0: {scale: Record<string, number>; all: number} | null, k0: string | null) {
+  const st = doc.style, T = st?.typography; if (!T?.textScale || !st.layout) return;
+  const mem = (T.textScaleBy ??= {});
+  if (L0 && S0 && !mem[L0]) mem[L0] = S0 as never;   // première sortie d'un gabarit : ses tailles sont retenues
+  const now = {scale: {...T.textScale}, all: T.textScaleAll};
+  if (L0 && st.layout !== L0 && k0 === JSON.stringify(now) && mem[st.layout]) {
+    T.textScale = {...mem[st.layout].scale} as typeof T.textScale; T.textScaleAll = mem[st.layout].all; return;
+  }
+  mem[st.layout] = {scale: now.scale, all: now.all} as never;
 }
 /** Copie indépendante de l'état (données JSON : identique à structuredClone, et compatible avec la garde du mode test) */
 const snapshotDoc = (): PosterDoc => JSON.parse(JSON.stringify(doc));

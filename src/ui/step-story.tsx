@@ -74,11 +74,11 @@ function FitNote() {
   </p>;
 }
 
-/** Taille d'une ligne : curseur de 60 à 150 %, marqué ↘ quand la ligne est réduite pour tenir */
+/** Taille d'une ligne : curseur de 30 à 250 %, marqué ↘ quand la ligne est réduite pour tenir */
 function LineSize({k, name, label, value}: {k: Line; name: string; label: string; value: number}) {
   const f = fitState.value.fit[k];
   return <div class="tsz"><span>{name}</span>
-    <input type="range" data-k={`style.typography.textScale.${k}`} min={60} max={150} step={5} aria-label={label} value={value}
+    <input type="range" data-k={`style.typography.textScale.${k}`} min={30} max={250} step={5} aria-label={label} value={value}
       onInput={e => setField(`style.typography.textScale.${k}`, parseFloat((e.currentTarget as HTMLInputElement).value))} />
     <output id={`out-ts-${k}`} class={f ? 'shrunk' : ''} title={f ? `Réduit à ${Math.round(f * 100)} % pour tenir dans l'affiche` : ''}>{value} %{f ? ' ↘' : ''}</output></div>;
 }
@@ -172,7 +172,7 @@ export function StepStory() {
     <SoundFold />
     <MoreSettings step="story" detail="tailles, ordre, coordonnées" forceOpen={moreActive('story')}>
       <div class="slider" id="h-text-size"><label for="slider-ts-all">Taille de tous les textes</label><output id="out-ts-all">{Ty.textScaleAll} %</output>
-        <input type="range" id="slider-ts-all" data-k="style.typography.textScaleAll" min={70} max={140} step={5} value={Ty.textScaleAll}
+        <input type="range" id="slider-ts-all" data-k="style.typography.textScaleAll" min={40} max={200} step={5} value={Ty.textScaleAll}
           onInput={e => setField('style.typography.textScaleAll', parseFloat((e.currentTarget as HTMLInputElement).value))} /></div>
       <div class="row end"><button class="lnk" id="btn-ts-reset" type="button" onClick={() => {
         update(s => (s.style.typography.textScale = {...DEFAULT_DOC.style.typography.textScale})); update(s => (s.style.typography.textScaleAll = DEFAULT_DOC.style.typography.textScaleAll));

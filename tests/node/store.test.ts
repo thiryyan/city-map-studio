@@ -20,6 +20,20 @@ describe('update', () => {
   });
 });
 
+describe('tailles des textes par gabarit (#182)', () => {
+  test('chaque gabarit retrouve ses tailles ; un gabarit jamais réglé reprend les tailles courantes', () => {
+    update(d => { d.style.layout = 'classic'; });
+    update(d => { d.style.typography.textScale.title = 200; d.style.typography.textScaleAll = 120; });
+    update(d => { d.style.layout = 'souvenir'; });   // jamais réglé : tailles courantes conservées
+    expect(doc.style.typography.textScale.title).toBe(200);
+    update(d => { d.style.typography.textScale.title = 40; });
+    update(d => { d.style.layout = 'classic'; });
+    expect(doc.style.typography.textScale.title).toBe(200); expect(doc.style.typography.textScaleAll).toBe(120);
+    update(d => { d.style.layout = 'souvenir'; });
+    expect(doc.style.typography.textScale.title).toBe(40);
+  });
+});
+
 describe('snapshotDoc', () => {
   test('copie indépendante : modifier la copie ou le document ne change pas l\'autre', () => {
     const s = snapshotDoc(); s.texts.title = 'Copie';
