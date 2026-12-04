@@ -66,3 +66,4 @@
 .snapline{position:absolute;background:#ff3d8b;box-shadow:0 0 0 .5px #fff8}
 .snapline.v{top:0;bottom:0;width:1px;margin-left:-.5px}
 .snapline.h{left:0;right:0;height:1px;margin-top:-.5px}
+@media (pointer:coarse){.fab button{width:48px;height:48px}.abtn{min-width:48px;height:48px}}

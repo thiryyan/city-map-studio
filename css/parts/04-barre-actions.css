@@ -7,7 +7,7 @@
 .abtn[disabled]{opacity:var(--off);cursor:default}
 /* Annuler et Rétablir : une seule pastille à deux moitiés (#182, F) */
 .abgroup{flex:none;display:flex}
-.abgroup .abtn{min-width:40px}
+.abgroup .abtn{min-width:48px}
 .abgroup .abtn:first-child{border-radius:10px 0 0 10px}
 .abgroup .abtn+.abtn{border-left:0;border-radius:0 10px 10px 0}
 .abtn .al{display:none}

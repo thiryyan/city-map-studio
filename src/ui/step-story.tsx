@@ -22,7 +22,9 @@ import {Fold, MoreSettings} from './components/section.js';
 import {ensureQr} from '../render/qr-hook.js';
 import {ensureWave} from '../render/wave-hook.js';
 import {Segmented} from './components/segmented.js';
-import {moreActive} from './more-sections.js';
+import {moreActive, openMoreAround} from './more-sections.js';
+import {showTab} from '../core/port.js';
+import {panelScroll} from '../view/preview.js';
 import {setField} from './field.js';
 import {LINE_NAMES} from './illustration-text.js';
 import {KindPicker} from './kind-picker.js';
@@ -156,7 +158,7 @@ export function StepStory() {
       <StoryCards id="stories" />
     </Fold>
     <Fold id="fold-texts" headId="h-lines" title="Vos textes" current={T.title || undefined}>
-      <p class="hint">Cochez les lignes à afficher : un texte décoché est conservé.</p>
+      <p class="hint">Cochez les lignes à afficher : un texte décoché est conservé. Polices, couleurs et effets des textes : <button type="button" class="lnk" id="lnk-text-look" onClick={goTextLook}>L'allure › Plus de réglages › Textes</button> ; sur l'affiche, touchez un texte puis <b>Régler</b>.</p>
       <p class="sublbl">En-tête</p>
       <LineField k="title" label="Titre (ville)" shown={show.title} value={T.title} />
       <LineField k="subtitle" label="Sous-titre / région" shown={show.subtitle} value={T.subtitle} />
@@ -195,6 +197,14 @@ export function StepStory() {
       <LineOrder show={show} />
     </MoreSettings>
   </>;
+}
+
+/** Renvoi vers les réglages d'allure des textes (étape 3, groupe « Textes » de « Plus de réglages ») : une seule adresse, trois chemins (#182, chantier C) */
+function goTextLook() {
+  showTab('look');
+  const f = document.getElementById('fold-more-texts'); if (!f) return;
+  openMoreAround(f); (f as HTMLDetailsElement).open = true;
+  setTimeout(() => panelScroll.to(f, 'start', true), 60);
 }
 
 /** Monte l'étape dans `#story-root` */
