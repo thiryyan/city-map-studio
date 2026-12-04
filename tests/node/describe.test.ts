@@ -56,7 +56,7 @@ describe('liste blanche', () => {
 describe('le prompt', () => {
   const ask = 'plus chaleureuse, style années 50';
   const ALL = {compo: true, retouch: true, text: true, ask: true, subject: 'é'.repeat(300)};
-  test('10 Ko au plus, pour chaque type d\'affiche, même avec la demande la plus longue, toutes les familles et un sujet', () => {
+  test('20 Ko au plus, pour chaque type d\'affiche, même avec la demande la plus longue, toutes les familles et un sujet', () => {
     const long = 'é'.repeat(REQUEST_MAX + 200);
     for (const kind of ['map', 'illustration', 'map-illustration'] as const) {
       expect(byteLength(buildDescribePrompt(D({kind}), ask)), kind).toBeLessThanOrEqual(PROMPT_MAX_BYTES);

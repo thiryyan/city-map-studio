@@ -32,7 +32,7 @@ test('Décrire en mots : prompt, réponse collée, aperçu, adoption annulable, 
   await page.locator('#describe-prompt-box > summary').click();
   const prompt = await page.locator('#describe-prompt-out').inputValue();
   expect(prompt).toContain('plus chaleureuse, style années 50'); expect(prompt).toContain('"proposals"'); expect(prompt).toContain('style.theme');
-  expect(new TextEncoder().encode(prompt).length).toBeLessThanOrEqual(10 * 1024);
+  expect(new TextEncoder().encode(prompt).length).toBeLessThanOrEqual(20 * 1024);
   expect(prompt).not.toContain('Blois'); expect(prompt).not.toContain('Là où tout a commencé');
   // Familles facultatives (#182) : rien de coché au départ ; le sujet n'est écrit que s'il est saisi
   expect(prompt).not.toContain('illusText'); expect(prompt).not.toContain('SUJET');

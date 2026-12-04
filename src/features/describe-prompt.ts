@@ -8,7 +8,7 @@ import {getPath} from '../core/path.js';
 import {AMBIANCE_PATH, EFFECT_NAMES, LAYER_NAMES, ORNAMENT_NAMES, RULES, TEXT_MAX, appliesTo, leafOf, offered, valueList, type Chosen, type Leaf, type Rule} from './describe-rules.js';
 
 /** Taille maximale du prompt (octets UTF-8) et de la demande (caractères) */
-export const PROMPT_MAX_BYTES = 10 * 1024, REQUEST_MAX = 400, SUBJECT_MAX = 120;
+export const PROMPT_MAX_BYTES = 20 * 1024, REQUEST_MAX = 400, SUBJECT_MAX = 120;
 /** Ce que l'utilisateur ajoute à la demande : familles facultatives cochées et sujet (texte libre, seulement s'il l'écrit) */
 export interface DescribeOptions extends Chosen { subject?: string; /** L'IA dialogue d'abord (propositions, questions, validation) avant de répondre en JSON, comme le prompt d'illustration */ ask?: boolean }
 const KIND_NAMES: Record<PosterDoc['kind'], string> = {map: 'carte', illustration: 'illustration seule', 'map-illustration': 'carte + illustration'};

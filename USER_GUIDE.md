@@ -709,7 +709,7 @@ rapportez sa réponse.
    le droit de proposer : **Composition** (affiche Carte + illustration : composition, forme, taille, position, jonction,
    échange carte et illustration), **Retouches de l'illustration** (zoom, luminosité, contraste, saturation, vieillissement,
    grain, papier jauni, aplats) et **Style des textes** (lettres, ombre, contour, plaques, décors et position du titre,
-   modèle du pied de page). Une case cochée allonge le prompt (10 Ko au plus) ; ce que vous ne cochez pas reste intact.
+   modèle du pied de page). Une case cochée allonge le prompt (20 Ko au plus) ; ce que vous ne cochez pas reste intact.
    **L'IA me pose d'abord ses questions** (coché au départ, comme pour le prompt de l'illustration) : l'IA propose trois
    directions d'allure, pose ses questions en une fois (adaptées à votre affiche et aux cases cochées), résume ce qu'elle va
    changer et attend votre accord avant de répondre par le bloc JSON ; vous pouvez ensuite lui demander des ajustements,
