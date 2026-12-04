@@ -11,34 +11,38 @@ import {AMBIANCE_PATH, EFFECT_NAMES, LAYER_NAMES, ORNAMENT_NAMES, RULES, TEXT_MA
 export const PROMPT_MAX_BYTES = 20 * 1024, REQUEST_MAX = 400, SUBJECT_MAX = 120;
 /** Ce que l'utilisateur ajoute à la demande : familles facultatives cochées et sujet (texte libre, seulement s'il l'écrit) */
 export interface DescribeOptions extends Chosen { subject?: string; /** L'IA dialogue d'abord (propositions, questions, validation) avant de répondre en JSON, comme le prompt d'illustration */ ask?: boolean }
+/** Ce que l'IA doit savoir du type d'affiche qu'elle retouche */
+const KIND_HELP: Record<PosterDoc['kind'], string> = {
+  map: "Affiche cartographique : une carte stylisée du lieu (rues, eau, parcs, bâtiments, repère) mise en page par un gabarit, avec un titre, un sous-titre, une dédicace, des noms, une date et des coordonnées. Tout se règle par le style : palette, papier, polices, tracé de la carte, repère, effets, ornements, tailles de texte.",
+  illustration: "Affiche illustrée : une image importée par l'utilisateur couvre toute l'affiche (pas de carte) ; le titre, le sous-titre, la dédicace, les noms et la date sont posés par-dessus. Tu règles l'aspect des textes, le papier et la dorure.",
+  'map-illustration': "Carte + illustration : la carte stylisée du lieu et l'image importée par l'utilisateur se partagent l'affiche selon une composition (médaillon, vignette, haut / bas, côte à côte, fondu), avec un titre, un sous-titre, une dédicace, des noms, une date. Tu règles le style de la carte, des textes, du papier"
+    + " et, si le vocabulaire le permet, la composition et les retouches de l'image."};
 const KIND_NAMES: Record<PosterDoc['kind'], string> = {map: 'carte', illustration: 'illustration seule', 'map-illustration': 'carte + illustration'};
 
 const fmt = (n: number) => String(n).replace('.', ',');
 /** Une liste de valeurs : « clé (Nom) | clé (Nom) » ; le nom n'est répété que s'il apporte quelque chose */
-/** Valeurs dont la clé anglaise se comprend seule : pas de nom français (le prompt reste court ; le rapport de l'application, lui, les nomme) */
-const BARE = /illusText(\.mix|\.map)?\.(pos|deco\.(title|foot)|ftpl)$|mix\.v?shape$/;
-const list = (path: string) => valueList(path).map(([k, n]) => BARE.test(path) || k === n.toLowerCase() ? k : `${k || '""'} (${n})`).join(' | ');
+const list = (path: string) => valueList(path).map(([k, n]) => k === n.toLowerCase() ? k : `${k || '""'} (${n})`).join(' | ');
 const rangeOf = (path: string) => { const l = leafOf(path) as Extract<Leaf, {t: 'num'}> | null; return l ? `${fmt(l.min)} à ${fmt(l.max)}` : ''; };
 
 /** Vocabulaire permis pour un type d'affiche : une ligne par famille de réglages */
 function vocabulary(kind: PosterDoc['kind'], chosen: Chosen = {}, landscape = false): string[] {
   const has = (p: string) => RULES.some(r => r.path === p && appliesTo(r, kind));
   const L: string[] = [];
-  if (kind !== 'illustration') L.push(`${AMBIANCE_PATH} (raccourci) : ${list(AMBIANCE_PATH)}`);
-  if (has('style.theme')) L.push(`style.theme (les couleurs suivent) : ${list('style.theme')}`);
-  if (has('style.colors.paper')) L.push(`style.colors.<${Object.keys(COLOR_LABELS).join('|')}> : "#rrggbb"   (écrase le thème ; texte lisible sur le papier)`);
-  if (has('style.layout')) L.push(`style.layout : ${list('style.layout').split(' | ').filter(x => !/^(diptych|sky|frieze) /.test(x)).join(' | ')}`);
-  if (has('style.margin')) L.push(`style.margin : ${rangeOf('style.margin')} (en % de l'affiche)`);
-  L.push(`style.texture : ${list('style.texture')}`, `style.typography.font : ${list('style.typography.font')}`,
-    `style.typography.fontTitle : "" (même police) | une police de la liste ci-dessus`, 'style.folds : true | false   (plis d\'une carte dépliée)');
-  if (has('style.markerStyle')) L.push(`style.markerStyle : ${list('style.markerStyle')}`,
-    `style.markerSize : ${rangeOf('style.markerSize')} (en %) · style.markerOpacity : ${rangeOf('style.markerOpacity')} · style.markerFill : true | false`);
-  if (has('style.stroke')) L.push(`style.stroke : ${rangeOf('style.stroke')} (épaisseur des rues) · style.waterScale : ${rangeOf('style.waterScale')} (eau) · style.focusRadius : ${rangeOf('style.focusRadius')} (% autour du repère)`);
+  if (kind !== 'illustration') L.push(`${AMBIANCE_PATH} (raccourci : pose d'un coup un style complet — thème, polices, repère, papier, effets, ornements ; les réglages écrits ensuite dans la même proposition l'emportent) : ${list(AMBIANCE_PATH)}`);
+  if (has('style.theme')) L.push(`style.theme (palette complète de 12 couleurs : papier, terre, eau, parcs, bâtiments, rues, texte, cadre, repère ; les couleurs suivent le thème) : ${list('style.theme')}`);
+  if (has('style.colors.paper')) L.push(`style.colors.<${Object.keys(COLOR_LABELS).join('|')}> : "#rrggbb"   (couleur précise d'un élément, écrit après le thème ; paper = fond de l'affiche, land = terre, water = eau, park = parcs, building = bâtiments, roadMajor / roadMinor = grandes et petites rues, path = chemins, rail = voies ferrées, text = textes, frame = cadre, marker = repère ; garde un texte lisible sur le papier)`);
+  if (has('style.layout')) L.push(`style.layout (mise en page de la carte : place, forme et cadre de la carte, cartouche de texte) : ${list('style.layout').split(' | ').filter(x => !/^(diptych|sky|frieze) /.test(x)).join(' | ')}`);
+  if (has('style.margin')) L.push(`style.margin : ${rangeOf('style.margin')} (marge blanche autour de la carte, en % de l'affiche)`);
+  L.push(`style.texture (aspect du papier) : ${list('style.texture')}`, `style.typography.font (police de tous les textes) : ${list('style.typography.font')}`,
+    `style.typography.fontTitle (police du titre seul) : "" (même police que le reste) | une police de la liste ci-dessus`, 'style.folds : true | false   (plis d\'une carte dépliée, comme une vraie carte pliée)');
+  if (has('style.markerStyle')) L.push(`style.markerStyle (forme du repère posé sur le lieu) : ${list('style.markerStyle')}`,
+    `style.markerSize : ${rangeOf('style.markerSize')} (% de la taille d'origine, 100 = normal) · style.markerOpacity : ${rangeOf('style.markerOpacity')} (1 = opaque) · style.markerFill : true | false (repère plein ou en contour)`);
+  if (has('style.stroke')) L.push(`style.stroke : ${rangeOf('style.stroke')} (épaisseur des rues, 1 = normal) · style.waterScale : ${rangeOf('style.waterScale')} (mise en valeur des cours d'eau, 1 = normal) · style.focusRadius : ${rangeOf('style.focusRadius')} (% autour du repère)`);
   const bools = (p: string, names: Record<string, string>, what: string) => `${p}.<${Object.entries(names).map(([k, n]) => `${k} (${n})`).join(', ')}> : true | false   (${what})`;
   if (kind === 'illustration') L.push('style.effects.foil : true | false   (dorure des textes)');
-  else L.push(bools('style.effects', EFFECT_NAMES, 'effets'), bools('style.ornaments', ORNAMENT_NAMES, 'ornements'), bools('style.layers', LAYER_NAMES, 'calques affichés'));
-  L.push(`style.typography.textScaleAll : ${rangeOf('style.typography.textScaleAll')} (% de tous les textes)`,
-    `style.typography.textScale.<title|subtitle|dedication|coords|names|date> : ${rangeOf('style.typography.textScale.title')} (%)`,
+  else L.push(bools('style.effects', EFFECT_NAMES, 'effets de tracé : style graphique de la carte, plusieurs possibles, à doser'), bools('style.ornaments', ORNAMENT_NAMES, 'ornements'), bools('style.layers', LAYER_NAMES, 'calques affichés'));
+  L.push(`style.typography.textScaleAll : ${rangeOf('style.typography.textScaleAll')} (% de tous les textes à la fois, 100 = normal)`,
+    `style.typography.textScale.<title|subtitle|dedication|coords|names|date> : ${rangeOf('style.typography.textScale.title')} (% de la taille d'une ligne : titre, sous-titre, dédicace, coordonnées, noms, date ; 100 = normal)`,
     `texts.subtitle, texts.dedication : texte de ${TEXT_MAX} caractères au plus, seulement si la demande en donne ou en réclame un`);
   L.push(...optional(kind, chosen, landscape));
   return L;
@@ -46,12 +50,20 @@ function vocabulary(kind: PosterDoc['kind'], chosen: Chosen = {}, landscape = fa
 
 /** Précisions de lecture des réglages facultatifs */
 const HINT: Record<string, string> = {
-  'illustration.mix.shape': 'médaillon', 'illustration.mix.vshape': 'vignette', 'illustration.mix.pos': 'hauteur du médaillon', 'illustration.mix.split': 'haut / bas',
-  'illustration.mix.size': '%', 'illustration.mix.px': '0 gauche, 100 droite', 'illustration.mix.py': '0 haut, 100 bas',
-  'illustration.mix.cut': '% ; jonction haut / bas, côte à côte, fondu', 'illustration.mix.swap': 'échange carte et illustration',
-  'illustration.zoom': '%', 'illustration.bright': '0 = inchangé', 'illustration.contrast': '0 = inchangé', 'illustration.satur': '0 = inchangé',
-  'style.typography.illusText.color': '"auto" = lettres choisies par l\'application', 'style.typography.illusText.shadow': '"auto", "" = aucune', 'style.typography.illusText.outline': '"" = aucun',
-  'style.typography.illusText.plate.fill': '"auto" = couleur du papier', 'style.typography.illusText.off': 'décalage en points'};
+  'illustration.mix.compo': 'comment la carte et l\'image se partagent l\'affiche — médaillon : image pleine page, carte dans une forme ; vignette : carte pleine page encadrée, image dans une petite forme ; stacked : image en haut, carte en bas ; fade : carte pleine page qui se fond dans l\'image',
+  'illustration.mix.shape': 'médaillon seulement', 'illustration.mix.vshape': 'forme de l\'image ; vignette seulement',
+  'illustration.mix.pos': 'hauteur sur l\'image ; médaillon seulement ; remplacée par px et py si ceux-ci sont donnés',
+  'illustration.mix.split': 'part de l\'affiche prise par l\'image ; haut / bas seulement ; remplacée par cut si cut est donné',
+  'illustration.mix.size': '% de la taille d\'origine, 100 = normale ; médaillon et vignette', 'illustration.mix.px': 'libre ; 0 = collée à gauche, 50 = centrée, 100 = collée à droite ; médaillon et vignette',
+  'illustration.mix.py': 'libre ; 0 = en haut, 100 = en bas ; médaillon et vignette', 'illustration.mix.cut': 'limite entre image et carte, en % de l\'affiche : hauteur (haut / bas, fondu) ou largeur (côte à côte)',
+  'illustration.mix.swap': 'true = la carte devient le fond et l\'image entre dans la forme (médaillon, vignette), ou les deux zones permutent (haut / bas, côte à côte, fondu)',
+  'illustration.zoom': '% ; 100 = image entière, plus = rapprochée', 'illustration.bright': '0 = inchangé, négatif = plus sombre, positif = plus clair', 'illustration.contrast': '0 = inchangé, positif = plus contrasté',
+  'illustration.satur': '0 = inchangé, négatif = vers le gris, positif = couleurs plus vives', 'illustration.vintage': 'teinte et usure d\'une image ancienne',
+  'illustration.grain': 'grain de pellicule', 'illustration.paper': 'papier jauni sur l\'image', 'illustration.flat': 'couleurs réduites en aplats, style affiche',
+  'style.typography.illusText.style': 'auto = choix de l\'application, vintage = lettres façon affiche ancienne, font = police choisie plus haut',
+  'style.typography.illusText.color': '"auto" = lettres choisies par l\'application', 'style.typography.illusText.shadow': '"auto" = ombre choisie par l\'application, "" = aucune ombre', 'style.typography.illusText.outline': '"" = aucun contour',
+  'style.typography.illusText.off': 'distance de l\'ombre, en points', 'style.typography.illusText.plate.line': 'trait du cartouche ou du bandeau derrière le texte', 'style.typography.illusText.plate.fill': '"auto" = couleur du papier',
+  'style.typography.illusText.plate.alpha': '0 = fond transparent, 1 = opaque', 'style.typography.illusText.plate.w': 'épaisseur du trait des plaques, 1 = normal'};
 /** Une ligne par réglage facultatif coché : « chemin : valeurs   (nom ; précision) » */
 function optional(kind: PosterDoc['kind'], chosen: Chosen, landscape: boolean): string[] {
   const out: string[] = [];
@@ -64,8 +76,8 @@ function optional(kind: PosterDoc['kind'], chosen: Chosen, landscape: boolean): 
     return '"#rrggbb"';
   };
   for (const r of RULES) if (r.opt && offered(r, kind, chosen)) {
-    const h = HINT[r.path], more = r.path.includes('illusText.') && /\.(pos|ftpl|deco\.)/.test(r.path) ? r.label : '';
-    out.push(`${r.path} : ${values(r)}${r.opt === 'compo' || h || more ? `   (${[r.opt === 'compo' && !h ? r.label : '', h, more].filter(Boolean).join(' ; ')})` : ''}`);
+    const hint = (r.path === 'illustration.mix.compo' && landscape ? HINT[r.path].replace('fade :', 'side-by-side : image à gauche, carte à droite ; fade :') : HINT[r.path]) ?? (/illusText\.(mix\.|map\.)?pos$/.test(r.path) ? 'où le titre se place sur l\'affiche ; le pied de page suit' : /deco\.title$/.test(r.path) ? 'habillage du titre' : /deco\.foot$/.test(r.path) ? 'habillage de la ligne du bas' : /ftpl$/.test(r.path) ? 'présentation des lignes du bas (noms, date, coordonnées)' : '');
+    out.push(`${r.path} : ${values(r)}   (${r.label}${hint ? ' : ' + hint : ''})`);
   }
   return out;
 }
@@ -99,11 +111,11 @@ function dialogue(kind: PosterDoc['kind'], o: DescribeOptions): string[] {
   if (o.text) q.push('style des textes (couleur, ombre, plaques, titre)');
   q.push('textes à changer (sous-titre, dédicace) et ce qu\'il faut garder tel quel');
   return ['DÉROULEMENT (une étape à la fois ; ne réponds en JSON qu\'à l\'étape 4) :',
-    '1. Propose-moi 3 directions d\'allure d\'après la demande' + (cleanSubject(o.subject) ? ' et le sujet' : '') + ', une phrase chacune, et demande-moi d\'en choisir une ou d\'en combiner deux.',
-    '2. Pose-moi en une fois tes questions numérotées, avec 2 ou 3 réponses (a, b, c) : ' + q.join(' ; ') + '. Saute celles déjà tranchées par la demande.',
-    '3. Résume ce que tu vas changer et attends ma validation.',
-    '4. Réponds alors par le seul bloc JSON ci-dessous.',
-    '5. Si je demande un ajustement, renvoie un nouveau bloc JSON complet.'];
+    '1. Propose-moi 3 directions d\'allure d\'après la demande' + (cleanSubject(o.subject) ? ' et le sujet' : '') + ', une ou deux phrases chacune (ambiance, couleurs, polices, matière), et demande-moi d\'en choisir une ou d\'en combiner deux.',
+    '2. Pose-moi en une seule fois tes questions numérotées, avec 2 ou 3 réponses possibles chacune (a, b, c) pour que je réponde en quelques mots. Thèmes à couvrir : ' + q.join(' ; ') + '. Saute celles que la demande ou mon choix tranchent déjà.',
+    '3. Résume en quelques lignes, en langage simple, ce que tu vas changer, et attends ma validation (« oui », ou ce que je veux corriger).',
+    '4. Réponds alors par le seul bloc JSON décrit à la fin de ce message, sans texte autour.',
+    '5. Si je demande ensuite un ajustement, renvoie un nouveau bloc JSON complet (toutes les valeurs à changer, pas seulement la différence).'];
 }
 
 /** Prompt complet pour la demande `request` (vide : le prompt est vide) */
@@ -112,6 +124,8 @@ export function buildDescribePrompt(doc: PosterDoc, request: string, opts: Descr
   const first = doc.kind !== 'illustration' ? 'style.theme' : 'style.texture', second = doc.kind !== 'illustration' ? 'style.effects.glow' : 'style.effects.foil';
   return [
     "Tu es directeur artistique pour une application d'affiches cartographiques « souvenir ». Retouche le STYLE de l'affiche pour qu'elle réponde à la demande.",
+    '',
+    `CONTEXTE : ${KIND_HELP[doc.kind]} L'utilisateur ne voit que le résultat : choisis des réglages qui se voient et qui vont ensemble.`,
     '',
     `DEMANDE : « ${ask} »`,
     ...(subject ? [`SUJET (donné par l'utilisateur ; pour choisir l'allure, pas à recopier) : « ${subject} »`] : []),
@@ -124,14 +138,17 @@ export function buildDescribePrompt(doc: PosterDoc, request: string, opts: Descr
     ...vocabulary(doc.kind, opts, doc.output.orientation === 'landscape'),
     '',
     'RÈGLES',
-    '- Propose de 1 à 3 variantes réellement différentes ; chacune ne change que ce qu\'il faut (quelques réglages, pas tous).',
-    '- Écris les changements sous « changes » : chemin pointé → valeur, exactement comme ci-dessus ; booléens et nombres sans guillemets.',
+    '- Propose de 1 à 3 variantes réellement différentes par leur intention (par exemple une sobre, une audacieuse, une intermédiaire) ; chacune ne change que ce qu\'il faut (quelques réglages, pas tous) et reste cohérente : thème, papier, polices et effets qui vont ensemble.',
+    '- Écris les changements sous « changes » : chemin pointé → valeur, exactement comme ci-dessus ; booléens et nombres sans guillemets, nombres dans leurs bornes, couleurs en #rrggbb (six chiffres), listes avec la clé (avant la parenthèse).',
+    '- Pars de l\'AFFICHE ACTUELLE : ne répète pas une valeur déjà en place ; ce que tu ne cites pas reste tel quel. Un thème ou une ambiance remplace les couleurs et réglages qu\'il pose : cite-les avant tes ajustements fins.',
+    '- Garde le texte lisible : fort contraste entre le texte et le papier, tailles de texte raisonnables (rarement sous 60 % ni au-dessus de 160 %).',
+    '- Si la demande est vague, choisis l\'interprétation la plus sensible et dis-la dans « explanation ».',
     '- Ne change ni le lieu, ni le titre, ni les noms, ni la date ; garde tous les textes tels quels, sauf si la demande en réclame de nouveaux.',
     '- Pas de commentaire dans le JSON. Un chemin ou une valeur hors vocabulaire est ignoré(e) par l\'application.',
-    '- « explanation » : une ou deux phrases, dans la langue de la demande (français ou anglais).',
+    '- « title » : un nom court et parlant ; « explanation » : une ou deux phrases qui disent l\'intention et les choix principaux, dans la langue de la demande (français ou anglais).',
     '',
     opts.ask ? 'RÉPONSE FINALE (étape 4) : un seul bloc JSON, sans rien avant ni après :' : 'RÉPONSE : un seul bloc JSON, sans rien avant ni après :',
-    `{"proposals":[{"title":"Nom court","explanation":"Pourquoi ce style.","changes":{"${first}":${first === 'style.theme' ? '"night"' : '"grain"'},"${second}":true}}]}`,
+    `{"proposals":[{"title":"Nuit dorée","explanation":"Palette sombre et lueur chaude, pour une ambiance de soirée.","changes":{"${first}":${first === 'style.theme' ? '"night"' : '"grain"'},"${second}":true}},{"title":"Sobre et clair","explanation":"Même idée en plus discret.","changes":{"style.typography.textScaleAll":90}}]}`,
   ].join('\n');
 }
 

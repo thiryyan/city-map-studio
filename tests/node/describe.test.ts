@@ -83,8 +83,8 @@ describe('le prompt', () => {
     expect(plain).not.toContain('DÉROULEMENT'); expect(plain).toContain('RÉPONSE : un seul bloc JSON');
     const q = (kind: 'map' | 'illustration' | 'map-illustration', o: object) => buildDescribePrompt(D({kind}), ask, {ask: true, ...o});
     const m = q('map-illustration', {compo: true, retouch: true, text: true});
-    for (const w of ['DÉROULEMENT', '1. Propose-moi 3 directions', '2. Pose-moi en une fois', '3. Résume', '4. Réponds alors par le seul bloc JSON', '5. Si je demande un ajustement', 'RÉPONSE FINALE (étape 4)', 'composition (', 'retouches de l', 'style des textes (']) expect(m, w).toContain(w);
-    expect(q('map-illustration', {})).not.toContain('composition ('); expect(q('map-illustration', {})).not.toContain('retouches de l'); expect(q('map', {compo: true, retouch: true})).not.toContain('retouches de l');
+    for (const w of ['DÉROULEMENT', '1. Propose-moi 3 directions', '2. Pose-moi en une seule fois', '3. Résume', '4. Réponds alors par le seul bloc JSON', '5. Si je demande ensuite un ajustement', 'RÉPONSE FINALE (étape 4)', 'composition (forme', 'retouches de l\'image (douce', 'style des textes (']) expect(m, w).toContain(w);
+    expect(q('map-illustration', {})).not.toContain('composition (forme'); expect(q('map-illustration', {})).not.toContain('retouches de l\'image (douce'); expect(q('map', {compo: true, retouch: true})).not.toContain('retouches de l\'image (douce');
     expect(q('illustration', {})).not.toContain('densité de la carte'); expect(q('map', {})).toContain('densité de la carte');
     expect(q('map', {subject: 'mariage'})).toContain('et le sujet'); expect(q('map', {})).not.toContain('et le sujet');
   });
@@ -94,7 +94,7 @@ describe('le prompt', () => {
       'texts.label1': 'décision du 30/11', 'texts.label2': 'décision du 30/11', 'texts.coordsManual': 'coordonnées : un lieu', qr: 'contenu et code QR : jamais proposés', wave: 'onde sonore : contenu propre', output: 'format et fichier : hors style',
       'style.ring': 'contour des formes : détail', 'style.attribution': 'mention des sources : obligatoire', 'style.friezeShift': 'état propre au gabarit Frise', 'style.friezeScale': 'état propre au gabarit Frise', 'style.friezeStyle': 'état propre au gabarit Frise',
       'style.routeStyle': 'itinéraire : état propre', 'style.sky': 'état propre au gabarit Ciel', 'style.typography.show': 'ne masque aucun texte', 'style.typography.textScaleBy': 'mémoire interne par gabarit', 'style.typography.lineOrder': 'ordre des lignes : détail',
-      'style.typography.illusText.free': 'position libre en coordonnées', 'style.typography.illusText.ffree': 'position libre en coordonnées', 'style.typography.illusText.fpos': 'position du pied : détail', 'style.typography.illusText.plate.color': 'détail', 'style.typography.illusText.plate.gap': 'détail', 'style.typography.illusText.plate.w': 'détail',
+      'style.typography.illusText.free': 'position libre en coordonnées', 'style.typography.illusText.ffree': 'position libre en coordonnées', 'style.typography.illusText.fpos': 'position du pied : détail', 'style.typography.illusText.plate.color': 'détail', 'style.typography.illusText.plate.gap': 'détail',
       'style.typography.illusText.map.free': 'position libre', 'style.typography.illusText.map.ffree': 'position libre', 'style.typography.illusText.map.fpos': 'détail', 'style.typography.illusText.mix.free': 'position libre', 'style.typography.illusText.mix.ffree': 'position libre',
       'style.typography.illusText.mix.fpos': 'détail', 'style.typography.illusText.mix.zone': 'zone des textes : détail', 'illustration.fit': 'cadrage : geste', 'illustration.ox': 'cadrage : geste', 'illustration.oy': 'cadrage : geste', 'illustration.upscale': 'qualité d\'export',
       'illustration.img': 'l\'image', 'illustration.prompt': 'consigne du prompt d\'illustration'};
@@ -112,7 +112,7 @@ describe('le prompt', () => {
       for (const r of RULES.filter(x => appliesTo(x, kind) && !x.opt)) expect(p, `${kind} : ${r.path}`).toContain(r.path.split('.').pop()!);
       for (const r of RULES.filter(x => !appliesTo(x, kind) && !x.opt && !/colors|effects|ornaments|layers|textScale|texts/.test(x.path))) expect(p, `${kind} : ${r.path} ne doit pas être proposé`).not.toContain(r.path + ' ');
     }
-    expect(buildDescribePrompt(D(), ask)).toContain('style.theme (les couleurs suivent) : souvenir');
+    expect(buildDescribePrompt(D(), ask)).toContain('les couleurs suivent le thème) : souvenir');
   });
   test('les gabarits proposés sont ceux du registre, sans Deux lieux, Ciel ni Frise', () => {
     const p = buildDescribePrompt(D(), ask), line = p.split('\n').find(l => l.startsWith('style.layout'))!;

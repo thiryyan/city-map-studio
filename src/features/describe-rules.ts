@@ -73,7 +73,7 @@ export const RULES: readonly Rule[] = [
   ...['zoom:zoom', 'bright:luminosité', 'contrast:contraste', 'satur:saturation', 'vintage:vieillissement', 'grain:grain', 'paper:papier jauni', 'flat:aplats'].map(x => rule(`illustration.${x.split(':')[0]}`, x.split(':')[1], 'illus', 'retouch', 'retouch')),
   ...['style:style du titre', 'color:couleur des lettres', 'shadow:ombre', 'outline:contour', 'off:décalage de l’ombre'].map(x => rule(`${IT}.${x.split(':')[0]}`, x.split(':')[1], 'illus', 'textstyle', 'text')),
   rule(`${IT}.plate.line`, 'trait des plaques', 'illus', 'textstyle', 'text'), rule(`${IT}.plate.fill`, 'fond des plaques', 'illus', 'textstyle', 'text'),
-  rule(`${IT}.plate.alpha`, 'opacité des plaques', 'illus', 'textstyle', 'text'),
+  rule(`${IT}.plate.alpha`, 'opacité des plaques', 'illus', 'textstyle', 'text'), rule(`${IT}.plate.w`, 'épaisseur du trait des plaques', 'illus', 'textstyle', 'text'),
   ...textBlock(IT, 'illonly', '.pos'), ...textBlock(`${IT}.mix`, 'mix', '.pos'), ...textBlock(`${IT}.map`, 'map', '.pos'),
   rule('texts.subtitle', 'sous-titre', 'all', 'texts'),
   rule('texts.dedication', 'dédicace', 'all', 'texts'),
