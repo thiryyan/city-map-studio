@@ -15,7 +15,7 @@
 .abnext .nxp{display:none}
 @container (min-width:420px){.abnext .nxp{display:inline}}
 .abnext[data-act=export] .nxa{display:none}
-.abtn.compare.on{background:var(--acc);border-color:var(--acc);color:#141414}
+.abtn.compare.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 /* Au toucher, la comparaison se fait en maintenant l'affiche (#182, F) : le bouton ne reste que pour les lecteurs d'écran et les écrans larges */
 @media (pointer:coarse){.abtn.compare{position:absolute;width:1px;height:1px;min-width:0;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0)}}
 .btn.pri.abnext{flex:1;width:auto;min-width:0;min-height:44px;font-size:.9375rem;padding:6px 10px}
@@ -25,7 +25,7 @@
 
 /* Bouton Modifier / Terminer (barre d'actions) ; pendant la Modification, ni comparaison ni étape suivante */
 .abtn.edit .id{display:none}
-.abtn.edit.on{background:var(--acc);border-color:var(--acc);color:#141414;font-weight:600}
+.abtn.edit.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:600}
 .abtn.edit.on .ie{display:none}
 .abtn.edit.on .id{display:inline}
 .abtn.edit.on .al{display:inline}

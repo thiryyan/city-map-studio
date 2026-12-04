@@ -5,7 +5,7 @@
 .fonts button{flex:0 0 auto;min-width:104px;max-width:160px;scroll-snap-align:start;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--txt)}
 .fonts button .smp{font-size:1.25rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .fonts button small{color:var(--mut);font-size:.75rem}
-.fonts button.on{border-color:var(--acc);background:#2a2418}
+.fonts button.on{border-color:var(--acc);background:var(--warn-bg)}
 .fonts button.on small{color:var(--acc2)}
 
 /* Date : bouton calendrier (le champ date natif, transparent, couvre le bouton : fonctionne aussi sur iOS) */
@@ -26,7 +26,7 @@
 .ambs canvas{display:block;width:84px;height:auto;border-radius:3px;box-shadow:0 1px 3px #0006}
 .ambs button.land canvas{width:110px}
 .prow{display:grid;grid-template-columns:28px 1fr repeat(4,auto);gap:6px;align-items:center;margin:6px 0}
-.prow b{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#141414;display:flex;align-items:center;justify-content:center;font-size:.8125rem}
+.prow b{width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--on-acc);display:flex;align-items:center;justify-content:center;font-size:.8125rem}
 .prow input{min-width:0}
 .prow .pdate{grid-row:2;grid-column:2/-1}
 
@@ -36,7 +36,7 @@
 .tsz input{width:100%;accent-color:var(--acc);height:32px;margin:0}
 .tsz output,.slider output{font-size:.8125rem;color:var(--txt);font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
 .tsz output.shrunk,.slider output.shrunk{color:#f59e0b}
-.fitnote{font-size:.8125rem;color:#f5c88a;margin:2px 0 0;min-height:0}
+.fitnote{font-size:.8125rem;color:var(--warn-txt);margin:2px 0 0;min-height:0}
 .fitnote:empty{display:none}
 
 /* Palette tirée d'une photo */
@@ -51,7 +51,7 @@
 .mb8{margin-bottom:8px}
 
 /* Textes (#88) : une carte par bloc de texte dans « Mise en page » */
-.tcard{border:1px solid var(--line);border-radius:12px;background:#1a1a1f;padding:10px 12px 6px;margin:8px 0}
+.tcard{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px 6px;margin:8px 0}
 .tcard h4{margin:2px 0 8px;font-size:.875rem;font-weight:600;color:var(--txt)}
 
 /* Ordre des lignes : une ligne par texte, boutons Monter / Descendre */

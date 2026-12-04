@@ -1,5 +1,5 @@
 /* Séries (#127) — rappel de la série, liste des affiches, progression */
-.series-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 12px;background:#2a2418;border-bottom:1px solid var(--acc);font-size:.8125rem}
+.series-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 12px;background:var(--warn-bg);border-bottom:1px solid var(--acc);font-size:.8125rem}
 .series-bar-t{flex:1 1 140px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .series-notice{flex:1 0 100%;margin:0;padding:4px 0 2px;color:var(--acc2)}
 .series-items{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}

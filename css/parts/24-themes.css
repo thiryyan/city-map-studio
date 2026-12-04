@@ -1,0 +1,19 @@
+/* Thèmes de l'interface (choisis dans Préférences) : seul l'attribut data-theme de <html> change, les couleurs passent par les variables de 01-base.css.
+   « Sombre » est le thème d'origine (aucun attribut). Contrastes à tenir : --txt 7:1 et --mut 4,5:1 sur les panneaux, --acc lisible en texte sur --panel. */
+:root[data-theme=clair]{color-scheme:light;
+  --bg:#f3f3f6; --panel:#ffffff; --panel2:#ebebf0; --line:#cfcfd8; --txt:#1c1c22; --mut:#5a5a66;
+  --acc:#9a6b12; --acc2:#7a520b; --danger:#c62828; --field:#7a7a86;
+  --on-acc:#ffffff; --card:#f7f7fa; --toast:#ffffff; --stage1:#e4e4ea; --stage2:#c9c9d2;
+  --warn-bg:#fff4dc; --warn-bg2:#ffe9bd; --warn-bd:#c9922e; --warn-txt:#6b4300; --badge:#9a6b12; --next-bd:#c9a45c; --next-bg:#f6ecd6}
+:root[data-theme=clair] .cbadge{color:#fff}
+:root[data-theme=papier]{color-scheme:light;
+  --bg:#ece3d0; --panel:#f6efe0; --panel2:#e9dfc8; --line:#cdbf9f; --txt:#2b241a; --mut:#6a5d46;
+  --acc:#8c4a1e; --acc2:#6f3912; --danger:#b3261e; --field:#8a7a5c;
+  --on-acc:#fff8ea; --card:#efe6d2; --toast:#f6efe0; --stage1:#ddd0b3; --stage2:#bfae88;
+  --warn-bg:#f9e7c2; --warn-bg2:#f2d9a4; --warn-bd:#b88a3a; --warn-txt:#5e3a00; --badge:#8c4a1e; --next-bd:#b88a3a; --next-bg:#efdfba}
+:root[data-theme=papier] .cbadge{color:#fff8ea}
+:root[data-theme=minuit]{color-scheme:dark;
+  --bg:#0b1220; --panel:#111a2e; --panel2:#18233c; --line:#2a3a5c; --txt:#e6edf8; --mut:#92a2c0;
+  --acc:#4fc3d9; --acc2:#8fe0ee; --danger:#ff7a85; --field:#6c7fa6;
+  --on-acc:#06222b; --card:#0e1626; --toast:#18233c; --stage1:#18233c; --stage2:#070c17;
+  --warn-bg:#2a2414; --warn-bg2:#3a2f14; --warn-bd:#8a6a2a; --warn-txt:#f5c88a; --badge:#f0b44c; --next-bd:#2f6f80; --next-bg:#0f2230}

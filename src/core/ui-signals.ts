@@ -37,6 +37,8 @@ export const versionInfo = signal<{version: string; sw: string | null; text: str
 export const consentOn = signal(false);
 /** Taille du texte de l'interface : pourcentage affiché, bornes atteintes */
 export const uiScaleView = signal({pct: 100, atMin: false, atMax: false});
+/** Apparence de l'interface (thème choisi dans Préférences) : identifiant du thème actif */
+export const uiThemeView = signal('sombre');
 /** Proposition d'ambiance du premier lancement (#59) : affichée ou non ; ambiance choisie (la proposition reste affichée pour en essayer d'autres) */
 export const welcomeShown = signal(false);
 export const welcomePicked = signal('');

@@ -7,7 +7,7 @@ import {geom} from '../render/layout.js';
 import {posterDims, viewBounds} from '../core/geo/geo.js';
 import {PRESETS} from '../content/config.js';
 import {doc} from '../core/doc/state.js';
-import {uiScaleView} from '../core/ui-signals.js';
+import {uiScaleView, uiThemeView} from '../core/ui-signals.js';
 import {parseCoords} from '../core/geo/coords.js';
 // ---------- Taille du texte de l'interface (A− / A+) ----------
 // Préférence d'affichage propre à l'appareil : hors de l'état de l'affiche, non concernée par « Réinitialiser ».
@@ -20,6 +20,23 @@ export function applyUiScale(){
   try{ uiScale===1 ? localStorage.removeItem(UI_SCALE_KEY) : localStorage.setItem(UI_SCALE_KEY,String(uiScale)); }catch(e){}
   requestAnimationFrame(()=>applySheet());
 }
+/** Thèmes de l'interface : `id` = valeur de data-theme (« sombre » = thème d'origine, sans attribut), `bar` = couleur de la barre du navigateur */
+export const UI_THEMES=[
+  {id:'sombre',label:'Sombre',bar:'#16161a'},
+  {id:'clair',label:'Clair',bar:'#f3f3f6'},
+  {id:'papier',label:'Papier',bar:'#ece3d0'},
+  {id:'minuit',label:'Minuit',bar:'#0b1220'}] as const;
+const UI_THEME_KEY='cms:uiTheme';
+export function applyUiTheme(id?: string){
+  if(id===undefined){ try{ id=localStorage.getItem(UI_THEME_KEY)||'sombre'; }catch(e){ id='sombre'; } }
+  const t=UI_THEMES.find(x=>x.id===id)||UI_THEMES[0], r=document.documentElement;
+  if(t.id==='sombre') r.removeAttribute('data-theme'); else r.setAttribute('data-theme',t.id);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',t.bar);
+  document.querySelector('meta[name=color-scheme]')?.setAttribute('content',t.id==='clair'||t.id==='papier'?'light':'dark');
+  uiThemeView.value=t.id;
+  try{ t.id==='sombre' ? localStorage.removeItem(UI_THEME_KEY) : localStorage.setItem(UI_THEME_KEY,t.id); }catch(e){}
+}
+applyUiTheme();   // dès le chargement du module : pas d'éclair du thème d'origine
 export function stepUiScale(d: number){ const i=UI_SCALES.indexOf(uiScale); uiScale=UI_SCALES[Math.max(0,Math.min(UI_SCALES.length-1,i+d))]; applyUiScale(); toast(`Texte de l'interface : ${Math.round(uiScale*100)} %`); }
 export {parseCoords};
 /** Coordonnées saisies pour le lieu de rencontre (champ de l'étape Le lieu) */

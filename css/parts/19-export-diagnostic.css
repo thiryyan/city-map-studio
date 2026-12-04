@@ -7,7 +7,7 @@
 #result .row .btn{flex:1}
 .xl{display:none}
 @media (min-width:900px){.xl{display:inline}}
-.warn{background:#3a2a12;border:1px solid #8a6a2a;color:#f5deb0;border-radius:10px;padding:10px 12px;font-size:.875rem;margin-bottom:10px}
+.warn{background:var(--warn-bg2);border:1px solid var(--warn-bd);color:var(--warn-txt);border-radius:10px;padding:10px 12px;font-size:.875rem;margin-bottom:10px}
 .warn b{color:#fff}
 .diag{margin-top:8px;font-size:.8125rem;display:flex;flex-direction:column;gap:4px}
 .diag div{display:flex;gap:8px;align-items:baseline}

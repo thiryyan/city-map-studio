@@ -9,7 +9,7 @@
 .iseg button{flex:1 1 0;min-width:44px;height:44px;padding:2px 2px;border:0;background:none;color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:.6875rem;line-height:1.1}
 .iseg button+button{border-left:1px solid var(--line)}
 .iseg button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.iseg button[aria-checked=true]{background:var(--acc);color:#141414;font-weight:600}
+.iseg button[aria-checked=true]{background:var(--acc);color:var(--on-acc);font-weight:600}
 .iseg button:focus-visible{outline:2px solid var(--acc2);outline-offset:-3px}
 .texthit,.illushit{pointer-events:none}   /* Lecture : inertes au pointeur (le clavier reste possible sur les textes) */
 #app[data-intent=text] .texthit{pointer-events:auto;outline:1.5px dashed var(--acc2);background:#c5a05914}
@@ -33,7 +33,7 @@
 .wfield input{min-height:44px;font-size:1rem;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:0 10px}
 .wnav,.wbtn{flex:none;width:44px;height:48px;background:none;border:0;border-radius:10px;color:var(--txt);font-size:1.375rem;cursor:pointer}
 .wnav:disabled{opacity:.35}
-.wbtn.ok{background:var(--acc);color:#1b1406;font-weight:700}
+.wbtn.ok{background:var(--acc);color:var(--on-acc);font-weight:700}
 #poster.writing-zoom{transition:transform .2s ease-out}
 @media (prefers-reduced-motion:reduce){#poster.writing-zoom{transition:none}}
 
@@ -44,4 +44,4 @@
 .dbtns{display:flex;flex:1;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
 .dbtns[hidden]{display:none}
 .dbtns span{flex:1 1 100%;text-align:center;font-size:12px}
-.drawbar [aria-pressed=true]{background:var(--acc);color:#141414}
+.drawbar [aria-pressed=true]{background:var(--acc);color:var(--on-acc)}

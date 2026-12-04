@@ -6,7 +6,7 @@
 import {effect} from '@preact/signals';
 import {render} from 'preact';
 import {useState} from 'preact/hooks';
-import {consentOn, diagBusy, diagLines, diagNote, mlLibSignal, perfHistory, perfReport, perfRows, perfRun, uiScaleView, updateReady, versionInfo} from '../core/ui-signals.js';
+import {consentOn, diagBusy, diagLines, diagNote, mlLibSignal, perfHistory, perfReport, perfRows, perfRun, uiScaleView, uiThemeView, updateReady, versionInfo} from '../core/ui-signals.js';
 import {runDiagnostics, perfPanel} from '../features/export.js';
 import {askScenario, cancelScenario, clearPerfHistory, copyReport, deviceInfo, DURATION_TEXT, dismissScenario, loadPerfHistory, runScenario} from '../features/perf-scenario.js';
 import {compareEntries, markOf, PASSES, reportMarkdown, resultText} from '../core/perf-report.js';
@@ -17,7 +17,7 @@ import {ui} from '../core/doc/state.js';
 import {Segmented} from './components/segmented.js';
 import {Fold} from './components/section.js';
 import {setEngine} from './panel.js';
-import {stepUiScale} from './panel-coords.js';
+import {applyUiTheme, stepUiScale, UI_THEMES} from './panel-coords.js';
 import {setFraming} from './sheet.js';
 import {chooseInspireTab} from './inspire-state.js';
 import {CARDS, COURSE, LIMITS, type Shortcut} from './perf-guide.js';
@@ -59,6 +59,15 @@ function Diagnostic() {
       {diagNote.value && <div class="note">{diagNote.value}</div>}
     </div>
   </>;
+}
+
+/** Apparence de l'interface : choix du thème (« Préférences ») */
+export function UiTheme() {
+  const cur = uiThemeView.value;
+  return <div class="seg" role="radiogroup" aria-label="Apparence de l'interface" id="ui-theme-seg">
+    {UI_THEMES.map(t => <button type="button" role="radio" key={t.id} id={`ui-theme-${t.id}`} aria-checked={cur === t.id} class={cur === t.id ? 'on' : ''}
+      onClick={() => applyUiTheme(t.id)}>{t.label}</button>)}
+  </div>;
 }
 
 /** Taille du texte de l'interface : « Préférences » (#182, chantier H) */
