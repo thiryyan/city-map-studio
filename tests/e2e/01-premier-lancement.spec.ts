@@ -37,7 +37,7 @@ test('premier lancement : accord seul d\'abord, puis ambiance, annulation, mémo
   await expect.poll(() => page.evaluate(() => (window as any).__cms.doc.style.layout)).toBe('classic');
 
   // Fermer la proposition ; au rechargement, plus de proposition (l'accord, lui, est redemandé hors ligne)
-  await page.getByRole('button', {name: /Fermer la proposition d.ambiance/}).click();
+  await page.getByRole('button', {name: /Fermer la proposition de départ/}).click();
   await expect(page.locator('#wel-strip')).toBeHidden();
   await page.reload();
   if (await page.locator('#consent.show').isVisible({timeout: 3000}).catch(() => false)) await page.getByRole('button', {name: 'Travailler hors ligne'}).click();

@@ -125,6 +125,6 @@ export function mountExpress(): void {
 export const expressState = {isOpen, exStep, mode, openExpress, closeExpress};
 
 /** Bouton « Créer en cinq gestes » (premier lancement, L'histoire) */
-export function ExpressButton({id, class: cls = 'btn wide'}: {id: string; class?: string}) {
-  return <button type="button" class={cls} id={id} onClick={() => openExpress()}>Créer en cinq gestes</button>;
+export function ExpressButton({id, class: cls = 'btn wide', label = 'Créer en cinq gestes'}: {id: string; class?: string; label?: string}) {
+  return <button type="button" class={cls} id={id} onClick={() => openExpress()}>{label}</button>;
 }
