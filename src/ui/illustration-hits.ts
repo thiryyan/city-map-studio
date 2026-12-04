@@ -66,8 +66,19 @@ export function snapToPreset(k: string){return update(()=>{
     if(Math.hypot((b.rect.x+b.rect.w/2)/W-c.x,(b.rect.y+b.rect.h/2)/H-c.y)<0.04){ Object.assign(T,over); return; }
   }
 });}
+let tdrag: {k: string; id: number; x: number; y: number; c: {x: number; y: number}; moved: boolean} | null=null;
+/** Glissement d'un texte qui part directement de lui (sélection contextuelle, #182) : le toucher qui choisit le texte le déplace dans le même geste,
+ *  sans passer d'abord par la carte. Renvoie vrai si le bloc de texte (titre ou lignes du bas) prend le geste. */
+export function grabText(e: PointerEvent): boolean{
+  if(e.button>0 || tdrag || !IS.hitInfo) return false;
+  const R=$('poster').getBoundingClientRect(), P=ui.posterCss, px=e.clientX-R.left, py=e.clientY-R.top;
+  const k=(['title','foot'] as const).find(n=>{ const r=IS.hitInfo?.[n]; return !!r && px>=r.x*P.w && px<=(r.x+r.w)*P.w && py>=r.y*P.h && py<=(r.y+r.h)*P.h; });
+  const I=k && IS.hitInfo[k]; if(!k || !I || I.fixed) return false;
+  const el=$(k==='title'?'hit-title':'hit-foot');
+  try{ el.setPointerCapture(e.pointerId); }catch(_){ return false; }
+  tdrag={k,id:e.pointerId,x:e.clientX,y:e.clientY,c:centerOf(k),moved:false}; el.classList.add('dragging'); return true;
+}
 export function initHits(){
-  let tdrag: {k: string; id: number; x: number; y: number; c: {x: number; y: number}; moved: boolean} | null=null;
   for(const k of ['title','foot']){
     const el=$(k==='title'?'hit-title':'hit-foot');
     el.addEventListener('pointerdown',e=>{

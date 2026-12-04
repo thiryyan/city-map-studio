@@ -89,3 +89,25 @@ test('le repère et le tracé sont des commandes, pas des choix de sélecteur', 
   expect(await intentOf(page)).toBe('map');
   expect(pageErrors).toEqual([]);
 });
+
+test('glisser un texte dès le premier geste : il est choisi et déplacé, l\'image reste en place', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true});
+  await useFileEngine(page);
+  await page.evaluate(() => (window as any).__cms.setKind('illustration'));
+  await tab(page, 'look'); await page.locator('#btn-to-image').click();
+  const png = Buffer.from(await page.evaluate(async () => {
+    const c = document.createElement('canvas'); c.width = 900; c.height = 1270; const x = c.getContext('2d')!; x.fillStyle = '#7FB2D6'; x.fillRect(0, 0, 900, 1270);
+    const b: Blob = await new Promise(r => c.toBlob(b => r(b!), 'image/png')); return [...new Uint8Array(await b.arrayBuffer())];
+  }));
+  await page.locator('#illustration-in').setInputFiles({name: 'ciel.png', mimeType: 'image/png', buffer: png});
+  await page.waitForFunction(() => (window as any).__cms.illusReady(), null, {timeout: 15000});
+  await page.waitForTimeout(700);
+  await edit(page);
+  expect(await intentOf(page)).toBe('illus');
+  const hb = (await page.locator('#hit-title').boundingBox())!, t0 = {x: hb.x + hb.width / 2, y: hb.y + hb.height / 2}, y0 = (await centerOf(page, 'title'))!.y, il0 = await page.evaluate(() => JSON.stringify((window as any).__cms.doc.illustration ?? null));
+  await page.mouse.move(t0.x, t0.y); await page.mouse.down(); await page.mouse.move(t0.x + 30, t0.y + 50, {steps: 8}); await page.mouse.up();
+  await expect.poll(async () => (await centerOf(page, 'title'))!.y).toBeGreaterThan(y0 + 20);
+  await expect.poll(() => intentOf(page)).toBe('text');
+  expect(await page.evaluate(() => JSON.stringify((window as any).__cms.doc.illustration ?? null))).toBe(il0);
+  expect(pageErrors).toEqual([]);
+});

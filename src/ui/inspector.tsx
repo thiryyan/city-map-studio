@@ -7,6 +7,7 @@
  * (« Titre : Blois, toucher pour modifier »). */
 import {render} from 'preact';
 import {journalEntries} from '../core/journal.js';
+import {grabText} from './illustration-hits.js';
 import {labelOf, pickEntry} from '../render/layout-journal.js';
 import type {JournalEntry} from '../core/ui-state.js';
 import {doc, ui} from '../core/doc/state.js';
@@ -88,6 +89,10 @@ export function initInspector(): void {
     if ((ev.target as Element).closest?.('#text-minibar, #ctx-menu')) return;   // « Écrire · Régler » (#166) : boutons, pas un toucher d'inspection
     if (down) { down.multi = true; return; }
     down = {id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: performance.now(), moved: false, multi: touches > 1};
+    // Sélection contextuelle (#182) : un geste qui part d'un texte le choisit et le déplace d'un seul mouvement (la carte ne bouge pas)
+    if (ui.framing && !ui.placing && !ui.clean && (ui.intent === 'map' || ui.intent === 'illus' || ui.intent === 'mark') && !down.multi) {
+      if (grabText(ev)) { ev.stopPropagation(); void import('./edit-intent.js').then(m => m.editIntent.pick('title', ev.clientX, ev.clientY)); }
+    }
   }, true);
   poster.addEventListener('pointermove', ev => {
     if (down && ev.pointerId === down.id && Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > SLOP) down.moved = true;
