@@ -710,6 +710,10 @@ rapportez sa réponse.
    échange carte et illustration), **Retouches de l'illustration** (zoom, luminosité, contraste, saturation, vieillissement,
    grain, papier jauni, aplats) et **Style des textes** (lettres, ombre, contour, plaques, décors et position du titre,
    modèle du pied de page). Une case cochée allonge le prompt (10 Ko au plus) ; ce que vous ne cochez pas reste intact.
+   **L'IA me pose d'abord ses questions** (coché au départ, comme pour le prompt de l'illustration) : l'IA propose trois
+   directions d'allure, pose ses questions en une fois (adaptées à votre affiche et aux cases cochées), résume ce qu'elle va
+   changer et attend votre accord avant de répondre par le bloc JSON ; vous pouvez ensuite lui demander des ajustements,
+   chacun donne un nouveau bloc à coller. Décoché, elle répond tout de suite.
 2. **Copier le prompt**, puis collez-le dans votre IA. Le prompt contient votre demande, les réglages de **style** actuels
    et la liste de ce que l'IA a le droit de proposer (thèmes, polices, gabarits, papiers, effets, repères, ambiances,
    couleurs). Ni le lieu, ni le titre, ni les noms, ni la date, ni la dédicace n'y figurent. « Voir le prompt » l'affiche.
