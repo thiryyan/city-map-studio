@@ -25,7 +25,7 @@ test('toucher le code le choisit, toucher à vide revient à la carte ; aucun s�
   const qr = (await centerOf(page, 'qr'))!;
   await page.mouse.click(qr.x, qr.y);
   await expect.poll(() => intentOf(page)).toBe('qr');
-  await expect(page.locator('#frame-text')).toHaveText('Code QR · Glissez le code pour le déplacer');
+  await expect(page.locator('#toast')).toHaveText('Code QR · Glissez le code pour le déplacer');
   await expect(page.locator('#hit-qr')).toBeVisible();
   await expect(page.locator('#ctx-menu')).toBeVisible();
   // Toucher à vide, loin du code : retour à la carte
