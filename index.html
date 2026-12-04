@@ -99,24 +99,16 @@
         <h2 class="sec step-head" id="h-look">L’allure <small>À quoi doit-elle ressembler ?</small></h2>
 <div id="kind-note-root"></div>
 <div class="illusonly" id="illustration-section"></div>
-<!-- Variantes (lot 3, #127) : section montée par src/ui/step-variants.tsx -->
-<div id="variants-slot" hidden></div>
-<!-- Décrire en mots (lot 3 de l'Horizon 3, #142) : section montée par src/ui/describe-fold.tsx, panneau chargé à la demande -->
-<div id="describe-slot" hidden></div>
-<div id="recipes-slot" hidden></div>
+<!-- Inspirez-moi (#182) : Variantes (#127), Mes recettes (#167) et Décrire en mots (#142) en trois onglets, section montée par src/ui/inspire.tsx -->
+<div id="inspire-slot" hidden></div>
         <div id="look-core-root"></div>
         <div class="maponly" id="map-look-section"><div id="look-map-root"></div></div>
         <!-- Textes : groupes de 1er niveau -->
         <div id="look-textlayout-root"></div>
         <details class="adv" id="more-look" data-more="look">
-          <summary><span>Plus de réglages</span><small>couleurs, papier, effets, calques, textes, plaques</small><b class="chg" id="chg-more-look" hidden></b></summary>
-        <!-- Couleurs d'après une image (#77) : une seule entrée pour les trois types d'affiche, depuis l'illustration importée ou une photo -->
-        <div id="image-colors-root"></div>
-        <h3 id="h-paper">Papier</h3>
-        <div id="look-textures-root"></div>
-        <div id="look-paper-root"></div>
-        <div id="look-fonts-root"></div>
-          <div id="look-textfx-root"></div>
+          <summary><span>Plus de réglages</span><small>couleurs, papier, effets, calques, textes</small><b class="chg" id="chg-more-look" hidden></b></summary>
+        <!-- Groupes nommés (#182) : Couleurs, Papier, Effets, Calques, Textes ; emplacements créés par src/ui/step-look.tsx -->
+        <div id="look-more-root"></div>
         </details>
         <div class="nextstep" data-next-step="look"></div>
       </div>

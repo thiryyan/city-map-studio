@@ -19,6 +19,7 @@ import {Fold} from './components/section.js';
 import {setEngine} from './panel.js';
 import {stepUiScale} from './panel-coords.js';
 import {setFraming} from './sheet.js';
+import {chooseInspireTab} from './inspire-state.js';
 import {CARDS, COURSE, LIMITS, type Shortcut} from './perf-guide.js';
 
 function Engine() {
@@ -75,6 +76,7 @@ function goTo(g: Shortcut): void {
   closeDialog('about');
   if (g.step) showTab(g.step);
   if (g.edit) setFraming(true);
+  if (g.tab) chooseInspireTab(g.tab);
   if (g.target) setTimeout(() => {
     const el = document.querySelector<HTMLElement>(g.target!); if (!el) return;
     if (el instanceof HTMLDetailsElement) el.open = true;

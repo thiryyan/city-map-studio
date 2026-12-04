@@ -2,8 +2,9 @@
  * Composants montés dans deux emplacements de l'étape (le reste du balisage — ambiances, thème, gabarit, polices, illustration, mise en
  * page des textes, plaques, couleurs — reste dans index.html et dans les modules existants, qui gardent leurs identifiants) :
  *   - `#look-paper-root` : plis, dorure, papier jauni sur l'illustration ;
- *   - `#look-map-root`   : groupe « Éléments de la carte » : mise en page (marge, contour), touche d'or, tracé, effets, halo et quartier, ornements, calques, 12 teintes,
- *                          mention des sources, avec les notes « Sans effet… » des réglages dépendants (§ 6.1 du dossier technique). */
+ *   - `#look-map-root`   : groupe « Éléments de la carte » : mise en page (marge, contour), tracé, mention des sources ;
+ *   - `#look-more-root`  : « Plus de réglages » en groupes nommés (#182) : Couleurs, Papier, Effets (tracé, halo et quartier, ornements), Calques, Textes,
+ *                          avec les notes « Sans effet… » des réglages dépendants (§ 6.1 du dossier technique). */
 import {Component, render, type ComponentChildren} from 'preact';
 import {doc} from '../core/doc/state.js';
 import {parts, revision} from '../core/doc/store.js';
@@ -63,24 +64,45 @@ const ColorsBox = () => <Once>
 
 /** Réglages de la carte : tout ce qui agit sur le tracé et sa mise en page */
 function MapLook() {
-  const st = parts.style.value, fx = st.effects, ly = st.layers, on = st.ornaments;
+  const st = parts.style.value;
   revision.value;   // type d'affiche et composition
   const mix = doc.kind === 'map-illustration', cp = doc.illustration.mix?.compo, L = st.layout;
   const ringHidden = mix ? cp !== 'medallion' : !traitsOf(L).ring;
   const marginHidden = mix && cp !== 'vignette', formHidden = mix && cp !== 'medallion' && cp !== 'vignette';
   const hint = cp === 'medallion' ? 'Médaillon : trait autour de la forme de la carte.' : cp === 'vignette' ? 'Vignette : marge autour de la carte et de sa bande de texte.' : '';
-  return <Fold id="fold-look-map" title="Éléments de la carte" badgeGroup="Éléments de la carte" current="mise en page, tracé, effets, ornements, calques, couleurs">
+  return <Fold id="fold-look-map" title="Éléments de la carte" badgeGroup="Éléments de la carte" current="mise en page, tracé, mention des sources">
     {/* Marge et contour de la forme (#77) : gabarits de la Carte, et compositions de la Carte + illustration où ils agissent */}
     <h3 class="mixonly" id="mix-form-h" hidden={formHidden}>Mise en page</h3>
     <Slider id="slider-margin" outId="out-margin" dataK="style.margin" label="Marge (passe-partout)" min={3} max={12} step={0.5} value={st.margin} format={v => v + ' %'}
       onInput={v => applyField('style.margin', v)} hidden={marginHidden} wrapId="margin-box" />
     <Toggle id="ring-tog" dataK="style.ring" label="Contour de la forme" checked={!!st.ring} hidden={ringHidden} onChange={(v, el) => applyField('style.ring', v, el)} />
     <p class="hint mixonly" id="mix-form-hint" hidden={formHidden}>{hint}</p>
-    <GoldAndColors />
     <h3 id="h-trace">Tracé</h3>
     <Slider id="slider-stroke" outId="out-stroke" dataK="style.stroke" label="Épaisseur des rues" min={0.5} max={2.5} step={0.05} value={st.stroke} format={v => '× ' + v.toFixed(2)} onInput={v => applyField('style.stroke', v)} />
     <Slider id="slider-water" outId="out-water" dataK="style.waterScale" label="Mise en valeur des cours d'eau" min={0.5} max={3} step={0.1} value={st.waterScale} format={v => '× ' + v.toFixed(1)} onInput={v => applyField('style.waterScale', v)} />
-    <h3 id="h-fx">Effets de tracé</h3>
+    {flag('style.attribution', 'Mention complète des sources sur l\'affiche', !!st.attribution, 'mt8')}
+    <p class="hint">« © OpenStreetMap » (et « © OpenMapTiles » avec le moteur Vectoriel GPU) reste toujours inscrit : les licences ODbL et CC-BY l'exigent.</p>
+  </Fold>;
+}
+
+/** « Plus de réglages » de l'étape (#182, chantier B) : groupes nommés, chacun replié séparément (état mémorisé par appareil, `cms:fold:<groupe>`) ;
+ *  l'état de l'ensemble reste mémorisé par `cms:more:look`. Les emplacements hébergés (couleurs d'après une image, textures, polices, ombre et contour,
+ *  plaques) sont montés par leurs modules et gardent leurs identifiants. */
+function MoreLook() {
+  const st = parts.style.value, fx = st.effects, ly = st.layers, on = st.ornaments;
+  revision.value;   // type d'affiche
+  return <>
+    <Fold id="fold-more-colors" title="Couleurs" current="d'après une image, touche d'or, 12 teintes">
+      <Once><div id="image-colors-root"></div></Once>
+      <div class="maponly"><GoldAndColors /><ColorsBox /></div>
+    </Fold>
+    <Fold id="fold-more-paper" headId="h-paper" title="Papier" current="texture, plis, dorure">
+      <Once><div id="look-textures-root"></div></Once>
+      <Once><div id="look-paper-root"></div></Once>
+    </Fold>
+    <div class="maponly">
+      <Fold id="fold-more-fx" headId="h-fx" title="Effets" current="tracé, autour du repère, ornements">
+        <h3 id="h-fx-trace">Effets de tracé</h3>
     {flag('style.effects.hatch', 'Eau hachurée', !!fx.hatch)}
     {flag('style.effects.outline', 'Bâtiments en contour', !!fx.outline)}<EffectNote id="outline" />
     {flag('style.effects.pencil', 'Trait crayon (rues tracées deux fois, légèrement décalées)', !!fx.pencil)}
@@ -97,14 +119,18 @@ function MapLook() {
     {flag('style.ornaments.scale', 'Échelle graphique', !!on.scale)}
     {flag('style.ornaments.compass', 'Rose des vents', !!on.compass)}
     {flag('style.ornaments.grid', 'Graduations (latitude et longitude)', !!on.grid)}
-    <h3>Calques</h3>
+      </Fold>
+      <Fold id="fold-more-layers" headId="h-layers" title="Calques" current="parcs, bâtiments, voies ferrées">
     {flag('style.layers.parks', 'Parcs et espaces verts', !!ly.parks)}
     {flag('style.layers.buildings', 'Bâtiments', !!ly.buildings)}
     {flag('style.layers.rail', 'Voies ferrées', !!ly.rail)}
-    <ColorsBox />
-    {flag('style.attribution', 'Mention complète des sources sur l\'affiche', !!st.attribution, 'mt8')}
-    <p class="hint">« © OpenStreetMap » (et « © OpenMapTiles » avec le moteur Vectoriel GPU) reste toujours inscrit : les licences ODbL et CC-BY l'exigent.</p>
-  </Fold>;
+      </Fold>
+    </div>
+    <Fold id="fold-more-texts" title="Textes" current="polices, ombre et contour, plaques">
+      <Once><div id="look-fonts-root"></div></Once>
+      <Once><div id="look-textfx-root"></div></Once>
+    </Fold>
+  </>;
 }
 
 /** Groupe « Réglages de l'allure » (#151) : ambiances, thème, gabarit et polices, replié par défaut (état mémorisé par appareil, comme les autres
@@ -132,6 +158,7 @@ function IllusGroup() {
 export function mountLook(): void {
   render(<LookCore />, document.getElementById('look-core-root')!);
   render(<IllusGroup />, document.getElementById('illustration-section')!);
+  render(<MoreLook />, document.getElementById('look-more-root')!);   // crée les emplacements hébergés avant que les autres modules les montent
   render(<Paper />, document.getElementById('look-paper-root')!);
   render(<MapLook />, document.getElementById('look-map-root')!);
 }

@@ -45,7 +45,8 @@ test('procédure guidée : une carte par test, raccourci « Aller à… » qui f
   await dlg.locator('#perf-card-variantes [data-go]').click();
   await expect(page.locator('dialog[open]')).toHaveCount(0);
   await expect(page.getByRole('tab', {name: 'L’allure'})).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('#fold-variants')).toHaveJSProperty('open', true);
+  await expect(page.locator('#fold-inspire')).toHaveJSProperty('open', true);
+  await expect(page.locator('#insp-tb-variants')).toHaveAttribute('aria-selected', 'true');
   // Parcours complet : cases cochées gardées après rechargement
   await about(page); await unfold(dlg, 'fold-about-perf');
   await dlg.locator('#perf-course > summary').click();

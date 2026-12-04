@@ -134,7 +134,7 @@ const BASE: Setting[] = [
   t('look.layers.parks', 'look.layers', 'style.layers.parks', 'Calque Parcs et espaces verts', ['jardins', 'verdure'], MAP),
   t('look.layers.buildings', 'look.layers', 'style.layers.buildings', 'Calque Bâtiments', ['immeubles', 'maisons'], MAP),
   t('look.layers.rail', 'look.layers', 'style.layers.rail', 'Calque Voies ferrées', ['train', 'rails'], MAP),
-  n('look.colors', 'look.layers', '#colors-box', 'Personnaliser les couleurs', ['teintes', 'palette'], MAP),
+  {...n('look.colors', 'look.colors', '#colors-box', 'Personnaliser les couleurs', ['teintes', 'palette'], MAP), watch: false},
   {...t('look.sources', 'look.sources', 'style.attribution', 'Mention complète des sources', ['openstreetmap', 'licence', 'crédits'], MAP), journal: 'look.sources'},
   {...n('look.illustration', 'look.illustration', '#illustration-section button, #illustration-section input', 'Illustration (image, prompt, cadrage)', ['image', 'dessin', 'ia', 'prompt'], ILLUS), journal: 'look.illustration'},
   r('look.illus.zoom', 'look.illustration', 'illustration.zoom', 'Zoom de l’illustration', ['cadrage', 'agrandir'], ILLUS),
@@ -164,6 +164,8 @@ const BASE: Setting[] = [
   a('object.backup', 'object.files', '#btn-saves-backup', 'Sauvegarder toutes mes affiches', ['copie', 'archive']),
   n('object.saves', 'object.files', '#save-name', 'Enregistrer dans Mes affiches', ['sauver', 'nom']),
 ];
+// Effets, ornements, calques et couleurs (#182) : désormais sous « Plus de réglages », mais posés par les gabarits et ambiances : un écart ne l'ouvre pas d'office
+for (const s of BASE) if (['look.effects', 'look.focus', 'look.ornaments', 'look.layers', 'look.colors'].includes(s.section)) s.watch = false;
 for (const s of BASE) s.step ??= SECTIONS[s.section]?.step;   // l'étape suit la section (aucune pour la barre d'actions)
 // object.safe : case du panneau (id safe-tog), sans data-k ; ui.safeZone n'est pas un champ du document
 { const s = BASE.find(b => b.id === 'object.safe')!; delete s.field; s.sel = '#safe-tog'; }

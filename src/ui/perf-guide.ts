@@ -5,7 +5,7 @@
 import type {StepId} from './state.js';
 
 /** Raccourci : ferme la fenêtre, puis affiche l'étape, déplie et fait défiler jusqu'à la section (`target`), active le mode Modifier, ou recharge la page */
-export interface Shortcut { label: string; step?: StepId; target?: string; edit?: boolean; reload?: boolean }
+export interface Shortcut { label: string; step?: StepId; target?: string; edit?: boolean; reload?: boolean; tab?: 'variants' | 'recipes' | 'describe' }
 export interface Card {
   id: string; title: string; goal: string;
   /** Mesures de perf.ts dont le dernier état est rappelé sur la carte */
@@ -32,7 +32,7 @@ export const CARDS: Card[] = [
     go: {label: 'Aller à la carte (mode Modifier)', step: 'place', edit: true}, auto: 'Un geste est simulé, mais seule la mesure au doigt est fiable : à relever à la main.'},
   {id: 'variantes', manual: false, title: 'Variantes : grille de 9 vignettes', goal: 'Temps de la grille complète et de la première vignette.', keys: ['variantes-grille', 'variantes-premiere'], budget: 'grille ≤ 2,5 s · première ≤ 0,5 s',
     steps: ['Ouvrez l\'étape L\'allure : la grille des Variantes se calcule.', 'Attendez que les 9 vignettes soient affichées.', 'Touchez « Autres variantes » une fois, puis rouvrez « À propos et dépannage ».'],
-    go: {label: 'Aller aux Variantes', step: 'look', target: '#fold-variants'}, auto: 'Rejoué sur l\'affiche de démonstration : vraie grille, 3 passages, cartes créées / réutilisées.'},
+    go: {label: 'Aller aux Variantes', step: 'look', target: '#fold-inspire'}, auto: 'Rejoué sur l\'affiche de démonstration : vraie grille, 3 passages, cartes créées / réutilisées.'},
   {id: 'serie', manual: false, title: 'Série de 6 vignettes', goal: 'Temps pour afficher les vignettes d\'une Série de 6 affiches (une carte par affiche).', keys: ['serie-vignettes'], budget: '≤ 3 s',
     steps: ['Dans l\'étape L\'objet, créez une Série à partir de cette affiche.', 'Ajoutez 5 lieux (6 affiches en tout) et attendez les vignettes.', 'Rouvrez « À propos et dépannage » : lisez « Série de 6 vignettes ».', 'Quittez la Série quand vous avez fini.'],
     go: {label: 'Aller aux Séries', step: 'object', target: '#fold-series'}, auto: 'Rejoué sur une Série de démonstration de 6 villes, en mémoire : vos Séries ne sont pas touchées.'},
@@ -53,7 +53,7 @@ export const CARDS: Card[] = [
     go: {label: 'Aller à la vidéo', step: 'object', target: '#fold-video'}, auto: 'Aucun : le codeur vidéo de l\'appareil ne se rejoue pas sans geste, donc à relever à la main sur l\'Appareil S2x (WebCodecs requis).'},
   {id: 'decrire', manual: false, title: 'Décrire en mots : réponse collée appliquée', goal: 'Temps pour appliquer une proposition de « Décrire en mots » à l\'affiche, du toucher sur « Adopter » à l\'aperçu mis à jour.', keys: ['decrire-adoption'], budget: '≤ 400 ms',
     steps: ['Dans l\'étape L\'allure, ouvrez « Décrire en mots » et écrivez une demande.', 'Copiez le prompt, collez-le dans votre IA, puis touchez « Coller la réponse ».', 'Touchez « Adopter » sur une proposition, puis « Annuler » ; recommencez trois fois.', 'Rouvrez « À propos et dépannage » : lisez « Décrire en mots, proposition adoptée ».'],
-    go: {label: 'Aller à Décrire en mots', step: 'look', target: '#fold-describe'}, auto: 'Rejoué avec une réponse fixe sur l\'affiche de démonstration (même adoption que le bouton), 3 passages ; la vraie réponse d\'une IA se relève à la main.'},
+    go: {label: 'Aller à Décrire en mots', step: 'look', target: '#fold-inspire', tab: 'describe'}, auto: 'Rejoué avec une réponse fixe sur l\'affiche de démonstration (même adoption que le bouton), 3 passages ; la vraie réponse d\'une IA se relève à la main.'},
 ];
 
 /** Liste de contrôle d'un relevé complet sur téléphone : cases gardées sur l'appareil */

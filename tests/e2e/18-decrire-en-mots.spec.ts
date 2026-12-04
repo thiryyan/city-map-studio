@@ -16,14 +16,14 @@ test('Décrire en mots : prompt, réponse collée, aperçu, adoption annulable, 
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
   await tab(page, 'look', {folded: true});
-  const hosts0 = external.length, before = chunks.length, fold = page.locator('#fold-describe');
-  await expect(fold).toBeVisible(); await expect(fold).not.toHaveAttribute('open', '');
+  const hosts0 = external.length, before = chunks.length, tabBtn = page.locator('#insp-tb-describe');
+  await expect(tabBtn).toBeVisible(); await expect(tabBtn).toHaveAttribute('aria-selected', 'false');
   await expect(page.locator('#describe-request')).toHaveCount(0);   // pas encore chargé
 
-  // L'ouverture de la section charge son module
-  await fold.locator('summary').click();
+  // Le choix de l'onglet charge son module
+  await tabBtn.click(); await expect(tabBtn).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('#describe-request')).toBeVisible();
-  expect(chunks.length, 'module chargé à l\'ouverture').toBeGreaterThan(before);
+  expect(chunks.length, 'module chargé au choix de l\'onglet').toBeGreaterThan(before);
 
   // Le prompt : désactivé sans demande ; 6 Ko au plus, style seul (ni titre ni lieu)
   await expect(page.locator('#btn-describe-copy')).toBeDisabled();

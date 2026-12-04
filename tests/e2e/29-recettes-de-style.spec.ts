@@ -12,11 +12,11 @@ test('recettes de style : enregistrer, appliquer, comparer, annuler, lien, fichi
   const st = <T,>(expr: string) => page.evaluate(`(()=>{const st=__cms.doc; return ${expr}})()`) as Promise<T>;
   const hosts0 = external.length;
   await tab(page, 'look', {folded: true});
-  const fold = page.locator('#fold-recipes'); await expect(fold).toBeVisible(); await expect(fold).not.toHaveAttribute('open', '');
+  const tabBtn = page.locator('#insp-tb-recipes'); await expect(tabBtn).toBeVisible(); await expect(tabBtn).toHaveAttribute('aria-selected', 'false');
   const before = chunks.length;
-  await fold.locator('summary').click();
+  await tabBtn.click();
   await expect(page.locator('#recipe-name')).toBeVisible();
-  expect(chunks.length, 'module des recettes chargé à l\'ouverture').toBeGreaterThan(before);
+  expect(chunks.length, 'module des recettes chargé au choix de l\'onglet').toBeGreaterThan(before);
   await expect(page.locator('#recipes-empty')).toBeVisible();
   await page.evaluate(() => document.querySelectorAll<HTMLDetailsElement>('#fold-look-core, #fold-look-core details').forEach(d => { d.open = true; }));   // ambiances
 
@@ -63,7 +63,7 @@ test('recettes de style : enregistrer, appliquer, comparer, annuler, lien, fichi
 
   // Fichier .cms-style.json : téléchargé, relu
   await useFileEngine(page); await tab(page, 'look', {folded: true});
-  await page.evaluate(() => { (document.getElementById('fold-recipes') as HTMLDetailsElement).open = true; });   // état déplié mémorisé
+  await page.locator('#insp-tb-recipes').click();   // onglet mémorisé par appareil, mais l'essai repart d'un contexte neuf
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', {name: /^Télécharger « Nuit en A3 »/}).click()]);
   expect(dl.suggestedFilename()).toMatch(/\.cms-style\.json$/);
   const file = JSON.parse(await (await import('node:fs/promises')).readFile((await dl.path())!, 'utf8'));

@@ -2,12 +2,11 @@
 // réglages » repliée qui le contient et l'onglet de son étape quand elle n'est pas affichée ; un réglage simplement disponible, jamais.
 // Le badge mène au réglage. Même source que la note « Sans effet » : conflicts(doc), testée sous Node (tests/node/conflicts.test.ts).
 import type {Page} from '@playwright/test';
-import {expect, fold as openFold, more as baseMore, openApp, tab, test, useFileEngine} from './support.js';
+import {expect, more, openApp, tab, test, useFileEngine} from './support.js';
 
 const toggle = (page: Page, k: string) => page.locator(`input[data-k="${k}"]`);
 const set = async (page: Page, k: string, on: boolean) => { await toggle(page, k).setChecked(on); await expect(toggle(page, k)).toBeChecked({checked: on}); };
-const MAP = 'fold-look-map';   // groupe « Éléments de la carte » (effets, calques…)
-const more = async (page: Page, step: string) => step === 'look' ? openFold(page, MAP) : baseMore(page, step);
+const MAP = 'more-look';   // « Plus de réglages » de l'allure, qui porte le badge de ses groupes Effets, Calques… (#182)
 const summary = (page: Page) => page.locator(`#${MAP} > summary`);
 const fold = async (page: Page) => { if (await page.locator(`#${MAP}`).evaluate(d => (d as HTMLDetailsElement).open)) await summary(page).click(); };
 const allBadges = (page: Page) => page.locator('.cbadge');

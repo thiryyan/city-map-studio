@@ -42,7 +42,7 @@ describe('registre des réglages', () => {
     });
   });
   test('chemin affiché', () => {
-    expect(pathOf(settingById('look.effects.outline')!)).toBe('L’allure › Éléments de la carte › Effets');
+    expect(pathOf(settingById('look.effects.outline')!)).toBe('L’allure › Plus de réglages › Effets');
     expect(pathOf(settingById('look.theme.onyx')!)).toBe('L’allure › Réglages de l’allure › Thème');
     expect(pathOf(settingById('bar.undo')!)).toBe('Barre d’actions');
     expect(pathOf(settingById('story.text.title')!)).toBe('L’histoire › Vos textes');

@@ -74,10 +74,10 @@ const changesPanel = (() => {
       d && d[0]!==duoOf(D)?.[0] && `duo « ${d[1]} »`, s.style.typography.illusText.style!==D.style.typography.illusText.style && (s.style.typography.illusText.style==='vintage' ? 'titre Vintage' : 'police du titre fixée'),
       s.style.typography.illusText.color!==D.style.typography.illusText.color && 'couleur des lettres']; },
       reset:o=>{ copy(o.style.typography,['font','fontTitle'],D.style.typography); copy(o.style.typography.illusText,['style','color'],D.style.typography.illusText); }},
-    {id:'fonts', tab:'look', at:'h-fonts', sec:['more-look'], name:'Polices', items:s=>duoOf(s) ? [] : [
+    {id:'fonts', tab:'look', at:'h-fonts', sec:['more-look','fold-more-texts'], name:'Polices', items:s=>duoOf(s) ? [] : [
       s.style.typography.fontTitle!==D.style.typography.fontTitle && 'police du titre', s.style.typography.font!==D.style.typography.font && 'police du texte'],
       reset:o=>copy(o.style.typography,['font','fontTitle'],D.style.typography)},
-    {id:'textFx', tab:'look', at:'h-text-fx', sec:['more-look'], name:'Ombre et contour', items:s=>[
+    {id:'textFx', tab:'look', at:'h-text-fx', sec:['more-look','fold-more-texts'], name:'Ombre et contour', items:s=>[
       s.style.typography.illusText.shadow!==D.style.typography.illusText.shadow && 'ombre', s.style.typography.illusText.outline!==D.style.typography.illusText.outline && 'contour', s.style.typography.illusText.off!==D.style.typography.illusText.off && 'décalage de l\'ombre'],
       reset:o=>copy(o.style.typography.illusText,['shadow','outline','off'],D.style.typography.illusText)},
     {id:'textPos', tab:'look', at:'hTextPos', sec:['fold-title-pos','fold-foot-pos'], name:'Positions des textes', items:s=>{ const p=tpos(s), d=dpos(s); return [
@@ -86,7 +86,7 @@ const changesPanel = (() => {
       !!p.zone && !same(p.zone,d.zone) && 'textes posés sur la carte ou sur toute l\'affiche',   // Carte + illustration (#86)
       !same(p.deco,d.deco) && 'présentation des textes', (p.ftpl||'classic')!==d.ftpl && 'mise en forme des lignes du bas'];  },
       reset:o=>{ const p=tpos(o), d=dpos(o); copy(p,['pos','free','fpos','ffree','deco','ftpl',...(p.zone?['zone']:[])],d); }},
-    {id:'textMore', tab:'look', at:'h-plate', sec:['more-look'], name:'Plaques (fond et trait) et ordre des lignes', items:s=>[
+    {id:'textMore', tab:'look', at:'h-plate', sec:['more-look','fold-more-texts'], name:'Plaques (fond et trait) et ordre des lignes', items:s=>[
       !same(s.style.typography.illusText.plate,D.style.typography.illusText.plate) && 'plaques (fond, opacité, trait ou éloignement)', !!s.style.typography.lineOrder && 'ordre des lignes'],
       reset:o=>{ o.style.typography.illusText.plate=structuredClone(D.style.typography.illusText.plate); o.style.typography.lineOrder=null; }},
     {id:'textSize', tab:'story', at:'h-text-size', sec:['more-story'], name:'Taille de tous les textes', items:s=>[s.style.typography.textScaleAll!==D.style.typography.textScaleAll && 'tous les textes à '+pct(s.style.typography.textScaleAll)],
@@ -101,31 +101,32 @@ const changesPanel = (() => {
     {id:'lineOpts', tab:'story', at:'h-line-opts', sec:['more-story'], name:'Dédicace et coordonnées', items:s=>[
       s.style.typography.dedWrap!==D.style.typography.dedWrap && 'coupure de la dédicace imposée', s.style.typography.coordFormat!==D.style.typography.coordFormat && 'coordonnées en degrés, minutes, secondes'],
       reset:o=>copy(o.style.typography,['coordFormat','dedWrap'],D.style.typography)},
-    {id:'paper', tab:'look', at:'h-paper', sec:['more-look'], name:'Papier et dorure', items:s=>[
+    {id:'paper', tab:'look', at:'h-paper', sec:['more-look','fold-more-paper'], name:'Papier et dorure', items:s=>[
       s.style.texture!==D.style.texture && `papier « ${nm(TEXTURES,s.style.texture)} »`, s.style.folds && lab('style.folds'),
       s.style.effects.foil && lab('style.effects.foil')],
       reset:o=>{ copy(o.style,['texture','folds'],D.style); o.style.effects.foil=D.style.effects.foil; }},
     {id:'illusPaper', tab:'look', at:'illus-paper', sec:['fold-look-illus'], on:s=>s.kind!=='map', name:'Papier jauni de l\'illustration', items:s=>[s.illustration.paper && lab('illustration.paper')],
       reset:o=>{ o.illustration.paper=D.illustration.paper; }},
-    {id:'colors', tab:'look', at:'colors-box', on:onMap, sec:['fold-look-map','colors-box'], name:'Couleurs', items:s=>{
+    {id:'colors', tab:'look', at:'colors-box', on:onMap, sec:['more-look','fold-more-colors','colors-box'], name:'Couleurs', items:s=>{
       const t=THEMES[s.style.theme], n=t ? keysOf(s.style.colors).filter(k=>s.style.colors[k]!==(t.c as unknown as Record<string,string>)[k as string]).length : 0;
       return [n>0 && (n>1 ? n+' teintes personnalisées' : '1 teinte personnalisée')+(t?` (thème « ${t.name} »)`:'')]; },
       reset:o=>{ const t=THEMES[o.style.theme]; if(t) o.style.colors={...t.c}; }},
-    {id:'fx', tab:'look', at:'h-fx', on:onMap, sec:['fold-look-map'], name:'Effets de tracé', items:s=>[
+    {id:'fx', tab:'look', at:'h-fx', on:onMap, sec:['more-look','fold-more-fx'], name:'Effets de tracé', items:s=>[
       ...FX.map(k=>s.style.effects[k] && lab('style.effects.'+k)), (s.style.effects.halo||s.style.effects.quarter) && s.style.focusRadius!==D.style.focusRadius && 'rayon '+pct(s.style.focusRadius)],
       reset:o=>{ for(const k of FX) o.style.effects[k]=D.style.effects[k]; o.style.focusRadius=D.style.focusRadius; }},
-    {id:'orn', tab:'look', at:'h-orn', on:onMap, sec:['fold-look-map'], name:'Ornements', items:s=>keysOf(D.style.ornaments).map(k=>s.style.ornaments[k]!==D.style.ornaments[k] && lab('style.ornaments.'+k)),
+    {id:'orn', tab:'look', at:'h-orn', on:onMap, sec:['more-look','fold-more-fx'], name:'Ornements', items:s=>keysOf(D.style.ornaments).map(k=>s.style.ornaments[k]!==D.style.ornaments[k] && lab('style.ornaments.'+k)),
       reset:o=>copy(o.style,['ornaments'],D.style)},
     {id:'sky', tab:'place', at:'h-sky', on:s=>onMap(s) && needsSky(s.style.layout), sec:['fold-sky'], name:'Ciel du jour J', items:s=>[
       !!s.places.sky.when && 'ciel du '+fmtWhen(s.places.sky.when), s.places.sky.tz!=='auto' && 'fuseau choisi',
       (['lines','grid','moon','planets','milky'] as const).some(k=>s.style.sky[k]!==D.style.sky[k]) && 'options du ciel'],
       reset:o=>{ copy(o.style,['sky'],D.style); copy(o.places,['sky'],D.places); }},
-    {id:'trace', tab:'look', at:'h-trace', on:onMap, sec:['fold-look-map'], name:'Tracé, calques et mise en page', items:s=>[
+    {id:'trace', tab:'look', at:'h-trace', on:onMap, sec:['fold-look-map'], name:'Tracé et mise en page', items:s=>[
       s.style.stroke!==D.style.stroke && 'trait '+pct(s.style.stroke*100), s.style.waterScale!==D.style.waterScale && 'eau '+pct(s.style.waterScale*100),
-      ...keysOf(D.style.layers).map(k=>s.style.layers[k]!==D.style.layers[k] && `sans « ${lab('style.layers.'+k)} »`),
       s.style.margin!==D.style.margin && 'marge '+String(s.style.margin).replace('.',',')+' %', s.style.ring!==D.style.ring && 'sans contour de la forme',
       s.style.attribution!==D.style.attribution && 'mention des sources abrégée'],
-      reset:o=>copy(o.style,['stroke','waterScale','layers','margin','ring','attribution'],D.style)},
+      reset:o=>copy(o.style,['stroke','waterScale','margin','ring','attribution'],D.style)},
+    {id:'layers', tab:'look', at:'h-layers', on:onMap, sec:['more-look','fold-more-layers'], name:'Calques', items:s=>keysOf(D.style.layers).map(k=>s.style.layers[k]!==D.style.layers[k] && `sans « ${lab('style.layers.'+k)} »`),
+      reset:o=>copy(o.style,['layers'],D.style)},
     {id:'export', tab:'object', at:'h-render', name:'Rendu', items:s=>[
       s.output.format!==D.output.format && nm(FORMATS,s.output.format), s.output.orientation!==D.output.orientation && !(s.kind==='map-illustration' && s.illustration.mix.compo==='side-by-side') && 'paysage',
       s.output.fileType!==D.output.fileType && 'document PDF'],
