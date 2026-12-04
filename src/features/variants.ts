@@ -92,7 +92,8 @@ const themePatch = (k: string): StylePatch => ({theme: k, colors: {...THEMES[k].
 // ---------- Génération ----------
 /** Neuf variantes distinctes du document pour le tirage `seed` (0, 1, 2…) */
 export function generateVariants(doc: PosterDoc, seed = 0): Variant[] {
-  const s = doc.style, illus = doc.kind === 'illustration', rnd = prng(hash(JSON.stringify([doc.kind, s, doc.output.orientation, doc.output.format])) ^ Math.imul(seed + 1, 2654435761));
+  // La graine ignore les effets (dorure, lueur…) : les basculer ne rebat pas les ambiances et gabarits proposés (#182)
+  const s = doc.style, illus = doc.kind === 'illustration', rnd = prng(hash(JSON.stringify([doc.kind, {...s, effects: null}, doc.output.orientation, doc.output.format])) ^ Math.imul(seed + 1, 2654435761));
   const seen = new Set<string>([JSON.stringify(s)]);
   const out: {patch: StylePatch; parts: string[]; own: boolean}[] = [];
   const accept = (patch: StylePatch, parts: string[], own: boolean): boolean => {
