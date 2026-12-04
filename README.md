@@ -14,7 +14,7 @@ Atelier web de création d'affiches cartographiques souvenir : tracé minimalist
 - **Sûre, accessible, hors ligne** : politique de sécurité du contenu stricte, liens partagés validés, fenêtres et commandes accessibles au clavier ; installable, et utilisable sans réseau après une première visite (moteur Fichier).
 
 ## Utilisation
-Ouvrir la version publiée sur GitHub Pages, ou servir le dépôt localement. La version courante est publiée à l'adresse habituelle ; la version d'origine reste accessible sous `/classique/` (ses affiches y sont gardées), et chaque pull request est publiée sous `/pr-N/` (dossier technique, § 11.3).
+Ouvrir la version publiée sur GitHub Pages, ou servir le dépôt localement. La version courante est publiée à l'adresse habituelle ; la version d'origine reste accessible sous `/classique/` (ses affiches y sont gardées), et chaque pull request est publiée sous `/pr-N/` (dossier technique, « Publication et versions »).
 
 ```bash
 npm ci && npm run dev   # construit dist/ puis le sert : http://localhost:8000
