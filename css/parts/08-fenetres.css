@@ -62,3 +62,6 @@ dialog.cmdk{align-items:flex-start;padding:10vh 16px 16px}
   .cmdk-box{max-width:none;height:100%;border:0;border-radius:0}
   #cmdk-root{flex:1}
 }
+.cmdk-g{margin:8px 10px 2px;color:var(--mut);font-size:.75rem;letter-spacing:.04em;text-transform:uppercase}
+.cmdk-l mark{background:none;color:var(--acc);font-weight:700}
+.cmdk-more{margin:4px 16px 8px}

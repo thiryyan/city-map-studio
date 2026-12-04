@@ -282,6 +282,8 @@ bouton retour du téléphone ferment la recherche.
 
 ## 4. Étape 2 · Le lieu
 
+**Des réponses lisibles (#182).** La recherche ne montre d'abord que les **bonnes réponses** (au plus huit), regroupées en **Actions**, **Réglages** et **Choix** (ambiances, thèmes, gabarits…), l'étape affichée passant en premier. La partie qui correspond à ce que vous avez tapé est **en gras doré** ; chaque réponse indique son chemin (« L'allure › Plus de réglages › Effets ») et sa valeur actuelle. **Afficher les autres** déplie le reste (choix en surnombre, réponses plus lointaines, réglages **non disponibles ici**, avec leur raison). Tapez comme vous parlez : « plus gros » mène à la taille des textes, « doré » à la dorure, « fond » aux couleurs et papiers, « œ » s'écrit aussi « oe », les accents et les mots de liaison sont ignorés. Quand rien ne correspond, **Essayer avec « Décrire en mots »** y envoie votre phrase.
+
 ### 4.1. Rechercher une adresse ou une ville
 
 Saisissez une adresse, un monument ou une ville, puis touchez **Chercher**. La recherche part seulement à la
