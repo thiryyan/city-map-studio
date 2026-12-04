@@ -1,17 +1,17 @@
 # Inventaire de l'interface
 
-Liste de **chaque** commande de l'interface (`index.html`, `src/ui/`, `src/features/`), avec sa place dans le parcours en quatre étapes ; elle est issue de l'inventaire de la version 2.0.1, complété des fonctions ajoutées depuis (la section 10, produite par `npm run registre`, en est le recoupement automatique). Une case est cochée quand la commande existe dans la nouvelle interface (même libellé, même effet, accessible au pouce et au clavier). **Critère : 100 % cochées, ou retrait justifié et validé dans la PR.**
+Référence de **chaque** commande de l'interface (`index.html`, `src/ui/`, `src/features/`), avec sa place dans le parcours en quatre étapes et l'identifiant de son élément. Une commande de l'interface absente de cette liste est un oubli à corriger ; une commande listée absente de l'interface est une régression.
 
 Légende : **E** = essentiel (visible) · **P** = « Plus de réglages » (replié, mémorisé par appareil en `cms:more:<étape>`) · **H** = hors étapes (menu « À propos et dépannage », barre d'actions, aperçu, fenêtres).
 Étapes : 1 L'histoire · 2 Le lieu · 3 L'allure · 4 L'objet.
 
-Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver la commande dans `index.html` de la 2.0.1 ; la nouvelle interface n'en conserve aucun (ids et classes en kebab-case anglais, sélecteurs de test par rôle et par libellé).
+Les identifiants sont en kebab-case anglais ; les sélecteurs de test passent par le rôle et le libellé. Les sections 1 à 7 sont tenues à la main ; la section 8 est produite depuis le registre des réglages.
 
 ## 1. Coquille, aperçu et barre d'actions (H)
 
 - [x] Aperçu de l'affiche (canevas sous-jacent, carte, canevas de dessus) — `poster`, `cv-under`, `ml-map`, `vec-canvas`, `cv-over`
 - [x] Carte focalisable au clavier : flèches (Maj : plus loin), + / − pour zoomer, Entrée pour placer le repère — `vec-canvas`
-- [x] Verrou de lecture : toucher l'affiche ouvre la Modification (l’indice « Toucher pour modifier » a été retiré : le bouton Modifier suffit) — `shield`
+- [x] Verrou de lecture : toucher l'affiche ouvre la Modification — `shield`
 - [x] Bascule « Modifier le lieu 2 » (gabarit Deux lieux) sur l'affiche — `place-switch`
 - [x] Glisser les textes : zone du titre et zone des lignes du bas (souris, toucher, clavier : flèches, Maj, Origine, Échap) — `hit-title`, `hit-foot`
 - [x] Glisser, pincer et recadrer l'illustration sur l'aperçu — `illustration-hit`, `illustration-frame`
@@ -21,7 +21,7 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 - [x] Pastille d'état (Prêt, chargement, erreur) — `st-pill`
 - [x] Zoom avant — `btn-zoom-in`
 - [x] Zoom arrière — `btn-zoom-out`
-- [x] Modification : + et − zooment l'affiche entière (× 1,5 par cran, jusqu'à × 3) ; « Déplacer la vue » fait glisser l'affiche agrandie — `btn-pan`, `pan-layer` (tests/e2e/33-zoom-de-la-vue.spec.ts)
+- [x] Modification : + et − zooment l'affiche entière ; « Déplacer la vue » fait glisser l'affiche agrandie — `btn-pan`, `pan-layer`
 - [x] Centrer sur le repère — `btn-to-marker`
 - [x] Barre d'état : indication « Touchez la carte pour placer le repère » — `place-hint`
 - [x] Barre d'état : cadrage (« Glissez · pincez pour zoomer », effacée après quelques secondes) et badge de zoom — `frame-bar`, `zoom-badge`
@@ -37,7 +37,7 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 - [x] « Que déplacer ? » (mobile, mode Cadrer) : Carte, Repère, Illustration, Textes ; radiogroupe au clavier (flèches, Début, Fin) — `intent-bar`, `intent-seg`
 - [x] Panneau coulissant : poignée (peek / half / full ; flèches haut et bas) — `grab`
 - [x] Marque « City Map Studio » en tête de panneau — `brand`
-- [x] Barre des étapes (onglets ARIA, flèches, Début, Fin) : remplacée par les quatre étapes — `tabs`
+- [x] Barre des étapes (onglets ARIA, flèches, Début, Fin) — `tabs`
 - [x] Bandeau d'état avec action (hors ligne, moteur, erreur) — `banner`, `btn-banner`
 - [x] Bandeau « Nouvelle version disponible » : Mettre à jour, Plus tard — `upd-banner`, `btn-update`, `btn-upd-later`
 - [x] Proposition d'ambiance au premier lancement (non bloquante, fermable) : ambiances, Fermer — `wel-strip`, `wel-amb`, `wel-close`
@@ -62,7 +62,7 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 ### Essentiel (E)
 
 - [x] Type d'affiche : Carte, Illustration, Carte + illustration — `mode-seg` (étape 1) ; rappel `btn-kind-change` (étape 3)
-- [x] Histoires (une occasion : dédicace, noms d'exemple, ambiance ; #151) — `stories`, dans le groupe « Histoires » replié par défaut (`fold-stories`)
+- [x] Histoires (une occasion : dédicace, noms d'exemple, ambiance) — `stories`, dans le groupe « Histoires » replié par défaut (`fold-stories`)
 - [x] Groupe « Vos textes », replié par défaut — `fold-texts`
 - [x] Groupe « Réglages de l'allure » (ambiances, thème, gabarit, polices), replié par défaut — `fold-look-core`
 - [x] Titre (ville) : texte et case « Afficher » — `texts.title`, `show.title`
@@ -106,7 +106,7 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 
 ### Plus de réglages (P)
 
-- [x] Lieux multiples : liste, ajouter un lieu, retirer, renommer (jusqu'à trois) — `m-list`, `btn-add-place`, `places-hint`
+- [x] Lieux multiples : liste, ajouter un lieu, retirer, renommer — `m-list`, `btn-add-place`, `places-hint`
 - [x] Groupes de 1ᵉʳ niveau de l'étape Le lieu : Plusieurs lieux, Itinéraire, Ciel du jour J — `fold-places`, `fold-route`, `fold-sky`
 - [x] Groupes de 1ᵉʳ niveau de L'allure : Titre et sous-titre, Lignes du bas — `fold-title-pos`, `fold-foot-pos`
 - [x] Gabarit « Frise » : conseil sous « Plusieurs lieux », case « Numéroter » masquée — `frieze-hint`
@@ -203,7 +203,7 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 - [x] Fichier exporté : PNG / PDF — `file-seg`
 - [x] Exporter l'affiche HD (dimensions, DPI) — `btn-export`, `export-dims`, `export-dpi`
 - [x] Résultat de l'export : aperçu, informations, Télécharger, Partager, Masquer — `result`, `result-img`, `result-info`, `result-dl`, `result-share`, `result-close`
-- [x] Mes affiches : nom, Enregistrer, liste (ouvrir, renommer, copier, supprimer), liste vide, confirmation avant de remplacer une autre affiche, avertissement à l'approche de la limite de 40 — `save-form`, `save-name`, `saves-list`, `saves-empty`, `replace-ask`, `saves-limit`
+- [x] Mes affiches : nom, Enregistrer, liste (ouvrir, renommer, copier, supprimer), liste vide, confirmation avant de remplacer une autre affiche, avertissement à l'approche de la limite — `save-form`, `save-name`, `saves-list`, `saves-empty`, `replace-ask`, `saves-limit`
 
 ### Plus de réglages (P)
 
@@ -230,24 +230,9 @@ Les anciens identifiants (colonne « Ancien ») servent seulement à retrouver l
 - [x] Pourquoi tout n'est pas automatisé — `perf-limits`
 - [x] Crédits (OpenStreetMap ODbL, OpenFreeMap, OpenMapTiles, MapLibre GL, Nominatim, polices OFL) — `credit`
 
-## 8. Retraits proposés
+## 8. Registre des réglages
 
-Aucun. Toute commande retirée est inscrite ici avec sa justification, puis validée par le propriétaire dans la PR.
-
-## 9. Écarts de place assumés
-
-Les commandes existent toutes ; ces choix de **place** diffèrent du tableau initial de l'issue (#126) et sont validés :
-
-- Sections repliables, comme « Thème » (repliées par défaut, choix courant rappelé sur la ligne, état déplié mémorisé) : Gabarit et Typographie (étape 3), Style du repère (étape 2), Rendu, Relecture et Mes affiches (étape 4).
-- Type d'affiche (Carte, Illustration, Carte + illustration) : en tête de l'étape 1, avec rappel et « Changer » en tête de l'étape 3.
-- Format : les quatre formats et l'aperçu au mur sont visibles à l'étape 4, au lieu de « Plus de réglages ». Sous « Plus de réglages » : zone de sécurité, fichier de configuration, sauvegarde de toutes les affiches, illustrations dans les fichiers, partage par lien.
-- Illustration : retouches, filtre et qualité d'impression restent dans la section Illustration de l'étape 3 (essentiel).
-- Composition carte + illustration : à l'étape « Composition » de la section Illustration.
-- Onde sonore : dans « Son et souvenir » (étape 1), sous le code QR.
-
-## 10. Registre des réglages (Horizon 5, lot 1, #166)
-
-Depuis la 2.4.0, chaque réglage et chaque commande du panneau a une entrée dans le registre `src/content/settings.ts` (décision D8). La palette de commandes, les badges d'incompatibilité, l'inspecteur et l'ouverture d'office de « Plus de réglages » en sont déduits. Le tableau ci-dessous est **produit** depuis le registre par `npm run registre` : ne pas le modifier à la main. `tests/node/inventaire.test.ts` échoue s'il n'est pas à jour, et le parcours 24 (`tests/e2e/24-registre-des-reglages.spec.ts`) échoue si une entrée n'a pas d'élément dans le panneau ou si un champ `data-k` du panneau n'a pas d'entrée.
+Chaque réglage et chaque commande du panneau a une entrée dans le registre `src/content/settings.ts`. La palette de commandes, les badges d'incompatibilité, l'inspecteur et l'ouverture d'office de « Plus de réglages » en sont déduits. Le tableau ci-dessous est **produit** depuis le registre par `npm run registre` : ne pas le modifier à la main. `tests/node/registre.test.ts` échoue s'il n'est pas à jour, et le parcours 24 (`tests/e2e/24-registre-des-reglages.spec.ts`) échoue si une entrée n'a pas d'élément dans le panneau ou si un champ `data-k` du panneau n'a pas d'entrée.
 
 Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **champ** (texte), **commande**, **accès** (mène au contrôle du panneau). Contexte : `kind:` type d'affiche où le réglage a un objet, `layout:` gabarit.
 
