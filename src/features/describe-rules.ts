@@ -8,19 +8,25 @@ import * as v from 'valibot';
 import {AMBIANCES, COLOR_LABELS, FONT_LIST, LAYOUTS, MARKERS, TEXTURES, THEMES} from '../content/config.js';
 import {PosterDocSchema, type PosterDoc} from '../core/doc/schema.js';
 
-/** Types d'affiche où un réglage agit : `all` (les trois), `mapish` (carte, carte + illustration), `map` (carte seule : gabarit, marge) */
-export type Scope = 'all' | 'mapish' | 'map';
+/** Types d'affiche où un réglage agit : `all` (les trois), `mapish` (carte, carte + illustration), `map` (carte seule : gabarit, marge),
+ *  `illus` (illustration seule, carte + illustration), `mix` (carte + illustration seule), `illonly` (illustration seule) */
+export type Scope = 'all' | 'mapish' | 'map' | 'illus' | 'mix' | 'illonly';
+/** Familles facultatives (cases à cocher de « Décrire en mots », #182) : la règle n'est proposée à l'IA que si la case est cochée */
+export type Option = 'compo' | 'retouch' | 'text';
+export const OPTIONS: readonly Option[] = ['compo', 'retouch', 'text'];
 export interface Rule {
   path: string;
   /** Nom du réglage, au singulier et sans article (« police du titre ») */
   label: string;
   scope: Scope;
   /** Groupe d'affichage dans la liste « ce qui va changer » */
-  group: 'theme' | 'colors' | 'layout' | 'paper' | 'fonts' | 'marker' | 'trace' | 'effects' | 'ornaments' | 'layers' | 'text-size' | 'texts';
+  group: 'theme' | 'colors' | 'layout' | 'paper' | 'fonts' | 'marker' | 'trace' | 'effects' | 'ornaments' | 'layers' | 'text-size' | 'texts' | 'compo' | 'retouch' | 'textstyle';
+  /** Famille facultative : absente, le réglage est toujours proposé */
+  opt?: Option;
 }
 
 /** Ce que le schéma dit d'un réglage : liste de valeurs, booléen, nombre borné, couleur `#rrggbb` ou texte libre */
-export type Leaf = {t: 'pick'; options: readonly (string | number)[]} | {t: 'bool'} | {t: 'num'; min: number; max: number} | {t: 'hex'} | {t: 'text'};
+export type Leaf = {t: 'pick'; options: readonly (string | number)[]} | {t: 'bool'} | {t: 'num'; min: number; max: number} | {t: 'hex'} | {t: 'hexor'; extra: readonly string[]} | {t: 'text'};
 /** Longueur permise d'un texte proposé (celle du schéma : src/core/doc/schema.ts, `str`) */
 export const TEXT_MAX = 200;
 
@@ -32,7 +38,11 @@ const SCALE_LABELS: Record<string, string> = {title: 'taille du titre', subtitle
 const COORD_NAMES: Record<string, string> = {decimal: 'décimales', dms: 'degrés, minutes, secondes'};
 const WRAP_NAMES: Record<string, string> = {auto: 'automatique', 'one-line': 'une ligne', 'two-lines': 'deux lignes'};
 
-const rule = (path: string, label: string, scope: Scope, group: Rule['group']): Rule => ({path, label, scope, group});
+const rule = (path: string, label: string, scope: Scope, group: Rule['group'], opt?: Option): Rule => opt ? {path, label, scope, group, opt} : {path, label, scope, group};
+const IT = 'style.typography.illusText';
+/** Position, décors et modèle du pied : un bloc par type d'affiche (illustration seule, carte + illustration, carte) */
+const textBlock = (base: string, scope: Scope, pos: string): Rule[] => [rule(`${base}${pos}`, 'position du titre', scope, 'textstyle', 'text'), rule(`${base}.deco.title`, 'décor du titre', scope, 'textstyle', 'text'),
+  rule(`${base}.deco.foot`, 'décor du pied', scope, 'textstyle', 'text'), rule(`${base}.ftpl`, 'modèle du pied de page', scope, 'textstyle', 'text')];
 /** Les réglages que l'IA peut proposer, dans l'ordre où le prompt les présente */
 export const RULES: readonly Rule[] = [
   rule('style.theme', 'thème', 'mapish', 'theme'),
@@ -57,6 +67,14 @@ export const RULES: readonly Rule[] = [
   ...Object.keys(SCALE_LABELS).map(k => rule(`style.typography.textScale.${k}`, SCALE_LABELS[k], 'all', 'text-size')),
   rule('style.typography.coordFormat', 'format des coordonnées', 'all', 'text-size'),
   rule('style.typography.dedWrap', 'coupure de la dédicace', 'all', 'text-size'),
+  // Familles facultatives (#182) : composition, retouches de l'illustration, style des textes
+  ...['compo:composition', 'shape:forme de la carte', 'vshape:forme de la vignette', 'pos:position de la carte', 'split:part de l’illustration', 'size:taille de la forme', 'px:position horizontale',
+    'py:position verticale', 'cut:ligne de jonction', 'swap:carte et illustration échangées'].map(x => rule(`illustration.mix.${x.split(':')[0]}`, x.split(':')[1], 'mix', 'compo', 'compo')),
+  ...['zoom:zoom', 'bright:luminosité', 'contrast:contraste', 'satur:saturation', 'vintage:vieillissement', 'grain:grain', 'paper:papier jauni', 'flat:aplats'].map(x => rule(`illustration.${x.split(':')[0]}`, x.split(':')[1], 'illus', 'retouch', 'retouch')),
+  ...['style:style du titre', 'color:couleur des lettres', 'shadow:ombre', 'outline:contour', 'off:décalage de l’ombre'].map(x => rule(`${IT}.${x.split(':')[0]}`, x.split(':')[1], 'illus', 'textstyle', 'text')),
+  rule(`${IT}.plate.line`, 'trait des plaques', 'illus', 'textstyle', 'text'), rule(`${IT}.plate.fill`, 'fond des plaques', 'illus', 'textstyle', 'text'),
+  rule(`${IT}.plate.alpha`, 'opacité des plaques', 'illus', 'textstyle', 'text'), rule(`${IT}.plate.w`, 'épaisseur du trait des plaques', 'illus', 'textstyle', 'text'),
+  ...textBlock(IT, 'illonly', '.pos'), ...textBlock(`${IT}.mix`, 'mix', '.pos'), ...textBlock(`${IT}.map`, 'map', '.pos'),
   rule('texts.subtitle', 'sous-titre', 'all', 'texts'),
   rule('texts.dedication', 'dédicace', 'all', 'texts'),
 ];
@@ -67,9 +85,19 @@ export const AMBIANCE_LABEL = 'ambiance';
 const BY_PATH = new Map(RULES.map(r => [r.path, r]));
 export const ruleOf = (path: string): Rule | undefined => BY_PATH.get(path);
 /** Vrai si le réglage agit sur ce type d'affiche */
-export const appliesTo = (r: Pick<Rule, 'scope'>, kind: PosterDoc['kind']): boolean => r.scope === 'all' || (r.scope === 'mapish' ? kind !== 'illustration' : kind === 'map');
+export const appliesTo = (r: Pick<Rule, 'scope'>, kind: PosterDoc['kind']): boolean => {
+  switch (r.scope) {
+    case 'all': return true; case 'mapish': return kind !== 'illustration'; case 'map': return kind === 'map';
+    case 'illus': return kind !== 'map'; case 'mix': return kind === 'map-illustration'; default: return kind === 'illustration';
+  }
+};
+/** Familles cochées : les réglages facultatifs ne sont proposés que si leur case l'est */
+export type Chosen = Partial<Record<Option, boolean>>;
+export const offered = (r: Rule, kind: PosterDoc['kind'], chosen: Chosen = {}): boolean => appliesTo(r, kind) && (!r.opt || !!chosen[r.opt]);
 /** Chemins modifiables pour un type d'affiche, ambiance comprise (l'ambiance n'agit que sur les affiches qui ont une carte) */
 export const allowedPaths = (kind: PosterDoc['kind']): string[] => [...(kind === 'illustration' ? [] : [AMBIANCE_PATH]), ...RULES.filter(r => appliesTo(r, kind)).map(r => r.path)];
+/** Familles facultatives qui ont au moins un réglage pour ce type d'affiche */
+export const optionsFor = (kind: PosterDoc['kind']): Option[] => OPTIONS.filter(o => RULES.some(r => r.opt === o && appliesTo(r, kind)));
 
 // ---------- Lecture des sous-schémas Valibot ----------
 interface Node { type: string; wrapped?: Node; entries?: Record<string, Node>; options?: readonly (string | number)[]; pipe?: {type: string; requirement?: unknown}[] }
@@ -89,6 +117,10 @@ export function leafOf(path: string): Leaf | null {
   const act = (type: string) => n.pipe?.find(a => a.type === type)?.requirement;
   if (n.type === 'number') { const min = act('min_value'), max = act('max_value'); return typeof min === 'number' && typeof max === 'number' ? {t: 'num', min, max} : null; }
   if (n.type === 'string' && n.pipe?.some(a => a.type === 'regex')) return {t: 'hex'};
+  if (n.type === 'union') {   // « auto » ou « #rrggbb » (couleurs des textes)
+    const alts = (n as unknown as {options: {type: string; literal?: string; pipe?: {type: string}[]}[]}).options;
+    if (alts.every(o => o.type === 'literal' || (o.type === 'string' && o.pipe?.some(a => a.type === 'regex')))) return {t: 'hexor', extra: alts.filter(o => o.type === 'literal').map(o => o.literal as string)};
+  }
   return null;
 }
 /** Contrôle strict d'une valeur par le sous-schéma : jamais corrigée, jamais arrondie */
@@ -98,7 +130,18 @@ export const schemaAccepts = (path: string, value: unknown): boolean => {
 
 // ---------- Noms des valeurs ----------
 const pairs = (a: readonly (readonly [string, string, ...unknown[]] | readonly string[])[]): Record<string, string> => Object.fromEntries(a.map(x => [x[0], x[1]]));
+const POS_WORDS: Record<string, string> = {top: 'haut', middle: 'milieu', bottom: 'bas', left: 'gauche', center: 'centre', right: 'droite'};
+const POS_NAMES = Object.fromEntries(['top', 'middle', 'bottom'].flatMap(a => ['left', 'center', 'right'].map(b => [`${a}-${b}`, `${POS_WORDS[a]} ${POS_WORDS[b]}`])));
+const SHAPE_NAMES = {circle: 'rond', heart: 'cœur', arch: 'arche', square: 'carré', rect: 'rectangle'};
+const DECO_NAMES = {plain: 'simple', cartouche: 'cartouche', banner: 'bandeau', label: 'étiquette', capsule: 'capsule', rules: 'filets', arc: 'arc', seal: 'tampon', vertical: 'vertical'};
 const NAMES: Record<string, Record<string, string>> = {
+  'illustration.mix.compo': {medallion: 'médaillon', vignette: 'vignette', stacked: 'haut / bas', 'side-by-side': 'côte à côte (paysage seulement)', fade: 'fondu'},
+  'illustration.mix.shape': SHAPE_NAMES, 'illustration.mix.vshape': SHAPE_NAMES, 'illustration.mix.pos': {top: 'haut', middle: 'centre', bottom: 'bas'},
+  'illustration.mix.split': {half: 'moitié', 'two-thirds': 'deux tiers'}, 'illustration.vintage': {none: 'aucun', light: 'léger', strong: 'marqué'},
+  [`${IT}.style`]: {auto: 'automatique', vintage: 'vintage', font: 'police choisie'}, [`${IT}.plate.line`]: {solid: 'plein', double: 'double', dashed: 'tirets', dotted: 'pointillé', none: 'aucun'},
+  [`${IT}.pos`]: POS_NAMES, [`${IT}.mix.pos`]: POS_NAMES, [`${IT}.map.pos`]: {auto: 'automatique', ...POS_NAMES},
+  ...Object.fromEntries([IT, `${IT}.mix`, `${IT}.map`].flatMap(b => [[`${b}.deco.title`, DECO_NAMES], [`${b}.deco.foot`, {plain: 'simple', cartouche: 'cartouche', banner: 'bandeau', label: 'étiquette', rules: 'filets'}],
+    [`${b}.ftpl`, {classic: 'classique', stack: 'empilé', line: 'une ligne', souvenir: 'souvenir', notebook: 'carnet', columns: 'colonnes'}]])),
   'style.theme': Object.fromEntries(Object.entries(THEMES).map(([k, t]) => [k, t.name])),
   'style.layout': pairs(LAYOUTS), 'style.texture': pairs(TEXTURES), 'style.markerStyle': pairs(MARKERS),
   'style.typography.font': pairs(FONT_LIST), 'style.typography.fontTitle': {...pairs(FONT_LIST), '': 'comme la police'},

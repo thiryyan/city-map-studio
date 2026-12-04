@@ -7,7 +7,8 @@ import {describe, expect, test} from 'vitest';
 import {normDoc, type PosterDoc} from '../../src/core/doc/schema.js';
 import {PROMPT_MAX_BYTES, REQUEST_MAX, buildDescribePrompt, byteLength, cleanRequest} from '../../src/features/describe-prompt.js';
 import {MAX_PROPOSALS, MAX_RESPONSE, extractJson, parseDescribe} from '../../src/features/describe-parse.js';
-import {RULES, allowedPaths, appliesTo, leafOf, ruleOf, schemaAccepts} from '../../src/features/describe-rules.js';
+import {PosterDocSchema} from '../../src/core/doc/schema.js';
+import {OPTIONS, RULES, allowedPaths, appliesTo, leafOf, optionsFor, ruleOf, schemaAccepts} from '../../src/features/describe-rules.js';
 import {applyVariant} from '../../src/features/variants.js';
 import {D} from './support.js';
 
@@ -54,19 +55,52 @@ describe('liste blanche', () => {
 
 describe('le prompt', () => {
   const ask = 'plus chaleureuse, style années 50';
-  test('6 Ko au plus, pour chaque type d\'affiche, même avec la demande la plus longue', () => {
+  const ALL = {compo: true, retouch: true, text: true, subject: 'é'.repeat(300)};
+  test('10 Ko au plus, pour chaque type d\'affiche, même avec la demande la plus longue, toutes les familles et un sujet', () => {
     const long = 'é'.repeat(REQUEST_MAX + 200);
     for (const kind of ['map', 'illustration', 'map-illustration'] as const) {
       expect(byteLength(buildDescribePrompt(D({kind}), ask)), kind).toBeLessThanOrEqual(PROMPT_MAX_BYTES);
       expect(byteLength(buildDescribePrompt(D({kind}), long)), kind + ', demande longue').toBeLessThanOrEqual(PROMPT_MAX_BYTES);
+      expect(byteLength(buildDescribePrompt(D({kind, output: {orientation: 'landscape'}}), long, ALL)), kind + ', tout coché').toBeLessThanOrEqual(PROMPT_MAX_BYTES);
     }
+  });
+  test('familles facultatives : absentes tant que la case n\'est pas cochée, complètes une fois cochées ; le sujet n\'est écrit que s\'il est donné', () => {
+    const base = buildDescribePrompt(D({kind: 'map-illustration'}), ask);
+    expect(base).not.toContain('illustration.mix.compo'); expect(base).not.toContain('illustration.bright'); expect(base).not.toContain('illusText'); expect(base).not.toContain('SUJET');
+    for (const kind of ['map', 'illustration', 'map-illustration'] as const) {
+      const all = buildDescribePrompt(D({kind}), ask, ALL);
+      for (const r of RULES.filter(x => x.opt && appliesTo(x, kind))) expect(all, `${kind} : ${r.path}`).toContain(r.path + ' :');
+      for (const r of RULES.filter(x => x.opt && !appliesTo(x, kind))) expect(all, `${kind} : ${r.path} ne doit pas être proposé`).not.toContain(r.path + ' :');
+      expect(all).toContain('SUJET'); expect(all).toContain('é'.repeat(120)); expect(all).not.toContain('é'.repeat(121));
+    }
+    expect(buildDescribePrompt(D({kind: 'map-illustration'}), ask, {compo: true})).toContain('illustration.mix.swap');
+    expect(buildDescribePrompt(D({kind: 'map-illustration'}), ask, {compo: true})).not.toContain('side-by-side');   // en portrait
+    expect(buildDescribePrompt(D({kind: 'map-illustration', output: {orientation: 'landscape'}}), ask, {compo: true})).toContain('side-by-side');
+    expect(optionsFor('map')).toEqual(['text']); expect(optionsFor('illustration')).toEqual(['retouch', 'text']); expect(optionsFor('map-illustration')).toEqual([...OPTIONS]);
+  });
+  test('couverture : chaque réglage du schéma est dans la liste blanche, ou écarté ici avec sa raison', () => {
+    const EXCLUDED: Record<string, string> = {
+      schemaVersion: 'technique', kind: 'décision du 30/11 : pas le type d\'affiche', places: 'décision du 30/11 : pas les lieux, repères, itinéraire, ciel', 'texts.title': 'décision du 30/11', 'texts.names': 'décision du 30/11', 'texts.date': 'décision du 30/11',
+      'texts.label1': 'décision du 30/11', 'texts.label2': 'décision du 30/11', 'texts.coordsManual': 'coordonnées : un lieu', qr: 'contenu et code QR : jamais proposés', wave: 'onde sonore : contenu propre', output: 'format et fichier : hors style',
+      'style.ring': 'contour des formes : détail', 'style.attribution': 'mention des sources : obligatoire', 'style.friezeShift': 'état propre au gabarit Frise', 'style.friezeScale': 'état propre au gabarit Frise', 'style.friezeStyle': 'état propre au gabarit Frise',
+      'style.routeStyle': 'itinéraire : état propre', 'style.sky': 'état propre au gabarit Ciel', 'style.typography.show': 'ne masque aucun texte', 'style.typography.textScaleBy': 'mémoire interne par gabarit', 'style.typography.lineOrder': 'ordre des lignes : détail',
+      'style.typography.illusText.free': 'position libre en coordonnées', 'style.typography.illusText.ffree': 'position libre en coordonnées', 'style.typography.illusText.fpos': 'position du pied : détail', 'style.typography.illusText.plate.color': 'détail', 'style.typography.illusText.plate.gap': 'détail',
+      'style.typography.illusText.map.free': 'position libre', 'style.typography.illusText.map.ffree': 'position libre', 'style.typography.illusText.map.fpos': 'détail', 'style.typography.illusText.mix.free': 'position libre', 'style.typography.illusText.mix.ffree': 'position libre',
+      'style.typography.illusText.mix.fpos': 'détail', 'style.typography.illusText.mix.zone': 'zone des textes : détail', 'illustration.fit': 'cadrage : geste', 'illustration.ox': 'cadrage : geste', 'illustration.oy': 'cadrage : geste', 'illustration.upscale': 'qualité d\'export',
+      'illustration.img': 'l\'image', 'illustration.prompt': 'consigne du prompt d\'illustration'};
+    const un = (n: any): any => { while (n && (n.type === 'optional' || n.type === 'nullable') && n.wrapped) n = n.wrapped; return n; };
+    const leaves = (n: any, p: string, o: string[]) => { n = un(n); if (n?.type === 'object') for (const [k, c] of Object.entries(n.entries)) leaves(c, p ? `${p}.${k}` : k, o); else o.push(p); };
+    const all: string[] = []; leaves(PosterDocSchema, '', all);
+    const have = new Set(RULES.map(r => r.path)), left = all.filter(p => !have.has(p) && !Object.keys(EXCLUDED).some(e => p === e || p.startsWith(e + '.')));
+    expect(left, 'réglages ni dans la liste blanche ni écartés : ajoutez-les à RULES (src/features/describe-rules.ts) ou ici, avec la raison').toEqual([]);
+    for (const e of Object.keys(EXCLUDED)) expect(all.some(p => p === e || p.startsWith(e + '.')), `exclusion périmée : ${e}`).toBe(true);
   });
   test('contient la demande, le contrat de réponse et tout le vocabulaire permis du type d\'affiche', () => {
     for (const kind of ['map', 'illustration', 'map-illustration'] as const) {
       const p = buildDescribePrompt(D({kind}), ask);
       expect(p).toContain(`« ${ask} »`); expect(p).toContain('"proposals"'); expect(p).toContain('"changes"'); expect(p).toContain('"explanation"');
-      for (const r of RULES.filter(x => appliesTo(x, kind))) expect(p, `${kind} : ${r.path}`).toContain(r.path.split('.').pop()!);
-      for (const r of RULES.filter(x => !appliesTo(x, kind) && !/colors|effects|ornaments|layers|textScale|texts/.test(x.path))) expect(p, `${kind} : ${r.path} ne doit pas être proposé`).not.toContain(r.path + ' ');
+      for (const r of RULES.filter(x => appliesTo(x, kind) && !x.opt)) expect(p, `${kind} : ${r.path}`).toContain(r.path.split('.').pop()!);
+      for (const r of RULES.filter(x => !appliesTo(x, kind) && !x.opt && !/colors|effects|ornaments|layers|textScale|texts/.test(x.path))) expect(p, `${kind} : ${r.path} ne doit pas être proposé`).not.toContain(r.path + ' ');
     }
     expect(buildDescribePrompt(D(), ask)).toContain('style.theme (les couleurs suivent) : souvenir');
   });
@@ -224,5 +258,36 @@ describe('application', () => {
     expect(next).not.toEqual(d);
     expect(diff(d, next).every(p => p.startsWith('style.') || p === 'texts.dedication')).toBe(true);
     expect(applyVariant(d, {patch: {}})).toEqual(d);
+  });
+});
+
+describe('familles facultatives : lecture et adoption (#182)', () => {
+  const reply = (changes: Record<string, unknown>) => JSON.stringify({proposals: [{title: 'T', explanation: 'E', changes}]});
+  test('composition et retouches : appliquées en un correctif d\'illustration, bornes et valeurs contrôlées', () => {
+    const doc = D({kind: 'map-illustration'}), r = parseDescribe(reply({'illustration.mix.compo': 'vignette', 'illustration.mix.vshape': 'square', 'illustration.mix.size': 60, 'illustration.mix.px': 20, 'illustration.bright': 15, 'illustration.vintage': 'light', 'illustration.mix.cut': 99}), doc);
+    expect(r.ok).toBe(true); if (!r.ok) return;
+    const p = r.proposals[0];
+    expect(p.illus.mix).toMatchObject({compo: 'vignette', vshape: 'square', size: 60, px: 20}); expect(p.illus.bright).toBe(15); expect(p.illus.vintage).toBe('light');
+    expect(p.ignored.join(' ')).toContain('hors bornes'); expect(p.empty).toBe(false);
+    expect(p.lines.join(' ')).toContain('Composition'); expect(p.lines.join(' ')).toContain('Luminosité : 0 → 15'); expect(p.lines.join(' ')).toContain('selon la composition → 20');
+    const next = applyVariant(doc, {patch: p.patch, texts: p.texts, illus: p.illus});
+    expect(next.illustration.mix.compo).toBe('vignette'); expect(next.illustration.mix.cut).toBeNull(); expect(doc.illustration.mix.compo).toBe('medallion');
+    expect(normDoc(next)).toBeTruthy();
+  });
+  test('côte à côte demande le paysage ; composition sans effet hors Carte + illustration', () => {
+    expect(parseDescribe(reply({'illustration.mix.compo': 'side-by-side'}), D({kind: 'map-illustration'}))).toMatchObject({ok: true, proposals: [{empty: true}]});
+    const land = parseDescribe(reply({'illustration.mix.compo': 'side-by-side'}), D({kind: 'map-illustration', output: {orientation: 'landscape'}}));
+    expect(land.ok && land.proposals[0].illus.mix?.compo).toBe('side-by-side');
+    const m = parseDescribe(reply({'illustration.mix.compo': 'fade'}), D({kind: 'map'}));
+    expect(m.ok && m.proposals[0].empty).toBe(true);
+  });
+  test('style des textes : couleur « auto » ou #rrggbb, plaques, positions propres au type d\'affiche', () => {
+    const doc = D({kind: 'illustration'});
+    const r = parseDescribe(reply({'style.typography.illusText.color': '#FFAA00', 'style.typography.illusText.shadow': '', 'style.typography.illusText.plate.line': 'double', 'style.typography.illusText.pos': 'bottom-left',
+      'style.typography.illusText.mix.pos': 'top-left', 'style.typography.illusText.outline': 'rouge'}), doc);
+    expect(r.ok).toBe(true); if (!r.ok) return;
+    const t = r.proposals[0].patch.typography!.illusText;
+    expect(t.color).toBe('#FFAA00'); expect(t.shadow).toBe(''); expect(t.plate.line).toBe('double'); expect(t.pos).toBe('bottom-left'); expect(t.mix.pos).toBe(doc.style.typography.illusText.mix.pos);
+    expect(r.proposals[0].ignored).toHaveLength(2);   // position de Carte + illustration sans effet ici ; « rouge » n'est pas une couleur
   });
 });

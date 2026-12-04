@@ -5,10 +5,12 @@
 import {COLOR_LABELS, THEMES} from '../content/config.js';
 import type {PosterDoc} from '../core/doc/schema.js';
 import {getPath} from '../core/path.js';
-import {AMBIANCE_PATH, EFFECT_NAMES, LAYER_NAMES, ORNAMENT_NAMES, RULES, TEXT_MAX, appliesTo, leafOf, valueList, type Leaf} from './describe-rules.js';
+import {AMBIANCE_PATH, EFFECT_NAMES, LAYER_NAMES, ORNAMENT_NAMES, RULES, TEXT_MAX, appliesTo, leafOf, offered, valueList, type Chosen, type Leaf, type Rule} from './describe-rules.js';
 
 /** Taille maximale du prompt (octets UTF-8) et de la demande (caractères) */
-export const PROMPT_MAX_BYTES = 6 * 1024, REQUEST_MAX = 400;
+export const PROMPT_MAX_BYTES = 10 * 1024, REQUEST_MAX = 400, SUBJECT_MAX = 120;
+/** Ce que l'utilisateur ajoute à la demande : familles facultatives cochées et sujet (texte libre, seulement s'il l'écrit) */
+export interface DescribeOptions extends Chosen { subject?: string }
 const KIND_NAMES: Record<PosterDoc['kind'], string> = {map: 'carte', illustration: 'illustration seule', 'map-illustration': 'carte + illustration'};
 
 const fmt = (n: number) => String(n).replace('.', ',');
@@ -17,7 +19,7 @@ const list = (path: string) => valueList(path).map(([k, n]) => k === n.toLowerCa
 const rangeOf = (path: string) => { const l = leafOf(path) as Extract<Leaf, {t: 'num'}> | null; return l ? `${fmt(l.min)} à ${fmt(l.max)}` : ''; };
 
 /** Vocabulaire permis pour un type d'affiche : une ligne par famille de réglages */
-function vocabulary(kind: PosterDoc['kind']): string[] {
+function vocabulary(kind: PosterDoc['kind'], chosen: Chosen = {}, landscape = false): string[] {
   const has = (p: string) => RULES.some(r => r.path === p && appliesTo(r, kind));
   const L: string[] = [];
   if (kind !== 'illustration') L.push(`${AMBIANCE_PATH} (raccourci : thème, polices, repère, papier, effets) : ${list(AMBIANCE_PATH)}`);
@@ -36,15 +38,42 @@ function vocabulary(kind: PosterDoc['kind']): string[] {
   L.push(`style.typography.textScaleAll : ${rangeOf('style.typography.textScaleAll')} (% de tous les textes)`,
     `style.typography.textScale.<title|subtitle|dedication|coords|names|date> : ${rangeOf('style.typography.textScale.title')} (%)`,
     `texts.subtitle, texts.dedication : texte de ${TEXT_MAX} caractères au plus, seulement si la demande en donne ou en réclame un`);
+  L.push(...optional(kind, chosen, landscape));
   return L;
+}
+
+/** Précisions de lecture des réglages facultatifs */
+const HINT: Record<string, string> = {
+  'illustration.mix.shape': 'médaillon', 'illustration.mix.vshape': 'vignette', 'illustration.mix.pos': 'hauteur du médaillon', 'illustration.mix.split': 'haut / bas',
+  'illustration.mix.size': '% de la taille de la forme', 'illustration.mix.px': '0 = à gauche, 100 = à droite ; médaillon et vignette', 'illustration.mix.py': '0 = en haut, 100 = en bas ; médaillon et vignette',
+  'illustration.mix.cut': '% de l\'affiche ; haut / bas, côte à côte, fondu', 'illustration.mix.swap': 'la carte devient le fond, l\'illustration entre dans la forme',
+  'illustration.zoom': '%', 'illustration.bright': '0 = inchangé', 'illustration.contrast': '0 = inchangé', 'illustration.satur': '0 = inchangé',
+  'style.typography.illusText.color': '"auto" = lettres choisies par l\'application', 'style.typography.illusText.shadow': '"auto", "" = aucune', 'style.typography.illusText.outline': '"" = aucun',
+  'style.typography.illusText.plate.fill': '"auto" = couleur du papier', 'style.typography.illusText.off': 'décalage en points'};
+/** Une ligne par réglage facultatif coché : « chemin : valeurs   (nom ; précision) » */
+function optional(kind: PosterDoc['kind'], chosen: Chosen, landscape: boolean): string[] {
+  const out: string[] = [];
+  const values = (r: Rule): string => {
+    const l = leafOf(r.path); if (!l) return '';
+    if (l.t === 'pick') return list(r.path).split(' | ').filter(x => landscape || !x.startsWith('side-by-side')).join(' | ');
+    if (l.t === 'bool') return 'true | false';
+    if (l.t === 'num') return rangeOf(r.path);
+    if (l.t === 'hexor') return `"#rrggbb"${l.extra.map(x => ` | "${x}"`).join('')}`;
+    return '"#rrggbb"';
+  };
+  for (const r of RULES) if (r.opt && offered(r, kind, chosen)) {
+    const h = HINT[r.path], more = r.path.includes('illusText.') && /\.(pos|ftpl|deco\.)/.test(r.path) ? r.label : '';
+    out.push(`${r.path} : ${values(r)}${r.opt === 'compo' || h || more ? `   (${[r.opt === 'compo' && !h ? r.label : '', h, more].filter(Boolean).join(' ; ')})` : ''}`);
+  }
+  return out;
 }
 
 /** État utile de l'affiche : valeurs actuelles des réglages permis, aux mêmes chemins que la réponse (le style seul). Les couleurs ne sont citées
  *  que si elles s'écartent du thème, les tailles de ligne que si elles s'écartent de 100 % : le thème et les valeurs par défaut disent le reste. */
-function state(doc: PosterDoc): Record<string, unknown> {
+function state(doc: PosterDoc, chosen: Chosen = {}): Record<string, unknown> {
   const o: Record<string, unknown> = {type: KIND_NAMES[doc.kind]}, theme = THEMES[doc.style.theme]?.c as unknown as Record<string, string> | undefined;
   for (const r of RULES) {
-    if (!appliesTo(r, doc.kind) || r.path.startsWith('texts.')) continue;
+    if (!offered(r, doc.kind, chosen) || r.path.startsWith('texts.')) continue;
     const val = getPath(doc, r.path);
     if (r.group === 'colors' && theme && theme[r.path.split('.').pop()!] === val) continue;
     if (r.path.includes('textScale.') && val === 100) continue;
@@ -55,25 +84,29 @@ function state(doc: PosterDoc): Record<string, unknown> {
 
 /** La demande nettoyée : espaces repliés, guillemets droits, REQUEST_MAX caractères au plus */
 export const cleanRequest = (s: string): string => s.replace(/\s+/g, ' ').trim().slice(0, REQUEST_MAX);
+/** Le sujet nettoyé (facultatif) : une ligne, SUBJECT_MAX caractères au plus */
+export const cleanSubject = (s: string | undefined): string => (s ?? '').replace(/\s+/g, ' ').trim().slice(0, SUBJECT_MAX);
 
 /** Prompt complet pour la demande `request` (vide : le prompt est vide) */
-export function buildDescribePrompt(doc: PosterDoc, request: string): string {
-  const ask = cleanRequest(request); if (!ask) return '';
+export function buildDescribePrompt(doc: PosterDoc, request: string, opts: DescribeOptions = {}): string {
+  const ask = cleanRequest(request), subject = cleanSubject(opts.subject); if (!ask) return '';
   const first = doc.kind !== 'illustration' ? 'style.theme' : 'style.texture', second = doc.kind !== 'illustration' ? 'style.effects.glow' : 'style.effects.foil';
   return [
     "Tu es directeur artistique pour une application d'affiches cartographiques « souvenir ». Retouche le STYLE de l'affiche pour qu'elle réponde à la demande.",
     '',
     `DEMANDE : « ${ask} »`,
+    ...(subject ? [`SUJET DE L'AFFICHE (donné par l'utilisateur ; sert à choisir l'allure, ne le recopie pas dans les textes) : « ${subject} »`] : []),
     '',
     `AFFICHE ACTUELLE (${doc.output.format}, ${doc.output.orientation === 'landscape' ? 'paysage' : 'portrait'}) : valeurs actuelles (couleurs du thème, et tailles à 100 %, non répétées)`,
-    JSON.stringify(state(doc)),
+    JSON.stringify(state(doc, opts)),
     '',
     'VOCABULAIRE PERMIS (écris la clé, pas le nom entre parenthèses ; rien d\'autre n\'est accepté) :',
-    ...vocabulary(doc.kind),
+    ...vocabulary(doc.kind, opts, doc.output.orientation === 'landscape'),
     '',
     'RÈGLES',
     '- Propose de 1 à 3 variantes réellement différentes ; chacune ne change que ce qu\'il faut (quelques réglages, pas tous).',
     '- Écris les changements sous « changes » : chemin pointé → valeur, exactement comme ci-dessus ; booléens et nombres sans guillemets.',
+    ...(opts.compo || opts.retouch || opts.text ? ['- Les réglages de composition, de retouche et de style des textes ne sont modifiés que s\'ils aident la demande ; les nombres respectent leurs bornes.'] : []),
     '- Ne change ni le lieu, ni le titre, ni les noms, ni la date ; garde tous les textes tels quels, sauf si la demande en réclame de nouveaux.',
     '- Pas de commentaire dans le JSON. Un chemin ou une valeur hors vocabulaire est ignoré(e) par l\'application.',
     '- « explanation » : une ou deux phrases, dans la langue de la demande (français ou anglais).',

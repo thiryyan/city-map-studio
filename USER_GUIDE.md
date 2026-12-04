@@ -704,6 +704,12 @@ artificielle reste **la vôtre** : l'application rédige la demande, vous la lui
 rapportez sa réponse.
 
 1. **Votre demande** : écrivez l'allure voulue (« plus chaleureuse, style années 50 », 400 caractères au plus).
+   **Sujet de l'affiche** (facultatif, 120 caractères) : « mariage à Blois, été » aide l'IA à choisir l'allure ; il n'est
+   transmis que si vous l'écrivez. **L'IA peut aussi régler** : trois cases, décochées au départ, élargissent ce que l'IA a
+   le droit de proposer : **Composition** (affiche Carte + illustration : composition, forme, taille, position, jonction,
+   échange carte et illustration), **Retouches de l'illustration** (zoom, luminosité, contraste, saturation, vieillissement,
+   grain, papier jauni, aplats) et **Style des textes** (lettres, ombre, contour, plaques, décors et position du titre,
+   modèle du pied de page). Une case cochée allonge le prompt (10 Ko au plus) ; ce que vous ne cochez pas reste intact.
 2. **Copier le prompt**, puis collez-le dans votre IA. Le prompt contient votre demande, les réglages de **style** actuels
    et la liste de ce que l'IA a le droit de proposer (thèmes, polices, gabarits, papiers, effets, repères, ambiances,
    couleurs). Ni le lieu, ni le titre, ni les noms, ni la date, ni la dédicace n'y figurent. « Voir le prompt » l'affiche.

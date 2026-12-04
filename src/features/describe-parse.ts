@@ -12,7 +12,7 @@ import type {PosterDoc} from '../core/doc/schema.js';
 import {contrast} from '../core/color.js';
 import {getPath, setPath} from '../core/path.js';
 import {layoutName, needsFrieze, needsPlace2, needsSky} from '../content/layouts/index.js';
-import {ambiancePatch, type StylePatch, type TextPatch} from './variants.js';
+import {ambiancePatch, type IllusPatch, type StylePatch, type TextPatch} from './variants.js';
 import {AMBIANCE_LABEL, AMBIANCE_PATH, EFFECT_NAMES, LAYER_NAMES, ORNAMENT_NAMES, RULES, TEXT_MAX, appliesTo, leafOf, ruleOf, schemaAccepts, valueName, type Rule} from './describe-rules.js';
 
 export const MAX_RESPONSE = 20 * 1024, MAX_PROPOSALS = 3;
@@ -32,6 +32,8 @@ export interface Proposal {
   notes: string[];
   patch: StylePatch;
   texts: TextPatch;
+  /** Composition et retouches de l'illustration changées (famille facultative, #182) */
+  illus: IllusPatch;
   /** Vrai si rien n'est appliqué (tout est refusé, ou déjà ainsi) : la proposition n'est pas adoptable */
   empty: boolean;
 }
@@ -112,8 +114,10 @@ function check(rule: Rule, value: unknown, doc: PosterDoc): Verdict {
     if (typeof value !== 'number' || !Number.isFinite(value)) return bad(`${name} : un nombre était attendu (reçu « ${short(value)} »), ignoré`);
     return value < leaf.min || value > leaf.max ? bad(`${name} : ${String(value).replace('.', ',')} hors bornes (${String(leaf.min).replace('.', ',')} à ${String(leaf.max).replace('.', ',')}), ignoré`) : ok(rule, value);
   }
+  if (leaf.t === 'hexor') return typeof value === 'string' && (leaf.extra.includes(value) || /^#[0-9A-Fa-f]{6}$/.test(value)) ? ok(rule, value) : bad(`${name} : « ${short(value)} » n'est ni une couleur #rrggbb ni une valeur permise, ignoré`);
   if (leaf.t === 'hex') return typeof value === 'string' && /^#[0-9A-Fa-f]{6}$/.test(value) ? ok(rule, value) : bad(`${name} : « ${short(value)} » n'est pas une couleur #rrggbb, ignoré`);
   if (!leaf.options.includes(value as string)) return bad(`${name} « ${short(value)} » : valeur inconnue, ignorée`);
+  if (rule.path === 'illustration.mix.compo' && value === 'side-by-side' && doc.output.orientation !== 'landscape') return bad('composition « côte à côte » : demande une affiche en paysage, ignorée');
   if (rule.path === 'style.layout' && typeof value === 'string' && (needsPlace2(value) || needsSky(value) || needsFrieze(value)))
     return bad(`gabarit « ${layoutName(value)} » : demande un état propre (deuxième lieu, ciel ou lieux de la frise), jamais proposé, ignoré`);
   return ok(rule, value);
@@ -123,10 +127,10 @@ const ok = (rule: Rule, value: unknown): Verdict => schemaAccepts(rule.path, val
 
 // ---------- 4. Application et rapport ----------
 const GROUP_LABEL: Record<Rule['group'], string> = {theme: 'Thème', colors: 'Couleurs', layout: 'Gabarit', paper: 'Papier', fonts: 'Polices', marker: 'Repère', trace: 'Tracé',
-  effects: 'Effets', ornaments: 'Ornements', layers: 'Calques', 'text-size': 'Textes', texts: 'Textes'};
+  effects: 'Effets', ornaments: 'Ornements', layers: 'Calques', 'text-size': 'Textes', texts: 'Textes', compo: 'Composition', retouch: 'Retouches', textstyle: 'Style des textes'};
 const COLOR_NAMES = Object.fromEntries(RULES.filter(r => r.group === 'colors').map(r => [r.path, r.label]));
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
-const num = (n: unknown) => typeof n === 'number' ? String(Math.round(n * 100) / 100).replace('.', ',') : String(n);
+const num = (n: unknown) => typeof n === 'number' ? String(Math.round(n * 100) / 100).replace('.', ',') : n == null ? 'selon la composition' : String(n);
 const yesNo = (b: unknown) => b ? 'oui' : 'non';
 
 /** « Ce qui va changer » : les différences entre le document et le résultat, regroupées par famille de réglages */
@@ -147,7 +151,7 @@ function describeDiff(before: PosterDoc, after: PosterDoc): string[] {
     } else if (g === 'effects' || g === 'ornaments' || g === 'layers') {
       const names = g === 'effects' ? EFFECT_NAMES : g === 'ornaments' ? ORNAMENT_NAMES : LAYER_NAMES;
       lines.push(`${GROUP_LABEL[g]} : ${rs.map(r => `${getPath(after, r.path) ? '+' : '−'} ${names[r.path.split('.').pop()!]}`).join(', ')}`);
-    } else if (g === 'fonts' || g === 'paper' || g === 'marker' || g === 'trace' || g === 'layout' || g === 'text-size' || g === 'texts') for (const r of rs) lines.push(pair(r));
+    } else if (g === 'fonts' || g === 'paper' || g === 'marker' || g === 'trace' || g === 'layout' || g === 'text-size' || g === 'texts' || g === 'compo' || g === 'retouch' || g === 'textstyle') for (const r of rs) lines.push(pair(r));
   }
   return lines;
 }
@@ -188,12 +192,14 @@ function resolve(doc: PosterDoc, raw: unknown, index: number): Proposal {
   // Correctif de style : sous-objets complets (comme une Variante), seulement ce qui change
   const patch: StylePatch = {}, style = next.style as Record<string, unknown>;
   for (const k of Object.keys(style)) if (JSON.stringify(style[k]) !== JSON.stringify((doc.style as Record<string, unknown>)[k])) (patch as Record<string, unknown>)[k] = clone(style[k]);
+  const illus: IllusPatch = {}, I0 = doc.illustration as Record<string, unknown>, I1 = next.illustration as Record<string, unknown>;
+  for (const k of ['zoom', 'bright', 'contrast', 'satur', 'vintage', 'grain', 'paper', 'flat', 'mix']) if (JSON.stringify(I1[k]) !== JSON.stringify(I0[k])) (illus as Record<string, unknown>)[k] = clone(I1[k]);
   const diffTexts: TextPatch = {};
   for (const k of Object.keys(texts) as (keyof TextPatch)[]) if (texts[k] !== doc.texts[k]) diffTexts[k] = texts[k];
   const lines = describeDiff(doc, next);
   if (ambOk) lines.unshift(`Ambiance : « ${valueName(AMBIANCE_PATH, amb)} »`);
-  return {index, title: clip(body.title, 60) || `Proposition ${index}`, explanation: clip(body.explanation, 400), lines, ignored, notes, patch, texts: diffTexts,
-    empty: !Object.keys(patch).length && !Object.keys(diffTexts).length};
+  return {index, title: clip(body.title, 60) || `Proposition ${index}`, explanation: clip(body.explanation, 400), lines, ignored, notes, patch, texts: diffTexts, illus,
+    empty: !Object.keys(patch).length && !Object.keys(diffTexts).length && !Object.keys(illus).length};
 }
 
 /** Lit la réponse de l'IA pour l'affiche `doc` : jusqu'à trois propositions résolues, ou l'erreur à montrer */

@@ -32,8 +32,16 @@ test('Décrire en mots : prompt, réponse collée, aperçu, adoption annulable, 
   await page.locator('#describe-prompt-box > summary').click();
   const prompt = await page.locator('#describe-prompt-out').inputValue();
   expect(prompt).toContain('plus chaleureuse, style années 50'); expect(prompt).toContain('"proposals"'); expect(prompt).toContain('style.theme');
-  expect(new TextEncoder().encode(prompt).length).toBeLessThanOrEqual(6 * 1024);
+  expect(new TextEncoder().encode(prompt).length).toBeLessThanOrEqual(10 * 1024);
   expect(prompt).not.toContain('Blois'); expect(prompt).not.toContain('Là où tout a commencé');
+  // Familles facultatives (#182) : rien de coché au départ ; le sujet n'est écrit que s'il est saisi
+  expect(prompt).not.toContain('illusText'); expect(prompt).not.toContain('SUJET');
+  await expect(page.locator('#describe-opt-text')).not.toBeChecked();
+  await page.locator('#describe-opt-text').check(); await page.locator('#describe-subject').fill('mariage en été');
+  await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).toContain('style.typography.illusText.map.pos');
+  expect(await page.locator('#describe-prompt-out').inputValue()).toContain('« mariage en été »');
+  await page.locator('#describe-opt-text').uncheck(); await page.locator('#describe-subject').fill('');
+  await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).not.toContain('illusText');
 
   // Une réponse tronquée : message clair, aucune proposition, document intact
   const doc0 = await doc(page);
@@ -89,4 +97,23 @@ test('Décrire en mots : prompt, réponse collée, aperçu, adoption annulable, 
   await expect(page.locator('#describe-none')).toBeVisible();
 
   expect(external.length, 'aucun service tiers contacté').toBe(hosts0);
+});
+
+test('Décrire en mots : composition et retouches cochées, proposition adoptée puis annulée (#182)', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
+  await page.getByRole('group', {name: "Type d'affiche"}).getByRole('button', {name: 'Carte + illus.', exact: true}).click();
+  await tab(page, 'look', {folded: true});
+  await page.locator('#insp-tb-describe').click();
+  await page.locator('#describe-request').fill('une vignette discrète, image plus douce');
+  await expect(page.locator('#describe-opts input')).toHaveCount(3);
+  await page.locator('#describe-opt-compo').check(); await page.locator('#describe-opt-retouch').check();
+  await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).toContain('illustration.mix.vshape');
+  const doc0 = await doc(page);
+  await paste(page, JSON.stringify({proposals: [{title: 'Vignette douce', explanation: 'x', changes: {'illustration.mix.compo': 'vignette', 'illustration.mix.vshape': 'circle', 'illustration.mix.size': 70, 'illustration.satur': -20}}]}));
+  await expect(page.locator('#describe-prop-1')).toContainText('vignette');
+  await page.locator('#btn-describe-adopt-1').click();
+  await expect.poll(() => page.evaluate(() => { const i = (window as any).__cms.doc.illustration; return [i.mix.compo, i.mix.vshape, i.mix.size, i.satur]; })).toEqual(['vignette', 'circle', 70, -20]);
+  await page.evaluate(() => (window as any).__cms.undo?.());
+  await expect.poll(() => doc(page)).toBe(doc0);
+  expect(pageErrors).toEqual([]);
 });
