@@ -8,7 +8,7 @@ import {COMPOSITION_IDS} from './compositions/index.js';
 export const KINDS = ['map', 'illustration', 'map-illustration'] as const;
 /** Carte + illustration : compositions, forme et position du médaillon, partage haut/bas */
 export const COMPOSITIONS = COMPOSITION_IDS;
-export const SHAPES = ['circle', 'heart', 'arch'] as const;
+export const SHAPES = ['circle', 'heart', 'arch', 'square', 'rect'] as const;
 export const MIX_POSITIONS = ['top', 'middle', 'bottom'] as const;
 export const SPLITS = ['half', 'two-thirds'] as const;
 /** Positions du bloc de titre : ligne (haut, milieu, bas) × colonne (gauche, centre, droite) */

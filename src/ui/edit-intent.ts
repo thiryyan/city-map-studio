@@ -74,7 +74,7 @@ const editIntent = (() => {
   function areaAt(x: number,y: number){
     const P=$('poster').getBoundingClientRect(), G=ui.geomCss, px=x-P.left, py=y-P.top;
     const inR=(r?: {x: number; y: number; w: number; h: number})=>!!r && r.w>0 && px>=r.x && px<=r.x+r.w && py>=r.y && py<=r.y+r.h;
-    return doc.kind==='illustration' ? 'illus' : doc.kind==='map-illustration' && illusReady() && inR(G?.illus) && !inR(G?.map) ? 'illus' : 'map';
+    return doc.kind==='illustration' ? 'illus' : doc.kind==='map-illustration' && illusReady() && inR(G?.illus) && (!inR(G?.map) || (!!doc.illustration.mix.swap && (doc.illustration.mix.compo==='medallion' || doc.illustration.mix.compo==='fade'))) ? 'illus' : 'map';
   }
   /** Ouvre la Modification depuis un point de l'affiche (coordonnées écran) : la zone touchée donne le choix de départ */
   function enterAt(x: number,y: number){

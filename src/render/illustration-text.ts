@@ -142,7 +142,7 @@ export const footRC=(T: Pick<PosBag,'free'|'pos'|'ffree'|'fpos'>): RowCol=>T.ffr
 export const zoneOf=(k: string,s=doc): string=>s.kind==='map-illustration' ? ((s.style.typography.illusText.mix.zone as Record<string, string>)?.[k]||'illustration') : 'illustration';
 /** Forme de carte autour de laquelle le titre peut se courber (Arc) : cercle ou arche, sinon null */
 export function arcShape(s=doc){
-  if(s.kind==='map-illustration') return s.illustration.mix.compo==='medallion' && ['circle','arch'].includes(s.illustration.mix.shape) ? s.illustration.mix.shape : null;
+  if(s.kind==='map-illustration') return s.illustration.mix.compo==='medallion' && !s.illustration.mix.swap && ['circle','arch'].includes(s.illustration.mix.shape) ? s.illustration.mix.shape : null;
   if(s.kind==='map') return traitsOf(s.style.layout).arc||null;
   return null;
 }

@@ -214,7 +214,7 @@ export async function pasteImage(){
 }
 /** Composition (Carte + illustration) : côte à côte impose le paysage ; une autre composition rend l'orientation d'avant (#77) */
 let coteFrom: string | null=null;
-export function setMix(f: string,v: string){ update(()=>{ const was=doc.illustration.mix.compo; update(_s=>{ (_s.illustration.mix as Record<string, string>)[f]=v; });
+export function setMix(f: string,v: string|number|boolean|null){ update(()=>{ const was=doc.illustration.mix.compo; update(_s=>{ const m=_s.illustration.mix as unknown as Record<string, unknown>; m[f]=v; if(f==='pos'){ m.px=null; m.py=null; } else if(f==='split'){ m.cut=null; } });
   if(f==='compo' && v==='side-by-side' && doc.output.orientation!=='landscape'){ coteFrom=doc.output.orientation; setOrient('landscape'); toast('Côte à côte : affiche passée en paysage'); }
   else if(f==='compo' && was==='side-by-side' && v!=='side-by-side' && coteFrom && doc.output.orientation==='landscape'){ setOrient(coteFrom); toast('Affiche revenue en portrait'); }
   if(f==='compo' && v!=='side-by-side') coteFrom=null;

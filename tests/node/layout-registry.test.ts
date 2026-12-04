@@ -68,10 +68,10 @@ describe('registre des compositions', () => {
   });
   test.each(COMPOSITION_DEFS.map(c => [c.id, c] as const))('%s : expressions valides, résultats finis à toutes les tailles et tous les réglages', (_id, def) => {
     for (const e of expressions(def.zones)) expect(() => compile(e), e).not.toThrow();
-    for (const [W, H] of SIZES) for (const shape of ['circle', 'heart', 'arch']) for (const pos of ['top', 'middle', 'bottom']) for (const split of ['half', 'two-thirds']) {
-      const U = Math.min(W, H), out = solve(def, {W, H, U, m: U * 0.065, land: W > H, params: {shape, pos, split}});
+    for (const [W, H] of SIZES) for (const shape of ['circle', 'heart', 'arch', 'square', 'rect']) for (const pos of ['top', 'middle', 'bottom']) for (const split of ['half', 'two-thirds']) for (const [sz, px, py, cut] of [[1, -1, -1, -1], [0.2, 0, 0, 15], [1.5, 100, 100, 85], [1, 50, 50, 50]]) {
+      const U = Math.min(W, H), out = solve(def, {W, H, U, m: U * 0.065, land: W > H, params: {shape, vshape: shape, pos, split, sz, px, py, cut, swap: 0}});
       expect(out.illus && out.map && out.textArea).toBeTruthy();
-      for (const [path, v] of nums(out)) expect(Number.isFinite(v), `${def.id} ${W}×${H} ${shape} ${pos} ${split} : ${path}`).toBe(true);
+      for (const [path, v] of nums(out)) expect(Number.isFinite(v), `${def.id} ${W}×${H} ${shape} ${pos} ${split} ${sz}/${px}/${py}/${cut} : ${path}`).toBe(true);
     }
   });
 });

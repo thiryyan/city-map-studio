@@ -800,6 +800,13 @@ figure à l'identique sur l'aperçu et sur l'export.
 métallique tiré de leur propre couleur (l'or devient feuille d'or, le blanc argent, le terracotta cuivre). À
 l'impression, c'est une illusion de dorure.
 
+**Composition (Carte + illustration)** : à l'étape **L'allure › Composition**, selon la composition choisie :
+
+* **Forme** (Médaillon : de la carte ; Vignette : de l'illustration) : Rond, Cœur, Arche, **Carré**, **Rectangle**.
+* **Taille** de la forme : 20 à 150 %. **Position horizontale** et **verticale** : 0 à 100 %, libres ; choisir Haut / Centre / Bas rend la main à la composition. **Remettre taille et position** revient aux valeurs de la composition.
+* **Ligne de jonction** (Haut / bas, Côte à côte, Fondu) : déplace la limite entre l'illustration et la carte, de 15 à 85 %.
+* **Échanger carte et illustration** : Médaillon, la carte devient le fond et l'illustration entre dans la forme ; Vignette, l'illustration devient le fond encadré et la carte entre dans la petite forme ; Haut / bas et Côte à côte, les deux zones permutent ; Fondu, la carte couvre l'affiche et l'illustration émerge du bas. Le titre courbé (Arc) n'est pas proposé tant que les rôles sont échangés.
+
 ### 7.5. Plus de réglages
 
 **Gabarit**

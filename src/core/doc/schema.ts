@@ -128,7 +128,17 @@ const illustration = obj({
   prompt: obj({
     hints: v.optional(v.pipe(v.array(v.string()), v.transform(a => [...new Set(a.map(x => x.replace(/\s+/g, ' ').trim().slice(0, 80)).filter(Boolean))].slice(0, E.PISTES_MAX))), []),
     moment: pick(E.MOMENTS.map(m => m[0]), 'any'), season: pick(E.SEASONS.map(m => m[0]), 'any'), palette: pick(E.PALETTES, 'ai'), lang: pick(E.LANGS, 'fr')}),
-  mix: obj({compo: pick(E.COMPOSITIONS, 'medallion'), shape: pick(E.SHAPES, 'circle'), pos: pick(E.MIX_POSITIONS, 'bottom'), split: pick(E.SPLITS, 'half')}),
+  mix: obj({compo: pick(E.COMPOSITIONS, 'medallion'), shape: pick(E.SHAPES, 'circle'), pos: pick(E.MIX_POSITIONS, 'bottom'), split: pick(E.SPLITS, 'half'),
+    /** Forme de l'illustration dans la vignette (#182) */
+    vshape: pick(E.SHAPES, 'arch'),
+    /** Taille de la forme, en % de sa taille d'origine (#182) */
+    size: num(100, 20, 150),
+    /** Position libre de la forme, 0 à 100 (course disponible) ; null : celle de la composition (#182) */
+    px: v.optional(v.nullable(num(50, 0, 100)), null), py: v.optional(v.nullable(num(50, 0, 100)), null),
+    /** Ligne de jonction des compositions à deux zones (empilé, côte à côte, fondu), en % de l'affiche ; null : celle de la composition (#182) */
+    cut: v.optional(v.nullable(num(50, 15, 85)), null),
+    /** Les deux images échangent leur rôle : la carte devient le fond, l'illustration entre dans la forme (#182) */
+    swap: bool(false)}),
 });
 
 // ---------- code QR (#141) : propre à chaque affiche (Séries : « Appliquer à toute la Série ») ----------

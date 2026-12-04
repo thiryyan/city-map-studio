@@ -31,9 +31,11 @@ export const FADE_STOP=0.45;
 /** Carte + illustration (drawPoster) : médaillon (carte dans une forme sur l'illustration) ou vignette (illustration sur la carte) */
 export function drawMix(ctx: Ctx, W: number, H: number, pass: string, g: Geom, mapFn?: (ctx: Ctx, rect: Rect, view: MapView, i: number)=>void){
   const c=doc.style.colors, U=g.U, T=textStyle(), med=g.mix==='medallion', r=g.map;
+  // Échange des rôles (#182) : médaillon et fondu dessinent l'illustration au-dessus de la carte, dans la passe « over »
+  const sw=g.swap, late=sw && (med || g.mix==='fade');
   if(pass!=='over'){
     ctx.fillStyle=c.paper; ctx.fillRect(0,0,W,H);
-    if(g.mix!=='vignette'){ if(ready()) drawImageIn(ctx,g.illus!,W,H); else if(med || g.mix==='fade') placeholder(ctx,W,H,U,doc.illustration.img); else placeholderIn(ctx,g.illus!,U); }
+    if(!late && (g.mix!=='vignette' || sw)){ if(ready()) drawImageIn(ctx,g.illus!,W,H); else if(med || g.mix==='fade') placeholder(ctx,W,H,U,doc.illustration.img); else placeholderIn(ctx,g.illus!,U); }
   }
   if(pass==='all' && mapFn) g.places.forEach((p,i)=>{
     if(p.rect.fade){   // fondu : carte rendue à part, puis effacée vers le haut (même dégradé que le masque de l'aperçu)
@@ -49,6 +51,15 @@ export function drawMix(ctx: Ctx, W: number, H: number, pass: string, g: Geom, m
     ctx.save(); clipMap(ctx,p.rect); drawOrnaments(ctx,p.rect,p.view,U,true); ctx.restore();
     ctx.save(); clipMap(ctx,p.rect); drawMarkers(ctx,p.rect,p.view,U,W,true); ctx.restore();
   }
+  if(late){
+    const R=g.illus!;
+    if(R.fade){   // fondu : l'illustration apparaît depuis la carte (dégradé inverse du fondu de la carte)
+      const t=canvasOf(R.w,R.h), x=t.getContext('2d')!;
+      x.save(); x.translate(-R.x,-R.y); if(ready()) drawImageIn(x,{...R,fade:false},W,H); else placeholderIn(x,R,U); x.restore();
+      x.globalCompositeOperation='destination-in'; const gr=x.createLinearGradient(0,0,0,t.height); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(FADE_STOP,'rgba(0,0,0,1)');
+      x.fillStyle=gr; x.fillRect(0,0,t.width,t.height); ctx.drawImage(t,R.x,R.y,R.w,R.h); t.width=t.height=0;
+    } else if(ready()) drawImageIn(ctx,R,W,H); else placeholderIn(ctx,R,U);
+  }
   const ink=contrast(T.color,c.paper)>=2.5 ? T.color : c.text;   // sur le papier : couleur du titre si elle s'y lit
   // Zone de chaque bloc (#86) : l'illustration (la bande pour la vignette), la carte ou toute l'affiche
   const Z: Record<string, string>={title:zoneOf('title'), foot:zoneOf('foot')}, specs: Record<string, BlockZone>={}, band: string[]=[];
@@ -57,16 +68,21 @@ export function drawMix(ctx: Ctx, W: number, H: number, pass: string, g: Geom, m
     const A=zoneArea(Z[k],g,W,H)!; specs[k]={A,env:{halo:Z[k]==='map',map:mapIn(r,A)},onMap:Z[k]==='map'};
   }
   if(med){   // contour de la forme : même réglage que les gabarits de la Carte (#77) ; le filet papier détache toujours la carte
-    ctx.save(); ctx.strokeStyle=c.paper; ctx.lineWidth=0.02*U; strokeShape(ctx,r,0.01*U);
-    if(doc.style.ring){ ctx.strokeStyle=paint(ink); ctx.lineWidth=0.0022*U; strokeShape(ctx,r,0.021*U); } ctx.restore();
+    const S=sw ? g.illus! : r;
+    ctx.save(); ctx.strokeStyle=c.paper; ctx.lineWidth=0.02*U; strokeShape(ctx,S,0.01*U);
+    if(doc.style.ring){ ctx.strokeStyle=paint(ink); ctx.lineWidth=0.0022*U; strokeShape(ctx,S,0.021*U); } ctx.restore();
   } else if(g.mix==='vignette'){
     ctx.strokeStyle=paint(c.frame);
-    ctx.lineWidth=0.0025*U; const o1=0.014*U; ctx.strokeRect(r.x-o1,r.y-o1,r.w+2*o1,r.h+2*o1);
-    ctx.lineWidth=0.0009*U; const o2=0.006*U; ctx.strokeRect(r.x-o2,r.y-o2,r.w+2*o2,r.h+2*o2);
+    const F=sw ? g.illus! : r;   // cadre : la carte, ou l'illustration quand les rôles sont échangés
+    ctx.lineWidth=0.0025*U; const o1=0.014*U; ctx.strokeRect(F.x-o1,F.y-o1,F.w+2*o1,F.h+2*o1);
+    ctx.lineWidth=0.0009*U; const o2=0.006*U; ctx.strokeRect(F.x-o2,F.y-o2,F.w+2*o2,F.h+2*o2);
+    if(sw){ ctx.save(); ctx.strokeStyle=c.paper; ctx.lineWidth=0.02*U; strokeShape(ctx,r,0.01*U); ctx.restore(); }
+    else {
     const v=g.illus!, e=0.012*U, edge={...v,x:v.x-e,y:v.y-e,w:v.w+2*e,h:v.h+2*e};
     ctx.save(); ctx.shadowColor='rgba(0,0,0,0.22)'; ctx.shadowBlur=0.02*U; ctx.shadowOffsetY=0.006*U; clipMap(ctx,{...edge,x:edge.x-0.04*U,y:edge.y-0.04*U,w:edge.w+0.08*U,h:edge.h+0.08*U,shape:null});
-    ctx.fillStyle=c.paper; const pth=new Path2D(); pth.addPath(new Path2D(shapeD('arch',edge.w,edge.h)),new DOMMatrix().translate(edge.x,edge.y)); ctx.fill(pth); ctx.restore();
+    ctx.fillStyle=c.paper; const pth=new Path2D(); pth.addPath(new Path2D(shapeD(v.shape||'arch',edge.w,edge.h)),new DOMMatrix().translate(edge.x,edge.y)); ctx.fill(pth); ctx.restore();
     if(ready()) drawImageIn(ctx,v,W,H); else placeholderIn(ctx,v,U);
+    }
   }
   const B=drawBlocks(ctx,U,specs,T.color);
   if(g.mix==='vignette') Object.assign(B,drawBand(ctx,W,H,U,g,ink,band));
@@ -182,7 +198,7 @@ export function zoneArea(z: string, g: Geom, W: number, H: number){
   if(z==='poster') return {x:0,y:0,w:W,h:H};
   if(z==='map'){
     const r=g.map;
-    if(g.mix==='medallion'){ const [l,t,rr,b]=r.shape==='heart' ? [0.2,0.2,0.2,0.32] : r.shape==='arch' ? [0.06,0.3,0.06,0.04] : [0.146,0.146,0.146,0.146];
+    if(g.mix==='medallion' && r.shape){ const [l,t,rr,b]=r.shape==='heart' ? [0.2,0.2,0.2,0.32] : r.shape==='arch' ? [0.06,0.3,0.06,0.04] : r.shape==='square' || r.shape==='rect' ? [0.04,0.04,0.04,0.04] : [0.146,0.146,0.146,0.146];
       return {x:r.x+r.w*l,y:r.y+r.h*t,w:r.w*(1-l-rr),h:r.h*(1-t-b)}; }
     if(g.mix==='fade'){ const y=r.y+r.h*FADE_STOP*0.6; return {x:r.x,y,w:r.w,h:r.y+r.h-y}; }
     return {x:r.x,y:r.y,w:r.w,h:r.h};

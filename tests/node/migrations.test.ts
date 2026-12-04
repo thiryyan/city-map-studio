@@ -97,7 +97,7 @@ describe('états anciens', () => {
   test('état v2 : positions et présentations converties', () => {
     const s = parseDoc({mode: 'mix', mix: {compo: 'cote', shape: 'heart', pos: 'centre', split: 'two'},
       illusText: {v: 2, pos: 'mg', ftpl: 'colonnes', deco: {title: 'cachet', foot: 'filets'}, mix: {pos: 'bd', zone: {title: 'illus', foot: 'poster'}}}});
-    expect(s.illustration.mix).toEqual({compo: 'side-by-side', shape: 'heart', pos: 'middle', split: 'two-thirds'});
+    expect(s.illustration.mix).toMatchObject({compo: 'side-by-side', shape: 'heart', pos: 'middle', split: 'two-thirds'});
     const T = s.style.typography.illusText;
     expect([T.pos, T.ftpl, T.deco.title, T.deco.foot, T.mix.pos, T.mix.zone.title, T.mix.zone.foot]).toEqual(['middle-left', 'columns', 'seal', 'rules', 'bottom-right', 'illustration', 'poster']);
   });
