@@ -97,7 +97,7 @@ seulement quand vous lancez une recherche. Aucun cookie et aucune mesure d'audie
 
 Tant que vous n'avez pas donné votre accord, la recherche, le diagnostic et l'export avec le moteur Vectoriel GPU
 reposent la question au lieu de contacter le service. Si vous acceptez, l'action demandée s'exécute aussitôt. Le
-choix se modifie à tout moment dans **À propos et dépannage** (« Retirer l'accord » recharge la page).
+choix se modifie à tout moment dans **Préférences** (« Retirer l'accord » recharge la page).
 
 ### 2.3. « Essayer une ambiance »
 
@@ -122,6 +122,11 @@ retard sur la page, les deux sont affichées.
 Le bouton **Créer en cinq gestes** (proposition du premier lancement, haut de l'étape **L'histoire**) ouvre un parcours plein écran : **1.** l'histoire (une occasion ; **Passer** pour la laisser de côté), **2.** le lieu (recherche ou « Ma position actuelle » ; le titre prend le nom de la ville), **3.** le titre et la date, **4.** la grille de Variantes (un toucher adopte), **5.** le format (10 × 15 cm ou A4, PNG) et l'export. **Plus tard** (ou Échap), à chaque écran, ferme le parcours : ce qui a été fait reste sur l'affiche et vous retrouvez les quatre étapes.
 
 ---
+
+> **Interface allégée (#182).** « Inspirez-moi » réunit Variantes, Recettes et « Décrire en mots » en un seul groupe à trois onglets ; « Plus de réglages » est rangé en groupes nommés
+> (Couleurs, Papier, Effets, Calques, Textes), chacun replié à part ; les retours d'état n'ont plus que deux canaux (message bref, bandeau persistant) ; Annuler et Rétablir forment un
+> bloc, et **Comparer** s'obtient en **maintenant le doigt sur l'affiche** (le bouton reste sur ordinateur). Au premier lancement, choisissez **Créer en cinq gestes (Express)** ou
+> **Atelier complet** ; la recherche de réglages (Ctrl / ⌘ + K) est rappelée après un moment d'inactivité.
 
 ## 3. L'écran de travail
 
@@ -150,9 +155,9 @@ retrouve à l'étape indiquée ci-dessus (la liste complète est dans `docs/inve
 
 **Sections repliables.** Comme « Thème », six sections se déplient d'un toucher sur leur titre, repliées par défaut, avec votre choix actuel rappelé sur la ligne : **Style du repère** (étape Le lieu), **Gabarit** et **Typographie** (étape L'allure), **Rendu**, **Relecture** et **Mes affiches** (étape L'objet). Leur état est mémorisé sur l'appareil, et une section se rouvre d'elle-même quand vous touchez l'élément correspondant sur l'affiche ou « Voir » dans la relecture.
 
-Le menu **« À propos et dépannage »** (lien au bas du panneau) regroupe ce qui est technique : moteur cartographique,
-import d'un fichier de données, diagnostic de la connexion, accord aux services (le retirer), taille du texte de
-l'interface, mesures de performance, version et crédits.
+Le menu **« À propos et dépannage »** (lien au bas du panneau) regroupe ce qui est technique : diagnostic de la connexion, mesures de performance, version et crédits.
+Les réglages de l'appareil (moteur cartographique, import d'un fichier de données, accord aux services, taille du texte de
+l'interface) sont dans **Préférences**, juste à côté, au bas du panneau.
 
 **Toucher l'affiche pour la modifier** : en mode **Modifier**, un toucher court sur un élément (titre, repère, carte,
 illustration, plaque, ornements, ciel) ouvre l'étape et la section qui le règlent, avec le focus sur le champ concerné et
@@ -181,19 +186,20 @@ Par défaut, l'affiche est **en lecture** : rien n'y bouge, ni la carte, ni l'il
 téléphone comme sur ordinateur. Un geste de défilement ou un clic ne la dérange donc jamais.
 
 Pour la modifier, touchez **Modifier** (crayon) dans la barre d'actions, ou touchez directement l'affiche. Le bouton devient **Terminer** : touchez-le
-pour revenir en lecture. Sur téléphone, le panneau se réduit pendant la modification et la barre des étapes disparaît (seuls restent le sélecteur « Que déplacer ? » et la barre d'actions) pour laisser l'affiche plus grande ; il en va de même quand vous placez le repère sur la carte. La barre des étapes revient en quittant le mode, le focus sur l'étape affichée. Sur ordinateur, rien ne change.
+pour revenir en lecture. Sur téléphone, le panneau se réduit pendant la modification et la barre des étapes disparaît (seule reste la barre d'actions) pour laisser l'affiche plus grande ; il en va de même quand vous placez le repère sur la carte. La barre des étapes revient en quittant le mode, le focus sur l'étape affichée. Sur ordinateur, rien ne change.
 
-**Que déplacer ?** Pendant la modification, un sélecteur en bas de l'écran indique ce que vos doigts (ou la souris)
-déplacent. Un seul choix est actif à la fois ; le reste de l'affiche ne bouge pas :
+**Choisir en touchant.** Il n'y a plus de sélecteur « Que déplacer ? » : pendant la modification, **toucher un élément le choisit**, et l'indication
+brève en haut de l'écran le nomme (« Code QR · Glissez le code pour le déplacer »). Un seul élément reçoit les gestes à la fois ; le reste de l'affiche ne bouge pas.
+Toucher à vide revient à la carte (ou à l'image).
 
-| Choix | Ce qu'il fait |
+| Toucher | Ce qui se passe |
 | :--- | :--- |
-| Carte | Glisser et pincer (molette sur ordinateur) déplacent et zooment la carte, même si le geste part d'un titre posé dessus. |
-| Repère | Le prochain toucher sur la carte pose le repère, puis le choix revient à Carte. Avec plusieurs lieux (**Le lieu › Plusieurs lieux**), une rangée **1, 2, 3…** apparaît au-dessus du sélecteur : touchez le numéro du lieu à placer (le repère principal est le 1), le toucher suivant sur la carte pose ce lieu seulement. |
-| Illustration | Glisser déplace l'image ; pincer (molette sur ordinateur) l'agrandit ou la réduit, de 30 à 300 % ; un double toucher la remet ajustée et centrée. Sous 100 %, l'image laisse voir le papier : vous la posez où vous voulez sur la page. Un contour en pointillés montre sa zone (en Carte + illustration, celle de la composition : l'image n'en sort jamais). La carte reste en place. |
-| Textes | Glisser déplace le titre ou les lignes du bas (cadre en pointillés) ; la carte et l'image restent en place. « Textes » n'est jamais choisi d'office : touchez-le pour l'activer, touchez-le de nouveau pour revenir au choix d'avant. Il n'est proposé que si un bloc peut bouger (en Carte : placé ou glissé sur l'affiche). |
-| Tracé | Disponible avec une carte (sauf gabarit Deux lieux) : touchez la carte pour poser un point du tracé à la main (§ 5.3). |
-| Code QR · Onde · Frise | Proposés seulement quand l'élément est affiché (code QR valide, onde choisie, gabarit Frise) : glisser le déplace (§ 6.10, § 8.4). |
+| La carte | Glisser et pincer (molette sur ordinateur) déplacent et zooment la carte, même si le geste part d'un titre posé dessus. |
+| Un texte | Il est choisi (mini-barre « Écrire · Régler · A− · A+ · Position ») : glisser déplace le titre ou les lignes du bas, si le gabarit le permet. |
+| L'illustration | Glisser déplace l'image ; pincer (molette) l'agrandit ou la réduit, de 30 à 300 % ; un double toucher la remet ajustée et centrée. La carte reste en place. |
+| Le code QR · l'onde · la frise | Glisser déplace l'élément (§ 6.10, § 8.4). |
+| Le repère | Commande **Placer le repère** : le prochain toucher sur la carte pose le repère (ou le lieu choisi parmi **1, 2, 3…** avec plusieurs lieux). |
+| Le tracé | Commande **Dessiner le tracé à la main** (étape Le lieu, réglage du tracé) : touchez la carte pour poser un point (§ 5.3). |
 
 Le choix de départ suit l'étape ouverte (L'allure d'une affiche illustrée : Illustration), sinon l'endroit touché :
 en Carte + illustration, toucher l'image ouvre sur Illustration, toucher la carte sur Carte. En Illustration seule,
@@ -218,7 +224,7 @@ Les **boutons flottants**, à côté de l'affiche, sont :
 
 | Bouton | Action |
 | :--- | :--- |
-| + / − | **En Modification** : agrandit ou réduit **l'affiche entière** (× 1,5 par cran, jusqu'à × 3), quel que soit le choix de « Que déplacer ? », pour viser avec précision ; l'affiche devient réellement plus grande, et le zoom revient à 1 en quittant la Modification. **En Lecture** : zoom d'un demi-cran de la carte (affiche illustrée : agrandit ou réduit l'image de 10 %). |
+| + / − | **En Modification** : agrandit ou réduit **l'affiche entière** (× 1,5 par cran, jusqu'à × 3), quel que soit l'élément choisi, pour viser avec précision ; l'affiche devient réellement plus grande, et le zoom revient à 1 en quittant la Modification. **En Lecture** : zoom d'un demi-cran de la carte (affiche illustrée : agrandit ou réduit l'image de 10 %). |
 | Déplacer la vue | Apparaît quand l'affiche est agrandie (en Modification) : une fois touché, un glissé fait défiler l'affiche agrandie dans la scène. Hors de ce bouton, les gestes déplacent la carte ou les textes comme d'habitude. |
 | Centrer sur le repère | Ramène la carte sur le repère (affiche illustrée : recentre l'illustration). |
 
@@ -239,7 +245,7 @@ Sur un écran étroit, les boutons n'affichent que leur icône ; leur nom appara
 Le **voyant d'état**, en haut à gauche de l'aperçu, est une simple pastille verte quand tout est prêt (le moteur
 actif s'affiche au survol) ; il s'écrit pendant un chargement, une attente ou une erreur.
 
-**A− / A+**, dans **À propos et dépannage**, règle la taille de l'interface de 87,5 à 137,5 %. Le réglage est propre à
+**A− / A+**, dans **Préférences**, règle la taille de l'interface de 87,5 à 137,5 %. Le réglage est propre à
 l'appareil : il n'est pas lié à l'affiche, et « Tout réinitialiser » ne le modifie pas. L'interface suit aussi la
 taille de texte choisie dans les réglages du téléphone.
 
@@ -332,7 +338,7 @@ au-delà de ±85°…). Si le point sort du cadre, la carte se recentre dessus.
 Le curseur **Zoom** va de 10 (une région) à 18 (quelques rues). Le cadrage est le même sur un téléphone, sur un
 ordinateur et à l'export : ce que vous voyez est ce qui sera imprimé.
 
-### 4.6. « À propos et dépannage » : moteur, connexion, hors ligne
+### 4.6. « Préférences » et « À propos et dépannage » : moteur, connexion, hors ligne
 
 Cette section repliable s'ouvre d'elle-même quand elle devient utile (moteur Fichier, travail hors ligne,
 diagnostic). Elle contient :
@@ -433,7 +439,7 @@ Les tracés des IA restent approximatifs. Après l'import, l'application signale
 (vérifiez les étapes) ou fait de longues lignes droites (l'IA n'a pas suivi les rues : **Pointillés** les assume).
 Pour un tracé exact, préférez un calculateur d'itinéraire qui exporte un GPX, puis « Importer un tracé GPX ».
 
-**Dessiner le tracé à la main.** Touchez **Modifier**, puis choisissez **Tracé** dans « Que déplacer ? ».
+**Dessiner le tracé à la main.** Touchez **Dessiner le tracé à la main** (étape Le lieu, sous le réglage du tracé).
 Touchez la carte pour poser un point ; glissez un point pour le déplacer ; maintenez le doigt sur un point (une
 demi-seconde) pour le retirer ; touchez sur un segment pour insérer un point entre deux autres. Un doigt qui glisse
 ailleurs ne fait rien (le tracé n'entraîne pas la carte ni les repères) ; deux doigts pincent pour zoomer et
@@ -445,7 +451,7 @@ Un tracé dessiné remplace l'itinéraire en place ; si un GPX est chargé, l'ap
 (« Garder » le conserve). 400 points au plus. Au clavier : Entrée pose un point au centre de la carte, Retour arrière
 retire le dernier, Échap termine. Pas d'aimantation aux rues : elle exigerait un calculateur d'itinéraire tiers.
 En mode Modifier, toucher un élément (code QR, onde, repère, frise, carte, image) ouvre un **menu** : **Régler** (mène au réglage du panneau) et **Déplacer**. Pour la frise, le menu règle aussi la **largeur** et le **style**.
-Avec le gabarit **Frise**, le choix **Frise** de « Que déplacer ? » glisse la frise n'importe où sur l'affiche ; sa **largeur** (30 à 100 %) et son **style** (axe et pastilles, pointillé, cartes, sobre) se règlent dans l'étape Le lieu ou par le menu. Quand vous choisissez un
+Avec le gabarit **Frise**, toucher la frise en Modification la choisit et la glisse n'importe où sur l'affiche ; sa **largeur** (30 à 100 %) et son **style** (axe et pastilles, pointillé, cartes, sobre) se règlent dans l'étape Le lieu ou par le menu. Quand vous choisissez un
 texte dans Modifier, la mini-barre propose aussi **A−** / **A+** (taille) et **Position** : il déplace le texte quand le gabarit le permet, sinon il propose de changer de gabarit.
 Dans un lien partagé, un itinéraire de plus de 400 points est d'abord simplifié, puis omis si cela ne suffit pas.
 
@@ -668,7 +674,7 @@ les plis, les effets et la dorure ne passent jamais sous le code. Il suit le lie
 configuration. Dans une **Série**, chaque affiche a son code ; **Appliquer à toute la Série** copie celui de l'affiche
 ouverte sur toutes les autres. Avant d'imprimer en quantité, scannez un tirage d'essai.
 
-**Déplacer le code.** Touchez **Modifier**, puis choisissez **Code QR** dans « Que déplacer ? » (le choix n'apparaît que
+**Déplacer le code.** Touchez **Modifier**, puis touchez le code (il n'est déplaçable que
 si le code est valide) et glissez le code sur l'affiche : il suit le doigt, garde sa taille et reste entier dans l'affiche,
 à plus de 5 mm du bord (la zone de sécurité de l'impression maison), que son tracé soit affiché ou non. Près d'un coin
 prévu par le gabarit (à moins de 3 % de l'affiche), il s'y **accroche** ; sur ordinateur, maintenez **Alt** pendant le
@@ -1004,7 +1010,7 @@ La section Illustration de l'étape L'allure commence par un sous-étape **Compo
 
 La phrase transmise au prompt pour cette composition est affichée. Pour accorder la carte à l'image : étape L'allure,
 **Couleurs d'après une image**, **L'illustration** (version claire ou sombre). Le choix **Carte** ou **Illustration** de
-« Que déplacer ? » (§ 3.3) choisit le calque cadré : zoom, recentrage et Modification agissent alors sur la carte ou sur l'illustration (la
+La sélection au toucher (§ 3.3) choisit le calque cadré : zoom, recentrage et Modification agissent alors sur la carte ou sur l'illustration (la
 carte reste en place pendant que l'illustration est cadrée). À l'inverse, la palette « Thème de l'affiche » de l'étape
 Prompt transmet les couleurs de la carte à l'IA.
 

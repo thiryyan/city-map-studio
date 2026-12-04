@@ -158,7 +158,7 @@ const editIntent = (() => {
     const s=(bar?'1':'0')+a.join()+ui.intent+hint+np+':'+ui.placeIdx;
     if(s===sig) return false; sig=s;
     // L'indication est un message bref (toast, #182) : l'élément choisi et le geste, quelques secondes à chaque changement de choix
-    if(bar && hint) toast(hint,false,undefined,3500);
+    if(bar && hint && !$('toast').classList.contains('act')) toast(hint,false,undefined,3500);
     const hadPlace=!$('mark-bar').hidden;
     placeSeg(np);
     shown=!!bar;

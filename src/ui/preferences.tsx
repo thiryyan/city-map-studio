@@ -3,13 +3,13 @@
  * ouverte par le lien « Préférences » du bas du panneau ; mêmes composants et mêmes identifiants qu'avant (engine-seg, file-in, btn-ui-smaller…). */
 import {render} from 'preact';
 import {closeDialog} from '../core/port.js';
-import {Engine, UiSize} from './about.js';
+import {Consent, Engine, UiSize} from './about.js';
 
 function Prefs() {
   return <>
     <h2 id="prefs-title">Préférences</h2>
     <p class="hint">Propres à cet appareil ; « Réinitialiser » n'y touche pas.</p>
-    <section aria-labelledby="prefs-h-engine"><h3 id="prefs-h-engine">Moteur cartographique</h3><Engine /></section>
+    <section aria-labelledby="prefs-h-engine"><h3 id="prefs-h-engine">Moteur cartographique</h3><Engine /><Consent /></section>
     <section aria-labelledby="prefs-h-size"><h3 id="prefs-h-size">Taille du texte de l'interface</h3><UiSize /></section>
     <button class="btn wide mt10" id="prefs-close" type="button" onClick={() => closeDialog('prefs')}>Fermer</button>
   </>;

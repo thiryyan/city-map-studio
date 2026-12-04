@@ -43,11 +43,17 @@ export function Engine() {
 }
 
 
+/** Accord aux services cartographiques : « Préférences » (avec le moteur) */
+export function Consent() {
+  return <>
+    <p class="hint" id="consent-info">{consentOn.value ? 'Services cartographiques autorisés (OpenFreeMap, Nominatim). ' : 'Aucun service tiers n\'est contacté sans votre accord. '}
+      <button type="button" class="btn sm" onClick={() => { if (consentOn.value) withdrawConsent(); else needConsent(); }}>{consentOn.value ? 'Retirer l\'accord' : 'Autoriser la carte'}</button></p>
+  </>;
+}
+
 function Diagnostic() {
   return <>
     <button class="btn wide mt10" id="btn-diag" type="button" disabled={diagBusy.value} onClick={() => { void runDiagnostics(); }}>Diagnostiquer la connexion</button>
-    <p class="hint" id="consent-info">{consentOn.value ? 'Services cartographiques autorisés (OpenFreeMap, Nominatim). ' : 'Aucun service tiers n\'est contacté sans votre accord. '}
-      <button type="button" class="btn sm" onClick={() => { if (consentOn.value) withdrawConsent(); else needConsent(); }}>{consentOn.value ? 'Retirer l\'accord' : 'Autoriser la carte'}</button></p>
     <div class="diag" id="diag">
       {diagLines.value.map((l, i) => <div key={i}><span class={l.ok === null ? 'wt' : l.ok ? 'ok' : 'ko'}>{l.ok === null ? '…' : l.ok ? '✓' : '✗'}</span><span>{l.label}</span><small>{l.info}</small></div>)}
       {diagNote.value && <div class="note">{diagNote.value}</div>}

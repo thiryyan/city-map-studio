@@ -80,7 +80,7 @@ function InspectLayer() {
 
 export function initInspector(): void {
   render(<InspectLayer />, document.getElementById('inspect-layer')!);
-  document.addEventListener('click', ev => { if (performance.now() < quietUntil && !(ev.target as Element).closest?.('#text-minibar, #writer, #ctx-menu')) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);   // mini-barre et barre d'écriture (#166) : à côté du doigt, pas dessous
+  document.addEventListener('click', ev => { if (performance.now() < quietUntil && !(ev.target as Element).closest?.('#text-minibar, #writer, #ctx-menu, #toast')) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);   // mini-barre et barre d'écriture (#166) : à côté du doigt, pas dessous
   const poster = document.getElementById('poster')!;
   let down: {id: number; x: number; y: number; t: number; moved: boolean; multi: boolean} | null = null, touches = 0;
   poster.addEventListener('pointerdown', ev => {
