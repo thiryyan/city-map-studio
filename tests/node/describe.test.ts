@@ -55,7 +55,7 @@ describe('liste blanche', () => {
 
 describe('le prompt', () => {
   const ask = 'plus chaleureuse, style années 50';
-  const ALL = {compo: true, retouch: true, text: true, ask: true, subject: 'é'.repeat(300)};
+  const ALL = {compo: true, retouch: true, text: true, mode: 'guided' as const, subject: 'é'.repeat(300)};
   test('20 Ko au plus, pour chaque type d\'affiche, même avec la demande la plus longue, toutes les familles et un sujet', () => {
     const long = 'é'.repeat(REQUEST_MAX + 200);
     for (const kind of ['map', 'illustration', 'map-illustration'] as const) {
@@ -81,11 +81,15 @@ describe('le prompt', () => {
   test('dialogue : l\'IA propose, questionne et fait valider avant le JSON ; questions adaptées au type d\'affiche et aux familles cochées', () => {
     const plain = buildDescribePrompt(D({kind: 'map-illustration'}), ask);
     expect(plain).not.toContain('DÉROULEMENT'); expect(plain).toContain('RÉPONSE : un seul bloc JSON');
-    const q = (kind: 'map' | 'illustration' | 'map-illustration', o: object) => buildDescribePrompt(D({kind}), ask, {ask: true, ...o});
+    const q = (kind: 'map' | 'illustration' | 'map-illustration', o: object) => buildDescribePrompt(D({kind}), ask, {mode: 'guided' as const, ...o});
     const m = q('map-illustration', {compo: true, retouch: true, text: true});
     for (const w of ['DÉROULEMENT', '1. Propose-moi 3 directions', '2. Pose-moi en une seule fois', '3. Résume', '4. Réponds alors par le seul bloc JSON', '5. Si je demande ensuite un ajustement', 'RÉPONSE FINALE (étape 4)', 'composition (forme', 'retouches de l\'image (douce', 'style des textes (']) expect(m, w).toContain(w);
     expect(q('map-illustration', {})).not.toContain('composition (forme'); expect(q('map-illustration', {})).not.toContain('retouches de l\'image (douce'); expect(q('map', {compo: true, retouch: true})).not.toContain('retouches de l\'image (douce');
     expect(q('illustration', {})).not.toContain('densité de la carte'); expect(q('map', {})).toContain('densité de la carte');
+    const op = buildDescribePrompt(D({kind: 'map'}), ask, {mode: 'options'});
+    expect(op).toContain('DÉROULEMENT (une étape'); expect(op).toContain('1. Propose-moi 3 directions'); expect(op).toContain('Sans me poser d\'autre question'); expect(op).toContain('3 propositions'); expect(op).toContain('RÉPONSE (étape 2)');
+    expect(op).not.toContain('2. Pose-moi en une seule fois'); expect(op).not.toContain('DÉROULEMENT GUIDÉ');
+    expect(m).toContain('DÉROULEMENT GUIDÉ'); expect(buildDescribePrompt(D({kind: 'map'}), ask, {mode: 'direct'})).not.toContain('DÉROULEMENT');
     expect(q('map', {subject: 'mariage'})).toContain('et le sujet'); expect(q('map', {})).not.toContain('et le sujet');
   });
   test('couverture : chaque réglage du schéma est dans la liste blanche, ou écarté ici avec sa raison', () => {

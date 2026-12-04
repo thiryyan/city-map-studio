@@ -36,8 +36,10 @@ test('Décrire en mots : prompt, réponse collée, aperçu, adoption annulable, 
   expect(prompt).not.toContain('Blois'); expect(prompt).not.toContain('Là où tout a commencé');
   // Familles facultatives (#182) : rien de coché au départ ; le sujet n'est écrit que s'il est saisi
   expect(prompt).not.toContain('illusText'); expect(prompt).not.toContain('SUJET');
-  await expect(page.locator('#describe-opt-ask')).toBeChecked(); expect(prompt).toContain('DÉROULEMENT'); expect(prompt).toContain('4. Réponds alors par le seul bloc JSON');
-  await page.locator('#describe-opt-ask').uncheck(); await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).not.toContain('DÉROULEMENT'); await page.locator('#describe-opt-ask').check();
+  await expect(page.locator('#describe-mode-seg [data-v=guided]')).toHaveAttribute('aria-pressed', 'true'); expect(prompt).toContain('DÉROULEMENT GUIDÉ'); expect(prompt).toContain('4. Réponds alors par le seul bloc JSON');
+  await page.locator('#describe-mode-seg [data-v=options]').click(); await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).toContain('Sans me poser d\'autre question');
+  await page.locator('#describe-mode-seg [data-v=direct]').click(); await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).not.toContain('DÉROULEMENT');
+  await page.locator('#describe-mode-seg [data-v=guided]').click(); await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).toContain('DÉROULEMENT GUIDÉ');
   await expect(page.locator('#describe-opt-text')).not.toBeChecked();
   await page.locator('#describe-opt-text').check(); await page.locator('#describe-subject').fill('mariage en été');
   await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).toContain('style.typography.illusText.map.pos');

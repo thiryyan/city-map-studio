@@ -10,7 +10,8 @@ import {AMBIANCE_PATH, EFFECT_NAMES, LAYER_NAMES, ORNAMENT_NAMES, RULES, TEXT_MA
 /** Taille maximale du prompt (octets UTF-8) et de la demande (caractères) */
 export const PROMPT_MAX_BYTES = 20 * 1024, REQUEST_MAX = 400, SUBJECT_MAX = 120;
 /** Ce que l'utilisateur ajoute à la demande : familles facultatives cochées et sujet (texte libre, seulement s'il l'écrit) */
-export interface DescribeOptions extends Chosen { subject?: string; /** L'IA dialogue d'abord (propositions, questions, validation) avant de répondre en JSON, comme le prompt d'illustration */ ask?: boolean }
+export type DescribeMode = 'direct' | 'options' | 'guided';
+export interface DescribeOptions extends Chosen { subject?: string; /** Déroulement : réponse directe, l'IA propose 3 options après avoir proposé des directions, ou l'IA guide par des questions (défaut : direct) */ mode?: DescribeMode }
 /** Ce que l'IA doit savoir du type d'affiche qu'elle retouche */
 const KIND_HELP: Record<PosterDoc['kind'], string> = {
   map: "Affiche cartographique : une carte stylisée du lieu (rues, eau, parcs, bâtiments, repère) mise en page par un gabarit, avec un titre, un sous-titre, une dédicace, des noms, une date et des coordonnées. Tout se règle par le style : palette, papier, polices, tracé de la carte, repère, effets, ornements, tailles de texte.",
@@ -104,14 +105,18 @@ export const cleanSubject = (s: string | undefined): string => (s ?? '').replace
 /** Déroulement en dialogue (comme le prompt d'illustration, src/features/illustration-prompt.ts) : directions, questions posées en une fois et adaptées
  *  à l'affiche et aux familles cochées, résumé validé, puis seulement le bloc JSON, puis des ajustements */
 function dialogue(kind: PosterDoc['kind'], o: DescribeOptions): string[] {
+  const subject = cleanSubject(o.subject) ? ' et le sujet' : '';
+  const step1 = '1. Propose-moi 3 directions d\'allure d\'après la demande' + subject + ', une ou deux phrases chacune (ambiance, couleurs, polices, matière), et demande-moi d\'en choisir une ou d\'en combiner deux.';
+  if (o.mode === 'options') return ['DÉROULEMENT (une étape à la fois ; ne réponds en JSON qu\'à l\'étape 2) :', step1,
+    '2. Sans me poser d\'autre question, décide toi-même des détails et réponds par le seul bloc JSON décrit à la fin de ce message : 3 propositions qui déclinent la direction choisie (par exemple une sobre, une intermédiaire, une audacieuse). Je les comparerai dans l\'application et j\'en adopterai une.',
+    '3. Si je demande ensuite un ajustement, renvoie un nouveau bloc JSON complet (toutes les valeurs à changer, pas seulement la différence).'];
   const q = ['ambiance (claire/sombre, chaude/froide) et palette (3 palettes nommées)', 'papier et polices (sobre, ornée, manuscrite)'];
   if (kind !== 'illustration') q.push('densité de la carte (effets, calques, ornements)');
   if (o.compo && kind === 'map-illustration') q.push('composition (forme, taille, position, échange)');
   if (o.retouch && kind !== 'map') q.push('retouches de l\'image (douce ou contrastée, vieillie, grain)');
   if (o.text) q.push('style des textes (couleur, ombre, plaques, titre)');
   q.push('textes à changer (sous-titre, dédicace) et ce qu\'il faut garder tel quel');
-  return ['DÉROULEMENT (une étape à la fois ; ne réponds en JSON qu\'à l\'étape 4) :',
-    '1. Propose-moi 3 directions d\'allure d\'après la demande' + (cleanSubject(o.subject) ? ' et le sujet' : '') + ', une ou deux phrases chacune (ambiance, couleurs, polices, matière), et demande-moi d\'en choisir une ou d\'en combiner deux.',
+  return ['DÉROULEMENT GUIDÉ (une étape à la fois ; ne réponds en JSON qu\'à l\'étape 4) :', step1,
     '2. Pose-moi en une seule fois tes questions numérotées, avec 2 ou 3 réponses possibles chacune (a, b, c) pour que je réponde en quelques mots. Thèmes à couvrir : ' + q.join(' ; ') + '. Saute celles que la demande ou mon choix tranchent déjà.',
     '3. Résume en quelques lignes, en langage simple, ce que tu vas changer, et attends ma validation (« oui », ou ce que je veux corriger).',
     '4. Réponds alors par le seul bloc JSON décrit à la fin de ce message, sans texte autour.',
@@ -133,7 +138,7 @@ export function buildDescribePrompt(doc: PosterDoc, request: string, opts: Descr
     `AFFICHE ACTUELLE (${doc.output.format}, ${doc.output.orientation === 'landscape' ? 'paysage' : 'portrait'}) : valeurs actuelles (couleurs du thème et tailles à 100 % omises)`,
     JSON.stringify(state(doc, opts)),
     '',
-    ...(opts.ask ? [...dialogue(doc.kind, opts), ''] : []),
+    ...(opts.mode === 'options' || opts.mode === 'guided' ? [...dialogue(doc.kind, opts), ''] : []),
     'VOCABULAIRE PERMIS (écris la clé, pas le nom entre parenthèses ; rien d\'autre n\'est accepté) :',
     ...vocabulary(doc.kind, opts, doc.output.orientation === 'landscape'),
     '',
@@ -147,7 +152,7 @@ export function buildDescribePrompt(doc: PosterDoc, request: string, opts: Descr
     '- Pas de commentaire dans le JSON. Un chemin ou une valeur hors vocabulaire est ignoré(e) par l\'application.',
     '- « title » : un nom court et parlant ; « explanation » : une ou deux phrases qui disent l\'intention et les choix principaux, dans la langue de la demande (français ou anglais).',
     '',
-    opts.ask ? 'RÉPONSE FINALE (étape 4) : un seul bloc JSON, sans rien avant ni après :' : 'RÉPONSE : un seul bloc JSON, sans rien avant ni après :',
+    opts.mode === 'guided' ? 'RÉPONSE FINALE (étape 4) : un seul bloc JSON, sans rien avant ni après :' : opts.mode === 'options' ? 'RÉPONSE (étape 2) : un seul bloc JSON, sans rien avant ni après :' : 'RÉPONSE : un seul bloc JSON, sans rien avant ni après :',
     `{"proposals":[{"title":"Nuit dorée","explanation":"Palette sombre et lueur chaude, pour une ambiance de soirée.","changes":{"${first}":${first === 'style.theme' ? '"night"' : '"grain"'},"${second}":true}},{"title":"Sobre et clair","explanation":"Même idée en plus discret.","changes":{"style.typography.textScaleAll":90}}]}`,
   ].join('\n');
 }
