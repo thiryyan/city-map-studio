@@ -71,8 +71,9 @@ let tdrag: {k: string; id: number; x: number; y: number; c: {x: number; y: numbe
  *  sans passer d'abord par la carte. Renvoie vrai si le bloc de texte (titre ou lignes du bas) prend le geste. */
 export function grabText(e: PointerEvent): boolean{
   if(e.button>0 || tdrag || !IS.hitInfo) return false;
-  const R=$('poster').getBoundingClientRect(), P=ui.posterCss, px=e.clientX-R.left, py=e.clientY-R.top;
-  const k=(['title','foot'] as const).find(n=>{ const r=IS.hitInfo?.[n]; return !!r && px>=r.x*P.w && px<=(r.x+r.w)*P.w && py>=r.y*P.h && py<=(r.y+r.h)*P.h; });
+  // Zone de prise du bloc : celle que la Modification dessine autour du texte choisi (mesurée à l'écran, même si le calque est encore inerte)
+  const k=(['title','foot'] as const).find(n=>{ const h=$(n==='title'?'hit-title':'hit-foot'); if(!IS.hitInfo?.[n] || h.hidden) return false;
+    const r=h.getBoundingClientRect(); return e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom; });
   const I=k && IS.hitInfo[k]; if(!k || !I || I.fixed) return false;
   const el=$(k==='title'?'hit-title':'hit-foot');
   try{ el.setPointerCapture(e.pointerId); }catch(_){ return false; }

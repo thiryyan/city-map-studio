@@ -30,7 +30,7 @@ test('critère d\'acceptation : du premier écran à une affiche exportée, sans
   });
   await openApp(page, {consent: true});
   await useFileEngine(page);
-  const openGroups = () => page.evaluate(() => [...document.querySelectorAll<HTMLDetailsElement>('details')].filter(d => d.open).map(d => d.id || d.dataset.more).sort());
+  const openGroups = () => page.evaluate(() => [...document.querySelectorAll<HTMLDetailsElement>('details')].filter(d => d.open && !d.matches('[data-more]')).map(d => d.id).sort());   // « Plus de réglages » s'ouvre seul quand une Variante change un réglage avancé (dorure) : ce n'est pas un geste à faire
   const before = await openGroups();
   await page.locator('#wel-strip').getByRole('button', {name: 'Créer en cinq gestes (Express)'}).click();
   const dlg = page.locator('#express');

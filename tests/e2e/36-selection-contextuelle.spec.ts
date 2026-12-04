@@ -104,6 +104,8 @@ test('glisser un texte dès le premier geste : il est choisi et déplacé, l\'im
   await page.waitForTimeout(700);
   await edit(page);
   expect(await intentOf(page)).toBe('illus');
+  // la mise en page de l'illustration se pose en deux temps : on attend que le titre ne bouge plus avant de le saisir
+  let last = -1; await expect.poll(async () => { const y = (await centerOf(page, 'title'))!.y; const ok = Math.abs(y - last) < 0.5; last = y; await page.waitForTimeout(300); return ok; }, {timeout: 15000}).toBe(true);
   const hb = (await page.locator('#hit-title').boundingBox())!, t0 = {x: hb.x + hb.width / 2, y: hb.y + hb.height / 2}, y0 = (await centerOf(page, 'title'))!.y, il0 = await page.evaluate(() => JSON.stringify((window as any).__cms.doc.illustration ?? null));
   await page.mouse.move(t0.x, t0.y); await page.mouse.down(); await page.mouse.move(t0.x + 30, t0.y + 50, {steps: 8}); await page.mouse.up();
   await expect.poll(async () => (await centerOf(page, 'title'))!.y).toBeGreaterThan(y0 + 20);
