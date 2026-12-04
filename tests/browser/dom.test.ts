@@ -4,7 +4,7 @@ import {$, h, loadScript, pressed, setSeg, setStatus, toast} from '../../src/cor
 
 beforeEach(() => {
   document.body.innerHTML = `<div id="seg"><button data-v="a" role="radio">A</button><button data-v="b">B</button></div>
-    <span id="st-text"></span><span id="st-pill"></span><span id="st-dot"></span><div id="toast"></div>`;
+    <div id="banner"><span id="banner-text"></span><button id="btn-banner"></button><button id="btn-banner-later"></button></div><div id="toast"></div>`;
   vi.useFakeTimers();
 });
 afterEach(() => { vi.useRealTimers(); document.body.innerHTML = ''; });
@@ -32,12 +32,14 @@ describe('sélecteurs', () => {
 });
 
 describe('état et messages', () => {
-  test('setStatus : « Prêt » réduit à la pastille ; un message sans gravité s\'efface après 4 s ; une erreur reste', () => {
-    setStatus('Prêt'); expect($('st-pill').classList.contains('quiet')).toBe(true);
-    setStatus('Carte chargée'); expect($('st-pill').classList.contains('quiet')).toBe(false);
-    vi.advanceTimersByTime(4000); expect($('st-pill').classList.contains('quiet')).toBe(true);
+  test('setStatus (#182) : « Prêt » est silencieux ; un message sans gravité est un message bref ; attente et erreur restent dans le bandeau', () => {
+    setStatus('Prêt'); expect($('toast').className).toBe(''); expect($('banner').classList.contains('show')).toBe(false);
+    setStatus('Carte chargée'); expect($('toast').className).toBe('show'); expect($('toast').textContent).toBe('Carte chargée');
     setStatus('Échec', 'err', 'détail'); vi.advanceTimersByTime(10000);
-    expect($('st-pill').classList.contains('quiet')).toBe(false); expect($('st-dot').className).toBe('dot err'); expect($('st-pill').title).toBe('Échec — détail');
+    expect($('banner').classList.contains('show')).toBe(true); expect($('banner-text').textContent).toBe('Échec — détail');
+    setStatus('Prêt'); expect($('banner').classList.contains('show')).toBe(false);
+    setStatus('Chargement', 'busy'); expect($('banner').classList.contains('show')).toBe(false); vi.advanceTimersByTime(600);   // chargement bref : rien d'écrit
+    expect($('banner').classList.contains('show')).toBe(true);
   });
   test('toast : message, erreur, bouton d\'action qui l\'exécute ; disparition différée', () => {
     toast('Fait'); expect($('toast').className).toBe('show'); vi.advanceTimersByTime(3200); expect($('toast').className).toBe('');
