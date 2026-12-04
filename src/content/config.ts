@@ -58,8 +58,11 @@ const FONTS: Record<string, Font> = {
   // Gravées : lettres des inscriptions et des cartes anciennes
   // Capitales romaines lapidaires (les minuscules sont des petites capitales ; pas d'italique : penchée par le navigateur si besoin)
   cinzel:{fam:'Cinzel, "Trajan Pro", Georgia, serif', load:['400 20px Cinzel']},
-  // Script de dessin animé classique : trait de pinceau vif et lié, l'air des titres signés façon studio Disney ; jamais en capitales ni espacée (script:true)
-  conte:{fam:'"Mr Dafoe", "Great Vibes", "Brush Script MT", cursive', scale:1.25, script:true, load:['400 20px "Mr Dafoe"']},
+  // Scripts : Satisfy (pinceau détendu, Apache 2.0), Courgette (ronde et lisible) ; jamais en capitales ni espacées (script:true), petit œil compensé
+  satisfy:{fam:'Satisfy, "Brush Script MT", cursive', scale:1.2, script:true, load:['400 20px Satisfy']},
+  courgette:{fam:'Courgette, "Brush Script MT", cursive', scale:1.15, script:true, load:['400 20px Courgette']},
+  // Capitales de bande dessinée, épaisses et penchées : titres percutants
+  bangers:{fam:'Bangers, Impact, "Arial Black", sans-serif', scale:1.1, load:['400 20px Bangers']},
   // Romain du XVIIe siècle, encrage irrégulier : l'écriture des cartes anciennes, avec son italique
   fell:{fam:'"IM Fell English", Garamond, Georgia, serif', scale:1.05, load:['400 20px "IM Fell English"','italic 400 20px "IM Fell English"']},
   // Capitales évasées à la manière des inscriptions romaines, minuscules douces (pas d'italique)
@@ -67,7 +70,7 @@ const FONTS: Record<string, Font> = {
 };
 // Cartes de police : [clé, nom, catégorie]
 const FONT_LIST=[['serif','Playfair','classique'],['garamond','Garamond','classique'],['fraunces','Fraunces','classique'],
-  ['sans','Montserrat','moderne'],['jost','Jost','moderne'],['deco','Art déco','affiche'],['bebas','Bebas','affiche'],['vibes','Calligraphie','manuscrite'],['conte','Disney','manuscrite'],
+  ['sans','Montserrat','moderne'],['jost','Jost','moderne'],['deco','Art déco','affiche'],['bebas','Bebas','affiche'],['bangers','Bangers','affiche'],['vibes','Calligraphie','manuscrite'],['satisfy','Satisfy','manuscrite'],['courgette','Courgette','manuscrite'],
   ['cinzel','Cinzel','gravure'],['fell','Fell','gravure'],['marcellus','Marcellus','gravure']];
 const FONT_CATS=[['','Toutes'],['classique','Classiques'],['moderne','Modernes'],['manuscrite','Manuscrites'],['affiche','Affiche'],['gravure','Gravées']];
 // Duos typographiques : [clé, nom, police du titre, police du texte]

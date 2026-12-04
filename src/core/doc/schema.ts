@@ -199,7 +199,7 @@ export const NEW_POSTER_LAYOUT = 'classic';
 export const defaultDoc = (): PosterDoc => { const d = parseLenient(PosterDocSchema, {}) as PosterDoc; d.style.layout = NEW_POSTER_LAYOUT; return d; };
 /** Lit un document v2 venu de l'extérieur : chaque champ invalide est corrigé (valeur par défaut) */
 /** Polices retirées (#182) → la plus proche : une affiche enregistrée garde une allure voisine au lieu de retomber sur la police par défaut */
-const FONT_RENAMED: Record<string, string> = {bodoni: 'serif', italiana: 'marcellus', mono: 'jost'};
+const FONT_RENAMED: Record<string, string> = {bodoni: 'serif', italiana: 'marcellus', mono: 'jost', conte: 'satisfy'};
 function renameFonts(input: unknown): unknown {
   const t = (input as {style?: {typography?: Record<string, unknown>}} | null)?.style?.typography;
   if (!t || typeof t !== 'object') return input;

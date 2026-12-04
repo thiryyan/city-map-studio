@@ -107,6 +107,6 @@ describe('états anciens', () => {
 describe('polices retirées (#182)', () => {
   test('Bodoni, Italiana et Mono deviennent la police voisine, les autres restent', () => {
     const f = (font: string, fontTitle: string) => { const t = normDoc({style: {typography: {font, fontTitle}}}).style.typography; return [t.font, t.fontTitle]; };
-    expect(f('bodoni', 'italiana')).toEqual(['serif', 'marcellus']); expect(f('mono', '')).toEqual(['jost', '']); expect(f('garamond', 'conte')).toEqual(['garamond', 'conte']);
+    expect(f('bodoni', 'italiana')).toEqual(['serif', 'marcellus']); expect(f('mono', '')).toEqual(['jost', '']); expect(f('garamond', 'bangers')).toEqual(['garamond', 'bangers']); expect(f('conte', '')).toEqual(['satisfy', '']);
   });
 });

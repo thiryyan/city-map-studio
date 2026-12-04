@@ -23,7 +23,7 @@
 | Lieu | Recherche d'adresse, position actuelle, 3 villes proposées, saisie de coordonnées, repère (10 styles), 5 lieux de plus datés (Chronologie), itinéraire GPX (importé, collé ou préparé avec une IA) | `src/features/places.ts`, `gpx.ts`, `route.ts` |
 | Carte | Deux moteurs : **Vectoriel GPU** (MapLibre + OpenFreeMap, par défaut) et **Fichier** (import `.osm`, JSON OSM, GeoJSON ; hors ligne) | `src/map/` |
 | Mise en page | 13 gabarits déclaratifs (dont Deux lieux, Ciel, Lettres, Carte postale, Frise), 5 compositions Carte + illustration, portrait ou paysage | `src/content/layouts/`, `src/content/compositions/` |
-| Allure | 16 thèmes, 13 ambiances, 12 familles de polices et 7 duos, 6 papiers et plis, 11 effets de tracé, dorure, ornements, couleurs d'après une image ; **Variantes** (9 propositions) ; **Décrire en mots** (IA externe) | `src/content/config.ts`, `src/features/variants.ts`, `describe-*.ts` |
+| Allure | 16 thèmes, 13 ambiances, 14 familles de polices et 7 duos, 6 papiers et plis, 11 effets de tracé, dorure, ornements, couleurs d'après une image ; **Variantes** (9 propositions) ; **Décrire en mots** (IA externe) | `src/content/config.ts`, `src/features/variants.ts`, `describe-*.ts` |
 | Textes | 6 lignes, 9 histoires, tailles, positions libres, présentations (cartouche, bandeau, étiquette, capsule, arc, cachet…), ordre des lignes | `src/render/poster-text.ts`, `illustration-text.ts` |
 | Ciel | Carte des étoiles, Lune, planètes, Voie lactée au lieu et à la date choisis | `src/render/poster-sky.ts`, `lib/sky/` |
 | Illustration | Prompt pour l'IA de l'utilisateur, import de l'image, cadrage, retouches, qualité d'impression | `src/features/illustration-prompt.ts`, `src/render/illustration-*.ts` |
@@ -79,7 +79,7 @@ Chaque exigence est vérifiée par au moins un test ou une validation ; la matri
 | Tuiles | OpenFreeMap (`tiles.openfreemap.org/planet`, schéma OpenMapTiles, sans clé) | ODbL, CC-BY 4.0 |
 | Géocodage | Nominatim (`nominatim.openstreetmap.org`) | ODbL |
 | Pistes d'illustration | Wikipédia (`fr.wikipedia.org`, option désactivée par défaut) | CC BY-SA |
-| Polices | 12 familles woff2 auto-hébergées (`lib/fonts/`, sous-ensembles latin et latin-ext) | SIL OFL 1.1 |
+| Polices | 14 familles woff2 auto-hébergées (`lib/fonts/`, sous-ensembles latin et latin-ext) | SIL OFL 1.1 (Satisfy : Apache 2.0) |
 | Ciel | Données d3-celestial (`lib/sky/`, chargées à la demande) | BSD-3-Clause |
 | Code QR | *QR Code generator* de Project Nayuki, copié dans `src/render/qrcodegen.ts` | MIT |
 | Rendu | Canvas 2D natif, `OffscreenCanvas` dans un Worker | — |
@@ -252,7 +252,7 @@ Un gabarit = un fichier de **données pures** `src/content/layouts/<id>.ts` + un
 ### 5.4. Typographie
 
 * Texte tracé **graphème par graphème** (`Intl.Segmenter`, repli NFC), largeurs en cache par police.
-* 12 familles (`FONTS` ; Bodoni, Italiana et Mono retirées en #182 : `normDoc` les remplace par Playfair, Marcellus et Jost ; « Disney » = Mr Dafoe, script), `src/content/config.ts`), chacune avec un coefficient de corps et une graisse ; 7 duos titre / texte. **Police manuscrite** : jamais en capitales, espacée ni penchée ; réservée aux lignes d'émotion.
+* 14 familles (`FONTS` ; Bodoni, Italiana et Mono retirées en #182 : `normDoc` les remplace par Playfair, Marcellus et Jost ; Satisfy, Bangers et Courgette ajoutées ; Satisfy est sous Apache 2.0, les autres sous SIL OFL), `src/content/config.ts`), chacune avec un coefficient de corps et une graisse ; 7 duos titre / texte. **Police manuscrite** : jamais en capitales, espacée ni penchée ; réservée aux lignes d'émotion.
 * Taille : curseur par ligne (30 à 250 %) × curseur global (40 à 200 %), mémorisés par gabarit (`style.typography.textScaleBy`, #182). Un bloc trop long est réduit pour tenir ; au-delà de 10 % de réduction, l'interface le signale (`noteFit`).
 * **Dédicace sur deux lignes** (`dedWrap`) : en Auto, dès qu'une seule ligne serait réduite de plus de 20 % ; coupure qui minimise la plus longue ligne (`splitBalanced`) ; la carte cède la hauteur nécessaire dans les gabarits qui en dépendent.
 * **Style des textes commun aux trois types** (`illusText`) : valeurs `auto` résolues par `textStyle()` (police choisie en Carte, Vintage dans les modes illustrés ; ombre couleur papier dans les modes illustrés). Encre des plaques : couleur des lettres si contraste ≥ 4,5:1 sur le fond, sinon couleur Texte du thème.
