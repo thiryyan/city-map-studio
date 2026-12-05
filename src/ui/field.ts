@@ -18,9 +18,9 @@ export function applyField(k: string, v: unknown, el?: HTMLInputElement): void {
   if (k.startsWith('places.sky.') || k.startsWith('style.sky.')) { drawUnder(); saveState(); return; }
   if (k === 'style.folds') { drawTexture(); saveState(); return; }
   if (k === 'places.bearing' || k === 'places.pitch') { drawUnder(); renderMap(true); changed(); return; }   // orientation (#187) : la carte interactive tourne aussi
-  if (k === 'style.focusRadius') { if (doc.style.effects.quarter) redrawAll(true); else changed(); return; }
+  if (k === 'style.focusRadius') { if (doc.style.effects.quarter || doc.style.effects.gradient) { ui.snap = null; redrawAll(true); } else changed(); return; }   // dégradé du repère (#187, lot 19) : la carte se retaille
   if (k === 'places.numbered' || k === 'places.linkMarkers') { changed(); return; }
-  if (k.startsWith('style.overflow.')) { changed(); return; }   // débord du cadre (#187, lot 12) : couche du dessus seulement
+  if (k.startsWith('style.overflow.') || k.startsWith('style.loupe.') || k.startsWith('style.halo.') || k.startsWith('style.zoneStyle.') || k.startsWith('style.noteStyle.')) { changed(); return; }   // débord du cadre (#187, lot 12) : couche du dessus seulement
   if (k.startsWith('style.mapLabels.')) { mlRefreshLabels(); ui.snap = null; renderMap(false); changed(); return; }   // noms sur la carte (#187, lot 11) : couche du dessus seulement
   if (k.startsWith('illustration.') || k.startsWith('style.typography.illusText.')) { emit('illus:input', k); return; }   // modes illustrés (src/ui/illustration.ts)
   if (k.startsWith('style.layers.') || k.startsWith('style.effects.') || k.startsWith('style.layerTone.') || k.startsWith('style.shadow.') || k.startsWith('style.halftone.') || k.startsWith('style.coast.') || k === 'style.layerOrder' || k === 'style.print') { ui.snap = null; redrawAll(true); }

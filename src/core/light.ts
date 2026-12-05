@@ -36,3 +36,12 @@ export function quadCorners(p: {tiltX: number; tiltY: number}, ar: number, frame
   return out;
 }
 
+
+/** Clignotement du néon dans la vidéo (#187, lot 22) : allumage (0 : éteint, 1 : allumé) à l'instant t de la boucle. Un léger bourdonnement
+ *  (fréquence entière : périodique) et trois sautes brèves, à des instants fixes : l'image 0 et l'image N sont identiques. */
+export const NEON_BURSTS: readonly (readonly [number, number, number])[] = [[0.18, 0.195, 0.08], [0.205, 0.222, 0.35], [0.232, 0.242, 0.05], [0.61, 0.632, 0.45], [0.8, 0.81, 0.15]];
+export function neonFlicker(t: number): number {
+  const u = ((t % 1) + 1) % 1, hum = 1 - 0.04 * (0.5 + 0.5 * Math.sin(2 * Math.PI * 9 * u));
+  const b = NEON_BURSTS.find(([a, z]) => u >= a && u < z);
+  return b ? Math.min(hum, b[2]) : hum;
+}

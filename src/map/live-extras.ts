@@ -4,7 +4,7 @@ import {doc} from '../core/scene.js';
 import {ui} from '../core/doc/state.js';
 import {$} from '../core/dom.js';
 import {REF_W} from '../content/config.js';
-import {toneRect} from '../render/print-tone.js';
+import {finishMap, mapFinishOn} from '../render/marker-fade.js';
 import {labelsFromTiles, type MapLabel} from '../render/map-labels.js';
 import {type MlMap, mlMap} from './map-state.js';
 
@@ -26,15 +26,15 @@ export const mlLive: {labels: MapLabel[] | null}={labels:null};
 /** Relit les noms de la carte interactive (réglage changé) */
 export function mlRefreshLabels(){ mlLive.labels = labelsOn() && mlMap ? labelsFromTiles(mlMap as never) : null; }
 
-/** Tirage de la carte GPU interactive : la carte WebGL est copiée à chaque image dans un canvas posé dessus, puis retaillée
+/** Tirage et dégradé du repère de la carte GPU interactive : la carte WebGL est copiée à chaque image dans un canvas posé dessus, puis retaillée
  *  par la même fonction que l'export (src/render/print-tone.ts) ; masqué sans tirage */
 export function toneLive(map: Pick<MlMap,'getCanvas'|'getContainer'>){
-  const tone=doc.style.print||'none', box=map.getContainer();
+  const box=map.getContainer(), view=doc.kind==='illustration' ? null : doc.places;   // couleur en dégradé du repère (#187, lot 19), puis tirage
   let cv=box.querySelector<HTMLCanvasElement>('canvas.tone-live');
-  if(tone==='none'){ if(cv) cv.hidden=true; return; }
+  if(!mapFinishOn(view)){ if(cv) cv.hidden=true; return; }
   const src=map.getCanvas();
   if(!cv){ cv=document.createElement('canvas'); cv.className='tone-live'; cv.setAttribute('aria-hidden','true'); box.appendChild(cv); }
   if(cv.width!==src.width || cv.height!==src.height){ cv.width=src.width; cv.height=src.height; }
   cv.hidden=false; const x=cv.getContext('2d',{willReadFrequently:true})!;
-  x.drawImage(src,0,0); toneRect(x,0,0,cv.width,cv.height,tone,doc.style.colors);
+  x.drawImage(src,0,0); finishMap(x,cv.width,cv.height,view);
 }

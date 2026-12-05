@@ -12,7 +12,10 @@ import {slug} from '../core/text.js';
 import {exportSpec} from '../core/geo/geo.js';
 import {doc, ui} from '../core/doc/state.js';
 
-export type LoopOptions = {format: VideoFormat; background: 'clair' | 'sombre' | 'kraft'};
+export type LoopOptions = {format: VideoFormat; background: 'clair' | 'sombre' | 'kraft'; flicker?: boolean};
+/** Néon qui clignote (#187, lot 22) : une seconde affiche, tubes baissés à ce niveau, alterne avec la première */
+export const NEON_OFF = 0.12;
+export const neonFlickers = (o: Pick<LoopOptions, 'flicker'>) => o.flicker !== false && doc.kind !== 'illustration' && doc.style.print === 'neon';
 export type LoopResult = {ok: true; blob: Blob; name: string; ms: number; method: 'webcodecs' | 'mediarecorder'; size: {w: number; h: number}}
   | {ok: false; reason: string};
 /** Profil Main, niveau 4,0 : 1080 × 1920 et 30 images/s tiennent dans le niveau */
@@ -61,14 +64,15 @@ export async function makeLoopVideo(o: LoopOptions, step: (t: string) => void = 
   step('Composition de l\'affiche…');
   const spec = exportSpec(), pw = Math.min(1400, spec.W), ph = Math.round(pw * spec.H / spec.W);
   const poster = await composePoster(pw, ph, step);   // part de l'export : toutes les affiches, illustration comprise
+  const off = neonFlickers(o) ? (await composePoster(pw, ph, step, {neonLevel: NEON_OFF})).canvas : null;
   let r: LoopRenderer | null = null;
   try {
-    r = new LoopRenderer(w, h, poster.canvas, BACKGROUNDS.find(b => b.id === o.background)!.color);
+    r = new LoopRenderer(w, h, poster.canvas, BACKGROUNDS.find(b => b.id === o.background)!.color, off);
     const blob = wc ? await viaWebCodecs(r, w, h, step) : await viaMediaRecorder(r, mime, step);
     const ms = Math.round(performance.now() - t0);
     perf.add('video-prete', ms, `${w} × ${h}, ${LOOP.seconds} s, ${(blob.size / 1048576).toFixed(1)} Mo, ${wc ? 'WebCodecs' : 'MediaRecorder'}`);
     return {ok: true, blob, ms, method: wc ? 'webcodecs' : 'mediarecorder', size: {w, h},
       name: `affiche-${slug(doc.texts.title)}-boucle-${o.format === 'story' ? 'story' : '4x5'}.mp4`};
   } catch (e) { return {ok: false, reason: 'Vidéo impossible : ' + ((e as Error).message || e)}; }
-  finally { r?.dispose(); poster.canvas.width = poster.canvas.height = 0; }
+  finally { r?.dispose(); poster.canvas.width = poster.canvas.height = 0; if (off) off.width = off.height = 0; }
 }

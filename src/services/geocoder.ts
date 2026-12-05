@@ -17,7 +17,7 @@ const geocoder = (function (g: typeof globalThis) {
   const CACHE_MAX = 50, DEFAULT_COOLDOWN = 60000;
   /** Lieu trouvé, validé (sanitize) */
   interface Found { lat: number; lon: number; name: string; display: string; key: string; city: string; region: string; country: string }
-  const cache = new Map<string, Found[]>();
+  const cache = new Map<string, unknown>();
   let lastAt = 0, current: {ck: string; ctl: AbortController; promise: Promise<Found[]> | null} | null = null, cooldownUntil = 0;
 
   function geoError(code: string, message: string, extra?: {retryInMs?: number; status?: number}): CmsError {
@@ -36,6 +36,25 @@ const geocoder = (function (g: typeof globalThis) {
   }
   const clip = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n);
 
+  /** Contour validé : nom court et anneau (au moins trois points, latitudes et longitudes finies et dans les bornes Mercator) */
+  interface Outline { name: string; display: string; pts: [number, number][] }
+  function outlineOf(list: unknown): Outline | null {
+    if (!Array.isArray(list)) throw geoError('BAD_RESPONSE', 'réponse inattendue');
+    for (const it of list) {
+      const g = it?.geojson, rings: unknown[] = g?.type === 'Polygon' ? [g.coordinates?.[0]] : g?.type === 'MultiPolygon' && Array.isArray(g.coordinates) ? g.coordinates.map((p: unknown[]) => p?.[0]) : [];
+      let best: [number, number][] = [], area = 0;
+      for (const r of rings) {
+        if (!Array.isArray(r)) continue;
+        const pts = r.map((c: unknown) => Array.isArray(c) ? [Number(c[1]), Number(c[0])] as [number, number] : null)
+          .filter((c): c is [number, number] => !!c && Number.isFinite(c[0]) && Number.isFinite(c[1]) && Math.abs(c[0]) <= 85.06 && Math.abs(c[1]) <= 180);
+        if (pts.length > 3 && pts[0]![0] === pts[pts.length - 1]![0] && pts[0]![1] === pts[pts.length - 1]![1]) pts.pop();
+        let a = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i]!, q = pts[(i + 1) % pts.length]!; a += p[1] * q[0] - q[1] * p[0]; }
+        if (pts.length >= 3 && Math.abs(a) > area) { area = Math.abs(a); best = pts; }
+      }
+      if (best.length >= 3) return { name: clip(it?.name, 80), display: clip(it?.display_name, 300), pts: best };
+    }
+    return null;
+  }
   /** Résultats sûrs : {lat, lon, name, display, key, city, region, country} ; les entrées invalides sont écartées.
    *  city / region / country : tirés de l'adresse détaillée (addressdetails), chaîne vide s'ils manquent */
   function sanitize(list: unknown): Found[] {
@@ -51,7 +70,7 @@ const geocoder = (function (g: typeof globalThis) {
     }).filter((x): x is Found => !!x);
   }
 
-  async function request(ck: string, url: URL, ctl: AbortController): Promise<Found[]> {
+  async function request<T>(ck: string, url: URL, ctl: AbortController, parse: (json: unknown) => T): Promise<T> {
     const wait = lastAt + MIN_INTERVAL - Date.now();
     if (wait > 0) await sleep(wait, ctl.signal);
     for (let attempt = 0; ; attempt++) {
@@ -73,30 +92,40 @@ const geocoder = (function (g: typeof globalThis) {
       if (!res.ok) throw geoError('HTTP', `HTTP ${res.status}`, { status: res.status });
       let json: unknown;
       try { json = await res.json(); } catch (e) { throw geoError('BAD_RESPONSE', 'réponse illisible'); }
-      const list = sanitize(json);
+      const list = parse(json);
       cache.set(ck, list);
       if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value as string);
       return list;
     }
   }
 
-  /** Recherche (la plus récente l'emporte ; la même requête en cours est partagée) */
-  function search(query: unknown, { lang = 'fr', limit = 5 } = {}): Promise<Found[]> {
-    const q = String(query ?? '').trim().replace(/\s+/g, ' ').slice(0, 200);
-    if (!q) return Promise.reject(geoError('EMPTY', 'requête vide'));
-    const ck = `${lang}|${limit}|${q.toLowerCase()}`;
-    if (cache.has(ck)) { const v = cache.get(ck) as Found[]; cache.delete(ck); cache.set(ck, v); return Promise.resolve(v); }
-    if (current && current.ck === ck && current.promise) return current.promise;
+  /** Une requête (la plus récente l'emporte ; la même requête en cours est partagée ; cache LRU) */
+  function run<T>(ck: string, params: Record<string, string>, parse: (json: unknown) => T): Promise<T> {
+    if (cache.has(ck)) { const v = cache.get(ck) as T; cache.delete(ck); cache.set(ck, v); return Promise.resolve(v); }
+    if (current && current.ck === ck && current.promise) return current.promise as Promise<T>;
     if (Date.now() < cooldownUntil) return Promise.reject(geoError('RATE_LIMITED', 'quota atteint', { retryInMs: cooldownUntil - Date.now() }));
     current?.ctl.abort();
     const ctl = new AbortController(), url = new URL(NOMINATIM);
-    url.search = new URLSearchParams({ format: 'jsonv2', limit: String(limit), 'accept-language': lang, addressdetails: '1', q }).toString();
+    url.search = new URLSearchParams(params).toString();
     const entry: NonNullable<typeof current> = { ck, ctl, promise: null };
-    entry.promise = request(ck, url, ctl).finally(() => { if (current === entry) current = null; });
+    entry.promise = request(ck, url, ctl, parse).finally(() => { if (current === entry) current = null; }) as Promise<never>;
     current = entry;
-    return entry.promise as Promise<Found[]>;
+    return entry.promise as Promise<T>;
   }
-
+  const clean = (query: unknown) => String(query ?? '').trim().replace(/\s+/g, ' ').slice(0, 200);
+  /** Recherche (la plus récente l'emporte ; la même requête en cours est partagée) */
+  function search(query: unknown, { lang = 'fr', limit = 5 } = {}): Promise<Found[]> {
+    const q = clean(query);
+    if (!q) return Promise.reject(geoError('EMPTY', 'requête vide'));
+    return run(`${lang}|${limit}|${q.toLowerCase()}`, { format: 'jsonv2', limit: String(limit), 'accept-language': lang, addressdetails: '1', q }, sanitize);
+  }
+  /** Contour d'un lieu étendu (quartier, commune) : polygone simplifié par Nominatim (polygon_threshold), plus grand anneau extérieur, en
+   *  [latitude, longitude] ; null si aucun des résultats n'a de surface (#187, lot 21 : zone teintée « choisie ») */
+  function outline(query: unknown, { lang = 'fr' } = {}): Promise<Outline | null> {
+    const q = clean(query);
+    if (!q) return Promise.reject(geoError('EMPTY', 'requête vide'));
+    return run(`outline|${lang}|${q.toLowerCase()}`, { format: 'jsonv2', limit: '3', 'accept-language': lang, polygon_geojson: '1', polygon_threshold: '0.0002', q }, outlineOf);
+  }
   /** Anti-rebond de la validation (front montant) : une validation moins de `ms` après la précédente est ignorée */
   function debounceSubmit<A extends unknown[]>(fn: (...a: A) => void, ms = 300) {
     let last = -Infinity;
@@ -107,7 +136,7 @@ const geocoder = (function (g: typeof globalThis) {
   const statusUrl = () => new URL('status?format=json', NOMINATIM).href;
 
   return {
-    search, debounceSubmit, statusUrl, sanitize,
+    search, outline, debounceSubmit, statusUrl, sanitize, outlineOf,
     cancel: () => current?.ctl.abort(),
     get cooldownMs() { return Math.max(0, cooldownUntil - Date.now()); },
   };

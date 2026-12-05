@@ -71,12 +71,14 @@ Fonctions pures de `content`, `core`, `render` et `features`. `vitest.config.ts`
 | `watercolor.test.ts` | 4 | Aquarelle (#187) : coupée par défaut, note « sans effet » et correctif visant la cause, masque d'eau plein |
 | `coast.test.ts` | 2 | Ligne de côte (#187) : sans trait par défaut, document d'avant relu sans migration, bornes |
 | `layer-order.test.ts` | 3 | Ordre des calques (#187) : ordre d'origine par défaut et pour un ancien document, liste lue indulgemment |
-| `print-tone.test.ts` | 7 | Tirages (#187) : aucun par défaut ; fonction de pixels : cyanotype, néon (fond, trait, lueur), linogravure en deux tons, taille-douce encre et papier ; eau gravée ; même part d'encre à toute taille |
+| `print-tone.test.ts` | 8 | Tirages (#187) : aucun par défaut ; fonction de pixels : cyanotype, néon (fond, trait, lueur), linogravure en deux tons, taille-douce encre et papier ; eau gravée ; même part d'encre à toute taille ; néon presque éteint de la vidéo (niveau 1 identique, niveau bas sombre) |
 | `map-labels.test.ts` | 4 | Noms sur la carte (#187) : coupés par défaut ; noms OSM (genres, rangs, nom français) et des tuiles (couches, doublons) sous une forme commune ; chevauchement de boîtes tournées |
 | `overflow.test.ts` | 3 | Débord du cadre (#187) : coupé par défaut ; cadre agrandi en px entiers qui contient le cadre ; vue à la même échelle |
 | `tilt.test.ts` | 8 | Perspective (#187) : à plat par défaut, bornée ; tilt et untilt inverses ; caméra de MapLibre (centre fixe, haut qui s'éloigne, cos p au centre, bord haut exact) ; project et unproject inverses avec orientation ; emprise à plat ; vue à plat du canevas agrandi |
 | `ornaments.test.ts` | 4 | Ornements (#187) : coupés par défaut, rose d'origine ; légende selon les calques affichés ; position du cartouche (pas sur un cœur) ; bordure graduée refusée sur forme, carte tournée ou en perspective |
 | `rings.test.ts` | 4 | Ondes de distance (#187) : coupées par défaut ; pas rond, le plus grand dont les ondes tiennent dans le cadre ; distances en m puis km ; cercle géographique rond à plat, au bon rayon, aplati en perspective |
+| `around-marker.test.ts` | 8 | Autour du repère (#187, lots 18 à 20) : loupe, dégradé et forme du halo coupés par défaut, bornes ; médaillon dans le cadre, au coin le plus éloigné (automatique) ou au coin choisi, dans le disque d'une carte ronde ; agrandissement juste ; teinte du dégradé, repère dominant près du lieu et gris neutre au loin ; opacité du voile ; cœur autour du repère, contour tracé |
+| `personal-layers.test.ts` | 3 | Calques personnels (#187, lot 21) : zones (trois au plus, contours tronqués) et annotations (douze au plus, mot vide et flèche sans pointe écartés) ; flèche courbée à droite, pointe symétrique et bornée |
 | `catalog.test.ts` | 45 | Thèmes, ambiances, formats : chaque entrée valide |
 | `illus.test.ts`, `route.test.ts`, `wiki.test.ts` | 20 | Prompts, qualité d'impression, GPX, pistes Wikipédia |
 | `qr.test.ts` | 19 | Code QR : contenu, schéma, emplacements, couleurs, lisibilité, matrice 13 gabarits × 2 orientations × 2 formats × légende |
@@ -86,7 +88,7 @@ Fonctions pures de `content`, `core`, `render` et `features`. `vitest.config.ts`
 | `prefs.test.ts`, `cms.test.ts`, `order-text.test.ts`, `perf-report.test.ts` | 31 | Préférences, bus, version, mesures, ordre des lignes, rapport des essais |
 | `coords.test.ts` | 47 | Saisie des coordonnées (`parseCoords`, `src/core/geo/coords.ts`) : 25 saisies acceptées (décimal, virgule française, DMS, DM, hémisphères, liens Google Maps et OpenStreetMap), 20 refusées avec leur message (hémisphère manquant ou dupliqué, minutes ≥ 60, latitude hors ±85°…) |
 | `safe-zone.test.ts` | 21 | Zone de sécurité (`src/core/geo/safe-zone.ts`) : bande de 5 mm par format, éléments signalés par côté, message et conseils (10 × 15, mention des sources) |
-| `geocoder.test.ts` | 22 | Géocodeur (`src/services/geocoder.ts`), `fetch` et horloge simulés : une requête par seconde, 429 / 403 (attente de 60 s, `Retry-After`), 5xx (une relance), délai de 10 s, annulation, cache de 50 entrées, réponses invalides écartées et tronquées |
+| `geocoder.test.ts` | 25 | Géocodeur (`src/services/geocoder.ts`), `fetch` et horloge simulés : une requête par seconde, 429 / 403 (attente de 60 s, `Retry-After`), 5xx (une relance), délai de 10 s, annulation, cache de 50 entrées, réponses invalides écartées et tronquées ; contour d'un quartier (#187, lot 21 : plus grand anneau extérieur, polygone ou multipolygone, réponse sans contour) |
 | `gpu-tiles.test.ts` | 5 | Tuiles figées du moteur GPU : reproduites à l'octet près par `scripts/make-gpu-tiles.mjs`, empreinte, schéma OpenMapTiles |
 | `perf-trend.test.ts` | 9 | Tendance de performance : seuil de +30 %, bruit, script informatif (`scripts/perf-trend.mjs`) |
 | `conflicts.test.ts`, `settings.test.ts`, `registre.test.ts`, `search.test.ts`, `snap.test.ts` | 34 | Registre des réglages (#166) : conflits et badges, entrées valides, index et inventaire à jour, recherche de la palette (paliers, fautes), cibles d'aimantation |
@@ -94,7 +96,7 @@ Fonctions pures de `content`, `core`, `render` et `features`. `vitest.config.ts`
 | `recipe.test.ts` | 13 | Recettes de style (#167) : contenu gardé et exclu, lien `#s=`, fichier, lecture indulgente |
 | `route-draw.test.ts` | 20 | Tracé manuel (#167) : points, insertion, suppression, Droit et Lissé, simplification |
 | `wave.test.ts` | 36 | Onde sonore (#167) : extrait, quantification, barres, emplacements, tailles |
-| `light.test.ts` | 13 | Lumière : boucle de 4 s sans couture, commandes, masques, variante nuit, lien Présentoir (#169) |
+| `light.test.ts` | 14 | Lumière : boucle de 4 s sans couture, commandes, masques, variante nuit, lien Présentoir (#169) ; néon qui clignote (#187, lot 22) : allumé la plupart du temps, sautes brèves, périodique sur la boucle |
 | `guards.test.ts`, `site.test.ts` | 20 | Garde-fous (§ 2.1) |
 
 Les nombres sont ceux des tests **exécutés** (`test.each` déroulé) ; l'oracle de mise en page rejoue en plus 1 134 cas dans un seul test.
@@ -125,6 +127,7 @@ Les nombres sont ceux des tests **exécutés** (`test.each` déroulé) ; l'oracl
 | `ornaments.test.ts` | Ornements (#187) : bordure, cartouche et légende changent la carte et rien hors du cadre ; quatre roses différentes ; bordure sans effet sur carte tournée, cartouche sans effet sur un cœur |
 | `night-city.test.ts` | Ville la nuit (#187) : terre de nuit, rues des deux classes en sodium, affiche inchangée hors de la carte ; style GPU : fond, couleurs des rues, couches de lueur |
 | `rings.test.ts` | Ondes de distance (#187) : cercles dans la carte seulement, plus d'ondes plus de trait, distances écrites en plus |
+| `around-marker.test.ts` | Autour du repère et calques personnels (#187, lots 18 à 21) : loupe dans le coin choisi, rien hors de la carte ; dégradé (teinte près du repère, gris au loin) ; cœur et contour tracé différents du cercle ; zone teintée selon l'opacité, flèche et mot dans la carte seulement |
 | `journal.test.ts`, `components.test.ts`, `dialogs.test.ts`, `dom.test.ts`, `slider-guard.test.ts` | Journal (positions attendues et élément le plus haut sur trois gabarits), composants Preact (« Plus de réglages », `Segmented`, `Toggle`, `Slider`, `ChoiceGrid`, `ColorField`), fenêtres modales (focus, Échap), socle DOM, garde des curseurs |
 
 **Pourquoi une tolérance pour le GPU seulement** : le rendu WebGL logiciel (SwiftShader) lisse les bords des traits et des motifs ; les références GPU sont pourtant produites et rejouées dans la **même image de la CI** (même Chromium, même rendu) : l'écart attendu est nul, la tolérance n'est qu'une marge de sécurité. Elle est volontairement étroite : le test de sensibilité refuse toute valeur qui ne laisserait pas chaque effet la dépasser d'au moins deux fois. Les 75 références du moteur Fichier restent **sans tolérance**.
@@ -194,6 +197,7 @@ Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles 
 | 55 Ville la nuit | Aperçu de nuit, note avec l'effet, relecture, annulation (#187) |
 | 56 Ondes de distance | Aperçu, réglages avec les ondes seulement, pointillés, relecture, annulation (#187) |
 | 57 Aperçu fidèle | Moteur GPU : carte interactive au zoom de l'affiche (mêmes tuiles que l'export et la loupe), cadre de référence réduit à l'aperçu, densité compensée ; un changement de tirage redessine aussitôt la carte interactive ; vignette de Mes affiches avec le tirage (#189) |
+| 58 Autour du repère, calques personnels | Loupe (réglages avec la loupe seulement, coin, annulation) ; couleur en dégradé ; halo en cœur puis tracé à la souris et au clavier (Entrée) ; zone dessinée, quartier choisi par son nom (Nominatim simulé, contour demandé), opacité, retrait ; flèche glissée, Échap ; mot posé d'un toucher ; « Néon qui clignote » proposé avec le tirage néon seulement (#187, lots 18 à 22) |
 | transverse-csp | Aucune violation de la CSP sur un parcours complet |
 
 Réglages Playwright (`playwright.config.ts`) : `forbidOnly` en CI, **1 relance** en CI (un test qui ne passe qu'à la relance est traité comme instable, § 8.4), 2 workers, traces désactivées, capture d'écran en cas d'échec.

@@ -33,7 +33,7 @@ export function locateMe(){
 // ---------- Géocodage Nominatim ----------
 // Recherche uniquement à la validation (pas d'autocomplétion : interdite par la politique d'usage de Nominatim).
 // Délai, quota, relance, cache et validation des réponses : geocoder (src/services/geocoder.ts).
-const GEO_MSG: Record<string, (e: CmsError)=>string>={
+export const GEO_MSG: Record<string, (e: CmsError)=>string>={
   TIMEOUT:()=>'Le service de recherche ne répond pas.',
   RATE_LIMITED:e=>`Trop de recherches : réessayez dans ${Math.ceil((e.retryInMs||60000)/1000)} s.`,
   NETWORK:e=>`Recherche indisponible (${e.message}).`,

@@ -7,12 +7,42 @@ import {drawText} from './poster-text.js';
 import {compassMin, compassOld, compassStar, drawLegend, drawNeatline, drawOldCartouche} from './ornaments-more.js';
 
 // ---------- Autour du repère ----------
-/** Halo du souvenir : la ville se dissout dans le papier en s'éloignant du lieu */
+/** Halo du souvenir : la ville se dissout dans le papier en s'éloignant du lieu. Cercle (d'origine) : dégradé radial ; cœur et contour tracé au
+ *  doigt (#187, lot 20) : la forme, agrandie pas à pas autour de son centre, laisse passer un voile de plus en plus opaque (même courbe) */
 export function drawHalo(ctx: Ctx, r: Rect, view: MapView){
   const q=project(view.marker.lat,view.marker.lon,r,view), R=focusRadius(r.w), pc=hexA(doc.style.colors.paper);
+  const shape=haloShape(r,view,R);
+  if(shape){ veil(ctx,r,shape,pc); return; }
   const g=ctx.createRadialGradient(q.x,q.y,R*0.8,q.x,q.y,R*2.6);
   g.addColorStop(0,pc(0)); g.addColorStop(0.45,pc(0.6)); g.addColorStop(1,pc(0.95));
   ctx.fillStyle=g; ctx.fillRect(r.x,r.y,r.w,r.h);
+}
+/** Opacité du voile au facteur d'agrandissement t (0 : la forme, 1 : la forme agrandie HALO_GROW fois) : courbe du dégradé radial */
+export const haloAlpha=(t: number)=>t<=0 ? 0 : t<0.45 ? 0.6*t/0.45 : Math.min(0.95,0.6+0.35*(t-0.45)/0.55);
+/** Agrandissement de la forme jusqu'au voile le plus opaque, et nombre de pas */
+export const HALO_GROW=2.4, HALO_STEPS=28;
+type HaloShape={c: {x: number; y: number}; pts: {x: number; y: number}[]};
+/** Cœur (unité : demi-largeur), comme le repère « Cœur » */
+const HEART=(()=>{ const P: number[][]=[], N=48;
+  for(let i=0;i<N;i++){ const t=i/N*2*Math.PI, x=16*Math.sin(t)**3, y=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)); P.push([x/16,(y-2.5)/16]); }
+  return P; })();
+/** Forme du halo en px (centre et contour), ou null pour le cercle d'origine */
+export function haloShape(r: Rect, view: MapView, R: number): HaloShape | null {
+  const sh=doc.style.halo?.shape||'circle';
+  if(sh==='heart'){ const q=project(view.marker.lat,view.marker.lon,r,view); return {c:q, pts:HEART.map(([x,y])=>({x:q.x+x!*R*1.1, y:q.y+y!*R*1.1}))}; }
+  const L=doc.places.haloPts;
+  if(sh==='drawn' && L?.length>=3){ const pts=L.map(([la,lo])=>project(la,lo,r,view)), c=pts.reduce((a,p)=>({x:a.x+p.x/pts.length,y:a.y+p.y/pts.length}),{x:0,y:0}); return {c,pts}; }
+  return null;
+}
+function veil(ctx: Ctx, r: Rect, s: HaloShape, pc: (a: number)=>string){
+  let prev=0;
+  for(let i=0;i<=HALO_STEPS;i++){
+    const t=i/HALO_STEPS, A=haloAlpha(t), a=1-(1-A)/(1-prev); prev=A; if(a<=0.0005) continue;
+    const f=1+(HALO_GROW-1)*t;
+    ctx.beginPath(); ctx.rect(r.x-1,r.y-1,r.w+2,r.h+2);
+    s.pts.forEach((p,j)=>{ const x=s.c.x+(p.x-s.c.x)*f, y=s.c.y+(p.y-s.c.y)*f; j ? ctx.lineTo(x,y) : ctx.moveTo(x,y); }); ctx.closePath();
+    ctx.fillStyle=pc(a); ctx.fill('evenodd');
+  }
 }
 // ---------- Ornements cartographiques ----------
 export const NICE_M=[10,20,25,50,100,200,250,500,1000,2000,2500,5000,10000,20000,50000];

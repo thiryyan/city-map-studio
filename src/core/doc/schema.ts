@@ -54,6 +54,10 @@ const RouteSchema = v.object({
   smooth: bool(false),                            // « Lissé » : Catmull-Rom → Bézier au rendu ; « Droit » : segments
   wpts: v.optional(v.pipe(v.array(v.object({lat: LatLon.entries.lat, lon: LatLon.entries.lon, name: str('', 80)})), v.transform(a => a.slice(0, 20)))),
 });
+/** Contour en latitudes et longitudes (#187, lots 20 et 21) : halo tracé au doigt, zone teintée ; tronqué à E.OUTLINE_MAX points */
+const outline = (min: number) => v.pipe(v.array(v.tuple([LatLon.entries.lat, LatLon.entries.lon])), v.transform(a => a.slice(0, E.OUTLINE_MAX)), v.minLength(min));
+const Zone = v.object({pts: outline(3), name: str('', 80)});
+const Note = v.object({kind: v.picklist(E.NOTE_KINDS), a: LatLon, b: v.optional(LatLon), text: str('', E.NOTE_TEXT_MAX)});
 const places = obj({
   center: latLon(PLACE.lat, PLACE.lon), zoom: num(14, 1, 22), marker: latLon(PLACE.lat, PLACE.lon), markerLabel: str(''),
   /** Orientation de la carte (#187) : direction de la boussole placée en haut, en degrés (0 : nord en haut) */
@@ -64,6 +68,11 @@ const places = obj({
   numbered: bool(false), linkMarkers: bool(false),
   linkStyle: obj({shape: pick(E.LINK_SHAPES, 'line'), dash: bool(true), color: pick(E.ROUTE_COLORS, 'marker'), width: num(1, 0.5, 3)}),
   route: v.optional(v.nullable(RouteSchema), null),
+  /** Halo tracé au doigt (#187, lot 20) : contour lu quand style.halo.shape vaut « drawn » ; vide : cercle */
+  haloPts: v.optional(v.pipe(outline(0), v.check(a => a.length === 0 || a.length >= 3, 'contour : trois points au moins')), []),
+  /** Calques personnels (#187, lot 21) : zones teintées (quartier dessiné ou choisi), annotations (flèches, mots manuscrits) */
+  zones: v.optional(v.pipe(v.array(Zone), v.transform(a => a.slice(0, E.ZONES_MAX))), []),
+  notes: v.optional(v.pipe(v.array(Note), v.transform(a => a.filter(n => n.kind === 'word' ? !!n.text.trim() : !!n.b).slice(0, E.NOTES_MAX))), []),
   routePrompt: obj({kind: pick(E.ROUTE_KINDS, 'walk'), loop: bool(false),
     off: v.optional(v.pipe(v.array(v.picklist([0, 1, 2])), v.transform(a => [...new Set(a)].sort())), []), extra: str('', 400), lang: pick(E.LANGS, 'fr')}),
   sky: obj({when: v.optional(v.union([v.literal(''), v.pipe(v.string(), v.regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/))]), ''),
@@ -112,7 +121,8 @@ const style = obj({
   texture: pick(keys(TEXTURES), 'none'), folds: bool(false),
   effects: obj({hatch: bool(false), outline: bool(false), pencil: bool(false), glow: bool(false), waterlines: bool(false), dots: bool(false), parkHatch: bool(false),
     riso: bool(false), halo: bool(false), quarter: bool(false), foil: bool(false), waterOutline: bool(false), parkOutline: bool(false),
-    shadows: bool(false), halftone: bool(false), watercolor: bool(false), night: bool(false)}),
+    shadows: bool(false), halftone: bool(false), watercolor: bool(false), night: bool(false),
+    gradient: bool(false)}),   // couleur en dégradé du repère vers le neutre (#187, lot 19)
   /** Noms sur la carte (#187, lot 11) : quartiers et lieux, eau, rues ; taille (× la taille de base) */
   mapLabels: obj({quarters: bool(false), water: bool(false), streets: bool(false), size: num(1, 0.6, 2)}),
   /** Débord du cadre (#187, lot 12) : l'eau continue sur le passe-partout (portée en % de la largeur du cadre) ; le repère dépasse du cadre */
@@ -131,6 +141,13 @@ const style = obj({
     neatline: bool(false), cartouche: bool(false), legend: bool(false)}),   // bordure graduée, cartouche ancien, légende des calques
   /** Ondes de distance (#187, lot 17) : cercles autour du repère principal, nombre, distances écrites, pointillés */
   rings: obj({on: bool(false), count: num(3, 1, 6), labels: bool(true), dash: bool(false)}),
+  /** Loupe (#187, lot 18) : médaillon agrandi (× zoom) relié au repère par un filet ; diamètre en % du petit côté de la carte, place */
+  loupe: obj({on: bool(false), zoom: num(3, 1.5, 6), size: num(32, 18, 45), pos: pick(E.LOUPE_POS, 'auto')}),
+  /** Forme du halo du souvenir (#187, lot 20) : cercle (d'origine), cœur, contour tracé au doigt (places.haloPts) */
+  halo: obj({shape: pick(E.HALO_SHAPES, 'circle')}),
+  /** Calques personnels (#187, lot 21) : encre et opacité des zones teintées, contour ; encre et taille des annotations */
+  zoneStyle: obj({color: pick(E.ZONE_COLORS, 'marker'), alpha: num(0.3, 0.1, 0.8), outline: bool(true)}),
+  noteStyle: obj({color: pick(E.NOTE_COLORS, 'marker'), size: num(1, 0.6, 2)}),
   markerStyle: pick(keys(MARKERS), 'heart'), markerFill: bool(true), markerSize: num(100, 10, 300), markerOpacity: num(1, 0.2, 1),
   /** Déplacement de la frise du gabarit Frise (#167), en part de la largeur et de la hauteur de l'affiche ; (0, 0) : place du gabarit */
   friezeShift: obj({x: num(0, -0.5, 0.5), y: num(0, -0.5, 0.5)}),

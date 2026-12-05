@@ -86,3 +86,17 @@ export const PRINT_TONE_LABELS: Record<string, string> = {none: 'Aucun', cyanoty
 export const COMPASS_STYLES = ['marine', 'old', 'minimal', 'star'] as const;
 export const COMPASS_STYLE_LABELS: Record<string, string> = {marine: 'Marine', old: 'Ancienne', minimal: 'Minimale', star: 'Étoile'};
 export const TREATMENT_NAMES: Record<string, string> = {solid: 'Aplat', hatch: 'Hachures', dots: 'Pointillés', outline: 'Contour'};
+/** Loupe sur le repère (#187, lot 18) : place du médaillon dans la carte (« auto » : le coin le plus éloigné du repère) */
+export const LOUPE_POS = ['auto', 'top-left', 'top-right', 'bottom-left', 'bottom-right'] as const;
+export const LOUPE_POS_LABELS: Record<string, string> = {auto: 'Automatique', 'top-left': 'En haut à gauche', 'top-right': 'En haut à droite', 'bottom-left': 'En bas à gauche', 'bottom-right': 'En bas à droite'};
+/** Forme du halo du souvenir (#187, lot 20) : « drawn » lit le contour tracé au doigt (places.haloPts) */
+export const HALO_SHAPES = ['circle', 'heart', 'drawn'] as const;
+export const HALO_SHAPE_LABELS: Record<string, string> = {circle: 'Cercle', heart: 'Cœur', drawn: 'Tracé au doigt'};
+/** Calques personnels (#187, lot 21) : encre des zones teintées et des annotations (couleurs du thème) */
+export const ZONE_COLORS = ['marker', 'water', 'park', 'road-major', 'frame'] as const;
+export const ZONE_COLOR_LABELS: Record<string, string> = {marker: 'Repère', water: 'Eau', park: 'Parcs', 'road-major': 'Rues', frame: 'Filets'};
+export const NOTE_COLORS = ['marker', 'text', 'frame'] as const;
+export const NOTE_COLOR_LABELS: Record<string, string> = {marker: 'Repère', text: 'Texte', frame: 'Filets'};
+export const NOTE_KINDS = ['arrow', 'word'] as const;
+/** Zones teintées, annotations et points d'un contour au plus (budget du lien partagé) */
+export const ZONES_MAX = 3, NOTES_MAX = 12, OUTLINE_MAX = 160, NOTE_TEXT_MAX = 40;

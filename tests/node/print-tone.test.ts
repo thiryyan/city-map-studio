@@ -38,6 +38,14 @@ describe('tirages', () => {
     else for (const c of seen) { const [r, g, b] = c.split(',').map(Number); expect(r === g && g === b).toBe(true); }
     expect(at(m, 200, 50)).toEqual([17, 17, 17]); expect(at(m, 50, 50)).toEqual([255, 255, 255]);
   });
+  test('néon éteint (vidéo, #187, lot 22) : niveau 1 identique au néon d\'origine ; niveau bas : tubes et lueur baissés, fond inchangé', () => {
+    const on = map(400), same = map(400), off = map(400);
+    printTone(on, 'neon', colors); printTone(same, 'neon', colors, 1); printTone(off, 'neon', colors, 0.12);
+    expect(same.data).toEqual(on.data);
+    const sum = (m: ImageData, x: number) => at(m, x, 100).reduce((a, b) => a + b, 0);
+    expect(sum(off, 200)).toBeLessThan(sum(on, 200) * 0.4);   // le tube
+    at(off, 20, 100).forEach((v, k) => expect(Math.abs(v - NEON_BG[k]!)).toBeLessThanOrEqual(2));   // loin du trait : la nuit
+  });
   test('l\'eau grise : gravée (part d\'encre entre 25 et 90 %) en linogravure et en taille-douce', () => {
     for (const t of ['lino', 'intaglio'] as const) { const m = run(t); let ink = 0, n = 0;
       for (let y = 300; y < 390; y++) for (let x = 20; x < 180; x++) { n++; ink += (255 - at(m, x, y)[0]!) / 238; }

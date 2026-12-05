@@ -25,6 +25,7 @@ import {Colors12} from './look-pickers.js';
 import {panelScroll} from '../view/preview.js';
 import {traitsOf} from '../content/layouts/index.js';
 import {Fold} from './components/section.js';
+import {GradientFlag, HaloShapeRow, PersonalLayers} from './look-personal.js';
 
 /** Balisage hébergé : rendu une seule fois, rempli par les modules existants */
 class Once extends Component<{children?: ComponentChildren}> { shouldComponentUpdate() { return false; } render() { return this.props.children; } }
@@ -246,7 +247,9 @@ function MoreLook() {
     </>}
     <h3>Autour du repère</h3>
     {flag('style.effects.halo', "Halo du souvenir (la ville s'efface autour du lieu)", !!fx.halo)}
+    <HaloShapeRow />
     {flag('style.effects.quarter', 'Quartier en relief (rues proches à la couleur du repère)', !!fx.quarter)}
+    <GradientFlag />
     {flag('style.effects.watercolor', "Aquarelle (lavis de l'eau et des parcs, bords irréguliers, grain du pigment)", !!fx.watercolor)}<EffectNote id="watercolor" />
     {flag('style.effects.halftone', "Trame en demi-teinte (la carte se dissout en points d'imprimerie)", !!fx.halftone)}
     {fx.halftone && <>
@@ -255,7 +258,7 @@ function MoreLook() {
       <Slider id="slider-halftone-size" dataK="style.halftone.size" label="Taille des points" min={0.5} max={2.5} step={0.05} value={st.halftone.size} format={v => '× ' + v.toFixed(2)} onInput={v => applyField('style.halftone.size', v)} />
       <Slider id="slider-halftone-reach" dataK="style.halftone.reach" label="Étendue de la trame" min={10} max={60} step={1} value={st.halftone.reach} format={v => v + ' %'} onInput={v => applyField('style.halftone.reach', v)} />
     </>}
-    {(fx.halo || fx.quarter) && <Slider id="slider-focus" outId="out-focus" dataK="style.focusRadius" label="Rayon autour du repère" min={10} max={60} step={1} value={st.focusRadius} format={v => v + ' %'} onInput={v => applyField('style.focusRadius', v)} />}
+    {(fx.halo || fx.quarter || fx.gradient) && <Slider id="slider-focus" outId="out-focus" dataK="style.focusRadius" label="Rayon autour du repère" min={10} max={60} step={1} value={st.focusRadius} format={v => v + ' %'} onInput={v => applyField('style.focusRadius', v)} />}
     <h3 id="h-fx-print">Tirage</h3>
     <Segmented id="print-tone" label="Tirage de la carte" wrap value={st.print as PrintTone} onChange={v => applyField('style.print', v)}
       options={PRINT_TONES.map(k => ({value: k, label: PRINT_TONE_LABELS[k]!}))} />
@@ -271,7 +274,7 @@ function MoreLook() {
     {flag('style.ornaments.legend', 'Légende des calques affichés', !!on.legend)}
     {(on.neatline || on.cartouche) && <p class="hint" id="orn-hint">Bordure graduée : carte rectangulaire, ni tournée ni en perspective. Cartouche : pas sur un cœur.</p>}
       </Fold>
-      <Fold id="fold-more-layers" headId="h-layers" title="Calques" current="eau, parcs, bâtiments, rail, métro, nature, ferries, ordre">
+      <Fold id="fold-more-layers" headId="h-layers" title="Calques" current="eau, parcs, bâtiments, rail, métro, nature, ferries, ordre, calques personnels">
     <LayerRow layer="water" title="Eau" color="water" />
     <LayerRow layer="parks" title="Parcs et espaces verts" color="park" show={flag('style.layers.parks', 'Afficher les parcs et espaces verts', !!ly.parks)} on={!!ly.parks} />
     <LayerRow layer="buildings" title="Bâtiments" color="building" show={flag('style.layers.buildings', 'Afficher les bâtiments', !!ly.buildings)} on={!!ly.buildings} />
@@ -283,6 +286,7 @@ function MoreLook() {
     <LayerRow layer="ferry" title="Ferries" show={flag('style.layers.ferry', 'Afficher les lignes de ferry', !!ly.ferry)} on={!!ly.ferry}
       hint="Tirets à l'encre de l'eau." />
     <LayerOrder />
+    <PersonalLayers />
       </Fold>
     </div>
     <Fold id="fold-more-texts" title="Textes" current="polices, ombre et contour, plaques">
