@@ -40,6 +40,9 @@ export const LINE_CAP_LABELS: Record<string, string> = {round: 'Arrondi', square
 /** Tracé des tunnels (#187, lot 4) : estompés (défaut, rendu d'avant), en pointillés ou masqués */
 export const TUNNEL_STYLES = ['faded', 'dashed', 'hidden'] as const;
 export const TUNNEL_LABELS: Record<string, string> = {faded: 'Estompés', dashed: 'Pointillés', hidden: 'Masqués'};
+/** Trame en demi-teinte (#187, lot 6) : d'où part la dissolution de la carte en points */
+export const HALFTONE_FROM = ['edges', 'marker'] as const;
+export const HALFTONE_FROM_LABELS: Record<string, string> = {edges: 'Bords du cadre', marker: 'Autour du repère'};
 export const ROUTE_COLORS = ['marker', 'road-major', 'frame'] as const;
 export const ROUTE_KINDS = ['walk', 'bike', 'car', 'trip'] as const;
 export const LANGS = ['fr', 'en'] as const;

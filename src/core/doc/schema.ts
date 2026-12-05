@@ -105,9 +105,11 @@ const style = obj({
   texture: pick(keys(TEXTURES), 'none'), folds: bool(false),
   effects: obj({hatch: bool(false), outline: bool(false), pencil: bool(false), glow: bool(false), waterlines: bool(false), dots: bool(false), parkHatch: bool(false),
     riso: bool(false), halo: bool(false), quarter: bool(false), foil: bool(false), waterOutline: bool(false), parkOutline: bool(false),
-    shadows: bool(false)}),
+    shadows: bool(false), halftone: bool(false)}),
   /** Ombres portées des bâtiments (#187, lot 5) : direction de l'ombre (degrés, 0 = vers le nord, sens horaire) et longueur (× la hauteur) */
   shadow: obj({dir: num(135, 0, 359), length: num(1, 0.25, 3)}),
+  /** Trame en demi-teinte (#187, lot 6) : départ (bords du cadre ou autour du repère), taille des points (× la trame de base), étendue (%) */
+  halftone: obj({from: pick(E.HALFTONE_FROM, 'edges'), size: num(1, 0.5, 2.5), reach: num(30, 10, 60)}),
   /** Intensité de chaque calque (#187) : 1 = sa teinte, moins = mêlée à la terre */
   layerTone: obj({water: num(1, 0.15, 1), parks: num(1, 0.15, 1), buildings: num(1, 0.15, 1), rail: num(1, 0.15, 1),
     transit: num(1, 0.15, 1), nature: num(1, 0.15, 1), ferry: num(1, 0.15, 1)}),

@@ -20,7 +20,7 @@ export function applyField(k: string, v: unknown, el?: HTMLInputElement): void {
   if (k === 'style.focusRadius') { if (doc.style.effects.quarter) redrawAll(true); else changed(); return; }
   if (k === 'places.numbered' || k === 'places.linkMarkers') { changed(); return; }
   if (k.startsWith('illustration.') || k.startsWith('style.typography.illusText.')) { emit('illus:input', k); return; }   // modes illustrés (src/ui/illustration.ts)
-  if (k.startsWith('style.layers.') || k.startsWith('style.effects.') || k.startsWith('style.layerTone.') || k.startsWith('style.shadow.')) { ui.snap = null; redrawAll(true); }
+  if (k.startsWith('style.layers.') || k.startsWith('style.effects.') || k.startsWith('style.layerTone.') || k.startsWith('style.shadow.') || k.startsWith('style.halftone.')) { ui.snap = null; redrawAll(true); }
   else if (k === 'style.margin') { layoutPreview(); saveState(); }
   else if (k === 'style.stroke' || k === 'style.waterScale' || k.startsWith('style.trace.')) { redrawAll(true); }
   else { changed(); }

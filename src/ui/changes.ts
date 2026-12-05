@@ -116,8 +116,9 @@ const changesPanel = (() => {
       reset:o=>{ const t=THEMES[o.style.theme]; if(t) o.style.colors={...t.c}; }},
     {id:'fx', tab:'look', at:'h-fx', on:onMap, sec:['more-look','fold-more-fx'], name:'Effets de tracé', items:s=>[
       ...FX.map(k=>s.style.effects[k] && lab('style.effects.'+k)), (s.style.effects.halo||s.style.effects.quarter) && s.style.focusRadius!==D.style.focusRadius && 'rayon '+pct(s.style.focusRadius),
-      s.style.effects.shadows && (s.style.shadow.dir!==D.style.shadow.dir || s.style.shadow.length!==D.style.shadow.length) && `ombres ${shadowDirText(s.style.shadow.dir)}, × ${s.style.shadow.length.toFixed(2)}`],
-      reset:o=>{ for(const k of FX) o.style.effects[k]=D.style.effects[k]; o.style.focusRadius=D.style.focusRadius; o.style.shadow={...D.style.shadow}; }},
+      s.style.effects.shadows && (s.style.shadow.dir!==D.style.shadow.dir || s.style.shadow.length!==D.style.shadow.length) && `ombres ${shadowDirText(s.style.shadow.dir)}, × ${s.style.shadow.length.toFixed(2)}`,
+      s.style.effects.halftone && JSON.stringify(s.style.halftone)!==JSON.stringify(D.style.halftone) && `trame ${s.style.halftone.from==='marker' ? 'autour du repère' : 'depuis les bords'}, points × ${s.style.halftone.size.toFixed(2)}, étendue ${pct(s.style.halftone.reach)}`],
+      reset:o=>{ for(const k of FX) o.style.effects[k]=D.style.effects[k]; o.style.focusRadius=D.style.focusRadius; o.style.shadow={...D.style.shadow}; o.style.halftone={...D.style.halftone}; }},
     {id:'orn', tab:'look', at:'h-orn', on:onMap, sec:['more-look','fold-more-fx'], name:'Ornements', items:s=>keysOf(D.style.ornaments).map(k=>s.style.ornaments[k]!==D.style.ornaments[k] && lab('style.ornaments.'+k)),
       reset:o=>copy(o.style,['ornaments'],D.style)},
     {id:'sky', tab:'place', at:'h-sky', on:s=>onMap(s) && needsSky(s.style.layout), sec:['fold-sky'], name:'Ciel du jour J', items:s=>[

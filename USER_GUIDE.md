@@ -883,6 +883,7 @@ l'impression, c'est une illusion de dorure.
 | Parcs en contour | Parcs tracés au trait fin. | Le calque Parcs doit être affiché. |
 | Surimpression riso | L'eau imprimée comme une plaque à part, décalée. | Thème Risographie. |
 | Ombres portées des bâtiments | Chaque bâtiment projette son ombre, d'autant plus longue qu'il est haut. **Direction des ombres** (« vers le sud-est ») et **Longueur** (× 0,25 à × 3) se règlent dessous. | Le calque Bâtiments doit être affiché. Hauteur lue dans les données ; sinon, 6 m. |
+| Trame en demi-teinte | La carte se dissout en points d'imprimerie : des points à la couleur du papier grossissent jusqu'à se rejoindre. **Départ de la trame** : **Bords du cadre** ou **Autour du repère** ; **Taille des points** (× 0,5 à × 2,5) ; **Étendue** (10 à 60 %). | Esprit sérigraphie ou journal ; se combine avec le halo du souvenir. |
 
 **Autour du repère**
 

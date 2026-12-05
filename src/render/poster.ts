@@ -18,6 +18,7 @@ import {draw as drawIllus, drawMapTexts, drawMix} from './illustration-draw.js';
 import {mapMoved, textStyle} from './illustration-text.js';
 import {drawMarkers} from './poster-marker.js';
 import {attributionText, drawHalo, drawOrnaments} from './poster-ornaments.js';
+import {drawHalftone} from './halftone.js';
 import {type TextFx} from '../core/ui-state.js';
 import {qrPainter} from './qr-hook.js';
 import {wavePainter} from './wave-hook.js';
@@ -95,6 +96,7 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
   }
   // Autour du repère et ornements, sous les repères
   if(doc.style.effects?.halo) for(const p of g.places){ ctx.save(); clipMap(ctx,p.rect); drawHalo(ctx,p.rect,p.view); ctx.restore(); }
+  if(doc.style.effects?.halftone) for(const p of g.places){ ctx.save(); clipMap(ctx,p.rect); drawHalftone(ctx,p.rect,p.view); ctx.restore(); }   // trame en demi-teinte (#187, lot 6)
   if(T.letters) drawLetters(ctx,g);
   g.places.forEach((p,i: number)=>{ ctx.save(); clipMap(ctx,p.rect); drawOrnaments(ctx,p.rect,p.view,U,i===0); ctx.restore(); });
   // Repères (et itinéraires) de chaque vue

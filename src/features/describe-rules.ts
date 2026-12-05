@@ -7,7 +7,7 @@
 import * as v from 'valibot';
 import {AMBIANCES, COLOR_LABELS, FONT_LIST, LAYOUTS, MARKERS, TEXTURES, THEMES} from '../content/config.js';
 import {PosterDocSchema, type PosterDoc} from '../core/doc/schema.js';
-import {DENSITY_LABELS, LINE_CAP_LABELS, TUNNEL_LABELS} from '../content/enums.js';
+import {DENSITY_LABELS, HALFTONE_FROM_LABELS, LINE_CAP_LABELS, TUNNEL_LABELS} from '../content/enums.js';
 
 /** Types d'affiche où un réglage agit : `all` (les trois), `mapish` (carte, carte + illustration), `map` (carte seule : gabarit, marge),
  *  `illus` (illustration seule, carte + illustration), `mix` (carte + illustration seule), `illonly` (illustration seule) */
@@ -32,7 +32,7 @@ export type Leaf = {t: 'pick'; options: readonly (string | number)[]} | {t: 'boo
 export const TEXT_MAX = 200;
 
 export const EFFECT_NAMES: Record<string, string> = {hatch: 'eau hachurée', outline: 'bâtiments en contour', pencil: 'trait crayon', glow: 'lueur', waterlines: "lignes d'eau",
-  dots: 'bâtiments pointillés', parkHatch: 'parcs hachurés', riso: 'surimpression riso', halo: 'halo du souvenir', quarter: 'quartier en relief', foil: 'dorure', waterOutline: 'eau en contour', parkOutline: 'parcs en contour', shadows: 'ombres portées des bâtiments'};
+  dots: 'bâtiments pointillés', parkHatch: 'parcs hachurés', riso: 'surimpression riso', halo: 'halo du souvenir', quarter: 'quartier en relief', foil: 'dorure', waterOutline: 'eau en contour', parkOutline: 'parcs en contour', shadows: 'ombres portées des bâtiments', halftone: 'trame en demi-teinte'};
 export const ORNAMENT_NAMES: Record<string, string> = {scale: 'échelle graphique', compass: 'rose des vents', grid: 'graduations'};
 export const LAYER_NAMES: Record<string, string> = {parks: 'parcs', buildings: 'bâtiments', rail: 'voies ferrées', transit: 'métro et tramway', nature: 'nature (zones humides, terres agricoles)', ferry: 'lignes de ferry'};
 export const TONE_NAMES: Record<string, string> = {water: "de l'eau", parks: 'des parcs', buildings: 'des bâtiments', rail: 'des voies ferrées', transit: 'du métro et du tramway', nature: 'de la nature', ferry: 'des ferries'};
@@ -64,6 +64,9 @@ export const RULES: readonly Rule[] = [
   rule('style.focusRadius', 'rayon autour du repère', 'mapish', 'trace'),
   rule('style.shadow.dir', 'direction des ombres', 'mapish', 'effects'),
   rule('style.shadow.length', 'longueur des ombres', 'mapish', 'effects'),
+  rule('style.halftone.from', 'départ de la trame', 'mapish', 'effects'),
+  rule('style.halftone.size', 'taille des points de la trame', 'mapish', 'effects'),
+  rule('style.halftone.reach', 'étendue de la trame', 'mapish', 'effects'),
   rule('style.trace.major', 'épaisseur des grands axes', 'mapish', 'trace'),
   rule('style.trace.minor', 'épaisseur des rues de quartier', 'mapish', 'trace'),
   rule('style.trace.path', 'épaisseur des chemins', 'mapish', 'trace'),
@@ -157,7 +160,7 @@ const NAMES: Record<string, Record<string, string>> = {
   'style.theme': Object.fromEntries(Object.entries(THEMES).map(([k, t]) => [k, t.name])),
   'style.layout': pairs(LAYOUTS), 'style.texture': pairs(TEXTURES), 'style.markerStyle': pairs(MARKERS),
   'style.typography.font': pairs(FONT_LIST), 'style.typography.fontTitle': {...pairs(FONT_LIST), '': 'comme la police'},
-  'style.typography.coordFormat': COORD_NAMES, 'style.typography.dedWrap': WRAP_NAMES, 'style.trace.density': DENSITY_LABELS, 'style.trace.cap': LINE_CAP_LABELS, 'style.trace.tunnels': TUNNEL_LABELS, [AMBIANCE_PATH]: pairs(AMBIANCES),
+  'style.typography.coordFormat': COORD_NAMES, 'style.typography.dedWrap': WRAP_NAMES, 'style.trace.density': DENSITY_LABELS, 'style.trace.cap': LINE_CAP_LABELS, 'style.trace.tunnels': TUNNEL_LABELS, 'style.halftone.from': HALFTONE_FROM_LABELS, [AMBIANCE_PATH]: pairs(AMBIANCES),
 };
 /** Nom français d'une valeur de liste (la clé elle-même si elle est inconnue) */
 export const valueName = (path: string, value: unknown): string => NAMES[path]?.[String(value)] ?? String(value);

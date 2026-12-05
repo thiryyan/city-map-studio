@@ -11,7 +11,7 @@ import {parts, revision} from '../core/doc/store.js';
 import {conflicts, type ConflictFix} from '../core/conflicts.js';
 import {Slider} from './components/slider.js';
 import {Segmented} from './components/segmented.js';
-import {DENSITIES, DENSITY_LABELS, LINE_CAPS, LINE_CAP_LABELS, TUNNEL_LABELS, TUNNEL_STYLES} from '../content/enums.js';
+import {DENSITIES, DENSITY_LABELS, HALFTONE_FROM, HALFTONE_FROM_LABELS, LINE_CAPS, LINE_CAP_LABELS, TUNNEL_LABELS, TUNNEL_STYLES} from '../content/enums.js';
 import {DENSITY_HIDES} from '../render/trace.js';
 import {shadowDirText} from '../render/shadows.js';
 import {TREATMENTS, TREATMENT_LABELS, treatmentOf, treatmentPatch, type Layer, type PaintedLayer, type Treatment} from '../render/layer-paint.js';
@@ -150,7 +150,7 @@ function TraceHierarchy() {
       options={TUNNEL_STYLES.map(k => ({value: k, label: TUNNEL_LABELS[k]}))} />
   </>;
 }
-type Density = typeof DENSITIES[number]; type Cap = typeof LINE_CAPS[number]; type Tunnels = typeof TUNNEL_STYLES[number];
+type Density = typeof DENSITIES[number]; type Cap = typeof LINE_CAPS[number]; type Tunnels = typeof TUNNEL_STYLES[number]; type HtFrom = typeof HALFTONE_FROM[number];
 const DENSITY_TITLES: Record<string, string> = {full: 'Toutes les voies', streets: 'Sans les chemins ni les sentiers', main: 'Sans les chemins ni les voies de desserte', essential: 'Grands axes et rues principales seulement'};
 
 /** « Plus de réglages » de l'étape (#182, chantier B) : groupes nommés, chacun replié séparément (état mémorisé par appareil, `cms:fold:<groupe>`) ;
@@ -189,6 +189,13 @@ function MoreLook() {
     <h3>Autour du repère</h3>
     {flag('style.effects.halo', "Halo du souvenir (la ville s'efface autour du lieu)", !!fx.halo)}
     {flag('style.effects.quarter', 'Quartier en relief (rues proches à la couleur du repère)', !!fx.quarter)}
+    {flag('style.effects.halftone', "Trame en demi-teinte (la carte se dissout en points d'imprimerie)", !!fx.halftone)}
+    {fx.halftone && <>
+      <Segmented id="halftone-from" label="Départ de la trame" value={st.halftone.from as HtFrom} onChange={v => applyField('style.halftone.from', v)}
+        options={HALFTONE_FROM.map(k => ({value: k, label: HALFTONE_FROM_LABELS[k]}))} />
+      <Slider id="slider-halftone-size" dataK="style.halftone.size" label="Taille des points" min={0.5} max={2.5} step={0.05} value={st.halftone.size} format={v => '× ' + v.toFixed(2)} onInput={v => applyField('style.halftone.size', v)} />
+      <Slider id="slider-halftone-reach" dataK="style.halftone.reach" label="Étendue de la trame" min={10} max={60} step={1} value={st.halftone.reach} format={v => v + ' %'} onInput={v => applyField('style.halftone.reach', v)} />
+    </>}
     {(fx.halo || fx.quarter) && <Slider id="slider-focus" outId="out-focus" dataK="style.focusRadius" label="Rayon autour du repère" min={10} max={60} step={1} value={st.focusRadius} format={v => v + ' %'} onInput={v => applyField('style.focusRadius', v)} />}
     <h3 id="h-orn">Ornements</h3>
     {flag('style.ornaments.scale', 'Échelle graphique', !!on.scale)}
