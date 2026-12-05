@@ -53,8 +53,8 @@ const changesPanel = (() => {
     {id:'marker', tab:'place', at:'h-marker', name:'Repère', items:s=>[
       s.style.markerStyle!==D.style.markerStyle && `« ${nm(MARKERS,s.style.markerStyle)} »`, s.style.markerFill!==D.style.markerFill && 'contour seul',
       s.style.markerSize!==D.style.markerSize && 'taille '+pct(s.style.markerSize), s.style.markerOpacity!==D.style.markerOpacity && 'opacité '+pct(s.style.markerOpacity*100),
-      !!s.places.markerLabel && 'nom du lieu'],
-      reset:o=>{ copy(o.style,['markerStyle','markerFill','markerSize','markerOpacity'],D.style); copy(o.places,['markerLabel'],D.places); }},
+      !!s.places.markerLabel && 'nom du lieu', s.style.rings?.on && s.style.rings.count+' ondes de distance'],
+      reset:o=>{ copy(o.style,['markerStyle','markerFill','markerSize','markerOpacity','rings'],D.style); copy(o.places,['markerLabel'],D.places); }},
     {id:'places', tab:'place', at:'h-places', sec:['fold-places'], name:'Plusieurs lieux', on:s=>!needsPlace2(s.style.layout), items:s=>[
       s.places.markers2.length>0 && (s.places.markers2.length+1)+' lieux', s.places.numbered && 'numérotés', s.places.linkMarkers && 'reliés'],
       reset:o=>copy(o.places,['markerDate','markers2','numbered','linkMarkers','linkStyle'],D.places)},

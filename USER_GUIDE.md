@@ -411,6 +411,8 @@ Dix styles : **Cœur géométrique**, **Point**, **Cœur**, **Anneau**, **Éping
 | Opacité | 20 à 100 %. |
 | Couleur | **Auto** (couleur Repère du thème), Or, Rouge, Noir, Blanc, ou couleur libre. La couleur en cours est enfoncée. |
 
+**Ondes de distance.** Sous le style du repère, la section **Ondes de distance** trace des cercles concentriques autour du repère principal (250 m, 500 m, 1 km…), à la couleur du repère. Réglages : **Nombre d'ondes** (1 à 6), **Écrire les distances** (au nord du repère) et **Pointillés**. Le pas est un nombre rond choisi pour que la dernière onde tienne dans la carte : zoomer ou dézoomer change les distances. Les cercles suivent l'orientation et la perspective de la carte et restent dans son cadre.
+
 ### 5.2. Plusieurs lieux
 
 Dans le groupe **Le lieu › Plusieurs lieux** (groupe de 1ᵉʳ niveau, replié par défaut ; sa ligne rappelle « 3 lieux · numérotés · reliés »), c'est la **Chronologie** : jusqu'à **six lieux** sur la même carte, le repère principal et cinq lieux de plus

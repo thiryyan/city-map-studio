@@ -96,6 +96,7 @@ const BASE: Setting[] = [
   r('place.marker.opacity', 'place.markerStyle', 'style.markerOpacity', 'Opacité du repère', ['transparence'], MAP),
   n('place.marker.fill', 'place.markerStyle', '#fill-seg', 'Remplissage du repère', ['plein', 'contour'], MAP),
   n('place.marker.color', 'place.markerStyle', '#m-color', 'Couleur du repère', ['teinte'], MAP),
+  t('place.rings', 'place.markerStyle', 'style.rings.on', 'Ondes de distance autour du repère', ['cercles', 'rayon', 'distance', 'concentriques', 'km'], MAP),
   {...a('place.places.add', 'place.places', '#btn-add-place', 'Ajouter un lieu', ['plusieurs lieux', 'étape'], MAP), journal: 'place.places'},
   a('place.places.fit', 'place.places', '#btn-fit-places', 'Cadrer tous les lieux', ['chronologie'], MAP),
   n('place.route.gpx', 'place.route', '#gpx-in', 'Importer un tracé GPX', ['itinéraire', 'randonnée', 'parcours'], MAP),

@@ -15,7 +15,7 @@ export function drawHalo(ctx: Ctx, r: Rect, view: MapView){
   ctx.fillStyle=g; ctx.fillRect(r.x,r.y,r.w,r.h);
 }
 // ---------- Ornements cartographiques ----------
-const NICE_M=[10,20,25,50,100,200,250,500,1000,2000,2500,5000,10000,20000,50000];
+export const NICE_M=[10,20,25,50,100,200,250,500,1000,2000,2500,5000,10000,20000,50000];
 const NICE_MIN=[0.25,0.5,1,2,5,10,15,30,60,120];
    // pas des graduations, en minutes d'arc
 /** Mètres par pixel au centre d'une vue (cadre de largeur w) */

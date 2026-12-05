@@ -235,7 +235,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 
 <!-- registre:début (npm run registre) -->
 
-235 entrées, dont 89 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
+236 entrées, dont 89 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
 
 #### L’histoire (31)
 
@@ -273,7 +273,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Légende du lieu 1 | L’histoire › Légendes des deux lieux | champ | `texts.label1` | layout:diptych | `story.label1` |
 | Légende du lieu 2 | L’histoire › Légendes des deux lieux | champ | `texts.label2` | layout:diptych | `story.label2` |
 
-#### Le lieu (38)
+#### Le lieu (39)
 
 | Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -288,6 +288,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Opacité du repère | Le lieu › Style du repère | curseur | `style.markerOpacity` | kind:map\|map-illustration | `place.marker.opacity` |
 | Remplissage du repère | Le lieu › Style du repère | accès | `#fill-seg` | kind:map\|map-illustration | `place.marker.fill` |
 | Couleur du repère | Le lieu › Style du repère | accès | `#m-color` | kind:map\|map-illustration | `place.marker.color` |
+| Ondes de distance autour du repère | Le lieu › Style du repère | case | `style.rings.on` | kind:map\|map-illustration | `place.rings` |
 | Ajouter un lieu | Le lieu › Plusieurs lieux | commande | `#btn-add-place` | kind:map\|map-illustration | `place.places.add` |
 | Cadrer tous les lieux | Le lieu › Plusieurs lieux | commande | `#btn-fit-places` | kind:map\|map-illustration | `place.places.fit` |
 | Importer un tracé GPX | Le lieu › Itinéraire | accès | `#gpx-in` | kind:map\|map-illustration | `place.route.gpx` |
