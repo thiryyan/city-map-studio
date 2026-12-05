@@ -7,6 +7,7 @@ import {LAYOUTS} from '../content/config.js';
 import {applyConfig} from './share.js';
 import {applyTexture, panelScroll} from '../view/preview.js';
 import {drawPoster, paintQrAfterPaper} from '../render/poster.js';
+import {drawToned} from '../render/compose.js';
 import {drawVectors} from '../map/engines.js';
 import {slug} from '../core/text.js';
 import {showTab} from '../core/port.js';
@@ -56,7 +57,7 @@ const storeFail=()=>{ renderSaves(); toast('Enregistrement impossible : espace d
 /** Vignette de l'affiche courante (JPEG, ~150 px) : carte réelle avec le moteur Fichier, schématique sinon */
 function saveThumb(){
   const land=doc.output.orientation==='landscape', cv=document.createElement('canvas'); cv.width=land?212:150; cv.height=land?150:212; const ctx=cv.getContext('2d')!;
-  const mapFn=(c: Ctx2D,r: Rect,view?: MapView)=> ui.engine==='file' && osmData ? drawVectors(c,r,osmData,view) : thumbMap(c,r);
+  const mapFn=(c: Ctx2D,r: Rect,view?: MapView)=> ui.engine==='file' && osmData ? drawToned(c,r,doc.style.print||'none',doc.style.colors,(c,r)=>drawVectors(c,r,osmData!,view)) : thumbMap(c,r);   // tirage compris (#189)
   ui.thumb=true; try{ const g=drawPoster(ctx,cv.width,cv.height,'all',mapFn); applyTexture(ctx,cv.width,cv.height); paintQrAfterPaper(ctx,g,cv.width,cv.height); } finally{ ui.thumb=false; }
   return cv.toDataURL('image/jpeg',0.8);
 }

@@ -12,7 +12,7 @@ import {applyTexture} from './paper.js';
 import {drawPoster, paintQrAfterPaper} from './poster.js';
 import type {Ctx, MapView} from './poster-types.js';
 import {drawVectors} from './vectors.js';
-import {toneRect} from './print-tone.js';
+import {type PrintTone, toneRect} from './print-tone.js';
 import type {MapLabel} from './map-labels.js';
 import {createCanvas} from '../core/canvas.js';
 import {PosterDoc} from '../core/doc/schema.js';
@@ -33,17 +33,22 @@ export type ComposeInput = {
   overflow?: (CanvasImageSource | null | undefined)[];
 };
 
+/** Carte passée par le tirage (#187, lot 10) : rendue à part sur la couleur de la terre, retaillée pixel par pixel, puis posée dans la
+ *  découpe au pixel près (aucun rééchantillonnage). Même chemin pour l'export et les vignettes (Mes affiches, recettes, gabarits, #189). */
+export function drawToned(c: Ctx, rect: Rect, tone: PrintTone, colors: {text: string; paper: string}, draw: (c: Ctx, r: Rect)=>void){
+  if(tone==='none'){ draw(c,rect); return; }
+  const w=Math.max(1,Math.ceil(rect.x+rect.w)-Math.round(rect.x)), h=Math.max(1,Math.ceil(rect.y+rect.h)-Math.round(rect.y)), t=createCanvas(w,h) as HTMLCanvasElement, x=t.getContext('2d')!;
+  x.fillStyle=mapColors().land; x.fillRect(0,0,w,h); draw(x,{...rect,x:0,y:0,w,h});
+  toneRect(x,0,0,w,h,tone,colors); c.drawImage(t,Math.round(rect.x),Math.round(rect.y));
+  t.width=t.height=0;   // mémoire du canevas intermédiaire rendue tout de suite (iOS)
+}
+
 /** Dessine l'affiche entière dans ctx (W × H px) : cartes, textes, ornements, papier. Renvoie la géométrie du gabarit. */
 export function composeInto(ctx: Ctx, input: ComposeInput): Geom {
   const {doc, W, H, maps, osm, engine, mask} = input;
   const mapFn=(c: Ctx, rect: Rect, view: MapView, i: number)=>{
     if(mask==='foil') return;   // la dorure ne porte que sur l'encre : la carte reste noire
-    const tone=!mask && doc.style.print || 'none';
-    if(tone==='none'){ draw(c,rect,view,i); return; }
-    // tirage (#187, lot 10) : carte rendue à part, retaillée pixel par pixel, puis posée dans la découpe
-    const w=Math.max(1,Math.ceil(rect.x+rect.w)-Math.round(rect.x)), h=Math.max(1,Math.ceil(rect.y+rect.h)-Math.round(rect.y)), t=createCanvas(w,h) as HTMLCanvasElement, x=t.getContext('2d')!;
-    x.fillStyle=mapColors().land; x.fillRect(0,0,w,h); draw(x,{...rect,x:0,y:0,w,h},view,i);
-    toneRect(x,0,0,w,h,tone,doc.style.colors); c.drawImage(t,Math.round(rect.x),Math.round(rect.y));   // au pixel près : aucun rééchantillonnage t.width=t.height=0;
+    drawToned(c,rect,!mask && doc.style.print || 'none',doc.style.colors,(cc,r)=>draw(cc,r,view,i));
   };
   function draw(c: Ctx, rect: Rect, view: MapView, i: number){
     if(engine==='maplibre') c.drawImage(maps[i] as CanvasImageSource,rect.x,rect.y,rect.w,rect.h);

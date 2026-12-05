@@ -25,7 +25,7 @@ function addPlace(){
 onUi('placeAt', placeAt);
 function goTo(lat: number,lon: number,zoom?: number){
   update(_s=>(_s.places.center={lat,lon})); if(zoom!=null) update(_s=>(_s.places.zoom=zoom)); 
-  if(mlMap&&ui.engine==='maplibre'&&doc.kind!=='illustration'){ mlMap.jumpTo({center:[lon,lat],zoom:mlZoom(ui.slotCss.w)}); mlRestyle(); }   // carte masquée : recadrée au retour en mode Carte
+  if(mlMap&&ui.engine==='maplibre'&&doc.kind!=='illustration'){ mlMap.jumpTo({center:[lon,lat],zoom:mlZoom()}); mlRestyle(); }   // carte masquée : recadrée au retour en mode Carte
   renderMap(true); saveState(); 
 }
 function setMarker(lat: number,lon: number){ update(_s=>(_s.places.marker={lat,lon})); setPlacing(false); if(doc.style.effects.quarter){ ui.snap=null; redrawAll(true); } else changed(); }

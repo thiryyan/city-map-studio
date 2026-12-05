@@ -12,6 +12,8 @@ export interface MlMap {
   easeTo(o: {zoom?: number; duration?: number}): void;
   getCenter(): MlLngLat;
   getZoom(): number;
+  getPixelRatio(): number;
+  setPixelRatio(pr: number): void;
   getCanvas(): HTMLCanvasElement;
   getContainer(): HTMLElement;
   getStyle(): {layers?: MlStyleLayer[]} | undefined;

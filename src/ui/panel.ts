@@ -30,7 +30,7 @@ import {mlLib, mlMap, osmData, setMlFailMsg} from '../map/map-state.js';
 import {cancelSave, saveState} from '../storage/documents.js';
 import {doc, setEngineValue, type Engine, ui} from '../core/doc/state.js';
 import {defaultDoc} from '../core/doc/schema.js';
-export function setZoom(z: number){ update(_s=>(_s.places.zoom=clamp(z,10,18))); if(mlMap&&ui.engine==='maplibre'&&doc.kind!=='illustration'){ mlMap.easeTo({zoom:mlZoom(ui.slotCss.w),duration:250}); } else renderMap(); saveState(); }
+export function setZoom(z: number){ update(_s=>(_s.places.zoom=clamp(z,10,18))); if(mlMap&&ui.engine==='maplibre'&&doc.kind!=='illustration'){ mlMap.easeTo({zoom:mlZoom(),duration:250}); } else renderMap(); saveState(); }
 /** Affiche une étape (signal `step`, focus clavier). Le panneau coulissant n'est pas modifié. */
 export function showTab(name: string, focus?: boolean){
   const id=isStep(name) ? name : 'story'; name=id;

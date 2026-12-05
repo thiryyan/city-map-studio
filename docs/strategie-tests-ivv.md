@@ -193,6 +193,7 @@ Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles 
 | 54 Ornements | Style de la rose avec la rose seulement, chaque ornement change l'aperçu, note, relecture, annulation (#187) |
 | 55 Ville la nuit | Aperçu de nuit, note avec l'effet, relecture, annulation (#187) |
 | 56 Ondes de distance | Aperçu, réglages avec les ondes seulement, pointillés, relecture, annulation (#187) |
+| 57 Aperçu fidèle | Moteur GPU : carte interactive au zoom de l'affiche (mêmes tuiles que l'export et la loupe), cadre de référence réduit à l'aperçu, densité compensée ; vignette de Mes affiches avec le tirage (#189) |
 | transverse-csp | Aucune violation de la CSP sur un parcours complet |
 
 Réglages Playwright (`playwright.config.ts`) : `forbidOnly` en CI, **1 relance** en CI (un test qui ne passe qu'à la relance est traité comme instable, § 8.4), 2 workers, traces désactivées, capture d'écran en cas d'échec.
