@@ -188,9 +188,10 @@ addEventListener('cms:maplibre-ready',()=>{
   if(ui.engine==='maplibre') renderMap(true);
 });
 function mlFail(msg: string){
-  if(mlFailMsg) return; setMlFailMsg(msg);
+  if(ui.engine!=='maplibre' || mlFailMsg) return;   // moteur Fichier : une erreur tardive des tuiles (carte créée avant le changement de moteur) n'écrase pas son état ; les prochaines erreurs seront signalées au retour du GPU
+  setMlFailMsg(msg);
   setStatus(msg,'err');
-  if(ui.engine==='maplibre') showBanner(true,'Carte indisponible','Diagnostiquer',runDiagnostics);
+  showBanner(true,'Carte indisponible','Diagnostiquer',runDiagnostics);
 }
 const mlK = (cssW: number) => cssW/REF_W*doc.style.stroke*zoomFactor(doc.places.zoom);
 const mlZoom = (cssW: number) => doc.places.zoom + Math.log2(cssW/REF_W);
