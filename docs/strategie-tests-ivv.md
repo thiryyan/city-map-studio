@@ -42,7 +42,7 @@ flowchart TB
 | Statique | `tsc`, `scripts/check-layers.mjs`, `tests/node/guards.test.ts`, `site.test.ts` | `tests/node/` | Node 22 | < 10 s | erreurs de type, règles d'architecture, plafonds |
 | Unitaire | Vitest, projet `node` | `tests/node/` | Node 22, couches DOM remplacées par des modules vides | ~5 s | assertions, instantanés, oracle |
 | Rendu | Vitest, projet `browser` (Playwright) | `tests/browser/` | Chromium de l'image Docker | ~10 s | comparaison au pixel près |
-| Bout en bout | `@playwright/test` | `tests/e2e/` | `dist/` servi en local, Appareil S2x émulé (412 × 892, densité 3,5, tactile), réseau tiers coupé | ~4 min en local (tous les parcours) ; en CI, lot `core` et lot `ivv` en parallèle | état par la façade de test, DOM visible, fichiers produits |
+| Bout en bout | `@playwright/test` | `tests/e2e/` | `dist/` servi en local, Appareil S2x émulé (412 × 892, densité 3,5, tactile), réseau tiers coupé | ~4 min en local (tous les parcours) ; en CI, lot `core` en trois parts (`--shard`) et lot `ivv`, en parallèle | état par la façade de test, DOM visible, fichiers produits |
 | Captures | `@playwright/test`, `toHaveScreenshot` | `tests/e2e/16-*` | idem, mobile et deux colonnes (1 100 × 760) | inclus | tolérance nulle |
 | Validation | « À propos et dépannage » : scénario d'essais et procédure guidée | — | Appareil S2x réel, site publié | ~30 min, à chaque porte | budgets, parcours, impression |
 
@@ -245,7 +245,7 @@ Exigences du [dossier technique, § 2](dossier-technique.md#2-exigences). **A** 
 
 **Critères d'entrée** : branche à jour de `main`, `npm test` vert en local pour ce qui est exécutable localement.
 
-**Contrôles**, dans l'ordre du job `e2e` : dépendances (`npm ci`) → types → construction → Vitest Node et navigateur avec couverture → Playwright (`CMS_E2E=core`) → tendance de performance ; le job `ivv`, en parallèle : construction → Playwright (`CMS_E2E=ivv`). Seuils de couverture : **80 % des lignes** de `src/core` et de `src/render`, chacun (`vitest.config.ts`).
+**Contrôles**, dans l'ordre de chacun des trois lots du job `e2e-lot` : dépendances (`npm ci`) → types et Vitest Node et navigateur avec couverture (lot 1 seulement) → construction → Playwright (`CMS_E2E=core`, un tiers des parcours : `--shard=N/3`) → tendance de performance ; le contrôle `e2e` (exigé par la protection de branche) réussit si et seulement si les trois lots réussissent ; le job `ivv`, en parallèle : construction → Playwright (`CMS_E2E=ivv`). Seuils de couverture : **80 % des lignes** de `src/core` et de `src/render`, chacun (`vitest.config.ts`).
 
 **Critères de sortie** (définition de « terminé » d'une PR) :
 
@@ -361,14 +361,14 @@ npm run build && npm run test:e2e -- tests/e2e/07-export.spec.ts --trace off   #
 npm test                   # tout, avant de pousser
 ```
 
-Pour attendre une condition dans un parcours : `expect.poll` ou `page.waitForFunction`, jamais une attente fixe. Les sections repliées s'ouvrent comme le ferait l'utilisateur.
+Pour attendre une condition dans un parcours : `expect.poll` ou `page.waitForFunction`, jamais une attente fixe (`waitForTimeout`). `tests/e2e/support.ts` fournit les attentes courantes : `settled` (historique calme et à jour : remplace « 1,7 s pour que l'étape soit figée »), `stable` (l'affiche ne bouge plus : après Modifier, un changement de panneau), `saved` (affiche enregistrée : avant un rechargement) et `frames` (quelques images d'animation). Les sections repliées s'ouvrent comme le ferait l'utilisateur.
 
 ### 7.5. Après : régénérer, relire, documenter
 
 1. **Écart visuel voulu** : lancer le workflow **Tests** à la main sur la branche avec l'option « refs » (`workflow_dispatch`). Le job `refs` régénère références et captures **dans l'image de la CI** et les committe sur la branche (jamais sur `main`). Ce commit ne relance pas la CI : relancer par un nouveau push.
 2. **Relire chaque image modifiée** dans le diff de la PR et l'expliquer dans sa description (« 3 références ajoutées : `qr-carte`, … ; aucune modifiée »). Une image modifiée sans explication est un défaut.
 3. **Instantanés et oracle** : régénérés seulement pour un changement de géométrie déclaré ; le diff est relu comme du code.
-4. **Échec en CI** : l'artefact `captures-et-images-obtenues` contient captures, rapport Playwright et images obtenues (`tests/browser/refs/actual/`).
+4. **Échec en CI** : l'artefact `captures-et-images-obtenues-<lot>` du lot en échec contient captures, rapport Playwright et images obtenues (`tests/browser/refs/actual/`).
 5. **Documentation** dans la même PR (P8) : dossier technique (comportement), guide (commande, libellé), ce document (nouveau test, nouvel oracle, compte des tests dans la baseline).
 6. **Préversion** : ouvrir `/pr-N/` sur téléphone pour tout changement visible.
 7. **Fusion** sur CI verte ; publication automatique, et étiquette `vX.Y.Z-alpha.N` posée par la CI d'après la `version` de `package.json` (à changer dans la PR du lot).
@@ -392,8 +392,8 @@ Pour attendre une condition dans un parcours : `expect.poll` ou `page.waitForFun
 
 | Job | Quand | Ce qu'il fait | Limite |
 | :--- | :--- | :--- | :--- |
-| `e2e` | Chaque PR (ouverte, mise à jour, rouverte), chaque push sur `main` | Types, build, Vitest (Node, navigateur, couverture), Playwright, **tendance de performance** (informative) ; artefact `tendance-performance` à chaque exécution, artefacts d'échec | 10 min |
-| `ivv` | Idem `e2e`, **en parallèle** | Construction puis les parcours 19 (axe-core), 20 (réglages dépendants) et 21 (zone de sécurité) : `CMS_E2E=ivv`. Séparé de `e2e` pour garder celui-ci sous 3 min ; `publish` attend les deux | 10 min |
+| `e2e` | Chaque PR (ouverte, mise à jour, rouverte), chaque push sur `main` | Types, build, Vitest (Node, navigateur, couverture), Playwright, **tendance de performance** (informative) ; artefact `tendance-performance-<lot>` à chaque exécution, artefacts d'échec ; trois lots parallèles (`e2e-lot`), `e2e` en est le contrôle de synthèse | 10 min par lot |
+| `ivv` | Idem `e2e`, **en parallèle** | Construction puis les parcours 19 (axe-core), 20 (réglages dépendants) et 21 (zone de sécurité) : `CMS_E2E=ivv`. Séparé de `e2e` pour garder celui-ci sous 3 min ; `publish` attend `e2e` et `ivv` | 10 min |
 | `refs` | Lancement manuel, option « refs » | Régénère les références (moteur Fichier **et GPU**) et les captures dans l'image de la CI ; commit sur la branche lancée, jamais sur `main` | 10 min |
 | `publish` | Après `e2e` vert, ou PR fermée | Écrit `gh-pages` (racine, `/pr-N/`, retrait à la fermeture) ; pose `vX.Y.Z` sur `main` ; poste le lien de préversion | 10 min |
 
@@ -408,7 +408,7 @@ Recommandé : protection de `main` avec le job `e2e` **obligatoire** et la branc
 
 | Étape | Durée visée |
 | :--- | :--- |
-| Job `e2e` complet | ≤ 3 min (plafond dur : 10 min) ; relevé au 05/12/2026 : **4 min 54 s**, au-dessus de la cible depuis les parcours 34 à 39 (à ramener : déplacer des parcours vers le job `ivv`, ou un étage plus bas). Job `ivv` (en parallèle) : 1 min 29 s |
+| Job `e2e` complet | ≤ 3 min (plafond dur : 10 min) ; relevé au 05/12/2026 : **2 min 30 s** pour le lot le plus long (lot 1 : types et Vitest compris ; lots 2 et 3 : environ 1 min 45 s), contre 4 min 54 s avant le découpage en trois lots (#185). Job `ivv` (en parallèle) : 1 min 36 s |
 | Vitest Node | ≤ 10 s |
 | Playwright | ≤ 2 min |
 
@@ -418,7 +418,7 @@ Un test qui fait dépasser ces durées se justifie ou se déplace à un étage p
 
 Un test qui échoue puis passe à la relance (la CI en accorde une) est **instable** : il est corrigé dans les 48 heures ou mis en quarantaine **par une issue**, jamais par un `skip` silencieux. Causes habituelles : attente fixe au lieu d'une condition, dépendance à l'ordre, horloge, animation.
 
-**Sensibilité connue** : les captures du panneau (parcours 16) passent dans la CI GitHub mais peuvent différer sur une autre machine, même dans l'image Docker de la CI : le bandeau « Tuiles OpenFreeMap inaccessibles » et la ligne « Mesures de performance » dépendent du minutage (observé le 05/12/2026). Une régénération des captures se fait donc **uniquement** par le lancement « refs » de la CI, jamais par `npm run test:captures:docker` sur un poste, et un échec local du parcours 16 se confirme par la CI avant toute conclusion. Le parcours 36 (« toucher un texte le choisit ») a échoué une fois sur 2 en local sous charge, sans relance ; dans la CI GitHub du 05/12/2026, le parcours 17 (« Code QR : glisser en mode Modifier… ») a échoué deux fois de suite (glissement non pris en compte) et le parcours 23 (« Chronologie », Annuler resté désactivé) une fois, puis tous deux ont réussi à la relance du job, sans changement de code : à surveiller, et à stabiliser par une attente explicite de l'état plutôt qu'une durée fixe (`waitForTimeout`).
+**Sensibilités levées (#185)** : les captures du panneau (parcours 16) dépendaient du minutage sur un poste : le bandeau « Tuiles OpenFreeMap inaccessibles » s'affichait avec le moteur Fichier (défaut de `mlFail`, corrigé : un message du moteur GPU n'écrase plus l'état du moteur Fichier) et le résumé de « Mesures de performance » dépend de l'événement « inactive » de la carte GPU, aléatoire réseau coupé (résumé masqué). Elles passent maintenant dans l'image Docker de la CI sur un poste comme dans la CI (10 exécutions de suite). Les parcours 17, 23 et 36 attendaient des durées fixes (historique « figé », mise en page après Modifier) : ils attendent l'état observable (`settled`, `stable`) et ont réussi 10 exécutions de suite, reprises désactivées. Les captures se régénèrent toujours par le lancement « refs » de la CI.
 
 ---
 
@@ -438,7 +438,7 @@ Le parcours 15 joue « Lancer les essais » en CI (affiches de démonstration, 3
 | Tests Playwright | `playwright test --list` | 126 | 100 % verts, aucune relance |
 | Captures du panneau | parcours 16 | 28 identiques | 100 % identiques |
 | Couverture des lignes `core` / `render` | `npm run coverage` | ≥ 80 % chacun (96,8 % et 89,5 % au 05/12/2026 ; ensemble de src : 92,0 %) | 80 % |
-| Durée du job `e2e` / `ivv` | GitHub Actions | 4 min 54 s / 1 min 29 s (en parallèle) | ≤ 3 min / 10 min |
+| Durée du job `e2e` / `ivv` | GitHub Actions | 2 min 30 s (lot le plus long) / 1 min 36 s (en parallèle) | ≤ 3 min / 10 min |
 | Poids de la feuille de style (minifiée) | `site.test.ts` | 49,3 Ko bruts, 10,9 Ko compressés | ≤ 50 Ko / ≤ 11 Ko |
 | Poids au démarrage (page, script, feuille compressés) | `site.test.ts` | voir dossier technique, § 12.2 | ≤ 250 Ko / ≤ 700 Ko bruts |
 | Budgets de temps tenus | Rapport « Lancer les essais » | Relevé par le propriétaire à chaque porte ; mesures 60 i/s et « Vidéo prête » de la porte 6 encore à relever (dossier technique, § 15) | 100 % |
@@ -491,7 +491,7 @@ Vérifications jamais automatisées, par priorité. Les lignes P1 et P2 (coordon
 | P2 | Zone de sécurité | `safe-zone.test.ts` (calcul extrait dans `src/core/geo/safe-zone.ts`) et parcours 21 (trait à 5 mm, 4 formats × 2 orientations) | Node + rendu | Fait |
 | P2 | Géocodeur : débit, 429 / 403, 5xx, délais, cache | `geocoder.test.ts` : `fetch` et horloge simulés | Node | Fait |
 | P2 | Moteur GPU (MapLibre) | `gpu.test.ts` : tuiles figées servies localement, 10 références avec tolérance bornée (§ 3) | Rendu | Fait |
-| P2 | Tendance de performance en CI | Parcours 15 → artefact `tendance-performance`, comparaison informative, alerte au-delà de +30 % (§ 8.5) | Bout en bout | Fait |
+| P2 | Tendance de performance en CI | Parcours 15 → artefact `tendance-performance-<lot>`, comparaison informative, alerte au-delà de +30 % (§ 8.5) | Bout en bout | Fait |
 
 Reste à la porte (non automatisable) : tuiles OpenFreeMap réelles, lecteurs d'écran, budgets sur l'Appareil S2x (§ 10).
 
