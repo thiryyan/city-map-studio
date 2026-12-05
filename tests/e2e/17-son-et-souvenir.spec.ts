@@ -2,7 +2,7 @@
 // rien n'est téléchargé tant qu'on ne l'ouvre pas ; le code apparaît sur l'affiche à la saisie (entrée du journal d'emprises), un lien http est refusé,
 // l'emplacement et la légende se règlent, le toucher du code ouvre la section, le code survit au rechargement. Moteur Fichier, aucun réseau tiers.
 import {type Page} from '@playwright/test';
-import {expect, intentOf, openApp, saved, settled, setIntent, tab, test, useFileEngine} from './support.js';
+import {expect, intentOf, openApp, saved, settled, setIntent, stable, tab, test, useFileEngine} from './support.js';
 
 const LINK = 'https://example.org/notre-chanson';
 const entries = (page: Page) => page.evaluate(() => ((window as any).__cms.journal as any[]).filter(e => e.kind === 'qr').map(e => e.bbox));
@@ -89,7 +89,9 @@ test('Code QR : glisser en mode Modifier, annuler, rétablir, revenir à un empl
   expect(await intentOf(page)).toBe('qr'); await expect(page.locator('#toast')).toHaveText('Code QR · Glissez le code pour le déplacer');
   const hit = page.locator('#hit-qr'); await expect(hit).toBeVisible();
 
-  // Glisser vers le centre de l'affiche : position libre, bloc entier dans l'affiche
+  // Glisser vers le centre de l'affiche : position libre, bloc entier dans l'affiche. L'affiche s'agrandit en Modification : son cadre et celui
+  // de la zone de prise ne sont lus qu'une fois immobiles (lus pendant l'agrandissement, le geste partait d'ailleurs ou s'arrêtait trop tôt)
+  await stable(page); await stable(page, '#hit-qr');
   const poster = (await page.locator('#poster').boundingBox())!, b = (await hit.boundingBox())!;
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down();
   await page.mouse.move(poster.x + poster.width * 0.5, poster.y + poster.height * 0.45, {steps: 8}); await page.mouse.up();
@@ -104,7 +106,7 @@ test('Code QR : glisser en mode Modifier, annuler, rétablir, revenir à un empl
   await bar.getByRole('button', {name: 'Rétablir'}).click(); await expect.poll(async () => (await qr()).free).toEqual(a);
 
   // Glisser contre le bord bas : le bloc reste dans l'affiche, marge de sécurité de 5 mm comprise
-  const b2 = (await hit.boundingBox())!;
+  await stable(page, '#hit-qr'); const b2 = (await hit.boundingBox())!;
   await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2); await page.mouse.down();
   await page.mouse.move(poster.x + poster.width * 0.5, poster.y + poster.height * 1.2, {steps: 12}); await page.mouse.up();
   await expect.poll(async () => (await qr()).free?.y ?? 0).toBeGreaterThan(0.8);
