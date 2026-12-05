@@ -4,10 +4,10 @@
 import {describe, expect, test} from 'vitest';
 import type {PosterDoc} from '../../src/core/doc/schema.js';
 import {geom} from '../../src/render/layout.js';
-import {maskToAlpha, overflowExt} from '../../src/render/overflow.js';
+import {maskToAlpha, overflowExt, shapeDist} from '../../src/render/overflow.js';
 import {unproject} from '../../src/core/geo/geo.js';
 import {withScene} from '../../src/core/scene.js';
-import {compose, referenceDocs, sizeOf} from './support.js';
+import {compose, referenceDocs, sizeOf, withIllustration} from './support.js';
 
 const base = new Map(referenceDocs()).get('gabarit-souvenir')!;
 const edit = (f: (d: PosterDoc) => void): PosterDoc => { const d = JSON.parse(JSON.stringify(base)) as PosterDoc; d.style.texture = 'none'; f(d); return d; };
@@ -52,5 +52,27 @@ describe('repère qui dépasse', () => {
     const a = data(await compose(at(() => {}), w, h)), b = data(await compose(at(d => { d.style.overflow.marker = true; }), w, h));
     expect(differIn(a, b, w, r.x + r.w + 1, w, r.y, r.y + r.h)).toBeGreaterThan(20);
     expect(differIn(a, b, w, 0, r.x - 1, 0, h)).toBe(0);
+  });
+});
+
+describe('débord du cadre : affiches carte + illustration et formes (#187, lot 14)', () => {
+  test('distance à la forme : cercle, à quelques % près de la distance euclidienne ; 0 dedans', () => {
+    const r = {x: 50, y: 40, w: 200, h: 200, shape: 'circle'}, e = {x: 20, y: 10, w: 260, h: 260}, D = shapeDist(r, e), at = (x: number, y: number) => D[(y - e.y) * e.w + (x - e.x)]!;
+    expect(at(150, 140)).toBe(0);
+    for (const [x, y] of [[52, 42], [30, 140], [150, 15], [270, 260]] as const) {
+      const d = Math.hypot(x - 150, y - 140) - 100; expect(Math.abs(at(x, y) - d), `${x},${y}`).toBeLessThan(Math.max(2, d * 0.09));
+    }
+  });
+  test('médaillon : l\'eau sort du cercle sur l\'illustration ; rien dans les coins du carré hors de portée ; l\'intérieur ne change pas', async () => {
+    const med = new Map(referenceDocs()).get('carte-illustration-med')!;
+    const mk = async (f: (d: PosterDoc) => void) => { const d = JSON.parse(JSON.stringify(med)) as PosterDoc; d.style.texture = 'none'; f(d); return withIllustration(d); };
+    const off = await mk(() => {}), on = await mk(d => { d.style.overflow = {water: true, reach: 8, marker: false}; }), [w, h] = sizeOf(on);
+    const a = data(await compose(off, w, h)), b = data(await compose(on, w, h)), r = geom(on, w, h).places[0]!.rect;
+    expect(r.shape).toBeTruthy();
+    const d = withScene({doc: on, ui: {}}, () => overflowExt(r)).d;
+    expect(differIn(a, b, w, r.x - d, r.x + r.w + d, r.y - d, r.y + r.h + d)).toBeGreaterThan(20);
+    expect(differIn(a, b, w, r.x + r.w * 0.3, r.x + r.w * 0.7, r.y + r.h * 0.3, r.y + r.h * 0.7)).toBe(0);   // dans la forme : la carte
+    if (r.shape === 'circle') for (const [cx, cy] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const)   // coins du carré : à 0,41 R du cercle, au-delà de la portée
+      expect(differIn(a, b, w, r.x + cx * r.w * 0.93, r.x + r.w * (0.07 + cx * 0.93), r.y + cy * r.h * 0.93, r.y + r.h * (0.07 + cy * 0.93)), `coin ${cx},${cy}`).toBe(0);
   });
 });

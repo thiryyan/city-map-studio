@@ -32,6 +32,23 @@ export function maskToAlpha<T extends HTMLCanvasElement | OffscreenCanvas>(cv: T
   x.putImageData(img, 0, 0); return cv;
 }
 
+/** Distance (px) de chaque pixel du cadre agrandi à la forme de la carte : transformée en distance à deux passes (voisins à 1 et √2,
+ *  à quelques % de la distance euclidienne), 0 dans la forme */
+export function shapeDist(r: Rect, e: {x: number; y: number; w: number; h: number}): Float32Array {
+  const m = createCanvas(e.w, e.h), x = m.getContext('2d') as CanvasRenderingContext2D, W = e.w, H = e.h, S = Math.SQRT2;
+  x.translate(-e.x, -e.y); clipMap(x as unknown as Ctx, r); x.fillRect(e.x, e.y, e.w, e.h);
+  const a = x.getImageData(0, 0, W, H).data, D = new Float32Array(W * H); m.width = m.height = 0;
+  for (let i = 0; i < D.length; i++) D[i] = a[i * 4 + 3]! > 127 ? 0 : 1e9;
+  for (let y = 0; y < H; y++) for (let i = y * W, xx = 0; xx < W; xx++, i++) { let v = D[i]!; if (!v) continue;
+    if (xx > 0) v = Math.min(v, D[i - 1]! + 1);
+    if (y > 0) { v = Math.min(v, D[i - W]! + 1); if (xx > 0) v = Math.min(v, D[i - W - 1]! + S); if (xx < W - 1) v = Math.min(v, D[i - W + 1]! + S); }
+    D[i] = v; }
+  for (let y = H - 1; y >= 0; y--) for (let i = y * W + W - 1, xx = W - 1; xx >= 0; xx--, i--) { let v = D[i]!; if (!v) continue;
+    if (xx < W - 1) v = Math.min(v, D[i + 1]! + 1);
+    if (y < H - 1) { v = Math.min(v, D[i + W]! + 1); if (xx < W - 1) v = Math.min(v, D[i + W + 1]! + S); if (xx > 0) v = Math.min(v, D[i + W - 1]! + S); }
+    D[i] = v; }
+  return D;
+}
 /** Eau hors du cadre d'une vue : src = eau du cadre agrandi (opaque sur transparent) ; à la couleur de l'eau (passée par le tirage),
  *  effacée en s'éloignant du cadre, retirée à l'intérieur de la découpe de la carte */
 export function drawOverflow(ctx: Ctx, r: Rect, src: CanvasImageSource | null | undefined) {
@@ -39,12 +56,10 @@ export function drawOverflow(ctx: Ctx, r: Rect, src: CanvasImageSource | null | 
   const e = overflowExt(r), t = createCanvas(e.w, e.h), x = t.getContext('2d') as CanvasRenderingContext2D;
   x.drawImage(src, 0, 0, e.w, e.h);
   x.globalCompositeOperation = 'source-in'; x.fillStyle = toneHex(doc.style.colors.water, doc.style.print || 'none', doc.style.colors); x.fillRect(0, 0, e.w, e.h);
-  // effacement : alpha × (1 − distance au cadre / d), adouci
-  const img = x.getImageData(0, 0, e.w, e.h), p = img.data, x0 = r.x - e.x, y0 = r.y - e.y, x1 = x0 + r.w, y1 = y0 + r.h;
-  for (let j = 0; j < e.h; j++) for (let i = 0; i < e.w; i++) {
-    const dx = i < x0 ? x0 - i : i > x1 ? i - x1 : 0, dy = j < y0 ? y0 - j : j > y1 ? j - y1 : 0; if (!dx && !dy) continue;
-    const f = Math.max(0, 1 - Math.hypot(dx, dy) / e.d), k = (j * e.w + i) * 4 + 3; p[k] = p[k]! * f * f * (3 - 2 * f);
-  }
+  // effacement : alpha × (1 − distance à la forme de la carte / d), adouci ; distance à la forme réelle (cercle, cœur, arche : pas d'eau
+  // pleine dans les coins du rectangle qui l'entoure)
+  const img = x.getImageData(0, 0, e.w, e.h), p = img.data, D = shapeDist(r, e);
+  for (let k = 0; k < D.length; k++) { const f = Math.max(0, 1 - D[k]! / e.d); if (f < 1) p[k * 4 + 3] = p[k * 4 + 3]! * f * f * (3 - 2 * f); }
   x.putImageData(img, 0, 0);
   x.globalCompositeOperation = 'destination-out'; x.translate(-e.x, -e.y); clipMap(x as unknown as Ctx, r); x.fillRect(e.x, e.y, e.w, e.h);   // dedans : la carte
   ctx.drawImage(t as CanvasImageSource, e.x, e.y); t.width = t.height = 0;

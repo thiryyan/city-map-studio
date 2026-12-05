@@ -872,7 +872,8 @@ l'impression, c'est une illusion de dorure.
 * **Débord** : **L'eau déborde sur le passe-partout** prolonge les rivières, les lacs et la mer au-delà du cadre de la
   carte ; l'eau s'efface en s'éloignant. **Portée du débord** (3 à 20 % de la largeur de la carte) apparaît avec l'option.
   **Le repère dépasse de la carte** laisse le repère entier quand il est près du bord. Même rendu à l'aperçu et à
-  l'export, sur les deux moteurs ; sans effet sur les affiches mixtes.
+  l'export, sur les deux moteurs. Sur une affiche **Carte + illustration**, l'eau déborde sur l'illustration ou le papier
+  (pas sur une carte en fondu) ; l'eau s'efface à partir de la forme de la carte (cercle, cœur, arche).
 * **Orientation** : tourne la carte autour de son centre (−180 à 180°) pour mettre une rue, un fleuve ou une côte à
   l'horizontale ; la valeur indique le sens du pivot (« 30° vers l'est » : le haut de l'affiche regarde 30° à l'est du
   nord). **Nord en haut** la redresse. La rose des vents montre toujours le vrai nord ; sur une carte tournée, les
