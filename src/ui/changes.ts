@@ -1,6 +1,7 @@
 /* City Map Studio — Réglages modifiés : pastilles, comptes et relecture (#118, issu de features.ts). */
 import {$, toast} from '../core/dom.js';
 import {DUOS, FORMATS, MARKERS, TEXTURES, THEMES} from '../content/config.js';
+import {DENSITY_LABELS, LINE_CAP_LABELS} from '../content/enums.js';
 import {DEFAULT_DOC} from '../core/doc/schema.js';
 import {applySnap, hist, recordHistory, trimHistory} from '../core/doc/history.js';
 import {app, applySheet, isSheet, setFraming, setSheet, sheetHeights, stageMode, TWO_COL} from './sheet.js';
@@ -123,8 +124,11 @@ const changesPanel = (() => {
     {id:'trace', tab:'look', at:'h-trace', on:onMap, sec:['fold-look-map'], name:'Tracé et mise en page', items:s=>[
       s.style.stroke!==D.style.stroke && 'trait '+pct(s.style.stroke*100), s.style.waterScale!==D.style.waterScale && 'eau '+pct(s.style.waterScale*100),
       s.style.margin!==D.style.margin && 'marge '+String(s.style.margin).replace('.',',')+' %', s.style.ring!==D.style.ring && 'sans contour de la forme',
-      s.style.attribution!==D.style.attribution && 'mention des sources abrégée'],
-      reset:o=>copy(o.style,['stroke','waterScale','margin','ring','attribution'],D.style)},
+      s.style.attribution!==D.style.attribution && 'mention des sources abrégée',
+      (['major','minor','path'] as const).some(k=>s.style.trace[k]!==D.style.trace[k]) && 'hiérarchie des voies',
+      s.style.trace.density!==D.style.trace.density && 'densité '+DENSITY_LABELS[s.style.trace.density]!.toLowerCase(),
+      s.style.trace.cap!==D.style.trace.cap && 'bout du trait '+LINE_CAP_LABELS[s.style.trace.cap]!.toLowerCase()],
+      reset:o=>copy(o.style,['stroke','waterScale','margin','ring','attribution','trace'],D.style)},
     {id:'layers', tab:'look', at:'h-layers', on:onMap, sec:['more-look','fold-more-layers'], name:'Calques', items:s=>keysOf(D.style.layers).map(k=>s.style.layers[k]!==D.style.layers[k] && `sans « ${lab('style.layers.'+k)} »`),
       reset:o=>copy(o.style,['layers'],D.style)},
     {id:'export', tab:'object', at:'h-render', name:'Rendu', items:s=>[

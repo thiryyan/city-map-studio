@@ -21,7 +21,7 @@ export function applyField(k: string, v: unknown, el?: HTMLInputElement): void {
   if (k.startsWith('illustration.') || k.startsWith('style.typography.illusText.')) { emit('illus:input', k); return; }   // modes illustrés (src/ui/illustration.ts)
   if (k.startsWith('style.layers.') || k.startsWith('style.effects.')) { ui.snap = null; redrawAll(true); }
   else if (k === 'style.margin') { layoutPreview(); saveState(); }
-  else if (k === 'style.stroke' || k === 'style.waterScale') { redrawAll(true); }
+  else if (k === 'style.stroke' || k === 'style.waterScale' || k.startsWith('style.trace.')) { redrawAll(true); }
   else { changed(); }
 }
 /** Compatibilité des composants d'étape : écrit un réglage sans élément (pas de comparaison) */

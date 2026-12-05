@@ -10,6 +10,9 @@ import {doc} from '../core/doc/state.js';
 import {parts, revision} from '../core/doc/store.js';
 import {conflicts, type ConflictFix} from '../core/conflicts.js';
 import {Slider} from './components/slider.js';
+import {Segmented} from './components/segmented.js';
+import {DENSITIES, DENSITY_LABELS, LINE_CAPS, LINE_CAP_LABELS} from '../content/enums.js';
+import {DENSITY_HIDES} from '../render/trace.js';
 import {Toggle} from './components/toggle.js';
 import {applyField} from './field.js';
 import {Colors12} from './look-pickers.js';
@@ -70,7 +73,7 @@ function MapLook() {
   const ringHidden = mix ? cp !== 'medallion' : !traitsOf(L).ring;
   const marginHidden = mix && cp !== 'vignette', formHidden = mix && cp !== 'medallion' && cp !== 'vignette';
   const hint = cp === 'medallion' ? 'Médaillon : trait autour de la forme de la carte.' : cp === 'vignette' ? 'Vignette : marge autour de la carte et de sa bande de texte.' : '';
-  return <Fold id="fold-look-map" title="Éléments de la carte" badgeGroup="Éléments de la carte" current="mise en page, tracé, mention des sources">
+  return <Fold id="fold-look-map" title="Éléments de la carte" badgeGroup="Éléments de la carte" current="mise en page, tracé, hiérarchie des voies, mention des sources">
     {/* Marge et contour de la forme (#77) : gabarits de la Carte, et compositions de la Carte + illustration où ils agissent */}
     <h3 class="mixonly" id="mix-form-h" hidden={formHidden}>Mise en page</h3>
     <Slider id="slider-margin" outId="out-margin" dataK="style.margin" label="Marge (passe-partout)" min={3} max={12} step={0.5} value={st.margin} format={v => v + ' %'}
@@ -80,10 +83,30 @@ function MapLook() {
     <h3 id="h-trace">Tracé</h3>
     <Slider id="slider-stroke" outId="out-stroke" dataK="style.stroke" label="Épaisseur des rues" min={0.5} max={2.5} step={0.05} value={st.stroke} format={v => '× ' + v.toFixed(2)} onInput={v => applyField('style.stroke', v)} />
     <Slider id="slider-water" outId="out-water" dataK="style.waterScale" label="Mise en valeur des cours d'eau" min={0.5} max={3} step={0.1} value={st.waterScale} format={v => '× ' + v.toFixed(1)} onInput={v => applyField('style.waterScale', v)} />
+    <TraceHierarchy />
     {flag('style.attribution', 'Mention complète des sources sur l\'affiche', !!st.attribution, 'mt8')}
     <p class="hint">« © OpenStreetMap » (et « © OpenMapTiles » avec le moteur Vectoriel GPU) reste toujours inscrit : les licences ODbL et CC-BY l'exigent.</p>
   </Fold>;
 }
+
+/** Hiérarchie du tracé (#187) : épaisseur par famille de voies (× l'épaisseur des rues), densité et bout du trait */
+function TraceHierarchy() {
+  const t = parts.style.value.trace, x = (v: number) => '× ' + v.toFixed(2);
+  return <>
+    <h3 id="h-trace-hier">Hiérarchie des voies</h3>
+    <Slider id="slider-trace-major" dataK="style.trace.major" label="Grands axes" min={0.25} max={3} step={0.05} value={t.major} format={x} onInput={v => applyField('style.trace.major', v)} />
+    <Slider id="slider-trace-minor" dataK="style.trace.minor" label="Rues de quartier" min={0.25} max={3} step={0.05} value={t.minor} format={x} onInput={v => applyField('style.trace.minor', v)} />
+    <Slider id="slider-trace-path" dataK="style.trace.path" label="Chemins" min={0.25} max={3} step={0.05} value={t.path} format={x} onInput={v => applyField('style.trace.path', v)} hidden={DENSITY_HIDES[t.density]?.includes('path')} />
+    <h3 id="h-trace-density">Densité</h3>
+    <Segmented id="trace-density" label="Densité du tracé" wrap value={t.density as Density} onChange={v => applyField('style.trace.density', v)}
+      options={DENSITIES.map(k => ({value: k, label: DENSITY_LABELS[k], title: DENSITY_TITLES[k]}))} />
+    <h3 id="h-trace-cap">Bout du trait</h3>
+    <Segmented id="trace-cap" label="Bout du trait" value={t.cap as Cap} onChange={v => applyField('style.trace.cap', v)}
+      options={LINE_CAPS.map(k => ({value: k, label: LINE_CAP_LABELS[k]}))} />
+  </>;
+}
+type Density = typeof DENSITIES[number]; type Cap = typeof LINE_CAPS[number];
+const DENSITY_TITLES: Record<string, string> = {full: 'Toutes les voies', streets: 'Sans les chemins ni les sentiers', main: 'Sans les chemins ni les voies de desserte', essential: 'Grands axes et rues principales seulement'};
 
 /** « Plus de réglages » de l'étape (#182, chantier B) : groupes nommés, chacun replié séparément (état mémorisé par appareil, `cms:fold:<groupe>`) ;
  *  l'état de l'ensemble reste mémorisé par `cms:more:look`. Les emplacements hébergés (couleurs d'après une image, textures, polices, ombre et contour,

@@ -31,6 +31,12 @@ export const FILE_TYPES = ['png', 'pdf'] as const;
 export const FRIEZE_STYLES = ['axis', 'dashed', 'cards', 'minimal'] as const;
 export const FRIEZE_STYLE_LABELS: Record<string, string> = {axis: 'Axe et pastilles', dashed: 'Pointillé', cards: 'Cartes', minimal: 'Sobre'};
 export const LINK_SHAPES = ['line', 'arc'] as const;
+/** Densité du tracé (#187) : classes de voies retirées, de la plus fine à la plus large */
+export const DENSITIES = ['full', 'streets', 'main', 'essential'] as const;
+export const DENSITY_LABELS: Record<string, string> = {full: 'Complète', streets: 'Sans chemins', main: 'Allégée', essential: 'Essentielle'};
+/** Bout du trait des rues (#187) : arrondi, carré, net */
+export const LINE_CAPS = ['round', 'square', 'butt'] as const;
+export const LINE_CAP_LABELS: Record<string, string> = {round: 'Arrondi', square: 'Carré', butt: 'Net'};
 export const ROUTE_COLORS = ['marker', 'road-major', 'frame'] as const;
 export const ROUTE_KINDS = ['walk', 'bike', 'car', 'trip'] as const;
 export const LANGS = ['fr', 'en'] as const;
