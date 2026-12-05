@@ -47,6 +47,7 @@ exports[`géométrie par gabarit > arch · paysage 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -123,6 +124,7 @@ exports[`géométrie par gabarit > arch · portrait 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -204,6 +206,7 @@ exports[`géométrie par gabarit > carte + illustration · fade 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -284,6 +287,7 @@ exports[`géométrie par gabarit > carte + illustration · medallion 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -362,6 +366,7 @@ exports[`géométrie par gabarit > carte + illustration · side-by-side 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -440,6 +445,7 @@ exports[`géométrie par gabarit > carte + illustration · stacked 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -523,6 +529,7 @@ exports[`géométrie par gabarit > carte + illustration · vignette 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -595,6 +602,7 @@ exports[`géométrie par gabarit > classic · paysage 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -669,6 +677,7 @@ exports[`géométrie par gabarit > classic · portrait 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -745,6 +754,7 @@ exports[`géométrie par gabarit > diptych · paysage 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -790,6 +800,7 @@ exports[`géométrie par gabarit > diptych · paysage 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -884,6 +895,7 @@ exports[`géométrie par gabarit > diptych · portrait 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -929,6 +941,7 @@ exports[`géométrie par gabarit > diptych · portrait 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -1019,6 +1032,7 @@ exports[`géométrie par gabarit > fade · paysage 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -1093,6 +1107,7 @@ exports[`géométrie par gabarit > fade · portrait 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -1173,6 +1188,7 @@ exports[`géométrie par gabarit > frieze · paysage 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -1255,6 +1271,7 @@ exports[`géométrie par gabarit > frieze · portrait 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -1329,6 +1346,7 @@ exports[`géométrie par gabarit > heart · paysage 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -1405,6 +1423,7 @@ exports[`géométrie par gabarit > heart · portrait 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -1501,6 +1520,7 @@ exports[`géométrie par gabarit > medallion · paysage 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -1577,6 +1597,7 @@ exports[`géométrie par gabarit > medallion · portrait 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -1649,6 +1670,7 @@ exports[`géométrie par gabarit > polaroid · paysage 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -1723,6 +1745,7 @@ exports[`géométrie par gabarit > polaroid · portrait 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -1821,6 +1844,7 @@ exports[`géométrie par gabarit > postcard · paysage 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -1915,6 +1939,7 @@ exports[`géométrie par gabarit > postcard · portrait 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -1987,6 +2012,7 @@ exports[`géométrie par gabarit > sky · paysage 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -2068,6 +2094,7 @@ exports[`géométrie par gabarit > sky · portrait 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -2147,6 +2174,7 @@ exports[`géométrie par gabarit > souvenir · paysage 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -2221,6 +2249,7 @@ exports[`géométrie par gabarit > souvenir · portrait 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -2292,6 +2321,7 @@ exports[`géométrie par gabarit > travel · paysage 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -2363,6 +2393,7 @@ exports[`géométrie par gabarit > travel · portrait 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -2428,6 +2459,7 @@ exports[`géométrie par gabarit > typo · paysage 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {
@@ -2500,6 +2532,7 @@ exports[`géométrie par gabarit > typo · portrait 1`] = `
         "markerLabel": "",
         "markers2": [],
         "numbered": false,
+        "pitch": 0,
         "place2": null,
         "route": null,
         "routePrompt": {

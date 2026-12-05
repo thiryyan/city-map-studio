@@ -1,5 +1,6 @@
 /* City Map Studio — Tracé des vecteurs du moteur Fichier et effets de tracé (extrait de map/engines.ts, #119).
  * Dans le noyau de rendu : le même code trace l'aperçu, l'export et, dans un Worker, l'export hors du fil principal. */
+import {drawTilted} from './tilt.js';
 import {REF_W, ROADS, WATERWAY_W} from '../content/config.js';
 import {LAYER_ORDER} from '../content/enums.js';
 import {capJoin, tracedRoads} from './trace.js';
@@ -53,14 +54,19 @@ export function vecPaths(data: OsmData,S: number): Paths {
   return P;
 }
 /** Vecteurs du moteur Fichier dans le cadre r, pour une vue {center, zoom} (par défaut la vue éditée) */
-export function drawVectors(ctx: Ctx, r: Rect, data: OsmData, view: MapView=doc.places, mask?: 'water' | 'lights' | 'foil'){
+export function drawVectors(ctx: Ctx, r: Rect, data: OsmData, view: MapView=doc.places, mask?: 'water' | 'lights' | 'foil', ext?: {hw: number; hh: number}){
+  if(view.pitch){   // perspective (#187, lot 13) : à plat sur l'emprise agrandie, puis bascule ligne à ligne, à la résolution du dessin
+    const t=ctx.getTransform(), k=Math.hypot(t.a,t.b)||1, out=drawTilted(Math.max(1,Math.round(r.w*k)),Math.max(1,Math.round(r.h*k)),r.w,r.h,view,(x,rr,v,e)=>drawVectors(x as unknown as Ctx,rr,data,v,mask,e));
+    ctx.drawImage(out as CanvasImageSource,r.x,r.y,r.w,r.h); out.width=out.height=0; return;
+  }
+  const e=ext||{hw:r.w/2,hh:r.h/2};
   if(view.bearing){   // carte tournée (#187) : le canevas tourne autour du centre du cadre, la carte se trace nord en haut sur l'emprise du cadre tourné
     const cx=r.x+r.w/2, cy=r.y+r.h/2;
     ctx.save(); ctx.translate(cx,cy); ctx.rotate(-view.bearing*D2R); ctx.translate(-cx,-cy);
-    drawUpright(ctx,r,data,{...view,bearing:0},mask,rotExtent(r.w/2,r.h/2,view.bearing));
+    drawUpright(ctx,r,data,{...view,bearing:0},mask,rotExtent(e.hw,e.hh,view.bearing));
     ctx.restore(); return;
   }
-  drawUpright(ctx,r,data,view,mask,{hw:r.w/2,hh:r.h/2});
+  drawUpright(ctx,r,data,view,mask,e);
 }
 /** Vecteurs nord en haut ; ext : demi-emprise visible (px) autour du centre du cadre (plus grande que le cadre quand il est tourné) */
 function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'water' | 'lights' | 'foil' | undefined, ext: {hw: number; hh: number}){

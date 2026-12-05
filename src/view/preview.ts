@@ -106,7 +106,7 @@ function drawUnder(){
   }
 }
 // ---------- Deux lieux : image de la vue non éditée ----------
-function otherView(){ return doc.places.place2 || {center:{...doc.places.center},zoom:doc.places.zoom,marker:{...doc.places.marker},bearing:doc.places.bearing}; }
+function otherView(){ return doc.places.place2 || {center:{...doc.places.center},zoom:doc.places.zoom,marker:{...doc.places.marker},bearing:doc.places.bearing,pitch:doc.places.pitch}; }
 function snapKey(){ const r=ui.geomCss?.rects?.[1-(doc.places.active||0)]; return JSON.stringify([ui.engine,otherView(),doc.style.colors,doc.style.stroke,doc.style.waterScale,doc.style.trace,doc.style.layers,doc.style.layerTone,doc.style.effects,doc.style.shadow,doc.style.coast,doc.style.layerOrder,doc.style.print,doc.style.mapLabels,r&&Math.round(r.w),r&&Math.round(r.h),!!osmData]); }
 let snapT=0, snapBusy=false, snapLabels: UiLabels[number]=null;
 function scheduleSnap(){ clearTimeout(snapT); snapT=setTimeout(makeSnap,250); }
@@ -131,8 +131,8 @@ function toneCanvas(cv: HTMLCanvasElement){ toneRect(cv.getContext('2d')!,0,0,cv
 /** Change le lieu édité (gabarit Deux lieux) : la carte interactive passe sur l'autre cadre */
 function setActivePlace(i: number){
   if(!needsPlace2(doc.style.layout) || i===(doc.places.active||0)) return;
-  const cur={center:doc.places.center,zoom:doc.places.zoom,marker:doc.places.marker,bearing:doc.places.bearing}, o=otherView();
-  update(_s=>(_s.places.bearing=o.bearing??0)); update(_s=>(_s.places.center=o.center)); update(_s=>(_s.places.zoom=o.zoom)); update(_s=>(_s.places.marker=o.marker)); update(_s=>(_s.places.place2=cur)); update(_s=>(_s.places.active=i as 0|1)); ui.snap=null;
+  const cur={center:doc.places.center,zoom:doc.places.zoom,marker:doc.places.marker,bearing:doc.places.bearing,pitch:doc.places.pitch}, o=otherView();
+  update(_s=>(_s.places.bearing=o.bearing??0)); update(_s=>(_s.places.pitch=o.pitch??0)); update(_s=>(_s.places.center=o.center)); update(_s=>(_s.places.zoom=o.zoom)); update(_s=>(_s.places.marker=o.marker)); update(_s=>(_s.places.place2=cur)); update(_s=>(_s.places.active=i as 0|1)); ui.snap=null;
   
   layoutPreview(); if(mlMap) mlRestyle(); saveState();
   toast(`Lieu ${i+1} : cadrez la carte et placez son repère`);

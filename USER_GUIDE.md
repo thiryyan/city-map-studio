@@ -877,6 +877,9 @@ l'impression, c'est une illusion de dorure.
   l'horizontale ; la valeur indique le sens du pivot (« 30° vers l'est » : le haut de l'affiche regarde 30° à l'est du
   nord). **Nord en haut** la redresse. La rose des vents montre toujours le vrai nord ; sur une carte tournée, les
   graduations gardent leurs lignes mais pas leurs valeurs. Glisser la carte suit toujours le doigt.
+* **Perspective** : incline la carte de 0 (**À plat**, par défaut) à 45° : le haut s'éloigne, comme vu d'un avion. Le
+  repère et les noms restent droits, à leur place sur la carte. Même rendu à l'aperçu et à l'export, sur les deux moteurs ;
+  l'eau ne déborde pas d'une carte en perspective, et les graduations restent celles de la carte à plat.
 
 **Effets de tracé** (cumulables)
 

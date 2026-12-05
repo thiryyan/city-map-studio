@@ -15,7 +15,7 @@ export interface MlMap {
   getCanvas(): HTMLCanvasElement;
   getContainer(): HTMLElement;
   getStyle(): {layers?: MlStyleLayer[]} | undefined;
-  jumpTo(o: {center: [number, number]; zoom: number; bearing?: number}): void;
+  jumpTo(o: {center: [number, number]; zoom: number; bearing?: number; pitch?: number}): void;
   keyboard: {disableRotation(): void};
   touchZoomRotate: {disableRotation(): void};
   on(type: 'click', fn: (e: {lngLat: MlLngLat}) => void): void;

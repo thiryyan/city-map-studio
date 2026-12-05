@@ -10,7 +10,7 @@ import {capJoin, tracedRoads} from '../render/trace.js';
 import {shade} from '../core/color.js';
 import {DEFAULT_HEIGHT, heightOf, metersToPx, SHADOW_BUCKETS, SHADOW_SHADE, SHADOW_STEPS} from '../render/shadows.js';
 import {extraColors, layerColors, toned, treatmentOf} from '../render/layer-paint.js';
-import {D2R, focusRadius, imerc, type LatLon, merc, rotExtent, type View, worldSize, zoomFactor} from '../core/geo/geo.js';
+import {D2R, focusRadius, imerc, type LatLon, merc, rotExtent, tiltExtent, type View, worldSize, zoomFactor} from '../core/geo/geo.js';
 import {$, setStatus} from '../core/dom.js';
 import {netMsg} from '../services/network.js';
 import {placeAt, renderMap, runDiagnostics, scheduleOver, showBanner} from '../core/port.js';
@@ -22,6 +22,7 @@ import type {Extent, Feature, OsmData} from '../core/osm-types.js';
 import {perf} from '../core/perf.js';
 import {maskStyle, type MapMask} from '../render/mask-style.js';
 import {maplibre} from './maplibre-loader.js';
+import {renderTilted} from '../render/tilt.js';
 import {needConsent} from '../services/consent.js';
 import {type MlMap, mlFailMsg, mlLib, mlMap, osmData, setMlSource, setMlFailMsg, setMlLib, setMlMap} from './map-state.js';
 import {saveState} from '../storage/documents.js';
@@ -278,8 +279,8 @@ let mlSync=false;
 /** Noms des tuiles d'une vue, pour l'export et la vue figée du second lieu : carte hors écran couvrant le cadre (tourné compris) */
 async function mlLabels(view: MapView, cssW: number, cssH: number): Promise<MapLabel[] | null> {
   if(!labelsOn()) return null;
-  const e=rotExtent(cssW/2,cssH/2,view.bearing||0), w=Math.ceil(2*e.hw)+16, h=Math.ceil(2*e.hh)+16;
-  return (await mlQuery({...view,bearing:0},map=>labelsFromTiles(map),w,h)) ?? null;
+  const t=tiltExtent(cssW/2,cssH/2,view.pitch), e=rotExtent(t.hw,Math.max(t.top,t.bot),view.bearing||0), w=Math.ceil(2*e.hw)+16, h=Math.ceil(2*e.hh)+16;
+  return (await mlQuery({...view,bearing:0,pitch:0},map=>labelsFromTiles(map),w,h)) ?? null;
 }
 function initMaplibre(){
   if(mlMap || mlLib!=='ok') return !!mlMap;
@@ -288,8 +289,8 @@ function initMaplibre(){
   let map: MlMap;
   try{
     mlStyledW=w;
-    map=new maplibre.lib!.Map({container:'ml-map',style:liveStyle(w),center:[doc.places.center.lon,doc.places.center.lat],zoom:mlZoom(w),bearing:doc.places.bearing,
-      attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:0,fadeDuration:0,renderWorldCopies:false});
+    map=new maplibre.lib!.Map({container:'ml-map',style:liveStyle(w),center:[doc.places.center.lon,doc.places.center.lat],zoom:mlZoom(w),bearing:doc.places.bearing,pitch:doc.places.pitch,
+      attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:45,fadeDuration:0,renderWorldCopies:false});
     setMlMap(map);
   }catch(e){ console.error(e); setMlMap(null); return false; }
   map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
@@ -330,7 +331,7 @@ function mlKeepAlive(active: boolean){
 }
 function mlUpdateView(){
   if(!mlMap) return;
-  mlSync=true; mlMap.resize(); mlMap.jumpTo({center:[doc.places.center.lon,doc.places.center.lat],zoom:mlZoom(ui.slotCss.w),bearing:doc.places.bearing}); mlSync=false;
+  mlSync=true; mlMap.resize(); mlMap.jumpTo({center:[doc.places.center.lon,doc.places.center.lat],zoom:mlZoom(ui.slotCss.w),bearing:doc.places.bearing,pitch:doc.places.pitch}); mlSync=false;
   if(Math.abs(ui.slotCss.w-mlStyledW)>0.5) mlRestyle();   // cadre redimensionné : l'écart de zoom des expressions a changé
   else mlUpdateQuarter();
 }
@@ -430,6 +431,10 @@ async function mlQuery<T>(view: MapView, fn: (map: Json)=>T, w=900, h=900): Prom
 }
 async function renderMaplibreOffscreen(wPx: number,hPx: number,view: MapView=doc.places,opts?: SnapOpts){
   const pr=wPx/REF_W;
+  if(view.pitch) return renderTilted(wPx,hPx,view,(w,h,v)=>renderFlat(w,h,v,pr,opts));   // perspective (#187, lot 13)
+  return renderFlat(wPx,hPx,view,pr,opts);
+}
+async function renderFlat(wPx: number,hPx: number,view: MapView,pr: number,opts?: SnapOpts){
   if(!view.bearing) return renderUpright(wPx,hPx,view,pr,opts);
   // Carte tournée (#187) : carte nord en haut sur l'emprise du cadre tourné (même échelle), puis tournée dans le cadre
   const e=rotExtent(wPx/2,hPx/2,view.bearing), W2=Math.ceil(2*e.hw)+2, H2=Math.ceil(2*e.hh)+2;

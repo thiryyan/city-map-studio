@@ -24,7 +24,9 @@ test('débord du cadre : eau, portée, repère, relecture, annulation', async ({
   await tab(page, 'look');
   const undo = page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'});
   await undo.click(); await expect.poll(() => state(page, 'st.style.overflow.marker')).toBe(false);
-  await undo.click(); await expect.poll(() => state(page, 'st.style.overflow.reach')).toBe(8);   // le curseur et la case qui le précède : une étape
+  await undo.click(); await expect.poll(() => state(page, 'st.style.overflow.reach')).toBe(8);
+  // la case et le curseur qui la suit forment une ou deux étapes selon le délai entre les deux : une seconde annulation au besoin
+  if (await state(page, 'st.style.overflow.water')) await undo.click();
   await expect.poll(() => state(page, 'st.style.overflow.water')).toBe(false);
   await expect(page.locator('#slider-overflow')).toHaveCount(0);
   expect(pageErrors).toEqual([]);

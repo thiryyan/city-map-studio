@@ -164,6 +164,8 @@ function Orientation() {
     <Slider id="slider-bearing" dataK="places.bearing" label="Orientation de la carte" min={-180} max={180} step={1} value={b} format={bearingText} onInput={v => applyField('places.bearing', v)} />
     <button type="button" class="lnk" id="btn-north-up" disabled={!b} onClick={() => applyField('places.bearing', 0)}>Nord en haut</button>
     <p class="hint">Tourne la carte autour de son centre : une rue ou un fleuve à l'horizontale. Graduations : lignes seulement sur une carte tournée.</p>
+    <Slider id="slider-pitch" dataK="places.pitch" label="Perspective" min={0} max={45} step={1} value={parts.places.value.pitch} format={v => v ? v + '°' : 'À plat'} onInput={v => applyField('places.pitch', v)} />
+    {parts.places.value.pitch > 0 && <p class="hint" id="pitch-hint">La carte s'incline, le haut s'éloigne ; les noms et le repère restent droits. L'eau ne déborde pas d'une carte en perspective.</p>}
   </>;
 }
 /** « Nord en haut », « 30° vers l'est », « 45° vers l'ouest » : le sens dans lequel la carte a pivoté */

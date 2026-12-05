@@ -45,7 +45,7 @@ const PLACE = {lat: 47.5861, lon: 1.3359};
 // ---------- lieux ----------
 /** Lieux de plus que le repère principal : 6 lieux au total (Chronologie, #152 ; 3 auparavant) */
 export const MAX_EXTRA_PLACES = 5;
-const View = v.object({center: LatLon, zoom: num(14, 1, 22), marker: LatLon, bearing: num(0, -180, 180)});
+const View = v.object({center: LatLon, zoom: num(14, 1, 22), marker: LatLon, bearing: num(0, -180, 180), pitch: num(0, 0, 45)});
 const RouteSchema = v.object({
   name: str(''),
   pts: v.pipe(v.array(v.tuple([LatLon.entries.lat, LatLon.entries.lon])), v.transform(a => a.slice(0, 5000)), v.minLength(2)),
@@ -57,7 +57,7 @@ const RouteSchema = v.object({
 const places = obj({
   center: latLon(PLACE.lat, PLACE.lon), zoom: num(14, 1, 22), marker: latLon(PLACE.lat, PLACE.lon), markerLabel: str(''),
   /** Orientation de la carte (#187) : direction de la boussole placée en haut, en degrés (0 : nord en haut) */
-  bearing: num(0, -180, 180),
+  bearing: num(0, -180, 180), pitch: num(0, 0, 45),   // perspective (#187, lot 13)
   place2: v.optional(v.nullable(View), null), active: pick([0, 1] as const, 0),
   markerDate: str('', 20),   // Chronologie (#152) : date courte du lieu principal (texte libre : « 2009 », « Juin 2014 »)
   markers2: v.optional(v.pipe(v.array(v.object({lat: LatLon.entries.lat, lon: LatLon.entries.lon, label: str(''), date: str('', 20)})), v.transform(a => a.slice(0, MAX_EXTRA_PLACES))), []),

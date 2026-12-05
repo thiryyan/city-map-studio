@@ -138,8 +138,9 @@ const changesPanel = (() => {
       s.style.coast.width!==D.style.coast.width && (s.style.coast.width ? `ligne de côte × ${s.style.coast.width.toFixed(1)}${s.style.coast.double?', double':''}` : 'sans ligne de côte'),
       s.style.overflow.water && `eau qui déborde (${pct(s.style.overflow.reach)})`, s.style.overflow.marker && 'repère qui dépasse',
       JSON.stringify(s.style.mapLabels)!==JSON.stringify(D.style.mapLabels) && ((l=>l.length ? 'noms : '+l.join(', ')+(s.style.mapLabels.size!==1?` × ${s.style.mapLabels.size.toFixed(2)}`:'') : 'sans noms')([s.style.mapLabels.quarters&&'lieux',s.style.mapLabels.water&&'eau',s.style.mapLabels.streets&&'rues'].filter(Boolean) as string[])),
-      s.places.bearing!==D.places.bearing && `carte tournée (${Math.abs(s.places.bearing)}° vers l'${s.places.bearing>0?'est':'ouest'})`],
-      reset:o=>{ copy(o.style,['stroke','waterScale','margin','ring','attribution','trace','coast','mapLabels','overflow'],D.style); o.places.bearing=D.places.bearing; }},
+      s.places.bearing!==D.places.bearing && `carte tournée (${Math.abs(s.places.bearing)}° vers l'${s.places.bearing>0?'est':'ouest'})`,
+      s.places.pitch>0 && `perspective ${s.places.pitch}°`],
+      reset:o=>{ copy(o.style,['stroke','waterScale','margin','ring','attribution','trace','coast','mapLabels','overflow'],D.style); o.places.bearing=D.places.bearing; o.places.pitch=D.places.pitch; }},
     {id:'layers', tab:'look', at:'h-layers', on:onMap, sec:['more-look','fold-more-layers'], name:'Calques', items:s=>[
       ...keysOf(D.style.layers).map(k=>s.style.layers[k]!==D.style.layers[k] && (s.style.layers[k] ? `avec « ${LAYER_LABELS[k]} »` : `sans « ${LAYER_LABELS[k]} »`)),
       ...keysOf(D.style.layerTone).map(k=>s.style.layerTone[k]!==D.style.layerTone[k] && `${TONE_LABELS[k]} à ${pct(s.style.layerTone[k]*100)}`),
