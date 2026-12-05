@@ -1,6 +1,6 @@
 // Parcours 23 (#152) : Chronologie. Jusqu'à six lieux datés, numérotés et reliés (droit ou en arc, plein ou pointillé) ; ordre modifiable ;
 // « Cadrer tous les lieux » en une étape annulable ; l'histoire « Notre parcours » active numérotation et liaison.
-import {state, expect, fold, intentOf, openApp, setIntent, tab, test, useFileEngine} from './support.js';
+import {state, expect, fold, intentOf, openApp, settled, setIntent, stable, tab, test, useFileEngine} from './support.js';
 
 const st = <T,>(page: import('@playwright/test').Page, expr: string) => page.evaluate(`(()=>{const st=__cms.doc; return ${expr}})()`) as Promise<T>;
 
@@ -34,9 +34,11 @@ test('Chronologie : six lieux au plus, dates, ordre, trait, cadrage annulable', 
   await expect.poll(() => st(page, 'st.places.linkStyle')).toMatchObject({shape: 'arc', dash: false, color: 'frame'});
 
   // Cadrer tous les lieux : une étape d'historique, annulable
+  await settled(page);   // l'étape précédente est figée : le cadrage en crée une de plus, annulable
   const before = await st<[number, number, number]>(page, '[st.places.center.lat, st.places.center.lon, st.places.zoom]');
   await page.locator('#btn-fit-places').click();
   await expect.poll(() => st(page, '[st.places.center.lat, st.places.center.lon, st.places.zoom]')).not.toEqual(before);
+  await expect(page.locator('#btn-undo')).toBeEnabled();
   await page.getByRole('button', {name: /Annuler/}).first().click();
   await expect.poll(() => st(page, '[st.places.center.lat, st.places.center.lon, st.places.zoom]')).toEqual(before);
   expect(pageErrors).toEqual([]);
@@ -137,7 +139,7 @@ test('Gabarit « Frise » : la frise se déplace en Modifier (choix « Frise »)
 test('Modifier : un toucher sur la frise ouvre un menu (Régler, Déplacer, largeur, style) au lieu d’aller au panneau (#167)', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
   await page.evaluate(() => { const c = (window as any).__cms; for (let i = 1; i <= 2; i++) { c.addPlace(); c.placeAt(47.59 + i * 0.004, 1.34); } c.setLayout('frieze'); });
-  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Modifier/}).click(); await page.waitForTimeout(600);
+  await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^Modifier/}).click(); await stable(page);   // le panneau se réduit : l'affiche change de taille
   const at = await page.evaluate(() => { const e = (window as any).__cms.journal.find((x: any) => x.kind === 'legend'), cv = document.getElementById('cv-over') as HTMLCanvasElement, r = document.getElementById('poster')!.getBoundingClientRect();
     return {x: r.left + (e.bbox.x1 + e.bbox.x2) / 2 * r.width / cv.width, y: r.top + (e.bbox.y1 + e.bbox.y2) / 2 * r.height / cv.height}; });
   await page.mouse.click(at.x, at.y);

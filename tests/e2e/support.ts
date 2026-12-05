@@ -75,3 +75,25 @@ export const aboutEngine = async (page: Page) => { await page.locator('#btn-pref
 export const setIntent = (page: Page, v: string) => page.evaluate(x => (window as any).__cms.editIntent.set(x), v);
 /** Choix actif de la Modification (`data-intent` de l'application), ou null en Lecture */
 export const intentOf = (page: Page) => page.evaluate(() => document.getElementById('app')!.getAttribute('data-intent'));
+
+/** Attend que l'historique soit calme et à jour : la fenêtre de calme qui suit une étape figée est écoulée (les recentrages de la carte ne créent plus de fausse étape)
+ *  et l'état courant est celui de la dernière étape enregistrée. Remplace les attentes fixes de 1,5 à 1,7 s. */
+export const settled = (page: Page) => expect.poll(() => page.evaluate(() => {
+  const c = (window as any).__cms; return Date.now() >= c.hist.quietUntil && c.hist.cur === JSON.stringify(c.doc);
+}), {message: 'historique calme et à jour', timeout: 15_000}).toBe(true);
+
+/** Laisse passer `n` images d'animation (deux par tour) : la page a eu le temps de réagir au dernier geste, sans durée fixe */
+export const frames = (page: Page, n = 4) => page.evaluate(k => new Promise<void>(done => { let i = 0; const f = () => (++i >= 2 * k ? done() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
+
+/** Attend que l'affiche ait cessé de bouger ou de changer de taille (panneau qui se réduit, mode Modifier, rotation) : même cadre sur plusieurs images consécutives.
+ *  Remplace les attentes fixes de 400 à 700 ms. */
+export const stable = (page: Page, selector = '#poster') => expect.poll(async () => {
+  const box = () => page.locator(selector).boundingBox().then(b => JSON.stringify(b));
+  const a = await box();
+  await frames(page);
+  return a === await box();
+}, {message: `cadre de ${selector} stable`, timeout: 15_000}).toBe(true);
+
+/** Attend que l'enregistrement différé de l'affiche en cours (300 ms de calme) ait eu lieu : le dernier document enregistré est l'état courant. Remplace les attentes fixes avant un rechargement. */
+export const saved = (page: Page) => expect.poll(() => page.evaluate(() => { const c = (window as any).__cms; return c.saved() === JSON.stringify(c.doc); }),
+  {message: 'affiche enregistrée', timeout: 15_000}).toBe(true);

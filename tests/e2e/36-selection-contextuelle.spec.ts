@@ -1,14 +1,15 @@
 // Parcours 36 (#182, chantier E) : en Modification, toucher un élément le choisit pour le déplacer (le sélecteur « Que déplacer ? » n'existe plus) ;
 // un toucher à vide choisit le calque touché ; le repère et le tracé sont des commandes (« Placer le repère », « Dessiner le tracé à la main »).
 import type {Page} from '@playwright/test';
-import {expect, intentOf, openApp, tab, test, useFileEngine} from './support.js';
+import {expect, frames, intentOf, openApp, settled, stable, tab, test, useFileEngine} from './support.js';
 
 const LINK = 'https://example.org/souvenir';
 const centerOf = (page: Page, kind: string) => page.evaluate(k => {
   const e = (window as any).__cms.journal.find((x: any) => x.kind === k), cv = document.getElementById('cv-over') as HTMLCanvasElement, r = document.getElementById('poster')!.getBoundingClientRect();
   return e ? {x: r.left + (e.bbox.x1 + e.bbox.x2) / 2 * r.width / cv.width, y: r.top + (e.bbox.y1 + e.bbox.y2) / 2 * r.height / cv.height} : null;
 }, kind);
-const edit = (page: Page) => page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^(Modifier|Terminer)/}).click();
+/** Bascule Lecture / Modification, puis attend que le panneau se soit réduit et que l'affiche ait pris sa place : les positions lues ensuite sont les bonnes */
+const edit = async (page: Page) => { await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: /^(Modifier|Terminer)/}).click(); await stable(page); };
 
 test('toucher le code le choisit, toucher à vide revient à la carte ; aucun sélecteur', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
@@ -17,7 +18,7 @@ test('toucher le code le choisit, toucher à vide revient à la carte ; aucun s�
   await page.locator('#sound summary').click();
   await page.locator('#qr-content').fill(LINK);
   await expect.poll(() => centerOf(page, 'qr')).not.toBeNull();
-  await page.waitForTimeout(700);
+  await settled(page);
   await edit(page);
   expect(await intentOf(page)).toBe('map');
   await expect(page.locator('#intent-bar, #intent-seg')).toHaveCount(0);
@@ -47,7 +48,7 @@ test('toucher un texte le choisit et le rend déplaçable ; toucher à vide choi
   }));
   await page.locator('#illustration-in').setInputFiles({name: 'ciel.png', mimeType: 'image/png', buffer: png});
   await page.waitForFunction(() => (window as any).__cms.illusReady(), null, {timeout: 15000});
-  await page.waitForTimeout(700);
+  await settled(page);
   await edit(page);
   expect(await intentOf(page)).toBe('illus');
   const title = (await centerOf(page, 'title'))!;
@@ -56,7 +57,7 @@ test('toucher un texte le choisit et le rend déplaçable ; toucher à vide choi
   await expect(page.locator('#text-minibar')).toBeVisible();
   await expect(page.locator('#hit-title')).toBeVisible();
   await expect(page.locator('#hit-title')).toHaveCSS('pointer-events', 'auto');
-  await page.waitForTimeout(400);   // le choix est posé : les gestes passent au bloc de texte (lent en CI)
+  await stable(page, '#hit-title');   // le choix est posé : les gestes passent au bloc de texte (lent en CI)
   // Glisser le titre : il bouge (et seulement lui)
   const cy = async () => (await centerOf(page, 'title'))!.y, y0 = await cy();
   const hb = (await page.locator('#hit-title').boundingBox())!;
@@ -101,11 +102,11 @@ test('glisser un texte dès le premier geste : il est choisi et déplacé, l\'im
   }));
   await page.locator('#illustration-in').setInputFiles({name: 'ciel.png', mimeType: 'image/png', buffer: png});
   await page.waitForFunction(() => (window as any).__cms.illusReady(), null, {timeout: 15000});
-  await page.waitForTimeout(700);
+  await settled(page);
   await edit(page);
   expect(await intentOf(page)).toBe('illus');
   // la mise en page de l'illustration se pose en deux temps : on attend que le titre ne bouge plus avant de le saisir
-  let last = -1; await expect.poll(async () => { const y = (await centerOf(page, 'title'))!.y; const ok = Math.abs(y - last) < 0.5; last = y; await page.waitForTimeout(300); return ok; }, {timeout: 15000}).toBe(true);
+  let last = -1; await expect.poll(async () => { const y = (await centerOf(page, 'title'))!.y; const ok = Math.abs(y - last) < 0.5; last = y; await frames(page, 8); return ok; }, {timeout: 15000}).toBe(true);
   const hb = (await page.locator('#hit-title').boundingBox())!, t0 = {x: hb.x + hb.width / 2, y: hb.y + hb.height / 2}, y0 = (await centerOf(page, 'title'))!.y, il0 = await page.evaluate(() => JSON.stringify((window as any).__cms.doc.illustration ?? null));
   await page.mouse.move(t0.x, t0.y); await page.mouse.down(); await page.mouse.move(t0.x + 30, t0.y + 50, {steps: 8}); await page.mouse.up();
   await expect.poll(async () => (await centerOf(page, 'title'))!.y).toBeGreaterThan(y0 + 20);
