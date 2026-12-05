@@ -12,6 +12,8 @@ export interface MlMap {
   easeTo(o: {zoom?: number; duration?: number}): void;
   getCenter(): MlLngLat;
   getZoom(): number;
+  getPixelRatio(): number;
+  setPixelRatio(pr: number): void;
   getCanvas(): HTMLCanvasElement;
   getContainer(): HTMLElement;
   getStyle(): {layers?: MlStyleLayer[]} | undefined;
@@ -27,6 +29,7 @@ export interface MlMap {
   resize(): void;
   setFilter(layerId: string, filter: unknown[]): void;
   setStyle(style: unknown): void;
+  triggerRepaint(): void;
 }
 /** Librairie MapLibre chargée (maplibregl) : constructeur de carte */
 export interface MlLib { Map: new (options: Record<string, unknown>) => MlMap }

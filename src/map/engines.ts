@@ -4,7 +4,7 @@ import {COAST_GAP, COAST_INK, COAST_W, AURA_ALPHA, AURA_INK, AURA_W, FX_GRAIN, W
 import {TEST_HOOKS} from '../core/cms.js';
 import {LAYER_ORDER} from '../content/enums.js';
 import {labelsFromOsm, labelsFromTiles, type MapLabel} from '../render/map-labels.js';
-import {labelsOn, mlLive, mlRefreshLabels, toneLive} from './live-extras.js';
+import {labelsOn, mlFrame, mlLive, mlPixelRatio, mlRefreshLabels, mlZoom, toneLive} from './live-extras.js';
 import {GL_TILE_MAX, HW_CLASS, OFM_ATTRIBUTION, OFM_URL, REF_W, ROADS, WATERWAY_W} from '../content/config.js';
 import {capJoin, tracedRoads} from '../render/trace.js';
 import {shade} from '../core/color.js';
@@ -274,8 +274,6 @@ function mlFail(msg: string){
   setStatus(msg,'err');
   showBanner(true,'Carte indisponible','Diagnostiquer',runDiagnostics);
 }
-const mlK = (cssW: number) => cssW/REF_W*doc.style.stroke*zoomFactor(doc.places.zoom);
-const mlZoom = (cssW: number) => doc.places.zoom + Math.log2(cssW/REF_W);
 let mlSync=false;
 /** Noms des tuiles d'une vue, pour l'export et la vue figée du second lieu : carte hors écran couvrant le cadre (tourné compris) */
 async function mlLabels(view: MapView, cssW: number, cssH: number): Promise<MapLabel[] | null> {
@@ -286,17 +284,16 @@ async function mlLabels(view: MapView, cssW: number, cssH: number): Promise<MapL
 function initMaplibre(){
   if(mlMap || mlLib!=='ok') return !!mlMap;
   if(!needConsent()){ setStatus('Carte en attente de votre accord','wait'); return false; }
-  const w=ui.slotCss.w||300;
   let map: MlMap;
   try{
-    mlStyledW=w;
-    map=new maplibre.lib!.Map({container:'ml-map',style:liveStyle(w),center:[doc.places.center.lon,doc.places.center.lat],zoom:mlZoom(w),bearing:doc.places.bearing,pitch:doc.places.pitch,
-      attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:45,fadeDuration:0,renderWorldCopies:false});
+    mlFrame(); const pr=mlPixelRatio(); mlStyledPr=pr;
+    map=new maplibre.lib!.Map({container:'ml-map',style:liveStyle(pr),center:[doc.places.center.lon,doc.places.center.lat],zoom:mlZoom(),bearing:doc.places.bearing,pitch:doc.places.pitch,
+      pixelRatio:pr,attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:45,fadeDuration:0,renderWorldCopies:false});
     setMlMap(map);
   }catch(e){ console.error(e); setMlMap(null); return false; }
   map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
   // carte masquée (mode Illustration) : cadre de largeur nulle, le zoom ne doit pas en être déduit
-  map.on('move',()=>{ if(mlSync || doc.kind==='illustration' || !(ui.slotCss.w>0)) return; const cc=map.getCenter(); update(_s=>(_s.places.center={lat:cc.lat,lon:cc.lng})); update(_s=>(_s.places.zoom=map.getZoom()-Math.log2(ui.slotCss.w/REF_W))); scheduleOver(); });
+  map.on('move',()=>{ if(mlSync || doc.kind==='illustration' || !(ui.slotCss.w>0)) return; const cc=map.getCenter(); update(_s=>(_s.places.center={lat:cc.lat,lon:cc.lng})); update(_s=>(_s.places.zoom=map.getZoom())); scheduleOver(); });
   map.on('styleimagemissing',(e: {id: string})=>onImageMissing(map,e));
   map.on('render',()=>toneLive(map));
   map.on('idle',()=>{ if(labelsOn()){ mlLive.labels=labelsFromTiles(map as never); scheduleOver(); } });   // noms sur la carte (#187, lot 11) : relus une fois les tuiles chargées   // tirage (#187, lot 10) : copie retaillée de chaque image, posée sur la carte
@@ -332,14 +329,17 @@ function mlKeepAlive(active: boolean){
 }
 function mlUpdateView(){
   if(!mlMap) return;
-  mlSync=true; mlMap.resize(); mlMap.jumpTo({center:[doc.places.center.lon,doc.places.center.lat],zoom:mlZoom(ui.slotCss.w),bearing:doc.places.bearing,pitch:doc.places.pitch}); mlSync=false;
-  if(Math.abs(ui.slotCss.w-mlStyledW)>0.5) mlRestyle();   // cadre redimensionné : l'écart de zoom des expressions a changé
+  mlSync=true; mlFrame(); const pr=mlPixelRatio();
+  if(Math.abs(pr-mlMap.getPixelRatio())>1e-3) mlMap.setPixelRatio(pr); else mlMap.resize();
+  mlMap.jumpTo({center:[doc.places.center.lon,doc.places.center.lat],zoom:mlZoom(),bearing:doc.places.bearing,pitch:doc.places.pitch}); mlSync=false;
+  if(Math.abs(pr-mlStyledPr)>1e-3) mlRestyle();   // cadre redimensionné : motifs refaits à la nouvelle densité
   else mlUpdateQuarter();
 }
-/** Style de la carte interactive pour un cadre de w px CSS (épaisseurs en expressions de zoom) */
-const liveStyle=(w: number)=>buildStyle(mlK(w),w/REF_W,undefined,doc.places,{off:Math.log2(w/REF_W)});
-let mlStyledW=0, mlQuarterKey='';
-function mlRestyle(){ if(!mlMap) return; mlStyledW=ui.slotCss.w; mlQuarterKey=''; mlMap.setStyle(liveStyle(mlStyledW)); }
+/** Style de la carte interactive à la densité pr (épaisseurs en expressions de zoom, motifs à la densité de la carte) */
+const liveStyle=(pr: number)=>buildStyle(doc.style.stroke*zoomFactor(doc.places.zoom),1,pr,doc.places,{off:0});
+let mlStyledPr=0, mlQuarterKey='';
+function mlRestyle(){ if(!mlMap) return; mlStyledPr=mlPixelRatio(); mlQuarterKey=''; mlMap.setStyle(liveStyle(mlStyledPr));
+  mlMap.triggerRepaint(); }   // tirage changé (#189) : le style est le même, MapLibre ne redessinerait rien ; l'image suivante est retaillée (toneLive)
 /** Quartier en relief : filtre `within` mis à jour sur place quand le zoom ou le repère change (pas de setStyle) */
 function mlUpdateQuarter(){
   if(!mlMap || !doc.style.effects?.quarter) return;
@@ -470,9 +470,9 @@ async function renderUpright(wPx: number,hPx: number,view: MapView,pr: number,op
   return {canvas:out,warn};
 }
 
-return {mlLabels, stitch, normalizeElements, parseOsm, vecCache, VEC_CACHE_MAX, VEC_CELL, drawVectors, checkDataBanner, patTile, hatchTile, buildStyle, loadMaplibre, mlZoom, initMaplibre, mlKeepAlive, mlUpdateView, mlRestyle, renderMaplibreOffscreen, setGlMaxTest, mlQuery, mlReuse};
+return {mlLabels, stitch, normalizeElements, parseOsm, vecCache, VEC_CACHE_MAX, VEC_CELL, drawVectors, checkDataBanner, patTile, hatchTile, buildStyle, loadMaplibre, initMaplibre, mlKeepAlive, mlUpdateView, mlRestyle, renderMaplibreOffscreen, setGlMaxTest, mlQuery, mlReuse};
 })();
-const {mlLabels, stitch, parseOsm, checkDataBanner, buildStyle, loadMaplibre, mlZoom, initMaplibre, mlKeepAlive, mlUpdateView, mlRestyle, renderMaplibreOffscreen, setGlMaxTest, mlQuery, mlReuse} = ENGINES;
+const {mlLabels, stitch, parseOsm, checkDataBanner, buildStyle, loadMaplibre, initMaplibre, mlKeepAlive, mlUpdateView, mlRestyle, renderMaplibreOffscreen, setGlMaxTest, mlQuery, mlReuse} = ENGINES;
 
 
 export {mlRefreshLabels, mlLive, mlLabels, toneLive, mlQuery, mlReuse, buildStyle, checkDataBanner, drawVectors, hatchTile, initMaplibre, loadMaplibre, mlKeepAlive, mlRestyle, mlUpdateView, mlZoom, parseOsm, patTile, renderMaplibreOffscreen, setGlMaxTest, stitch, VEC_CACHE_MAX, vecCache};
