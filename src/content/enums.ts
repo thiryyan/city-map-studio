@@ -75,4 +75,11 @@ export const WAVE_MIN_MM = 20, WAVE_MAX_MM = 120, WAVE_DEFAULT_MM = 60, WAVE_CAP
 
 /** Traitements de chaque calque (#187, lot 3) et leurs libellés ; src/render/layer-paint.ts les relit */
 export const LAYER_TREATMENTS = {water: ['solid', 'hatch', 'outline'], parks: ['solid', 'hatch', 'outline'], buildings: ['solid', 'dots', 'outline']} as const;
+/** Ordre des calques (#187, lot 9), du dessous vers le dessus ; chaque groupe garde ses calques liés (nature avec les parcs, ferries avec
+ *  l'eau, ombres avec les bâtiments, métro avec les voies ferrées, lueur avec les rues) */
+export const LAYER_ORDER = ['parks', 'water', 'buildings', 'rail', 'roads'] as const;
+export const LAYER_ORDER_LABELS: Record<string, string> = {parks: 'Parcs et nature', water: 'Eau', buildings: 'Bâtiments', rail: 'Voies ferrées', roads: 'Rues'};
+/** Tirages (#187, lot 10) : la carte entière virée ou retaillée après le dessin (src/render/print-tone.ts) */
+export const PRINT_TONES = ['none', 'cyanotype', 'neon', 'lino', 'intaglio'] as const;
+export const PRINT_TONE_LABELS: Record<string, string> = {none: 'Aucun', cyanotype: 'Cyanotype', neon: 'Néon', lino: 'Linogravure', intaglio: 'Taille-douce'};
 export const TREATMENT_NAMES: Record<string, string> = {solid: 'Aplat', hatch: 'Hachures', dots: 'Pointillés', outline: 'Contour'};

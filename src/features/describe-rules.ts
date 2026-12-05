@@ -7,7 +7,7 @@
 import * as v from 'valibot';
 import {AMBIANCES, COLOR_LABELS, FONT_LIST, LAYOUTS, MARKERS, TEXTURES, THEMES} from '../content/config.js';
 import {PosterDocSchema, type PosterDoc} from '../core/doc/schema.js';
-import {DENSITY_LABELS, HALFTONE_FROM_LABELS, LINE_CAP_LABELS, TUNNEL_LABELS} from '../content/enums.js';
+import {PRINT_TONE_LABELS, DENSITY_LABELS, HALFTONE_FROM_LABELS, LINE_CAP_LABELS, TUNNEL_LABELS} from '../content/enums.js';
 
 /** Types d'affiche où un réglage agit : `all` (les trois), `mapish` (carte, carte + illustration), `map` (carte seule : gabarit, marge),
  *  `illus` (illustration seule, carte + illustration), `mix` (carte + illustration seule), `illonly` (illustration seule) */
@@ -67,6 +67,7 @@ export const RULES: readonly Rule[] = [
   rule('style.halftone.from', 'départ de la trame', 'mapish', 'effects'),
   rule('style.halftone.size', 'taille des points de la trame', 'mapish', 'effects'),
   rule('style.halftone.reach', 'étendue de la trame', 'mapish', 'effects'),
+  rule('style.print', 'tirage de la carte', 'mapish', 'effects'),
   rule('style.trace.major', 'épaisseur des grands axes', 'mapish', 'trace'),
   rule('style.trace.minor', 'épaisseur des rues de quartier', 'mapish', 'trace'),
   rule('style.trace.path', 'épaisseur des chemins', 'mapish', 'trace'),
@@ -74,6 +75,8 @@ export const RULES: readonly Rule[] = [
   rule('style.trace.cap', 'bout du trait', 'mapish', 'trace'),
   rule('style.trace.bridges', 'ponts soulignés', 'mapish', 'trace'),
   rule('style.trace.tunnels', 'tracé des tunnels', 'mapish', 'trace'),
+  rule('style.coast.width', 'ligne de côte', 'mapish', 'trace'),
+  rule('style.coast.double', 'ligne de côte doublée', 'mapish', 'trace'),
   ...Object.keys(EFFECT_NAMES).map(k => rule(`style.effects.${k}`, `effet « ${EFFECT_NAMES[k]} »`, k === 'foil' ? 'all' : 'mapish', 'effects')),
   ...Object.keys(ORNAMENT_NAMES).map(k => rule(`style.ornaments.${k}`, `ornement « ${ORNAMENT_NAMES[k]} »`, 'mapish', 'ornaments')),
   ...Object.keys(LAYER_NAMES).map(k => rule(`style.layers.${k}`, `calque « ${LAYER_NAMES[k]} »`, 'mapish', 'layers')),
@@ -160,7 +163,7 @@ const NAMES: Record<string, Record<string, string>> = {
   'style.theme': Object.fromEntries(Object.entries(THEMES).map(([k, t]) => [k, t.name])),
   'style.layout': pairs(LAYOUTS), 'style.texture': pairs(TEXTURES), 'style.markerStyle': pairs(MARKERS),
   'style.typography.font': pairs(FONT_LIST), 'style.typography.fontTitle': {...pairs(FONT_LIST), '': 'comme la police'},
-  'style.typography.coordFormat': COORD_NAMES, 'style.typography.dedWrap': WRAP_NAMES, 'style.trace.density': DENSITY_LABELS, 'style.trace.cap': LINE_CAP_LABELS, 'style.trace.tunnels': TUNNEL_LABELS, 'style.halftone.from': HALFTONE_FROM_LABELS, [AMBIANCE_PATH]: pairs(AMBIANCES),
+  'style.typography.coordFormat': COORD_NAMES, 'style.typography.dedWrap': WRAP_NAMES, 'style.trace.density': DENSITY_LABELS, 'style.trace.cap': LINE_CAP_LABELS, 'style.trace.tunnels': TUNNEL_LABELS, 'style.halftone.from': HALFTONE_FROM_LABELS, 'style.print': PRINT_TONE_LABELS, [AMBIANCE_PATH]: pairs(AMBIANCES),
 };
 /** Nom français d'une valeur de liste (la clé elle-même si elle est inconnue) */
 export const valueName = (path: string, value: unknown): string => NAMES[path]?.[String(value)] ?? String(value);

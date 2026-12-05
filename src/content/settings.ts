@@ -8,7 +8,7 @@
  * Ajouter un réglage au panneau : une entrée ici (le parcours 24 échoue sinon), puis `npm run registre`. */
 import {AMBIANCES, DUOS, MARKERS, TEXTURES, THEMES} from './config.js';
 import {DENSITIES, DENSITY_LABELS, LINE_CAPS, LINE_CAP_LABELS, TUNNEL_LABELS, TUNNEL_STYLES} from './enums.js';
-import {LAYER_TREATMENTS, TREATMENT_NAMES} from './enums.js';
+import {LAYER_TREATMENTS, TREATMENT_NAMES, PRINT_TONES, PRINT_TONE_LABELS} from './enums.js';
 import {LAYOUT_LIST} from './layouts/index.js';
 import {SECTIONS, STEP_LABELS, type StepId} from './settings-sections.js';
 
@@ -126,6 +126,7 @@ const BASE: Setting[] = [
   r('look.trace.major', 'look.trace', 'style.trace.major', 'Épaisseur des grands axes', ['boulevards', 'avenues', 'autoroutes', 'hiérarchie'], MAP),
   r('look.trace.minor', 'look.trace', 'style.trace.minor', 'Épaisseur des rues de quartier', ['ruelles', 'hiérarchie'], MAP),
   r('look.trace.path', 'look.trace', 'style.trace.path', 'Épaisseur des chemins', ['sentiers', 'pistes', 'hiérarchie'], MAP),
+  r('look.trace.coast', 'look.trace', 'style.coast.width', 'Ligne de côte', ['rive', 'littoral', 'berge', 'contour'], MAP),
   t('look.trace.bridges', 'look.trace', 'style.trace.bridges', 'Ponts soulignés', ['pont', 'viaduc', 'filet'], MAP),
   t('look.effects.hatch', 'look.effects', 'style.effects.hatch', 'Eau hachurée', ['rivière', 'gravure'], MAP),
   t('look.effects.outline', 'look.effects', 'style.effects.outline', 'Bâtiments en contour', ['immeubles'], MAP),
@@ -149,6 +150,7 @@ const BASE: Setting[] = [
   t('look.layers.buildings', 'look.layers', 'style.layers.buildings', 'Calque Bâtiments', ['immeubles', 'maisons'], MAP),
   r('look.layers.tone.water', 'look.layers', 'style.layerTone.water', 'Intensité de l’eau', ['opacité', 'transparence', 'calque', 'rivière'], MAP),
   r('look.layers.tone.parks', 'look.layers', 'style.layerTone.parks', 'Intensité des parcs', ['opacité', 'transparence', 'calque'], MAP),
+  n('look.layers.order', 'look.layers', '#layer-order', 'Ordre des calques', ['dessus', 'dessous', 'superposition', 'premier plan', 'glisser'], MAP),
   r('look.layers.tone.buildings', 'look.layers', 'style.layerTone.buildings', 'Intensité des bâtiments', ['opacité', 'transparence', 'calque'], MAP),
   r('look.layers.tone.rail', 'look.layers', 'style.layerTone.rail', 'Intensité des voies ferrées', ['opacité', 'transparence', 'calque'], MAP),
   t('look.layers.rail', 'look.layers', 'style.layers.rail', 'Calque Voies ferrées', ['train', 'rails'], MAP),
@@ -208,6 +210,7 @@ function options(): Setting[] {
     ...DENSITIES.map(k => o(`look.trace.density.${k}`, 'look.trace', `#trace-density [data-v="${k}"]`, `Densité du tracé ${DENSITY_LABELS[k]}`, ['rues', 'détail', 'simplifier', 'épurer'], MAP)),
     ...Object.entries(LAYER_TREATMENTS).flatMap(([l, ts]) => ts.map(k => o(`look.layers.treatment.${l}.${k}`, 'look.layers', `#tr-${l} [data-v="${k}"]`, `${LAYER_NAMES_FR[l]} : ${TREATMENT_NAMES[k]}`, ['calque', 'contour', 'motif', 'rendu'], MAP))),
     ...TUNNEL_STYLES.map(k => o(`look.trace.tunnels.${k}`, 'look.trace', `#trace-tunnels [data-v="${k}"]`, `Tunnels ${TUNNEL_LABELS[k]!.toLowerCase()}`, ['souterrain', 'passage'], MAP)),
+    ...PRINT_TONES.map(k => o(`look.effects.print.${k}`, 'look.effects', `#print-tone [data-v="${k}"]`, `Tirage ${PRINT_TONE_LABELS[k]}`, ['cyanotype', 'néon', 'linogravure', 'taille-douce', 'gravure', 'impression', 'virage'], MAP)),
     ...LINE_CAPS.map(k => o(`look.trace.cap.${k}`, 'look.trace', `#trace-cap [data-v="${k}"]`, `Bout du trait ${LINE_CAP_LABELS[k]}`, ['extrémité', 'rues', 'arrondi'], MAP)),
   ];
 }

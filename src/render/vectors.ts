@@ -1,6 +1,7 @@
 /* City Map Studio — Tracé des vecteurs du moteur Fichier et effets de tracé (extrait de map/engines.ts, #119).
  * Dans le noyau de rendu : le même code trace l'aperçu, l'export et, dans un Worker, l'export hors du fil principal. */
 import {REF_W, ROADS, WATERWAY_W} from '../content/config.js';
+import {LAYER_ORDER} from '../content/enums.js';
 import {capJoin, tracedRoads} from './trace.js';
 import {extraColors, layerColors, toned, treatmentOf} from './layer-paint.js';
 import {bucketOf, DEFAULT_HEIGHT, SHADOW_BUCKETS, SHADOW_SHADE, SHADOW_STEPS, shadowVector} from './shadows.js';
@@ -115,24 +116,35 @@ function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'wat
     ctx.globalAlpha=AURA_ALPHA; ctx.strokeStyle=fxInk(color,AURA_INK); ctx.lineWidth=AURA_W*k; for(const f of vc) ctx.stroke(f.path);
     ctx.globalAlpha=1; ctx.fillStyle=pattern('grain',FX_GRAIN*scale,color,c.land); for(const f of vc) ctx.fill(f.path,'evenodd');
     ctx.restore(); };
+  const drawParks=()=>{
   if(ly.nature && P.nature.length){ ctx.fillStyle=cx2.nature; for(const f of P.nature) if(vis(f)) ctx.fill(f.path,'evenodd'); }   // sous les parcs
   if(doc.style.layers.parks){
     if(tParks==='outline'){ ctx.strokeStyle=c.park; ctx.lineWidth=PARK_OUTLINE_W*k; for(const f of P.parks) if(vis(f)) ctx.stroke(f.path); }
     else if(tParks==='solid' && fx.watercolor) wash(P.parks,c.park);
     else { ctx.fillStyle=tParks==='hatch' ? pattern('cross',FX_CROSS*scale,c.park,c.land) : c.park; for(const f of P.parks) if(vis(f)) ctx.fill(f.path,'evenodd'); }
   }
+  };
+  const coast=doc.style.coast, cw=fx.riso ? 0 : (coast?.width||0)*COAST_W*k, coastInk=fxInk(c.water,COAST_INK);   // ligne de côte (#187, lot 8)
   const drawWater=()=>{
+    if(cw>0 && coast.double && tWater!=='outline'){   // second filet, côté rive : trait, jour à la couleur de la terre, puis l'eau par-dessus
+      ctx.save(); ctx.strokeStyle=coastInk; ctx.lineWidth=2*(COAST_GAP*k+cw)+cw; for(const f of P.water) if(vis(f)) ctx.stroke(f.path);
+      ctx.strokeStyle=c.land; ctx.lineWidth=2*COAST_GAP*k+cw; for(const f of P.water) if(vis(f)) ctx.stroke(f.path); ctx.restore(); }
     ctx.strokeStyle=c.water;
     for(const [cls,cells] of P.waterLines){ ctx.lineWidth=WATERWAY_W[cls]*wk; strokeCells(cells); }
     if(tWater==='outline'){ ctx.save(); ctx.strokeStyle=fxInk(c.water,WATER_OUTLINE_INK); ctx.lineWidth=WATER_OUTLINE_W*k; for(const f of P.water) if(vis(f)) ctx.stroke(f.path); ctx.restore(); }   // rives à l'encre de l'eau, lisibles sur la terre
     else if(tWater==='solid' && fx.watercolor && !fx.riso) wash(P.water,c.water);   // aquarelle : sauf avec le riso, qui imprime l'eau à part
     else { ctx.fillStyle=waterPaint; for(const f of P.water) if(vis(f)) ctx.fill(f.path,'evenodd'); }
+    if(cw>0 && tWater!=='outline'){ ctx.save(); ctx.strokeStyle=coastInk; ctx.lineWidth=cw; for(const f of P.water) if(vis(f)) ctx.stroke(f.path); ctx.restore(); }   // trait de rive
   };
+  const G: Record<(typeof LAYER_ORDER)[number],()=>void>={parks:drawParks,water:()=>{}, buildings:()=>{}, rail:()=>{}, roads:()=>{}};
+  G.water=()=>{
   if(!fx.riso) drawWater();
   if(ly.ferry && P.ferries.length){   // lignes de ferry : tirets à l'encre de l'eau, sur l'eau
     ctx.save(); ctx.strokeStyle=toned(fxInk(doc.style.colors.water,FERRY_INK),c.land,doc.style.layerTone?.ferry); ctx.lineWidth=FERRY_W*k;
     ctx.setLineDash(FERRY_DASH.map(x=>x*k)); ctx.lineCap='butt'; strokeCells(P.ferries); ctx.restore();
   }
+  };
+  G.buildings=()=>{
   if(fx.shadows && doc.style.layers.buildings && data.buildings.length){   // ombres portées (#187, lot 5) : emprise balayée vers le bout de l'ombre
     const sh=doc.style.shadow||{dir:135,length:1}; ctx.save(); ctx.fillStyle=shade(c.land,SHADOW_SHADE);
     SHADOW_BUCKETS.forEach(([,,h],b)=>{ const cells=P.shadows[b]!; if(!cells.length) return; const v=shadowVector(h,sh.dir,sh.length,S,view.center.lat), path=visPath(cells);
@@ -143,6 +155,8 @@ function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'wat
     if(fx.outline){ ctx.save(); ctx.strokeStyle=toned(c.roadMinor,c.land,doc.style.layerTone?.buildings); ctx.lineWidth=OUTLINE_W*k; ctx.globalAlpha=0.8; strokeCells(P.buildings); ctx.restore(); }
     else { ctx.fillStyle=fx.dots ? pattern('dots',FX_DOTS*scale,c.building,c.land) : c.building; ctx.fill(visPath(P.buildings)); }
   }
+  };
+  G.rail=()=>{
   if(doc.style.layers.rail && data.rails.length){
     ctx.strokeStyle=c.rail; ctx.lineWidth=0.8*k; ctx.setLineDash([3*k,2*k]); ctx.lineCap='butt';
     strokeCells(P.rails); ctx.setLineDash([]); ctx.lineCap='round';
@@ -151,6 +165,7 @@ function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'wat
     ctx.save(); ctx.strokeStyle=cx2.transit; ctx.lineWidth=TRANSIT_W*k; strokeCells(P.transit.open);
     tunnels(P.transit.tun,1); ctx.restore();
   }
+  };
   const roads=(color: string | null,wMul: number,passes: number[][],deco=false)=>{
     ctx.lineCap=CJ.cap; ctx.lineJoin=CJ.join;
     const lift=deco&&BRI;   // ponts soulignés : tracés après toutes les rues, entre deux filets
@@ -176,6 +191,7 @@ function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'wat
     }
     ctx.lineCap='round'; ctx.lineJoin='round';
   };
+  G.roads=()=>{
   if(fx.glow) for(const [wf,a] of GLOW) roads(null,wf,[[0,0,a,1]]);   // lueur : halos larges et pâles sous les rues
   const passes = fx.pencil ? PENCIL.map(([dx,dy])=>[dx*k,dy*k,PENCIL_ALPHA,PENCIL_W]) : [[0,0,1,1]];
   roads(null,1,passes,true);
@@ -183,6 +199,8 @@ function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'wat
     const q=project(view.marker.lat,view.marker.lon,r,view);
     ctx.save(); ctx.beginPath(); ctx.arc(q.x-tx,q.y-ty,focusRadius(r.w),0,7); ctx.clip(); roads(c.marker,QUARTER_W,passes); ctx.restore();
   }
+  };
+  for(const g of doc.style.layerOrder||LAYER_ORDER) G[g]();   // ordre des calques (#187, lot 9), du dessous vers le dessus
   if(fx.riso){   // surimpression : l'eau, imprimée comme une plaque à part, décalée et fondue sur le reste
     ctx.save(); ctx.translate(RISO[0]*scale,RISO[1]*scale); ctx.globalCompositeOperation=lum(c.land)<0.3?'screen':'multiply'; ctx.globalAlpha=RISO_ALPHA;
     drawWater(); ctx.restore();
@@ -192,6 +210,8 @@ function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'wat
 
 // ---------- Effets de tracé (communs aux deux moteurs, aperçu et export) ----------
 // Toutes les mesures sont en px pour un cadre de 800 px (REF_W) puis mises à l'échelle du cadre : même rendu à toute taille.
+/** Ligne de côte (#187, lot 8), × k : trait de base (× l'épaisseur réglée), encre de l'eau, jour et second trait du double trait */
+export const COAST_W=0.8, COAST_INK=0.45, COAST_GAP=1.2;
 export const FX_HATCH=6, FX_DOTS=5, FX_CROSS=7;  // pas des motifs : eau hachurée, bâtiments pointillés, parcs hachurés
 /** Aquarelle (#187, lot 7), × k sauf mention : deux passes de lavis semi-transparentes (opacité), décalées (px pour 800) ; auréole le long
  *  des bords (épaisseur, encre, opacité) ; granulation (pas du motif, px pour 800) */

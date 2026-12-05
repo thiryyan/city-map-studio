@@ -67,7 +67,7 @@ export const applyVariant = (doc: PosterDoc, v: Pick<Variant, 'patch' | 'texts' 
   return next;
 };
 /** Empreinte de ce qui fait la carte : couleurs, tracé, calques */
-const mapKey = (s: Style) => JSON.stringify([s.theme, s.colors, MAP_EFFECTS.map(k => s.effects[k]), s.layers, s.layerTone, s.stroke, s.waterScale, s.trace, s.focusRadius, s.shadow, s.halftone]);
+const mapKey = (s: Style) => JSON.stringify([s.theme, s.colors, MAP_EFFECTS.map(k => s.effects[k]), s.layers, s.layerTone, s.stroke, s.waterScale, s.trace, s.focusRadius, s.shadow, s.halftone, s.coast, s.layerOrder, s.print]);
 /** Dimensions (px entiers) du cadre de chaque carte du document pour une vignette de référence */
 const frames = (doc: PosterDoc, W: number, H: number) => withScene({doc, ui: {}}, () => JSON.stringify(geom(doc, W, H).places.map(p => [Math.round(p.rect.w), Math.round(p.rect.h), p.main ?? null])));
 const REF = [300, 424] as const;

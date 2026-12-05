@@ -17,7 +17,8 @@
 #cv-under{z-index:1}
 #slot{position:absolute;z-index:2;overflow:hidden}
 #slot.circle{clip-path:circle(50% at 50% 50%)}
-#ml-map,#vec-canvas{position:absolute;inset:0;width:100%;height:100%}
+#ml-map,#vec-canvas,.tone-live{position:absolute;inset:0;width:100%;height:100%}
+.tone-live{pointer-events:none;z-index:1}
 #vec-canvas{touch-action:none;cursor:grab}
 #vec-canvas:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
 #slot.placing #vec-canvas,#slot.placing .maplibregl-canvas-container{cursor:crosshair!important}

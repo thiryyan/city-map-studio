@@ -12,6 +12,8 @@ export interface MlMap {
   easeTo(o: {zoom?: number; duration?: number}): void;
   getCenter(): MlLngLat;
   getZoom(): number;
+  getCanvas(): HTMLCanvasElement;
+  getContainer(): HTMLElement;
   getStyle(): {layers?: MlStyleLayer[]} | undefined;
   jumpTo(o: {center: [number, number]; zoom: number; bearing?: number}): void;
   keyboard: {disableRotation(): void};
@@ -20,7 +22,7 @@ export interface MlMap {
   on(type: 'styleimagemissing', fn: (e: {id: string}) => void): void;
   on(type: 'data', fn: (e: {dataType?: string; sourceId?: string; isSourceLoaded?: boolean}) => void): void;
   on(type: 'error', fn: (e: {error?: {message?: string}}) => void): void;
-  on(type: 'move' | 'moveend' | 'idle' | 'dataloading' | 'webglcontextlost' | 'webglcontextrestored', fn: () => void): void;
+  on(type: 'move' | 'moveend' | 'render' | 'idle' | 'dataloading' | 'webglcontextlost' | 'webglcontextrestored', fn: () => void): void;
   remove(): void;
   resize(): void;
   setFilter(layerId: string, filter: unknown[]): void;

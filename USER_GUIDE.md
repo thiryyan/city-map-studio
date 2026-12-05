@@ -863,6 +863,8 @@ l'impression, c'est une illusion de dorure.
   coupés, jonctions biseautées).
 * **Ponts et tunnels** : **Ponts soulignés** trace chaque pont entre deux filets fins, comme sur les plans anciens. Les
   **tunnels** (rues, métro et tramway) sont **Estompés** (par défaut), en **Pointillés** ou **Masqués**.
+* **Ligne de côte** : un trait à l'encre de l'eau le long des rives (curseur, **Sans** par défaut) ; **Double trait**
+  ajoute un second filet côté rive, comme sur les cartes marines. Sans effet sur l'eau en contour ou avec le riso.
 * **Orientation** : tourne la carte autour de son centre (−180 à 180°) pour mettre une rue, un fleuve ou une côte à
   l'horizontale ; la valeur indique le sens du pivot (« 30° vers l'est » : le haut de l'affiche regarde 30° à l'est du
   nord). **Nord en haut** la redresse. La rose des vents montre toujours le vrai nord ; sur une carte tournée, les
@@ -885,6 +887,16 @@ l'impression, c'est une illusion de dorure.
 | Ombres portées des bâtiments | Chaque bâtiment projette son ombre, d'autant plus longue qu'il est haut. **Direction des ombres** (« vers le sud-est ») et **Longueur** (× 0,25 à × 3) se règlent dessous. | Le calque Bâtiments doit être affiché. Hauteur lue dans les données ; sinon, 6 m. |
 | Trame en demi-teinte | La carte se dissout en points d'imprimerie : des points à la couleur du papier grossissent jusqu'à se rejoindre. **Départ de la trame** : **Bords du cadre** ou **Autour du repère** ; **Taille des points** (× 0,5 à × 2,5) ; **Étendue** (10 à 60 %). | Esprit sérigraphie ou journal ; se combine avec le halo du souvenir. |
 | Aquarelle | L'eau et les parcs peints au lavis : deux passes transparentes légèrement décalées (bords irréguliers), une auréole plus sombre le long des bords et le grain du pigment ; les rues restent un trait d'encre net par-dessus. | Carnet de voyage. Agit sur l'eau et les parcs en aplat seulement ; sans effet sur l'eau avec la surimpression riso. |
+
+**Tirage** (dans **Effets**) : la carte entière tirée selon un procédé d'atelier, après le dessin, avec les deux moteurs.
+Les repères, textes et ornements restent à leurs couleurs.
+
+| Tirage | Rendu | Astuce |
+|---|---|---|
+| Cyanotype | Fond bleu de Prusse, traits réservés en clair, comme un tirage au soleil. | Les couleurs du thème ne comptent plus sur la carte : choisissez un papier clair. |
+| Néon | Fond de nuit ; grands axes roses, petites rues bleu glacier, avec leur lueur. | Superbe avec un repère clair. |
+| Linogravure | Deux tons à l'encre des textes : traits épaissis, entailles ondulées dans l'eau et les grands aplats. | Un thème contrasté marque mieux l'eau. |
+| Taille-douce | Gravure en tailles horizontales, d'autant plus épaisses que le ton est foncé. | Rendu le plus fin à l'export, en grand format. |
 
 **Autour du repère**
 
@@ -913,6 +925,12 @@ Trois calques sont masqués par défaut :
 * **Ferries** : les traversées en tirets, à l'encre de l'eau.
 
 Chacun a son curseur **Intensité**. Avec le moteur Fichier, ils n'apparaissent que si le fichier importé contient ces objets.
+
+**Ordre des calques** : la liste va du dessus vers le dessous (par défaut : rues, voies ferrées, bâtiments, eau, parcs et
+nature). Glissez une ligne à la souris, ou utilisez ses flèches **Monter** et **Descendre** (au doigt, au clavier). Les
+calques liés suivent leur groupe : la nature avec les parcs, la ligne de côte et les ferries avec l'eau, les ombres avec
+les bâtiments, le métro avec les voies ferrées. Astuce : les bâtiments au-dessus des rues donnent un plan en îlots
+pleins ; l'eau au-dessus de tout efface les ponts. **Ordre d'origine** rétablit l'ordre par défaut.
 
 **Personnaliser les couleurs** : douze teintes modifiables une à une (papier, terre, eau, parcs, bâtiments, rues
 principales, rues secondaires, chemins, voies ferrées, texte, filets, repère).

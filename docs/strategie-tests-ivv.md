@@ -69,6 +69,9 @@ Fonctions pures de `content`, `core`, `render` et `features`. `vitest.config.ts`
 | `shadows.test.ts` | 6 | Ombres portées (#187) : hauteur lue des balises, tranches contiguës, vecteur de l'ombre (mètres → pixels, direction), libellé, conflit, défauts sans migration |
 | `halftone.test.ts` | 4 | Trame en demi-teinte (#187) : progression depuis les bords et autour du repère (bornes, monotonie, étendue), pas de la trame, défauts sans migration |
 | `watercolor.test.ts` | 4 | Aquarelle (#187) : coupée par défaut, note « sans effet » et correctif visant la cause, masque d'eau plein |
+| `coast.test.ts` | 2 | Ligne de côte (#187) : sans trait par défaut, document d'avant relu sans migration, bornes |
+| `layer-order.test.ts` | 3 | Ordre des calques (#187) : ordre d'origine par défaut et pour un ancien document, liste lue indulgemment |
+| `print-tone.test.ts` | 7 | Tirages (#187) : aucun par défaut ; fonction de pixels : cyanotype, néon (fond, trait, lueur), linogravure en deux tons, taille-douce encre et papier ; eau gravée ; même part d'encre à toute taille |
 | `catalog.test.ts` | 45 | Thèmes, ambiances, formats : chaque entrée valide |
 | `illus.test.ts`, `route.test.ts`, `wiki.test.ts` | 20 | Prompts, qualité d'impression, GPX, pistes Wikipédia |
 | `qr.test.ts` | 19 | Code QR : contenu, schéma, emplacements, couleurs, lisibilité, matrice 13 gabarits × 2 orientations × 2 formats × légende |
@@ -108,6 +111,9 @@ Les nombres sont ceux des tests **exécutés** (`test.each` déroulé) ; l'oracl
 | `shadows.test.ts` | Ombres portées (#187) sur deux bâtiments synthétiques : aucune ombre sans l'effet, côté réglé (sud-est, nord-ouest), plus haut ou plus long = plus d'ombre ; style GPU (couches sous les bâtiments, décalage exact à tout zoom) et rendu réel sur tuiles figées |
 | `halftone.test.ts` | Trame en demi-teinte (#187), affiche composée par le chemin de l'export : réglages sans l'effet identiques au pixel près ; bord de la carte au papier et centre intact ; autour du repère, repère intact et coin au papier |
 | `watercolor.test.ts` | Aquarelle (#187) : le lavis remplace l'aplat (moins de teinte pleine, gamme de teintes plus large), eau en contour inchangée ; style GPU (lavis, auréole, grain) et rendu réel sur tuiles figées |
+| `coast.test.ts` | Ligne de côte (#187) : trait et double trait changent la rive (le double davantage), rien avec l'eau en contour ; couches du style GPU et leur ordre |
+| `layer-order.test.ts` | Ordre des calques (#187) : ordre d'origine explicite identique au pixel près ; bâtiments ou eau au-dessus : leur teinte gagne ; couches GPU regroupées dans l'ordre choisi, liées ensemble, fond dessous |
+| `print-tone.test.ts` | Tirages (#187) : sur l'affiche de l'export, néon sur la carte et textes intacts, linogravure en deux tons et repère intact ; carte GPU rendue : même tirage que la fonction seule ; carte GPU interactive : copie retaillée, masquée sans tirage |
 | `journal.test.ts`, `components.test.ts`, `dialogs.test.ts`, `dom.test.ts`, `slider-guard.test.ts` | Journal (positions attendues et élément le plus haut sur trois gabarits), composants Preact (« Plus de réglages », `Segmented`, `Toggle`, `Slider`, `ChoiceGrid`, `ColorField`), fenêtres modales (focus, Échap), socle DOM, garde des curseurs |
 
 **Pourquoi une tolérance pour le GPU seulement** : le rendu WebGL logiciel (SwiftShader) lisse les bords des traits et des motifs ; les références GPU sont pourtant produites et rejouées dans la **même image de la CI** (même Chromium, même rendu) : l'écart attendu est nul, la tolérance n'est qu'une marge de sécurité. Elle est volontairement étroite : le test de sensibilité refuse toute valeur qui ne laisserait pas chaque effet la dépasser d'au moins deux fois. Les 75 références du moteur Fichier restent **sans tolérance**.
@@ -166,6 +172,9 @@ Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles 
 | 44 Ombres portées | Effet qui change l'aperçu et déplie direction et longueur, direction lue en clair, note « sans effet » et son correctif quand les bâtiments sont masqués, relecture, annulation (#187) |
 | 45 Trame en demi-teinte | Effet qui change l'aperçu et déplie ses réglages, départ, taille des points et étendue qui redessinent, relecture, annulation pas à pas (#187) |
 | 46 Aquarelle | Effet qui change l'aperçu, note « sans effet » quand ni l'eau ni les parcs ne sont en aplat et son correctif, relecture, annulation (#187) |
+| 47 Ligne de côte | Curseur sans trait par défaut, aperçu changé, double trait affiché seulement avec un trait, relecture, annulation (#187) |
+| 48 Ordre des calques | Flèches (le focus suit en bout de liste), aperçu changé, glisser-déposer, relecture, annulation, ordre d'origine (#187) |
+| 49 Tirages | Aucun par défaut ; chaque tirage change l'aperçu et affiche sa note ; relecture ; annulation ; « Aucun » rend la carte d'origine au pixel près (#187) |
 | transverse-csp | Aucune violation de la CSP sur un parcours complet |
 
 Réglages Playwright (`playwright.config.ts`) : `forbidOnly` en CI, **1 relance** en CI (un test qui ne passe qu'à la relance est traité comme instable, § 8.4), 2 workers, traces désactivées, capture d'écran en cas d'échec.

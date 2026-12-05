@@ -18,6 +18,9 @@ const num = (def: number, min: number, max: number) => v.optional(v.pipe(v.numbe
 const bool = (def: boolean) => v.optional(v.boolean(), def);
 const str = (def: string, max = 200) => v.optional(v.pipe(v.string(), v.transform(s => s.slice(0, max))), def);
 const pick = <T extends readonly (string | number)[]>(list: T, def: T[number]) => v.optional(v.picklist(list), def);
+/** Ordre de calques complet : doublons écartés, calques manquants ajoutés à leur rang d'origine */
+export const fullOrder = (a: (typeof E.LAYER_ORDER)[number][]) => { const o = [...new Set(a)];
+  E.LAYER_ORDER.forEach((k, i) => { if (!o.includes(k)) o.splice(Math.min(i, o.length), 0, k); }); return o; };
 const hex = (def: string) => v.optional(v.pipe(v.string(), v.regex(/^#[0-9A-Fa-f]{6}$/)), def);
 /** Objet dont chaque champ porte son défaut : absent ou invalide, il se reconstruit entier */
 function obj<E extends Entries>(entries: E) {
@@ -101,11 +104,17 @@ const style = obj({
   /** Hiérarchie du tracé (#187) : épaisseur par famille de voies (× l'épaisseur des rues), densité, bout du trait */
   trace: obj({major: num(1, 0.25, 3), minor: num(1, 0.25, 3), path: num(1, 0.25, 3), density: pick(E.DENSITIES, 'full'), cap: pick(E.LINE_CAPS, 'round'),
     bridges: bool(false), tunnels: pick(E.TUNNEL_STYLES, 'faded')}),
+  /** Ligne de côte (#187, lot 8) : épaisseur du trait le long des rives (0 = sans), double trait */
+  coast: obj({width: num(0, 0, 3), double: bool(false)}),
+  /** Ordre des calques (#187, lot 9), du dessous vers le dessus : liste complète, sans doublon (un manquant est remis à sa place d'origine) */
+  layerOrder: v.optional(v.pipe(v.array(v.picklist(E.LAYER_ORDER)), v.transform(a => fullOrder(a))), [...E.LAYER_ORDER]),
   layers: obj({parks: bool(true), buildings: bool(true), rail: bool(true), transit: bool(false), nature: bool(false), ferry: bool(false)}),
   texture: pick(keys(TEXTURES), 'none'), folds: bool(false),
   effects: obj({hatch: bool(false), outline: bool(false), pencil: bool(false), glow: bool(false), waterlines: bool(false), dots: bool(false), parkHatch: bool(false),
     riso: bool(false), halo: bool(false), quarter: bool(false), foil: bool(false), waterOutline: bool(false), parkOutline: bool(false),
     shadows: bool(false), halftone: bool(false), watercolor: bool(false)}),
+  /** Tirage de la carte (#187, lot 10) : cyanotype, néon, linogravure, taille-douce */
+  print: pick(E.PRINT_TONES, 'none'),
   /** Ombres portées des bâtiments (#187, lot 5) : direction de l'ombre (degrés, 0 = vers le nord, sens horaire) et longueur (× la hauteur) */
   shadow: obj({dir: num(135, 0, 359), length: num(1, 0.25, 3)}),
   /** Trame en demi-teinte (#187, lot 6) : départ (bords du cadre ou autour du repère), taille des points (× la trame de base), étendue (%) */

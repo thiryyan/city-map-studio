@@ -11,7 +11,7 @@ import {parts, revision} from '../core/doc/store.js';
 import {conflicts, type ConflictFix} from '../core/conflicts.js';
 import {Slider} from './components/slider.js';
 import {Segmented} from './components/segmented.js';
-import {DENSITIES, DENSITY_LABELS, HALFTONE_FROM, HALFTONE_FROM_LABELS, LINE_CAPS, LINE_CAP_LABELS, TUNNEL_LABELS, TUNNEL_STYLES} from '../content/enums.js';
+import {PRINT_TONES, PRINT_TONE_LABELS, LAYER_ORDER, LAYER_ORDER_LABELS, DENSITIES, DENSITY_LABELS, HALFTONE_FROM, HALFTONE_FROM_LABELS, LINE_CAPS, LINE_CAP_LABELS, TUNNEL_LABELS, TUNNEL_STYLES} from '../content/enums.js';
 import {DENSITY_HIDES} from '../render/trace.js';
 import {shadowDirText} from '../render/shadows.js';
 import {TREATMENTS, TREATMENT_LABELS, treatmentOf, treatmentPatch, type Layer, type PaintedLayer, type Treatment} from '../render/layer-paint.js';
@@ -98,6 +98,44 @@ function MapLook() {
 
 /** Un calque (#187, lot 3) : affichage, traitement (aplat, motif, contour), intensité et couleur. Les traitements écrivent les effets
  *  (src/render/layer-paint.ts) : les cases de la section Effets restent le même réglage. */
+type PrintTone = (typeof PRINT_TONES)[number];
+const PRINT_HINTS: Record<string, string> = {
+  cyanotype: 'Fond bleu de Prusse, traits réservés en clair, comme un tirage au soleil. Les couleurs du thème ne comptent plus sur la carte.',
+  neon: 'Fond de nuit, traits en tubes lumineux : grands axes roses, petites rues bleu glacier, avec leur lueur.',
+  lino: "Deux tons, à l'encre des textes sur le papier : traits épaissis, entailles ondulées dans les grands aplats.",
+  intaglio: "Gravure en tailles horizontales, à l'encre des textes : plus le ton est foncé, plus la taille est épaisse."};
+type OrderKey = (typeof LAYER_ORDER)[number];
+/** Ordre des calques (#187, lot 9) : liste du dessus vers le dessous ; glisser-déposer à la souris, flèches au clavier et au toucher */
+function LayerOrder() {
+  const order = parts.style.value.layerOrder as OrderKey[], top = [...order].reverse(), same = order.every((g, i) => g === LAYER_ORDER[i]);
+  const set = (o: OrderKey[]) => { if (o.some((g, i) => g !== order[i])) applyField('style.layerOrder', o); };
+  /** Monte (d = 1) ou descend (d = -1) un groupe ; le focus suit le bouton, ou passe à l'autre flèche en bout de liste */
+  const move = (g: OrderKey, d: 1 | -1) => {
+    const o = [...order], i = o.indexOf(g), j = i + d; if (j < 0 || j >= o.length) return;
+    [o[i], o[j]] = [o[j]!, o[i]!]; set(o);
+    requestAnimationFrame(() => { const li = document.querySelector(`#layer-order li[data-layer="${g}"]`), b = li?.querySelectorAll<HTMLButtonElement>('button');
+      if (b) (d === 1 ? (b[0]!.disabled ? b[1] : b[0]) : (b[1]!.disabled ? b[0] : b[1]))!.focus(); });
+  };
+  /** Dépose `g` à la place de `at` (liste vue du dessus) */
+  const drop = (g: OrderKey, at: OrderKey) => { const t = top.filter(x => x !== g); t.splice(top.indexOf(at), 0, g); set(t.reverse()); };
+  return <div class="layer-order" id="layer-order">
+    <h3 id="h-layer-order">Ordre des calques</h3>
+    <p class="hint">Du dessus vers le dessous. Glissez une ligne, ou utilisez les flèches.</p>
+    <ol aria-labelledby="h-layer-order">
+      {top.map((g, i) => <li key={g} data-layer={g} draggable
+        onDragStart={e => { e.dataTransfer!.setData('text/plain', g); e.dataTransfer!.effectAllowed = 'move'; (e.currentTarget as HTMLElement).style.opacity = '.5'; }}
+        onDragEnd={e => { (e.currentTarget as HTMLElement).style.opacity = ''; }}
+        onDragOver={e => { e.preventDefault(); e.dataTransfer!.dropEffect = 'move'; }}
+        onDrop={e => { e.preventDefault(); const k = e.dataTransfer!.getData('text/plain') as OrderKey; if ((LAYER_ORDER as readonly string[]).includes(k)) drop(k, g); }}>
+        <span class="grip" aria-hidden="true">⠿</span><span class="name" style={{flex: 1}}>{LAYER_ORDER_LABELS[g]}</span>
+        <button type="button" class="btn sm" aria-label={`Monter « ${LAYER_ORDER_LABELS[g]} »`} disabled={i === 0} onClick={() => move(g, 1)}>↑</button>
+        <button type="button" class="btn sm" aria-label={`Descendre « ${LAYER_ORDER_LABELS[g]} »`} disabled={i === top.length - 1} onClick={() => move(g, -1)}>↓</button>
+      </li>)}
+    </ol>
+    {!same && <div class="row end"><button type="button" class="lnk" id="layer-order-reset" onClick={() => set([...LAYER_ORDER])}>Ordre d'origine</button></div>}
+  </div>;
+}
+
 function LayerRow({layer, title, color, show, on = true, hint}: {layer: Layer; title: string; color?: keyof Colors; show?: ComponentChildren; on?: boolean; hint?: string}) {
   const st = parts.style.value, tone = st.layerTone[layer], hex = color && (st.colors as unknown as Record<string, string>)[color]!;
   const painted = (layer in TREATMENTS) ? layer as PaintedLayer : null;
@@ -148,6 +186,9 @@ function TraceHierarchy() {
     {flag('style.trace.bridges', "Ponts soulignés (deux filets de part et d'autre)", !!t.bridges)}
     <Segmented id="trace-tunnels" label="Tunnels" value={t.tunnels as Tunnels} onChange={v => applyField('style.trace.tunnels', v)}
       options={TUNNEL_STYLES.map(k => ({value: k, label: TUNNEL_LABELS[k]}))} />
+    <h3 id="h-trace-coast">Ligne de côte</h3>
+    <Slider id="slider-coast" dataK="style.coast.width" label="Trait le long des rives" min={0} max={3} step={0.1} value={parts.style.value.coast.width} format={v => v ? '× ' + v.toFixed(1) : 'Sans'} onInput={v => applyField('style.coast.width', v)} />
+    {parts.style.value.coast.width > 0 && flag('style.coast.double', 'Double trait (un second filet côté rive)', !!parts.style.value.coast.double)}
   </>;
 }
 type Density = typeof DENSITIES[number]; type Cap = typeof LINE_CAPS[number]; type Tunnels = typeof TUNNEL_STYLES[number]; type HtFrom = typeof HALFTONE_FROM[number];
@@ -169,7 +210,7 @@ function MoreLook() {
       <Once><div id="look-paper-root"></div></Once>
     </Fold>
     <div class="maponly">
-      <Fold id="fold-more-fx" headId="h-fx" title="Effets" current="tracé, autour du repère, ornements">
+      <Fold id="fold-more-fx" headId="h-fx" title="Effets" current="tracé, autour du repère, tirage, ornements">
         <h3 id="h-fx-trace">Effets de tracé</h3>
     {flag('style.effects.hatch', 'Eau hachurée', !!fx.hatch)}<EffectNote id="hatch" />
     {flag('style.effects.waterOutline', "Eau en contour (rives tracées d'un trait)", !!fx.waterOutline)}
@@ -198,12 +239,16 @@ function MoreLook() {
       <Slider id="slider-halftone-reach" dataK="style.halftone.reach" label="Étendue de la trame" min={10} max={60} step={1} value={st.halftone.reach} format={v => v + ' %'} onInput={v => applyField('style.halftone.reach', v)} />
     </>}
     {(fx.halo || fx.quarter) && <Slider id="slider-focus" outId="out-focus" dataK="style.focusRadius" label="Rayon autour du repère" min={10} max={60} step={1} value={st.focusRadius} format={v => v + ' %'} onInput={v => applyField('style.focusRadius', v)} />}
+    <h3 id="h-fx-print">Tirage</h3>
+    <Segmented id="print-tone" label="Tirage de la carte" wrap value={st.print as PrintTone} onChange={v => applyField('style.print', v)}
+      options={PRINT_TONES.map(k => ({value: k, label: PRINT_TONE_LABELS[k]!}))} />
+    {st.print !== 'none' && <p class="hint" id="print-hint">{PRINT_HINTS[st.print]}</p>}
     <h3 id="h-orn">Ornements</h3>
     {flag('style.ornaments.scale', 'Échelle graphique', !!on.scale)}
     {flag('style.ornaments.compass', 'Rose des vents', !!on.compass)}
     {flag('style.ornaments.grid', 'Graduations (latitude et longitude)', !!on.grid)}
       </Fold>
-      <Fold id="fold-more-layers" headId="h-layers" title="Calques" current="eau, parcs, bâtiments, rail, métro, nature, ferries">
+      <Fold id="fold-more-layers" headId="h-layers" title="Calques" current="eau, parcs, bâtiments, rail, métro, nature, ferries, ordre">
     <LayerRow layer="water" title="Eau" color="water" />
     <LayerRow layer="parks" title="Parcs et espaces verts" color="park" show={flag('style.layers.parks', 'Afficher les parcs et espaces verts', !!ly.parks)} on={!!ly.parks} />
     <LayerRow layer="buildings" title="Bâtiments" color="building" show={flag('style.layers.buildings', 'Afficher les bâtiments', !!ly.buildings)} on={!!ly.buildings} />
@@ -214,6 +259,7 @@ function MoreLook() {
       hint="Sous les parcs, d'une teinte plus pâle que la leur. Les bois et prairies restent dans les parcs." />
     <LayerRow layer="ferry" title="Ferries" show={flag('style.layers.ferry', 'Afficher les lignes de ferry', !!ly.ferry)} on={!!ly.ferry}
       hint="Tirets à l'encre de l'eau." />
+    <LayerOrder />
       </Fold>
     </div>
     <Fold id="fold-more-texts" title="Textes" current="polices, ombre et contour, plaques">

@@ -2,7 +2,7 @@
 import {$, toast} from '../core/dom.js';
 import {DUOS, FORMATS, MARKERS, TEXTURES, THEMES} from '../content/config.js';
 import {shadowDirText} from '../render/shadows.js';
-import {DENSITY_LABELS, LINE_CAP_LABELS, TUNNEL_LABELS} from '../content/enums.js';
+import {PRINT_TONE_LABELS, LAYER_ORDER_LABELS, DENSITY_LABELS, LINE_CAP_LABELS, TUNNEL_LABELS} from '../content/enums.js';
 import {DEFAULT_DOC} from '../core/doc/schema.js';
 import {applySnap, hist, recordHistory, trimHistory} from '../core/doc/history.js';
 import {app, applySheet, isSheet, setFraming, setSheet, sheetHeights, stageMode, TWO_COL} from './sheet.js';
@@ -117,8 +117,9 @@ const changesPanel = (() => {
     {id:'fx', tab:'look', at:'h-fx', on:onMap, sec:['more-look','fold-more-fx'], name:'Effets de tracé', items:s=>[
       ...FX.map(k=>s.style.effects[k] && lab('style.effects.'+k)), (s.style.effects.halo||s.style.effects.quarter) && s.style.focusRadius!==D.style.focusRadius && 'rayon '+pct(s.style.focusRadius),
       s.style.effects.shadows && (s.style.shadow.dir!==D.style.shadow.dir || s.style.shadow.length!==D.style.shadow.length) && `ombres ${shadowDirText(s.style.shadow.dir)}, × ${s.style.shadow.length.toFixed(2)}`,
-      s.style.effects.halftone && JSON.stringify(s.style.halftone)!==JSON.stringify(D.style.halftone) && `trame ${s.style.halftone.from==='marker' ? 'autour du repère' : 'depuis les bords'}, points × ${s.style.halftone.size.toFixed(2)}, étendue ${pct(s.style.halftone.reach)}`],
-      reset:o=>{ for(const k of FX) o.style.effects[k]=D.style.effects[k]; o.style.focusRadius=D.style.focusRadius; o.style.shadow={...D.style.shadow}; o.style.halftone={...D.style.halftone}; }},
+      s.style.effects.halftone && JSON.stringify(s.style.halftone)!==JSON.stringify(D.style.halftone) && `trame ${s.style.halftone.from==='marker' ? 'autour du repère' : 'depuis les bords'}, points × ${s.style.halftone.size.toFixed(2)}, étendue ${pct(s.style.halftone.reach)}`,
+      s.style.print!==D.style.print && 'tirage '+PRINT_TONE_LABELS[s.style.print]!.toLowerCase()],
+      reset:o=>{ for(const k of FX) o.style.effects[k]=D.style.effects[k]; o.style.focusRadius=D.style.focusRadius; o.style.shadow={...D.style.shadow}; o.style.halftone={...D.style.halftone}; o.style.print=D.style.print; }},
     {id:'orn', tab:'look', at:'h-orn', on:onMap, sec:['more-look','fold-more-fx'], name:'Ornements', items:s=>keysOf(D.style.ornaments).map(k=>s.style.ornaments[k]!==D.style.ornaments[k] && lab('style.ornaments.'+k)),
       reset:o=>copy(o.style,['ornaments'],D.style)},
     {id:'sky', tab:'place', at:'h-sky', on:s=>onMap(s) && needsSky(s.style.layout), sec:['fold-sky'], name:'Ciel du jour J', items:s=>[
@@ -134,12 +135,14 @@ const changesPanel = (() => {
       s.style.trace.cap!==D.style.trace.cap && 'bout du trait '+LINE_CAP_LABELS[s.style.trace.cap]!.toLowerCase(),
       s.style.trace.bridges!==D.style.trace.bridges && (s.style.trace.bridges ? 'ponts soulignés' : 'ponts non soulignés'),
       s.style.trace.tunnels!==D.style.trace.tunnels && 'tunnels '+TUNNEL_LABELS[s.style.trace.tunnels]!.toLowerCase(),
+      s.style.coast.width!==D.style.coast.width && (s.style.coast.width ? `ligne de côte × ${s.style.coast.width.toFixed(1)}${s.style.coast.double?', double':''}` : 'sans ligne de côte'),
       s.places.bearing!==D.places.bearing && `carte tournée (${Math.abs(s.places.bearing)}° vers l'${s.places.bearing>0?'est':'ouest'})`],
-      reset:o=>{ copy(o.style,['stroke','waterScale','margin','ring','attribution','trace'],D.style); o.places.bearing=D.places.bearing; }},
+      reset:o=>{ copy(o.style,['stroke','waterScale','margin','ring','attribution','trace','coast'],D.style); o.places.bearing=D.places.bearing; }},
     {id:'layers', tab:'look', at:'h-layers', on:onMap, sec:['more-look','fold-more-layers'], name:'Calques', items:s=>[
       ...keysOf(D.style.layers).map(k=>s.style.layers[k]!==D.style.layers[k] && (s.style.layers[k] ? `avec « ${LAYER_LABELS[k]} »` : `sans « ${LAYER_LABELS[k]} »`)),
-      ...keysOf(D.style.layerTone).map(k=>s.style.layerTone[k]!==D.style.layerTone[k] && `${TONE_LABELS[k]} à ${pct(s.style.layerTone[k]*100)}`)],
-      reset:o=>copy(o.style,['layers','layerTone'],D.style)},
+      ...keysOf(D.style.layerTone).map(k=>s.style.layerTone[k]!==D.style.layerTone[k] && `${TONE_LABELS[k]} à ${pct(s.style.layerTone[k]*100)}`),
+      s.style.layerOrder.some((g,i)=>g!==D.style.layerOrder[i]) && 'ordre : '+[...s.style.layerOrder].reverse().map(g=>LAYER_ORDER_LABELS[g]!.toLowerCase()).join(' › ')],
+      reset:o=>copy(o.style,['layers','layerTone','layerOrder'],D.style)},
     {id:'export', tab:'object', at:'h-render', name:'Rendu', items:s=>[
       s.output.format!==D.output.format && nm(FORMATS,s.output.format), s.output.orientation!==D.output.orientation && !(s.kind==='map-illustration' && s.illustration.mix.compo==='side-by-side') && 'paysage',
       s.output.fileType!==D.output.fileType && 'document PDF'],

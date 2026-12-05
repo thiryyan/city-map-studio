@@ -34,7 +34,7 @@ export function thumbSize(d: PosterDoc, w = THUMB_W): [number, number] {
 
 /** Style prêté le temps de rendre la carte d'une variante : tout ce que lit le style MapLibre et la géométrie du gabarit */
 const lentOf = (d: PosterDoc) => JSON.parse(JSON.stringify({
-  'style.theme': d.style.theme, 'style.colors': d.style.colors, 'style.effects': d.style.effects, 'style.layers': d.style.layers, 'style.layerTone': d.style.layerTone, 'style.shadow': d.style.shadow, 'style.halftone': d.style.halftone, 'style.layout': d.style.layout,
+  'style.theme': d.style.theme, 'style.colors': d.style.colors, 'style.effects': d.style.effects, 'style.layers': d.style.layers, 'style.layerTone': d.style.layerTone, 'style.shadow': d.style.shadow, 'style.halftone': d.style.halftone, 'style.coast': d.style.coast, 'style.layerOrder': d.style.layerOrder, 'style.print': d.style.print, 'style.layout': d.style.layout,
   'style.stroke': d.style.stroke, 'style.waterScale': d.style.waterScale, 'style.trace': d.style.trace, 'style.focusRadius': d.style.focusRadius,
 }));
 /** Cartes MapLibre d'un document à la taille de la vignette (une par lieu), rendues avec son style */

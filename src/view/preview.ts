@@ -5,6 +5,7 @@ import {clamp, clipMap, imerc, merc, posterDims, ratio, shapeD, textLine, unproj
 import {ensureSky} from './sky-loader.js';
 import {applyTexture, hasPaper, rng, texMode, textureBase} from '../render/paper.js';
 import {composeInto} from '../render/compose.js';
+import {toneRect} from '../render/print-tone.js';
 import {CART_ROWS, POLA_ROWS, cartDed, drawPoster, fitSink, setFitSink, souvenirFoot} from '../render/poster.js';
 import {checkDataBanner, drawVectors, initMaplibre, mlKeepAlive, mlRestyle, mlUpdateView, renderMaplibreOffscreen} from '../map/engines.js';
 import {$, setStatus, toast} from '../core/dom.js';
@@ -101,7 +102,7 @@ function drawUnder(){
 }
 // ---------- Deux lieux : image de la vue non éditée ----------
 function otherView(){ return doc.places.place2 || {center:{...doc.places.center},zoom:doc.places.zoom,marker:{...doc.places.marker},bearing:doc.places.bearing}; }
-function snapKey(){ const r=ui.geomCss?.rects?.[1-(doc.places.active||0)]; return JSON.stringify([ui.engine,otherView(),doc.style.colors,doc.style.stroke,doc.style.waterScale,doc.style.trace,doc.style.layers,doc.style.layerTone,doc.style.effects,doc.style.shadow,r&&Math.round(r.w),r&&Math.round(r.h),!!osmData]); }
+function snapKey(){ const r=ui.geomCss?.rects?.[1-(doc.places.active||0)]; return JSON.stringify([ui.engine,otherView(),doc.style.colors,doc.style.stroke,doc.style.waterScale,doc.style.trace,doc.style.layers,doc.style.layerTone,doc.style.effects,doc.style.shadow,doc.style.coast,doc.style.layerOrder,doc.style.print,r&&Math.round(r.w),r&&Math.round(r.h),!!osmData]); }
 let snapT=0, snapBusy=false;
 function scheduleSnap(){ clearTimeout(snapT); snapT=setTimeout(makeSnap,250); }
 async function makeSnap(){
@@ -113,11 +114,13 @@ async function makeSnap(){
 }
 /** Carte d'une vue quelconque, à la taille demandée (px) : MapLibre hors écran, ou vecteurs du moteur Fichier */
 async function renderView(view: Place,wPx: number,hPx: number): Promise<HTMLCanvasElement | null> {
-  if(ui.engine==='maplibre'){ if(mlLib!=='ok' || !consent) return null; return (await renderMaplibreOffscreen(wPx,hPx,view)).canvas; }
+  if(ui.engine==='maplibre'){ if(mlLib!=='ok' || !consent) return null; return toneCanvas((await renderMaplibreOffscreen(wPx,hPx,view)).canvas); }
   if(!osmData) return null;
   const cv=document.createElement('canvas'); cv.width=wPx; cv.height=hPx; const c=cv.getContext('2d')!;
-  c.fillStyle=doc.style.colors.land; c.fillRect(0,0,wPx,hPx); drawVectors(c,{x:0,y:0,w:wPx,h:hPx},osmData,view); return cv;
+  c.fillStyle=doc.style.colors.land; c.fillRect(0,0,wPx,hPx); drawVectors(c,{x:0,y:0,w:wPx,h:hPx},osmData,view); return toneCanvas(cv);
 }
+/** Tirage (#187, lot 10) posé sur une carte déjà dessinée */
+function toneCanvas(cv: HTMLCanvasElement){ toneRect(cv.getContext('2d')!,0,0,cv.width,cv.height,doc.style.print||'none',doc.style.colors); return cv; }
 /** Change le lieu édité (gabarit Deux lieux) : la carte interactive passe sur l'autre cadre */
 function setActivePlace(i: number){
   if(!needsPlace2(doc.style.layout) || i===(doc.places.active||0)) return;
@@ -192,7 +195,7 @@ function scheduleOp(){ if(!rafM) rafM=requestAnimationFrame(()=>{rafM=0;drawOp()
 function drawOp(){
   const ctx=vecC.getContext('2d')!, r={x:0,y:0,w:vecC.width,h:vecC.height};
   ctx.fillStyle=doc.style.colors.land; ctx.fillRect(0,0,r.w,r.h);
-  if(osmData) drawVectors(ctx,r,osmData);
+  if(osmData){ drawVectors(ctx,r,osmData); toneCanvas(vecC); }
   checkDataBanner();
 }
 function redrawAll(restyle?: boolean){ drawUnder(); if(restyle) mlRestyle(); renderMap(false); saveState(); }
