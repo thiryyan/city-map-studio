@@ -8,7 +8,8 @@ import {doc, ui} from '../scene.js';
 export interface Rect { x: number; y: number; w: number; h: number; shape?: string | null; circle?: boolean; fade?: boolean }
 export interface LatLon { lat: number; lon: number }
 /** Vue de carte : centre et zoom de référence (cadre de REF_W px) */
-export interface View { center: LatLon; zoom: number }
+/** Vue d'une carte ; `bearing` (#187) : orientation en degrés, la direction de la boussole placée en haut (90 : l'est en haut), comme MapLibre */
+export interface View { center: LatLon; zoom: number; bearing?: number }
 /** Zone du cartouche */
 export interface TextArea { cx: number; maxW: number; y0: number; avail: number; mode: 'top' | 'bottom' | 'center'; x?: number; w?: number }
 /** Géométrie d'un gabarit (voir geom) */
@@ -29,19 +30,34 @@ const imerc = (m: number): number => (2*Math.atan(Math.exp(m)) - Math.PI/2)/D2R;
 const clamp = (v: number, a: number, b: number): number =>Math.max(a,Math.min(b,v));
 const zoomFactor = (z: number): number => clamp(Math.pow(2,(z-14)*0.5),0.5,2);
 function worldSize(rectW: number, z: number): number {return 512*Math.pow(2,z)*rectW/REF_W}
+/** Décalage à l'écran (dx, dy) d'un décalage du plan de Mercator non tourné, pour une orientation de b degrés (rotation de −b) */
+function rot(dx: number, dy: number, b: number): {x: number, y: number} {
+  if(!b) return {x:dx, y:dy};
+  const c=Math.cos(b*D2R), s=Math.sin(b*D2R); return {x:dx*c+dy*s, y:-dx*s+dy*c};
+}
+/** Inverse de rot : décalage du plan non tourné d'un décalage à l'écran (gestes de déplacement) */
+function unrot(dx: number, dy: number, b: number): {x: number, y: number} {
+  if(!b) return {x:dx, y:dy};
+  const c=Math.cos(b*D2R), s=Math.sin(b*D2R); return {x:dx*c-dy*s, y:dx*s+dy*c};
+}
+/** Demi-largeur et demi-hauteur de l'emprise d'un cadre tourné de b degrés */
+function rotExtent(hw: number, hh: number, b: number): {hw: number, hh: number} {
+  if(!b) return {hw, hh};
+  const c=Math.abs(Math.cos(b*D2R)), s=Math.abs(Math.sin(b*D2R)); return {hw:hw*c+hh*s, hh:hw*s+hh*c};
+}
 function project(lat: number, lon: number, rect: Rect, view: View): {x: number, y: number} {
   const S = worldSize(rect.w, view.zoom);
-  return {x: rect.x + rect.w/2 + (lon-view.center.lon)/360*S,
-          y: rect.y + rect.h/2 - (merc(lat)-merc(view.center.lat))*S/(2*Math.PI)};
+  const d = rot((lon-view.center.lon)/360*S, -(merc(lat)-merc(view.center.lat))*S/(2*Math.PI), view.bearing||0);
+  return {x: rect.x + rect.w/2 + d.x, y: rect.y + rect.h/2 + d.y};
 }
 function unproject(px: number, py: number, rect: Rect, view: View): LatLon {
-  const S = worldSize(rect.w, view.zoom);
-  const lon = view.center.lon + (px - rect.x - rect.w/2)/S*360;
-  const m = merc(view.center.lat) - (py - rect.y - rect.h/2)*2*Math.PI/S;
+  const S = worldSize(rect.w, view.zoom), d = unrot(px - rect.x - rect.w/2, py - rect.y - rect.h/2, view.bearing||0);
+  const lon = view.center.lon + d.x/S*360;
+  const m = merc(view.center.lat) - d.y*2*Math.PI/S;
   return {lat: imerc(m), lon};
 }
-function viewBounds(view: View, aspect: number, pad=0): {w: number, e: number, s: number, n: number} { // aspect = h/w du cadre
-  const S = worldSize(REF_W, view.zoom), hw = REF_W/2*(1+pad), hh = REF_W*aspect/2*(1+pad);
+function viewBounds(view: View, aspect: number, pad=0): {w: number, e: number, s: number, n: number} { // aspect = h/w du cadre ; vue tournée : emprise du cadre tourné
+  const S = worldSize(REF_W, view.zoom), {hw, hh} = rotExtent(REF_W/2*(1+pad), REF_W*aspect/2*(1+pad), view.bearing||0);
   const m0 = merc(view.center.lat);
   return {w: view.center.lon - hw/S*360, e: view.center.lon + hw/S*360,
           s: imerc(m0 - hh*2*Math.PI/S), n: imerc(m0 + hh*2*Math.PI/S)};
@@ -104,10 +120,10 @@ function shapePath(ctx: Ctx2D, r: Rect): Path2D | null {
 function clipMap(ctx: Ctx2D, r: Rect): void { const p=shapePath(ctx,r); p ? ctx.clip(p) : ctx.clip(); }
 function strokeShape(ctx: Ctx2D, r: Rect, o: number): void { const e={...r,x:r.x-o,y:r.y-o,w:r.w+2*o,h:r.h+2*o}; const p=shapePath(ctx,e); p ? ctx.stroke(p) : ctx.stroke(); }
 
-return {D2R, merc, imerc, clamp, zoomFactor, worldSize, project, unproject, viewBounds, dms, textLine, placeCoordText, coordText, exportSpec, posterDims, ratio, shapeD, clipMap, strokeShape};
+return {D2R, merc, imerc, clamp, zoomFactor, worldSize, rot, unrot, rotExtent, project, unproject, viewBounds, dms, textLine, placeCoordText, coordText, exportSpec, posterDims, ratio, shapeD, clipMap, strokeShape};
 })());
-const {D2R, merc, imerc, clamp, zoomFactor, worldSize, project, unproject, viewBounds, dms, textLine, placeCoordText, coordText, exportSpec, posterDims, ratio, shapeD, clipMap, strokeShape} = GEO;
+const {D2R, merc, imerc, clamp, zoomFactor, worldSize, rot, unrot, rotExtent, project, unproject, viewBounds, dms, textLine, placeCoordText, coordText, exportSpec, posterDims, ratio, shapeD, clipMap, strokeShape} = GEO;
 /** Rayon du halo et du quartier en relief, en px pour un cadre de largeur w */
 const focusRadius=(w: number)=>(doc.style.focusRadius??30)/100*w;
 
-export {clamp, clipMap, coordText, D2R, dms, exportSpec, focusRadius, imerc, merc, placeCoordText, posterDims, project, ratio, shapeD, strokeShape, textLine, unproject, viewBounds, worldSize, zoomFactor};
+export {clamp, clipMap, coordText, D2R, dms, exportSpec, focusRadius, imerc, merc, placeCoordText, posterDims, project, ratio, rot, rotExtent, unrot, shapeD, strokeShape, textLine, unproject, viewBounds, worldSize, zoomFactor};

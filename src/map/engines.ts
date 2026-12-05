@@ -4,7 +4,7 @@ import {FX_CROSS, FX_DOTS, FX_HATCH, GLOW, OUTLINE_W, PENCIL, PENCIL_ALPHA, PENC
 import {TEST_HOOKS} from '../core/cms.js';
 import {GL_TILE_MAX, HW_CLASS, OFM_ATTRIBUTION, OFM_URL, REF_W, ROADS, WATERWAY_W} from '../content/config.js';
 import {capJoin, tracedRoads} from '../render/trace.js';
-import {focusRadius, imerc, type LatLon, merc, type View, worldSize, zoomFactor} from '../core/geo/geo.js';
+import {D2R, focusRadius, imerc, type LatLon, merc, rotExtent, type View, worldSize, zoomFactor} from '../core/geo/geo.js';
 import {$, setStatus} from '../core/dom.js';
 import {netMsg} from '../services/network.js';
 import {placeAt, renderMap, runDiagnostics, scheduleOver, showBanner} from '../core/port.js';
@@ -205,7 +205,7 @@ function initMaplibre(){
   let map: MlMap;
   try{
     mlStyledW=w;
-    map=new maplibre.lib!.Map({container:'ml-map',style:liveStyle(w),center:[doc.places.center.lon,doc.places.center.lat],zoom:mlZoom(w),
+    map=new maplibre.lib!.Map({container:'ml-map',style:liveStyle(w),center:[doc.places.center.lon,doc.places.center.lat],zoom:mlZoom(w),bearing:doc.places.bearing,
       attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:0,fadeDuration:0,renderWorldCopies:false});
     setMlMap(map);
   }catch(e){ console.error(e); setMlMap(null); return false; }
@@ -245,7 +245,7 @@ function mlKeepAlive(active: boolean){
 }
 function mlUpdateView(){
   if(!mlMap) return;
-  mlSync=true; mlMap.resize(); mlMap.jumpTo({center:[doc.places.center.lon,doc.places.center.lat],zoom:mlZoom(ui.slotCss.w)}); mlSync=false;
+  mlSync=true; mlMap.resize(); mlMap.jumpTo({center:[doc.places.center.lon,doc.places.center.lat],zoom:mlZoom(ui.slotCss.w),bearing:doc.places.bearing}); mlSync=false;
   if(Math.abs(ui.slotCss.w-mlStyledW)>0.5) mlRestyle();   // cadre redimensionné : l'écart de zoom des expressions a changé
   else mlUpdateQuarter();
 }
@@ -344,10 +344,22 @@ async function mlQuery<T>(view: MapView, fn: (map: Json)=>T): Promise<T | undefi
   let out: T | undefined; await mlSnapshot(900,900,1,view.center,view,(_cv,map)=>{ out=fn(map); }); return out;
 }
 async function renderMaplibreOffscreen(wPx: number,hPx: number,view: MapView=doc.places,opts?: SnapOpts){
-  const pr=wPx/REF_W, out=document.createElement('canvas'); out.width=wPx; out.height=hPx; const o=out.getContext('2d')!;
+  const pr=wPx/REF_W;
+  if(!view.bearing) return renderUpright(wPx,hPx,view,pr,opts);
+  // Carte tournée (#187) : carte nord en haut sur l'emprise du cadre tourné (même échelle), puis tournée dans le cadre
+  const e=rotExtent(wPx/2,hPx/2,view.bearing), W2=Math.ceil(2*e.hw)+2, H2=Math.ceil(2*e.hh)+2;
+  const up=await renderUpright(W2,H2,{...view,bearing:0},pr,opts);
+  const out=document.createElement('canvas'); out.width=wPx; out.height=hPx; const o=out.getContext('2d')!;
+  o.translate(wPx/2,hPx/2); o.rotate(-view.bearing*D2R); o.drawImage(up.canvas,-W2/2,-H2/2);
+  up.canvas.width=up.canvas.height=0;
+  return {canvas:out,warn:up.warn};
+}
+/** Carte nord en haut de wPx × hPx px, à pr px de sortie par px CSS (largeur de référence REF_W en px CSS = largeur du cadre) */
+async function renderUpright(wPx: number,hPx: number,view: MapView,pr: number,opts?: SnapOpts){
+  const out=document.createElement('canvas'); out.width=wPx; out.height=hPx; const o=out.getContext('2d')!;
   const max=glMax(), B=Math.ceil(8*pr), nx=Math.ceil(wPx/(max-2*B-4*pr)), ny=Math.ceil(hPx/(max-2*B-4*pr));
   if(nx*ny===1){   // cas courant (A4) : une seule carte, étirée au pixel près
-    const warn=await mlSnapshot(REF_W,Math.round(REF_W*hPx/wPx),pr,view.center,view,c=>o.drawImage(c,0,0,wPx,hPx),opts);
+    const warn=await mlSnapshot(Math.round(wPx/pr),Math.round(hPx/pr),pr,view.center,view,c=>o.drawImage(c,0,0,wPx,hPx),opts);
     return {canvas:out,warn};
   }
   const ws=512*2**view.zoom, cx=mercX(view.center.lon,ws), cy=mercY(view.center.lat,ws);

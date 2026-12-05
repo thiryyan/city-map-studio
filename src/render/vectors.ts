@@ -3,7 +3,7 @@
 import {REF_W, ROADS, WATERWAY_W} from '../content/config.js';
 import {capJoin, tracedRoads} from './trace.js';
 import {doc} from '../core/scene.js';
-import {focusRadius, merc, project, type Rect, worldSize, zoomFactor} from '../core/geo/geo.js';
+import {D2R, focusRadius, merc, project, type Rect, rotExtent, worldSize, zoomFactor} from '../core/geo/geo.js';
 import {lum, mix, shade, tint} from '../core/color.js';
 import {context2d, createCanvas} from '../core/canvas.js';
 import type {Feature, OsmData} from '../core/osm-types.js';
@@ -45,12 +45,22 @@ export function vecPaths(data: OsmData,S: number): Paths {
 }
 /** Vecteurs du moteur Fichier dans le cadre r, pour une vue {center, zoom} (par défaut la vue éditée) */
 export function drawVectors(ctx: Ctx, r: Rect, data: OsmData, view: MapView=doc.places, mask?: 'water' | 'lights' | 'foil'){
+  if(view.bearing){   // carte tournée (#187) : le canevas tourne autour du centre du cadre, la carte se trace nord en haut sur l'emprise du cadre tourné
+    const cx=r.x+r.w/2, cy=r.y+r.h/2;
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(-view.bearing*D2R); ctx.translate(-cx,-cy);
+    drawUpright(ctx,r,data,{...view,bearing:0},mask,rotExtent(r.w/2,r.h/2,view.bearing));
+    ctx.restore(); return;
+  }
+  drawUpright(ctx,r,data,view,mask,{hw:r.w/2,hh:r.h/2});
+}
+/** Vecteurs nord en haut ; ext : demi-emprise visible (px) autour du centre du cadre (plus grande que le cadre quand il est tourné) */
+function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'water' | 'lights' | 'foil' | undefined, ext: {hw: number; hh: number}){
   const c=doc.style.colors, S=worldSize(r.w,view.zoom), cx=r.x+r.w/2, cy=r.y+r.h/2, lon0=view.center.lon, m0=merc(view.center.lat);
   const kx=S/360, ky=S/(2*Math.PI);
   const k=r.w/REF_W*doc.style.stroke*zoomFactor(view.zoom);
   const P=vecPaths(data,S), tx=cx+(P.ox-lon0)*kx, ty=cy+(m0-P.oy)*ky;   // position de l'origine du cache dans le cadre
   // fenêtre visible en coordonnées (lon, merc) pour l'élagage des surfaces
-  const vx0=lon0-(r.w/2)/kx, vx1=lon0+(r.w/2)/kx, vy0=m0-(r.h/2)/ky, vy1=m0+(r.h/2)/ky;
+  const vx0=lon0-ext.hw/kx, vx1=lon0+ext.hw/kx, vy0=m0-ext.hh/ky, vy1=m0+ext.hh/ky;
   const vis=(f: Cell)=>!(f.bb[2]<vx0||f.bb[0]>vx1||f.bb[3]<vy0||f.bb[1]>vy1);
   // carreaux visibles réunis en un seul tracé : un croisement entre deux carreaux n'est pas peint deux fois (passes transparentes)
   const visPath=(cells: Cell[])=>{ const path=new Path2D(); for(const f of cells) if(vis(f)) path.addPath(f.path); return path; };

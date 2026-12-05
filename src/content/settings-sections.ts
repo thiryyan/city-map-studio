@@ -37,6 +37,7 @@ export const SECTIONS: Record<string, SectionDef> = {
   'look.paper': {label: 'Papier', step: 'look', more: true},
   'look.form': {label: 'Mise en page', step: 'look', group: 'Éléments de la carte'},
   'look.trace': {label: 'Tracé', step: 'look', group: 'Éléments de la carte'},
+  'look.orient': {label: 'Orientation', step: 'look', group: 'Éléments de la carte'},
   'look.effects': {label: 'Effets', step: 'look', more: true},
   'look.focus': {label: 'Autour du repère', step: 'look', more: true},
   'look.ornaments': {label: 'Ornements', step: 'look', more: true},

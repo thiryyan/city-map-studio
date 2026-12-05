@@ -861,6 +861,10 @@ l'impression, c'est une illusion de dorure.
   curseur Chemins se masque quand la densité les retire.
 * **Bout du trait** : **Arrondi** (par défaut), **Carré** (angles vifs, esprit plan d'architecte) ou **Net** (bouts
   coupés, jonctions biseautées).
+* **Orientation** : tourne la carte autour de son centre (−180 à 180°) pour mettre une rue, un fleuve ou une côte à
+  l'horizontale ; la valeur indique le sens du pivot (« 30° vers l'est » : le haut de l'affiche regarde 30° à l'est du
+  nord). **Nord en haut** la redresse. La rose des vents montre toujours le vrai nord ; sur une carte tournée, les
+  graduations gardent leurs lignes mais pas leurs valeurs. Glisser la carte suit toujours le doigt.
 
 **Effets de tracé** (cumulables)
 

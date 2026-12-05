@@ -84,11 +84,24 @@ function MapLook() {
     <Slider id="slider-stroke" outId="out-stroke" dataK="style.stroke" label="Épaisseur des rues" min={0.5} max={2.5} step={0.05} value={st.stroke} format={v => '× ' + v.toFixed(2)} onInput={v => applyField('style.stroke', v)} />
     <Slider id="slider-water" outId="out-water" dataK="style.waterScale" label="Mise en valeur des cours d'eau" min={0.5} max={3} step={0.1} value={st.waterScale} format={v => '× ' + v.toFixed(1)} onInput={v => applyField('style.waterScale', v)} />
     <TraceHierarchy />
+    <Orientation />
     {flag('style.attribution', 'Mention complète des sources sur l\'affiche', !!st.attribution, 'mt8')}
     <p class="hint">« © OpenStreetMap » (et « © OpenMapTiles » avec le moteur Vectoriel GPU) reste toujours inscrit : les licences ODbL et CC-BY l'exigent.</p>
   </Fold>;
 }
 
+/** Orientation de la carte (#187) : direction de la boussole placée en haut ; la rose des vents suit */
+function Orientation() {
+  const b = parts.places.value.bearing;
+  return <>
+    <h3 id="h-orient">Orientation</h3>
+    <Slider id="slider-bearing" dataK="places.bearing" label="Orientation de la carte" min={-180} max={180} step={1} value={b} format={bearingText} onInput={v => applyField('places.bearing', v)} />
+    <button type="button" class="lnk" id="btn-north-up" disabled={!b} onClick={() => applyField('places.bearing', 0)}>Nord en haut</button>
+    <p class="hint">Tourne la carte autour de son centre : une rue ou un fleuve à l'horizontale. Graduations : lignes seulement sur une carte tournée.</p>
+  </>;
+}
+/** « Nord en haut », « 30° vers l'est », « 45° vers l'ouest » : le sens dans lequel la carte a pivoté */
+const bearingText = (v: number) => !v ? 'Nord en haut' : `${Math.abs(v)}° vers l'${v > 0 ? 'est' : 'ouest'}`;
 /** Hiérarchie du tracé (#187) : épaisseur par famille de voies (× l'épaisseur des rues), densité et bout du trait */
 function TraceHierarchy() {
   const t = parts.style.value.trace, x = (v: number) => '× ' + v.toFixed(2);

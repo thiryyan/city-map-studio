@@ -1,5 +1,5 @@
 /* City Map Studio — Rendu de l'affiche : halo du souvenir, ornements cartographiques (échelle, rose des vents, graduations), mention des sources (extrait de render/poster.ts, #119). */
-import {D2R, focusRadius, project, unproject, worldSize, type Rect, type View} from '../core/geo/geo.js';
+import {D2R, focusRadius, project, rotExtent, unproject, worldSize, type Rect, type View} from '../core/geo/geo.js';
 import {doc, ui} from '../core/scene.js';
 import {Ctx, MapView} from './poster-types.js';
 import {hexA, paint} from './poster-paint.js';
@@ -39,13 +39,14 @@ export function drawOrnaments(ctx: Ctx, r: Rect, view: MapView, U: number, first
   if(o.compass && first){
     const R=0.034*U, x = sh==='circle' ? cx : sh==='heart' ? r.x+r.w*0.74 : sh==='arch' ? cx : r.x+r.w-0.065*U,
           y = sh==='circle' ? r.y+r.h*0.15 : sh==='heart' ? r.y+r.h*0.27 : sh==='arch' ? r.y+r.w*0.16 : r.y+0.075*U;
-    drawCompass(ctx,x,y,R,U);
+    drawCompass(ctx,x,y,R,U,view.bearing||0);
   }
 }
 /** Rose des vents à huit pointes, nord marqué */
-function drawCompass(ctx: Ctx,x: number,y: number,R: number,U: number){
+function drawCompass(ctx: Ctx,x: number,y: number,R: number,U: number,bearing=0){
   const c=doc.style.colors, ink=paint(c.text);
-  ctx.save(); ctx.fillStyle=hexA(c.paper)(0.86); ctx.beginPath(); ctx.arc(x,y,R*1.42,0,7); ctx.fill();
+  ctx.save(); if(bearing){ ctx.translate(x,y); ctx.rotate(-bearing*D2R); ctx.translate(-x,-y); }   // carte tournée (#187) : la rose montre le vrai nord
+  ctx.fillStyle=hexA(c.paper)(0.86); ctx.beginPath(); ctx.arc(x,y,R*1.42,0,7); ctx.fill();
   ctx.strokeStyle=ink; ctx.lineWidth=0.0008*U; ctx.lineJoin='round';
   ctx.beginPath(); ctx.arc(x,y,R*0.62,0,7); ctx.stroke(); ctx.beginPath(); ctx.arc(x,y,R*1.12,0,7); ctx.stroke();
   for(let k=0;k<16;k++){ const a=k*Math.PI/8; ctx.beginPath(); ctx.moveTo(x+Math.sin(a)*R*1.12,y-Math.cos(a)*R*1.12); ctx.lineTo(x+Math.sin(a)*R*(k%2?1.04:1.0),y-Math.cos(a)*R*(k%2?1.04:1.0)); ctx.stroke(); }
@@ -54,12 +55,20 @@ function drawCompass(ctx: Ctx,x: number,y: number,R: number,U: number){
     for(const s of [-1,1]){ ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+Math.sin(a)*l,y-Math.cos(a)*l); ctx.lineTo(x+Math.sin(a+s*Math.PI/2)*w,y-Math.cos(a+s*Math.PI/2)*w); ctx.closePath();
       ctx.fillStyle=s>0?ink:c.paper; ctx.fill(); ctx.stroke(); } }
   ctx.restore();
-  drawText(ctx,'N',x,y-R*1.2,{size:0.013*U,align:'center',color:c.text});
+  const sb=Math.sin(bearing*D2R), cb=Math.cos(bearing*D2R);   // le « N » suit la pointe du nord (direction (0, −1) tournée de −bearing), lettre droite
+  drawText(ctx,'N',x-R*1.2*sb,y-R*1.2*cb,{size:0.013*U,align:'center',color:c.text});
 }
 const dmsShort=(v: number,pos: string,neg: string)=>{ const a=Math.abs(v), d=Math.floor(a+1e-9), mm=Math.round((a-d)*60*4)/4; const m=mm>=60?0:mm, dd=mm>=60?d+1:d;
   return `${dd}°${m?String(m%1?m.toFixed(2).replace(/0$/,''):m).replace('.',',').padStart(2,'0')+'′':''}${v>=0?pos:neg}`; };
 /** Graduations : méridiens et parallèles à pas rond, fins et pâles ; repères et valeurs au bord d'un cadre rectangulaire */
 function drawGraticule(ctx: Ctx,r: Rect,view: MapView,U: number,ticks: boolean){
+  const b=view.bearing||0;
+  if(b){   // carte tournée (#187) : lignes tracées nord en haut sur l'emprise du cadre tourné, puis tournées ; sans valeurs au bord
+    const cx=r.x+r.w/2, cy=r.y+r.h/2, e=rotExtent(r.w/2,r.h/2,b);
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(-b*D2R); ctx.translate(-cx,-cy);
+    drawGraticule(ctx,{x:cx-e.hw,y:cy-e.hh,w:2*e.hw,h:2*e.hh},{...view,bearing:0,zoom:view.zoom-Math.log2(2*e.hw/r.w)},U,false);
+    ctx.restore(); return;
+  }
   const nw=unproject(r.x,r.y,r,view), se=unproject(r.x+r.w,r.y+r.h,r,view), span=(se.lon-nw.lon)*60;
   const step=NICE_MIN.find(s=>span/s<=5)||120, deg=step/60, c=doc.style.colors, fs=0.0095*U, tl=0.012*U;
   const lons=[], lats=[];

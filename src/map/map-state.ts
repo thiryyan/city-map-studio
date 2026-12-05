@@ -13,7 +13,7 @@ export interface MlMap {
   getCenter(): MlLngLat;
   getZoom(): number;
   getStyle(): {layers?: MlStyleLayer[]} | undefined;
-  jumpTo(o: {center: [number, number]; zoom: number}): void;
+  jumpTo(o: {center: [number, number]; zoom: number; bearing?: number}): void;
   keyboard: {disableRotation(): void};
   touchZoomRotate: {disableRotation(): void};
   on(type: 'click', fn: (e: {lngLat: MlLngLat}) => void): void;

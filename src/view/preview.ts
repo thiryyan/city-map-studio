@@ -1,7 +1,7 @@
 /* City Map Studio — Aperçu à l'écran, deux lieux, gestes, papier, composition complète, aperçu au mur.
  * Module ES (#102), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs). */
 import {LAYOUTS, THEMES} from '../content/config.js';
-import {clamp, clipMap, imerc, merc, posterDims, ratio, shapeD, textLine, unproject, worldSize} from '../core/geo/geo.js';
+import {clamp, clipMap, imerc, merc, posterDims, ratio, shapeD, textLine, unproject, unrot, worldSize} from '../core/geo/geo.js';
 import {ensureSky} from './sky-loader.js';
 import {applyTexture, hasPaper, rng, texMode, textureBase} from '../render/paper.js';
 import {composeInto} from '../render/compose.js';
@@ -100,8 +100,8 @@ function drawUnder(){
   }
 }
 // ---------- Deux lieux : image de la vue non éditée ----------
-function otherView(){ return doc.places.place2 || {center:{...doc.places.center},zoom:doc.places.zoom,marker:{...doc.places.marker}}; }
-function snapKey(){ const r=ui.geomCss?.rects?.[1-(doc.places.active||0)]; return JSON.stringify([ui.engine,otherView(),doc.style.colors,doc.style.stroke,doc.style.waterScale,doc.style.layers,r&&Math.round(r.w),r&&Math.round(r.h),!!osmData]); }
+function otherView(){ return doc.places.place2 || {center:{...doc.places.center},zoom:doc.places.zoom,marker:{...doc.places.marker},bearing:doc.places.bearing}; }
+function snapKey(){ const r=ui.geomCss?.rects?.[1-(doc.places.active||0)]; return JSON.stringify([ui.engine,otherView(),doc.style.colors,doc.style.stroke,doc.style.waterScale,doc.style.trace,doc.style.layers,r&&Math.round(r.w),r&&Math.round(r.h),!!osmData]); }
 let snapT=0, snapBusy=false;
 function scheduleSnap(){ clearTimeout(snapT); snapT=setTimeout(makeSnap,250); }
 async function makeSnap(){
@@ -121,8 +121,8 @@ async function renderView(view: Place,wPx: number,hPx: number): Promise<HTMLCanv
 /** Change le lieu édité (gabarit Deux lieux) : la carte interactive passe sur l'autre cadre */
 function setActivePlace(i: number){
   if(!needsPlace2(doc.style.layout) || i===(doc.places.active||0)) return;
-  const cur={center:doc.places.center,zoom:doc.places.zoom,marker:doc.places.marker}, o=otherView();
-  update(_s=>(_s.places.center=o.center)); update(_s=>(_s.places.zoom=o.zoom)); update(_s=>(_s.places.marker=o.marker)); update(_s=>(_s.places.place2=cur)); update(_s=>(_s.places.active=i as 0|1)); ui.snap=null;
+  const cur={center:doc.places.center,zoom:doc.places.zoom,marker:doc.places.marker,bearing:doc.places.bearing}, o=otherView();
+  update(_s=>(_s.places.bearing=o.bearing??0)); update(_s=>(_s.places.center=o.center)); update(_s=>(_s.places.zoom=o.zoom)); update(_s=>(_s.places.marker=o.marker)); update(_s=>(_s.places.place2=cur)); update(_s=>(_s.places.active=i as 0|1)); ui.snap=null;
   
   layoutPreview(); if(mlMap) mlRestyle(); saveState();
   toast(`Lieu ${i+1} : cadrez la carte et placez son repère`);
@@ -215,8 +215,8 @@ function changed(o: {all?: boolean; cards?: boolean}={}){
     if(pts.size===2){ const [a,b]=[...pts.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y); if(startD>0){ update(_s=>(_s.places.zoom=clamp(startZ+Math.log2(d/startD),10,18))); moved=true; renderMap(); } return; }
     const dx=e.clientX-last.x, dy=e.clientY-last.y; if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>4) moved=true;
     last={x:e.clientX,y:e.clientY};
-    const S=worldSize(ui.slotCss.w,doc.places.zoom);
-    update(_s=>(_s.places.center={lon:doc.places.center.lon-dx/S*360, lat:imerc(merc(doc.places.center.lat)+dy*2*Math.PI/S)}));
+    const S=worldSize(ui.slotCss.w,doc.places.zoom), w=unrot(dx,dy,doc.places.bearing);   // carte tournée : le geste suit l'écran
+    update(_s=>(_s.places.center={lon:doc.places.center.lon-w.x/S*360, lat:imerc(merc(doc.places.center.lat)+w.y*2*Math.PI/S)}));
     renderMap();
   });
   const up=(e: PointerEvent)=>{ const wasTap=!moved && pts.size===1; pts.delete(e.pointerId); if(pts.size<2) startD=0; if(pts.size===1){ const q=[...pts.values()][0]; last={x:q.x,y:q.y}; moved=true; }
@@ -228,7 +228,7 @@ function changed(o: {all?: boolean; cards?: boolean}={}){
     if(e.altKey||e.ctrlKey||e.metaKey) return;
     const d=({ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]} as Record<string, number[]>)[e.key];
     if(d){ const f=e.shiftKey?0.5:0.1, S=worldSize(ui.slotCss.w,doc.places.zoom), dx=d[0]*f*ui.slotCss.w, dy=d[1]*f*ui.slotCss.h;
-      update(_s=>(_s.places.center={lon:doc.places.center.lon+dx/S*360, lat:imerc(merc(doc.places.center.lat)-dy*2*Math.PI/S)})); }
+      const w=unrot(dx,dy,doc.places.bearing); update(_s=>(_s.places.center={lon:doc.places.center.lon+w.x/S*360, lat:imerc(merc(doc.places.center.lat)-w.y*2*Math.PI/S)})); }
     else if(e.key==='+'||e.key==='='||e.key==='-'||e.key==='_'){ update(_s=>(_s.places.zoom=clamp(doc.places.zoom+(e.key==='+'||e.key==='='?0.5:-0.5),10,18))); }
     else if(e.key==='Enter' && ui.placing){ placeAt(doc.places.center.lat,doc.places.center.lon); }
     else return;

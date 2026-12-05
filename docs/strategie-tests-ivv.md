@@ -63,6 +63,7 @@ Fonctions pures de `content`, `core`, `render` et `features`. `vitest.config.ts`
 | `stories.test.ts` | 23 | Histoires (#151) : catalogue, ambiance et gabarit reconnus, textes tenus par le schéma |
 | `chrono.test.ts` | 15 | Chronologie (#152) : six lieux au plus, dates courtes, style du trait par défaut, légende datée, cadrage de tous les lieux, échange de lieux ; gabarit Frise : étapes, troncature, zone dans l'affiche |
 | `geo.test.ts`, `layout.test.ts`, `layout-oracle.test.ts`, `layout-expr.test.ts`, `layout-registry.test.ts`, `layout-trial.test.ts`, `journal.test.ts` | 112 | Projection, dimensions d'export, gabarits, compositions (taille, position, jonction, échange), expressions, registre, journal d'emprises |
+| `trace.test.ts`, `bearing.test.ts` | 11 | Hiérarchie du tracé (familles, densités, bout du trait, schéma) et orientation (projection tournée, inverse, emprise) (#187) |
 | `catalog.test.ts` | 45 | Thèmes, ambiances, formats : chaque entrée valide |
 | `illus.test.ts`, `route.test.ts`, `wiki.test.ts` | 20 | Prompts, qualité d'impression, GPX, pistes Wikipédia |
 | `qr.test.ts` | 19 | Code QR : contenu, schéma, emplacements, couleurs, lisibilité, matrice 13 gabarits × 2 orientations × 2 formats × légende |
@@ -96,6 +97,7 @@ Les nombres sont ceux des tests **exécutés** (`test.each` déroulé) ; l'oracl
 | `journal-layouts.test.ts` | Journal d'emprises de chaque gabarit, deux orientations (`journal-layouts.json`) |
 | `masks.test.ts` | Masques d'effet de la lumière (dorure, eau, lumières, nuit), composés par le chemin de l'export en mode `mask` : propriétés seulement, sans image de référence (§ 11) |
 | `trace-hierarchy.test.ts` | Hiérarchie du tracé (#187) : défaut identique au pixel près, densité et épaisseur par famille mesurées par la terre nue restante, bout du trait ; couches et largeurs du style GPU (oracles relatifs, sans image de référence) |
+| `bearing.test.ts` | Orientation de la carte (#187) : 0° identique au pixel près ; à 180°, carte retournée (moteur Fichier, et moteur GPU sur tuiles figées : sans décalage d'un pixel) ; à 45°, coins remplis |
 | `journal.test.ts`, `components.test.ts`, `dialogs.test.ts`, `dom.test.ts`, `slider-guard.test.ts` | Journal (positions attendues et élément le plus haut sur trois gabarits), composants Preact (« Plus de réglages », `Segmented`, `Toggle`, `Slider`, `ChoiceGrid`, `ColorField`), fenêtres modales (focus, Échap), socle DOM, garde des curseurs |
 
 **Pourquoi une tolérance pour le GPU seulement** : le rendu WebGL logiciel (SwiftShader) lisse les bords des traits et des motifs ; les références GPU sont pourtant produites et rejouées dans la **même image de la CI** (même Chromium, même rendu) : l'écart attendu est nul, la tolérance n'est qu'une marge de sécurité. Elle est volontairement étroite : le test de sensibilité refuse toute valeur qui ne laisserait pas chaque effet la dépasser d'au moins deux fois. Les 75 références du moteur Fichier restent **sans tolérance**.
@@ -148,6 +150,7 @@ Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles 
 | 38 Recherche de réglages | Saisie courante : peu de réponses, regroupées, partie trouvée en évidence ; vocabulaire de l'utilisateur ; « police » : raccourcis vers la police du titre et celle du texte ; sans réponse, la phrase part dans « Décrire en mots » (#182) |
 | 39 Composition | Carte + illustration : forme, taille, position, jonction et échange des rôles (#182) |
 | 40 Hiérarchie du tracé | Épaisseur par famille de voies, densité (curseur Chemins masqué), bout du trait, annulation (#187) |
+| 41 Orientation de la carte | Curseur et libellé du sens, « Nord en haut », déplacement au clavier qui suit l'écran sur une carte tournée, annulation (#187) |
 | transverse-csp | Aucune violation de la CSP sur un parcours complet |
 
 Réglages Playwright (`playwright.config.ts`) : `forbidOnly` en CI, **1 relance** en CI (un test qui ne passe qu'à la relance est traité comme instable, § 8.4), 2 workers, traces désactivées, capture d'écran en cas d'échec.

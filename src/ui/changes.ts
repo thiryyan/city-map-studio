@@ -127,8 +127,9 @@ const changesPanel = (() => {
       s.style.attribution!==D.style.attribution && 'mention des sources abrégée',
       (['major','minor','path'] as const).some(k=>s.style.trace[k]!==D.style.trace[k]) && 'hiérarchie des voies',
       s.style.trace.density!==D.style.trace.density && 'densité '+DENSITY_LABELS[s.style.trace.density]!.toLowerCase(),
-      s.style.trace.cap!==D.style.trace.cap && 'bout du trait '+LINE_CAP_LABELS[s.style.trace.cap]!.toLowerCase()],
-      reset:o=>copy(o.style,['stroke','waterScale','margin','ring','attribution','trace'],D.style)},
+      s.style.trace.cap!==D.style.trace.cap && 'bout du trait '+LINE_CAP_LABELS[s.style.trace.cap]!.toLowerCase(),
+      s.places.bearing!==D.places.bearing && `carte tournée (${Math.abs(s.places.bearing)}° vers l'${s.places.bearing>0?'est':'ouest'})`],
+      reset:o=>{ copy(o.style,['stroke','waterScale','margin','ring','attribution','trace'],D.style); o.places.bearing=D.places.bearing; }},
     {id:'layers', tab:'look', at:'h-layers', on:onMap, sec:['more-look','fold-more-layers'], name:'Calques', items:s=>keysOf(D.style.layers).map(k=>s.style.layers[k]!==D.style.layers[k] && `sans « ${lab('style.layers.'+k)} »`),
       reset:o=>copy(o.style,['layers'],D.style)},
     {id:'export', tab:'object', at:'h-render', name:'Rendu', items:s=>[

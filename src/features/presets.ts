@@ -61,8 +61,8 @@ function applyStory(k: string){
 /** Gabarit : met à jour l'état propre à certains gabarits (deux lieux, ciel), puis l'aperçu */
 function setLayout(k: string,quiet?: boolean){
   update(_s=>(_s.style.layout=k));
-  if(needsPlace2(k) && !doc.places.place2) update(_s=>(_s.places.place2={center:{...doc.places.center},zoom:doc.places.zoom,marker:{...doc.places.marker}}));
-  if(!needsPlace2(k) && (doc.places.active||0)===1) { update(_s=>(_s.places.active=0)); const o=doc.places.place2; update(_s=>(_s.places.place2={center:doc.places.center,zoom:doc.places.zoom,marker:doc.places.marker})); update(_s=>(_s.places.center=o!.center)); update(_s=>(_s.places.zoom=o!.zoom)); update(_s=>(_s.places.marker=o!.marker)); }
+  if(needsPlace2(k) && !doc.places.place2) update(_s=>(_s.places.place2={center:{...doc.places.center},zoom:doc.places.zoom,marker:{...doc.places.marker},bearing:doc.places.bearing}));
+  if(!needsPlace2(k) && (doc.places.active||0)===1) { update(_s=>(_s.places.active=0)); const o=doc.places.place2; update(_s=>(_s.places.place2={center:doc.places.center,zoom:doc.places.zoom,marker:doc.places.marker,bearing:doc.places.bearing})); update(_s=>(_s.places.center=o!.center)); update(_s=>(_s.places.zoom=o!.zoom)); update(_s=>(_s.places.marker=o!.marker)); update(_s=>(_s.places.bearing=o!.bearing??0)); }
   if(needsSky(k) && !doc.places.sky.when){ update(_s=>(_s.places.sky.when=(isoFromFr(doc.texts.date)||new Date().toISOString().slice(0,10))+'T22:00')); }
   ui.snap=null; bumpThumbs(); updateLayoutUI(); layoutPreview(); saveState();
   if(!quiet && needsPlace2(k)) toast('Deux lieux : touchez la seconde carte pour la cadrer et y placer son repère');

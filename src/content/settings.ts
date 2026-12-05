@@ -119,6 +119,8 @@ const BASE: Setting[] = [
   {...t('look.form.ring', 'look.form', 'style.ring', 'Contour de la forme', ['trait', 'cercle'], MAP), watch: false},
   r('look.trace.stroke', 'look.trace', 'style.stroke', 'Épaisseur des rues', ['trait', 'routes'], MAP),
   r('look.trace.water', 'look.trace', 'style.waterScale', 'Mise en valeur des cours d’eau', ['rivière', 'fleuve'], MAP),
+  r('look.orient.bearing', 'look.orient', 'places.bearing', 'Orientation de la carte', ['rotation', 'tourner', 'nord', 'boussole', 'pivoter'], MAP),
+  a('look.orient.north', 'look.orient', '#btn-north-up', 'Nord en haut', ['orientation', 'redresser', 'rotation'], MAP),
   r('look.trace.major', 'look.trace', 'style.trace.major', 'Épaisseur des grands axes', ['boulevards', 'avenues', 'autoroutes', 'hiérarchie'], MAP),
   r('look.trace.minor', 'look.trace', 'style.trace.minor', 'Épaisseur des rues de quartier', ['ruelles', 'hiérarchie'], MAP),
   r('look.trace.path', 'look.trace', 'style.trace.path', 'Épaisseur des chemins', ['sentiers', 'pistes', 'hiérarchie'], MAP),

@@ -11,7 +11,7 @@ import {$, toast} from '../core/dom.js';
 import {on} from '../core/events.js';
 import {doc, ui} from '../core/doc/state.js';
 import {update} from '../core/doc/store.js';
-import {clamp, imerc, merc, project, unproject, worldSize} from '../core/geo/geo.js';
+import {clamp, imerc, merc, project, unproject, unrot, worldSize} from '../core/geo/geo.js';
 import {renderMap, scheduleOver} from '../core/port.js';
 import {DRAWN_MAX, hitVertex, insertIndex, toPt, withMoved, withoutPoint, withPoint, type LatLng, type Px} from '../core/route-draw.js';
 import {saveState} from '../storage/documents.js';
@@ -99,7 +99,7 @@ function wire(): void {
       const mid = {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2}, S = worldSize(ui.slotCss.w, doc.places.zoom);
       if (pinch.d > 0) update(s => {
         s.places.zoom = clamp(pinch!.z + Math.log2(d / pinch!.d), 10, 18);
-        if (pinch!.mid) s.places.center = {lon: doc.places.center.lon - (mid.x - pinch!.mid.x) / S * 360, lat: imerc(merc(doc.places.center.lat) + (mid.y - pinch!.mid.y) * 2 * Math.PI / S)};   // deux doigts : cadrer
+        if (pinch!.mid) { const w = unrot(mid.x - pinch!.mid.x, mid.y - pinch!.mid.y, doc.places.bearing); s.places.center = {lon: doc.places.center.lon - w.x / S * 360, lat: imerc(merc(doc.places.center.lat) + w.y * 2 * Math.PI / S)}; }   // deux doigts : cadrer
         pinch!.mid = mid;
       });
       renderMap(true); paint(); return;
