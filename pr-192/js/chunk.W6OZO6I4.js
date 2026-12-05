@@ -1,0 +1,1 @@
+import{h as t,q as o}from"./chunk.4H4PIL5Q.js";var i=.6,s=.25,u=.36;function c(e,n,r){return e==="circle"?2*Math.PI*(r/2*u)/n*i:e==="line"?1/0:r/n*i}var b=e=>o(e.n,n=>c(e.style,n,e.size),t);export{i as a,s as b,u as c,b as d};
