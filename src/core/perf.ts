@@ -58,4 +58,3 @@ const latest = (): PerfMeasure[] => { const m = new Map<string, PerfMeasure>(); 
 const ok = (m: PerfMeasure): boolean => !(m.k in BUDGET) || m.ms <= BUDGET[m.k];
 
 export const perf = {BUDGET, LABEL, add, since, ready, start, end, forget, watchFrames, latest, ok, get log() { return log.slice(); }};
-export type Perf = typeof perf;

@@ -1,18 +1,12 @@
 // Ordre des lignes de texte et fonctions pures sur les chaînes (dates, noms de fichier).
 import {describe, expect, test} from 'vitest';
-import {LINE_KEYS, currentOrder, normLineOrder, sortLines} from '../../src/core/order.js';
+import {LINE_KEYS, currentOrder, sortLines} from '../../src/core/order.js';
 import {frDate, isoFromFr, slug} from '../../src/core/text.js';
 import {D} from './support.js';
 
 const S = (p: {kind?: string; layout?: string; lineOrder: string[] | null}) => D({kind: p.kind ?? 'map', style: {layout: p.layout ?? 'souvenir', typography: {lineOrder: p.lineOrder}}});
 
 describe('ordre des lignes', () => {
-  test('normLineOrder : permutation complète ou rien', () => {
-    expect(normLineOrder([...LINE_KEYS].reverse())).toEqual([...LINE_KEYS].reverse());
-    expect(normLineOrder(['title'])).toBeNull();
-    expect(normLineOrder(['title', 'title', 'coords', 'dedication', 'names', 'date'])).toBeNull();
-    expect(normLineOrder('x')).toBeNull();
-  });
   test('sortLines : sans ordre inchangé, avec ordre trié de façon stable, clé inconnue en fin', () => {
     expect(sortLines(['date', 'title'], S({lineOrder: null}))).toEqual(['date', 'title']);
     const order = ['date', 'names', 'dedication', 'coords', 'subtitle', 'title'];

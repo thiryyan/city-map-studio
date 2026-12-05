@@ -20,7 +20,7 @@ import {bumpThumbs} from '../core/thumbs.js';
 import {loadFonts} from '../render/fonts.js';
 import {MAX_BYTES, MIN_SIDE, PREV_SIDE, encode, gc, sha256, store, toCanvas} from '../storage/illustration-images.js';
 import {cache, placement, ready, resample} from '../render/illustration-image.js';
-import {IMG, WIKI_KEY, refOf} from '../core/illustration-state.js';
+import {WIKI_KEY, refOf} from '../core/illustration-state.js';
 import {illusError} from '../core/illustration-signals.js';
 import {exportBlocked} from '../core/ui-signals.js';
 import {FADE_STOP} from '../render/illustration-draw.js';
@@ -125,8 +125,6 @@ export function syncCompo(){
   applyFade();
   updateLayoutUI();   // marge et contour selon la composition (onglet Style)
 }
-/** Copie réduite de l'illustration importée (palette d'après l'image, onglet Style), ou null */
-export const previewImage=()=>ready() ? IMG().prev : null;
 /** Calque que cadrent les boutons flottants et le mode Cadrer : la carte (Carte), l'image (Illustration), au choix (Carte + illustration) */
 export const layer=()=>doc.kind==='illustration' ? 'illus' : doc.kind==='map' || !ready() ? 'map' : IS.layerPref;
 export function syncLayer(){
@@ -135,7 +133,7 @@ export function syncLayer(){
   const set=(id: string,x: string)=>{ const e=$(id); e.title=x; e.setAttribute('aria-label',x); };
   set('btn-zoom-in',il?'Agrandir l\u2019illustration':'Zoom avant'); set('btn-zoom-out',il?'Réduire l\u2019illustration':'Zoom arrière');
   set('btn-to-marker',il?'Recentrer l\u2019illustration':'Centrer sur le repère');
-  emit('layer:synced');   // sélecteur « Que déplacer ? » et indication de la Modification (editIntent)
+  emit('layer:synced');   // choix actif et indication de la Modification (editIntent)
 }
 export function setLayer(v: string,quiet?: boolean){
   const was=layer(); IS.layerPref=v==='illus' ? 'illus' : 'map'; syncLayer();

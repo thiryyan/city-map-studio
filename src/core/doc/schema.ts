@@ -175,9 +175,6 @@ export type PosterDoc = Omit<Raw, 'texts' | 'style'> & {
   };
 };
 
-/** Parties du document partagées dans une Série (lot 3) : le style, le type d'affiche et la sortie */
-export type PosterStyle = PosterDoc['style'];
-export type PosterPlaces = PosterDoc['places'];
 export type Route = NonNullable<PosterDoc['places']['route']>;
 /** Autre vue du gabarit Deux lieux */
 export type Place = NonNullable<PosterDoc['places']['place2']>;
@@ -188,9 +185,7 @@ export type IllusText = PosterDoc['style']['typography']['illusText'];
 export interface PosBag { pos: string; free: IllusText['free']; fpos: string; ffree: IllusText['ffree']; deco: IllusText['deco']; ftpl: IllusText['ftpl']; zone?: IllusText['mix']['zone'] }
 /** Style des textes résolu pour le type d'affiche : valeurs « auto » remplacées, '' = aucun */
 export interface TextStyle { vint: boolean; color: string; shadow: string; outline: string; off: number }
-export type Illustration = PosterDoc['illustration'];
 export type Qr = PosterDoc['qr'];
-export type Wave = PosterDoc['wave'];
 
 /** Gabarit d'une nouvelle affiche : « Cadre » (#152). Le schéma garde « souvenir » comme valeur de repli : un document ancien qui ne
  *  nomme pas son gabarit, un lien ou un fichier existants se lisent comme avant (rien ne change d'aspect). */

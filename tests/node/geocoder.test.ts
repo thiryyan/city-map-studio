@@ -34,6 +34,8 @@ describe('requête', () => {
     fetchMock.mockResolvedValueOnce(json({pas: 'un tableau'}));
     expect(((await settle(geo.search('a'))) as {err: CmsError}).err.code).toBe('BAD_RESPONSE');
     expect(geo.sanitize([ITEM('ok'), ITEM('pôle', '89', '0'), ITEM('est', '10', '181'), {lat: 'x', lon: '1'}])).toHaveLength(1);
+    expect(geo.sanitize([{...ITEM('long'), display_name: 'x'.repeat(500)}])[0].display).toHaveLength(300);   // textes tronqués
+    expect(() => geo.sanitize({} as unknown as unknown[])).toThrow(/inattendue/);
   });
   test('JSON illisible : BAD_RESPONSE', async () => {
     fetchMock.mockResolvedValueOnce(new Response('<html>', {status: 200}));

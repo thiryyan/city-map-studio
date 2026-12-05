@@ -1,4 +1,5 @@
-// Parcours 37 (#182, chantiers C, F, G, H) : renvoi des textes vers L'allure, historique groupé, retours d'état en deux canaux, fenêtre Préférences.
+// Parcours 37 (#182, chantiers C, F, G, H, I ; #184) : renvoi des textes vers L'allure, historique groupé, retours d'état en deux canaux, fenêtre Préférences
+// (moteur, accord, taille du texte, thème de l'interface), cibles tactiles de 48 px.
 import {expect, openApp, tab, test, useFileEngine} from './support.js';
 
 test('textes : le renvoi de l\'étape 1 ouvre le groupe « Textes » de L\'allure', async ({page, pageErrors}) => {
@@ -34,6 +35,27 @@ test('Préférences : moteur, accord et taille du texte, hors de « À propos »
   await expect(d.locator('#engine-seg')).toBeVisible(); await expect(d.locator('#consent-info')).toBeVisible();
   await d.locator('#btn-ui-larger').click(); await expect(d.locator('#ui-scale-text')).not.toHaveText('100 %');
   await d.locator('#prefs-close').click(); await expect(d).toBeHidden();
+  expect(pageErrors).toEqual([]);
+});
+
+test('Préférences : thème de l\'interface (Sombre, Clair, Papier, Minuit), appliqué tout de suite et gardé après rechargement (#184)', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
+  const html = page.locator('html'), bg = () => page.evaluate(() => getComputedStyle(document.getElementById('panel')!).backgroundColor);
+  await expect(html).not.toHaveAttribute('data-theme', /./);   // Sombre : thème d'origine, sans attribut
+  const dark = await bg();
+  await page.locator('#btn-prefs').click();
+  const g = page.locator('#prefs').getByRole('radiogroup', {name: 'Apparence de l\'interface'});
+  await expect(g.getByRole('radio')).toHaveText(['Sombre', 'Clair', 'Papier', 'Minuit']);
+  await g.getByRole('radio', {name: 'Clair'}).click();
+  await expect(html).toHaveAttribute('data-theme', 'clair'); await expect(g.getByRole('radio', {name: 'Clair'})).toHaveAttribute('aria-checked', 'true');
+  expect(await bg()).not.toBe(dark);
+  await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#f3f3f6');
+  await page.reload(); await page.waitForFunction(() => !!(window as any).__cms?.doc && document.getElementById('poster')); await useFileEngine(page);
+  await expect(html).toHaveAttribute('data-theme', 'clair');   // mémorisé sur l'appareil (cms:uiTheme)
+  await page.locator('#btn-prefs').click();
+  await page.locator('#prefs').getByRole('radio', {name: 'Sombre'}).click();
+  await expect(html).not.toHaveAttribute('data-theme', /./);
+  expect(await page.evaluate(() => localStorage.getItem('cms:uiTheme'))).toBeNull();
   expect(pageErrors).toEqual([]);
 });
 

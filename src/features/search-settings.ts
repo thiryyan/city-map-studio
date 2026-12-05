@@ -36,4 +36,3 @@ export function searchHits(all: readonly Setting[], query: string): {top: Hit[];
   }
   return {top: head, more: tail};
 }
-export const searchSettings = (all: readonly Setting[], query: string): Setting[] => { const r = searchHits(all, query); return [...r.top, ...r.more].map(h => h.s); };

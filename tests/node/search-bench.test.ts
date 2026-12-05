@@ -3,7 +3,11 @@
 import {describe, expect, test} from 'vitest';
 import {settings} from '../../src/content/settings.js';
 import {core, matchRanges} from '../../src/core/search.js';
-import {searchHits, searchSettings} from '../../src/features/search-settings.js';
+import {searchHits} from '../../src/features/search-settings.js';
+import type {Setting} from '../../src/content/settings.js';
+
+/** Réponses dans l'ordre de la palette : les premières, puis « Afficher les autres » */
+const searchSettings = (all: readonly Setting[], q: string): Setting[] => { const r = searchHits(all, q); return [...r.top, ...r.more].map(h => h.s); };
 
 const BANC: [string, string[]][] = [
   ['titre', ['story.text.title']], ['date', ['story.text.date']], ['noms', ['story.text.names']], ['dedicace', ['story.text.dedication']],

@@ -1,4 +1,4 @@
-/* City Map Studio — Frise du gabarit Frise : déplacement en Modifier (#167). Choix « Frise » de « Que déplacer ? » (src/ui/edit-intent.ts) : une zone de prise
+/* City Map Studio — Frise du gabarit Frise : déplacement en Modifier (#167). Choix « Frise » de la sélection contextuelle (src/ui/edit-intent.ts) : une zone de prise
  * posée sur la frise (emprise du journal, entrée « legend ») se glisse ; la position est `style.friezeShift` (part de l'affiche, rangée dans l'affiche au rendu).
  * Le bouton du choix et la zone de prise sont créés ici : le balisage de la page (index.html) tient son budget. */
 import {$} from '../core/dom.js';

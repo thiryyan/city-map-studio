@@ -1,7 +1,12 @@
 // Recettes de style (#167, D12) : frontière style / données personnelles, lien réduit aux écarts, fichier, application.
 import {describe, expect, it} from 'vitest';
-import {applyRecipe, parseRecipe, parseRecipeFile, recipeDiff, recipeFile, recipeOf, RECIPE_FORMAT, RECIPE_PARTS, startingRecipe} from '../../src/core/doc/recipe.js';
+import {applyRecipe, parseRecipe, parseRecipeFile, recipeDiff, recipeFile, recipeOf, RECIPE_FORMAT} from '../../src/core/doc/recipe.js';
 import {defaultDoc, normDoc, type PosterDoc} from '../../src/core/doc/schema.js';
+
+/** Les seules parties d'une affiche qu'une recette garde */
+const RECIPE_PARTS = ['kind', 'output', 'style'];
+/** Recette d'une affiche neuve */
+const startingRecipe = () => recipeOf(defaultDoc());
 
 /** Affiche pleine de données personnelles reconnaissables */
 const personal = (): PosterDoc => normDoc({
@@ -17,7 +22,7 @@ const personal = (): PosterDoc => normDoc({
 
 describe('frontière style / données personnelles', () => {
   it('une recette ne nomme que le type d\'affiche, le style et la sortie', () => {
-    expect(Object.keys(recipeOf(personal())).sort()).toEqual([...RECIPE_PARTS].sort());
+    expect(Object.keys(recipeOf(personal())).sort()).toEqual(RECIPE_PARTS);
   });
   it('ne contient jamais de lieu, de texte, de code QR, d\'onde ni d\'image', () => {
     const json = JSON.stringify(recipeOf(personal()));
@@ -31,7 +36,7 @@ describe('frontière style / données personnelles', () => {
   });
   it('une source qui glisse des données personnelles dans une recette est nettoyée à la lecture', () => {
     const r = parseRecipe({kind: 'map', style: {theme: 'neon'}, places: {marker: {lat: 9, lon: 9}}, texts: {title: 'Intrus'}, qr: {content: 'https://x.org'}, wave: {bars: 'AAAA'}, illustration: {img: null}});
-    expect(Object.keys(r).sort()).toEqual([...RECIPE_PARTS].sort()); expect(JSON.stringify(r)).not.toContain('Intrus');
+    expect(Object.keys(r).sort()).toEqual(RECIPE_PARTS); expect(JSON.stringify(r)).not.toContain('Intrus');
   });
 });
 

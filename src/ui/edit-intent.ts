@@ -14,7 +14,7 @@ import {layoutOf} from '../content/layouts/index.js';
 import {placeQrHit} from './qr-hit.js';
 import {doc, ui} from '../core/doc/state.js';
 import {needsPlace2} from '../content/layouts/index.js';
-// ---------- Lecture et Modification ; « Que déplacer ? » (#82) ----------
+// ---------- Lecture et Modification ; sélection contextuelle (#82, #182) ----------
 // Lecture (par défaut, mobile et ordinateur) : rien ne bouge sur l'affiche, ni carte, ni illustration, ni textes. Le verrou
 // #shield couvre l'affiche ; le toucher (ou le bouton Modifier de la barre d'actions) ouvre la Modification.
 // Modification : un seul choix actif à la fois (Carte · Repère · Illustration · Code QR · Textes, selon le type d'affiche), fait en touchant l'élément

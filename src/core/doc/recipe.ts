@@ -7,7 +7,7 @@
  * Lien `#s=` : seuls les champs qui diffèrent des valeurs par défaut du schéma sont codés (puis compressés par src/features/recipes.ts). */
 import * as v from 'valibot';
 import {parseLenient} from './lenient.js';
-import {defaultDoc, normDoc, PosterDocSchema, type PosterDoc} from './schema.js';
+import {normDoc, PosterDocSchema, type PosterDoc} from './schema.js';
 
 /** Format du fichier `.cms-style.json` */
 export const RECIPE_FORMAT = 'city-map-studio/style';
@@ -20,8 +20,6 @@ export const RECIPE_EXT = '.cms-style.json';
 const E = PosterDocSchema.entries;
 export const RecipeSchema = v.object({kind: E.kind, style: E.style, output: E.output});
 export type Recipe = {kind: PosterDoc['kind']; style: PosterDoc['style']; output: PosterDoc['output']};
-/** Les seules parties d'une affiche qu'une recette garde */
-export const RECIPE_PARTS = ['kind', 'style', 'output'] as const;
 
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 /** Recette lue d'une source extérieure (lien, fichier, enregistrement) : chaque champ invalide reprend sa valeur par défaut ; ce qui n'est pas du style est ignoré */
@@ -32,8 +30,6 @@ export const recipeOf = (d: Pick<PosterDoc, 'kind' | 'style' | 'output'>): Recip
 export const applyRecipe = (d: PosterDoc, r: Recipe): PosterDoc => normDoc(clone({...d, kind: r.kind, style: r.style, output: r.output}));
 /** Valeurs par défaut du schéma, celles qu'un champ absent d'un lien reprend (le gabarit d'une affiche neuve, « classic », est un choix d'application : defaultDoc) */
 const SCHEMA_DEFAULTS: Recipe = parseRecipe({});
-/** Recette d'une affiche neuve (vignette « de départ », comparaison) */
-export const startingRecipe = (): Recipe => recipeOf(defaultDoc());
 
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 /** Part de `a` qui diffère de `base` (récursif sur les objets ; tableaux et valeurs simples comparés en entier) ; `undefined` si rien ne diffère */

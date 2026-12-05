@@ -23,7 +23,6 @@ export async function loadRecipes(): Promise<void> {
 }
 /** Recettes, la plus récente en tête */
 export const listRecipes = (): RecipeRecord[] => [...records.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-export const recipeCount = (): number => records.size;
 /** Nom libre : « Mon style », puis « Mon style (2) »… (deux recettes ne portent jamais le même nom) */
 export function freeName(name: string): string {
   const base = name.trim().slice(0, 74) || 'Ma recette', taken = new Set([...records.values()].map(r => r.name.toLowerCase()));
