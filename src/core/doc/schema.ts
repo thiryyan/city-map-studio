@@ -96,6 +96,8 @@ const style = obj({
     roadMajor: hex(SOUVENIR.roadMajor), roadMinor: hex(SOUVENIR.roadMinor), path: hex(SOUVENIR.path), rail: hex(SOUVENIR.rail), text: hex(SOUVENIR.text),
     frame: hex(SOUVENIR.frame), marker: hex(SOUVENIR.marker)}),
   margin: num(6.5, 3, 12), stroke: num(1, 0.5, 2.5), waterScale: num(1, 0.5, 3), ring: bool(true), attribution: bool(true),
+  /** Hiérarchie du tracé (#187) : épaisseur par famille de voies (× l'épaisseur des rues), densité, bout du trait */
+  trace: obj({major: num(1, 0.25, 3), minor: num(1, 0.25, 3), path: num(1, 0.25, 3), density: pick(E.DENSITIES, 'full'), cap: pick(E.LINE_CAPS, 'round')}),
   layers: obj({parks: bool(true), buildings: bool(true), rail: bool(true)}),
   texture: pick(keys(TEXTURES), 'none'), folds: bool(false),
   effects: obj({hatch: bool(false), outline: bool(false), pencil: bool(false), glow: bool(false), waterlines: bool(false), dots: bool(false), parkHatch: bool(false),

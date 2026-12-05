@@ -7,6 +7,7 @@
  * registre (settings-index.ts : cibles de l'inspecteur, champs qui ouvrent « Plus de réglages »).
  * Ajouter un réglage au panneau : une entrée ici (le parcours 24 échoue sinon), puis `npm run registre`. */
 import {AMBIANCES, DUOS, MARKERS, TEXTURES, THEMES} from './config.js';
+import {DENSITIES, DENSITY_LABELS, LINE_CAPS, LINE_CAP_LABELS} from './enums.js';
 import {LAYOUT_LIST} from './layouts/index.js';
 import {SECTIONS, STEP_LABELS, type StepId} from './settings-sections.js';
 
@@ -118,6 +119,9 @@ const BASE: Setting[] = [
   {...t('look.form.ring', 'look.form', 'style.ring', 'Contour de la forme', ['trait', 'cercle'], MAP), watch: false},
   r('look.trace.stroke', 'look.trace', 'style.stroke', 'Épaisseur des rues', ['trait', 'routes'], MAP),
   r('look.trace.water', 'look.trace', 'style.waterScale', 'Mise en valeur des cours d’eau', ['rivière', 'fleuve'], MAP),
+  r('look.trace.major', 'look.trace', 'style.trace.major', 'Épaisseur des grands axes', ['boulevards', 'avenues', 'autoroutes', 'hiérarchie'], MAP),
+  r('look.trace.minor', 'look.trace', 'style.trace.minor', 'Épaisseur des rues de quartier', ['ruelles', 'hiérarchie'], MAP),
+  r('look.trace.path', 'look.trace', 'style.trace.path', 'Épaisseur des chemins', ['sentiers', 'pistes', 'hiérarchie'], MAP),
   t('look.effects.hatch', 'look.effects', 'style.effects.hatch', 'Eau hachurée', ['rivière', 'gravure'], MAP),
   t('look.effects.outline', 'look.effects', 'style.effects.outline', 'Bâtiments en contour', ['immeubles'], MAP),
   t('look.effects.pencil', 'look.effects', 'style.effects.pencil', 'Trait crayon', ['dessin', 'esquisse'], MAP),
@@ -183,6 +187,8 @@ function options(): Setting[] {
     ...DUOS.map(([k, nm]) => o(`look.duo.${k}`, 'look.fonts', `#duos [data-v="${k}"]`, `Polices ${nm}`, ['typographie', 'police', 'écriture'])),
     ...TEXTURES.map(([k, nm]) => o(`look.texture.${k}`, 'look.theme', `#textures [data-v="${k}"]`, `Papier ${nm}`, ['texture', 'fond'])),
     ...MARKERS.map(([k, nm]) => o(`place.marker.style.${k}`, 'place.markerStyle', `#marks [data-v="${k}"]`, `Repère ${nm}`, ['épingle', 'symbole'], MAP)),
+    ...DENSITIES.map(k => o(`look.trace.density.${k}`, 'look.trace', `#trace-density [data-v="${k}"]`, `Densité du tracé ${DENSITY_LABELS[k]}`, ['rues', 'détail', 'simplifier', 'épurer'], MAP)),
+    ...LINE_CAPS.map(k => o(`look.trace.cap.${k}`, 'look.trace', `#trace-cap [data-v="${k}"]`, `Bout du trait ${LINE_CAP_LABELS[k]}`, ['extrémité', 'rues', 'arrondi'], MAP)),
   ];
 }
 

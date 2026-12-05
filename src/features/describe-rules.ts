@@ -7,6 +7,7 @@
 import * as v from 'valibot';
 import {AMBIANCES, COLOR_LABELS, FONT_LIST, LAYOUTS, MARKERS, TEXTURES, THEMES} from '../content/config.js';
 import {PosterDocSchema, type PosterDoc} from '../core/doc/schema.js';
+import {DENSITY_LABELS, LINE_CAP_LABELS} from '../content/enums.js';
 
 /** Types d'affiche où un réglage agit : `all` (les trois), `mapish` (carte, carte + illustration), `map` (carte seule : gabarit, marge),
  *  `illus` (illustration seule, carte + illustration), `mix` (carte + illustration seule), `illonly` (illustration seule) */
@@ -60,6 +61,11 @@ export const RULES: readonly Rule[] = [
   rule('style.stroke', 'épaisseur des rues', 'mapish', 'trace'),
   rule('style.waterScale', "mise en valeur de l'eau", 'mapish', 'trace'),
   rule('style.focusRadius', 'rayon autour du repère', 'mapish', 'trace'),
+  rule('style.trace.major', 'épaisseur des grands axes', 'mapish', 'trace'),
+  rule('style.trace.minor', 'épaisseur des rues de quartier', 'mapish', 'trace'),
+  rule('style.trace.path', 'épaisseur des chemins', 'mapish', 'trace'),
+  rule('style.trace.density', 'densité du tracé', 'mapish', 'trace'),
+  rule('style.trace.cap', 'bout du trait', 'mapish', 'trace'),
   ...Object.keys(EFFECT_NAMES).map(k => rule(`style.effects.${k}`, `effet « ${EFFECT_NAMES[k]} »`, k === 'foil' ? 'all' : 'mapish', 'effects')),
   ...Object.keys(ORNAMENT_NAMES).map(k => rule(`style.ornaments.${k}`, `ornement « ${ORNAMENT_NAMES[k]} »`, 'mapish', 'ornaments')),
   ...Object.keys(LAYER_NAMES).map(k => rule(`style.layers.${k}`, `calque « ${LAYER_NAMES[k]} »`, 'mapish', 'layers')),
@@ -145,7 +151,7 @@ const NAMES: Record<string, Record<string, string>> = {
   'style.theme': Object.fromEntries(Object.entries(THEMES).map(([k, t]) => [k, t.name])),
   'style.layout': pairs(LAYOUTS), 'style.texture': pairs(TEXTURES), 'style.markerStyle': pairs(MARKERS),
   'style.typography.font': pairs(FONT_LIST), 'style.typography.fontTitle': {...pairs(FONT_LIST), '': 'comme la police'},
-  'style.typography.coordFormat': COORD_NAMES, 'style.typography.dedWrap': WRAP_NAMES, [AMBIANCE_PATH]: pairs(AMBIANCES),
+  'style.typography.coordFormat': COORD_NAMES, 'style.typography.dedWrap': WRAP_NAMES, 'style.trace.density': DENSITY_LABELS, 'style.trace.cap': LINE_CAP_LABELS, [AMBIANCE_PATH]: pairs(AMBIANCES),
 };
 /** Nom français d'une valeur de liste (la clé elle-même si elle est inconnue) */
 export const valueName = (path: string, value: unknown): string => NAMES[path]?.[String(value)] ?? String(value);

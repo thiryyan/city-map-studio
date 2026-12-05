@@ -227,7 +227,9 @@ avec $\mathcal{M}(\phi) = \ln\tan\left(\frac{\pi}{4} + \frac{\phi\,\pi}{360}\rig
 
 **Saisie des coordonnées** (`parseCoords`) : décimal à point ou à virgule ; DMS ou DM avec hémisphère N/S/E/W/O en préfixe ou suffixe ; liens Google Maps et OpenStreetMap. Refus explicites : aucun nombre, nombre de valeurs incohérent, hémisphère manquant ou dupliqué, minutes ou secondes ≥ 60, latitude hors ±85°, longitude hors ±180°.
 
-**Hiérarchie des tracés** : épaisseur = base × ($w$/800) × $M_{\text{trait}}$ × $f(Z)$, $f(Z) = \text{clamp}(2^{0{,}5(Z-14)}, 0{,}5, 2)$, $M_{\text{trait}} \in [0{,}5 ; 2{,}5]$.
+**Hiérarchie des tracés** : épaisseur = base × ($w$/800) × $M_{\text{trait}}$ × $M_{\text{famille}}$ × $f(Z)$, $f(Z) = \text{clamp}(2^{0{,}5(Z-14)}, 0{,}5, 2)$, $M_{\text{trait}} \in [0{,}5 ; 2{,}5]$, $M_{\text{famille}} \in [0{,}25 ; 3]$ (#187).
+
+**Hiérarchie des voies (#187)** : `style.trace` (`major`, `minor`, `path`, `density`, `cap`), lu par `tracedRoads` et `capJoin` (`src/render/trace.ts`, pur), partagés par les deux moteurs (`drawVectors`, `buildStyle`) : aperçu et export identiques. Familles : grands axes (`motorway`, `trunk`, `primary`, `secondary`), rues de quartier (`tertiary`, `minor`, `service`), chemins (`path`, `track`). Densités : `full` (toutes), `streets` (sans chemins), `main` (sans chemins ni desserte), `essential` (sans chemins, desserte ni rues résidentielles) ; une classe retirée n'a plus de couche MapLibre. Bout du trait : `round` (rond/rond), `square` (carré/angle vif), `butt` (plat/biseau), appliqué aux rues seulement (eau, lueur et voies ferrées gardent le leur). Valeurs par défaut (× 1, `full`, `round`) : tracé d'avant au pixel près, aucune migration.
 
 | Classe | OSM / OpenMapTiles | Base (px) | Couleur |
 | :--- | :--- | :--- | :--- |

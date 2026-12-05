@@ -1,6 +1,7 @@
 /* City Map Studio — Tracé des vecteurs du moteur Fichier et effets de tracé (extrait de map/engines.ts, #119).
  * Dans le noyau de rendu : le même code trace l'aperçu, l'export et, dans un Worker, l'export hors du fil principal. */
 import {REF_W, ROADS, WATERWAY_W} from '../content/config.js';
+import {capJoin, tracedRoads} from './trace.js';
 import {doc} from '../core/scene.js';
 import {focusRadius, merc, project, type Rect, worldSize, zoomFactor} from '../core/geo/geo.js';
 import {lum, mix, shade, tint} from '../core/color.js';
@@ -55,6 +56,7 @@ export function drawVectors(ctx: Ctx, r: Rect, data: OsmData, view: MapView=doc.
   const visPath=(cells: Cell[])=>{ const path=new Path2D(); for(const f of cells) if(vis(f)) path.addPath(f.path); return path; };
   const strokeCells=(cells: Cell[])=>ctx.stroke(visPath(cells));
   const fx=doc.style.effects||{}, scale=r.w/REF_W, wk=k/doc.style.stroke*doc.style.waterScale;
+  const RD=tracedRoads(doc.style.trace), CJ=capJoin(doc.style.trace?.cap);   // hiérarchie du tracé (#187)
   if(mask==='water' || mask==='lights'){   // masque d'effet (#169) : mêmes tracés et mêmes emprises, tout en blanc sur le noir de la terre
     ctx.save(); ctx.translate(tx,ty); ctx.lineCap='round'; ctx.lineJoin='round'; ctx.fillStyle='#fff'; ctx.strokeStyle='#fff';
     if(mask==='water'){
@@ -62,7 +64,8 @@ export function drawVectors(ctx: Ctx, r: Rect, data: OsmData, view: MapView=doc.
       for(const f of P.water) if(vis(f)) ctx.fill(f.path,'evenodd');
     } else {
       if(data.buildings.length) ctx.fill(visPath(P.buildings));
-      for(const [cls,w] of ROADS){ if(!data.roads[cls].length) continue; ctx.lineWidth=w*k; strokeCells(P.roads[cls].open); strokeCells(P.roads[cls].tun); }
+      ctx.lineCap=CJ.cap; ctx.lineJoin=CJ.join;
+      for(const [cls,w] of RD){ if(!data.roads[cls].length) continue; ctx.lineWidth=w*k; strokeCells(P.roads[cls].open); strokeCells(P.roads[cls].tun); }
     }
     ctx.restore(); return;
   }
@@ -96,7 +99,8 @@ export function drawVectors(ctx: Ctx, r: Rect, data: OsmData, view: MapView=doc.
     strokeCells(P.rails); ctx.setLineDash([]); ctx.lineCap='round';
   }
   const roads=(color: string | null,wMul: number,passes: number[][])=>{
-    for(const [cls,w,col] of ROADS){
+    ctx.lineCap=CJ.cap; ctx.lineJoin=CJ.join;
+    for(const [cls,w,col] of RD){
       if(!data.roads[cls].length) continue;
       ctx.strokeStyle=color||c[col];
       for(const [dx,dy,a,wf] of passes){
@@ -106,6 +110,7 @@ export function drawVectors(ctx: Ctx, r: Rect, data: OsmData, view: MapView=doc.
         ctx.restore();
       }
     }
+    ctx.lineCap='round'; ctx.lineJoin='round';
   };
   if(fx.glow) for(const [wf,a] of GLOW) roads(null,wf,[[0,0,a,1]]);   // lueur : halos larges et pâles sous les rues
   const passes = fx.pencil ? PENCIL.map(([dx,dy])=>[dx*k,dy*k,PENCIL_ALPHA,PENCIL_W]) : [[0,0,1,1]];

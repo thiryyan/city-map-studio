@@ -853,6 +853,14 @@ l'impression, c'est une illusion de dorure.
   illustration ; le **Contour de la forme** vaut aussi pour son Médaillon).
 * **Touche d'or** : applique un or `#C5A059` au fleuve, aux grands axes, au repère ou aux filets.
 * **Tracé** : **Épaisseur des rues** (× 0,5 à × 2,5) et **Mise en valeur des cours d'eau** (× 0,5 à × 3).
+* **Hiérarchie des voies** : trois curseurs (× 0,25 à × 3), multipliés par l'épaisseur des rues : **Grands axes**
+  (boulevards, avenues, voies rapides), **Rues de quartier** et **Chemins**. Des grands axes forts sur des rues fines
+  font ressortir la structure de la ville.
+* **Densité** : **Complète** (toutes les voies), **Sans chemins**, **Allégée** (sans chemins ni voies de desserte),
+  **Essentielle** (grands axes et rues principales seulement) : une affiche plus aérée, même pour une grande ville. Le
+  curseur Chemins se masque quand la densité les retire.
+* **Bout du trait** : **Arrondi** (par défaut), **Carré** (angles vifs, esprit plan d'architecte) ou **Net** (bouts
+  coupés, jonctions biseautées).
 
 **Effets de tracé** (cumulables)
 

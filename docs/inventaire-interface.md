@@ -235,7 +235,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 
 <!-- registre:début (npm run registre) -->
 
-181 entrées, dont 65 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
+191 entrées, dont 72 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
 
 #### L’histoire (31)
 
@@ -316,7 +316,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Repère Ancre | Le lieu › Style du repère | option | `#marks [data-v="anchor"]` | kind:map\|map-illustration | `place.marker.style.anchor` |
 | Repère Petits pieds | Le lieu › Style du repère | option | `#marks [data-v="feet"]` | kind:map\|map-illustration | `place.marker.style.feet` |
 
-#### L’allure (95)
+#### L’allure (105)
 
 | Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -327,6 +327,9 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Contour de la forme | L’allure › Éléments de la carte › Mise en page | case | `style.ring` | kind:map\|map-illustration | `look.form.ring` |
 | Épaisseur des rues | L’allure › Éléments de la carte › Tracé | curseur | `style.stroke` | kind:map\|map-illustration | `look.trace.stroke` |
 | Mise en valeur des cours d’eau | L’allure › Éléments de la carte › Tracé | curseur | `style.waterScale` | kind:map\|map-illustration | `look.trace.water` |
+| Épaisseur des grands axes | L’allure › Éléments de la carte › Tracé | curseur | `style.trace.major` | kind:map\|map-illustration | `look.trace.major` |
+| Épaisseur des rues de quartier | L’allure › Éléments de la carte › Tracé | curseur | `style.trace.minor` | kind:map\|map-illustration | `look.trace.minor` |
+| Épaisseur des chemins | L’allure › Éléments de la carte › Tracé | curseur | `style.trace.path` | kind:map\|map-illustration | `look.trace.path` |
 | Eau hachurée | L’allure › Plus de réglages › Effets | case | `style.effects.hatch` | kind:map\|map-illustration | `look.effects.hatch` |
 | Bâtiments en contour | L’allure › Plus de réglages › Effets | case | `style.effects.outline` | kind:map\|map-illustration | `look.effects.outline` |
 | Trait crayon | L’allure › Plus de réglages › Effets | case | `style.effects.pencil` | kind:map\|map-illustration | `look.effects.pencil` |
@@ -415,6 +418,13 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Papier Kraft | L’allure › Réglages de l’allure › Thème | option | `#textures [data-v="kraft"]` |  | `look.texture.kraft` |
 | Papier Toile | L’allure › Réglages de l’allure › Thème | option | `#textures [data-v="canvas"]` |  | `look.texture.canvas` |
 | Papier Ancien | L’allure › Réglages de l’allure › Thème | option | `#textures [data-v="aged"]` |  | `look.texture.aged` |
+| Densité du tracé Complète | L’allure › Éléments de la carte › Tracé | option | `#trace-density [data-v="full"]` | kind:map\|map-illustration | `look.trace.density.full` |
+| Densité du tracé Sans chemins | L’allure › Éléments de la carte › Tracé | option | `#trace-density [data-v="streets"]` | kind:map\|map-illustration | `look.trace.density.streets` |
+| Densité du tracé Allégée | L’allure › Éléments de la carte › Tracé | option | `#trace-density [data-v="main"]` | kind:map\|map-illustration | `look.trace.density.main` |
+| Densité du tracé Essentielle | L’allure › Éléments de la carte › Tracé | option | `#trace-density [data-v="essential"]` | kind:map\|map-illustration | `look.trace.density.essential` |
+| Bout du trait Arrondi | L’allure › Éléments de la carte › Tracé | option | `#trace-cap [data-v="round"]` | kind:map\|map-illustration | `look.trace.cap.round` |
+| Bout du trait Carré | L’allure › Éléments de la carte › Tracé | option | `#trace-cap [data-v="square"]` | kind:map\|map-illustration | `look.trace.cap.square` |
+| Bout du trait Net | L’allure › Éléments de la carte › Tracé | option | `#trace-cap [data-v="butt"]` | kind:map\|map-illustration | `look.trace.cap.butt` |
 
 #### L’objet (13)
 

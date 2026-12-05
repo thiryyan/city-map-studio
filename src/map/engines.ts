@@ -3,6 +3,7 @@
 import {FX_CROSS, FX_DOTS, FX_HATCH, GLOW, OUTLINE_W, PENCIL, PENCIL_ALPHA, PENCIL_W, QUARTER_W, RISO, RISO_ALPHA, VEC_CACHE_MAX, VEC_CELL, WL_GAP, WL_N, WL_W, drawVectors, fxInk, hatchTile, patTile, vecCache, wlAlpha} from '../render/vectors.js';
 import {TEST_HOOKS} from '../core/cms.js';
 import {GL_TILE_MAX, HW_CLASS, OFM_ATTRIBUTION, OFM_URL, REF_W, ROADS, WATERWAY_W} from '../content/config.js';
+import {capJoin, tracedRoads} from '../render/trace.js';
 import {focusRadius, imerc, type LatLon, merc, type View, worldSize, zoomFactor} from '../core/geo/geo.js';
 import {$, setStatus} from '../core/dom.js';
 import {netMsg} from '../services/network.js';
@@ -159,14 +160,15 @@ function buildStyle(k: number, scale=k/(doc.style.stroke*zoomFactor(doc.places.z
   if(doc.style.layers.rail) L.push({id:'rail',type:'line',source:'omt','source-layer':'transportation',filter:['all',lineGeom,['==',['get','class'],'rail']],
     paint:{'line-color':c.rail,'line-width':Z((K: number)=>0.8*K),'line-dasharray':[3,2]}});
   const tunnel=(a: number)=>['case',['==',['get','brunnel'],'tunnel'],0.4*a,a];
-  const roads=(pre: string,color: string | null,wMul: number,extra?: Json[])=>{ for(const [cls,w,col] of ROADS){
+  const RD=tracedRoads(doc.style.trace), CJ=capJoin(doc.style.trace?.cap), roadLayout={'line-cap':CJ.cap,'line-join':CJ.join};   // hiérarchie du tracé (#187)
+  const roads=(pre: string,color: string | null,wMul: number,extra?: Json[])=>{ for(const [cls,w,col] of RD){
     const f = cls==='path' ? ['in',['get','class'],['literal',['path','track']]] : ['==',['get','class'],cls];
-    const base={type:'line',source:'omt','source-layer':'transportation',filter:['all',lineGeom,f,...(extra||[])],layout:{'line-cap':'round','line-join':'round'}};
+    const base={type:'line',source:'omt','source-layer':'transportation',filter:['all',lineGeom,f,...(extra||[])],layout:roadLayout};
     if(fx.pencil) PENCIL.forEach(([dx,dy],i)=>L.push({...base,id:`${pre}${cls}-${i}`,
       paint:{'line-color':color||c[col],'line-width':Z((K: number)=>w*K*PENCIL_W*wMul),'line-translate':ZA((K: number)=>[dx*K,dy*K]),'line-opacity':tunnel(PENCIL_ALPHA)}}));
     else L.push({...base,id:pre+cls,paint:{'line-color':color||c[col],'line-width':Z((K: number)=>w*K*wMul),'line-opacity':tunnel(1)}});
   } };
-  if(fx.glow) GLOW.forEach(([wf,a],i)=>{ for(const [cls,w,col] of ROADS){   // lueur : traits larges, flous et pâles sous les rues
+  if(fx.glow) GLOW.forEach(([wf,a],i)=>{ for(const [cls,w,col] of RD){   // lueur : traits larges, flous et pâles sous les rues
     const f = cls==='path' ? ['in',['get','class'],['literal',['path','track']]] : ['==',['get','class'],cls];
     L.push({id:`glow-${i}-${cls}`,type:'line',source:'omt','source-layer':'transportation',filter:['all',lineGeom,f],layout:{'line-cap':'round','line-join':'round'},
       paint:{'line-color':c[col],'line-width':Z((K: number)=>w*K*wf),'line-blur':Z((K: number)=>w*K*wf*0.5),'line-opacity':tunnel(a*1.3)}}); } });
