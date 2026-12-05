@@ -338,7 +338,8 @@ function mlUpdateView(){
 /** Style de la carte interactive à la densité pr (épaisseurs en expressions de zoom, motifs à la densité de la carte) */
 const liveStyle=(pr: number)=>buildStyle(doc.style.stroke*zoomFactor(doc.places.zoom),1,pr,doc.places,{off:0});
 let mlStyledPr=0, mlQuarterKey='';
-function mlRestyle(){ if(!mlMap) return; mlStyledPr=mlPixelRatio(); mlQuarterKey=''; mlMap.setStyle(liveStyle(mlStyledPr)); }
+function mlRestyle(){ if(!mlMap) return; mlStyledPr=mlPixelRatio(); mlQuarterKey=''; mlMap.setStyle(liveStyle(mlStyledPr));
+  mlMap.triggerRepaint(); }   // tirage changé (#189) : le style est le même, MapLibre ne redessinerait rien ; l'image suivante est retaillée (toneLive)
 /** Quartier en relief : filtre `within` mis à jour sur place quand le zoom ou le repère change (pas de setStyle) */
 function mlUpdateQuarter(){
   if(!mlMap || !doc.style.effects?.quarter) return;

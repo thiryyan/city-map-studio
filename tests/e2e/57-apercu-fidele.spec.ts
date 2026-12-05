@@ -37,3 +37,27 @@ test('Mes affiches : la vignette porte le tirage de la carte', async ({page, pag
   expect(px).toBeGreaterThan(0.2);
   expect(pageErrors).toEqual([]);
 });
+
+test('moteur GPU : un changement de tirage redessine aussitôt l\'aperçu', async ({page, pageErrors}) => {
+  // Le tirage ne change pas le style MapLibre : sans nouveau dessin demandé, la carte interactive restait sans tirage (ou avec le précédent)
+  // TileJSON d'OpenFreeMap simulé, tuiles vides : le style se charge sans réseau
+  await page.route('https://tiles.openfreemap.org/**', r => r.request().url().endsWith('/planet')
+    ? r.fulfill({contentType: 'application/json', body: JSON.stringify({tilejson: '3.0.0', tiles: ['https://tiles.openfreemap.org/vide/{z}/{x}/{y}.pbf'], minzoom: 0, maxzoom: 14})})
+    : r.fulfill({contentType: 'application/x-protobuf', body: Buffer.alloc(0)}));
+  await openApp(page, {consent: true, welcomed: true});
+  await page.waitForFunction(() => !!(window as any).__cms.mlMap?.isStyleLoaded(), null, {timeout: 20000});
+  await tab(page, 'look'); await more(page, 'look'); await fold(page, 'fold-more-fx');
+  const group = page.getByRole('group', {name: 'Tirage de la carte'}), layer = page.locator('#ml-map canvas.tone-live');
+  /** Couleur moyenne de la couche du tirage (fond de carte : les tuiles ne sont pas servies dans les parcours) */
+  const mean = () => page.evaluate(() => { const c = document.querySelector<HTMLCanvasElement>('#ml-map canvas.tone-live');
+    if (!c || c.hidden) return null; const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data, s = [0, 0, 0];
+    for (let i = 0; i < d.length; i += 4) { s[0] += d[i]!; s[1] += d[i + 1]!; s[2] += d[i + 2]!; } return s.map(v => Math.round(v / (d.length / 4))); });
+  await group.getByRole('button', {name: 'Cyanotype'}).click();
+  await expect(layer).toBeVisible();
+  await expect.poll(async () => { const m = await mean(); return !!m && m[2]! > m[0]! + 40; }).toBe(true);   // bleu de Prusse
+  await group.getByRole('button', {name: 'Néon'}).click();
+  await expect.poll(async () => { const m = await mean(); return !!m && m[0]! + m[1]! + m[2]! < 120; }).toBe(true);   // fond de nuit
+  await group.getByRole('button', {name: 'Aucun'}).click();
+  await expect(layer).toBeHidden();
+  expect(pageErrors).toEqual([]);
+});

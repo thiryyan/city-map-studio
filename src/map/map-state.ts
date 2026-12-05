@@ -29,6 +29,7 @@ export interface MlMap {
   resize(): void;
   setFilter(layerId: string, filter: unknown[]): void;
   setStyle(style: unknown): void;
+  triggerRepaint(): void;
 }
 /** Librairie MapLibre chargée (maplibregl) : constructeur de carte */
 export interface MlLib { Map: new (options: Record<string, unknown>) => MlMap }
