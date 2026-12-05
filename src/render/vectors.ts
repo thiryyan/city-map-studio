@@ -1,6 +1,7 @@
 /* City Map Studio — Tracé des vecteurs du moteur Fichier et effets de tracé (extrait de map/engines.ts, #119).
  * Dans le noyau de rendu : le même code trace l'aperçu, l'export et, dans un Worker, l'export hors du fil principal. */
 import {drawTilted} from './tilt.js';
+import {mapColors} from './night-city.js';
 import {REF_W, ROADS, WATERWAY_W} from '../content/config.js';
 import {LAYER_ORDER} from '../content/enums.js';
 import {capJoin, tracedRoads} from './trace.js';
@@ -70,7 +71,7 @@ export function drawVectors(ctx: Ctx, r: Rect, data: OsmData, view: MapView=doc.
 }
 /** Vecteurs nord en haut ; ext : demi-emprise visible (px) autour du centre du cadre (plus grande que le cadre quand il est tourné) */
 function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'water' | 'lights' | 'foil' | undefined, ext: {hw: number; hh: number}){
-  const c=layerColors(doc.style.colors,doc.style.layerTone), S=worldSize(r.w,view.zoom), cx=r.x+r.w/2, cy=r.y+r.h/2, lon0=view.center.lon, m0=merc(view.center.lat);
+  const c=layerColors(mapColors(),doc.style.layerTone), S=worldSize(r.w,view.zoom), cx=r.x+r.w/2, cy=r.y+r.h/2, lon0=view.center.lon, m0=merc(view.center.lat);
   const kx=S/360, ky=S/(2*Math.PI);
   const k=r.w/REF_W*doc.style.stroke*zoomFactor(view.zoom);
   const P=vecPaths(data,S), tx=cx+(P.ox-lon0)*kx, ty=cy+(m0-P.oy)*ky;   // position de l'origine du cache dans le cadre
@@ -114,7 +115,7 @@ function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'wat
     }
   }
   const tParks=treatmentOf(fx,'parks'), tWater=treatmentOf(fx,'water');   // traitement de chaque calque (#187) : le contour l'emporte sur le motif
-  const cx2=extraColors(doc.style.colors,doc.style.layerTone,h=>fxInk(h,TRANSIT_INK));
+  const cx2=extraColors(mapColors(),doc.style.layerTone,h=>fxInk(h,TRANSIT_INK));
   /** Aquarelle (#187, lot 7) : deux passes de lavis décalées, auréole le long des bords, granulation */
   const wash=(cells: Cell[],color: string)=>{ const vc=cells.filter(vis); if(!vc.length) return;
     ctx.save(); ctx.fillStyle=color; ctx.globalAlpha=WASH_ALPHA;
@@ -146,7 +147,7 @@ function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'wat
   G.water=()=>{
   if(!fx.riso) drawWater();
   if(ly.ferry && P.ferries.length){   // lignes de ferry : tirets à l'encre de l'eau, sur l'eau
-    ctx.save(); ctx.strokeStyle=toned(fxInk(doc.style.colors.water,FERRY_INK),c.land,doc.style.layerTone?.ferry); ctx.lineWidth=FERRY_W*k;
+    ctx.save(); ctx.strokeStyle=toned(fxInk(mapColors().water,FERRY_INK),c.land,doc.style.layerTone?.ferry); ctx.lineWidth=FERRY_W*k;
     ctx.setLineDash(FERRY_DASH.map(x=>x*k)); ctx.lineCap='butt'; strokeCells(P.ferries); ctx.restore();
   }
   };
@@ -198,7 +199,7 @@ function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'wat
     ctx.lineCap='round'; ctx.lineJoin='round';
   };
   G.roads=()=>{
-  if(fx.glow) for(const [wf,a] of GLOW) roads(null,wf,[[0,0,a,1]]);   // lueur : halos larges et pâles sous les rues
+  if(fx.glow || fx.night) for(const [wf,a] of GLOW) roads(null,wf,[[0,0,a,1]]);   // lueur : halos larges et pâles sous les rues ; ville la nuit (#187, lot 16) : réverbères
   const passes = fx.pencil ? PENCIL.map(([dx,dy])=>[dx*k,dy*k,PENCIL_ALPHA,PENCIL_W]) : [[0,0,1,1]];
   roads(null,1,passes,true);
   if(fx.quarter){   // quartier en relief : rues du rayon autour du repère, à la couleur du repère
@@ -233,7 +234,7 @@ export const wlAlpha=(i: number)=>0.85*(1-(i-1)/WL_N);      // opacité de la li
 export const RISO=[2.6,-1.6], RISO_ALPHA=0.9;     // surimpression : décalage de la plaque « eau », opacité
 export const QUARTER_W=1.25;                      // quartier en relief : rues un peu plus épaisses
 /** Encre d'un effet : la teinte assombrie sur papier clair, éclaircie sur papier sombre */
-export const fxInk=(hex: string,f: number)=>lum(doc.style.colors.land)<0.3 ? tint(hex,f) : shade(hex,f);
+export const fxInk=(hex: string,f: number)=>lum(mapColors().land)<0.3 ? tint(hex,f) : shade(hex,f);
 /** Tuile de motif opaque, sans couture : 'hatch' (eau, traits à 45°), 'dots' (bâtiments), 'cross' (parcs, hachures croisées).
  *  a : couleur de l'élément (son encre en est tirée), b : fond (eau et bâtiments sur la terre, parcs sur leur couleur). */
 export function patTile(kind: string, T: number, a: string, b: string){

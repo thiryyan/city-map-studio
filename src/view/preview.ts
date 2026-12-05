@@ -6,6 +6,7 @@ import {ensureSky} from './sky-loader.js';
 import {applyTexture, hasPaper, rng, texMode, textureBase} from '../render/paper.js';
 import {composeInto} from '../render/compose.js';
 import {toneRect} from '../render/print-tone.js';
+import {mapColors} from '../render/night-city.js';
 import {maskToAlpha, overflowExt, overflowFromVectors, overflowOn, overflowView} from '../render/overflow.js';
 import type {Rect} from '../core/geo/geo.js';
 import type {MapView} from '../render/poster-types.js';
@@ -100,7 +101,7 @@ function drawUnder(){
   const ctx=cvU.getContext('2d')!, g=drawPoster(ctx,cvU.width,cvU.height,'under');
   if(g.rects){   // vue figée du lieu non édité
     const r=g.rects[1-(doc.places.active||0)];
-    ctx.save(); clipMap(ctx,r); ctx.fillStyle=doc.style.colors.land; ctx.fillRect(r.x,r.y,r.w,r.h);
+    ctx.save(); clipMap(ctx,r); ctx.fillStyle=mapColors().land; ctx.fillRect(r.x,r.y,r.w,r.h);
     if(ui.snap && ui.snap.key===snapKey()) ctx.drawImage(ui.snap.canvas,r.x,r.y,r.w,r.h); else scheduleSnap();
     ctx.restore();
   }
@@ -124,7 +125,7 @@ async function renderView(view: Place,wPx: number,hPx: number): Promise<HTMLCanv
   if(ui.engine==='maplibre'){ if(mlLib!=='ok' || !consent) return null; return toneCanvas((await renderMaplibreOffscreen(wPx,hPx,view)).canvas); }
   if(!osmData) return null;
   const cv=document.createElement('canvas'); cv.width=wPx; cv.height=hPx; const c=cv.getContext('2d')!;
-  c.fillStyle=doc.style.colors.land; c.fillRect(0,0,wPx,hPx); drawVectors(c,{x:0,y:0,w:wPx,h:hPx},osmData,view); return toneCanvas(cv);
+  c.fillStyle=mapColors().land; c.fillRect(0,0,wPx,hPx); drawVectors(c,{x:0,y:0,w:wPx,h:hPx},osmData,view); return toneCanvas(cv);
 }
 /** Tirage (#187, lot 10) posé sur une carte déjà dessinée */
 function toneCanvas(cv: HTMLCanvasElement){ toneRect(cv.getContext('2d')!,0,0,cv.width,cv.height,doc.style.print||'none',doc.style.colors); return cv; }
@@ -225,7 +226,7 @@ function renderMap(viewChanged?: boolean){
 function scheduleOp(){ if(!rafM) rafM=requestAnimationFrame(()=>{rafM=0;drawOp()}); }
 function drawOp(){
   const ctx=vecC.getContext('2d')!, r={x:0,y:0,w:vecC.width,h:vecC.height};
-  ctx.fillStyle=doc.style.colors.land; ctx.fillRect(0,0,r.w,r.h);
+  ctx.fillStyle=mapColors().land; ctx.fillRect(0,0,r.w,r.h);
   if(osmData){ drawVectors(ctx,r,osmData); toneCanvas(vecC); }
   checkDataBanner();
 }

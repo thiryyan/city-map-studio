@@ -232,6 +232,8 @@ function MoreLook() {
     {flag('style.effects.outline', 'Bâtiments en contour', !!fx.outline)}<EffectNote id="outline" />
     {flag('style.effects.pencil', 'Trait crayon (rues tracées deux fois, légèrement décalées)', !!fx.pencil)}
     {flag('style.effects.glow', 'Lueur (rues lumineuses, pour les thèmes sombres)', !!fx.glow)}<EffectNote id="glow" />
+    {flag('style.effects.night', 'Ville la nuit (fond de nuit, rues allumées selon leur classe)', !!fx.night)}
+    {fx.night && <p class="hint" id="night-hint">Grands axes en lumière de sodium, rues de quartier plus douces, chemins à peine éclairés. Seule la carte passe à la nuit : le papier et les textes gardent le thème.</p>}
     {flag('style.effects.waterlines', "Lignes d'eau gravées autour des rives", !!fx.waterlines)}
     {flag('style.effects.dots', 'Bâtiments pointillés', !!fx.dots)}<EffectNote id="dots" />
     {flag('style.effects.parkHatch', 'Parcs hachurés', !!fx.parkHatch)}<EffectNote id="parkHatch" />

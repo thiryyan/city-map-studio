@@ -7,6 +7,7 @@ import {extraColors, layerColors} from './layer-paint.js';
 import {FERRY_INK, fxInk} from './vectors.js';
 import {hexA, paint} from './poster-paint.js';
 import {drawText} from './poster-text.js';
+import {mapColors} from './night-city.js';
 import type {Ctx, MapView} from './poster-types.js';
 
 /** Plaque de papier semi-opaque (lisible sur la carte) */
@@ -115,7 +116,7 @@ export function drawOldCartouche(ctx: Ctx, r: Rect, view: MapView, U: number) {
 // ---------- Légende des calques ----------
 /** Calques affichés, dans l'ordre de la légende : clé, nom, couleur, tracé (aplat ou trait, plein ou pointillé) */
 export function legendRows(): {k: string; name: string; color: string; line?: boolean; dash?: boolean}[] {
-  const s = doc.style, c = layerColors(s.colors, s.layerTone), x = extraColors(s.colors, s.layerTone, h => fxInk(h, 0.35)), l = s.layers;
+  const s = doc.style, m = mapColors(), c = layerColors(m, s.layerTone), x = extraColors(m, s.layerTone, h => fxInk(h, 0.35)), l = s.layers;
   return [
     {k: 'water', name: 'Eau', color: c.water},
     l.parks && {k: 'parks', name: 'Parcs', color: c.park},

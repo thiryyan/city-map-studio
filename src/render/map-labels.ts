@@ -8,6 +8,7 @@ import {doc} from '../core/scene.js';
 import {fxInk} from './vectors.js';
 import {fontStr} from './poster-text.js';
 import {toneHex} from './print-tone.js';
+import {mapColors} from './night-city.js';
 import type {Ctx, MapView} from './poster-types.js';
 
 export type LabelKind = 'place' | 'water' | 'street';
@@ -97,7 +98,7 @@ function alongLine(runs: [number, number][][], w: number): {x: number; y: number
 /** Écrit les noms d'une vue (à appeler sous le découpage de la carte) ; marker : repère à laisser dégagé */
 export function drawMapLabels(ctx: Ctx, r: Rect, view: MapView, labels: readonly MapLabel[] | null | undefined) {
   const o = doc.style.mapLabels; if (!labels?.length || !o || !(o.quarters || o.water || o.streets)) return;
-  const U = r.w / REF_W * o.size, c = doc.style.colors, placed: Box[] = [];
+  const U = r.w / REF_W * o.size, c = mapColors(), placed: Box[] = [];
   /** Couleur passée par le tirage de la carte (#187, lot 10) : le détourage et l'encre des noms suivent le fond retaillé */
   const tc = (h: string) => toneHex(h, doc.style.print || 'none', c);
   const halo = tc(c.land), ink = {place: tc(c.text), water: tc(fxInk(c.water, 0.6)), street: tc(fxInk(c.roadMinor, 0.25))};

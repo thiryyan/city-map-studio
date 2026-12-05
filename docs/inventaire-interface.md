@@ -235,7 +235,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 
 <!-- registre:début (npm run registre) -->
 
-234 entrées, dont 89 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
+235 entrées, dont 89 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
 
 #### L’histoire (31)
 
@@ -316,7 +316,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Repère Ancre | Le lieu › Style du repère | option | `#marks [data-v="anchor"]` | kind:map\|map-illustration | `place.marker.style.anchor` |
 | Repère Petits pieds | Le lieu › Style du repère | option | `#marks [data-v="feet"]` | kind:map\|map-illustration | `place.marker.style.feet` |
 
-#### L’allure (148)
+#### L’allure (149)
 
 | Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -344,6 +344,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Bâtiments en contour | L’allure › Plus de réglages › Effets | case | `style.effects.outline` | kind:map\|map-illustration | `look.effects.outline` |
 | Trait crayon | L’allure › Plus de réglages › Effets | case | `style.effects.pencil` | kind:map\|map-illustration | `look.effects.pencil` |
 | Lueur | L’allure › Plus de réglages › Effets | case | `style.effects.glow` | kind:map\|map-illustration | `look.effects.glow` |
+| Ville la nuit (rues allumées selon leur classe) | L’allure › Plus de réglages › Effets | case | `style.effects.night` | kind:map\|map-illustration | `look.effects.night` |
 | Lignes d’eau gravées | L’allure › Plus de réglages › Effets | case | `style.effects.waterlines` | kind:map\|map-illustration | `look.effects.waterlines` |
 | Bâtiments pointillés | L’allure › Plus de réglages › Effets | case | `style.effects.dots` | kind:map\|map-illustration | `look.effects.dots` |
 | Parcs hachurés | L’allure › Plus de réglages › Effets | case | `style.effects.parkHatch` | kind:map\|map-illustration | `look.effects.parkHatch` |

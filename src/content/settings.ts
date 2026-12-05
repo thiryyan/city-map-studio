@@ -138,6 +138,7 @@ const BASE: Setting[] = [
   t('look.effects.outline', 'look.effects', 'style.effects.outline', 'Bâtiments en contour', ['immeubles'], MAP),
   t('look.effects.pencil', 'look.effects', 'style.effects.pencil', 'Trait crayon', ['dessin', 'esquisse'], MAP),
   t('look.effects.glow', 'look.effects', 'style.effects.glow', 'Lueur', ['néon', 'lumineux', 'sombre'], MAP),
+  t('look.effects.night', 'look.effects', 'style.effects.night', 'Ville la nuit (rues allumées selon leur classe)', ['nuit', 'nocturne', 'éclairage', 'réverbères', 'lumières', 'sodium'], MAP),
   t('look.effects.waterlines', 'look.effects', 'style.effects.waterlines', 'Lignes d’eau gravées', ['rives', 'gravure'], MAP),
   t('look.effects.dots', 'look.effects', 'style.effects.dots', 'Bâtiments pointillés', ['points', 'immeubles'], MAP),
   t('look.effects.parkHatch', 'look.effects', 'style.effects.parkHatch', 'Parcs hachurés', ['espaces verts', 'jardins'], MAP),

@@ -890,6 +890,7 @@ l'impression, c'est une illusion de dorure.
 | Bâtiments en contour | Bâtiments au trait fin au lieu de l'aplat. | Esprit plan d'architecte. |
 | Trait crayon | Rues tracées deux fois, légèrement décalées, comme une esquisse. | Carnet de voyage. |
 | Lueur | Halos lumineux sous les rues. | Thèmes sombres seulement : sur fond clair, une note le signale. |
+| Ville la nuit | La carte passe à la nuit (fond bleu nuit, eau plus sombre) et ses rues s'allument selon leur classe : grands axes en lumière de sodium vive, rues de quartier plus douces, chemins à peine éclairés, avec la lueur des réverbères. | Sur tous les thèmes : seule la carte change, le papier et les textes gardent le thème. Les noms sur la carte et la légende suivent. |
 | Lignes d'eau gravées | Cinq contours parallèles autour des rives, comme sur les cartes gravées anciennes. | Carte ancienne. |
 | Bâtiments pointillés | Points en quinconce sur les bâtiments. | Sans effet avec « Bâtiments en contour », qui l'emporte. |
 | Parcs hachurés | Hachures croisées dans les parcs. | Le calque Parcs doit être affiché. |

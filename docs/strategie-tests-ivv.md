@@ -122,6 +122,7 @@ Les nombres sont ceux des tests **exécutés** (`test.each` déroulé) ; l'oracl
 | `overflow.test.ts` | Débord du cadre (#187) : moteur Fichier, eau au-delà du cadre, rien au-delà de la portée, intérieur inchangé ; moteur GPU : masque reçu, même tracé, rien hors de l'eau ; repère au bord : entier avec le réglage ; distance à la forme (cercle) ; médaillon : l'eau sort du cercle, rien dans les coins du carré hors de portée, intérieur inchangé |
 | `tilt.test.ts` | Perspective (#187) : 0° identique au pixel près ; ligne du centre inchangée, haut changé (moteur Fichier et export GPU) ; projection égale à `map.project` de MapLibre à 0,5 px près (30°, 45° tournée) |
 | `ornaments.test.ts` | Ornements (#187) : bordure, cartouche et légende changent la carte et rien hors du cadre ; quatre roses différentes ; bordure sans effet sur carte tournée, cartouche sans effet sur un cœur |
+| `night-city.test.ts` | Ville la nuit (#187) : terre de nuit, rues des deux classes en sodium, affiche inchangée hors de la carte ; style GPU : fond, couleurs des rues, couches de lueur |
 | `journal.test.ts`, `components.test.ts`, `dialogs.test.ts`, `dom.test.ts`, `slider-guard.test.ts` | Journal (positions attendues et élément le plus haut sur trois gabarits), composants Preact (« Plus de réglages », `Segmented`, `Toggle`, `Slider`, `ChoiceGrid`, `ColorField`), fenêtres modales (focus, Échap), socle DOM, garde des curseurs |
 
 **Pourquoi une tolérance pour le GPU seulement** : le rendu WebGL logiciel (SwiftShader) lisse les bords des traits et des motifs ; les références GPU sont pourtant produites et rejouées dans la **même image de la CI** (même Chromium, même rendu) : l'écart attendu est nul, la tolérance n'est qu'une marge de sécurité. Elle est volontairement étroite : le test de sensibilité refuse toute valeur qui ne laisserait pas chaque effet la dépasser d'au moins deux fois. Les 75 références du moteur Fichier restent **sans tolérance**.
@@ -188,6 +189,7 @@ Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles 
 | 52 Perspective | À plat par défaut, le curseur incline la carte et change l'aperçu, note en perspective, relecture, annulation (#187) |
 | 53 Loupe : contraste | Loupe de « Voir l'affiche seule » dans les quatre thèmes : commandes, badge et consigne à 4,5:1 au moins (fond composé sur blanc) ; régression des thèmes Clair et Papier (texte sombre sur verre sombre) |
 | 54 Ornements | Style de la rose avec la rose seulement, chaque ornement change l'aperçu, note, relecture, annulation (#187) |
+| 55 Ville la nuit | Aperçu de nuit, note avec l'effet, relecture, annulation (#187) |
 | transverse-csp | Aucune violation de la CSP sur un parcours complet |
 
 Réglages Playwright (`playwright.config.ts`) : `forbidOnly` en CI, **1 relance** en CI (un test qui ne passe qu'à la relance est traité comme instable, § 8.4), 2 workers, traces désactivées, capture d'écran en cas d'échec.

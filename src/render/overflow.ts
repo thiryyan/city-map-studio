@@ -7,6 +7,7 @@ import {clipMap} from '../core/geo/geo.js';
 import {createCanvas} from '../core/canvas.js';
 import {doc} from '../core/scene.js';
 import {toneHex} from './print-tone.js';
+import {mapColors} from './night-city.js';
 import {drawVectors} from './vectors.js';
 import type {OsmData} from '../core/osm-types.js';
 import type {Ctx, MapView} from './poster-types.js';
@@ -55,7 +56,7 @@ export function drawOverflow(ctx: Ctx, r: Rect, src: CanvasImageSource | null | 
   if (!src || !overflowOn()) return;
   const e = overflowExt(r), t = createCanvas(e.w, e.h), x = t.getContext('2d') as CanvasRenderingContext2D;
   x.drawImage(src, 0, 0, e.w, e.h);
-  x.globalCompositeOperation = 'source-in'; x.fillStyle = toneHex(doc.style.colors.water, doc.style.print || 'none', doc.style.colors); x.fillRect(0, 0, e.w, e.h);
+  x.globalCompositeOperation = 'source-in'; x.fillStyle = toneHex(mapColors().water, doc.style.print || 'none', doc.style.colors); x.fillRect(0, 0, e.w, e.h);
   // effacement : alpha × (1 − distance à la forme de la carte / d), adouci ; distance à la forme réelle (cercle, cœur, arche : pas d'eau
   // pleine dans les coins du rectangle qui l'entoure)
   const img = x.getImageData(0, 0, e.w, e.h), p = img.data, D = shapeDist(r, e);

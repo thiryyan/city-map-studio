@@ -21,6 +21,7 @@ import {attributionText, drawHalo, drawOrnaments} from './poster-ornaments.js';
 import {drawHalftone} from './halftone.js';
 import {drawMapLabels} from './map-labels.js';
 import {drawOverflow, overflowOn} from './overflow.js';
+import {mapColors} from './night-city.js';
 import {type TextFx} from '../core/ui-state.js';
 import {qrPainter} from './qr-hook.js';
 import {wavePainter} from './wave-hook.js';
@@ -74,7 +75,7 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
   if(g.mix){ drawMix(ctx,W,H,pass,g,mapFn); return g; }   // carte + illustration (src/ui/illustration.ts)
   if(g.illus){ drawIllus(ctx,W,H,pass,g); return g; }   // modes illustrés : image importée et textes (src/ui/illustration.ts)
   if(pass!=='over'){ ctx.fillStyle=c.paper; ctx.fillRect(0,0,W,H); if(g.sky) drawSky(ctx,g.sky,U); }
-  if(pass==='all' && mapFn) g.places.forEach((p,i)=>{ ctx.save(); clipMap(ctx,p.rect); ctx.fillStyle=c.land; ctx.fillRect(p.rect.x,p.rect.y,p.rect.w,p.rect.h); mapFn(ctx,p.rect,p.view,i); ctx.restore(); });
+  if(pass==='all' && mapFn) g.places.forEach((p,i)=>{ ctx.save(); clipMap(ctx,p.rect); ctx.fillStyle=mapColors().land; ctx.fillRect(p.rect.x,p.rect.y,p.rect.w,p.rect.h); mapFn(ctx,p.rect,p.view,i); ctx.restore(); });
   if(pass==='under') return g;
   if(overflowOn()) g.places.forEach((p,i)=>{ if(!p.view.pitch) drawOverflow(ctx,p.rect,ui.overflow?.[i]); });   // débord de l'eau (#187, lot 12) : sous les filets et les textes ; pas en perspective
 

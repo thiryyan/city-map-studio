@@ -6,6 +6,7 @@ import type {Geom, Rect} from '../core/geo/geo.js';
 import type {OsmData} from '../core/osm-types.js';
 import {type RenderUi, ui, withScene} from '../core/scene.js';
 import {overflowFromVectors, overflowOn} from './overflow.js';
+import {mapColors} from './night-city.js';
 import {geom} from './layout.js';
 import {applyTexture} from './paper.js';
 import {drawPoster, paintQrAfterPaper} from './poster.js';
@@ -41,7 +42,7 @@ export function composeInto(ctx: Ctx, input: ComposeInput): Geom {
     if(tone==='none'){ draw(c,rect,view,i); return; }
     // tirage (#187, lot 10) : carte rendue à part, retaillée pixel par pixel, puis posée dans la découpe
     const w=Math.max(1,Math.ceil(rect.x+rect.w)-Math.round(rect.x)), h=Math.max(1,Math.ceil(rect.y+rect.h)-Math.round(rect.y)), t=createCanvas(w,h) as HTMLCanvasElement, x=t.getContext('2d')!;
-    x.fillStyle=doc.style.colors.land; x.fillRect(0,0,w,h); draw(x,{...rect,x:0,y:0,w,h},view,i);
+    x.fillStyle=mapColors().land; x.fillRect(0,0,w,h); draw(x,{...rect,x:0,y:0,w,h},view,i);
     toneRect(x,0,0,w,h,tone,doc.style.colors); c.drawImage(t,Math.round(rect.x),Math.round(rect.y));   // au pixel près : aucun rééchantillonnage t.width=t.height=0;
   };
   function draw(c: Ctx, rect: Rect, view: MapView, i: number){

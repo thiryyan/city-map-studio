@@ -112,7 +112,7 @@ const style = obj({
   texture: pick(keys(TEXTURES), 'none'), folds: bool(false),
   effects: obj({hatch: bool(false), outline: bool(false), pencil: bool(false), glow: bool(false), waterlines: bool(false), dots: bool(false), parkHatch: bool(false),
     riso: bool(false), halo: bool(false), quarter: bool(false), foil: bool(false), waterOutline: bool(false), parkOutline: bool(false),
-    shadows: bool(false), halftone: bool(false), watercolor: bool(false)}),
+    shadows: bool(false), halftone: bool(false), watercolor: bool(false), night: bool(false)}),
   /** Noms sur la carte (#187, lot 11) : quartiers et lieux, eau, rues ; taille (× la taille de base) */
   mapLabels: obj({quarters: bool(false), water: bool(false), streets: bool(false), size: num(1, 0.6, 2)}),
   /** Débord du cadre (#187, lot 12) : l'eau continue sur le passe-partout (portée en % de la largeur du cadre) ; le repère dépasse du cadre */

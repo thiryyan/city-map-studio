@@ -23,6 +23,7 @@ import {perf} from '../core/perf.js';
 import {maskStyle, type MapMask} from '../render/mask-style.js';
 import {maplibre} from './maplibre-loader.js';
 import {renderTilted} from '../render/tilt.js';
+import {mapColors} from '../render/night-city.js';
 import {needConsent} from '../services/consent.js';
 import {type MlMap, mlFailMsg, mlLib, mlMap, osmData, setMlSource, setMlFailMsg, setMlLib, setMlMap} from './map-state.js';
 import {saveState} from '../storage/documents.js';
@@ -143,7 +144,7 @@ function focusPolygon(view: MapView){
  *  par des expressions (interpolation exponentielle de base √2 entre les paliers 12 et 16 = zoomFactor, borné entre 0,5 et 2,
  *  exact pour toute épaisseur affine en k) : les gestes ne reconstruisent plus le style. Sans live, valeurs figées (exports). */
 function buildStyle(k: number, scale=k/(doc.style.stroke*zoomFactor(doc.places.zoom)), pr=window.devicePixelRatio||1, view: MapView=doc.places, live: {off: number} | null=null, colors?: typeof doc.style.colors){
-  const c=layerColors(colors||doc.style.colors,doc.style.layerTone), L: Json[]=[], fx=doc.style.effects||{}, kz=k/zoomFactor(view.zoom);
+  const c=layerColors(colors||mapColors(doc),doc.style.layerTone), L: Json[]=[], fx=doc.style.effects||{}, kz=k/zoomFactor(view.zoom);
   /** Valeur dépendant de l'épaisseur K : f(K) figée, ou expression de zoom */
   const Z=(f: (K: number)=>Json): Json=>live ? ['interpolate',['exponential',Math.SQRT2],['zoom'],12+live.off,f(kz*0.5),16+live.off,f(kz*2)] : f(k);
   const ZA=(f: (K: number)=>Json)=>live ? Z(K=>['literal',f(K)]) : f(k);   // tableau de nombres (line-translate) : littéral dans une expression
@@ -159,7 +160,7 @@ function buildStyle(k: number, scale=k/(doc.style.stroke*zoomFactor(doc.places.z
       L.push({id:`waterwayline-${i}`,type:'line',source:'omt','source-layer':'waterway',filter:wwFilter,layout:{'line-cap':'round','line-join':'round'},paint:{...p,'line-gap-width':wwWidth(gap)}}); }
   }
   const tParks=treatmentOf(fx,'parks'), tWater=treatmentOf(fx,'water');   // traitement de chaque calque (#187) : le contour l'emporte sur le motif
-  const ly=doc.style.layers, raw=colors||doc.style.colors, cx2=()=>extraColors(raw,doc.style.layerTone,h=>fxInk(h,TRANSIT_INK));   // encres calculées seulement pour un calque affiché
+  const ly=doc.style.layers, raw=colors||mapColors(doc), cx2=()=>extraColors(raw,doc.style.layerTone,h=>fxInk(h,TRANSIT_INK));   // encres calculées seulement pour un calque affiché
   const seg: [string,number][]=[], mark=(g: string)=>{ seg.push([g,L.length]); };   // ordre des calques (#187, lot 9) : début de chaque groupe
   mark('parks');
   if(ly.nature) L.push({id:'nature',type:'fill',source:'omt','source-layer':'landcover',filter:['in',['get','class'],['literal',['farmland','wetland']]],   // sous les parcs (#187, lot 4)
@@ -243,7 +244,7 @@ function buildStyle(k: number, scale=k/(doc.style.stroke*zoomFactor(doc.places.z
       roadLayers(pre+'bridge-'+cls,cls,w,col,wMul,extra,{only:[isBri],color}); }
   };
   mark('roads');
-  if(fx.glow) GLOW.forEach(([wf,a],i)=>{ for(const [cls,w,col] of RD){   // lueur : traits larges, flous et pâles sous les rues
+  if(fx.glow||fx.night) GLOW.forEach(([wf,a],i)=>{ for(const [cls,w,col] of RD){   // lueur : traits larges, flous et pâles sous les rues
     const f = cls==='path' ? ['in',['get','class'],['literal',['path','track']]] : ['==',['get','class'],cls];
     L.push({id:`glow-${i}-${cls}`,type:'line',source:'omt','source-layer':'transportation',filter:['all',lineGeom,f,...(TUN==='hidden'?[['!',isTun]]:[])],layout:{'line-cap':'round','line-join':'round'},
       paint:{'line-color':c[col],'line-width':Z((K: number)=>w*K*wf),'line-blur':Z((K: number)=>w*K*wf*0.5),'line-opacity':TUN==='faded'?['case',isTun,0.4*(a*1.3),a*1.3]:a*1.3}}); } });
