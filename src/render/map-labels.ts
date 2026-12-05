@@ -7,7 +7,7 @@ import {project, type Rect} from '../core/geo/geo.js';
 import {doc} from '../core/scene.js';
 import {fxInk} from './vectors.js';
 import {fontStr} from './poster-text.js';
-import {printTone} from './print-tone.js';
+import {toneHex} from './print-tone.js';
 import type {Ctx, MapView} from './poster-types.js';
 
 export type LabelKind = 'place' | 'water' | 'street';
@@ -99,9 +99,7 @@ export function drawMapLabels(ctx: Ctx, r: Rect, view: MapView, labels: readonly
   const o = doc.style.mapLabels; if (!labels?.length || !o || !(o.quarters || o.water || o.streets)) return;
   const U = r.w / REF_W * o.size, c = doc.style.colors, placed: Box[] = [];
   /** Couleur passée par le tirage de la carte (#187, lot 10) : le détourage et l'encre des noms suivent le fond retaillé */
-  const tone = doc.style.print || 'none', tc = (h: string) => { if (tone === 'none') return h;
-    const d = new Uint8ClampedArray([1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).concat(255));
-    printTone({width: 1, height: 1, data: d} as ImageData, tone, c); return '#' + [d[0]!, d[1]!, d[2]!].map(v => v.toString(16).padStart(2, '0')).join(''); };
+  const tc = (h: string) => toneHex(h, doc.style.print || 'none', c);
   const halo = tc(c.land), ink = {place: tc(c.text), water: tc(fxInk(c.water, 0.6)), street: tc(fxInk(c.roadMinor, 0.25))};
   const m = project(view.marker.lat, view.marker.lon, r, view); placed.push({x: m.x, y: m.y, w: 34 * U, h: 34 * U, a: 0});   // repère dégagé
   const on = {place: o.quarters, water: o.water, street: o.streets}, order: LabelKind[] = ['place', 'water', 'street'];

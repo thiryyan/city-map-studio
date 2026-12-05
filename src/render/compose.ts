@@ -4,7 +4,9 @@
 
 import type {Geom, Rect} from '../core/geo/geo.js';
 import type {OsmData} from '../core/osm-types.js';
-import {type RenderUi, withScene} from '../core/scene.js';
+import {type RenderUi, ui, withScene} from '../core/scene.js';
+import {overflowFromVectors, overflowOn} from './overflow.js';
+import {geom} from './layout.js';
 import {applyTexture} from './paper.js';
 import {drawPoster, paintQrAfterPaper} from './poster.js';
 import type {Ctx, MapView} from './poster-types.js';
@@ -26,6 +28,8 @@ export type ComposeInput = {
   mask?: MaskKind;
   /** Noms sur la carte (#187, lot 11), moteur GPU : un jeu par lieu, lus dans les tuiles ; moteur Fichier : ceux des données */
   labels?: (MapLabel[] | null | undefined)[];
+  /** Débord du cadre (#187, lot 12), moteur GPU : eau du cadre agrandi, une par lieu (le moteur Fichier la tire des données) */
+  overflow?: (CanvasImageSource | null | undefined)[];
 };
 
 /** Dessine l'affiche entière dans ctx (W × H px) : cartes, textes, ornements, papier. Renvoie la géométrie du gabarit. */
@@ -56,6 +60,7 @@ export function composeInto(ctx: Ctx, input: ComposeInput): Geom {
   }
   const mapLabels=engine==='maplibre' ? input.labels||[] : [osm?.labels,osm?.labels];   // noms sur la carte (#187, lot 11)
   return withScene({doc, ui: {...input.ui, engine, mapLabels}}, ()=>{
+    if(overflowOn()) ui.overflow = engine==='maplibre' ? input.overflow||[] : osm ? geom(doc,W,H).places.map(p=>overflowFromVectors(osm,p.rect,p.view)) : [];   // débord de l'eau (#187, lot 12)
     const g=drawPoster(ctx,W,H,'all',mapFn);
     applyTexture(ctx,W,H);
     paintQrAfterPaper(ctx,g,W,H);   // code QR (#141) : après le papier

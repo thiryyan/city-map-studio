@@ -6,6 +6,9 @@ import {ensureSky} from './sky-loader.js';
 import {applyTexture, hasPaper, rng, texMode, textureBase} from '../render/paper.js';
 import {composeInto} from '../render/compose.js';
 import {toneRect} from '../render/print-tone.js';
+import {maskToAlpha, overflowExt, overflowFromVectors, overflowOn, overflowView} from '../render/overflow.js';
+import type {Rect} from '../core/geo/geo.js';
+import type {MapView} from '../render/poster-types.js';
 import type {UiState} from '../core/ui-state.js';
 type UiLabels = UiState['mapLabels'];
 import {CART_ROWS, POLA_ROWS, cartDed, drawPoster, fitSink, setFitSink, souvenirFoot} from '../render/poster.js';
@@ -139,6 +142,7 @@ function drawOver(){ if(doc.wave.bars && !wavePainter.paint) void ensureWave().t
   const act=doc.places.active||0, L: UiLabels=[];   // noms sur la carte (#187, lot 11) : un jeu par lieu
   if(ui.engine==='maplibre'){ L[act]=mlLive.labels; L[1-act]=snapLabels; } else L[0]=L[1]=osmData?.labels;
   ui.mapLabels=L;
+  ui.overflow=overflowOn() ? overflowSources() : undefined;   // débord de l'eau (#187, lot 12)
   const ctx=cvO.getContext('2d')!; ctx.clearRect(0,0,cvO.width,cvO.height); setFitSink({}); ui.journal=[]; qrInfo.fresh=false; waveInfo.fresh=false;
   const g=drawPoster(ctx,cvO.width,cvO.height,'over'); const fit=fitSink; setFitSink(null); showFit(fit!); journalLayout(g); describePoster();
   const entries=ui.journal; ui.journal=null; setJournal(entries);
@@ -185,6 +189,26 @@ function dedWrapsOnce(){
   const d=posterDims(), g=geom(doc,d.W,d.H);
   if(!g.land && layoutOf(doc.style.layout).portrait.paint==='souvenir') return souvenirFoot(d.W,g.U,g.m).L.lines.length;
   return g.text ? cartDed(traitsOf(doc.style.layout).rows==='photo'?POLA_ROWS:CART_ROWS,g.text.maxW/g.U).L.lines.length : 1;
+}
+// ---------- Débord du cadre (#187, lot 12) : eau du cadre agrandi, par lieu ----------
+/** Moteur Fichier : tirée des vecteurs (gardée tant que la vue, le cadre et les données ne changent pas) ; moteur GPU : rendue hors écran
+ *  après une pause (la précédente n'est plus montrée dès que la vue change) */
+const ovCache=new Map<number,{key: string; cv: CanvasImageSource | null}>(); let ovT=0;
+function overflowSources(){
+  const g=geom(doc,cvO.width,cvO.height);
+  return g.places.map((p,i)=>{
+    const key=JSON.stringify([ui.engine,p.rect,p.view,doc.style.overflow.reach,doc.style.waterScale,!!osmData && (osmData.count)]), hit=ovCache.get(i);
+    if(hit?.key===key) return hit.cv;
+    if(ui.engine!=='maplibre'){ const cv=osmData ? overflowFromVectors(osmData,p.rect,p.view) : null; ovCache.set(i,{key,cv}); return cv; }
+    clearTimeout(ovT); ovT=setTimeout(()=>void gpuOverflow(i,key,p.rect,p.view),300) as unknown as number;
+    return null;
+  });
+}
+async function gpuOverflow(i: number,key: string,r: Rect,view: MapView){
+  if(mlLib!=='ok' || !consent) return;
+  const e=overflowExt(r);
+  try{ const {canvas}=await renderMaplibreOffscreen(e.w,e.h,overflowView(view,r,e.w),{mask:'water'}); ovCache.set(i,{key,cv:maskToAlpha(canvas)}); scheduleOver(); }
+  catch(err){ console.warn('débord',err); }
 }
 let rafO=0, rafM=0;
 function scheduleOver(){ if(!rafO) rafO=requestAnimationFrame(()=>{rafO=0;drawOver()}); }
@@ -264,19 +288,20 @@ async function prepareCompose(W: number,H: number,step: (msg: string)=>void=()=>
   if(doc.wave.bars) await ensureWave();   // onde sonore (#167)
   step('Chargement des polices…'); await loadFonts(); const fontWarn=!fontsReady();
   const g=geom(doc,W,H); if(g.sky){ step('Chargement du ciel…'); await ensureSky(); }
-  let warn=false; const imgs: HTMLCanvasElement[]=[], labels: UiLabels=[];
+  let warn=false; const imgs: HTMLCanvasElement[]=[], labels: UiLabels=[], overflow: HTMLCanvasElement[]=[];
   if(ui.engine==='maplibre' && withMaps){
     step('Rendu vectoriel haute définition…');
     for(const [i,p] of g.places.entries()){ const r=await renderMaplibreOffscreen(Math.round(p.rect.w),Math.round(p.rect.h),p.view); imgs[i]=r.canvas; warn=warn||r.warn;
-      labels[i]=await mlLabels(p.view,REF_W,REF_W*p.rect.h/p.rect.w); }   // noms sur la carte (#187, lot 11)
+      labels[i]=await mlLabels(p.view,REF_W,REF_W*p.rect.h/p.rect.w);   // noms sur la carte (#187, lot 11)
+      if(overflowOn()){ const e=overflowExt(p.rect); overflow[i]=maskToAlpha((await renderMaplibreOffscreen(e.w,e.h,overflowView(p.view,p.rect,e.w),{mask:'water'})).canvas); } }   // débord de l'eau (#187, lot 12)
   } else if(ui.engine!=='maplibre') step('Re-projection des vecteurs…');
-  return {imgs,labels,warn,fontWarn};
+  return {imgs,labels,overflow,warn,fontWarn};
 }
 /** Composition sur le fil principal (aperçu au mur, références) : canevas de la page */
 async function composePoster(W: number,H: number,step: (msg: string)=>void=()=>{}){
-  const {imgs,labels,warn,fontWarn}=await prepareCompose(W,H,step);
+  const {imgs,labels,overflow,warn,fontWarn}=await prepareCompose(W,H,step);
   const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const ctx=cv.getContext('2d')!;
-  composeInto(ctx,{doc:doc,W,H,maps:imgs,labels,osm:osmData,ui,engine:ui.engine});
+  composeInto(ctx,{doc:doc,W,H,maps:imgs,labels,overflow,osm:osmData,ui,engine:ui.engine});
   for(const c of imgs) if(c){ c.width=c.height=0; }   // rendus MapLibre intermédiaires : mémoire rendue tout de suite (iOS)
   return {canvas:cv,warn,fontWarn};
 }
@@ -286,9 +311,9 @@ async function composePoster(W: number,H: number,step: (msg: string)=>void=()=>{
 async function composeForExport(W: number,H: number,pdf: boolean,step: (msg: string)=>void=()=>{}){
   const type=pdf?'image/jpeg':'image/png', quality=pdf?0.95:undefined;
   if(typeof OffscreenCanvas!=='undefined' && 'convertToBlob' in OffscreenCanvas.prototype){
-    const {imgs,labels,warn,fontWarn}=await prepareCompose(W,H,step);
+    const {imgs,labels,overflow,warn,fontWarn}=await prepareCompose(W,H,step);
     const cv=new OffscreenCanvas(W,H);
-    composeInto(cv.getContext('2d') as OffscreenCanvasRenderingContext2D,{doc:doc,W,H,maps:imgs,labels,osm:osmData,ui,engine:ui.engine});
+    composeInto(cv.getContext('2d') as OffscreenCanvasRenderingContext2D,{doc:doc,W,H,maps:imgs,labels,overflow,osm:osmData,ui,engine:ui.engine});
     for(const c of imgs) if(c){ c.width=c.height=0; }
     step(pdf?'Création du PDF…':'Encodage PNG…');
     const blob=await cv.convertToBlob({type,quality}); cv.width=cv.height=0;

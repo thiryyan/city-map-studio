@@ -23,6 +23,8 @@ export type WorkerJob = {
   maps: (ImageBitmap | null)[];
   /** Noms sur la carte lus dans les tuiles GPU (#187, lot 11), un jeu par lieu */
   labels?: (MapLabel[] | null | undefined)[];
+  /** Débord du cadre (#187, lot 12), moteur GPU : eau du cadre agrandi, une par lieu */
+  overflow?: (ImageBitmap | null)[];
   /** Données du moteur Fichier : envoyées une fois par jeu de données (id), ensuite seulement l'id */
   osm: {id: number; data?: OsmData} | null;
   sky?: {data: unknown; mw: unknown};
@@ -84,8 +86,8 @@ async function run(job: WorkerJob){
   const {fontWarn, osm} = await prepare(job, step);
   step('Composition de l\'affiche…');
   const cv = new OffscreenCanvas(job.W, job.H);
-  composeInto(context2d(cv), {doc: job.doc, W: job.W, H: job.H, maps: job.maps, labels: job.labels, osm, engine: job.engine});
-  for(const m of job.maps) m?.close();
+  composeInto(context2d(cv), {doc: job.doc, W: job.W, H: job.H, maps: job.maps, labels: job.labels, overflow: job.overflow, osm, engine: job.engine});
+  for(const m of [...job.maps, ...(job.overflow || [])]) m?.close();
   step(job.pdf ? 'Création du PDF…' : `Encodage PNG ${job.dpi} DPI…`);
   const blob0 = await cv.convertToBlob(job.pdf ? {type: 'image/jpeg', quality: 0.95} : {type: 'image/png'});
   const blob = job.pdf ? pdfFromJpeg(new Uint8Array(await blob0.arrayBuffer()), job.W, job.H, job.mm, job.title || 'Affiche') : await withDpi(blob0, job.dpi);

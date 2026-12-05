@@ -20,6 +20,7 @@ export function applyField(k: string, v: unknown, el?: HTMLInputElement): void {
   if (k === 'places.bearing') { drawUnder(); renderMap(true); changed(); return; }   // orientation (#187) : la carte interactive tourne aussi
   if (k === 'style.focusRadius') { if (doc.style.effects.quarter) redrawAll(true); else changed(); return; }
   if (k === 'places.numbered' || k === 'places.linkMarkers') { changed(); return; }
+  if (k.startsWith('style.overflow.')) { changed(); return; }   // débord du cadre (#187, lot 12) : couche du dessus seulement
   if (k.startsWith('style.mapLabels.')) { mlRefreshLabels(); ui.snap = null; renderMap(false); changed(); return; }   // noms sur la carte (#187, lot 11) : couche du dessus seulement
   if (k.startsWith('illustration.') || k.startsWith('style.typography.illusText.')) { emit('illus:input', k); return; }   // modes illustrés (src/ui/illustration.ts)
   if (k.startsWith('style.layers.') || k.startsWith('style.effects.') || k.startsWith('style.layerTone.') || k.startsWith('style.shadow.') || k.startsWith('style.halftone.') || k.startsWith('style.coast.') || k === 'style.layerOrder' || k === 'style.print') { ui.snap = null; redrawAll(true); }

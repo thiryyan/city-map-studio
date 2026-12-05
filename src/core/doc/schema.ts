@@ -115,6 +115,8 @@ const style = obj({
     shadows: bool(false), halftone: bool(false), watercolor: bool(false)}),
   /** Noms sur la carte (#187, lot 11) : quartiers et lieux, eau, rues ; taille (× la taille de base) */
   mapLabels: obj({quarters: bool(false), water: bool(false), streets: bool(false), size: num(1, 0.6, 2)}),
+  /** Débord du cadre (#187, lot 12) : l'eau continue sur le passe-partout (portée en % de la largeur du cadre) ; le repère dépasse du cadre */
+  overflow: obj({water: bool(false), reach: num(8, 3, 20), marker: bool(false)}),
   /** Tirage de la carte (#187, lot 10) : cyanotype, néon, linogravure, taille-douce */
   print: pick(E.PRINT_TONES, 'none'),
   /** Ombres portées des bâtiments (#187, lot 5) : direction de l'ombre (degrés, 0 = vers le nord, sens horaire) et longueur (× la hauteur) */

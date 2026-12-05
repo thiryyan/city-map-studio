@@ -81,3 +81,10 @@ export function toneRect(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderin
   if (tone === 'none' || w < 1 || h < 1) return;
   const img = ctx.getImageData(x, y, w, h); printTone(img, tone, colors); ctx.putImageData(img, x, y);
 }
+
+/** Une couleur passée par le tirage (encre des noms, eau du débord) : elle suit le fond retaillé */
+export function toneHex(h: string, tone: PrintTone, colors: {text: string; paper: string}): string {
+  if (tone === 'none') return h;
+  const d = new Uint8ClampedArray([...rgb(h), 255]);
+  printTone({width: 1, height: 1, data: d} as ImageData, tone, colors); return '#' + [d[0]!, d[1]!, d[2]!].map(v => v.toString(16).padStart(2, '0')).join('');
+}

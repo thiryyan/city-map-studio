@@ -129,6 +129,8 @@ const BASE: Setting[] = [
   r('look.trace.coast', 'look.trace', 'style.coast.width', 'Ligne de côte', ['rive', 'littoral', 'berge', 'contour'], MAP),
   t('look.labels.places', 'look.trace', 'style.mapLabels.quarters', 'Noms des quartiers sur la carte', ['nom', 'étiquette', 'quartier', 'toponyme', 'lieu-dit'], MAP),
   t('look.labels.water', 'look.trace', 'style.mapLabels.water', 'Noms de l’eau sur la carte', ['nom', 'rivière', 'fleuve', 'lac', 'étiquette'], MAP),
+  t('look.overflow.water', 'look.trace', 'style.overflow.water', 'L’eau déborde sur le passe-partout', ['débord', 'fleuve', 'marge', 'dépasser', 'sortir'], MAP),
+  t('look.overflow.marker', 'look.trace', 'style.overflow.marker', 'Le repère dépasse de la carte', ['débord', 'repère', 'dépasser', 'sortir'], MAP),
   t('look.labels.streets', 'look.trace', 'style.mapLabels.streets', 'Noms des rues sur la carte', ['nom', 'rue', 'avenue', 'étiquette', 'boulevard'], MAP),
   t('look.trace.bridges', 'look.trace', 'style.trace.bridges', 'Ponts soulignés', ['pont', 'viaduc', 'filet'], MAP),
   t('look.effects.hatch', 'look.effects', 'style.effects.hatch', 'Eau hachurée', ['rivière', 'gravure'], MAP),

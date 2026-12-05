@@ -20,6 +20,7 @@ import {drawMarkers} from './poster-marker.js';
 import {attributionText, drawHalo, drawOrnaments} from './poster-ornaments.js';
 import {drawHalftone} from './halftone.js';
 import {drawMapLabels} from './map-labels.js';
+import {drawOverflow, overflowOn} from './overflow.js';
 import {type TextFx} from '../core/ui-state.js';
 import {qrPainter} from './qr-hook.js';
 import {wavePainter} from './wave-hook.js';
@@ -75,6 +76,7 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
   if(pass!=='over'){ ctx.fillStyle=c.paper; ctx.fillRect(0,0,W,H); if(g.sky) drawSky(ctx,g.sky,U); }
   if(pass==='all' && mapFn) g.places.forEach((p,i)=>{ ctx.save(); clipMap(ctx,p.rect); ctx.fillStyle=c.land; ctx.fillRect(p.rect.x,p.rect.y,p.rect.w,p.rect.h); mapFn(ctx,p.rect,p.view,i); ctx.restore(); });
   if(pass==='under') return g;
+  if(overflowOn()) g.places.forEach((p,i)=>drawOverflow(ctx,p.rect,ui.overflow?.[i]));   // débord de l'eau (#187, lot 12) : sous les filets et les textes
 
   const L=layoutOf(g.lay), T=L.traits, hand=(g.land ? L.landscape : L.portrait).paint;   // traits et dessin du gabarit (src/content/layouts/)
   // Fondu
@@ -102,7 +104,7 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
   if(T.letters) drawLetters(ctx,g);
   g.places.forEach((p,i: number)=>{ ctx.save(); clipMap(ctx,p.rect); drawOrnaments(ctx,p.rect,p.view,U,i===0); ctx.restore(); });
   // Repères (et itinéraires) de chaque vue
-  for(const p of g.places){ ctx.save(); clipMap(ctx,p.rect); drawMarkers(ctx,p.rect,p.view,U,W,!!p.main); ctx.restore(); }
+  for(const p of g.places){ ctx.save(); if(!doc.style.overflow?.marker) clipMap(ctx,p.rect); drawMarkers(ctx,p.rect,p.view,U,W,!!p.main); ctx.restore(); }   // repère qui déborde (#187, lot 12) : sans découpe
 
   // Filets & textes : style des textes (#74) ; blocs sortis du gabarit (#75) retirés de celui-ci, dessinés à la fin
   const mv=mapMoved();

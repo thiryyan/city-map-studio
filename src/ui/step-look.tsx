@@ -197,6 +197,10 @@ function TraceHierarchy() {
       <Slider id="slider-map-labels" dataK="style.mapLabels.size" label="Taille des noms" min={0.6} max={2} step={0.05} value={parts.style.value.mapLabels.size} format={v => '× ' + v.toFixed(2)} onInput={v => applyField('style.mapLabels.size', v)} />
       <p class="hint">Dans la police de l'affiche. Un nom qui en chevauche un autre, ou le repère, n'est pas écrit.</p>
     </>}
+    <h3 id="h-overflow">Débord</h3>
+    {flag('style.overflow.water', "L'eau déborde sur le passe-partout", !!parts.style.value.overflow.water)}
+    {parts.style.value.overflow.water && <Slider id="slider-overflow" dataK="style.overflow.reach" label="Portée du débord" min={3} max={20} step={1} value={parts.style.value.overflow.reach} format={v => v + ' %'} onInput={v => applyField('style.overflow.reach', v)} />}
+    {flag('style.overflow.marker', 'Le repère dépasse de la carte', !!parts.style.value.overflow.marker)}
   </>;
 }
 type Density = typeof DENSITIES[number]; type Cap = typeof LINE_CAPS[number]; type Tunnels = typeof TUNNEL_STYLES[number]; type HtFrom = typeof HALFTONE_FROM[number];

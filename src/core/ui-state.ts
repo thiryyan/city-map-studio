@@ -17,6 +17,8 @@ export interface UiState {
   engine: Engine;
   /** Noms sur la carte (#187, lot 11), un jeu par lieu : données du fichier ou des tuiles GPU */
   mapLabels: (import('../render/map-labels.js').MapLabel[] | null | undefined)[];
+  /** Débord du cadre (#187, lot 12) : eau du cadre agrandi, une par lieu (opaque sur transparent) */
+  overflow?: (CanvasImageSource | null | undefined)[];
   /** Choix de la Modification : 'map' | 'mark' | 'illus' | 'text' */
   intent: string;
   clean: boolean; comparing: boolean; placing: boolean; placeIdx: number; framing: boolean; thumb: boolean; glLost: boolean; safeOn: boolean;
