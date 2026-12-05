@@ -82,4 +82,7 @@ export const LAYER_ORDER_LABELS: Record<string, string> = {parks: 'Parcs et natu
 /** Tirages (#187, lot 10) : la carte entière virée ou retaillée après le dessin (src/render/print-tone.ts) */
 export const PRINT_TONES = ['none', 'cyanotype', 'neon', 'lino', 'intaglio'] as const;
 export const PRINT_TONE_LABELS: Record<string, string> = {none: 'Aucun', cyanotype: 'Cyanotype', neon: 'Néon', lino: 'Linogravure', intaglio: 'Taille-douce'};
+/** Roses des vents (#187, lot 15) : « Marine » est la rose d'origine */
+export const COMPASS_STYLES = ['marine', 'old', 'minimal', 'star'] as const;
+export const COMPASS_STYLE_LABELS: Record<string, string> = {marine: 'Marine', old: 'Ancienne', minimal: 'Minimale', star: 'Étoile'};
 export const TREATMENT_NAMES: Record<string, string> = {solid: 'Aplat', hatch: 'Hachures', dots: 'Pointillés', outline: 'Contour'};

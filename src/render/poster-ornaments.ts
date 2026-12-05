@@ -4,6 +4,7 @@ import {doc, ui} from '../core/scene.js';
 import {Ctx, MapView} from './poster-types.js';
 import {hexA, paint} from './poster-paint.js';
 import {drawText} from './poster-text.js';
+import {compassMin, compassOld, compassStar, drawLegend, drawNeatline, drawOldCartouche} from './ornaments-more.js';
 
 // ---------- Autour du repère ----------
 /** Halo du souvenir : la ville se dissout dans le papier en s'éloignant du lieu */
@@ -22,13 +23,16 @@ export const metersPerPx=(view: View,w: number)=>40075016.686*Math.cos(view.cent
 /** Plaque de papier semi-opaque sous un ornement (lisible sur la carte) */
 function plate(ctx: Ctx,x: number,y: number,w: number,h: number){ ctx.save(); ctx.fillStyle=hexA(doc.style.colors.paper)(0.86); ctx.fillRect(x,y,w,h); ctx.restore(); }
 export function drawOrnaments(ctx: Ctx, r: Rect, view: MapView, U: number, first: boolean){
-  const o=doc.style.ornaments||{}, c=doc.style.colors, ink=paint(c.text); if(!o.scale && !o.compass && !o.grid) return;
-  const sh=r.shape, cx=r.x+r.w/2;
-  if(o.grid) drawGraticule(ctx,r,view,U,!sh);
+  const o=doc.style.ornaments||{}, c=doc.style.colors, ink=paint(c.text); if(!o.scale && !o.compass && !o.grid && !o.neatline && !o.cartouche && !o.legend) return;
+  const sh=r.shape, cx=r.x+r.w/2, neat=!!o.neatline && !sh && !view.bearing && !view.pitch;
+  if(o.grid) drawGraticule(ctx,r,view,U,!sh && !neat);   // bordure graduée : les valeurs sont dans la bordure
+  if(neat) drawNeatline(ctx,r,view,U);
+  if(o.legend && first) drawLegend(ctx,r,U);   // #187, lot 15
+  if(o.cartouche && first) drawOldCartouche(ctx,r,view,U);
   if(o.scale){
     const mpp=metersPerPx(view,r.w), want=r.w*(sh?0.26:0.2)*mpp, len=NICE_M.reduce((a,b)=>Math.abs(b-want)<Math.abs(a-want)?b:a), px=len/mpp, h=0.0055*U;
-    const x0 = sh==='circle' ? cx-px/2 : sh==='heart' ? cx-px/2 : r.x+0.04*U;
-    const y0 = sh==='circle' ? r.y+r.h*0.85 : sh==='heart' ? r.y+r.h*0.6 : r.y+r.h-0.042*U;
+    const x0 = sh==='circle' ? cx-px/2 : sh==='heart' ? cx-px/2 : r.x+0.04*U+(neat?0.01*U:0);
+    const y0 = sh==='circle' ? r.y+r.h*0.85 : sh==='heart' ? r.y+r.h*0.6 : r.y+r.h-0.042*U-(neat?0.008*U:0);
     plate(ctx,x0-0.016*U,y0-0.03*U,px+0.032*U,0.046*U);
     ctx.save(); ctx.strokeStyle=ink; ctx.lineWidth=0.001*U;
     for(let i=0;i<4;i++){ ctx.fillStyle=i%2?c.paper:ink; ctx.fillRect(x0+i*px/4,y0,px/4,h); } ctx.strokeRect(x0,y0,px,h); ctx.restore();
@@ -38,14 +42,19 @@ export function drawOrnaments(ctx: Ctx, r: Rect, view: MapView, U: number, first
   }
   if(o.compass && first){
     const R=0.034*U, x = sh==='circle' ? cx : sh==='heart' ? r.x+r.w*0.74 : sh==='arch' ? cx : r.x+r.w-0.065*U,
-          y = sh==='circle' ? r.y+r.h*0.15 : sh==='heart' ? r.y+r.h*0.27 : sh==='arch' ? r.y+r.w*0.16 : r.y+0.075*U;
+          y = sh==='circle' ? r.y+r.h*0.15 : sh==='heart' ? r.y+r.h*0.27 : sh==='arch' ? r.y+r.w*0.16 : r.y+0.075*U+(neat?0.02*U:0);
     drawCompass(ctx,x,y,R,U,view.bearing||0);
   }
 }
 /** Rose des vents à huit pointes, nord marqué */
 function drawCompass(ctx: Ctx,x: number,y: number,R: number,U: number,bearing=0){
-  const c=doc.style.colors, ink=paint(c.text);
+  const c=doc.style.colors, ink=paint(c.text), st=doc.style.ornaments?.compassStyle||'marine';
   ctx.save(); if(bearing){ ctx.translate(x,y); ctx.rotate(-bearing*D2R); ctx.translate(-x,-y); }   // carte tournée (#187) : la rose montre le vrai nord
+  if(st!=='marine'){   // autres roses (#187, lot 15) ; « Ancienne » : la fleur de lys marque le nord, sans lettre
+    (st==='old' ? compassOld : st==='minimal' ? compassMin : compassStar)(ctx,x,y,R,U); ctx.restore();
+    if(st!=='old'){ const k=st==='minimal'?1.02:1.42, sb=Math.sin(bearing*D2R), cb=Math.cos(bearing*D2R); drawText(ctx,'N',x-R*k*sb,y-R*k*cb+0.0045*U,{size:0.013*U,align:'center',color:c.text}); }
+    return;
+  }
   ctx.fillStyle=hexA(c.paper)(0.86); ctx.beginPath(); ctx.arc(x,y,R*1.42,0,7); ctx.fill();
   ctx.strokeStyle=ink; ctx.lineWidth=0.0008*U; ctx.lineJoin='round';
   ctx.beginPath(); ctx.arc(x,y,R*0.62,0,7); ctx.stroke(); ctx.beginPath(); ctx.arc(x,y,R*1.12,0,7); ctx.stroke();

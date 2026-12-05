@@ -919,6 +919,18 @@ Les repères, textes et ornements restent à leurs couleurs.
 **Ornements** : **Échelle graphique**, **Rose des vents**, **Graduations** (latitude et longitude au bord de la
 carte).
 
+* **Style de la rose des vents** (avec la rose) : **Marine** (la rose d'origine), **Ancienne** (trente-deux aires,
+  fleur de lys au nord), **Minimale** (une flèche dans un cercle), **Étoile** (quatre branches effilées).
+* **Bordure graduée** : le bord de la carte en cases noires et blanches, une case par fraction de minute d'arc, avec les
+  valeurs aux pas ronds, comme sur les cartes anciennes. Sur une carte rectangulaire, ni tournée ni en perspective ;
+  avec les graduations, leurs valeurs passent dans la bordure.
+* **Cartouche ancien** : le titre et les coordonnées du repère dans un cadre à coins rentrants et enroulements, en
+  bas à droite (centré en bas d'une carte ronde ; pas sur un cœur).
+* **Légende des calques affichés** : eau, rues et chaque calque visible, avec sa couleur (aplat ou trait), en haut à
+  gauche. Elle suit les calques que vous affichez ou masquez.
+
+L'échelle reste en bas à gauche et la rose en haut à droite : chaque ornement a son coin.
+
 **Calques** : un bloc par calque — **Eau**, **Parcs et espaces verts**, **Bâtiments**, **Voies ferrées**. Rues et
 eau sont toujours tracées ; les trois autres s'affichent ou se masquent, et un calque masqué replie ses réglages.
 

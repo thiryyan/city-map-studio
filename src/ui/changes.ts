@@ -2,7 +2,7 @@
 import {$, toast} from '../core/dom.js';
 import {DUOS, FORMATS, MARKERS, TEXTURES, THEMES} from '../content/config.js';
 import {shadowDirText} from '../render/shadows.js';
-import {PRINT_TONE_LABELS, LAYER_ORDER_LABELS, DENSITY_LABELS, LINE_CAP_LABELS, TUNNEL_LABELS} from '../content/enums.js';
+import {COMPASS_STYLE_LABELS, PRINT_TONE_LABELS, LAYER_ORDER_LABELS, DENSITY_LABELS, LINE_CAP_LABELS, TUNNEL_LABELS} from '../content/enums.js';
 import {DEFAULT_DOC} from '../core/doc/schema.js';
 import {applySnap, hist, recordHistory, trimHistory} from '../core/doc/history.js';
 import {app, applySheet, isSheet, setFraming, setSheet, sheetHeights, stageMode, TWO_COL} from './sheet.js';
@@ -120,7 +120,7 @@ const changesPanel = (() => {
       s.style.effects.halftone && JSON.stringify(s.style.halftone)!==JSON.stringify(D.style.halftone) && `trame ${s.style.halftone.from==='marker' ? 'autour du repère' : 'depuis les bords'}, points × ${s.style.halftone.size.toFixed(2)}, étendue ${pct(s.style.halftone.reach)}`,
       s.style.print!==D.style.print && 'tirage '+PRINT_TONE_LABELS[s.style.print]!.toLowerCase()],
       reset:o=>{ for(const k of FX) o.style.effects[k]=D.style.effects[k]; o.style.focusRadius=D.style.focusRadius; o.style.shadow={...D.style.shadow}; o.style.halftone={...D.style.halftone}; o.style.print=D.style.print; }},
-    {id:'orn', tab:'look', at:'h-orn', on:onMap, sec:['more-look','fold-more-fx'], name:'Ornements', items:s=>keysOf(D.style.ornaments).map(k=>s.style.ornaments[k]!==D.style.ornaments[k] && lab('style.ornaments.'+k)),
+    {id:'orn', tab:'look', at:'h-orn', on:onMap, sec:['more-look','fold-more-fx'], name:'Ornements', items:s=>keysOf(D.style.ornaments).map(k=>s.style.ornaments[k]!==D.style.ornaments[k] && (k==='compassStyle' ? 'rose '+COMPASS_STYLE_LABELS[s.style.ornaments.compassStyle]!.toLowerCase() : lab('style.ornaments.'+k))),
       reset:o=>copy(o.style,['ornaments'],D.style)},
     {id:'sky', tab:'place', at:'h-sky', on:s=>onMap(s) && needsSky(s.style.layout), sec:['fold-sky'], name:'Ciel du jour J', items:s=>[
       !!s.places.sky.when && 'ciel du '+fmtWhen(s.places.sky.when), s.places.sky.tz!=='auto' && 'fuseau choisi',

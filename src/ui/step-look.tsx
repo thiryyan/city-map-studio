@@ -11,7 +11,7 @@ import {parts, revision} from '../core/doc/store.js';
 import {conflicts, type ConflictFix} from '../core/conflicts.js';
 import {Slider} from './components/slider.js';
 import {Segmented} from './components/segmented.js';
-import {PRINT_TONES, PRINT_TONE_LABELS, LAYER_ORDER, LAYER_ORDER_LABELS, DENSITIES, DENSITY_LABELS, HALFTONE_FROM, HALFTONE_FROM_LABELS, LINE_CAPS, LINE_CAP_LABELS, TUNNEL_LABELS, TUNNEL_STYLES} from '../content/enums.js';
+import {COMPASS_STYLES, COMPASS_STYLE_LABELS, PRINT_TONES, PRINT_TONE_LABELS, LAYER_ORDER, LAYER_ORDER_LABELS, DENSITIES, DENSITY_LABELS, HALFTONE_FROM, HALFTONE_FROM_LABELS, LINE_CAPS, LINE_CAP_LABELS, TUNNEL_LABELS, TUNNEL_STYLES} from '../content/enums.js';
 import {DENSITY_HIDES} from '../render/trace.js';
 import {shadowDirText} from '../render/shadows.js';
 import {TREATMENTS, TREATMENT_LABELS, treatmentOf, treatmentPatch, type Layer, type PaintedLayer, type Treatment} from '../render/layer-paint.js';
@@ -99,6 +99,7 @@ function MapLook() {
 /** Un calque (#187, lot 3) : affichage, traitement (aplat, motif, contour), intensité et couleur. Les traitements écrivent les effets
  *  (src/render/layer-paint.ts) : les cases de la section Effets restent le même réglage. */
 type PrintTone = (typeof PRINT_TONES)[number];
+type CompassStyle = (typeof COMPASS_STYLES)[number];
 const PRINT_HINTS: Record<string, string> = {
   cyanotype: 'Fond bleu de Prusse, traits réservés en clair, comme un tirage au soleil. Les couleurs du thème ne comptent plus sur la carte.',
   neon: 'Fond de nuit, traits en tubes lumineux : grands axes roses, petites rues bleu glacier, avec leur lueur.',
@@ -260,7 +261,13 @@ function MoreLook() {
     <h3 id="h-orn">Ornements</h3>
     {flag('style.ornaments.scale', 'Échelle graphique', !!on.scale)}
     {flag('style.ornaments.compass', 'Rose des vents', !!on.compass)}
+    {on.compass && <Segmented id="compass-style" label="Style de la rose des vents" value={on.compassStyle as CompassStyle} onChange={v => applyField('style.ornaments.compassStyle', v)}
+      options={COMPASS_STYLES.map(k => ({value: k, label: COMPASS_STYLE_LABELS[k]!}))} />}
     {flag('style.ornaments.grid', 'Graduations (latitude et longitude)', !!on.grid)}
+    {flag('style.ornaments.neatline', 'Bordure graduée (minutes de latitude et longitude)', !!on.neatline)}
+    {flag('style.ornaments.cartouche', 'Cartouche ancien (titre et coordonnées)', !!on.cartouche)}
+    {flag('style.ornaments.legend', 'Légende des calques affichés', !!on.legend)}
+    {(on.neatline || on.cartouche) && <p class="hint" id="orn-hint">Bordure graduée : carte rectangulaire, ni tournée ni en perspective. Cartouche : pas sur un cœur.</p>}
       </Fold>
       <Fold id="fold-more-layers" headId="h-layers" title="Calques" current="eau, parcs, bâtiments, rail, métro, nature, ferries, ordre">
     <LayerRow layer="water" title="Eau" color="water" />

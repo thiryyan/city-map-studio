@@ -87,7 +87,7 @@ export function ambiancePatch(doc: PosterDoc, k: string): StylePatch | null {
   };
   patch.markerStyle = p.markerStyle;
   patch.effects = {...Object.fromEntries(Object.keys(s.effects).map(e => [e, false])), ...(p.fx || {})} as Style['effects'];
-  patch.ornaments = {scale: false, compass: false, grid: false, ...(p.orn || {})};
+  patch.ornaments = {...s.ornaments, scale: false, compass: false, grid: false, neatline: false, cartouche: false, legend: false, ...(p.orn || {})};
   if (doc.kind === 'map') patch.layout = p.layout;
   if (p.folds != null) patch.folds = p.folds;
   return patch;
@@ -148,7 +148,7 @@ export function generateVariants(doc: PosterDoc, seed = 0): Variant[] {
       } else if (ax === 'finish') {
         const r = rnd();
         if (r < 0.5) { effects = {...effects, foil: !effects.foil}; patch.effects = effects; parts.push(effects.foil ? 'dorure' : 'sans dorure'); }
-        else if (!illus) { ornaments = {scale: rnd() < 0.5, compass: rnd() < 0.5, grid: rnd() < 0.3}; patch.ornaments = ornaments; parts.push('ornements'); }
+        else if (!illus) { ornaments = {...ornaments, scale: rnd() < 0.5, compass: rnd() < 0.5, grid: rnd() < 0.3}; patch.ornaments = ornaments; parts.push('ornements'); }
       }
     }
     if (patch.effects) patch.effects = {...patch.effects};

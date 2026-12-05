@@ -235,7 +235,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 
 <!-- registre:début (npm run registre) -->
 
-231 entrées, dont 89 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
+234 entrées, dont 89 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
 
 #### L’histoire (31)
 
@@ -316,7 +316,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Repère Ancre | Le lieu › Style du repère | option | `#marks [data-v="anchor"]` | kind:map\|map-illustration | `place.marker.style.anchor` |
 | Repère Petits pieds | Le lieu › Style du repère | option | `#marks [data-v="feet"]` | kind:map\|map-illustration | `place.marker.style.feet` |
 
-#### L’allure (145)
+#### L’allure (148)
 
 | Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -355,6 +355,9 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Échelle graphique | L’allure › Plus de réglages › Ornements | case | `style.ornaments.scale` | kind:map\|map-illustration | `look.ornaments.scale` |
 | Rose des vents | L’allure › Plus de réglages › Ornements | case | `style.ornaments.compass` | kind:map\|map-illustration | `look.ornaments.compass` |
 | Graduations (latitude et longitude) | L’allure › Plus de réglages › Ornements | case | `style.ornaments.grid` | kind:map\|map-illustration | `look.ornaments.grid` |
+| Bordure graduée (minutes de latitude et longitude) | L’allure › Plus de réglages › Ornements | case | `style.ornaments.neatline` | kind:map\|map-illustration | `look.ornaments.neatline` |
+| Cartouche ancien (titre et coordonnées) | L’allure › Plus de réglages › Ornements | case | `style.ornaments.cartouche` | kind:map\|map-illustration | `look.ornaments.cartouche` |
+| Légende des calques affichés | L’allure › Plus de réglages › Ornements | case | `style.ornaments.legend` | kind:map\|map-illustration | `look.ornaments.legend` |
 | Ombres portées des bâtiments | L’allure › Plus de réglages › Effets | case | `style.effects.shadows` | kind:map\|map-illustration | `look.effects.shadows` |
 | Aquarelle | L’allure › Plus de réglages › Effets | case | `style.effects.watercolor` | kind:map\|map-illustration | `look.effects.watercolor` |
 | Trame en demi-teinte | L’allure › Plus de réglages › Effets | case | `style.effects.halftone` | kind:map\|map-illustration | `look.effects.halftone` |

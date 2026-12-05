@@ -127,7 +127,8 @@ const style = obj({
   layerTone: obj({water: num(1, 0.15, 1), parks: num(1, 0.15, 1), buildings: num(1, 0.15, 1), rail: num(1, 0.15, 1),
     transit: num(1, 0.15, 1), nature: num(1, 0.15, 1), ferry: num(1, 0.15, 1)}),
   focusRadius: num(30, 10, 60),
-  ornaments: obj({scale: bool(false), compass: bool(false), grid: bool(false)}),
+  ornaments: obj({scale: bool(false), compass: bool(false), grid: bool(false), compassStyle: pick(E.COMPASS_STYLES, 'marine'),   // #187, lot 15 : style de la rose,
+    neatline: bool(false), cartouche: bool(false), legend: bool(false)}),   // bordure graduée, cartouche ancien, légende des calques
   markerStyle: pick(keys(MARKERS), 'heart'), markerFill: bool(true), markerSize: num(100, 10, 300), markerOpacity: num(1, 0.2, 1),
   /** Déplacement de la frise du gabarit Frise (#167), en part de la largeur et de la hauteur de l'affiche ; (0, 0) : place du gabarit */
   friezeShift: obj({x: num(0, -0.5, 0.5), y: num(0, -0.5, 0.5)}),

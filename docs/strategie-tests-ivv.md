@@ -75,6 +75,7 @@ Fonctions pures de `content`, `core`, `render` et `features`. `vitest.config.ts`
 | `map-labels.test.ts` | 4 | Noms sur la carte (#187) : coupés par défaut ; noms OSM (genres, rangs, nom français) et des tuiles (couches, doublons) sous une forme commune ; chevauchement de boîtes tournées |
 | `overflow.test.ts` | 3 | Débord du cadre (#187) : coupé par défaut ; cadre agrandi en px entiers qui contient le cadre ; vue à la même échelle |
 | `tilt.test.ts` | 8 | Perspective (#187) : à plat par défaut, bornée ; tilt et untilt inverses ; caméra de MapLibre (centre fixe, haut qui s'éloigne, cos p au centre, bord haut exact) ; project et unproject inverses avec orientation ; emprise à plat ; vue à plat du canevas agrandi |
+| `ornaments.test.ts` | 4 | Ornements (#187) : coupés par défaut, rose d'origine ; légende selon les calques affichés ; position du cartouche (pas sur un cœur) ; bordure graduée refusée sur forme, carte tournée ou en perspective |
 | `catalog.test.ts` | 45 | Thèmes, ambiances, formats : chaque entrée valide |
 | `illus.test.ts`, `route.test.ts`, `wiki.test.ts` | 20 | Prompts, qualité d'impression, GPX, pistes Wikipédia |
 | `qr.test.ts` | 19 | Code QR : contenu, schéma, emplacements, couleurs, lisibilité, matrice 13 gabarits × 2 orientations × 2 formats × légende |
@@ -120,6 +121,7 @@ Les nombres sont ceux des tests **exécutés** (`test.each` déroulé) ; l'oracl
 | `map-labels.test.ts` | Noms sur la carte (#187), ville de test nommée (`tests/fixtures/named-osm.ts`) : noms dans la carte seulement, rues et taille en ajoutent, réglage coupé sans effet, repère dégagé ; moteur GPU : noms reçus, même tracé ; néon : détourage au fond de nuit ; lecture par une carte hors écran sur tuiles figées |
 | `overflow.test.ts` | Débord du cadre (#187) : moteur Fichier, eau au-delà du cadre, rien au-delà de la portée, intérieur inchangé ; moteur GPU : masque reçu, même tracé, rien hors de l'eau ; repère au bord : entier avec le réglage ; distance à la forme (cercle) ; médaillon : l'eau sort du cercle, rien dans les coins du carré hors de portée, intérieur inchangé |
 | `tilt.test.ts` | Perspective (#187) : 0° identique au pixel près ; ligne du centre inchangée, haut changé (moteur Fichier et export GPU) ; projection égale à `map.project` de MapLibre à 0,5 px près (30°, 45° tournée) |
+| `ornaments.test.ts` | Ornements (#187) : bordure, cartouche et légende changent la carte et rien hors du cadre ; quatre roses différentes ; bordure sans effet sur carte tournée, cartouche sans effet sur un cœur |
 | `journal.test.ts`, `components.test.ts`, `dialogs.test.ts`, `dom.test.ts`, `slider-guard.test.ts` | Journal (positions attendues et élément le plus haut sur trois gabarits), composants Preact (« Plus de réglages », `Segmented`, `Toggle`, `Slider`, `ChoiceGrid`, `ColorField`), fenêtres modales (focus, Échap), socle DOM, garde des curseurs |
 
 **Pourquoi une tolérance pour le GPU seulement** : le rendu WebGL logiciel (SwiftShader) lisse les bords des traits et des motifs ; les références GPU sont pourtant produites et rejouées dans la **même image de la CI** (même Chromium, même rendu) : l'écart attendu est nul, la tolérance n'est qu'une marge de sécurité. Elle est volontairement étroite : le test de sensibilité refuse toute valeur qui ne laisserait pas chaque effet la dépasser d'au moins deux fois. Les 75 références du moteur Fichier restent **sans tolérance**.
@@ -185,6 +187,7 @@ Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles 
 | 51 Débord du cadre | Eau qui déborde change l'aperçu, portée affichée avec l'option, repère qui dépasse, relecture, annulation (#187) |
 | 52 Perspective | À plat par défaut, le curseur incline la carte et change l'aperçu, note en perspective, relecture, annulation (#187) |
 | 53 Loupe : contraste | Loupe de « Voir l'affiche seule » dans les quatre thèmes : commandes, badge et consigne à 4,5:1 au moins (fond composé sur blanc) ; régression des thèmes Clair et Papier (texte sombre sur verre sombre) |
+| 54 Ornements | Style de la rose avec la rose seulement, chaque ornement change l'aperçu, note, relecture, annulation (#187) |
 | transverse-csp | Aucune violation de la CSP sur un parcours complet |
 
 Réglages Playwright (`playwright.config.ts`) : `forbidOnly` en CI, **1 relance** en CI (un test qui ne passe qu'à la relance est traité comme instable, § 8.4), 2 workers, traces désactivées, capture d'écran en cas d'échec.
