@@ -99,12 +99,19 @@ Tant que vous n'avez pas donné votre accord, la recherche, le diagnostic et l'e
 reposent la question au lieu de contacter le service. Si vous acceptez, l'action demandée s'exécute aussitôt. Le
 choix se modifie à tout moment dans **Préférences** (« Retirer l'accord » recharge la page).
 
-### 2.3. « Essayer une ambiance »
+### 2.3. « Par où commencer ? »
 
-Juste après, une bande de vignettes s'affiche en tête des réglages, sous l'affiche, sans rien masquer. Chaque
-vignette applique une ambiance complète : thème, polices, gabarit, repère et papier. Vous pouvez en essayer
-plusieurs, puis fermer la bande avec ✕. Elle ne revient plus ensuite, mais les ambiances restent à l'étape
-L'allure (§ 7.1). Elle n'apparaît pas si une affiche est déjà enregistrée, ni à l'ouverture d'un lien partagé.
+Juste après, un encadré s'affiche en tête des réglages, sous l'affiche, sans rien masquer. Il propose deux chemins :
+
+* **Créer en cinq gestes (Express)** : le parcours guidé du § 2.5 ;
+* **Atelier complet** : les quatre étapes, du texte à l'objet.
+
+Il rappelle aussi la **recherche de réglages** (la loupe, ou Ctrl / ⌘ + K, § 3.5), et propose de **partir d'une
+ambiance** : chaque vignette applique une ambiance complète (thème, polices, gabarit, repère et papier) ; vous pouvez en
+essayer plusieurs. Fermé avec ✕ ou dès qu'un chemin est choisi, l'encadré ne revient plus ; Express reste proposé à
+l'étape L'histoire, les ambiances à l'étape L'allure (§ 7.1). Il n'apparaît pas si une affiche est déjà enregistrée, ni à
+l'ouverture d'un lien partagé. Si la loupe n'a jamais servi, un message bref la rappelle une seule fois, après un moment
+d'inactivité.
 
 ### 2.4. Installer l'application
 
@@ -122,11 +129,6 @@ retard sur la page, les deux sont affichées.
 Le bouton **Créer en cinq gestes** (proposition du premier lancement, haut de l'étape **L'histoire**) ouvre un parcours plein écran : **1.** l'histoire (une occasion ; **Passer** pour la laisser de côté), **2.** le lieu (recherche ou « Ma position actuelle » ; le titre prend le nom de la ville), **3.** le titre et la date, **4.** la grille de Variantes (un toucher adopte), **5.** le format (10 × 15 cm ou A4, PNG) et l'export. **Plus tard** (ou Échap), à chaque écran, ferme le parcours : ce qui a été fait reste sur l'affiche et vous retrouvez les quatre étapes.
 
 ---
-
-> **Interface allégée (#182).** « Inspirez-moi » réunit Variantes, Recettes et « Décrire en mots » en un seul groupe à trois onglets ; « Plus de réglages » est rangé en groupes nommés
-> (Couleurs, Papier, Effets, Calques, Textes), chacun replié à part ; les retours d'état n'ont plus que deux canaux (message bref, bandeau persistant) ; Annuler et Rétablir forment un
-> bloc, et **Comparer** s'obtient en **maintenant le doigt sur l'affiche** (le bouton reste sur ordinateur). Au premier lancement, choisissez **Créer en cinq gestes (Express)** ou
-> **Atelier complet** ; la recherche de réglages (Ctrl / ⌘ + K) est rappelée après un moment d'inactivité.
 
 ## 3. L'écran de travail
 
@@ -151,13 +153,18 @@ Le parcours tient en **quatre étapes**, qui racontent l'affiche au lieu de list
 
 « **Plus de réglages** » (étapes L'histoire, L'allure et L'objet) est replié par défaut ; son état est mémorisé sur l'appareil, et il s'ouvre tout seul quand un
 réglage qu'il contient s'écarte des valeurs par défaut. Rien n'a disparu : chaque commande de l'ancienne interface se
-retrouve à l'étape indiquée ci-dessus (la liste complète est dans `docs/inventaire-interface.md`).
+retrouve à l'étape indiquée ci-dessus (la liste complète est dans `docs/inventaire-interface.md`). À l'étape L'allure, « Plus de
+réglages » est rangé en **groupes nommés** — **Couleurs**, **Papier**, **Effets**, **Calques**, **Textes** —, chacun replié à part.
+
+**Inspirez-moi** (étape L'allure) réunit en une section à trois onglets les trois façons de se laisser guider :
+**Variantes** (§ 7.0), **Mes recettes** (§ 7.0.2) et **Décrire en mots** (§ 7.0.1). Le dernier onglet ouvert est retrouvé
+à la visite suivante.
 
 **Sections repliables.** Comme « Thème », six sections se déplient d'un toucher sur leur titre, repliées par défaut, avec votre choix actuel rappelé sur la ligne : **Style du repère** (étape Le lieu), **Gabarit** et **Typographie** (étape L'allure), **Rendu**, **Relecture** et **Mes affiches** (étape L'objet). Leur état est mémorisé sur l'appareil, et une section se rouvre d'elle-même quand vous touchez l'élément correspondant sur l'affiche ou « Voir » dans la relecture.
 
 Le menu **« À propos et dépannage »** (lien au bas du panneau) regroupe ce qui est technique : diagnostic de la connexion, mesures de performance, version et crédits.
-Les réglages de l'appareil (moteur cartographique, import d'un fichier de données, accord aux services, taille du texte de
-l'interface) sont dans **Préférences**, juste à côté, au bas du panneau.
+Les réglages de l'appareil (moteur cartographique, import d'un fichier de données, accord aux services, apparence et taille
+du texte de l'interface) sont dans **Préférences**, juste à côté, au bas du panneau (§ 4.6).
 
 **Toucher l'affiche pour la modifier** : en mode **Modifier**, un toucher court sur un élément (titre, repère, carte,
 illustration, plaque, ornements, ciel) ouvre l'étape et la section qui le règlent, avec le focus sur le champ concerné et
@@ -188,7 +195,7 @@ téléphone comme sur ordinateur. Un geste de défilement ou un clic ne la déra
 Pour la modifier, touchez **Modifier** (crayon) dans la barre d'actions, ou touchez directement l'affiche. Le bouton devient **Terminer** : touchez-le
 pour revenir en lecture. Sur téléphone, le panneau se réduit pendant la modification et la barre des étapes disparaît (seule reste la barre d'actions) pour laisser l'affiche plus grande ; il en va de même quand vous placez le repère sur la carte. La barre des étapes revient en quittant le mode, le focus sur l'étape affichée. Sur ordinateur, rien ne change.
 
-**Choisir en touchant.** Il n'y a plus de sélecteur « Que déplacer ? » : pendant la modification, **toucher un élément le choisit**, et l'indication
+**Choisir en touchant.** Il n'y a pas de sélecteur : pendant la modification, **toucher un élément le choisit**, et l'indication
 brève en haut de l'écran le nomme (« Code QR · Glissez le code pour le déplacer »). Un seul élément reçoit les gestes à la fois ; le reste de l'affiche ne bouge pas.
 Toucher à vide revient à la carte (ou à l'image).
 
@@ -234,16 +241,21 @@ Toujours visible en bas du panneau, même réduit, elle regroupe :
 
 | Bouton | Action |
 | :--- | :--- |
-| Crayon, **Modifier** / **Terminer** | Ouvre ou ferme la modification de l'affiche (§ 3.3). Pendant la modification, Comparer et Suivant laissent la place au sélecteur. |
+| Crayon, **Modifier** / **Terminer** | Ouvre ou ferme la modification de l'affiche (§ 3.3). Pendant la modification, Comparer et Suivant sont masqués. |
 | Œil, **Aperçu** | Affiche seule : masque tout ce qui recouvre l'affiche et le panneau des réglages, et passe en plein écran quand le navigateur le permet. Un toucher, Échap ou le bouton retour du téléphone ramène aux réglages, sans déplacer la carte ni poser de repère. **Loupe** : pincer, double toucher (ou double clic) et molette agrandissent l'affiche jusqu'à × 4 ; un doigt la parcourt ; au clavier, + et − zooment, 0 ajuste à l'écran et les flèches déplacent. Agrandie, l'affiche est recalculée nette (« Mise au net… ») ; un toucher ne quitte plus l'aperçu : **Ajuster à l'écran** ou **Revenir aux réglages**. |
-| **Annuler / Rétablir** | Historique des modifications (§ 11.1). |
-| **Comparer** | Apparaît après un changement de thème, d'ambiance, d'effet… : maintenez-le pour revoir l'affiche d'avant (§ 11.2). |
+| **Annuler / Rétablir** | Historique des modifications (§ 11.1), groupés côte à côte. |
+| **Comparer** | Après un changement de thème, d'ambiance, d'effet… : sur ordinateur, le bouton apparaît, maintenez-le ; sur écran tactile, **maintenez le doigt sur l'affiche**. L'affiche d'avant s'affiche tant que vous maintenez (§ 11.2). |
 | **Suivant : …** / **Exporter** | Passe à l'étape suivante ; à l'étape L'objet, lance l'export. |
 
 Sur un écran étroit, les boutons n'affichent que leur icône ; leur nom apparaît au survol.
 
-Le **voyant d'état**, en haut à gauche de l'aperçu, est une simple pastille verte quand tout est prêt (le moteur
-actif s'affiche au survol) ; il s'écrit pendant un chargement, une attente ou une erreur.
+**Deux sortes de messages.** Une information passagère (« Copié », l'élément choisi en modification, un réglage
+appliqué) s'affiche en **message bref**, qui s'efface seul après quelques secondes. Ce qui demande une attente ou une
+action (hors ligne, carte indisponible, nouvelle version à installer) s'affiche dans un **bandeau** en haut de l'écran,
+qui reste tant que la situation dure ; il n'y en a jamais qu'un à la fois.
+
+**Apparence de l'interface**, dans **Préférences** : **Sombre** (d'origine), **Clair**, **Papier** ou **Minuit**. Le
+choix s'applique tout de suite, il est gardé sur l'appareil et ne change rien à l'affiche, à l'aperçu ni à l'export.
 
 **A− / A+**, dans **Préférences**, règle la taille de l'interface de 87,5 à 137,5 %. Le réglage est propre à
 l'appareil : il n'est pas lié à l'affiche, et « Tout réinitialiser » ne le modifie pas. L'interface suit aussi la
@@ -278,11 +290,11 @@ Un réglage sans objet pour cette affiche (un effet de carte sur une affiche ill
 raison. Champ vide, les cinq dernières commandes utilisées sur l'appareil s'affichent en tête. **✕**, Échap ou le
 bouton retour du téléphone ferment la recherche.
 
+**Des réponses lisibles.** La recherche ne montre d'abord que les **bonnes réponses** (au plus huit), regroupées en **Actions**, **Réglages** et **Choix** (ambiances, thèmes, gabarits…), l'étape affichée passant en premier. La partie qui correspond à ce que vous avez tapé est **en gras doré** ; chaque réponse indique son chemin (« L'allure › Plus de réglages › Effets ») et sa valeur actuelle. **Afficher les autres** déplie le reste (choix en surnombre, réponses plus lointaines, réglages **non disponibles ici**, avec leur raison). Tapez comme vous parlez : « plus gros » mène à la taille des textes, « doré » à la dorure, « fond » aux couleurs et papiers, « œ » s'écrit aussi « oe », les accents et les mots de liaison sont ignorés. Quand rien ne correspond, **Essayer avec « Décrire en mots »** y envoie votre phrase.
+
 ---
 
 ## 4. Étape 2 · Le lieu
-
-**Des réponses lisibles (#182).** La recherche ne montre d'abord que les **bonnes réponses** (au plus huit), regroupées en **Actions**, **Réglages** et **Choix** (ambiances, thèmes, gabarits…), l'étape affichée passant en premier. La partie qui correspond à ce que vous avez tapé est **en gras doré** ; chaque réponse indique son chemin (« L'allure › Plus de réglages › Effets ») et sa valeur actuelle. **Afficher les autres** déplie le reste (choix en surnombre, réponses plus lointaines, réglages **non disponibles ici**, avec leur raison). Tapez comme vous parlez : « plus gros » mène à la taille des textes, « doré » à la dorure, « fond » aux couleurs et papiers, « œ » s'écrit aussi « oe », les accents et les mots de liaison sont ignorés. Quand rien ne correspond, **Essayer avec « Décrire en mots »** y envoie votre phrase.
 
 ### 4.1. Rechercher une adresse ou une ville
 
@@ -342,8 +354,12 @@ ordinateur et à l'export : ce que vous voyez est ce qui sera imprimé.
 
 ### 4.6. « Préférences » et « À propos et dépannage » : moteur, connexion, hors ligne
 
-Cette section repliable s'ouvre d'elle-même quand elle devient utile (moteur Fichier, travail hors ligne,
-diagnostic). Elle contient :
+Deux liens au bas du panneau ouvrent deux fenêtres :
+
+* **Préférences** : ce qui se règle une fois pour l'appareil — le **moteur cartographique** et l'import d'un fichier de
+  données, l'**accord aux services tiers** (donné ou retiré ici), l'**apparence** (Sombre, Clair, Papier, Minuit) et la
+  **taille du texte** de l'interface (A− / A+). « Tout réinitialiser » n'y touche pas.
+* **À propos et dépannage** : la version, le diagnostic de la connexion, les mesures de performance et les crédits.
 
 **Le moteur cartographique**
 
@@ -362,13 +378,13 @@ Les deux moteurs rendent les mêmes effets, ornements et couleurs, à l'aperçu 
 2. Touchez **Importer un fichier de données**. Formats acceptés : `.osm` (XML), JSON OSM (`{"elements": […]}`) ou
    GeoJSON. La carte se recadre sur les données importées.
 
-**La fenêtre s'ouvre sur la version** de l'application (numéro et empreinte), l'appareil et l'écran, avec un bouton
+**« À propos et dépannage » s'ouvre sur la version** de l'application (numéro et empreinte), l'appareil et l'écran, avec un bouton
 **Mettre à jour** quand une nouvelle version est disponible : c'est l'en-tête des rapports copiés. Elle contient ensuite
-trois groupes **repliés par défaut** (touchez un titre pour le déplier) :
+deux groupes **repliés par défaut** (touchez un titre pour le déplier) :
 
-- **Moteur cartographique** : le choix du moteur, l'import d'un fichier, **Diagnostiquer la connexion** (contexte
-  d'ouverture, librairie cartographique, OpenFreeMap et Nominatim ; sa première ligne compare la version de la page à
-  celle de la copie hors ligne) et **l'accord aux services tiers**, qui se donne ou se retire ici.
+- **Connexion et diagnostic** : le moteur actif et **Diagnostiquer la connexion** (contexte d'ouverture, librairie
+  cartographique, OpenFreeMap et Nominatim ; sa première ligne compare la version de la page à celle de la copie hors
+  ligne).
 - **Mesures de performance** : les temps relevés sur votre appareil, chacun avec son budget et un ✓ ou un ✗ ; **Copier
   les mesures** les place dans le presse-papiers. **Lancer les essais** (durée annoncée : environ une minute, bouton
   Annuler) joue la grille des Variantes, la Série de 6 vignettes, les exports A4 et 10 × 15, le réglage visible, un geste
@@ -377,7 +393,6 @@ trois groupes **repliés par défaut** (touchez un titre pour le déplier) :
   l'appareil pour comparer deux relevés. La partie **À faire à la main** couvre ce que seul un geste réel mesure (ouverture, geste au doigt) : une carte par
   test, avec ses étapes et un bouton **Aller à** qui ferme la fenêtre et ouvre l'endroit utile. Une **liste de contrôle**
   guide un relevé complet sur téléphone. Rien n'est envoyé.
-- **Taille de l'interface graphique** : A− / A+ pour le texte de l'interface.
 
 ---
 
@@ -1198,10 +1213,11 @@ et 2 Mo), conservé après un rechargement. Ambiances, modèles, liens ouverts e
 ### 11.2. Maintenir pour comparer
 
 Après un changement de thème ou de palette, d'ambiance, de modèle de texte, d'effet, d'ornement, de plis ou de
-papier, le bouton **Comparer** apparaît dans la barre d'actions (son nom complet, au survol : « Maintenir pour
-comparer avec « Souvenir » », « … : avant l'ambiance « Soirée de gala » »…). Tant que vous le maintenez (souris, doigt, ou Espace / Entrée), l'affiche
+papier, la comparaison devient possible. Sur écran tactile, **maintenez le doigt sur l'affiche**. Sur ordinateur, le bouton
+**Comparer** apparaît dans la barre d'actions (son nom complet, au survol : « Maintenir pour
+comparer avec « Souvenir » », « … : avant l'ambiance « Soirée de gala » »…). Tant que vous maintenez (souris, doigt, ou Espace / Entrée), l'affiche
 montre l'état d'avant, avec un badge « Avant… » ; relâché, votre choix revient. Rien n'est enregistré pendant la
-comparaison. Le bouton disparaît dès que vous modifiez de nouveau le même réglage ; un changement de titre ou de
+comparaison. La comparaison n'est plus proposée dès que vous modifiez de nouveau le même réglage ; un changement de titre ou de
 cadrage ne l'efface pas.
 
 ### 11.3. Réinitialiser
@@ -1260,7 +1276,7 @@ polices et la librairie cartographique sont servies par l'application elle-même
 | Mes affiches (40 au plus) | Non |
 | Les illustrations importées | Non ; les images qui ne servent plus à aucune affiche sont effacées automatiquement |
 | L'accord aux services tiers | Non |
-| Les préférences d'affichage (taille de l'interface, zone de sécurité, sections ouvertes) | Non |
+| Les préférences d'affichage (apparence et taille de l'interface, zone de sécurité, sections ouvertes, onglet d'Inspirez-moi) | Non |
 | Les données importées du moteur Fichier | Non, mais elles ne sont pas conservées d'une visite à l'autre |
 
 **Travailler sans réseau** : installez l'application lors d'une première visite en ligne, puis utilisez le moteur

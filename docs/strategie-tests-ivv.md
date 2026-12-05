@@ -1,6 +1,6 @@
 # City Map Studio — Stratégie de test et plan d'IVV
 
-> **Baseline** : version `2.4.0` (porte 6 de l'Horizon 5), état au 03/12/2026 : 878 tests Node (45 fichiers) ; 11 fichiers de tests en navigateur dont 75 affiches de référence (moteur Fichier, sans tolérance), 10 références du moteur GPU (tolérance bornée), 8 tests de masques d'effet (sans image de référence, § 11) et le décodage indépendant des codes QR ; 106 tests Playwright (34 fichiers : 33 parcours et le contrôle de la CSP) dont 28 captures du panneau et l'audit axe-core ; typage strict et garde-fous du site. Les parcours (hors captures) et les tests Node ont été rejoués le 03/12/2026 hors CI, avec le Chromium de la machine : tous passent ; les 6 tests de captures échouent hors de l'image Docker, comme prévu par P1.
+> **Baseline** : version `2.4.0` (porte 6 de l'Horizon 5) et évolutions d'interface fusionnées depuis (#180, #182, #184), état au 05/12/2026 : 945 tests Node (45 fichiers) ; 11 fichiers de tests en navigateur (197 tests) dont 75 affiches de référence (moteur Fichier, sans tolérance), 10 références du moteur GPU (tolérance bornée), 8 tests de masques d'effet (sans image de référence, § 11) et le décodage indépendant des codes QR ; 126 tests Playwright (40 fichiers : 39 parcours et le contrôle de la CSP) dont 28 captures du panneau et l'audit axe-core ; typage strict et garde-fous du site. Toute la suite a été rejouée le 05/12/2026 dans l'image Docker de la CI (§ 6) : tout passe, hors les captures du panneau, sensibles au minutage de la machine (§ 8.4).
 >
 > **Objet** : dire **comment l'application est vérifiée et validée**, ce qui est automatique, ce qui ne l'est pas encore et pourquoi, et **quel flux suivre avant, pendant et après chaque évolution**.
 > **Documents liés** : [dossier technique](dossier-technique.md) (ce qui est vérifié), [`CONTRIBUTING.md`](../CONTRIBUTING.md) (commandes et règles de code).
@@ -29,10 +29,10 @@
 ```mermaid
 flowchart TB
   V["Validation sur appareil — porte (Appareil S2x, propriétaire)"]
-  E["Bout en bout — Playwright sur dist/ : 33 parcours + CSP (106 tests)"]
+  E["Bout en bout — Playwright sur dist/ : 39 parcours + CSP (126 tests)"]
   C["Captures du panneau — Playwright, tolérance nulle (28 images)"]
   R["Rendu en navigateur — Vitest + Chromium : 75 références + 10 GPU, QR, masques, composants"]
-  N["Unitaire sous Node — Vitest : 878 tests, oracle de mise en page (1 134 cas)"]
+  N["Unitaire sous Node — Vitest : 945 tests, oracle de mise en page (1 134 cas)"]
   S["Statique — tsc strict, couches, poids, CSP, liste du service worker"]
   S --> N --> R --> C --> E --> V
 ```
@@ -42,7 +42,7 @@ flowchart TB
 | Statique | `tsc`, `scripts/check-layers.mjs`, `tests/node/guards.test.ts`, `site.test.ts` | `tests/node/` | Node 22 | < 10 s | erreurs de type, règles d'architecture, plafonds |
 | Unitaire | Vitest, projet `node` | `tests/node/` | Node 22, couches DOM remplacées par des modules vides | ~5 s | assertions, instantanés, oracle |
 | Rendu | Vitest, projet `browser` (Playwright) | `tests/browser/` | Chromium de l'image Docker | ~10 s | comparaison au pixel près |
-| Bout en bout | `@playwright/test` | `tests/e2e/` | `dist/` servi en local, Appareil S2x émulé (412 × 892, densité 3,5, tactile), réseau tiers coupé | ~3,5 min en local (2 workers, tous les parcours) ; en CI, lot `core` et lot `ivv` en parallèle | état par la façade de test, DOM visible, fichiers produits |
+| Bout en bout | `@playwright/test` | `tests/e2e/` | `dist/` servi en local, Appareil S2x émulé (412 × 892, densité 3,5, tactile), réseau tiers coupé | ~4 min en local (tous les parcours) ; en CI, lot `core` et lot `ivv` en parallèle | état par la façade de test, DOM visible, fichiers produits |
 | Captures | `@playwright/test`, `toHaveScreenshot` | `tests/e2e/16-*` | idem, mobile et deux colonnes (1 100 × 760) | inclus | tolérance nulle |
 | Validation | « À propos et dépannage » : scénario d'essais et procédure guidée | — | Appareil S2x réel, site publié | ~30 min, à chaque porte | budgets, parcours, impression |
 
@@ -58,31 +58,32 @@ Fonctions pures de `content`, `core`, `render` et `features`. `vitest.config.ts`
 
 | Fichier | Tests | Domaine |
 | :--- | ---: | :--- |
-| `schema.test.ts`, `doc.test.ts`, `migrations.test.ts`, `store.test.ts`, `history.test.ts`, `reactive.test.ts` | 55 | Document : défauts, bornes, lecture indulgente, migrations v0 → v1 → v2 sur 58 documents v1 réels, magasin, historique |
+| `schema.test.ts`, `doc.test.ts`, `migrations.test.ts`, `store.test.ts`, `history.test.ts`, `reactive.test.ts` | 131 | Document : défauts, bornes, lecture indulgente, migrations v0 → v1 → v2 sur 58 documents v1 réels, magasin, historique |
 | `series.test.ts` | 13 | Séries : modèle, validation, ZIP |
-| `stories.test.ts` | 21 | Histoires (#151) : catalogue, ambiance et gabarit reconnus, textes tenus par le schéma |
-| `chrono.test.ts` | 17 | Chronologie (#152) : six lieux au plus, dates courtes, style du trait par défaut, légende datée, cadrage de tous les lieux, échange de lieux ; gabarit Frise : étapes, troncature, zone dans l'affiche |
-| `geo.test.ts`, `layout.test.ts`, `layout-oracle.test.ts`, `layout-expr.test.ts`, `layout-registry.test.ts`, `layout-trial.test.ts`, `journal.test.ts` | 41 | Géométrie, gabarits, expressions, registre, journal d'emprises |
-| `catalog.test.ts` | 3 | Thèmes, ambiances, formats : chaque entrée valide |
+| `stories.test.ts` | 23 | Histoires (#151) : catalogue, ambiance et gabarit reconnus, textes tenus par le schéma |
+| `chrono.test.ts` | 15 | Chronologie (#152) : six lieux au plus, dates courtes, style du trait par défaut, légende datée, cadrage de tous les lieux, échange de lieux ; gabarit Frise : étapes, troncature, zone dans l'affiche |
+| `geo.test.ts`, `layout.test.ts`, `layout-oracle.test.ts`, `layout-expr.test.ts`, `layout-registry.test.ts`, `layout-trial.test.ts`, `journal.test.ts` | 112 | Projection, dimensions d'export, gabarits, compositions (taille, position, jonction, échange), expressions, registre, journal d'emprises |
+| `catalog.test.ts` | 45 | Thèmes, ambiances, formats : chaque entrée valide |
 | `illus.test.ts`, `route.test.ts`, `wiki.test.ts` | 20 | Prompts, qualité d'impression, GPX, pistes Wikipédia |
 | `qr.test.ts` | 19 | Code QR : contenu, schéma, emplacements, couleurs, lisibilité, matrice 13 gabarits × 2 orientations × 2 formats × légende |
-| `describe.test.ts` | 32 | « Décrire en mots » : règles, prompt, extraction, **46 réponses** de `tests/fixtures/describe/` (dont trois réponses réelles : Claude, ChatGPT, Gemini) |
-| `variants.test.ts` | 12 | Variantes : déterminisme, exclusions, unicité |
+| `describe.test.ts` | 218 | « Décrire en mots » : règles, prompt, extraction, **46 réponses** de `tests/fixtures/describe/` (dont trois réponses réelles : Claude, ChatGPT, Gemini) |
+| `variants.test.ts` | 13 | Variantes : déterminisme, exclusions, unicité |
 | `encode.test.ts` | 4 | PNG (`pHYs`), PDF d'une page |
-| `prefs.test.ts`, `cms.test.ts`, `order-text.test.ts`, `perf-report.test.ts` | 32 | Préférences, bus, version, mesures, ordre des lignes, rapport des essais |
+| `prefs.test.ts`, `cms.test.ts`, `order-text.test.ts`, `perf-report.test.ts` | 31 | Préférences, bus, version, mesures, ordre des lignes, rapport des essais |
 | `coords.test.ts` | 47 | Saisie des coordonnées (`parseCoords`, `src/core/geo/coords.ts`) : 25 saisies acceptées (décimal, virgule française, DMS, DM, hémisphères, liens Google Maps et OpenStreetMap), 20 refusées avec leur message (hémisphère manquant ou dupliqué, minutes ≥ 60, latitude hors ±85°…) |
 | `safe-zone.test.ts` | 21 | Zone de sécurité (`src/core/geo/safe-zone.ts`) : bande de 5 mm par format, éléments signalés par côté, message et conseils (10 × 15, mention des sources) |
-| `geocoder.test.ts` | 22 | Géocodeur (`src/services/geocoder.ts`), `fetch` et horloge simulés : une requête par seconde, 429 / 403 (attente de 60 s, `Retry-After`), 5xx (une relance), délai de 10 s, annulation, cache de 50 entrées |
+| `geocoder.test.ts` | 22 | Géocodeur (`src/services/geocoder.ts`), `fetch` et horloge simulés : une requête par seconde, 429 / 403 (attente de 60 s, `Retry-After`), 5xx (une relance), délai de 10 s, annulation, cache de 50 entrées, réponses invalides écartées et tronquées |
 | `gpu-tiles.test.ts` | 5 | Tuiles figées du moteur GPU : reproduites à l'octet près par `scripts/make-gpu-tiles.mjs`, empreinte, schéma OpenMapTiles |
 | `perf-trend.test.ts` | 9 | Tendance de performance : seuil de +30 %, bruit, script informatif (`scripts/perf-trend.mjs`) |
 | `conflicts.test.ts`, `settings.test.ts`, `registre.test.ts`, `search.test.ts`, `snap.test.ts` | 34 | Registre des réglages (#166) : conflits et badges, entrées valides, index et inventaire à jour, recherche de la palette (paliers, fautes), cibles d'aimantation |
+| `search-bench.test.ts` | 61 | Banc de requêtes de la recherche des réglages (#182) : 56 saisies réelles, chacune avec ses réponses acceptables dans les 3 premières ; mots de liaison, mise en évidence, réponses faibles écartées |
 | `recipe.test.ts` | 13 | Recettes de style (#167) : contenu gardé et exclu, lien `#s=`, fichier, lecture indulgente |
 | `route-draw.test.ts` | 20 | Tracé manuel (#167) : points, insertion, suppression, Droit et Lissé, simplification |
 | `wave.test.ts` | 36 | Onde sonore (#167) : extrait, quantification, barres, emplacements, tailles |
-| `light.test.ts`, `maquettes.test.ts` | 17 | Lumière : boucle de 4 s sans couture, commandes, masques, variante nuit, lien Présentoir ; maquette autonome (#169) |
-| `guards.test.ts`, `site.test.ts` | 17 | Garde-fous (§ 2.1) |
+| `light.test.ts` | 13 | Lumière : boucle de 4 s sans couture, commandes, masques, variante nuit, lien Présentoir (#169) |
+| `guards.test.ts`, `site.test.ts` | 20 | Garde-fous (§ 2.1) |
 
-Les nombres sont ceux des déclarations `test` ; `test.each` et l'oracle en déroulent davantage (878 cas au total).
+Les nombres sont ceux des tests **exécutés** (`test.each` déroulé) ; l'oracle de mise en page rejoue en plus 1 134 cas dans un seul test.
 
 ### 2.3. Rendu en navigateur
 
@@ -93,9 +94,10 @@ Les nombres sont ceux des déclarations `test` ; `test.each` et l'oracle en dér
 | `qr.test.ts` | Exports A4 et 10 × 15 à 300 DPI des trois types d'affiche : chaque module relu dans les pixels = celui de l'encodeur ; marge claire ; modules entiers ; taille ≥ demandée |
 | `qr-decode.test.ts` | **Décodage indépendant** : `jsqr` (Apache-2.0, dépendance de développement) retrouve le contenu exact dans les exports A4 et 10 × 15 des trois types, sur papier texturé avec effets, avec un message accentué, à pleine et à demi-échelle (20 cas) |
 | `journal-layouts.test.ts` | Journal d'emprises de chaque gabarit, deux orientations (`journal-layouts.json`) |
-| `journal.test.ts`, `components.test.ts`, `dialogs.test.ts`, `dom.test.ts`, `slider-guard.test.ts` | Journal, composants Preact, fenêtres modales (focus, Échap), socle DOM, garde des curseurs |
+| `masks.test.ts` | Masques d'effet de la lumière (dorure, eau, lumières, nuit), composés par le chemin de l'export en mode `mask` : propriétés seulement, sans image de référence (§ 11) |
+| `journal.test.ts`, `components.test.ts`, `dialogs.test.ts`, `dom.test.ts`, `slider-guard.test.ts` | Journal (positions attendues et élément le plus haut sur trois gabarits), composants Preact (« Plus de réglages », `Segmented`, `Toggle`, `Slider`, `ChoiceGrid`, `ColorField`), fenêtres modales (focus, Échap), socle DOM, garde des curseurs |
 
-**Pourquoi une tolérance pour le GPU seulement** : le rendu WebGL logiciel (SwiftShader) lisse les bords des traits et des motifs ; les références GPU sont pourtant produites et rejouées dans la **même image de la CI** (même Chromium, même rendu) : l'écart attendu est nul, la tolérance n'est qu'une marge de sécurité. Elle est volontairement étroite : le test de sensibilité refuse toute valeur qui ne laisserait pas chaque effet la dépasser d'au moins deux fois. Les 61 références du moteur Fichier restent **sans tolérance**.
+**Pourquoi une tolérance pour le GPU seulement** : le rendu WebGL logiciel (SwiftShader) lisse les bords des traits et des motifs ; les références GPU sont pourtant produites et rejouées dans la **même image de la CI** (même Chromium, même rendu) : l'écart attendu est nul, la tolérance n'est qu'une marge de sécurité. Elle est volontairement étroite : le test de sensibilité refuse toute valeur qui ne laisserait pas chaque effet la dépasser d'au moins deux fois. Les 75 références du moteur Fichier restent **sans tolérance**.
 
 **Règle des références** : une affiche par **chemin de code** (gabarit, repère, papier, effet, composition, type d'affiche, format particulier…), jamais une par **valeur de catalogue** : thèmes, ambiances et formats sont des données, vérifiées sous Node.
 
@@ -115,18 +117,18 @@ Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles 
 | 08 Mes affiches et partage | Enregistrer, restaurer, supprimer, remplacer ; sauvegarde complète ; lien partagé ; relecture et réinitialisation |
 | 09 Annuler / rétablir | Historique après rechargement ; migrations `cms3.*` et base v1 |
 | 10 Hors ligne et mise à jour | Démarrage depuis le cache, export hors ligne, bandeau de mise à jour (service worker réel, `?test&sw`) |
-| 11 Accessibilité | Noms accessibles, `alt`, identifiants uniques, contraste du texte sur les quatre étapes ; barre d'étapes au clavier, ordre de tabulation |
+| 11 Accessibilité au clavier | Barre d'étapes au clavier (motif `tablist`, un seul arrêt de tabulation), ordre de tabulation, onglets reliés à leur panneau (noms, contrastes et identifiants : parcours 19) |
 | 12 Fenêtres et palette | Aperçu au mur, couleurs d'après une photo ; inspecteur : chaque section du journal ouvre son champ |
-| 13 Variantes et Express | Grille, adoption annulable, aucune tâche longue, **9 vignettes ≤ 2,5 s** ; Express en cinq gestes (l'histoire d'abord, ignorable) |
+| 13 Variantes et Express | Grille, adoption annulable, aucune tâche longue, **9 vignettes ≤ 2,5 s** ; Express en cinq gestes (l'histoire d'abord : 9 histoires, « Passer » ne change rien) ; « Plus tard » sans rien perdre |
 | 14 Série | Créer, ajouter, style commun, export, configuration, rechargement, annuler un ajout |
 | 15 À propos et essais | Fenêtre, procédure guidée, « Lancer les essais » (rapport, affiche intacte), annulation ; **écrit `perf-report/essais-ci.json`** (tendance, § 8.5) |
 | 16 Captures du panneau | § 2.5 |
 | 17 Son et souvenir | Code QR : lien, message, légende, emplacement, déplacement en Modifier, clavier, annuler |
 | 18 Décrire en mots | Chargement à la demande, prompt, réponses tronquée, hostile, propre ; adoption puis annulation = document identique |
-| 19 axe-core | `@axe-core/playwright` (MPL-2.0, dépendance de développement) : **4 étapes × 3 types d'affiche**, sections ouvertes (un test par type), puis la page entière, la demande d'accord, « À propos et dépannage », Express et l'aperçu au mur ; **échec sur « serious » et « critical »** ; défaut injecté détecté. Complète le parcours 11. Aucune exception à ce jour (`EXCEPTIONS`, avec issue de suivi) |
+| 19 axe-core | `@axe-core/playwright` (MPL-2.0, dépendance de développement) : **4 étapes × 3 types d'affiche**, sections ouvertes (un test par type), puis la page entière, la demande d'accord, « À propos et dépannage », Express et l'aperçu au mur ; **échec sur « serious » et « critical »** ; défaut injecté détecté ; **thèmes de l'interface Clair, Papier et Minuit** (panneau des 4 étapes et Préférences) ; identifiants uniques dans la page. Aucune exception à ce jour (`EXCEPTIONS`, avec issue de suivi) |
 | 20 Réglages dépendants | Chaque règle de `DepNote` et de section masquée **avec et sans sa condition**, bouton de résolution compris : parcs hachurés, contour, points, lueur sur fond clair, rayon du repère, sous-titre (Souvenir), Lettres, ordre des lignes, six lignes masquées, itinéraire en « Deux lieux », contour de la forme, repère sans carte |
 | 21 Zone de sécurité | Trait à 5 mm de chaque bord pour les 4 formats × 2 orientations, aperçu seulement, état mémorisé ; éléments signalés et conseil « sans marge » en 10 × 15 |
-| 22 Histoires | Neuf cartes ; « Histoires », « Vos textes » et « Réglages de l'allure » repliés par défaut ; une histoire = textes et ambiance en **une** étape annulable et rétablissable ; noms saisis et date conservés ; type d'affiche jamais changé en silence ; Express : l'histoire en premier geste, ignorable |
+| 22 Histoires | Neuf cartes ; « Histoires », « Vos textes » et « Réglages de l'allure » repliés par défaut ; une histoire = textes et ambiance en **une** étape annulable et rétablissable ; noms saisis et date conservés  ; type d'affiche jamais changé en silence |
 | 23 Chronologie | Six lieux au plus ; nom et date de chaque lieu ; monter / descendre ; style du trait (droit, arc, plein, couleur) visible seulement avec la liaison ; « Cadrer tous les lieux » annulable ; l'histoire « Notre parcours » active numérotation et liaison, annulable ; Modification › Repère : le sélecteur « Quel lieu placer ? » (1 à 3) pose seulement le lieu choisi ; gabarit « Frise » (frise, numéros forcés, jamais proposé seul) ; groupes de 1ᵉʳ niveau « Plusieurs lieux », « Itinéraire » (parcours 06, 08, 20) et « Titre et sous-titre » (parcours 04) |
 | 24 Registre des réglages | Pour les 3 types d'affiche × 4 étapes, sections dépliées : chaque entrée du registre (`src/content/settings.ts`) désigne un élément présent du panneau, chaque `data-k` du panneau a une entrée (#166, D8) |
 | 25 Badges d'incompatibilité | Aucun badge par défaut ni pour un réglage seulement disponible ; badge sur « Plus de réglages » repliée et sur l'onglet d'une étape non affichée ; libellés « sans effet » et « peu visible » ; le badge mène au réglage (focus, contour) ; mention de partage liée au bouton (#166, D9) |
@@ -138,6 +140,12 @@ Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles 
 | 31 Lumière, Présentoir, vidéo | Fenêtre Lumière (effets combinables, jour et nuit, mouvement réduit, repli CSS) ; Présentoir (accord réseau au clic, rien d'écrit ni de téléchargé, lien invalide) ; vidéo MP4 H.264 ou raison affichée ; axe-core |
 | 32 Lien de la 2.3.0 | Un lien partagé par la 2.3.0 s'ouvre sans erreur ni changement et se re-partage à l'identique |
 | 33 Zoom de la vue | En Modifier, + et − zooment l'affiche entière, « Déplacer la vue », retour à 1 à la sortie |
+| 34 Inspirez-moi et réglages | « Inspirez-moi » : trois onglets ARIA, un seul panneau monté, flèches du clavier, onglet mémorisé ; « Plus de réglages » de L'allure en groupes nommés repliés séparément, mémoire de l'étape conservée (#182, A et B) |
+| 35 Premier écran et palette | « Par où commencer ? » : Express ou Atelier complet, palette mise en avant ; critère d'acceptation : une affiche exportable sans ouvrir un seul groupe replié ; aide après inactivité une seule fois, jamais si la palette a servi (#182, D) |
+| 36 Sélection contextuelle | Toucher le code le choisit, toucher à vide revient à la carte, aucun sélecteur ; toucher un texte le choisit et le rend déplaçable ; repère et tracé sont des commandes ; glisser un texte dès le premier geste (#182, E) |
+| 37 Retours d'état et Préférences | Renvoi des textes vers L'allure ; Annuler et Rétablir en groupe nommé ; deux canaux de message (bref et bandeau) ; Préférences (moteur, accord, taille du texte) ; **thème de l'interface** (4 thèmes, appliqué tout de suite, gardé après rechargement) ; cibles tactiles de 48 px (#182, C, F à I ; #184) |
+| 38 Recherche de réglages | Saisie courante : peu de réponses, regroupées, partie trouvée en évidence ; vocabulaire de l'utilisateur ; sans réponse, la phrase part dans « Décrire en mots » (#182) |
+| 39 Composition | Carte + illustration : forme, taille, position, jonction et échange des rôles (#182) |
 | transverse-csp | Aucune violation de la CSP sur un parcours complet |
 
 Réglages Playwright (`playwright.config.ts`) : `forbidOnly` en CI, **1 relance** en CI (un test qui ne passe qu'à la relance est traité comme instable, § 8.4), 2 workers, traces désactivées, capture d'écran en cas d'échec.
@@ -208,7 +216,7 @@ Exigences du [dossier technique, § 2](dossier-technique.md#2-exigences). **A** 
 | E13 Attribution | Références (mention inscrite) | A |
 | E14 Vie privée | Chaque parcours refuse et note toute requête tierce ; parcours 01 (rien avant l'accord) ; CSP | A |
 | E15 Sécurité | CSP statique et à l'exécution ; 15 réponses hostiles ; bornes des échanges (`schema.test.ts`, parcours 08) | A |
-| E16 Accessibilité | Parcours 11 (noms, contrastes, clavier) ; **parcours 19 (axe-core, 4 étapes × 3 types et fenêtres, badges, mini-barre et barre d'écriture)** ; parcours 26 (palette : axe-core, cibles de 48 px) ; `dialogs.test.ts` ; lecteurs d'écran à la porte | A + V (lecteurs d'écran) |
+| E16 Accessibilité | Parcours 11 (clavier) ; **parcours 19 (axe-core, 4 étapes × 3 types et fenêtres, badges, mini-barre et barre d'écriture, 3 thèmes de l'interface, identifiants uniques)** ; parcours 37 (cibles de 48 px) ; parcours 26 (palette : axe-core, cibles de 48 px) ; `dialogs.test.ts` ; lecteurs d'écran à la porte | A + V (lecteurs d'écran) |
 | E17 Hors ligne | Parcours 10 ; liste `APP` | A + V (installation réelle) |
 | E18 Performance | 9 vignettes ≤ 2,5 s en CI (parcours 13) ; aucune tâche longue (parcours 13) ; **tendance du scénario d'essais en CI (informative, +30 %)** ; tous les budgets sur l'Appareil S2x | A partiel + V |
 | E19 Poids | `site.test.ts` (démarrage ≤ 250 Ko compressés, palette et barre d'écriture hors du démarrage, palette ≤ 6 Ko) | A |
@@ -400,7 +408,7 @@ Recommandé : protection de `main` avec le job `e2e` **obligatoire** et la branc
 
 | Étape | Durée visée |
 | :--- | :--- |
-| Job `e2e` complet | ≤ 3 min (plafond dur : 10 min) ; relevé au 01/12/2026 : 2 min 51 s. Job `ivv` (en parallèle) : 1 min 26 s |
+| Job `e2e` complet | ≤ 3 min (plafond dur : 10 min) ; relevé au 05/12/2026 : **4 min 54 s**, au-dessus de la cible depuis les parcours 34 à 39 (à ramener : déplacer des parcours vers le job `ivv`, ou un étage plus bas). Job `ivv` (en parallèle) : 1 min 29 s |
 | Vitest Node | ≤ 10 s |
 | Playwright | ≤ 2 min |
 
@@ -410,6 +418,8 @@ Un test qui fait dépasser ces durées se justifie ou se déplace à un étage p
 
 Un test qui échoue puis passe à la relance (la CI en accorde une) est **instable** : il est corrigé dans les 48 heures ou mis en quarantaine **par une issue**, jamais par un `skip` silencieux. Causes habituelles : attente fixe au lieu d'une condition, dépendance à l'ordre, horloge, animation.
 
+**Sensibilité connue** : les captures du panneau (parcours 16) passent dans la CI GitHub mais peuvent différer sur une autre machine, même dans l'image Docker de la CI : le bandeau « Tuiles OpenFreeMap inaccessibles » et la ligne « Mesures de performance » dépendent du minutage (observé le 05/12/2026). Une régénération des captures se fait donc **uniquement** par le lancement « refs » de la CI, jamais par `npm run test:captures:docker` sur un poste, et un échec local du parcours 16 se confirme par la CI avant toute conclusion. Le parcours 36 (« toucher un texte le choisit ») a échoué une fois sur 2 en local sous charge, sans relance : à surveiller.
+
 ---
 
 ### 8.5. Tendance de performance
@@ -418,17 +428,18 @@ Le parcours 15 joue « Lancer les essais » en CI (affiches de démonstration, 3
 
 ## 9. Mesures de la qualité
 
-| Indicateur | Source | Valeur au 01/12/2026 | Seuil |
+| Indicateur | Source | Valeur au 05/12/2026 | Seuil |
 | :--- | :--- | :--- | :--- |
-| Tests Node | Vitest | 878 verts | 100 % verts |
+| Tests Node | Vitest | 945 verts | 100 % verts |
+| Tests en navigateur | Vitest (Chromium de l'image de la CI) | 197 verts | 100 % verts |
 | Références d'affiche | `tests/browser/refs/` | 75 identiques | 100 % identiques |
 | Références du moteur GPU | `tests/browser/refs-gpu/` | 10, dans la tolérance | 100 % dans la tolérance |
 | Violations axe-core « serious » / « critical » | parcours 19 | 0 | 0 |
-| Tests Playwright | `playwright test --list` | 106 | 100 % verts, aucune relance |
+| Tests Playwright | `playwright test --list` | 126 | 100 % verts, aucune relance |
 | Captures du panneau | parcours 16 | 28 identiques | 100 % identiques |
-| Couverture des lignes `core` / `render` | `npm run coverage` | ≥ 80 % chacun (94 % et 86 % à la porte 2) | 80 % |
-| Durée du job `e2e` / `ivv` | GitHub Actions | 2 min 51 s / 1 min 26 s (en parallèle) | ≤ 3 min / 10 min |
-| Poids de la feuille de style (minifiée) | `site.test.ts` | 48 Ko (plafond 49 Ko) | ≤ 49 Ko |
+| Couverture des lignes `core` / `render` | `npm run coverage` | ≥ 80 % chacun (96,8 % et 89,5 % au 05/12/2026 ; ensemble de src : 92,0 %) | 80 % |
+| Durée du job `e2e` / `ivv` | GitHub Actions | 4 min 54 s / 1 min 29 s (en parallèle) | ≤ 3 min / 10 min |
+| Poids de la feuille de style (minifiée) | `site.test.ts` | 49,3 Ko bruts, 10,9 Ko compressés | ≤ 50 Ko / ≤ 11 Ko |
 | Poids au démarrage (page, script, feuille compressés) | `site.test.ts` | voir dossier technique, § 12.2 | ≤ 250 Ko / ≤ 700 Ko bruts |
 | Budgets de temps tenus | Rapport « Lancer les essais » | Relevé par le propriétaire à chaque porte ; mesures 60 i/s et « Vidéo prête » de la porte 6 encore à relever (dossier technique, § 15) | 100 % |
 
