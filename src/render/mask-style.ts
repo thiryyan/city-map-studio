@@ -18,7 +18,7 @@ export function maskStyle(style: Style, kind: MapMask): Style {
     if (l.type === 'background' || !KEEP[kind].test(l.id)) continue;
     const prop = WHITE_PROP[l.type]; if (!prop) continue;
     const paint: Record<string, unknown> = {...l.paint, [prop]: '#ffffff'};
-    delete paint['fill-pattern']; delete paint['line-blur'];
+    delete paint['fill-pattern']; delete paint['line-blur']; delete paint['fill-opacity'];   // lavis de l'aquarelle : masque plein
     if (l.type === 'fill') paint['fill-antialias'] = true;
     layers.push({...l, paint});
   }

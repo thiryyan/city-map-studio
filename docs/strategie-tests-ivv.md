@@ -68,6 +68,7 @@ Fonctions pures de `content`, `core`, `render` et `features`. `vitest.config.ts`
 | `layers-more.test.ts` | 4 | Ponts, tunnels et calques du lot 4 (#187) : défauts sans effet, document d'avant relu sans migration, valeurs bornées, couleurs tirées des teintes existantes |
 | `shadows.test.ts` | 6 | Ombres portées (#187) : hauteur lue des balises, tranches contiguës, vecteur de l'ombre (mètres → pixels, direction), libellé, conflit, défauts sans migration |
 | `halftone.test.ts` | 4 | Trame en demi-teinte (#187) : progression depuis les bords et autour du repère (bornes, monotonie, étendue), pas de la trame, défauts sans migration |
+| `watercolor.test.ts` | 4 | Aquarelle (#187) : coupée par défaut, note « sans effet » et correctif visant la cause, masque d'eau plein |
 | `catalog.test.ts` | 45 | Thèmes, ambiances, formats : chaque entrée valide |
 | `illus.test.ts`, `route.test.ts`, `wiki.test.ts` | 20 | Prompts, qualité d'impression, GPX, pistes Wikipédia |
 | `qr.test.ts` | 19 | Code QR : contenu, schéma, emplacements, couleurs, lisibilité, matrice 13 gabarits × 2 orientations × 2 formats × légende |
@@ -106,6 +107,7 @@ Les nombres sont ceux des tests **exécutés** (`test.each` déroulé) ; l'oracl
 | `layers-more.test.ts` | Ponts, tunnels et calques du lot 4 (#187), sur une petite ville synthétique : lecture des données ; calques masqués et pont sans réglage identiques au pixel près ; chaque calque ajoute sa teinte ; tunnels masqués, en pointillés, estompés ; filets des ponts ; couches du style GPU et leur ordre (oracles relatifs, sans image de référence) |
 | `shadows.test.ts` | Ombres portées (#187) sur deux bâtiments synthétiques : aucune ombre sans l'effet, côté réglé (sud-est, nord-ouest), plus haut ou plus long = plus d'ombre ; style GPU (couches sous les bâtiments, décalage exact à tout zoom) et rendu réel sur tuiles figées |
 | `halftone.test.ts` | Trame en demi-teinte (#187), affiche composée par le chemin de l'export : réglages sans l'effet identiques au pixel près ; bord de la carte au papier et centre intact ; autour du repère, repère intact et coin au papier |
+| `watercolor.test.ts` | Aquarelle (#187) : le lavis remplace l'aplat (moins de teinte pleine, gamme de teintes plus large), eau en contour inchangée ; style GPU (lavis, auréole, grain) et rendu réel sur tuiles figées |
 | `journal.test.ts`, `components.test.ts`, `dialogs.test.ts`, `dom.test.ts`, `slider-guard.test.ts` | Journal (positions attendues et élément le plus haut sur trois gabarits), composants Preact (« Plus de réglages », `Segmented`, `Toggle`, `Slider`, `ChoiceGrid`, `ColorField`), fenêtres modales (focus, Échap), socle DOM, garde des curseurs |
 
 **Pourquoi une tolérance pour le GPU seulement** : le rendu WebGL logiciel (SwiftShader) lisse les bords des traits et des motifs ; les références GPU sont pourtant produites et rejouées dans la **même image de la CI** (même Chromium, même rendu) : l'écart attendu est nul, la tolérance n'est qu'une marge de sécurité. Elle est volontairement étroite : le test de sensibilité refuse toute valeur qui ne laisserait pas chaque effet la dépasser d'au moins deux fois. Les 75 références du moteur Fichier restent **sans tolérance**.
@@ -163,6 +165,7 @@ Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles 
 | 43 Ponts, métro, nature, ferries | Ville de test enrichie (pont, tunnel, tram, métro, ferry, zone humide, champ) : ponts soulignés, tunnels masqués, trois calques nouveaux affichés (réglages dépliés, aperçu changé), intensité, relecture, annulation (#187) |
 | 44 Ombres portées | Effet qui change l'aperçu et déplie direction et longueur, direction lue en clair, note « sans effet » et son correctif quand les bâtiments sont masqués, relecture, annulation (#187) |
 | 45 Trame en demi-teinte | Effet qui change l'aperçu et déplie ses réglages, départ, taille des points et étendue qui redessinent, relecture, annulation pas à pas (#187) |
+| 46 Aquarelle | Effet qui change l'aperçu, note « sans effet » quand ni l'eau ni les parcs ne sont en aplat et son correctif, relecture, annulation (#187) |
 | transverse-csp | Aucune violation de la CSP sur un parcours complet |
 
 Réglages Playwright (`playwright.config.ts`) : `forbidOnly` en CI, **1 relance** en CI (un test qui ne passe qu'à la relance est traité comme instable, § 8.4), 2 workers, traces désactivées, capture d'écran en cas d'échec.

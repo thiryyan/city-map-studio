@@ -105,7 +105,7 @@ const style = obj({
   texture: pick(keys(TEXTURES), 'none'), folds: bool(false),
   effects: obj({hatch: bool(false), outline: bool(false), pencil: bool(false), glow: bool(false), waterlines: bool(false), dots: bool(false), parkHatch: bool(false),
     riso: bool(false), halo: bool(false), quarter: bool(false), foil: bool(false), waterOutline: bool(false), parkOutline: bool(false),
-    shadows: bool(false), halftone: bool(false)}),
+    shadows: bool(false), halftone: bool(false), watercolor: bool(false)}),
   /** Ombres portées des bâtiments (#187, lot 5) : direction de l'ombre (degrés, 0 = vers le nord, sens horaire) et longueur (× la hauteur) */
   shadow: obj({dir: num(135, 0, 359), length: num(1, 0.25, 3)}),
   /** Trame en demi-teinte (#187, lot 6) : départ (bords du cadre ou autour du repère), taille des points (× la trame de base), étendue (%) */

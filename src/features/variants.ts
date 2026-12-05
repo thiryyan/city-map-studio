@@ -34,7 +34,7 @@ export interface Variant {
 
 export const VARIANT_COUNT = 9, OWN_MAP_COUNT = 3;
 /** Effets qui changent le tracé de la carte (les autres se dessinent sur la carte déjà rendue) */
-const MAP_EFFECTS = ['hatch', 'outline', 'pencil', 'glow', 'waterlines', 'dots', 'parkHatch', 'riso', 'halo', 'quarter', 'waterOutline', 'parkOutline', 'shadows', 'halftone'];
+const MAP_EFFECTS = ['hatch', 'outline', 'pencil', 'glow', 'waterlines', 'dots', 'parkHatch', 'riso', 'halo', 'quarter', 'waterOutline', 'parkOutline', 'shadows', 'halftone', 'watercolor'];
 /** Gabarits qui exigent un état propre (deuxième lieu, date du ciel) : jamais proposés d'un toucher */
 const SHARED_AXES = ['fonts', 'layout', 'paper', 'marker', 'finish'] as const;
 type Axis = typeof SHARED_AXES[number];

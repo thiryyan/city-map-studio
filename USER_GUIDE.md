@@ -884,6 +884,7 @@ l'impression, c'est une illusion de dorure.
 | Surimpression riso | L'eau imprimée comme une plaque à part, décalée. | Thème Risographie. |
 | Ombres portées des bâtiments | Chaque bâtiment projette son ombre, d'autant plus longue qu'il est haut. **Direction des ombres** (« vers le sud-est ») et **Longueur** (× 0,25 à × 3) se règlent dessous. | Le calque Bâtiments doit être affiché. Hauteur lue dans les données ; sinon, 6 m. |
 | Trame en demi-teinte | La carte se dissout en points d'imprimerie : des points à la couleur du papier grossissent jusqu'à se rejoindre. **Départ de la trame** : **Bords du cadre** ou **Autour du repère** ; **Taille des points** (× 0,5 à × 2,5) ; **Étendue** (10 à 60 %). | Esprit sérigraphie ou journal ; se combine avec le halo du souvenir. |
+| Aquarelle | L'eau et les parcs peints au lavis : deux passes transparentes légèrement décalées (bords irréguliers), une auréole plus sombre le long des bords et le grain du pigment ; les rues restent un trait d'encre net par-dessus. | Carnet de voyage. Agit sur l'eau et les parcs en aplat seulement ; sans effet sur l'eau avec la surimpression riso. |
 
 **Autour du repère**
 

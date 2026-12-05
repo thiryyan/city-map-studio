@@ -35,6 +35,8 @@ export function conflicts(doc: ConflictInput): Conflict[] {
     out.push({id: 'look.effects.outline', field: 'style.effects.outline', section: 'look.effects', level: 'off', message: 'Sans effet : le calque « Bâtiments » est masqué.', fix: showBuildings});
   if (fx.glow && lum(colors.paper) >= LIGHT_PAPER)
     out.push({id: 'look.effects.glow', field: 'style.effects.glow', section: 'look.effects', level: 'faint', message: 'Peu visible sur ce fond clair : la lueur est pensée pour les thèmes sombres.', fix: {label: 'Voir les thèmes sombres', cmd: 'themes:dark'}});
+  if (fx.watercolor && (fx.waterOutline || fx.hatch || fx.riso) && (!ly.parks || fx.parkOutline || fx.parkHatch))
+    out.push({id: 'look.effects.watercolor', field: 'style.effects.watercolor', section: 'look.effects', level: 'off', message: "Sans effet : l'aquarelle peint l'eau et les parcs en aplat, et ni l'un ni l'autre ne l'est ici.", fix: {label: fx.riso ? 'Retirer le riso' : "Peindre l'eau en aplat", field: fx.waterOutline ? 'style.effects.waterOutline' : fx.hatch ? 'style.effects.hatch' : 'style.effects.riso', value: false}});
   if (fx.shadows && !ly.buildings)
     out.push({id: 'look.effects.shadows', field: 'style.effects.shadows', section: 'look.effects', level: 'off', message: 'Sans effet : le calque « Bâtiments » est masqué.', fix: showBuildings});
   if (fx.dots && !ly.buildings)

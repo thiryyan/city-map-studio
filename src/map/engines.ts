@@ -1,6 +1,6 @@
 /* City Map Studio — Moteurs cartographiques : données OSM + Canvas (moteur Fichier), effets de tracé, MapLibre + OpenFreeMap.
  * Module ES (#102), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs). */
-import {BRIDGE_EDGE, BRIDGE_GAP, BRIDGE_INK, TRANSIT_INK, FERRY_DASH, FERRY_INK, FERRY_W, TRANSIT_W, TUNNEL_DASH, FX_CROSS, FX_DOTS, FX_HATCH, GLOW, OUTLINE_W, PARK_OUTLINE_W, WATER_OUTLINE_INK, WATER_OUTLINE_W, PENCIL, PENCIL_ALPHA, PENCIL_W, QUARTER_W, RISO, RISO_ALPHA, VEC_CACHE_MAX, VEC_CELL, WL_GAP, WL_N, WL_W, drawVectors, fxInk, hatchTile, patTile, vecCache, wlAlpha} from '../render/vectors.js';
+import {AURA_ALPHA, AURA_INK, AURA_W, FX_GRAIN, WASH_ALPHA, WASH_OFF, BRIDGE_EDGE, BRIDGE_GAP, BRIDGE_INK, TRANSIT_INK, FERRY_DASH, FERRY_INK, FERRY_W, TRANSIT_W, TUNNEL_DASH, FX_CROSS, FX_DOTS, FX_HATCH, GLOW, OUTLINE_W, PARK_OUTLINE_W, WATER_OUTLINE_INK, WATER_OUTLINE_W, PENCIL, PENCIL_ALPHA, PENCIL_W, QUARTER_W, RISO, RISO_ALPHA, VEC_CACHE_MAX, VEC_CELL, WL_GAP, WL_N, WL_W, drawVectors, fxInk, hatchTile, patTile, vecCache, wlAlpha} from '../render/vectors.js';
 import {TEST_HOOKS} from '../core/cms.js';
 import {GL_TILE_MAX, HW_CLASS, OFM_ATTRIBUTION, OFM_URL, REF_W, ROADS, WATERWAY_W} from '../content/config.js';
 import {capJoin, tracedRoads} from '../render/trace.js';
@@ -122,7 +122,7 @@ function checkDataBanner(){
 /** Identifiant d'un motif MapLibre : contient tout ce qu'il faut pour le recréer à la demande (styleimagemissing) */
 const patId=(kind: string,N: number,scale: number,pr: number,a: string,b: string)=>`pat:${kind}:${(N*scale).toFixed(3)}:${pr.toFixed(3)}:${a}:${b}`;
 function onImageMissing(map: Json,e: {id: string}){
-  const m=/^pat:(hatch|dots|cross):([\d.]+):([\d.]+):(#[0-9A-Fa-f]{6}):(#[0-9A-Fa-f]{6})$/.exec(e.id); if(!m || map.hasImage(e.id)) return;
+  const m=/^pat:(hatch|dots|cross|grain):([\d.]+):([\d.]+):(#[0-9A-Fa-f]{6}):(#[0-9A-Fa-f]{6})$/.exec(e.id); if(!m || map.hasImage(e.id)) return;
   const css=+m[2], dev=Math.max(2,Math.round(css*+m[3])), d=patTile(m[1],dev,m[4],m[5]).getContext('2d')!.getImageData(0,0,dev,dev);
   map.addImage(e.id,{width:dev,height:dev,data:new Uint8Array(d.data.buffer)},{pixelRatio:dev/css});
 }
@@ -158,11 +158,18 @@ function buildStyle(k: number, scale=k/(doc.style.stroke*zoomFactor(doc.places.z
   const ly=doc.style.layers, raw=colors||doc.style.colors, cx2=()=>extraColors(raw,doc.style.layerTone,h=>fxInk(h,TRANSIT_INK));   // encres calculées seulement pour un calque affiché
   if(ly.nature) L.push({id:'nature',type:'fill',source:'omt','source-layer':'landcover',filter:['in',['get','class'],['literal',['farmland','wetland']]],   // sous les parcs (#187, lot 4)
     paint:{'fill-color':cx2().nature,'fill-antialias':false}});
+  /** Aquarelle (#187, lot 7) : lavis en deux passes décalées, auréole le long des bords, granulation ; mêmes constantes que le moteur Fichier */
+  const wash=(id: string,src: string,filter: Json | null,color: string)=>{ const f=filter?{filter}:{}, base={source:'omt','source-layer':src,...f};
+    return [{...base,id,type:'fill',paint:{'fill-color':color,'fill-opacity':WASH_ALPHA,'fill-antialias':false}},
+      {...base,id:id+'-wash',type:'fill',paint:{'fill-color':color,'fill-opacity':WASH_ALPHA,'fill-antialias':false,'fill-translate':ZA((K: number)=>[WASH_OFF[0]!*K,WASH_OFF[1]!*K])}},
+      {...base,id:id+'-aura',type:'line',layout:{'line-join':'round'},paint:{'line-color':fxInk(color,AURA_INK),'line-opacity':AURA_ALPHA,'line-width':Z((K: number)=>AURA_W*K)}},
+      {...base,id:id+'-grain',type:'fill',paint:{'fill-pattern':patId('grain',FX_GRAIN,scale,pr,color,c.land)}}]; };
   if(doc.style.layers.parks){
     const lcFilter=['in',['get','class'],['literal',['grass','wood']]];
     if(tParks==='outline'){ const paint={'line-color':c.park,'line-width':Z((K: number)=>PARK_OUTLINE_W*K)};
       L.push({id:'landcover',type:'line',source:'omt','source-layer':'landcover',filter:lcFilter,layout:{'line-join':'round'},paint});
       L.push({id:'park',type:'line',source:'omt','source-layer':'park',layout:{'line-join':'round'},paint}); }
+    else if(tParks==='solid' && fx.watercolor) L.push(...wash('landcover','landcover',lcFilter,c.park),...wash('park','park',null,c.park));
     else { const paint = tParks==='hatch' ? {'fill-pattern':patId('cross',FX_CROSS,scale,pr,c.park,c.land)} : {'fill-color':c.park,'fill-antialias':false};
       L.push({id:'landcover',type:'fill',source:'omt','source-layer':'landcover',filter:lcFilter,paint});
       L.push({id:'park',type:'fill',source:'omt','source-layer':'park',paint}); }
@@ -175,7 +182,7 @@ function buildStyle(k: number, scale=k/(doc.style.stroke*zoomFactor(doc.places.z
           paint:{'line-color':fxInk(c.water,WATER_OUTLINE_INK),'line-width':Z((K: number)=>WATER_OUTLINE_W*K),...(tr?{'line-translate':tr,'line-opacity':RISO_ALPHA}:{})}}
       : {id:'water'+id,type:'fill',source:'omt','source-layer':'water',filter:waterFilter,
           paint:{...(tWater==='hatch' ? {'fill-pattern':patId('hatch',FX_HATCH,scale,pr,c.water,c.land)} : {'fill-color':c.water}),...(tr?{'fill-translate':tr,'fill-opacity':RISO_ALPHA}:{})}}];
-  if(!fx.riso) L.push(...water(''));
+  if(!fx.riso) L.push(...(tWater==='solid' && fx.watercolor ? [water('')[0],...wash('water','water',waterFilter,c.water)] : water('')));   // aquarelle : sauf avec le riso, qui imprime l'eau à part
   if(ly.ferry) L.push({id:'ferry',type:'line',source:'omt','source-layer':'transportation',filter:['all',lineGeom,['==',['get','class'],'ferry']],layout:{'line-cap':'butt'},
     paint:{'line-color':toned(fxInk(raw.water,FERRY_INK),c.land,doc.style.layerTone?.ferry),'line-width':Z((K: number)=>FERRY_W*K),'line-dasharray':FERRY_DASH.map(x=>x/FERRY_W)}});
   if(fx.shadows && doc.style.layers.buildings){   // ombres portées (#187, lot 5) : une couche par tranche de hauteur et par pas du balayage

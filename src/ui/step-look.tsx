@@ -44,7 +44,7 @@ export function applyFix(f: ConflictFix): void {
 }
 
 /** Note sur un effet activé mais empêché par un autre choix : lue dans conflicts(doc) (src/core/conflicts.ts), comme les badges */
-function EffectNote({id}: {id: 'parkHatch' | 'outline' | 'dots' | 'glow' | 'hatch' | 'parkOutline' | 'shadows'}) {
+function EffectNote({id}: {id: 'parkHatch' | 'outline' | 'dots' | 'glow' | 'hatch' | 'parkOutline' | 'shadows' | 'watercolor'}) {
   revision.value;   // type d'affiche
   const st = parts.style.value, c = conflicts({kind: doc.kind, style: st}).find(x => x.id === 'look.effects.' + id);
   return c ? <DepNote text={c.message} label={c.fix.label} onClick={() => applyFix(c.fix)} /> : null;
@@ -189,6 +189,7 @@ function MoreLook() {
     <h3>Autour du repère</h3>
     {flag('style.effects.halo', "Halo du souvenir (la ville s'efface autour du lieu)", !!fx.halo)}
     {flag('style.effects.quarter', 'Quartier en relief (rues proches à la couleur du repère)', !!fx.quarter)}
+    {flag('style.effects.watercolor', "Aquarelle (lavis de l'eau et des parcs, bords irréguliers, grain du pigment)", !!fx.watercolor)}<EffectNote id="watercolor" />
     {flag('style.effects.halftone', "Trame en demi-teinte (la carte se dissout en points d'imprimerie)", !!fx.halftone)}
     {fx.halftone && <>
       <Segmented id="halftone-from" label="Départ de la trame" value={st.halftone.from as HtFrom} onChange={v => applyField('style.halftone.from', v)}

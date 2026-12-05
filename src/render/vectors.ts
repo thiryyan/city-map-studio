@@ -108,15 +108,24 @@ function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'wat
   }
   const tParks=treatmentOf(fx,'parks'), tWater=treatmentOf(fx,'water');   // traitement de chaque calque (#187) : le contour l'emporte sur le motif
   const cx2=extraColors(doc.style.colors,doc.style.layerTone,h=>fxInk(h,TRANSIT_INK));
+  /** Aquarelle (#187, lot 7) : deux passes de lavis décalées, auréole le long des bords, granulation */
+  const wash=(cells: Cell[],color: string)=>{ const vc=cells.filter(vis); if(!vc.length) return;
+    ctx.save(); ctx.fillStyle=color; ctx.globalAlpha=WASH_ALPHA;
+    for(const [dx,dy] of [[0,0],[WASH_OFF[0]!*k,WASH_OFF[1]!*k]]){ ctx.save(); ctx.translate(dx!,dy!); for(const f of vc) ctx.fill(f.path,'evenodd'); ctx.restore(); }
+    ctx.globalAlpha=AURA_ALPHA; ctx.strokeStyle=fxInk(color,AURA_INK); ctx.lineWidth=AURA_W*k; for(const f of vc) ctx.stroke(f.path);
+    ctx.globalAlpha=1; ctx.fillStyle=pattern('grain',FX_GRAIN*scale,color,c.land); for(const f of vc) ctx.fill(f.path,'evenodd');
+    ctx.restore(); };
   if(ly.nature && P.nature.length){ ctx.fillStyle=cx2.nature; for(const f of P.nature) if(vis(f)) ctx.fill(f.path,'evenodd'); }   // sous les parcs
   if(doc.style.layers.parks){
     if(tParks==='outline'){ ctx.strokeStyle=c.park; ctx.lineWidth=PARK_OUTLINE_W*k; for(const f of P.parks) if(vis(f)) ctx.stroke(f.path); }
+    else if(tParks==='solid' && fx.watercolor) wash(P.parks,c.park);
     else { ctx.fillStyle=tParks==='hatch' ? pattern('cross',FX_CROSS*scale,c.park,c.land) : c.park; for(const f of P.parks) if(vis(f)) ctx.fill(f.path,'evenodd'); }
   }
   const drawWater=()=>{
     ctx.strokeStyle=c.water;
     for(const [cls,cells] of P.waterLines){ ctx.lineWidth=WATERWAY_W[cls]*wk; strokeCells(cells); }
     if(tWater==='outline'){ ctx.save(); ctx.strokeStyle=fxInk(c.water,WATER_OUTLINE_INK); ctx.lineWidth=WATER_OUTLINE_W*k; for(const f of P.water) if(vis(f)) ctx.stroke(f.path); ctx.restore(); }   // rives à l'encre de l'eau, lisibles sur la terre
+    else if(tWater==='solid' && fx.watercolor && !fx.riso) wash(P.water,c.water);   // aquarelle : sauf avec le riso, qui imprime l'eau à part
     else { ctx.fillStyle=waterPaint; for(const f of P.water) if(vis(f)) ctx.fill(f.path,'evenodd'); }
   };
   if(!fx.riso) drawWater();
@@ -184,6 +193,9 @@ function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'wat
 // ---------- Effets de tracé (communs aux deux moteurs, aperçu et export) ----------
 // Toutes les mesures sont en px pour un cadre de 800 px (REF_W) puis mises à l'échelle du cadre : même rendu à toute taille.
 export const FX_HATCH=6, FX_DOTS=5, FX_CROSS=7;  // pas des motifs : eau hachurée, bâtiments pointillés, parcs hachurés
+/** Aquarelle (#187, lot 7), × k sauf mention : deux passes de lavis semi-transparentes (opacité), décalées (px pour 800) ; auréole le long
+ *  des bords (épaisseur, encre, opacité) ; granulation (pas du motif, px pour 800) */
+export const WASH_ALPHA=0.5, WASH_OFF=[2.6,-1.8], AURA_W=1.1, AURA_INK=0.3, AURA_ALPHA=0.6, FX_GRAIN=9;
 export const PENCIL=[[1.2,-0.9],[-0.9,1.0]];   // trait crayon : deux passes décalées (× k), transparentes
 export const PENCIL_ALPHA=0.62, PENCIL_W=0.72, OUTLINE_W=0.35, WATER_OUTLINE_W=1.5, WATER_OUTLINE_INK=0.45, PARK_OUTLINE_W=0.7;
 /** Ponts et tunnels, calques du lot 4 (#187), × k : ponts soulignés de deux filets (jour à la couleur de la terre, filet, encre),
@@ -206,6 +218,11 @@ export function patTile(kind: string, T: number, a: string, b: string){
   } else if(kind==='dots'){
     c.fillStyle=mix(a,b,0.55); c.fillRect(0,0,T,T); c.fillStyle=fxInk(a,0.3);
     for(const [x,y] of [[0.25,0.25],[0.75,0.75]]){ c.beginPath(); c.arc(x*T,y*T,T*0.17,0,7); c.fill(); }
+  } else if(kind==='grain'){   // granulation de l'aquarelle : grain de pigment semé (pseudo-aléatoire fixe), fond transparent
+    let seed=0x2545F491; const rnd=()=>((seed=Math.imul(seed^(seed>>>15),0x2c1b3c6d)^(seed<<7))>>>0)/4294967296;
+    c.fillStyle=fxInk(a,0.35); const n=Math.round(T*T*0.09), s=Math.max(1,T/18);
+    for(let i=0;i<n;i++){ c.globalAlpha=0.15+0.3*rnd(); c.fillRect(Math.floor(rnd()*T),Math.floor(rnd()*T),s,s); }
+    c.globalAlpha=1;
   } else {
     c.fillStyle=a; c.fillRect(0,0,T,T); c.strokeStyle=fxInk(a,0.22); c.lineWidth=T*0.09; c.lineCap='square';
     c.beginPath(); for(const o of [-T,0,T]){ c.moveTo(o,T); c.lineTo(o+T,0); c.moveTo(o,0); c.lineTo(o+T,T); } c.stroke();
