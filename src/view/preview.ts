@@ -1,13 +1,15 @@
 /* City Map Studio — Aperçu à l'écran, deux lieux, gestes, papier, composition complète, aperçu au mur.
  * Module ES (#102), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs). */
-import {LAYOUTS, THEMES} from '../content/config.js';
+import {LAYOUTS, REF_W, THEMES} from '../content/config.js';
 import {clamp, clipMap, imerc, merc, posterDims, ratio, shapeD, textLine, unproject, unrot, worldSize} from '../core/geo/geo.js';
 import {ensureSky} from './sky-loader.js';
 import {applyTexture, hasPaper, rng, texMode, textureBase} from '../render/paper.js';
 import {composeInto} from '../render/compose.js';
 import {toneRect} from '../render/print-tone.js';
+import type {UiState} from '../core/ui-state.js';
+type UiLabels = UiState['mapLabels'];
 import {CART_ROWS, POLA_ROWS, cartDed, drawPoster, fitSink, setFitSink, souvenirFoot} from '../render/poster.js';
-import {checkDataBanner, drawVectors, initMaplibre, mlKeepAlive, mlRestyle, mlUpdateView, renderMaplibreOffscreen} from '../map/engines.js';
+import {mlLabels, mlLive, checkDataBanner, drawVectors, initMaplibre, mlKeepAlive, mlRestyle, mlUpdateView, renderMaplibreOffscreen} from '../map/engines.js';
 import {$, setStatus, toast} from '../core/dom.js';
 import {mockView} from '../core/ui-signals.js';
 import {slug} from '../core/text.js';
@@ -102,14 +104,16 @@ function drawUnder(){
 }
 // ---------- Deux lieux : image de la vue non éditée ----------
 function otherView(){ return doc.places.place2 || {center:{...doc.places.center},zoom:doc.places.zoom,marker:{...doc.places.marker},bearing:doc.places.bearing}; }
-function snapKey(){ const r=ui.geomCss?.rects?.[1-(doc.places.active||0)]; return JSON.stringify([ui.engine,otherView(),doc.style.colors,doc.style.stroke,doc.style.waterScale,doc.style.trace,doc.style.layers,doc.style.layerTone,doc.style.effects,doc.style.shadow,doc.style.coast,doc.style.layerOrder,doc.style.print,r&&Math.round(r.w),r&&Math.round(r.h),!!osmData]); }
-let snapT=0, snapBusy=false;
+function snapKey(){ const r=ui.geomCss?.rects?.[1-(doc.places.active||0)]; return JSON.stringify([ui.engine,otherView(),doc.style.colors,doc.style.stroke,doc.style.waterScale,doc.style.trace,doc.style.layers,doc.style.layerTone,doc.style.effects,doc.style.shadow,doc.style.coast,doc.style.layerOrder,doc.style.print,doc.style.mapLabels,r&&Math.round(r.w),r&&Math.round(r.h),!!osmData]); }
+let snapT=0, snapBusy=false, snapLabels: UiLabels[number]=null;
 function scheduleSnap(){ clearTimeout(snapT); snapT=setTimeout(makeSnap,250); }
 async function makeSnap(){
   const G=ui.geomCss; if(!G?.rects || snapBusy) return;
   const r=G.rects[1-(doc.places.active||0)], key=snapKey(), w=Math.round(r.w*ui.dpr), h=Math.round(r.h*ui.dpr);
   snapBusy=true;
-  try{ const canvas=await renderView(otherView(),w,h); if(canvas){ ui.snap={canvas,key}; drawUnder(); } }
+  try{ const canvas=await renderView(otherView(),w,h);
+    if(ui.engine==='maplibre' && consent) snapLabels=await mlLabels(otherView(),REF_W,REF_W*r.h/r.w);
+    if(canvas){ ui.snap={canvas,key}; drawUnder(); scheduleOver(); } }
   catch(e){ console.warn('vue figée',e); } finally{ snapBusy=false; }
 }
 /** Carte d'une vue quelconque, à la taille demandée (px) : MapLibre hors écran, ou vecteurs du moteur Fichier */
@@ -132,6 +136,9 @@ function setActivePlace(i: number){
 }
 function drawOver(){ if(doc.wave.bars && !wavePainter.paint) void ensureWave().then(scheduleOver);   // onde sonore (#167)
   if(doc.qr.content && !qrPainter.paint) void ensureQr().then(scheduleOver);   // code QR (#141) : module chargé à la demande, puis nouveau dessin
+  const act=doc.places.active||0, L: UiLabels=[];   // noms sur la carte (#187, lot 11) : un jeu par lieu
+  if(ui.engine==='maplibre'){ L[act]=mlLive.labels; L[1-act]=snapLabels; } else L[0]=L[1]=osmData?.labels;
+  ui.mapLabels=L;
   const ctx=cvO.getContext('2d')!; ctx.clearRect(0,0,cvO.width,cvO.height); setFitSink({}); ui.journal=[]; qrInfo.fresh=false; waveInfo.fresh=false;
   const g=drawPoster(ctx,cvO.width,cvO.height,'over'); const fit=fitSink; setFitSink(null); showFit(fit!); journalLayout(g); describePoster();
   const entries=ui.journal; ui.journal=null; setJournal(entries);
@@ -257,18 +264,19 @@ async function prepareCompose(W: number,H: number,step: (msg: string)=>void=()=>
   if(doc.wave.bars) await ensureWave();   // onde sonore (#167)
   step('Chargement des polices…'); await loadFonts(); const fontWarn=!fontsReady();
   const g=geom(doc,W,H); if(g.sky){ step('Chargement du ciel…'); await ensureSky(); }
-  let warn=false; const imgs: HTMLCanvasElement[]=[];
+  let warn=false; const imgs: HTMLCanvasElement[]=[], labels: UiLabels=[];
   if(ui.engine==='maplibre' && withMaps){
     step('Rendu vectoriel haute définition…');
-    for(const [i,p] of g.places.entries()){ const r=await renderMaplibreOffscreen(Math.round(p.rect.w),Math.round(p.rect.h),p.view); imgs[i]=r.canvas; warn=warn||r.warn; }
+    for(const [i,p] of g.places.entries()){ const r=await renderMaplibreOffscreen(Math.round(p.rect.w),Math.round(p.rect.h),p.view); imgs[i]=r.canvas; warn=warn||r.warn;
+      labels[i]=await mlLabels(p.view,REF_W,REF_W*p.rect.h/p.rect.w); }   // noms sur la carte (#187, lot 11)
   } else if(ui.engine!=='maplibre') step('Re-projection des vecteurs…');
-  return {imgs,warn,fontWarn};
+  return {imgs,labels,warn,fontWarn};
 }
 /** Composition sur le fil principal (aperçu au mur, références) : canevas de la page */
 async function composePoster(W: number,H: number,step: (msg: string)=>void=()=>{}){
-  const {imgs,warn,fontWarn}=await prepareCompose(W,H,step);
+  const {imgs,labels,warn,fontWarn}=await prepareCompose(W,H,step);
   const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const ctx=cv.getContext('2d')!;
-  composeInto(ctx,{doc:doc,W,H,maps:imgs,osm:osmData,ui,engine:ui.engine});
+  composeInto(ctx,{doc:doc,W,H,maps:imgs,labels,osm:osmData,ui,engine:ui.engine});
   for(const c of imgs) if(c){ c.width=c.height=0; }   // rendus MapLibre intermédiaires : mémoire rendue tout de suite (iOS)
   return {canvas:cv,warn,fontWarn};
 }
@@ -278,9 +286,9 @@ async function composePoster(W: number,H: number,step: (msg: string)=>void=()=>{
 async function composeForExport(W: number,H: number,pdf: boolean,step: (msg: string)=>void=()=>{}){
   const type=pdf?'image/jpeg':'image/png', quality=pdf?0.95:undefined;
   if(typeof OffscreenCanvas!=='undefined' && 'convertToBlob' in OffscreenCanvas.prototype){
-    const {imgs,warn,fontWarn}=await prepareCompose(W,H,step);
+    const {imgs,labels,warn,fontWarn}=await prepareCompose(W,H,step);
     const cv=new OffscreenCanvas(W,H);
-    composeInto(cv.getContext('2d') as OffscreenCanvasRenderingContext2D,{doc:doc,W,H,maps:imgs,osm:osmData,ui,engine:ui.engine});
+    composeInto(cv.getContext('2d') as OffscreenCanvasRenderingContext2D,{doc:doc,W,H,maps:imgs,labels,osm:osmData,ui,engine:ui.engine});
     for(const c of imgs) if(c){ c.width=c.height=0; }
     step(pdf?'Création du PDF…':'Encodage PNG…');
     const blob=await cv.convertToBlob({type,quality}); cv.width=cv.height=0;

@@ -7,6 +7,7 @@ import {doc, ui} from '../core/doc/state.js';
 import {emit} from '../core/events.js';
 import {setPath} from '../core/path.js';
 import {saveState} from '../storage/documents.js';
+import {mlRefreshLabels} from '../map/engines.js';
 import {changed, drawTexture, drawUnder, layoutPreview, redrawAll, renderMap} from '../view/preview.js';
 
 /** Écrit le réglage `k` ; `el` (la case ou le curseur touché) donne l'étiquette de la comparaison pour les effets, ornements et plis */
@@ -19,6 +20,7 @@ export function applyField(k: string, v: unknown, el?: HTMLInputElement): void {
   if (k === 'places.bearing') { drawUnder(); renderMap(true); changed(); return; }   // orientation (#187) : la carte interactive tourne aussi
   if (k === 'style.focusRadius') { if (doc.style.effects.quarter) redrawAll(true); else changed(); return; }
   if (k === 'places.numbered' || k === 'places.linkMarkers') { changed(); return; }
+  if (k.startsWith('style.mapLabels.')) { mlRefreshLabels(); ui.snap = null; renderMap(false); changed(); return; }   // noms sur la carte (#187, lot 11) : couche du dessus seulement
   if (k.startsWith('illustration.') || k.startsWith('style.typography.illusText.')) { emit('illus:input', k); return; }   // modes illustrés (src/ui/illustration.ts)
   if (k.startsWith('style.layers.') || k.startsWith('style.effects.') || k.startsWith('style.layerTone.') || k.startsWith('style.shadow.') || k.startsWith('style.halftone.') || k.startsWith('style.coast.') || k === 'style.layerOrder' || k === 'style.print') { ui.snap = null; redrawAll(true); }
   else if (k === 'style.margin') { layoutPreview(); saveState(); }

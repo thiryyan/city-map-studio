@@ -6,6 +6,7 @@
 import {IS} from '../core/illustration-state.js';
 import type {OsmData} from '../core/osm-types.js';
 import {composeInto} from './compose.js';
+import type {MapLabel} from './map-labels.js';
 import './poster-wave.js';   // onde sonore (#167) : le Worker la contient (chargée à la demande sur la page)
 import './poster-qr.js';   // code QR (#141) : le Worker le contient (chargé à la demande sur la page)
 import {context2d} from '../core/canvas.js';
@@ -20,6 +21,8 @@ export type WorkerJob = {
   /** Fichier voulu : PNG (résolution inscrite) ou PDF (JPEG dans une page) */
   pdf: boolean; dpi: number; mm: number[]; title: string;
   maps: (ImageBitmap | null)[];
+  /** Noms sur la carte lus dans les tuiles GPU (#187, lot 11), un jeu par lieu */
+  labels?: (MapLabel[] | null | undefined)[];
   /** Données du moteur Fichier : envoyées une fois par jeu de données (id), ensuite seulement l'id */
   osm: {id: number; data?: OsmData} | null;
   sky?: {data: unknown; mw: unknown};
@@ -81,7 +84,7 @@ async function run(job: WorkerJob){
   const {fontWarn, osm} = await prepare(job, step);
   step('Composition de l\'affiche…');
   const cv = new OffscreenCanvas(job.W, job.H);
-  composeInto(context2d(cv), {doc: job.doc, W: job.W, H: job.H, maps: job.maps, osm, engine: job.engine});
+  composeInto(context2d(cv), {doc: job.doc, W: job.W, H: job.H, maps: job.maps, labels: job.labels, osm, engine: job.engine});
   for(const m of job.maps) m?.close();
   step(job.pdf ? 'Création du PDF…' : `Encodage PNG ${job.dpi} DPI…`);
   const blob0 = await cv.convertToBlob(job.pdf ? {type: 'image/jpeg', quality: 0.95} : {type: 'image/png'});

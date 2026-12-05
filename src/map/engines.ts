@@ -3,7 +3,8 @@
 import {COAST_GAP, COAST_INK, COAST_W, AURA_ALPHA, AURA_INK, AURA_W, FX_GRAIN, WASH_ALPHA, WASH_OFF, BRIDGE_EDGE, BRIDGE_GAP, BRIDGE_INK, TRANSIT_INK, FERRY_DASH, FERRY_INK, FERRY_W, TRANSIT_W, TUNNEL_DASH, FX_CROSS, FX_DOTS, FX_HATCH, GLOW, OUTLINE_W, PARK_OUTLINE_W, WATER_OUTLINE_INK, WATER_OUTLINE_W, PENCIL, PENCIL_ALPHA, PENCIL_W, QUARTER_W, RISO, RISO_ALPHA, VEC_CACHE_MAX, VEC_CELL, WL_GAP, WL_N, WL_W, drawVectors, fxInk, hatchTile, patTile, vecCache, wlAlpha} from '../render/vectors.js';
 import {TEST_HOOKS} from '../core/cms.js';
 import {LAYER_ORDER} from '../content/enums.js';
-import {toneRect} from '../render/print-tone.js';
+import {labelsFromOsm, labelsFromTiles, type MapLabel} from '../render/map-labels.js';
+import {labelsOn, mlLive, mlRefreshLabels, toneLive} from './live-extras.js';
 import {GL_TILE_MAX, HW_CLASS, OFM_ATTRIBUTION, OFM_URL, REF_W, ROADS, WATERWAY_W} from '../content/config.js';
 import {capJoin, tracedRoads} from '../render/trace.js';
 import {shade} from '../core/color.js';
@@ -101,7 +102,7 @@ function parseOsm(json: {elements?: any[]}): OsmData {
   d.extent=dataExtent(d);
   // Éléments nommés (monuments, cours d'eau, sommets…) et paysages : pistes pour le prompt des modes illustrés (l'illustration (src/ui/illustration.ts))
   const KEEP=['name','name:fr','historic','amenity','tourism','man_made','waterway','natural','landuse','leisure','building','water','place'];
-  d.named=[];
+  d.named=[]; d.labels=labelsFromOsm(json.elements||[]);   // noms sur la carte (#187, lot 11)
   for(const el of json.elements||[]){
     const t=el.tags; if(!t || !(t.name || t.landuse==='vineyard' || t.natural==='coastline' || t.leisure==='marina' || t.landuse==='harbour')) continue;
     const p=el.type==='node' ? {lat:el.lat,lon:el.lon} : el.geometry?.[0] || el.members?.find((m: any)=>m.geometry)?.geometry?.[0];
@@ -274,17 +275,11 @@ function mlFail(msg: string){
 const mlK = (cssW: number) => cssW/REF_W*doc.style.stroke*zoomFactor(doc.places.zoom);
 const mlZoom = (cssW: number) => doc.places.zoom + Math.log2(cssW/REF_W);
 let mlSync=false;
-/** Tirage de la carte GPU interactive : la carte WebGL est copiée à chaque image dans un canvas posé dessus, puis retaillée
- *  par la même fonction que l'export (src/render/print-tone.ts) ; masqué sans tirage */
-function toneLive(map: Pick<MlMap,'getCanvas'|'getContainer'>){
-  const tone=doc.style.print||'none', box=map.getContainer();
-  let cv=box.querySelector<HTMLCanvasElement>('canvas.tone-live');
-  if(tone==='none'){ if(cv) cv.hidden=true; return; }
-  const src=map.getCanvas();
-  if(!cv){ cv=document.createElement('canvas'); cv.className='tone-live'; cv.setAttribute('aria-hidden','true'); box.appendChild(cv); }
-  if(cv.width!==src.width || cv.height!==src.height){ cv.width=src.width; cv.height=src.height; }
-  cv.hidden=false; const x=cv.getContext('2d',{willReadFrequently:true})!;
-  x.drawImage(src,0,0); toneRect(x,0,0,cv.width,cv.height,tone,doc.style.colors);
+/** Noms des tuiles d'une vue, pour l'export et la vue figée du second lieu : carte hors écran couvrant le cadre (tourné compris) */
+async function mlLabels(view: MapView, cssW: number, cssH: number): Promise<MapLabel[] | null> {
+  if(!labelsOn()) return null;
+  const e=rotExtent(cssW/2,cssH/2,view.bearing||0), w=Math.ceil(2*e.hw)+16, h=Math.ceil(2*e.hh)+16;
+  return (await mlQuery({...view,bearing:0},map=>labelsFromTiles(map),w,h)) ?? null;
 }
 function initMaplibre(){
   if(mlMap || mlLib!=='ok') return !!mlMap;
@@ -301,7 +296,8 @@ function initMaplibre(){
   // carte masquée (mode Illustration) : cadre de largeur nulle, le zoom ne doit pas en être déduit
   map.on('move',()=>{ if(mlSync || doc.kind==='illustration' || !(ui.slotCss.w>0)) return; const cc=map.getCenter(); update(_s=>(_s.places.center={lat:cc.lat,lon:cc.lng})); update(_s=>(_s.places.zoom=map.getZoom()-Math.log2(ui.slotCss.w/REF_W))); scheduleOver(); });
   map.on('styleimagemissing',(e: {id: string})=>onImageMissing(map,e));
-  map.on('render',()=>toneLive(map));   // tirage (#187, lot 10) : copie retaillée de chaque image, posée sur la carte
+  map.on('render',()=>toneLive(map));
+  map.on('idle',()=>{ if(labelsOn()){ mlLive.labels=labelsFromTiles(map as never); scheduleOver(); } });   // noms sur la carte (#187, lot 11) : relus une fois les tuiles chargées   // tirage (#187, lot 10) : copie retaillée de chaque image, posée sur la carte
   // Fin de geste : les épaisseurs suivent le zoom par expressions ; seul le disque du quartier (rayon en px de l'affiche) est recalculé
   map.on('moveend',()=>{ mlUpdateQuarter(); saveState(); });
   map.on('click',(e)=>{ if(ui.placing){ placeAt(e.lngLat.lat,e.lngLat.lng); } });
@@ -429,8 +425,8 @@ function mlReuse(on: boolean){
  *  chacune débordant un peu sur ses voisines (pas d'effet de bord sur les traits), puis recollées sans raccord. */
 /** Carte hors écran du lieu (sans la dessiner) : fn(map) une fois les tuiles chargées, pour en lire les éléments
  *  (pistes du prompt). Même file d'attente que les rendus d'export ; tuiles OpenFreeMap (déjà autorisées). */
-async function mlQuery<T>(view: MapView, fn: (map: Json)=>T): Promise<T | undefined> {
-  let out: T | undefined; await mlSnapshot(900,900,1,view.center,view,(_cv,map)=>{ out=fn(map); }); return out;
+async function mlQuery<T>(view: MapView, fn: (map: Json)=>T, w=900, h=900): Promise<T | undefined> {
+  let out: T | undefined; await mlSnapshot(w,h,1,view.center,view,(_cv,map)=>{ out=fn(map); }); return out;
 }
 async function renderMaplibreOffscreen(wPx: number,hPx: number,view: MapView=doc.places,opts?: SnapOpts){
   const pr=wPx/REF_W;
@@ -468,9 +464,9 @@ async function renderUpright(wPx: number,hPx: number,view: MapView,pr: number,op
   return {canvas:out,warn};
 }
 
-return {toneLive, stitch, normalizeElements, parseOsm, vecCache, VEC_CACHE_MAX, VEC_CELL, drawVectors, checkDataBanner, patTile, hatchTile, buildStyle, loadMaplibre, mlZoom, initMaplibre, mlKeepAlive, mlUpdateView, mlRestyle, renderMaplibreOffscreen, setGlMaxTest, mlQuery, mlReuse};
+return {mlLabels, stitch, normalizeElements, parseOsm, vecCache, VEC_CACHE_MAX, VEC_CELL, drawVectors, checkDataBanner, patTile, hatchTile, buildStyle, loadMaplibre, mlZoom, initMaplibre, mlKeepAlive, mlUpdateView, mlRestyle, renderMaplibreOffscreen, setGlMaxTest, mlQuery, mlReuse};
 })();
-const {toneLive, stitch, parseOsm, checkDataBanner, buildStyle, loadMaplibre, mlZoom, initMaplibre, mlKeepAlive, mlUpdateView, mlRestyle, renderMaplibreOffscreen, setGlMaxTest, mlQuery, mlReuse} = ENGINES;
+const {mlLabels, stitch, parseOsm, checkDataBanner, buildStyle, loadMaplibre, mlZoom, initMaplibre, mlKeepAlive, mlUpdateView, mlRestyle, renderMaplibreOffscreen, setGlMaxTest, mlQuery, mlReuse} = ENGINES;
 
 
-export {toneLive, mlQuery, mlReuse, buildStyle, checkDataBanner, drawVectors, hatchTile, initMaplibre, loadMaplibre, mlKeepAlive, mlRestyle, mlUpdateView, mlZoom, parseOsm, patTile, renderMaplibreOffscreen, setGlMaxTest, stitch, VEC_CACHE_MAX, vecCache};
+export {mlRefreshLabels, mlLive, mlLabels, toneLive, mlQuery, mlReuse, buildStyle, checkDataBanner, drawVectors, hatchTile, initMaplibre, loadMaplibre, mlKeepAlive, mlRestyle, mlUpdateView, mlZoom, parseOsm, patTile, renderMaplibreOffscreen, setGlMaxTest, stitch, VEC_CACHE_MAX, vecCache};

@@ -189,6 +189,14 @@ function TraceHierarchy() {
     <h3 id="h-trace-coast">Ligne de côte</h3>
     <Slider id="slider-coast" dataK="style.coast.width" label="Trait le long des rives" min={0} max={3} step={0.1} value={parts.style.value.coast.width} format={v => v ? '× ' + v.toFixed(1) : 'Sans'} onInput={v => applyField('style.coast.width', v)} />
     {parts.style.value.coast.width > 0 && flag('style.coast.double', 'Double trait (un second filet côté rive)', !!parts.style.value.coast.double)}
+    <h3 id="h-map-labels">Noms sur la carte</h3>
+    {flag('style.mapLabels.quarters', 'Quartiers et lieux-dits', !!parts.style.value.mapLabels.quarters)}
+    {flag('style.mapLabels.water', 'Cours d\'eau et plans d\'eau', !!parts.style.value.mapLabels.water)}
+    {flag('style.mapLabels.streets', 'Grandes rues', !!parts.style.value.mapLabels.streets)}
+    {(parts.style.value.mapLabels.quarters || parts.style.value.mapLabels.water || parts.style.value.mapLabels.streets) && <>
+      <Slider id="slider-map-labels" dataK="style.mapLabels.size" label="Taille des noms" min={0.6} max={2} step={0.05} value={parts.style.value.mapLabels.size} format={v => '× ' + v.toFixed(2)} onInput={v => applyField('style.mapLabels.size', v)} />
+      <p class="hint">Dans la police de l'affiche. Un nom qui en chevauche un autre, ou le repère, n'est pas écrit.</p>
+    </>}
   </>;
 }
 type Density = typeof DENSITIES[number]; type Cap = typeof LINE_CAPS[number]; type Tunnels = typeof TUNNEL_STYLES[number]; type HtFrom = typeof HALFTONE_FROM[number];

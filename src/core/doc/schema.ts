@@ -113,6 +113,8 @@ const style = obj({
   effects: obj({hatch: bool(false), outline: bool(false), pencil: bool(false), glow: bool(false), waterlines: bool(false), dots: bool(false), parkHatch: bool(false),
     riso: bool(false), halo: bool(false), quarter: bool(false), foil: bool(false), waterOutline: bool(false), parkOutline: bool(false),
     shadows: bool(false), halftone: bool(false), watercolor: bool(false)}),
+  /** Noms sur la carte (#187, lot 11) : quartiers et lieux, eau, rues ; taille (× la taille de base) */
+  mapLabels: obj({quarters: bool(false), water: bool(false), streets: bool(false), size: num(1, 0.6, 2)}),
   /** Tirage de la carte (#187, lot 10) : cyanotype, néon, linogravure, taille-douce */
   print: pick(E.PRINT_TONES, 'none'),
   /** Ombres portées des bâtiments (#187, lot 5) : direction de l'ombre (degrés, 0 = vers le nord, sens horaire) et longueur (× la hauteur) */

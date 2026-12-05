@@ -865,6 +865,10 @@ l'impression, c'est une illusion de dorure.
   **tunnels** (rues, métro et tramway) sont **Estompés** (par défaut), en **Pointillés** ou **Masqués**.
 * **Ligne de côte** : un trait à l'encre de l'eau le long des rives (curseur, **Sans** par défaut) ; **Double trait**
   ajoute un second filet côté rive, comme sur les cartes marines. Sans effet sur l'eau en contour ou avec le riso.
+* **Noms sur la carte** : **Quartiers et lieux-dits**, **Cours d'eau et plans d'eau**, **Grandes rues**, chacun à cocher ;
+  **Taille des noms** (× 0,6 à × 2) dessous. Les noms s'écrivent dans la police de l'affiche, le long des rues et des
+  rivières, jamais à l'envers. Un nom qui en chevauche un autre, ou le repère, n'est pas écrit : augmentez le zoom pour en
+  voir davantage. Avec le moteur Fichier, seuls les noms présents dans le fichier importé apparaissent.
 * **Orientation** : tourne la carte autour de son centre (−180 à 180°) pour mettre une rue, un fleuve ou une côte à
   l'horizontale ; la valeur indique le sens du pivot (« 30° vers l'est » : le haut de l'affiche regarde 30° à l'est du
   nord). **Nord en haut** la redresse. La rose des vents montre toujours le vrai nord ; sur une carte tournée, les

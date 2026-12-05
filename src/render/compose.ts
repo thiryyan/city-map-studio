@@ -10,6 +10,7 @@ import {drawPoster, paintQrAfterPaper} from './poster.js';
 import type {Ctx, MapView} from './poster-types.js';
 import {drawVectors} from './vectors.js';
 import {toneRect} from './print-tone.js';
+import type {MapLabel} from './map-labels.js';
 import {createCanvas} from '../core/canvas.js';
 import {PosterDoc} from '../core/doc/schema.js';
 import {type MaskKind, maskedCtx, setMaskKind} from './mask.js';
@@ -23,6 +24,8 @@ export type ComposeInput = {
   /** Mode masque (#169) : blanc ce qui porte l'effet, noir le reste ; papier, texture, illustrations sautés. Pour « water » et
    *  « lights » avec le moteur GPU, `maps` contient les cartes déjà rendues avec le style de masque (src/map/mask-style.ts). */
   mask?: MaskKind;
+  /** Noms sur la carte (#187, lot 11), moteur GPU : un jeu par lieu, lus dans les tuiles ; moteur Fichier : ceux des données */
+  labels?: (MapLabel[] | null | undefined)[];
 };
 
 /** Dessine l'affiche entière dans ctx (W × H px) : cartes, textes, ornements, papier. Renvoie la géométrie du gabarit. */
@@ -51,7 +54,8 @@ export function composeInto(ctx: Ctx, input: ComposeInput): Geom {
       finally{ setMaskKind(null); }
     });
   }
-  return withScene({doc, ui: {...input.ui, engine}}, ()=>{
+  const mapLabels=engine==='maplibre' ? input.labels||[] : [osm?.labels,osm?.labels];   // noms sur la carte (#187, lot 11)
+  return withScene({doc, ui: {...input.ui, engine, mapLabels}}, ()=>{
     const g=drawPoster(ctx,W,H,'all',mapFn);
     applyTexture(ctx,W,H);
     paintQrAfterPaper(ctx,g,W,H);   // code QR (#141) : après le papier

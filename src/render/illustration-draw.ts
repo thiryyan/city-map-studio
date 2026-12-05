@@ -5,6 +5,7 @@ import {doc, ui} from '../core/scene.js';
 import {journal} from './layout-journal.js';
 import {attributionText, drawHalo, drawOrnaments} from './poster-ornaments.js';
 import {drawHalftone} from './halftone.js';
+import {drawMapLabels} from './map-labels.js';
 import {drawMarkers} from './poster-marker.js';
 import {drawText, tScale} from './poster-text.js';
 import {hexA, paint} from './poster-paint.js';
@@ -50,6 +51,7 @@ export function drawMix(ctx: Ctx, W: number, H: number, pass: string, g: Geom, m
   for(const p of g.places){
     if(doc.style.effects?.halo){ ctx.save(); clipMap(ctx,p.rect); drawHalo(ctx,p.rect,p.view); ctx.restore(); }
     if(doc.style.effects?.halftone){ ctx.save(); clipMap(ctx,p.rect); drawHalftone(ctx,p.rect,p.view); ctx.restore(); }
+    ctx.save(); clipMap(ctx,p.rect); drawMapLabels(ctx,p.rect,p.view,ui.mapLabels?.[g.places.indexOf(p)]); ctx.restore();   // noms sur la carte (#187, lot 11)
     ctx.save(); clipMap(ctx,p.rect); drawOrnaments(ctx,p.rect,p.view,U,true); ctx.restore();
     ctx.save(); clipMap(ctx,p.rect); drawMarkers(ctx,p.rect,p.view,U,W,true); ctx.restore();
   }

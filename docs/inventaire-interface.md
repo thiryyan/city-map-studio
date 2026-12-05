@@ -235,7 +235,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 
 <!-- registre:début (npm run registre) -->
 
-225 entrées, dont 89 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
+228 entrées, dont 89 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
 
 #### L’histoire (31)
 
@@ -316,7 +316,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Repère Ancre | Le lieu › Style du repère | option | `#marks [data-v="anchor"]` | kind:map\|map-illustration | `place.marker.style.anchor` |
 | Repère Petits pieds | Le lieu › Style du repère | option | `#marks [data-v="feet"]` | kind:map\|map-illustration | `place.marker.style.feet` |
 
-#### L’allure (139)
+#### L’allure (142)
 
 | Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -333,6 +333,9 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Épaisseur des rues de quartier | L’allure › Éléments de la carte › Tracé | curseur | `style.trace.minor` | kind:map\|map-illustration | `look.trace.minor` |
 | Épaisseur des chemins | L’allure › Éléments de la carte › Tracé | curseur | `style.trace.path` | kind:map\|map-illustration | `look.trace.path` |
 | Ligne de côte | L’allure › Éléments de la carte › Tracé | curseur | `style.coast.width` | kind:map\|map-illustration | `look.trace.coast` |
+| Noms des quartiers sur la carte | L’allure › Éléments de la carte › Tracé | case | `style.mapLabels.quarters` | kind:map\|map-illustration | `look.labels.places` |
+| Noms de l’eau sur la carte | L’allure › Éléments de la carte › Tracé | case | `style.mapLabels.water` | kind:map\|map-illustration | `look.labels.water` |
+| Noms des rues sur la carte | L’allure › Éléments de la carte › Tracé | case | `style.mapLabels.streets` | kind:map\|map-illustration | `look.labels.streets` |
 | Ponts soulignés | L’allure › Éléments de la carte › Tracé | case | `style.trace.bridges` | kind:map\|map-illustration | `look.trace.bridges` |
 | Eau hachurée | L’allure › Plus de réglages › Effets | case | `style.effects.hatch` | kind:map\|map-illustration | `look.effects.hatch` |
 | Bâtiments en contour | L’allure › Plus de réglages › Effets | case | `style.effects.outline` | kind:map\|map-illustration | `look.effects.outline` |

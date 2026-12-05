@@ -136,8 +136,9 @@ const changesPanel = (() => {
       s.style.trace.bridges!==D.style.trace.bridges && (s.style.trace.bridges ? 'ponts soulignés' : 'ponts non soulignés'),
       s.style.trace.tunnels!==D.style.trace.tunnels && 'tunnels '+TUNNEL_LABELS[s.style.trace.tunnels]!.toLowerCase(),
       s.style.coast.width!==D.style.coast.width && (s.style.coast.width ? `ligne de côte × ${s.style.coast.width.toFixed(1)}${s.style.coast.double?', double':''}` : 'sans ligne de côte'),
+      JSON.stringify(s.style.mapLabels)!==JSON.stringify(D.style.mapLabels) && ((l=>l.length ? 'noms : '+l.join(', ')+(s.style.mapLabels.size!==1?` × ${s.style.mapLabels.size.toFixed(2)}`:'') : 'sans noms')([s.style.mapLabels.quarters&&'lieux',s.style.mapLabels.water&&'eau',s.style.mapLabels.streets&&'rues'].filter(Boolean) as string[])),
       s.places.bearing!==D.places.bearing && `carte tournée (${Math.abs(s.places.bearing)}° vers l'${s.places.bearing>0?'est':'ouest'})`],
-      reset:o=>{ copy(o.style,['stroke','waterScale','margin','ring','attribution','trace','coast'],D.style); o.places.bearing=D.places.bearing; }},
+      reset:o=>{ copy(o.style,['stroke','waterScale','margin','ring','attribution','trace','coast','mapLabels'],D.style); o.places.bearing=D.places.bearing; }},
     {id:'layers', tab:'look', at:'h-layers', on:onMap, sec:['more-look','fold-more-layers'], name:'Calques', items:s=>[
       ...keysOf(D.style.layers).map(k=>s.style.layers[k]!==D.style.layers[k] && (s.style.layers[k] ? `avec « ${LAYER_LABELS[k]} »` : `sans « ${LAYER_LABELS[k]} »`)),
       ...keysOf(D.style.layerTone).map(k=>s.style.layerTone[k]!==D.style.layerTone[k] && `${TONE_LABELS[k]} à ${pct(s.style.layerTone[k]*100)}`),
