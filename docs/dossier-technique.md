@@ -120,6 +120,7 @@ flowchart LR
 ```
 
 * **Un seul document** `doc` (PosterDoc v2, § 4.1), lisible partout, **modifiable seulement par `update(d => …)`** (`src/core/doc/store.ts`), qui incrémente le signal `revision`. En mode test, une écriture faite ailleurs lève une erreur de page.
+* **Prêt d'état** (`withState`, `lendState`) : le rendu d'une vignette lit le document vivant ; un style de variante lui est donc prêté le temps du rendu, sans révision. Un prêt asynchrone (carte GPU d'une vignette des Variantes) dure assez pour qu'un geste de l'utilisateur le croise (glisser un texte, placer le titre) : `update()` rétablit alors les valeurs réelles avant d'écrire, pour que les signals, l'historique et l'enregistrement ne figent jamais l'état prêté, puis reprête ; un réglage changé pendant le prêt n'est pas écrasé à son rétablissement, et des prêts qui se chevauchent se rétablissent dans n'importe quel ordre (`tests/node/store.test.ts`). L'aperçu est redessiné si une écriture a eu lieu pendant un prêt.
 * **État de session** `ui` (moteur, mode Modifier, étape, élément choisi (sélection contextuelle, #182)) : jamais enregistré, partagé ni mis dans l'historique.
 * **Enregistrement** : 300 ms après la dernière modification (`state:saved`), ou immédiatement à une étape figée (`state:commit` : ambiance, Variante, restauration, lien, réinitialisation).
 * **Rendu** : le noyau lit le document par `src/core/scene.ts` (`useLive` sur la page, `withScene` dans le Worker) ; il n'importe que `core` et `content`, sans `document`, `window` ni bus.
