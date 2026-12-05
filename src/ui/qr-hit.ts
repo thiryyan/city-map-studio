@@ -1,4 +1,4 @@
-/* City Map Studio — Code QR : zone de prise sur l'aperçu, glisser, clavier (#146). Le choix « Code QR » de « Que déplacer ? » (src/ui/edit-intent.ts)
+/* City Map Studio — Code QR : zone de prise sur l'aperçu, glisser, clavier (#146). Le choix « Code QR » de la sélection contextuelle (src/ui/edit-intent.ts)
  * la rend active. L'emprise vient du dessin de l'aperçu (qrInfo, fractions de l'affiche) : rien de l'encodeur n'est chargé ici. */
 import {$} from '../core/dom.js';
 import {on} from '../core/events.js';

@@ -1,5 +1,5 @@
 /* City Map Studio — Menu contextuel d'un élément de l'affiche (#167). En Modifier, un toucher sur un élément (code QR, onde, repère, frise, carte, image…)
- * ouvre ce menu, comme la mini-barre d'un texte : « Régler » mène au champ du panneau, « Déplacer » active le choix de « Que déplacer ? » qui correspond,
+ * ouvre ce menu, comme la mini-barre d'un texte : « Régler » mène au champ du panneau, « Déplacer » active le choix de la sélection contextuelle qui correspond,
  * et la frise propose en plus sa largeur et son style. Les boutons sont créés ici (le balisage de la page tient son budget) ; le menu se ferme au
  * toucher ailleurs, à Échap, à la sortie de Modifier et après une action qui quitte l'affiche. */
 import {$, toast} from '../core/dom.js';
@@ -12,15 +12,15 @@ import {labelOf} from '../render/layout-journal.js';
 import {boxOf} from './text-select.js';
 import {setField} from './field.js';
 
-/** Choix de « Que déplacer ? » qui déplace chaque sorte d'élément */
+/** Choix de la Modification qui déplace chaque sorte d'élément */
 const MOVE: Record<string, {intent: string; label: string}> = {
   qr: {intent: 'qr', label: 'Déplacer'}, wave: {intent: 'wave', label: 'Déplacer'}, marker: {intent: 'mark', label: 'Placer le repère'},
   illustration: {intent: 'illus', label: 'Déplacer'}, map: {intent: 'map', label: 'Cadrer'}, legend: {intent: 'frieze', label: 'Déplacer'},
 };
-let menu: HTMLElement | null = null, current: JournalEntry | null = null;
+let menu: HTMLElement | null = null;
 
 export const menuOpen = (): boolean => !!menu && !menu.hidden;
-export function closeMenu(): void { if (menu) menu.hidden = true; current = null; }
+export function closeMenu(): void { if (menu) menu.hidden = true; }
 
 const btn = (label: string, title: string, fn: () => void, id?: string): HTMLButtonElement => {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.textContent = label; b.title = title; b.setAttribute('aria-label', title); if (id) b.id = id; b.addEventListener('click', fn); return b;
@@ -37,7 +37,7 @@ export function openMenu(e: JournalEntry, inspect: (e: JournalEntry) => boolean)
     addEventListener('keydown', ev => { if (ev.key === 'Escape' && menuOpen()) closeMenu(); });
     on('framing:changed', () => closeMenu());
   }
-  current = e; const name = labelOf(e, '').replace(/,.*$/, '');
+  const name = labelOf(e, '').replace(/,.*$/, '');
   menu.setAttribute('aria-label', name); menu.replaceChildren();
   menu.append(btn('Régler', `Régler : ${name}`, () => { closeMenu(); inspect(e); }, 'ctx-tune'));
   const mv = MOVE[e.kind];
@@ -57,4 +57,3 @@ export function openMenu(e: JournalEntry, inspect: (e: JournalEntry) => boolean)
   Object.assign(menu.style, {left: Math.max(4, Math.min(P.w - bw - 4, b.x + b.w / 2 - bw / 2)) + 'px', top: Math.max(4, Math.min(P.h - bh - 4, below ? b.y + b.h + pad + 8 : b.y - pad - 8 - bh)) + 'px'});
   (menu.firstElementChild as HTMLElement).focus({preventScroll: true});
 }
-export const currentEntry = (): JournalEntry | null => current;

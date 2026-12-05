@@ -1,5 +1,5 @@
-/* City Map Studio — Section et « Plus de réglages » (lot 2 H2, #126).
- * Section : un titre et son contenu essentiel. MoreSettings : le reste de l'étape, replié par défaut ; l'état est mémorisé
+/* City Map Studio — « Plus de réglages » et sections repliables (lot 2 H2, #126).
+ * MoreSettings : le reste de l'étape, replié par défaut ; l'état est mémorisé
  * par appareil (cms:more:<étape>) et la section s'ouvre d'office (sans mémoriser) quand `forceOpen` est vrai, par exemple
  * lorsqu'un réglage qu'elle contient s'écarte des valeurs par défaut : aucun effet appliqué n'est caché. */
 import {h, type ComponentChildren} from 'preact';
@@ -15,14 +15,6 @@ export const moreBadge = signal<FunctionComponent<{step: string}> | null>(null);
 
 /** Badge d'incompatibilité de l'en-tête d'un groupe replié (Fold), posé par src/ui/conflict-badges.tsx : il lit les conflits dont la section a ce groupe */
 export const foldBadge = signal<FunctionComponent<{group: string; open: boolean}> | null>(null);
-
-export function Section({id, title, hint, children}: {id?: string; title: string; hint?: string; children?: ComponentChildren}) {
-  return <section class="block" aria-labelledby={id ? `${id}-title` : undefined}>
-    <h3 id={id ? `${id}-title` : undefined}>{title}</h3>
-    {hint && <p class="hint">{hint}</p>}
-    {children}
-  </section>;
-}
 
 export function MoreSettings({step, summary = 'Plus de réglages', detail, count, forceOpen, children}:
   {step: string; summary?: string; detail?: string; count?: number; forceOpen?: boolean; children?: ComponentChildren}) {

@@ -49,15 +49,6 @@ export function rank(e: Searchable, q: string): number {
   return worst;
 }
 
-/** Entrées qui répondent à la requête, de la meilleure à la moins bonne ; requête vide : liste vide */
-export function search<T extends Searchable>(entries: readonly T[], query: string, limit = 50): T[] {
-  const q = norm(query); if (!q) return [];
-  const hits: [T, number, number][] = [];
-  entries.forEach((e, i) => { const t = rank(e, q); if (t >= 0) hits.push([e, t, i]); });
-  hits.sort((a, b) => a[1] - b[1] || prep(a[0]).label.length - prep(b[0]).label.length || a[2] - b[2]);
-  return hits.slice(0, limit).map(h => h[0]);
-}
-
 /** Mots de liaison ignorés quand la requête en compte d'autres (« je veux changer la taille du titre » → « taille titre ») */
 const STOP = new Set(['le', 'la', 'les', 'l', 'de', 'du', 'des', 'd', 'un', 'une', 'mon', 'ma', 'mes', 'ton', 'ta', 'trop', 'plus', 'tres', 'pour', 'sur', 'en', 'et', 'a', 'au', 'aux', 'je', 'veux', 'voudrais', 'comment', 'changer', 'modifier', 'mettre', 'ajouter', 'faire', 'mettre', 'ce', 'cette', 'est', 'qui']);
 /** Requête normalisée sans mots de liaison (la requête d'origine si rien ne reste) */
@@ -66,7 +57,8 @@ export function core(query: string): string {
   return kept.length && kept.length < q.split(/[\s'-]+/).filter(Boolean).length ? kept.join(' ') : q;
 }
 
-/** Entrées qui répondent à la requête avec leur palier, de la meilleure à la moins bonne (même ordre que `search`) ; le palier sert à trier et à couper */
+/** Entrées qui répondent à la requête avec leur palier, de la meilleure à la moins bonne ; requête vide : liste vide. Sans résultat, la requête
+ *  est rejouée sans ses mots de liaison (`core`). Le palier sert à trier et à couper */
 export function searchRanked<T extends Searchable>(entries: readonly T[], query: string): {e: T; tier: number}[] {
   const q0 = norm(query); if (!q0) return [];
   const run = (q: string) => {

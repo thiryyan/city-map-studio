@@ -2,7 +2,7 @@
  * En mode Modifier, un toucher court sur l'aperçu cherche, dans le journal d'emprises (src/render/layout-journal.ts), l'élément
  * le plus haut sous le doigt, ouvre l'étape qui le règle, déplie sa section et lui donne le focus ; un contour bref signale
  * l'élément touché. Un toucher n'est un toucher d'inspection que sans mouvement (seuil de 8 px, durée < 300 ms) : les gestes de
- * cadrage (glisser, pincer), le déplacement des textes (« Que déplacer ? », #82) et la pose du repère gardent la priorité.
+ * cadrage (glisser, pincer), le déplacement des textes (sélection contextuelle, #182) et la pose du repère gardent la priorité.
  * Pour les lecteurs d'écran et le clavier, chaque élément du journal est aussi un bouton posé sur l'aperçu, avec son libellé
  * (« Titre : Blois, toucher pour modifier »). */
 import {render} from 'preact';

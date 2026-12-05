@@ -1,5 +1,5 @@
 // Parcours 19 (#150) : audit automatique axe-core (@axe-core/playwright, MPL-2.0, dépendance de développement) sur les quatre étapes
-// × trois types d'affiche, sections ouvertes, puis sur chaque fenêtre. Échec sur « serious » et « critical ». Complète le parcours 11.
+// × trois types d'affiche, sections ouvertes, puis sur chaque fenêtre. Échec sur « serious » et « critical ». Identifiants uniques vérifiés à part.
 import AxeBuilder from '@axe-core/playwright';
 import type {Page} from '@playwright/test';
 import {about, expect, openApp, tab, test, useFileEngine} from './support.js';
@@ -37,6 +37,9 @@ for (const [name, id] of TYPES) {
       found.push(...(await audit(page, '#panel')).map(l => `[${id} · ${s}] ${l}`));
     }
     expect(found, 'violations axe-core « serious » ou « critical »').toEqual([]);
+    // Identifiants uniques dans toute la page (règle « duplicate-id » retirée d'axe-core 4.x : vérifiée ici)
+    const dup = await page.evaluate(() => { const c: Record<string, number> = {}; document.querySelectorAll('[id]').forEach(e => { c[e.id] = (c[e.id] || 0) + 1; }); return Object.entries(c).filter(([, n]) => n > 1).map(([i]) => i); });
+    expect(dup, 'identifiants uniques').toEqual([]);
     expect(pageErrors).toEqual([]);
   });
 }
@@ -60,6 +63,21 @@ test('axe-core : la page entière (aperçu, barre d\'étapes) et chaque fenêtre
   await page.getByRole('button', {name: 'Voir l\'affiche au mur'}).click();
   await expect(page.getByRole('dialog', {name: 'Aperçu au mur'})).toBeVisible();
   found.push(...(await audit(page)).map(l => `[aperçu au mur] ${l}`));
+  expect(found, 'violations axe-core « serious » ou « critical »').toEqual([]);
+  expect(pageErrors).toEqual([]);
+});
+
+test('axe-core : thèmes de l\'interface Clair, Papier et Minuit (#184), panneau de chaque étape et fenêtre Préférences', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
+  const found: string[] = [];
+  for (const theme of ['clair', 'papier', 'minuit']) {
+    await page.evaluate(t => localStorage.setItem('cms:uiTheme', t), theme); await page.reload(); await page.waitForFunction(() => !!(window as any).__cms?.doc && document.getElementById('poster')); await useFileEngine(page);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    for (const s of STEPS) { await tab(page, s); found.push(...(await audit(page, '#panel')).map(l => `[${theme} · ${s}] ${l}`)); }
+    await page.locator('#btn-prefs').click(); await expect(page.locator('#prefs')).toBeVisible();
+    found.push(...(await audit(page, '#prefs')).map(l => `[${theme} · préférences] ${l}`));
+    await page.locator('#prefs-close').click();
+  }
   expect(found, 'violations axe-core « serious » ou « critical »').toEqual([]);
   expect(pageErrors).toEqual([]);
 });

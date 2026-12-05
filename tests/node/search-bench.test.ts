@@ -3,7 +3,11 @@
 import {describe, expect, test} from 'vitest';
 import {settings} from '../../src/content/settings.js';
 import {core, matchRanges} from '../../src/core/search.js';
-import {searchHits, searchSettings} from '../../src/features/search-settings.js';
+import {searchHits} from '../../src/features/search-settings.js';
+import type {Setting} from '../../src/content/settings.js';
+
+/** Réponses dans l'ordre de la palette : les premières, puis « Afficher les autres » */
+const searchSettings = (all: readonly Setting[], q: string): Setting[] => { const r = searchHits(all, q); return [...r.top, ...r.more].map(h => h.s); };
 
 const BANC: [string, string[]][] = [
   ['titre', ['story.text.title']], ['date', ['story.text.date']], ['noms', ['story.text.names']], ['dedicace', ['story.text.dedication']],
@@ -23,6 +27,22 @@ const BANC: [string, string[]][] = [
   ['illustration', ['look.illustration']], ['express', ['story.express']], ['zoom', ['place.zoom', 'look.illus.zoom']], ['gabarit', ['look.layout.classic', 'look.layout.souvenir']],
   ['repere', ['place.marker.']], ['ombre', ['look.plates.off']], ['train', ['look.layers.rail']], ['parcs', ['look.layers.parks', 'look.effects.parkHatch']],
 ];
+
+describe('polices : un raccourci vers la police du titre et vers celle du texte', () => {
+  const all = settings(), first = (q: string, n: number) => searchHits(all, q).top.slice(0, n).map(h => h.s.id);
+  test.each(['police', 'polices', 'typo', 'changer de police'])('« %s » : les deux polices dans les premières réponses, avant les duos', q => {
+    const top = first(q, 3);
+    expect(top, q).toContain('look.font.title'); expect(top, q).toContain('look.font.text');
+  });
+  test('« police du titre » et « police du texte » mènent chacune à la leur, en premier', () => {
+    expect(first('police du titre', 1)).toEqual(['look.font.title']);
+    expect(first('police du texte', 1)).toEqual(['look.font.text']);
+  });
+  test('elles mènent à « Plus de réglages › Textes » de L\'allure', () => {
+    const s = settings().find(x => x.id === 'look.font.title')!;
+    expect([s.step, s.sel]).toEqual(['look', '#font-title-seg']);
+  });
+});
 
 describe('banc de requêtes', () => {
   const all = settings();

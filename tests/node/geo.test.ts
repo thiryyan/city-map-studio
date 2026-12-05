@@ -1,9 +1,9 @@
-// Tests sans navigateur (Vitest sous Node, projet « node ») : npm run unit
+// Géographie et sortie (Vitest sous Node) : projection Mercator, facteur de zoom, coordonnées en degrés-minutes-secondes, dimensions d'export.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { load, ev } from './load.js';
 
-const ctx = await load(['src/content/config.ts', 'src/map/maplibre-loader.ts', 'src/services/geocoder.ts', 'src/core/doc/state.ts', 'src/core/geo/geo.ts']);
+const ctx = await load(['src/content/config.ts', 'src/map/maplibre-loader.ts', 'src/core/doc/state.ts', 'src/core/geo/geo.ts']);
 const J = (expr: string): any => JSON.parse(JSON.stringify(ev(ctx, expr)));   // valeurs copiées hors du contexte vm (autre royaume)
 
 test('Mercator : aller-retour et projection du centre', () => {
@@ -30,20 +30,4 @@ test('exportSpec : A4 300 DPI, paysage, grand format borné par CANVAS_MAX_PX', 
   assert.equal(l.W, 3508); assert.equal(l.H, 2480);
   const big = J("exportSpec(D({output:{format:'50x70'}}).output)");
   assert.ok(big.W * big.H <= ev(ctx, 'CANVAS_MAX_PX') && big.dpi <= 300 && big.dpi % 10 === 0);
-});
-
-test('normDoc : valeurs invalides remplacées, champs inconnus ignorés', () => {
-  const s = J("normDoc({places:{zoom:'x', center:{lat:999,lon:0}}, engine:'evil', style:{colors:{land:'red'}}, inject:'<script>'})");
-  const d = J('DEFAULT_DOC');
-  assert.equal(s.places.zoom, d.places.zoom); assert.deepEqual(s.places.center, d.places.center);
-  assert.equal(s.style.colors.land, d.style.colors.land); assert.equal('inject' in s, false); assert.equal('engine' in s, false);
-});
-
-test('geocoder.sanitize : coordonnées invalides écartées, textes tronqués', () => {
-  const r = J(`geocoder.sanitize([{lat:'48.85',lon:'2.29',name:'Tour',display_name:'Tour, Paris'},{lat:'abc',lon:'2'},
-    {lat:'89',lon:'0'},{lat:'1',lon:'1',display_name:'x'.repeat(500)}])`);
-  assert.equal(r.length, 2);
-  assert.deepEqual([r[0].lat, r[0].lon, r[0].name], [48.85, 2.29, 'Tour']);
-  assert.equal(r[1].display.length, 300);
-  assert.throws(() => ev(ctx, 'geocoder.sanitize({})'), /inattendue/);
 });

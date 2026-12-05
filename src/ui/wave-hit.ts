@@ -1,4 +1,4 @@
-/* City Map Studio — Onde sonore : zone de prise sur l'aperçu, glisser, clavier (#167). Le choix « Onde » de « Que déplacer ? » (src/ui/edit-intent.ts) la rend active.
+/* City Map Studio — Onde sonore : zone de prise sur l'aperçu, glisser, clavier (#167). Le choix « Onde » de la sélection contextuelle (src/ui/edit-intent.ts) la rend active.
  * Même principe que le code QR (src/ui/qr-hit.ts) : l'emprise vient du dessin de l'aperçu (waveInfo, fractions de l'affiche). */
 import {$} from '../core/dom.js';
 import {on} from '../core/events.js';

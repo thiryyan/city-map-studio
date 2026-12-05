@@ -1,4 +1,4 @@
-/* City Map Studio — Tracé manuel (Horizon 5, lot 2, #167) : choix « Tracé » de « Que déplacer ? » (src/ui/edit-intent.ts). Chargé à la demande
+/* City Map Studio — Tracé manuel (Horizon 5, lot 2, #167) : choix « Tracé » de la Modification, ouvert par « Dessiner le tracé à la main » (src/ui/edit-intent.ts). Chargé à la demande
  * (import() à la première entrée dans ce choix). Toucher ajoute un point, glisser un point le déplace, appui long le retire, « Terminer » sort.
  * Les points sont des latitudes et longitudes (jamais des pixels) : le tracé survit au changement de format et d'orientation.
  *
@@ -176,6 +176,3 @@ export function setActive(on: boolean, onDone?: () => void): void {
   $('draw-bar').hidden = !on;
   place(); if (!on) paint();
 }
-export const isActive = (): boolean => active;
-/** Pour les tests et la console : points du tracé en cours */
-export const drawnPoints = (): LatLng[] => points();

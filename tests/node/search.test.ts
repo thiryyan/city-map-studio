@@ -1,7 +1,9 @@
 // Recherche de la palette (#166) : normalisation, paliers, faute tolérée, temps de recherche sur le registre réel.
 import {describe, expect, test} from 'vitest';
 import {settings} from '../../src/content/settings.js';
-import {norm, rank, search, within1} from '../../src/core/search.js';
+import {norm, rank, searchRanked, within1} from '../../src/core/search.js';
+
+const search = <T extends {label: string}>(all: readonly T[], q: string): T[] => searchRanked(all, q).map(h => h.e);
 
 const E = [
   {label: 'Dorure', keywords: ['or', 'doré', 'métal', 'gold']},

@@ -18,7 +18,7 @@
 #app[data-mode=illustration] #slot,#app[data-mode=illustration] .mapcredit,#app[data-mode=illustration] #place-switch{display:none!important}
 
 /* Cadrage unifié (#77) : en Illustration, zoom, recentrage et Modification agissent sur l'image (rien à cadrer avant son import) ;
-   en Carte + illustration, sur le calque choisi (« Que déplacer ? ») : la carte est alors figée quand l'illustration est choisie */
+   en Carte + illustration, sur le calque choisi (sélection contextuelle) : la carte est alors figée quand l'illustration est choisie */
 #app[data-mode=illustration]:not(.illusready) .fab button,#app[data-mode=illustration]:not(.illusready) #shield{display:none!important}
 #app[data-layer=illus] #slot{pointer-events:none}
 #app[data-intent=illus] #poster{touch-action:none;cursor:grab}

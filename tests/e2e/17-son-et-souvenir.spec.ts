@@ -2,7 +2,7 @@
 // rien n'est téléchargé tant qu'on ne l'ouvre pas ; le code apparaît sur l'affiche à la saisie (entrée du journal d'emprises), un lien http est refusé,
 // l'emplacement et la légende se règlent, le toucher du code ouvre la section, le code survit au rechargement. Moteur Fichier, aucun réseau tiers.
 import {type Page} from '@playwright/test';
-import {expect, intentOf, openApp, setIntent, tab, test, useFileEngine} from './support.js';
+import {expect, intentOf, openApp, saved, settled, setIntent, tab, test, useFileEngine} from './support.js';
 
 const LINK = 'https://example.org/notre-chanson';
 const entries = (page: Page) => page.evaluate(() => ((window as any).__cms.journal as any[]).filter(e => e.kind === 'qr').map(e => e.bbox));
@@ -57,7 +57,7 @@ test('Son et souvenir : lien, message, légende, emplacement, toucher, rechargem
 
   // Rechargement : le code est retrouvé et redessiné
   expect(external.length, 'le code ne contacte aucun service (calculé sur l\'appareil)').toBe(hosts0);
-  await page.waitForTimeout(600);   // enregistrement différé de l'affiche
+  await saved(page);   // enregistrement différé de l'affiche
   await page.reload();
   await page.waitForFunction(() => !!(window as any).__cms?.doc && document.getElementById('poster'), null, {timeout: 20000});
   expect(await page.evaluate(() => (window as any).__cms.doc.qr.content)).toBe('Pour toi, toujours.');
@@ -81,7 +81,7 @@ test('Code QR : glisser en mode Modifier, annuler, rétablir, revenir à un empl
   await page.locator('#sound summary').click();
   await page.locator('#qr-content').fill(LINK); await qrBox(page);
   expect((await qr()).free, 'aucune position libre au départ').toBeNull();
-  await page.waitForTimeout(1700);   // l'histoire fige son étape avant le geste
+  await settled(page);   // l'histoire fige son étape avant le geste
 
   // Sans code, pas de choix « Code QR » ; avec code valide, il apparaît
   await toggleEdit();
@@ -97,7 +97,7 @@ test('Code QR : glisser en mode Modifier, annuler, rétablir, revenir à un empl
   const a = (await qr()).free!; expect(Math.abs(a.x - 0.5)).toBeLessThan(0.08); expect(Math.abs(a.y - 0.45)).toBeLessThan(0.08);
   const box = await qrBox(page), W = await page.evaluate(() => (document.getElementById('cv-over') as HTMLCanvasElement).width);
   expect(box.x1).toBeGreaterThan(0); expect(box.x2).toBeLessThan(W);
-  await page.waitForTimeout(1700);
+  await settled(page);
 
   // Annuler et rétablir restituent la position exacte (une seule étape pour tout le geste)
   await bar.getByRole('button', {name: 'Annuler'}).click(); await expect.poll(async () => (await qr()).free).toBeNull();
@@ -109,7 +109,7 @@ test('Code QR : glisser en mode Modifier, annuler, rétablir, revenir à un empl
   await page.mouse.move(poster.x + poster.width * 0.5, poster.y + poster.height * 1.2, {steps: 12}); await page.mouse.up();
   await expect.poll(async () => (await qr()).free?.y ?? 0).toBeGreaterThan(0.8);
   const edge = (await qr()).free!; expect(edge.y).toBeLessThan(0.97);
-  await page.waitForTimeout(1700);
+  await settled(page);
 
   // « Revenir à un emplacement » dans le panneau
   await toggleEdit();   // Terminer

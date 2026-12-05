@@ -1,8 +1,8 @@
-// Composants communs de l'interface (lot 2 H2, #126) : Section et « Plus de réglages », Segmented, Toggle, Slider, ChoiceGrid.
+// Composants communs de l'interface (lot 2 H2, #126) : « Plus de réglages », Segmented, Toggle, Slider, ChoiceGrid.
 import {afterEach, beforeEach, describe, expect, test} from 'vitest';
 import {h, render} from 'preact';
 import {act} from 'preact/test-utils';
-import {MoreSettings, Section} from '../../src/ui/components/section.js';
+import {MoreSettings} from '../../src/ui/components/section.js';
 import {Segmented} from '../../src/ui/components/segmented.js';
 import {Toggle} from '../../src/ui/components/toggle.js';
 import {Slider} from '../../src/ui/components/slider.js';
@@ -15,13 +15,7 @@ beforeEach(() => { localStorage.clear(); root = document.createElement('div'); d
 afterEach(() => { render(null, root); root.remove(); localStorage.clear(); });
 const mount = (vnode: ReturnType<typeof h>) => act(() => { render(vnode, root); });
 
-describe('Section et Plus de réglages', () => {
-  test('Section : titre relié à son contenu', async () => {
-    await mount(h(Section, {id: 's', title: 'Titre', hint: 'Aide'}, h('p', {}, 'contenu')));
-    const sec = root.querySelector('section')!;
-    expect(sec.getAttribute('aria-labelledby')).toBe('s-title'); expect(root.querySelector('#s-title')!.textContent).toBe('Titre');
-    expect(root.querySelector('.hint')!.textContent).toBe('Aide');
-  });
+describe('Plus de réglages', () => {
   test('Plus de réglages : replié par défaut, état mémorisé par appareil (cms:more:<étape>)', async () => {
     await mount(h(MoreSettings, {step: 'look'}, h('p', {}, 'avancé')));
     const d = root.querySelector('details')!;

@@ -1,7 +1,7 @@
-/* Lecture et Modification — verrou de l'affiche, choix « Que déplacer ? », état du bouton Modifier / Terminer */
+/* Lecture et Modification — verrou de l'affiche, choix actif (sélection contextuelle), barres du repère et du tracé, état du bouton Modifier / Terminer */
 
 /* Lecture et Modification (#82) : en Lecture (par défaut), rien ne bouge sur l'affiche ; le verrou #shield, sur toute l'affiche,
-   ouvre la Modification. En Modification, « Que déplacer ? » (pied du panneau, à portée du pouce) : seul le choix actif reçoit
+   ouvre la Modification. En Modification, toucher un élément le choisit (sélection contextuelle, #182) : seul le choix actif reçoit
    les gestes, les autres calques sont inertes. data-intent : posé par CMS.intent pendant la Modification. */
 .intentbar{display:flex;gap:8px;align-items:stretch;margin-bottom:6px}
 .intentbar[hidden]{display:none}

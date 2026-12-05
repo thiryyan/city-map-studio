@@ -9,7 +9,6 @@ import {WAVE_N} from '../content/enums.js';
 
 /** Nombres de barres permis (src/content/enums.ts) */
 export {WAVE_N};
-export type WaveN = typeof WAVE_N[number];
 /** Fréquence de décodage (Hz) : 3 min = 5,8 Mo en flottants 32 bits mono, contre 69 Mo en 48 kHz stéréo */
 export const WAVE_RATE = 8000;
 /** Extrait : durée minimale et maximale (s) */

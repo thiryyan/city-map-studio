@@ -10,16 +10,16 @@ Atelier web de création d'affiches cartographiques souvenir : tracé minimalist
 - **Plus que la carte** : chronologie de plusieurs lieux datés, numérotés et reliés, itinéraire GPX, carte du ciel du jour J (Lune en phase, planètes, Voie lactée), aperçu au mur, lumière sur l'affiche (dorure, eau, lumières de la ville, jour et nuit), vidéo en boucle MP4, partage par lien et lien Présentoir pour offrir l'affiche.
 - **Du premier geste à la série** : parcours Express guidé, Histoires (une occasion préremplit textes et ambiance), Variantes, « Décrire en mots » (l'IA reste la vôtre), Mes recettes (allures à réutiliser, partageables par lien ou fichier), code QR et onde sonore tirée d'un MP3, tracé d'itinéraire à la main, Séries d'affiches au style commun, écriture directe sur l'affiche, palette de commandes (Ctrl + K) pour retrouver un réglage.
 - **Mes affiches** : configurations enregistrées dans le navigateur (avec vignette), restaurées en un toucher et annulables ; fichier de configuration d'une affiche et sauvegarde complète à garder ou à ouvrir sur un autre appareil ; Ctrl + S.
-- **Simple à développer** : HTML, CSS et TypeScript (`index.html`, `css/`, `src/`), interface en Preact (signals) ; le site publié est construit par `npm run build` (un script et une feuille minifiés), pensé d'abord pour le mobile.
+- **Simple à développer** : HTML, CSS et TypeScript (`index.html`, `css/`, `src/`), interface en Preact (signals) ; le site publié est construit par `npm run build` (un script et une feuille minifiés), pensé d'abord pour le mobile ; interface en quatre apparences (Sombre, Clair, Papier, Minuit).
 - **Sûre, accessible, hors ligne** : politique de sécurité du contenu stricte, liens partagés validés, fenêtres et commandes accessibles au clavier ; installable, et utilisable sans réseau après une première visite (moteur Fichier).
 
 ## Utilisation
-Ouvrir la version publiée sur GitHub Pages, ou servir le dépôt localement. La version courante est publiée à l'adresse habituelle ; la version d'origine reste accessible sous `/classique/` (ses affiches y sont gardées), et chaque pull request est publiée sous `/pr-N/` (dossier technique, « Publication et versions »).
+Ouvrir la version publiée sur GitHub Pages, ou construire et servir le site localement. La version courante est publiée à l'adresse habituelle ; la version d'origine reste accessible sous `/classique/` (ses affiches y sont gardées), et chaque pull request est publiée sous `/pr-N/` (dossier technique, « Publication et versions »).
 
 ```bash
 npm ci && npm run dev   # construit dist/ puis le sert : http://localhost:8000
 ```
-Les sources (modules ES, en partie en TypeScript) passent par le build : `dist/` se sert en http, ou s'ouvre directement en `file://` (ni installable ni mis en cache alors).
+Les sources (modules ES en TypeScript) passent par le build : `dist/` se sert en http(s) ; `file://` n'est pas pris en charge.
 
 ## Tests
 Une pyramide en TypeScript (Vitest sous Node et en navigateur, Playwright), sans Python :

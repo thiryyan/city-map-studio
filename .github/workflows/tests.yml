@@ -26,11 +26,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  e2e:
+  # Parcours de bout en bout en trois lots parallèles (#185) : un lot dure environ 2 min 15 s au lieu de 4 min 25 s pour l'ensemble. Le lot 1 porte aussi les
+  # types et Vitest (couverture). Le contrôle `e2e` plus bas réunit les trois lots : c'est lui que la protection de branche exige.
+  e2e-lot:
     # Pull request fermée : rien à tester, seule sa préversion est retirée (job publish)
     if: github.event.action != 'closed' && !inputs.refs
+    name: e2e-lot ${{ matrix.lot }}/3
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        lot: [1, 2, 3]
     # Navigateur et bibliothèques système fixés : image Docker de Playwright, même version que @playwright/test.
     # Les affiches de référence ne valent que pour ce Chromium : changer de version est une PR à part qui les régénère.
     container:
@@ -44,18 +51,20 @@ jobs:
       - name: Dépendances
         run: npm ci --no-audit --no-fund
       - name: Types (TypeScript strict)
+        if: matrix.lot == 1
         run: npm run typecheck
       # Site publié : dist/ (scripts réunis et minifiés, VERSION et liste APP de sw.js générées)
       - name: Construction
         run: npm run build
       # Vitest : Node (logique, catalogue, garde-fous du site construit), navigateur (rendu, affiches de référence), couverture
       - name: Tests unitaires et de rendu, couverture
+        if: matrix.lot == 1
         run: npm run coverage
       # Playwright : les parcours mobiles, les captures du panneau (dès que leurs références sont committées) et le garde-fou CSP, sur dist/
-      - name: Parcours de bout en bout
-        run: npm run test:e2e:core
-      # Tendance de performance (#150) : le parcours 15 écrit perf-report/essais-ci.json ; comparaison à tests/perf/baseline.json, INFORMATIVE
-      # (annotation et résumé du job au-delà de +30 %, jamais d'échec) ; le rapport est publié en artefact, réussite ou échec
+      - name: Parcours de bout en bout (lot ${{ matrix.lot }}/3)
+        run: npm run test:e2e:core -- --shard=${{ matrix.lot }}/3
+      # Tendance de performance (#150) : le parcours 15 écrit perf-report/essais-ci.json (dans un seul des lots) ; comparaison à tests/perf/baseline.json,
+      # INFORMATIVE (annotation et résumé du job au-delà de +30 %, jamais d'échec) ; le rapport est publié en artefact, réussite ou échec
       - name: Tendance de performance (informative)
         if: always()
         run: node scripts/perf-trend.mjs
@@ -63,7 +72,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tendance-performance
+          name: tendance-performance-${{ matrix.lot }}
           path: perf-report/
           if-no-files-found: ignore
       # En cas d'échec : captures, et images obtenues (tests/browser/refs/actual/ : nouvelles références si l'écart est voulu)
@@ -71,7 +80,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: captures-et-images-obtenues
+          name: captures-et-images-obtenues-${{ matrix.lot }}
           path: |
             test-results/
             playwright-report/
@@ -79,8 +88,20 @@ jobs:
             tests/browser/refs-gpu/actual/
           if-no-files-found: ignore
 
+  # Contrôle de synthèse : réussit si et seulement si les trois lots réussissent. Son nom `e2e` est celui que la protection de branche exige.
+  e2e:
+    needs: e2e-lot
+    if: always() && github.event.action != 'closed' && !inputs.refs
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Les trois lots de parcours
+        run: |
+          echo "lots : ${{ needs.e2e-lot.result }}"
+          test "${{ needs.e2e-lot.result }}" = "success"
+
   # Audit IVV en parallèle de `e2e` (#150) : axe-core (4 étapes × 3 types, fenêtres), réglages dépendants, zone de sécurité.
-  # Un job à part garde `e2e` sous 3 min ; les deux tournent en même temps, la durée totale ne change pas.
+  # Un job à part, en parallèle des lots de `e2e` : la durée totale ne change pas.
   ivv:
     if: github.event.action != 'closed' && !inputs.refs
     runs-on: ubuntu-latest

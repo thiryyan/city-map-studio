@@ -2,7 +2,8 @@
 // et avant la réorganisation de css/app.css. Quatre étapes, modes Carte et Illustration, sections repliées et dépliées, Modifier, fenêtre ;
 // à 412 × 892 (téléphone) et en deux colonnes (1100 × 760). Comparaison à tolérance nulle, Chromium figé comme les 57 références.
 // L'aperçu (carte, affiche) et les vignettes dessinées dans le panneau (canevas, galerie de Variantes, tirées au hasard et calculées en différé)
-// sont masqués : ils sont couverts par les 57 références ; seuls la mise en page et les textes du panneau sont comparés.
+// sont masqués : ils sont couverts par les 57 références ; seuls la mise en page et les textes du panneau sont comparés. Le résumé de « Mesures de
+// performance » l'est aussi : son contenu (« aucune mesure » ou « 1 ✓ ») dépend de l'événement « inactive » de la carte GPU, que le réseau coupé rend aléatoire.
 // Les images de référence dépendent du Chromium et des polices de l'image Docker de la CI (le texte est en `system-ui`) : elles se produisent
 // par `npm run test:captures:docker` ou par le lancement manuel de la CI (option « refs », artefact « captures-panneau »), jamais sur une autre
 // machine, dans le dossier `16-captures-panneau.spec.ts-snapshots/` relu dans la pull request. Tant que ce dossier est absent, le parcours est
@@ -10,7 +11,7 @@
 import {existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import type {Page} from '@playwright/test';
-import {expect, openApp, test, useFileEngine} from './support.js';
+import {expect, openApp, settled, test, useFileEngine} from './support.js';
 
 const BASE = fileURLToPath(new URL('./16-captures-panneau.spec.ts-snapshots', import.meta.url));
 const UPDATING = process.env.CMS_CAPTURES === '1';   // production des références (script test:captures)
@@ -24,13 +25,13 @@ async function shot(page: Page, name: string) {
   name = `${page.viewportSize()!.width < 600 ? 'mobile' : 'deux-colonnes'}-${name}`;
   await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
   await page.evaluate(() => document.fonts.ready);
-  await expect(page).toHaveScreenshot(name + '.png', {mask: [page.locator('#stage'), page.locator('#panel canvas'), page.locator('#variants-grid'), page.locator('#app-version')], maxDiffPixels: 0, animations: 'disabled', caret: 'hide'});
+  await expect(page).toHaveScreenshot(name + '.png', {mask: [page.locator('#stage'), page.locator('#panel canvas'), page.locator('#variants-grid'), page.locator('#app-version'), page.locator('#fold-about-perf > summary')], maxDiffPixels: 0, animations: 'disabled', caret: 'hide'});
 }
 /** Ouvre l'application, moteur Fichier ; les changements des 2,5 premières secondes ne créent pas d'étape d'historique (l'état chargé est le point de
- *  départ) : on les laisse passer pour que l'état du bouton Annuler ne dépende pas de la vitesse de la machine */
+ *  départ) : on attend la fin de cette fenêtre de calme (observée, pas chronométrée) pour que l'état du bouton Annuler ne dépende pas de la vitesse de la machine */
 async function start(page: Page) {
   await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
-  await page.waitForTimeout(2700);
+  await settled(page);
 }
 const setFolds = (page: Page, step: string, open: boolean) =>
   page.evaluate(([n, o]) => document.querySelectorAll<HTMLDetailsElement>(`#tab-${n} details`).forEach(d => { d.open = o as boolean; }), [step, open]);

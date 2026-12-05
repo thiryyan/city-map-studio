@@ -7,8 +7,6 @@ import type {PosterDoc} from './doc/schema.js';
 import {LINE_KEYS as LINE_KEYS_V2} from '../content/enums.js';
 import {traitsOf} from '../content/layouts/index.js';
 export const LINE_KEYS: readonly string[]=LINE_KEYS_V2;
-/** Ordre valide (permutation complète de LINE_KEYS) ou null */
-export const normLineOrder=(v: unknown): string[] | null=>Array.isArray(v) && v.length===LINE_KEYS.length && LINE_KEYS.every(k=>v.includes(k)) ? [...v] : null;
 /** Clés triées selon l'ordre choisi (tri stable ; une clé hors de LINE_KEYS, comme la légende, reste en fin) ; sans ordre : inchangées */
 export function sortLines(keys: string[], s: PosterDoc): string[] {
   const O=s.style.typography.lineOrder; if(!O) return keys;

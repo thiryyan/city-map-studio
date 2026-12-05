@@ -14,6 +14,8 @@ export const SYNONYMS: [string, string[]][] = [
   ['look.texture.', ['papier', 'support', 'fond', 'matiere']],
   ['look.layout.', ['format', 'disposition', 'presentation', 'modele', 'composition']],
   ['look.ambiance.', ['modele', 'style complet', 'inspiration', 'theme']],
+  ['look.font.title', ['polices', 'typo', 'typographie', 'fonte', 'changer de police', 'ecriture']],
+  ['look.font.text', ['polices', 'typo', 'typographie', 'fonte', 'changer de police', 'ecriture']],
   ['look.duo.', ['police', 'polices', 'typo', 'lettres', 'ecriture', 'caracteres']],
   ['look.illustration', ['photo', 'importer une image', 'generer une image']],
   ['object.export', ['sortie', 'fichier', 'a imprimer', 'impression', 'pdf', 'png']],

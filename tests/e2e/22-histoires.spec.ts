@@ -71,16 +71,3 @@ test('Une histoire : le type d\'affiche n\'est jamais changé en silence, le mes
   await expect(page.locator('.toast, #toast').first()).toContainText('Carte + illustration');
   expect(await state(page, 'st.style.theme')).toBe('ink');   // l'ambiance de l'histoire est bien posée
 });
-
-test('Express : l\'histoire est le premier geste, ignorable', async ({page}) => {
-  await openApp(page, {consent: true, welcomed: true});
-  await useFileEngine(page);
-  await page.getByRole('button', {name: 'Créer en cinq gestes'}).click();
-  const dlg = page.locator('#express');
-  await expect(dlg.getByText('Geste 1 sur 5')).toBeVisible();
-  await expect(dlg.locator('#ex-stories button')).toHaveCount(9);
-  const before = await doc(page);
-  await dlg.getByRole('button', {name: 'Passer'}).click();   // ignorée : rien ne change
-  await expect(dlg.getByText('Geste 2 sur 5')).toBeVisible();
-  expect(await doc(page)).toEqual(before);
-});

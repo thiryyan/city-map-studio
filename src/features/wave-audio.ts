@@ -1,7 +1,7 @@
 /* City Map Studio — Onde sonore : lecture du fichier audio (Horizon 5, lot 2, #167 ; D13). MP3 seulement (WAV, M4A et autres : refusés avec un message qui dit quoi faire).
  * Le fichier est lu dans l'appareil (aucun envoi), décodé à 8 kHz en mono par le navigateur, réduit en niveaux (src/core/wave.ts) puis oublié : seuls les niveaux
  * entrent dans le document. Le signal de l'extrait reste en mémoire le temps de l'édition (choix du début et de la durée), jamais enregistré. */
-import {AUDIO_MAX_MB, AUDIO_MAX_MIN, ENVELOPE_POINTS, WAVE_RATE, barsOf, clipRange, envelope} from '../core/wave.js';
+import {AUDIO_MAX_MB, AUDIO_MAX_MIN, WAVE_RATE, barsOf, clipRange, envelope} from '../core/wave.js';
 
 export interface Decoded { name: string; signal: Float32Array; seconds: number; env: Float32Array }
 export type AudioProblem = 'format' | 'size' | 'long' | 'decode' | 'empty';
@@ -41,5 +41,3 @@ export async function decodeMp3(file: File): Promise<Decoded> {
 export function barsFor(d: Decoded, startS: number, lenS: number, n: number): string {
   const [a, b] = clipRange(d.signal.length, startS, startS + lenS); return barsOf(d.signal, n, a, b);
 }
-/** Enveloppe de l'extrait seul, pour la frise (le morceau entier : `d.env`) */
-export const ENVELOPE_N = ENVELOPE_POINTS;

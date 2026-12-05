@@ -3,7 +3,7 @@
 #
 #   racine       = branche `main`, construite par scripts/build.mjs
 #   /classique/  = branche `classique` (version d'origine, figée par l'étiquette v1-classique ; ni évolution ni tests)
-#   /pr-N/       = préversion de la pull request N (supprimée à sa fermeture) ; /pr-N/maquettes/ = maquette de la lumière (#168), si la PR la contient
+#   /pr-N/       = préversion de la pull request N (supprimée à sa fermeture)
 #
 # Chaque appel republie la racine et /classique/ depuis leurs branches, puis ajoute ou retire la préversion demandée.
 # Les autres préversions déjà publiées sont conservées. Seuls les fichiers servis sont copiés (ni tests, ni docs).
@@ -82,12 +82,6 @@ if [ -n "${PR:-}" ]; then
   if [ "${PR_CLOSE:-0}" != 1 ]; then
     : "${PR_DIR:?PR_DIR manquant}"
     copy_site "$PR_DIR" "$pages/pr-$PR"
-    # Maquette de la lumière (#168) : hors compilation (dist/ n'en contient rien) mais publiée avec la préversion, en HTTPS, pour l'essayer
-    # sur téléphone (le capteur d'orientation de l'iPhone l'exige) ; jamais à la racine ni dans /classique/
-    if [ -f "$PR_DIR/maquettes/index.html" ]; then
-      mkdir -p "$pages/pr-$PR/maquettes"
-      cp -R "$PR_DIR/maquettes/index.html" "$PR_DIR/maquettes/assets" "$pages/pr-$PR/maquettes/"
-    fi
   fi
 fi
 

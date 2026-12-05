@@ -144,6 +144,8 @@ const BASE: Setting[] = [
   r('look.illus.grain', 'look.illustration', 'illustration.grain', 'Grain de l’illustration', ['texture', 'bruit'], ILLUS),
   t('look.illus.flat', 'look.illustration', 'illustration.flat', 'Aplats (couleurs réduites)', ['affiche', 'pop'], ILLUS),
   t('look.illus.upscale', 'look.illustration', 'illustration.upscale', 'Agrandir l’illustration ×2', ['qualité', 'résolution', 'netteté'], ILLUS),
+  n('look.font.title', 'look.textfonts', '#font-title-seg', 'Police du titre', ['typographie', 'écriture', 'lettres', 'caractères', 'titre', 'vintage', 'manuscrite']),
+  n('look.font.text', 'look.textfonts', '#font-seg', 'Police du texte', ['typographie', 'écriture', 'lettres', 'caractères', 'dédicace', 'noms', 'manuscrite']),
   {...n('look.plates.deco', 'look.titlePos', '#t-deco-seg .chip.on, #t-deco-seg .chip', 'Plaques des textes', ['cartouche', 'bannière', 'étiquette', 'fond du titre']), journal: 'look.plates'},
   {...r('look.plates.off', 'look.plates', 'style.typography.illusText.off', 'Décalage de l’ombre du texte', ['ombre'], ILLUS)},
   {...r('look.plates.alpha', 'look.plates', 'style.typography.illusText.plate.alpha', 'Transparence des plaques', ['fond'], ILLUS)},

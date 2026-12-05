@@ -1,4 +1,4 @@
-// Tests sans navigateur (Vitest sous Node, projet « node ») : npm run unit
+// Itinéraire préparé avec une IA (Vitest sous Node) : prompt, extraction du GPX d'une réponse, contrôle de vraisemblance, validation par le schéma.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { load, ev } from './load.js';

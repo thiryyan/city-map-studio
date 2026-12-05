@@ -18,13 +18,12 @@ Les identifiants sont en kebab-case anglais ; les sélecteurs de test passent pa
 - [x] Badge de comparaison « avant / après » sur l'aperçu — `cmp-badge`
 - [x] Guide de la zone de sécurité sur l'aperçu — `safe-guide`
 - [x] Mention des sources de la carte sous l'affiche — `map-credit`, `mc-omt`
-- [x] Pastille d'état (Prêt, chargement, erreur) — `st-pill`
 - [x] Zoom avant — `btn-zoom-in`
 - [x] Zoom arrière — `btn-zoom-out`
 - [x] Modification : + et − zooment l'affiche entière ; « Déplacer la vue » fait glisser l'affiche agrandie — `btn-pan`, `pan-layer`
 - [x] Centrer sur le repère — `btn-to-marker`
 - [x] Barre d'état : indication « Touchez la carte pour placer le repère » — `place-hint`
-- [x] Barre d'état : cadrage (« Glissez · pincez pour zoomer », effacée après quelques secondes) et badge de zoom — `frame-bar`, `zoom-badge`
+- [x] Indication de la Modification (élément choisi et geste : « Carte · Glissez · pincez pour zoomer »), en message bref de quelques secondes à chaque changement de choix — `toast` (`edit-intent.ts`)
 - [x] Vue « affiche seule » : entrée (bouton Aperçu), sortie (toucher, Échap, Revenir aux réglages), pincer / double toucher / molette / + − / 0 pour zoomer, flèches pour déplacer — `btn-clean`, `clean-exit`, `btn-zoom-exit`
 - [x] Vue « affiche seule » : Ajuster à l'écran et badge « Mise au net… » — `btn-zoom-fit`, `zoom-sharp-badge`
 - [x] Barre d'actions : Aperçu — `btn-clean`
@@ -153,8 +152,8 @@ Les identifiants sont en kebab-case anglais ; les sélecteurs de test passent pa
 - [x] Illustration · Messages (image absente, erreur) — `illustration-missing`, `illustration-err`
 - [x] Illustration · Cadrage : Remplir l'affiche / Image entière, zoom, Recentrer — `illustration-fit-seg`, `slider-illustration-zoom`, `btn-illustration-center`
 - [x] Illustration · Qualité d'impression par format — `illustration-quality`
-- [x] Variantes : grille de neuf propositions, Autres variantes, adoption d'un toucher — `variants-grid`
-- [x] Décrire en mots, Mes recettes — `describe-slot`, `recipes-slot`
+- [x] Inspirez-moi : section à trois onglets (Variantes, Mes recettes, Décrire en mots ; flèches, Début, Fin ; onglet mémorisé), un seul panneau monté — `fold-inspire`, `inspire-tabs`, `insp-tb-variants`, `insp-tb-recipes`, `insp-tb-describe`, `inspire-panel`
+- [x] Inspirez-moi › Variantes : grille de neuf propositions, Autres variantes, adoption d'un toucher — `variants-grid`
 
 ### Plus de réglages (P)
 
@@ -214,7 +213,7 @@ Les identifiants sont en kebab-case anglais ; les sélecteurs de test passent pa
 
 ## 7. « Préférences » et « À propos et dépannage » (H, menus hors des étapes)
 
-**Préférences** (`prefs`, #182) : moteur cartographique — `engine-seg`, `engine-hint` ; import d'un fichier de données — `file-block`, `file-in` ; accord préalable (état, retrait) — `consent-info` ; taille du texte de l'interface — `btn-ui-smaller`, `btn-ui-larger`, `ui-scale-text` ; Fermer — `prefs-close`. Ouverte par `btn-prefs` (bas du panneau) ou par `lnk-prefs` depuis « À propos ».
+**Préférences** (`prefs`, #182) : moteur cartographique — `engine-seg`, `engine-hint` ; import d'un fichier de données — `file-block`, `file-in` ; accord préalable (état, retrait) — `consent-info` ; apparence de l'interface (Sombre, Clair, Papier, Minuit ; radiogroupe, choix gardé par appareil en `cms:uiTheme`, #184) — `ui-theme-seg`, `ui-theme-sombre`, `ui-theme-clair`, `ui-theme-papier`, `ui-theme-minuit` ; taille du texte de l'interface — `btn-ui-smaller`, `btn-ui-larger`, `ui-scale-text` ; Fermer — `prefs-close`. Ouverte par `btn-prefs` (bas du panneau) ou par `lnk-prefs` depuis « À propos ».
 
 **À propos et dépannage** :
 
@@ -236,7 +235,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 
 <!-- registre:début (npm run registre) -->
 
-179 entrées, dont 65 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
+181 entrées, dont 65 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
 
 #### L’histoire (31)
 
@@ -317,7 +316,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Repère Ancre | Le lieu › Style du repère | option | `#marks [data-v="anchor"]` | kind:map\|map-illustration | `place.marker.style.anchor` |
 | Repère Petits pieds | Le lieu › Style du repère | option | `#marks [data-v="feet"]` | kind:map\|map-illustration | `place.marker.style.feet` |
 
-#### L’allure (93)
+#### L’allure (95)
 
 | Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -354,6 +353,8 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Grain de l’illustration | L’allure › Éléments de l’illustration › Illustration | curseur | `illustration.grain` | kind:illustration\|map-illustration | `look.illus.grain` |
 | Aplats (couleurs réduites) | L’allure › Éléments de l’illustration › Illustration | case | `illustration.flat` | kind:illustration\|map-illustration | `look.illus.flat` |
 | Agrandir l’illustration ×2 | L’allure › Éléments de l’illustration › Illustration | case | `illustration.upscale` | kind:illustration\|map-illustration | `look.illus.upscale` |
+| Police du titre | L’allure › Plus de réglages › Textes | accès | `#font-title-seg` |  | `look.font.title` |
+| Police du texte | L’allure › Plus de réglages › Textes | accès | `#font-seg` |  | `look.font.text` |
 | Plaques des textes | L’allure › Titre et sous-titre | accès | `#t-deco-seg .chip.on, #t-deco-seg .chip` |  | `look.plates.deco` |
 | Décalage de l’ombre du texte | L’allure › Plus de réglages › Plaques | curseur | `style.typography.illusText.off` | kind:illustration\|map-illustration | `look.plates.off` |
 | Transparence des plaques | L’allure › Plus de réglages › Plaques | curseur | `style.typography.illusText.plate.alpha` | kind:illustration\|map-illustration | `look.plates.alpha` |

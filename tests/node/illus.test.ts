@@ -1,4 +1,4 @@
-// Tests sans navigateur (Vitest sous Node, projet « node ») : npm run unit
+// Illustration (Vitest sous Node) : qualité d'impression, placement, retouches, prompt, validation par le schéma, pistes.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { load, ev } from './load.js';

@@ -6,7 +6,7 @@
  *   - composition dans le Worker d'export (aucune tâche longue sur la page : seule la création du contexte WebGL, une fois par grille) ;
  *   - annulable à tout moment (le document change, l'étape se ferme).
  * Moteur Fichier ou illustration seule : aucune carte GPU, tout se compose dans le Worker. */
-import {lendState} from '../core/doc/store.js';
+import {lendState, revision} from '../core/doc/store.js';
 import {ui} from '../core/doc/state.js';
 import type {PosterDoc} from '../core/doc/schema.js';
 import {withScene} from '../core/scene.js';
@@ -18,6 +18,7 @@ import {loadFonts} from '../render/fonts.js';
 import {mlReuse, renderMaplibreOffscreen} from '../map/engines.js';
 import {osmData} from '../map/map-state.js';
 import {thumbsInWorker, warmWorker, workerAvailable} from '../view/export-worker.js';
+import {redrawAll} from '../view/preview.js';
 import {applyVariant, type Variant} from './variants.js';
 
 /** Largeur des vignettes (px) : celle des relevés du lot 3 (300 × 424) */
@@ -38,13 +39,16 @@ const lentOf = (d: PosterDoc) => JSON.parse(JSON.stringify({
 }));
 /** Cartes MapLibre d'un document à la taille de la vignette (une par lieu), rendues avec son style */
 async function mapsOf(d: PosterDoc, W: number, H: number): Promise<HTMLCanvasElement[]> {
-  const restore = lendState(lentOf(d));
+  const restore = lendState(lentOf(d)), rev = revision.value;
   try{
     const out: HTMLCanvasElement[] = [];
     for(const p of withScene({doc: d, ui: {}}, () => geom(d, W, H)).places)
       out.push((await renderMaplibreOffscreen(Math.max(1, Math.round(p.rect.w)), Math.max(1, Math.round(p.rect.h)), p.view)).canvas);
     return out;
-  } finally { restore(); }
+  } finally {
+    restore();
+    if(revision.value !== rev) redrawAll(true);   // l'utilisateur a écrit pendant le rendu : l'aperçu a pu être dessiné avec le style prêté
+  }
 }
 const toBitmaps = (cvs: HTMLCanvasElement[]) => Promise.all(cvs.map(c => createImageBitmap(c)));
 const release = (cvs: HTMLCanvasElement[] | null) => { for(const c of cvs || []) c.width = c.height = 0; };
