@@ -22,11 +22,11 @@
 #vec-canvas:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
 #slot.placing #vec-canvas,#slot.placing .maplibregl-canvas-container{cursor:crosshair!important}
 .fab{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:10}
-.fab button{width:44px;height:44px;border-radius:10px;border:1px solid #ffffff22;background:#1e1e23e6;color:var(--txt);cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.fab button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 90%,transparent);color:var(--txt);cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
 .fab button[hidden]{display:none}
 .panlayer{position:absolute;inset:0;z-index:9;touch-action:none;cursor:grab}
 .panlayer[hidden]{display:none}
-.fab button.on{background:var(--acc);color:#141414}
+.fab button.on{background:var(--acc);color:var(--on-acc)}
 #stage[data-fab=bottom] .fab{top:auto;right:auto;left:50%;bottom:10px;transform:translateX(-50%);flex-direction:row}
 #stage[data-fab=none] .fab{display:none}
 
@@ -34,7 +34,7 @@
 .shield{position:absolute;inset:0;z-index:4;border:0;padding:0;margin:0;background:none;cursor:pointer;display:flex;align-items:flex-end;justify-content:center}
 .shield span{white-space:nowrap;margin-bottom:8px;background:#1e1e23d9;color:var(--txt);border:1px solid #ffffff22;border-radius:999px;padding:5px 11px;font-size:.8125rem;display:flex;gap:6px;align-items:center;backdrop-filter:blur(6px);pointer-events:none}   /* « Modifier le lieu 2 » ; le verrou de cadrage n'a pas de libellé visible */
 .stagebar{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:11;display:flex;flex-direction:column;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 20px)}
-.placehint{background:var(--acc);color:#141414;border-radius:999px;padding:6px 14px;font-size:.875rem;font-weight:600;display:none;text-align:center}
+.placehint{background:var(--acc);color:var(--on-acc);border-radius:999px;padding:6px 14px;font-size:.875rem;font-weight:600;display:none;text-align:center}
 .placehint.show{display:block}
 
 /* Comparer avant / après un changement de thème */

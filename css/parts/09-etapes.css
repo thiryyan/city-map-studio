@@ -1,7 +1,7 @@
 /* Étapes — titres de section, étape suivante, notes, proposition d'ambiance, liste des réglages modifiés */
 
 /* Parcours guidé */
-.btn.next{width:100%;margin-top:22px;justify-content:space-between;padding:12px 16px;color:var(--acc2);border-color:#5a4a2a;background:#241f17}
+.btn.next{width:100%;margin-top:22px;justify-content:space-between;padding:12px 16px;color:var(--acc2);border-color:var(--next-bd);background:var(--next-bg)}
 
 /* Titres de section des étapes (h2.sec) et bouton d'export */
 h2.sec{font-size:.9375rem;font-weight:600;letter-spacing:.02em;margin:26px 0 4px;padding-top:14px;border-top:1px solid var(--line);color:var(--txt)}
@@ -12,7 +12,7 @@ h2.sec{font-size:.9375rem;font-weight:600;letter-spacing:.02em;margin:26px 0 4px
 .depnote .lnk{color:var(--txt)}
 
 /* Proposition d'ambiance du premier lancement (#59) : en tête des réglages, sans bloquer l'affiche */
-.welstrip{margin:0 0 12px;padding:10px 12px 4px;border:1px solid #8a6a2a;border-radius:12px;background:#2a2418}
+.welstrip{margin:0 0 12px;padding:10px 12px 4px;border:1px solid var(--warn-bd);border-radius:12px;background:var(--warn-bg)}
 .welhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .welhead h2{margin:0;font-size:1rem;font-weight:600}
 .welstrip .hint{margin:4px 0 8px}
