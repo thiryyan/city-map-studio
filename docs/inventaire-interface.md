@@ -235,7 +235,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 
 <!-- registre:début (npm run registre) -->
 
-193 entrées, dont 72 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
+208 entrées, dont 81 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
 
 #### L’histoire (31)
 
@@ -316,7 +316,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Repère Ancre | Le lieu › Style du repère | option | `#marks [data-v="anchor"]` | kind:map\|map-illustration | `place.marker.style.anchor` |
 | Repère Petits pieds | Le lieu › Style du repère | option | `#marks [data-v="feet"]` | kind:map\|map-illustration | `place.marker.style.feet` |
 
-#### L’allure (107)
+#### L’allure (122)
 
 | Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -340,6 +340,8 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Bâtiments pointillés | L’allure › Plus de réglages › Effets | case | `style.effects.dots` | kind:map\|map-illustration | `look.effects.dots` |
 | Parcs hachurés | L’allure › Plus de réglages › Effets | case | `style.effects.parkHatch` | kind:map\|map-illustration | `look.effects.parkHatch` |
 | Surimpression riso | L’allure › Plus de réglages › Effets | case | `style.effects.riso` | kind:map\|map-illustration | `look.effects.riso` |
+| Eau en contour | L’allure › Plus de réglages › Effets | case | `style.effects.waterOutline` | kind:map\|map-illustration | `look.effects.waterOutline` |
+| Parcs en contour | L’allure › Plus de réglages › Effets | case | `style.effects.parkOutline` | kind:map\|map-illustration | `look.effects.parkOutline` |
 | Halo du souvenir | L’allure › Plus de réglages › Autour du repère | case | `style.effects.halo` | kind:map\|map-illustration | `look.focus.halo` |
 | Quartier en relief | L’allure › Plus de réglages › Autour du repère | case | `style.effects.quarter` | kind:map\|map-illustration | `look.focus.quarter` |
 | Échelle graphique | L’allure › Plus de réglages › Ornements | case | `style.ornaments.scale` | kind:map\|map-illustration | `look.ornaments.scale` |
@@ -347,6 +349,10 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Graduations (latitude et longitude) | L’allure › Plus de réglages › Ornements | case | `style.ornaments.grid` | kind:map\|map-illustration | `look.ornaments.grid` |
 | Calque Parcs et espaces verts | L’allure › Plus de réglages › Calques | case | `style.layers.parks` | kind:map\|map-illustration | `look.layers.parks` |
 | Calque Bâtiments | L’allure › Plus de réglages › Calques | case | `style.layers.buildings` | kind:map\|map-illustration | `look.layers.buildings` |
+| Intensité de l’eau | L’allure › Plus de réglages › Calques | curseur | `style.layerTone.water` | kind:map\|map-illustration | `look.layers.tone.water` |
+| Intensité des parcs | L’allure › Plus de réglages › Calques | curseur | `style.layerTone.parks` | kind:map\|map-illustration | `look.layers.tone.parks` |
+| Intensité des bâtiments | L’allure › Plus de réglages › Calques | curseur | `style.layerTone.buildings` | kind:map\|map-illustration | `look.layers.tone.buildings` |
+| Intensité des voies ferrées | L’allure › Plus de réglages › Calques | curseur | `style.layerTone.rail` | kind:map\|map-illustration | `look.layers.tone.rail` |
 | Calque Voies ferrées | L’allure › Plus de réglages › Calques | case | `style.layers.rail` | kind:map\|map-illustration | `look.layers.rail` |
 | Personnaliser les couleurs | L’allure › Plus de réglages › Couleurs | accès | `#colors-box` | kind:map\|map-illustration | `look.colors` |
 | Mention complète des sources | L’allure › Éléments de la carte › Mention des sources | case | `style.attribution` | kind:map\|map-illustration | `look.sources` |
@@ -424,6 +430,15 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Densité du tracé Sans chemins | L’allure › Éléments de la carte › Tracé | option | `#trace-density [data-v="streets"]` | kind:map\|map-illustration | `look.trace.density.streets` |
 | Densité du tracé Allégée | L’allure › Éléments de la carte › Tracé | option | `#trace-density [data-v="main"]` | kind:map\|map-illustration | `look.trace.density.main` |
 | Densité du tracé Essentielle | L’allure › Éléments de la carte › Tracé | option | `#trace-density [data-v="essential"]` | kind:map\|map-illustration | `look.trace.density.essential` |
+| Eau : Aplat | L’allure › Plus de réglages › Calques | option | `#tr-water [data-v="solid"]` | kind:map\|map-illustration | `look.layers.treatment.water.solid` |
+| Eau : Hachures | L’allure › Plus de réglages › Calques | option | `#tr-water [data-v="hatch"]` | kind:map\|map-illustration | `look.layers.treatment.water.hatch` |
+| Eau : Contour | L’allure › Plus de réglages › Calques | option | `#tr-water [data-v="outline"]` | kind:map\|map-illustration | `look.layers.treatment.water.outline` |
+| Parcs : Aplat | L’allure › Plus de réglages › Calques | option | `#tr-parks [data-v="solid"]` | kind:map\|map-illustration | `look.layers.treatment.parks.solid` |
+| Parcs : Hachures | L’allure › Plus de réglages › Calques | option | `#tr-parks [data-v="hatch"]` | kind:map\|map-illustration | `look.layers.treatment.parks.hatch` |
+| Parcs : Contour | L’allure › Plus de réglages › Calques | option | `#tr-parks [data-v="outline"]` | kind:map\|map-illustration | `look.layers.treatment.parks.outline` |
+| Bâtiments : Aplat | L’allure › Plus de réglages › Calques | option | `#tr-buildings [data-v="solid"]` | kind:map\|map-illustration | `look.layers.treatment.buildings.solid` |
+| Bâtiments : Pointillés | L’allure › Plus de réglages › Calques | option | `#tr-buildings [data-v="dots"]` | kind:map\|map-illustration | `look.layers.treatment.buildings.dots` |
+| Bâtiments : Contour | L’allure › Plus de réglages › Calques | option | `#tr-buildings [data-v="outline"]` | kind:map\|map-illustration | `look.layers.treatment.buildings.outline` |
 | Bout du trait Arrondi | L’allure › Éléments de la carte › Tracé | option | `#trace-cap [data-v="round"]` | kind:map\|map-illustration | `look.trace.cap.round` |
 | Bout du trait Carré | L’allure › Éléments de la carte › Tracé | option | `#trace-cap [data-v="square"]` | kind:map\|map-illustration | `look.trace.cap.square` |
 | Bout du trait Net | L’allure › Éléments de la carte › Tracé | option | `#trace-cap [data-v="butt"]` | kind:map\|map-illustration | `look.trace.cap.butt` |

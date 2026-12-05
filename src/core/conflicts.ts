@@ -39,6 +39,12 @@ export function conflicts(doc: ConflictInput): Conflict[] {
     out.push({id: 'look.effects.dots', field: 'style.effects.dots', section: 'look.effects', level: 'off', message: 'Sans effet : le calque « Bâtiments » est masqué.', fix: showBuildings});
   else if (fx.dots && fx.outline)
     out.push({id: 'look.effects.dots', field: 'style.effects.dots', section: 'look.effects', level: 'off', message: "Sans effet avec « Bâtiments en contour », qui l'emporte.", fix: {label: 'Retirer le contour', field: 'style.effects.outline', value: false}});
+  if (fx.hatch && fx.waterOutline)
+    out.push({id: 'look.effects.hatch', field: 'style.effects.hatch', section: 'look.effects', level: 'off', message: "Sans effet avec l'eau en contour, qui l'emporte.", fix: {label: "Remplir l'eau", field: 'style.effects.waterOutline', value: false}});
+  if (fx.parkOutline && !ly.parks)
+    out.push({id: 'look.effects.parkOutline', field: 'style.effects.parkOutline', section: 'look.effects', level: 'off', message: 'Sans effet : le calque « Parcs et espaces verts » est masqué.', fix: {label: 'Afficher les parcs', field: 'style.layers.parks', value: true}});
+  else if (fx.parkHatch && fx.parkOutline)
+    out.push({id: 'look.effects.parkHatch', field: 'style.effects.parkHatch', section: 'look.effects', level: 'off', message: 'Sans effet avec les parcs en contour, qui l\'emporte.', fix: {label: 'Remplir les parcs', field: 'style.effects.parkOutline', value: false}});
   if (fx.parkHatch && !ly.parks)
     out.push({id: 'look.effects.parkHatch', field: 'style.effects.parkHatch', section: 'look.effects', level: 'off', message: 'Sans effet : le calque « Parcs et espaces verts » est masqué.', fix: {label: 'Afficher les parcs', field: 'style.layers.parks', value: true}});
   return out;

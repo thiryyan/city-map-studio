@@ -30,6 +30,7 @@ import {needsPlace2, needsSky} from '../content/layouts/index.js';
 const changesPanel = (() => {
   const D=DEFAULT_DOC, J=JSON.stringify, same=(a: unknown,b: unknown)=>J(a)===J(b);
   /** Nom court d'un réglage : texte de son étiquette, sans la précision entre parenthèses */
+  const LAYER_LABELS: Record<string, string>={parks:'Parcs et espaces verts',buildings:'Bâtiments',rail:'Voies ferrées'}, TONE_LABELS: Record<string, string>={water:'eau',parks:'parcs',buildings:'bâtiments',rail:'voies ferrées'};
   const lab=(k: string)=>{ const el=document.querySelector<HTMLElement>(`[data-k="${k}"]`), l=el && el.closest('label');
     return l ? [...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').replace(/\s*\(.*$/,'').trim() || k : k; };
   const nm=(list: readonly (readonly unknown[])[],k: string)=>(list.find(x=>x[0]===k)||[,k])[1] as string;
@@ -130,8 +131,10 @@ const changesPanel = (() => {
       s.style.trace.cap!==D.style.trace.cap && 'bout du trait '+LINE_CAP_LABELS[s.style.trace.cap]!.toLowerCase(),
       s.places.bearing!==D.places.bearing && `carte tournée (${Math.abs(s.places.bearing)}° vers l'${s.places.bearing>0?'est':'ouest'})`],
       reset:o=>{ copy(o.style,['stroke','waterScale','margin','ring','attribution','trace'],D.style); o.places.bearing=D.places.bearing; }},
-    {id:'layers', tab:'look', at:'h-layers', on:onMap, sec:['more-look','fold-more-layers'], name:'Calques', items:s=>keysOf(D.style.layers).map(k=>s.style.layers[k]!==D.style.layers[k] && `sans « ${lab('style.layers.'+k)} »`),
-      reset:o=>copy(o.style,['layers'],D.style)},
+    {id:'layers', tab:'look', at:'h-layers', on:onMap, sec:['more-look','fold-more-layers'], name:'Calques', items:s=>[
+      ...keysOf(D.style.layers).map(k=>s.style.layers[k]!==D.style.layers[k] && `sans « ${LAYER_LABELS[k]} »`),
+      ...keysOf(D.style.layerTone).map(k=>s.style.layerTone[k]!==D.style.layerTone[k] && `${TONE_LABELS[k]} à ${pct(s.style.layerTone[k]*100)}`)],
+      reset:o=>copy(o.style,['layers','layerTone'],D.style)},
     {id:'export', tab:'object', at:'h-render', name:'Rendu', items:s=>[
       s.output.format!==D.output.format && nm(FORMATS,s.output.format), s.output.orientation!==D.output.orientation && !(s.kind==='map-illustration' && s.illustration.mix.compo==='side-by-side') && 'paysage',
       s.output.fileType!==D.output.fileType && 'document PDF'],

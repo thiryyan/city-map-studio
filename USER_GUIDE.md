@@ -877,6 +877,8 @@ l'impression, c'est une illusion de dorure.
 | Lignes d'eau gravées | Cinq contours parallèles autour des rives, comme sur les cartes gravées anciennes. | Carte ancienne. |
 | Bâtiments pointillés | Points en quinconce sur les bâtiments. | Sans effet avec « Bâtiments en contour », qui l'emporte. |
 | Parcs hachurés | Hachures croisées dans les parcs. | Le calque Parcs doit être affiché. |
+| Eau en contour | Rives tracées d'un trait, sans aplat. | Sans effet sur les hachures, que le contour remplace. |
+| Parcs en contour | Parcs tracés au trait fin. | Le calque Parcs doit être affiché. |
 | Surimpression riso | L'eau imprimée comme une plaque à part, décalée. | Thème Risographie. |
 
 **Autour du repère**
@@ -888,7 +890,15 @@ l'impression, c'est une illusion de dorure.
 **Ornements** : **Échelle graphique**, **Rose des vents**, **Graduations** (latitude et longitude au bord de la
 carte).
 
-**Calques** : **Parcs et espaces verts**, **Bâtiments**, **Voies ferrées**. Rues et eau sont toujours tracées.
+**Calques** : un bloc par calque — **Eau**, **Parcs et espaces verts**, **Bâtiments**, **Voies ferrées**. Rues et
+eau sont toujours tracées ; les trois autres s'affichent ou se masquent, et un calque masqué replie ses réglages.
+
+* **Traitement** : **Aplat** (par défaut), **Hachures** (eau, parcs), **Pointillés** (bâtiments) ou **Contour** (le
+  calque n'est plus qu'un trait le long de ses bords). Le traitement règle les effets de tracé correspondants (« Eau
+  hachurée », « Parcs hachurés », « Bâtiments pointillés », « Bâtiments en contour », « Eau en contour », « Parcs en
+  contour ») : les deux endroits restent toujours d'accord.
+* **Intensité** (15 à 100 %) : fond la couleur du calque dans la terre, pour un calque discret sans changer de teinte.
+* **Couleur** : la teinte du calque, la même que dans **Personnaliser les couleurs**.
 
 **Personnaliser les couleurs** : douze teintes modifiables une à une (papier, terre, eau, parcs, bâtiments, rues
 principales, rues secondaires, chemins, voies ferrées, texte, filets, repère).

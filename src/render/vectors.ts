@@ -2,6 +2,7 @@
  * Dans le noyau de rendu : le même code trace l'aperçu, l'export et, dans un Worker, l'export hors du fil principal. */
 import {REF_W, ROADS, WATERWAY_W} from '../content/config.js';
 import {capJoin, tracedRoads} from './trace.js';
+import {layerColors, toned, treatmentOf} from './layer-paint.js';
 import {doc} from '../core/scene.js';
 import {D2R, focusRadius, merc, project, type Rect, rotExtent, worldSize, zoomFactor} from '../core/geo/geo.js';
 import {lum, mix, shade, tint} from '../core/color.js';
@@ -55,7 +56,7 @@ export function drawVectors(ctx: Ctx, r: Rect, data: OsmData, view: MapView=doc.
 }
 /** Vecteurs nord en haut ; ext : demi-emprise visible (px) autour du centre du cadre (plus grande que le cadre quand il est tourné) */
 function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'water' | 'lights' | 'foil' | undefined, ext: {hw: number; hh: number}){
-  const c=doc.style.colors, S=worldSize(r.w,view.zoom), cx=r.x+r.w/2, cy=r.y+r.h/2, lon0=view.center.lon, m0=merc(view.center.lat);
+  const c=layerColors(doc.style.colors,doc.style.layerTone), S=worldSize(r.w,view.zoom), cx=r.x+r.w/2, cy=r.y+r.h/2, lon0=view.center.lon, m0=merc(view.center.lat);
   const kx=S/360, ky=S/(2*Math.PI);
   const k=r.w/REF_W*doc.style.stroke*zoomFactor(view.zoom);
   const P=vecPaths(data,S), tx=cx+(P.ox-lon0)*kx, ty=cy+(m0-P.oy)*ky;   // position de l'origine du cache dans le cadre
@@ -93,15 +94,20 @@ function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'wat
       ctx.strokeStyle=c.land; ctx.globalAlpha=1; ring(2*i*g-2*lw);
     }
   }
-  if(doc.style.layers.parks){ ctx.fillStyle=fx.parkHatch ? pattern('cross',FX_CROSS*scale,c.park,c.land) : c.park; for(const f of P.parks) if(vis(f)) ctx.fill(f.path,'evenodd'); }
+  const tParks=treatmentOf(fx,'parks'), tWater=treatmentOf(fx,'water');   // traitement de chaque calque (#187) : le contour l'emporte sur le motif
+  if(doc.style.layers.parks){
+    if(tParks==='outline'){ ctx.strokeStyle=c.park; ctx.lineWidth=PARK_OUTLINE_W*k; for(const f of P.parks) if(vis(f)) ctx.stroke(f.path); }
+    else { ctx.fillStyle=tParks==='hatch' ? pattern('cross',FX_CROSS*scale,c.park,c.land) : c.park; for(const f of P.parks) if(vis(f)) ctx.fill(f.path,'evenodd'); }
+  }
   const drawWater=()=>{
     ctx.strokeStyle=c.water;
     for(const [cls,cells] of P.waterLines){ ctx.lineWidth=WATERWAY_W[cls]*wk; strokeCells(cells); }
-    ctx.fillStyle=waterPaint; for(const f of P.water) if(vis(f)) ctx.fill(f.path,'evenodd');
+    if(tWater==='outline'){ ctx.save(); ctx.strokeStyle=fxInk(c.water,WATER_OUTLINE_INK); ctx.lineWidth=WATER_OUTLINE_W*k; for(const f of P.water) if(vis(f)) ctx.stroke(f.path); ctx.restore(); }   // rives à l'encre de l'eau, lisibles sur la terre
+    else { ctx.fillStyle=waterPaint; for(const f of P.water) if(vis(f)) ctx.fill(f.path,'evenodd'); }
   };
   if(!fx.riso) drawWater();
   if(doc.style.layers.buildings && data.buildings.length){
-    if(fx.outline){ ctx.save(); ctx.strokeStyle=c.roadMinor; ctx.lineWidth=OUTLINE_W*k; ctx.globalAlpha=0.8; strokeCells(P.buildings); ctx.restore(); }
+    if(fx.outline){ ctx.save(); ctx.strokeStyle=toned(c.roadMinor,c.land,doc.style.layerTone?.buildings); ctx.lineWidth=OUTLINE_W*k; ctx.globalAlpha=0.8; strokeCells(P.buildings); ctx.restore(); }
     else { ctx.fillStyle=fx.dots ? pattern('dots',FX_DOTS*scale,c.building,c.land) : c.building; ctx.fill(visPath(P.buildings)); }
   }
   if(doc.style.layers.rail && data.rails.length){
@@ -140,7 +146,7 @@ function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'wat
 // Toutes les mesures sont en px pour un cadre de 800 px (REF_W) puis mises à l'échelle du cadre : même rendu à toute taille.
 export const FX_HATCH=6, FX_DOTS=5, FX_CROSS=7;  // pas des motifs : eau hachurée, bâtiments pointillés, parcs hachurés
 export const PENCIL=[[1.2,-0.9],[-0.9,1.0]];   // trait crayon : deux passes décalées (× k), transparentes
-export const PENCIL_ALPHA=0.62, PENCIL_W=0.72, OUTLINE_W=0.35;
+export const PENCIL_ALPHA=0.62, PENCIL_W=0.72, OUTLINE_W=0.35, WATER_OUTLINE_W=1.5, WATER_OUTLINE_INK=0.45, PARK_OUTLINE_W=0.7;
 export const GLOW=[[6,0.07],[3.4,0.12],[2,0.2]];  // lueur : [largeur (× trait), opacité] des halos, du plus large au plus serré
 export const WL_N=5, WL_GAP=2.4, WL_W=0.45;       // lignes d'eau : nombre, pas et épaisseur
 export const wlAlpha=(i: number)=>0.85*(1-(i-1)/WL_N);      // opacité de la ligne de rang i (1 : la plus proche de la rive)

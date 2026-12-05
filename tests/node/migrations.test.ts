@@ -64,7 +64,7 @@ describe('documents v1 réels (58 affiches de référence)', () => {
     const p = v1.poster as Record<string, any>;
     expect(out.texts.title).toBe(p.texts.title); expect(out.places.center).toEqual(p.center); expect(out.places.zoom).toBe(p.zoom);
     expect(out.style.layout).toBe(p.layout); expect(out.style.margin).toBe(p.margin); expect(out.output.orientation).toBe(p.orient);
-    expect(JSON.stringify(out.style.effects)).toBe(JSON.stringify(p.fx)); expect(out.illustration.img?.ref).toBe(p.illus.img?.ref);
+    expect(out.style.effects).toEqual({...DEFAULT_DOC.style.effects, ...p.fx});   // effets v1 conservés ; effets ajoutés depuis (#187) : éteints expect(out.illustration.img?.ref).toBe(p.illus.img?.ref);
   });
   test('migration idempotente : un document v2 relu ne change pas', () => {
     for (const f of files) {

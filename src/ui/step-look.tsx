@@ -13,6 +13,11 @@ import {Slider} from './components/slider.js';
 import {Segmented} from './components/segmented.js';
 import {DENSITIES, DENSITY_LABELS, LINE_CAPS, LINE_CAP_LABELS} from '../content/enums.js';
 import {DENSITY_HIDES} from '../render/trace.js';
+import {TREATMENTS, TREATMENT_LABELS, treatmentOf, treatmentPatch, type Layer, type Treatment} from '../render/layer-paint.js';
+import {ColorField} from './components/color-field.js';
+import {colorChanged} from './panel.js';
+import {update} from '../core/doc/store.js';
+import type {Colors} from '../content/config.js';
 import {Toggle} from './components/toggle.js';
 import {applyField} from './field.js';
 import {Colors12} from './look-pickers.js';
@@ -38,7 +43,7 @@ export function applyFix(f: ConflictFix): void {
 }
 
 /** Note sur un effet activé mais empêché par un autre choix : lue dans conflicts(doc) (src/core/conflicts.ts), comme les badges */
-function EffectNote({id}: {id: 'parkHatch' | 'outline' | 'dots' | 'glow'}) {
+function EffectNote({id}: {id: 'parkHatch' | 'outline' | 'dots' | 'glow' | 'hatch' | 'parkOutline'}) {
   revision.value;   // type d'affiche
   const st = parts.style.value, c = conflicts({kind: doc.kind, style: st}).find(x => x.id === 'look.effects.' + id);
   return c ? <DepNote text={c.message} label={c.fix.label} onClick={() => applyFix(c.fix)} /> : null;
@@ -90,6 +95,26 @@ function MapLook() {
   </Fold>;
 }
 
+/** Un calque (#187, lot 3) : affichage, traitement (aplat, motif, contour), intensité et couleur. Les traitements écrivent les effets
+ *  (src/render/layer-paint.ts) : les cases de la section Effets restent le même réglage. */
+function LayerRow({layer, title, color, show, on = true}: {layer: Layer; title: string; color: keyof Colors; show?: ComponentChildren; on?: boolean}) {
+  const st = parts.style.value, tone = st.layerTone[layer], hex = (st.colors as unknown as Record<string, string>)[color]!;
+  const tr = layer !== 'rail' ? treatmentOf(st.effects as unknown as Record<string, boolean>, layer) : null;
+  const setTreatment = (t: Treatment) => { if (layer === 'rail') return; for (const [k, v] of Object.entries(treatmentPatch(layer, t))) if ((st.effects as unknown as Record<string, boolean>)[k] !== v) applyField('style.effects.' + k, v); };
+  return <div class="layer-row" id={'layer-' + layer}>
+    <h3 id={'h-layer-' + layer}>{title}</h3>
+    {show}
+    {on && <>
+      {layer !== 'rail' && <Segmented id={'tr-' + layer} label={'Traitement : ' + title} value={tr!} onChange={setTreatment}
+        options={TREATMENTS[layer].map(t => ({value: t, label: TREATMENT_LABELS[t]}))} />}
+      <Slider id={'slider-tone-' + layer} dataK={'style.layerTone.' + layer} label="Intensité" min={0.15} max={1} step={0.05} value={tone}
+        format={v => Math.round(v * 100) + ' %'} onInput={v => applyField('style.layerTone.' + layer, v)} />
+      <div class="layer-color"><ColorField id={'color-' + layer} label={'Couleur'} value={hex}
+        onChange={v => { update(s => ((s.style.colors as unknown as Record<string, string>)[color] = v.toUpperCase())); colorChanged(color); }} /></div>
+    </>}
+  </div>;
+}
+
 /** Orientation de la carte (#187) : direction de la boussole placée en haut ; la rose des vents suit */
 function Orientation() {
   const b = parts.places.value.bearing;
@@ -139,13 +164,15 @@ function MoreLook() {
     <div class="maponly">
       <Fold id="fold-more-fx" headId="h-fx" title="Effets" current="tracé, autour du repère, ornements">
         <h3 id="h-fx-trace">Effets de tracé</h3>
-    {flag('style.effects.hatch', 'Eau hachurée', !!fx.hatch)}
+    {flag('style.effects.hatch', 'Eau hachurée', !!fx.hatch)}<EffectNote id="hatch" />
+    {flag('style.effects.waterOutline', "Eau en contour (rives tracées d'un trait)", !!fx.waterOutline)}
     {flag('style.effects.outline', 'Bâtiments en contour', !!fx.outline)}<EffectNote id="outline" />
     {flag('style.effects.pencil', 'Trait crayon (rues tracées deux fois, légèrement décalées)', !!fx.pencil)}
     {flag('style.effects.glow', 'Lueur (rues lumineuses, pour les thèmes sombres)', !!fx.glow)}<EffectNote id="glow" />
     {flag('style.effects.waterlines', "Lignes d'eau gravées autour des rives", !!fx.waterlines)}
     {flag('style.effects.dots', 'Bâtiments pointillés', !!fx.dots)}<EffectNote id="dots" />
     {flag('style.effects.parkHatch', 'Parcs hachurés', !!fx.parkHatch)}<EffectNote id="parkHatch" />
+    {flag('style.effects.parkOutline', 'Parcs en contour', !!fx.parkOutline)}<EffectNote id="parkOutline" />
     {flag('style.effects.riso', 'Surimpression riso (eau imprimée à part, décalée)', !!fx.riso)}
     <h3>Autour du repère</h3>
     {flag('style.effects.halo', "Halo du souvenir (la ville s'efface autour du lieu)", !!fx.halo)}
@@ -156,10 +183,11 @@ function MoreLook() {
     {flag('style.ornaments.compass', 'Rose des vents', !!on.compass)}
     {flag('style.ornaments.grid', 'Graduations (latitude et longitude)', !!on.grid)}
       </Fold>
-      <Fold id="fold-more-layers" headId="h-layers" title="Calques" current="parcs, bâtiments, voies ferrées">
-    {flag('style.layers.parks', 'Parcs et espaces verts', !!ly.parks)}
-    {flag('style.layers.buildings', 'Bâtiments', !!ly.buildings)}
-    {flag('style.layers.rail', 'Voies ferrées', !!ly.rail)}
+      <Fold id="fold-more-layers" headId="h-layers" title="Calques" current="eau, parcs, bâtiments, voies ferrées : traitement, intensité, couleur">
+    <LayerRow layer="water" title="Eau" color="water" />
+    <LayerRow layer="parks" title="Parcs et espaces verts" color="park" show={flag('style.layers.parks', 'Afficher les parcs et espaces verts', !!ly.parks)} on={!!ly.parks} />
+    <LayerRow layer="buildings" title="Bâtiments" color="building" show={flag('style.layers.buildings', 'Afficher les bâtiments', !!ly.buildings)} on={!!ly.buildings} />
+    <LayerRow layer="rail" title="Voies ferrées" color="rail" show={flag('style.layers.rail', 'Afficher les voies ferrées', !!ly.rail)} on={!!ly.rail} />
       </Fold>
     </div>
     <Fold id="fold-more-texts" title="Textes" current="polices, ombre et contour, plaques">

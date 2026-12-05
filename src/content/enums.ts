@@ -66,3 +66,7 @@ export const WAVE_COLOR_LABELS: Record<string, string> = {text: 'Texte', frame: 
 export const WAVE_POS = [...QR_POS, 'under-qr', 'beside-qr'] as const;
 export const WAVE_POS_LABELS: Record<string, string> = {...QR_POS_LABELS, 'under-qr': 'Sous le code QR', 'beside-qr': 'À côté du code QR'};
 export const WAVE_MIN_MM = 20, WAVE_MAX_MM = 120, WAVE_DEFAULT_MM = 60, WAVE_CAPTION_MAX = 60;
+
+/** Traitements de chaque calque (#187, lot 3) et leurs libellés ; src/render/layer-paint.ts les relit */
+export const LAYER_TREATMENTS = {water: ['solid', 'hatch', 'outline'], parks: ['solid', 'hatch', 'outline'], buildings: ['solid', 'dots', 'outline']} as const;
+export const TREATMENT_NAMES: Record<string, string> = {solid: 'Aplat', hatch: 'Hachures', dots: 'Pointillés', outline: 'Contour'};

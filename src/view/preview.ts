@@ -101,7 +101,7 @@ function drawUnder(){
 }
 // ---------- Deux lieux : image de la vue non éditée ----------
 function otherView(){ return doc.places.place2 || {center:{...doc.places.center},zoom:doc.places.zoom,marker:{...doc.places.marker},bearing:doc.places.bearing}; }
-function snapKey(){ const r=ui.geomCss?.rects?.[1-(doc.places.active||0)]; return JSON.stringify([ui.engine,otherView(),doc.style.colors,doc.style.stroke,doc.style.waterScale,doc.style.trace,doc.style.layers,r&&Math.round(r.w),r&&Math.round(r.h),!!osmData]); }
+function snapKey(){ const r=ui.geomCss?.rects?.[1-(doc.places.active||0)]; return JSON.stringify([ui.engine,otherView(),doc.style.colors,doc.style.stroke,doc.style.waterScale,doc.style.trace,doc.style.layers,doc.style.layerTone,doc.style.effects,r&&Math.round(r.w),r&&Math.round(r.h),!!osmData]); }
 let snapT=0, snapBusy=false;
 function scheduleSnap(){ clearTimeout(snapT); snapT=setTimeout(makeSnap,250); }
 async function makeSnap(){

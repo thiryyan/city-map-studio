@@ -103,7 +103,9 @@ const style = obj({
   layers: obj({parks: bool(true), buildings: bool(true), rail: bool(true)}),
   texture: pick(keys(TEXTURES), 'none'), folds: bool(false),
   effects: obj({hatch: bool(false), outline: bool(false), pencil: bool(false), glow: bool(false), waterlines: bool(false), dots: bool(false), parkHatch: bool(false),
-    riso: bool(false), halo: bool(false), quarter: bool(false), foil: bool(false)}),
+    riso: bool(false), halo: bool(false), quarter: bool(false), foil: bool(false), waterOutline: bool(false), parkOutline: bool(false)}),
+  /** Intensité de chaque calque (#187) : 1 = sa teinte, moins = mêlée à la terre */
+  layerTone: obj({water: num(1, 0.15, 1), parks: num(1, 0.15, 1), buildings: num(1, 0.15, 1), rail: num(1, 0.15, 1)}),
   focusRadius: num(30, 10, 60),
   ornaments: obj({scale: bool(false), compass: bool(false), grid: bool(false)}),
   markerStyle: pick(keys(MARKERS), 'heart'), markerFill: bool(true), markerSize: num(100, 10, 300), markerOpacity: num(1, 0.2, 1),

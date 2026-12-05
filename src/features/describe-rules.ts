@@ -32,9 +32,10 @@ export type Leaf = {t: 'pick'; options: readonly (string | number)[]} | {t: 'boo
 export const TEXT_MAX = 200;
 
 export const EFFECT_NAMES: Record<string, string> = {hatch: 'eau hachurée', outline: 'bâtiments en contour', pencil: 'trait crayon', glow: 'lueur', waterlines: "lignes d'eau",
-  dots: 'bâtiments pointillés', parkHatch: 'parcs hachurés', riso: 'surimpression riso', halo: 'halo du souvenir', quarter: 'quartier en relief', foil: 'dorure'};
+  dots: 'bâtiments pointillés', parkHatch: 'parcs hachurés', riso: 'surimpression riso', halo: 'halo du souvenir', quarter: 'quartier en relief', foil: 'dorure', waterOutline: 'eau en contour', parkOutline: 'parcs en contour'};
 export const ORNAMENT_NAMES: Record<string, string> = {scale: 'échelle graphique', compass: 'rose des vents', grid: 'graduations'};
 export const LAYER_NAMES: Record<string, string> = {parks: 'parcs', buildings: 'bâtiments', rail: 'voies ferrées'};
+export const TONE_NAMES: Record<string, string> = {water: "de l'eau", parks: 'des parcs', buildings: 'des bâtiments', rail: 'des voies ferrées'};
 const SCALE_LABELS: Record<string, string> = {title: 'taille du titre', subtitle: 'taille du sous-titre', coords: 'taille des coordonnées', dedication: 'taille de la dédicace', names: 'taille des noms', date: 'taille de la date'};
 const COORD_NAMES: Record<string, string> = {decimal: 'décimales', dms: 'degrés, minutes, secondes'};
 const WRAP_NAMES: Record<string, string> = {auto: 'automatique', 'one-line': 'une ligne', 'two-lines': 'deux lignes'};
@@ -69,6 +70,7 @@ export const RULES: readonly Rule[] = [
   ...Object.keys(EFFECT_NAMES).map(k => rule(`style.effects.${k}`, `effet « ${EFFECT_NAMES[k]} »`, k === 'foil' ? 'all' : 'mapish', 'effects')),
   ...Object.keys(ORNAMENT_NAMES).map(k => rule(`style.ornaments.${k}`, `ornement « ${ORNAMENT_NAMES[k]} »`, 'mapish', 'ornaments')),
   ...Object.keys(LAYER_NAMES).map(k => rule(`style.layers.${k}`, `calque « ${LAYER_NAMES[k]} »`, 'mapish', 'layers')),
+  ...Object.entries(TONE_NAMES).map(([k, n]) => rule(`style.layerTone.${k}`, `intensité ${n}`, 'mapish', 'layers')),
   rule('style.typography.textScaleAll', 'taille de tous les textes', 'all', 'text-size'),
   ...Object.keys(SCALE_LABELS).map(k => rule(`style.typography.textScale.${k}`, SCALE_LABELS[k], 'all', 'text-size')),
   rule('style.typography.coordFormat', 'format des coordonnées', 'all', 'text-size'),

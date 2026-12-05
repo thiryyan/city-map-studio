@@ -1,9 +1,10 @@
 /* City Map Studio — Moteurs cartographiques : données OSM + Canvas (moteur Fichier), effets de tracé, MapLibre + OpenFreeMap.
  * Module ES (#102), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs). */
-import {FX_CROSS, FX_DOTS, FX_HATCH, GLOW, OUTLINE_W, PENCIL, PENCIL_ALPHA, PENCIL_W, QUARTER_W, RISO, RISO_ALPHA, VEC_CACHE_MAX, VEC_CELL, WL_GAP, WL_N, WL_W, drawVectors, fxInk, hatchTile, patTile, vecCache, wlAlpha} from '../render/vectors.js';
+import {FX_CROSS, FX_DOTS, FX_HATCH, GLOW, OUTLINE_W, PARK_OUTLINE_W, WATER_OUTLINE_INK, WATER_OUTLINE_W, PENCIL, PENCIL_ALPHA, PENCIL_W, QUARTER_W, RISO, RISO_ALPHA, VEC_CACHE_MAX, VEC_CELL, WL_GAP, WL_N, WL_W, drawVectors, fxInk, hatchTile, patTile, vecCache, wlAlpha} from '../render/vectors.js';
 import {TEST_HOOKS} from '../core/cms.js';
 import {GL_TILE_MAX, HW_CLASS, OFM_ATTRIBUTION, OFM_URL, REF_W, ROADS, WATERWAY_W} from '../content/config.js';
 import {capJoin, tracedRoads} from '../render/trace.js';
+import {layerColors, toned, treatmentOf} from '../render/layer-paint.js';
 import {D2R, focusRadius, imerc, type LatLon, merc, rotExtent, type View, worldSize, zoomFactor} from '../core/geo/geo.js';
 import {$, setStatus} from '../core/dom.js';
 import {netMsg} from '../services/network.js';
@@ -128,7 +129,7 @@ function focusPolygon(view: MapView){
  *  par des expressions (interpolation exponentielle de base √2 entre les paliers 12 et 16 = zoomFactor, borné entre 0,5 et 2,
  *  exact pour toute épaisseur affine en k) : les gestes ne reconstruisent plus le style. Sans live, valeurs figées (exports). */
 function buildStyle(k: number, scale=k/(doc.style.stroke*zoomFactor(doc.places.zoom)), pr=window.devicePixelRatio||1, view: MapView=doc.places, live: {off: number} | null=null, colors?: typeof doc.style.colors){
-  const c=colors||doc.style.colors, L: Json[]=[], fx=doc.style.effects||{}, kz=k/zoomFactor(view.zoom);
+  const c=layerColors(colors||doc.style.colors,doc.style.layerTone), L: Json[]=[], fx=doc.style.effects||{}, kz=k/zoomFactor(view.zoom);
   /** Valeur dépendant de l'épaisseur K : f(K) figée, ou expression de zoom */
   const Z=(f: (K: number)=>Json): Json=>live ? ['interpolate',['exponential',Math.SQRT2],['zoom'],12+live.off,f(kz*0.5),16+live.off,f(kz*2)] : f(k);
   const ZA=(f: (K: number)=>Json)=>live ? Z(K=>['literal',f(K)]) : f(k);   // tableau de nombres (line-translate) : littéral dans une expression
@@ -143,19 +144,27 @@ function buildStyle(k: number, scale=k/(doc.style.stroke*zoomFactor(doc.places.z
       L.push({id:`waterline-${i}`,type:'line',source:'omt','source-layer':'water',filter:waterFilter,layout:{'line-join':'round'},paint:{...p,'line-gap-width':gap}});
       L.push({id:`waterwayline-${i}`,type:'line',source:'omt','source-layer':'waterway',filter:wwFilter,layout:{'line-cap':'round','line-join':'round'},paint:{...p,'line-gap-width':wwWidth(gap)}}); }
   }
+  const tParks=treatmentOf(fx,'parks'), tWater=treatmentOf(fx,'water');   // traitement de chaque calque (#187) : le contour l'emporte sur le motif
   if(doc.style.layers.parks){
-    const paint = fx.parkHatch ? {'fill-pattern':patId('cross',FX_CROSS,scale,pr,c.park,c.land)} : {'fill-color':c.park,'fill-antialias':false};
-    L.push({id:'landcover',type:'fill',source:'omt','source-layer':'landcover',filter:['in',['get','class'],['literal',['grass','wood']]],paint});
-    L.push({id:'park',type:'fill',source:'omt','source-layer':'park',paint});
+    const lcFilter=['in',['get','class'],['literal',['grass','wood']]];
+    if(tParks==='outline'){ const paint={'line-color':c.park,'line-width':Z((K: number)=>PARK_OUTLINE_W*K)};
+      L.push({id:'landcover',type:'line',source:'omt','source-layer':'landcover',filter:lcFilter,layout:{'line-join':'round'},paint});
+      L.push({id:'park',type:'line',source:'omt','source-layer':'park',layout:{'line-join':'round'},paint}); }
+    else { const paint = tParks==='hatch' ? {'fill-pattern':patId('cross',FX_CROSS,scale,pr,c.park,c.land)} : {'fill-color':c.park,'fill-antialias':false};
+      L.push({id:'landcover',type:'fill',source:'omt','source-layer':'landcover',filter:lcFilter,paint});
+      L.push({id:'park',type:'fill',source:'omt','source-layer':'park',paint}); }
   }
   const water=(id: string,tr?: number[])=>[
     {id:'waterway'+id,type:'line',source:'omt','source-layer':'waterway',filter:wwFilter,layout:{'line-cap':'round','line-join':'round'},
       paint:{'line-color':c.water,'line-width':wwWidth(),...(tr?{'line-translate':tr,'line-opacity':RISO_ALPHA}:{})}},
-    {id:'water'+id,type:'fill',source:'omt','source-layer':'water',filter:waterFilter,
-      paint:{...(fx.hatch ? {'fill-pattern':patId('hatch',FX_HATCH,scale,pr,c.water,c.land)} : {'fill-color':c.water}),...(tr?{'fill-translate':tr,'fill-opacity':RISO_ALPHA}:{})}}];
+    tWater==='outline'
+      ? {id:'water'+id,type:'line',source:'omt','source-layer':'water',filter:waterFilter,layout:{'line-join':'round'},
+          paint:{'line-color':fxInk(c.water,WATER_OUTLINE_INK),'line-width':Z((K: number)=>WATER_OUTLINE_W*K),...(tr?{'line-translate':tr,'line-opacity':RISO_ALPHA}:{})}}
+      : {id:'water'+id,type:'fill',source:'omt','source-layer':'water',filter:waterFilter,
+          paint:{...(tWater==='hatch' ? {'fill-pattern':patId('hatch',FX_HATCH,scale,pr,c.water,c.land)} : {'fill-color':c.water}),...(tr?{'fill-translate':tr,'fill-opacity':RISO_ALPHA}:{})}}];
   if(!fx.riso) L.push(...water(''));
   if(doc.style.layers.buildings) L.push(fx.outline
-    ? {id:'building',type:'line',source:'omt','source-layer':'building',paint:{'line-color':c.roadMinor,'line-width':Z((K: number)=>OUTLINE_W*K),'line-opacity':0.8}}
+    ? {id:'building',type:'line',source:'omt','source-layer':'building',paint:{'line-color':toned(c.roadMinor,c.land,doc.style.layerTone?.buildings),'line-width':Z((K: number)=>OUTLINE_W*K),'line-opacity':0.8}}
     : {id:'building',type:'fill',source:'omt','source-layer':'building',paint:fx.dots ? {'fill-pattern':patId('dots',FX_DOTS,scale,pr,c.building,c.land)} : {'fill-color':c.building,'fill-antialias':false}});
   if(doc.style.layers.rail) L.push({id:'rail',type:'line',source:'omt','source-layer':'transportation',filter:['all',lineGeom,['==',['get','class'],'rail']],
     paint:{'line-color':c.rail,'line-width':Z((K: number)=>0.8*K),'line-dasharray':[3,2]}});

@@ -42,7 +42,8 @@ function vocabulary(kind: PosterDoc['kind'], chosen: Chosen = {}, landscape = fa
   if (has('style.trace.major')) L.push(`style.trace.<major|minor|path> : ${rangeOf('style.trace.major')} (épaisseur des grands axes, des rues de quartier, des chemins, multipliée par style.stroke ; 1 = normal ; hiérarchie marquée : grands axes forts, rues fines) · style.trace.density (voies affichées, de toutes aux seuls grands axes) : ${list('style.trace.density')} · style.trace.cap (bout du trait des rues) : ${list('style.trace.cap')}`);
   const bools = (p: string, names: Record<string, string>, what: string) => `${p}.<${Object.entries(names).map(([k, n]) => `${k} (${n})`).join(', ')}> : true | false   (${what})`;
   if (kind === 'illustration') L.push('style.effects.foil : true | false   (dorure des textes)');
-  else L.push(bools('style.effects', EFFECT_NAMES, 'effets de tracé : style graphique de la carte, plusieurs possibles, à doser'), bools('style.ornaments', ORNAMENT_NAMES, 'ornements'), bools('style.layers', LAYER_NAMES, 'calques affichés'));
+  else L.push(bools('style.effects', EFFECT_NAMES, 'effets de tracé : style graphique de la carte, plusieurs possibles, à doser'), bools('style.ornaments', ORNAMENT_NAMES, 'ornements'), bools('style.layers', LAYER_NAMES, 'calques affichés'),
+    `style.layerTone.<water|parks|buildings|rail> : ${rangeOf('style.layerTone.water')} (intensité du calque : 1 = sa couleur, moins = fondu dans la terre, pour une carte plus douce)`);
   L.push(`style.typography.textScaleAll : ${rangeOf('style.typography.textScaleAll')} (% de tous les textes à la fois, 100 = normal)`,
     `style.typography.textScale.<title|subtitle|dedication|coords|names|date> : ${rangeOf('style.typography.textScale.title')} (% de la taille d'une ligne : titre, sous-titre, dédicace, coordonnées, noms, date ; 100 = normal)`,
     `texts.subtitle, texts.dedication : texte de ${TEXT_MAX} caractères au plus, seulement si la demande en donne ou en réclame un`);
