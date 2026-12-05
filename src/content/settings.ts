@@ -142,6 +142,7 @@ const BASE: Setting[] = [
   {...t('look.ornaments.scale', 'look.ornaments', 'style.ornaments.scale', 'Échelle graphique', ['kilomètres', 'mètres'], MAP), journal: 'look.ornaments'},
   t('look.ornaments.compass', 'look.ornaments', 'style.ornaments.compass', 'Rose des vents', ['boussole', 'nord'], MAP),
   t('look.ornaments.grid', 'look.ornaments', 'style.ornaments.grid', 'Graduations (latitude et longitude)', ['grille', 'coordonnées'], MAP),
+  t('look.effects.shadows', 'look.effects', 'style.effects.shadows', 'Ombres portées des bâtiments', ['ombre', 'soleil', 'hauteur', 'volume', 'relief'], MAP),
   t('look.layers.parks', 'look.layers', 'style.layers.parks', 'Calque Parcs et espaces verts', ['jardins', 'verdure'], MAP),
   t('look.layers.buildings', 'look.layers', 'style.layers.buildings', 'Calque Bâtiments', ['immeubles', 'maisons'], MAP),
   r('look.layers.tone.water', 'look.layers', 'style.layerTone.water', 'Intensité de l’eau', ['opacité', 'transparence', 'calque', 'rivière'], MAP),

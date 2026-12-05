@@ -1,5 +1,5 @@
 /* City Map Studio — Types des données du moteur Fichier (extrait de map/engines.ts, #119) : partagés par l'analyse (map) et le tracé (render). */
-export interface Feature { rings: number[][][]; bb: number[]; cls?: string; tunnel?: boolean; bridge?: boolean }
+export interface Feature { rings: number[][][]; bb: number[]; cls?: string; tunnel?: boolean; bridge?: boolean; h?: number }
 export interface Extent { w: number; e: number; s: number; n: number }
 /** Données du moteur Fichier (parseOsm) : objets par classe, emprise, éléments nommés (pistes du prompt) */
 export interface OsmData { water: Feature[]; waterLines: Feature[]; parks: Feature[]; buildings: Feature[]; rails: Feature[];

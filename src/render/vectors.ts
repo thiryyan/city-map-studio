@@ -3,6 +3,7 @@
 import {REF_W, ROADS, WATERWAY_W} from '../content/config.js';
 import {capJoin, tracedRoads} from './trace.js';
 import {extraColors, layerColors, toned, treatmentOf} from './layer-paint.js';
+import {bucketOf, DEFAULT_HEIGHT, SHADOW_BUCKETS, SHADOW_SHADE, SHADOW_STEPS, shadowVector} from './shadows.js';
 import {doc} from '../core/scene.js';
 import {D2R, focusRadius, merc, project, type Rect, rotExtent, worldSize, zoomFactor} from '../core/geo/geo.js';
 import {lum, mix, shade, tint} from '../core/color.js';
@@ -19,7 +20,7 @@ import type {Ctx, MapView} from './poster-types.js';
 /** Tracés en cache pour une taille de monde (vecPaths) */
 export type Cell = {bb: number[]; path: Path2D};
 export type Paths = {ox: number; oy: number; parks: Cell[]; water: Cell[]; waterLines: [string, Cell[]][]; buildings: Cell[]; rails: Cell[];
-  transit: {tun: Cell[]; open: Cell[]}; nature: Cell[]; ferries: Cell[]; roads: Record<string, {tun: Cell[]; open: Cell[]; bri: Cell[]}>};
+  transit: {tun: Cell[]; open: Cell[]}; nature: Cell[]; ferries: Cell[]; shadows: Cell[][]; roads: Record<string, {tun: Cell[]; open: Cell[]; bri: Cell[]}>};
 export const vecCache=new WeakMap<OsmData, Map<string, Paths>>(), VEC_CACHE_MAX=3, VEC_CELL=256;
 export function vecPaths(data: OsmData,S: number): Paths {
   let byS=vecCache.get(data); if(!byS){ byS=new Map(); vecCache.set(data,byS); }
@@ -44,6 +45,7 @@ export function vecPaths(data: OsmData,S: number): Paths {
     // #187, lot 4 : métro et tramway (tunnels à part), nature, ferries ; ponts à part des autres tronçons (soulignés à la demande)
     transit:{tun:merged((data.transit||[]).filter(f=>f.tunnel),false),open:merged((data.transit||[]).filter(f=>!f.tunnel),false)},
     nature:each(data.nature||[]), ferries:merged(data.ferries||[],false),
+    shadows:SHADOW_BUCKETS.map((_,i)=>merged(data.buildings.filter(f=>bucketOf(f.h??DEFAULT_HEIGHT)===i),true)),   // emprises par tranche de hauteur (#187, lot 5)
     roads:Object.fromEntries(ROADS.map(([cls])=>[cls,{tun:merged(data.roads[cls].filter(f=>f.tunnel),false),
       open:merged(data.roads[cls].filter(f=>!f.tunnel&&!f.bridge),false),bri:merged(data.roads[cls].filter(f=>!f.tunnel&&f.bridge),false)}]))};
   byS.set(key,P); if(byS.size>VEC_CACHE_MAX) byS.delete(byS.keys().next().value as string);
@@ -121,6 +123,12 @@ function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'wat
   if(ly.ferry && P.ferries.length){   // lignes de ferry : tirets à l'encre de l'eau, sur l'eau
     ctx.save(); ctx.strokeStyle=toned(fxInk(doc.style.colors.water,FERRY_INK),c.land,doc.style.layerTone?.ferry); ctx.lineWidth=FERRY_W*k;
     ctx.setLineDash(FERRY_DASH.map(x=>x*k)); ctx.lineCap='butt'; strokeCells(P.ferries); ctx.restore();
+  }
+  if(fx.shadows && doc.style.layers.buildings && data.buildings.length){   // ombres portées (#187, lot 5) : emprise balayée vers le bout de l'ombre
+    const sh=doc.style.shadow||{dir:135,length:1}; ctx.save(); ctx.fillStyle=shade(c.land,SHADOW_SHADE);
+    SHADOW_BUCKETS.forEach(([,,h],b)=>{ const cells=P.shadows[b]!; if(!cells.length) return; const v=shadowVector(h,sh.dir,sh.length,S,view.center.lat), path=visPath(cells);
+      for(let i=1;i<=SHADOW_STEPS;i++){ ctx.save(); ctx.translate(v.dx*i/SHADOW_STEPS,v.dy*i/SHADOW_STEPS); ctx.fill(path); ctx.restore(); } });
+    ctx.restore();
   }
   if(doc.style.layers.buildings && data.buildings.length){
     if(fx.outline){ ctx.save(); ctx.strokeStyle=toned(c.roadMinor,c.land,doc.style.layerTone?.buildings); ctx.lineWidth=OUTLINE_W*k; ctx.globalAlpha=0.8; strokeCells(P.buildings); ctx.restore(); }

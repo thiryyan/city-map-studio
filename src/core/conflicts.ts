@@ -35,6 +35,8 @@ export function conflicts(doc: ConflictInput): Conflict[] {
     out.push({id: 'look.effects.outline', field: 'style.effects.outline', section: 'look.effects', level: 'off', message: 'Sans effet : le calque « Bâtiments » est masqué.', fix: showBuildings});
   if (fx.glow && lum(colors.paper) >= LIGHT_PAPER)
     out.push({id: 'look.effects.glow', field: 'style.effects.glow', section: 'look.effects', level: 'faint', message: 'Peu visible sur ce fond clair : la lueur est pensée pour les thèmes sombres.', fix: {label: 'Voir les thèmes sombres', cmd: 'themes:dark'}});
+  if (fx.shadows && !ly.buildings)
+    out.push({id: 'look.effects.shadows', field: 'style.effects.shadows', section: 'look.effects', level: 'off', message: 'Sans effet : le calque « Bâtiments » est masqué.', fix: showBuildings});
   if (fx.dots && !ly.buildings)
     out.push({id: 'look.effects.dots', field: 'style.effects.dots', section: 'look.effects', level: 'off', message: 'Sans effet : le calque « Bâtiments » est masqué.', fix: showBuildings});
   else if (fx.dots && fx.outline)

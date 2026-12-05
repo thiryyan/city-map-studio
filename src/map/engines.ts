@@ -4,6 +4,8 @@ import {BRIDGE_EDGE, BRIDGE_GAP, BRIDGE_INK, TRANSIT_INK, FERRY_DASH, FERRY_INK,
 import {TEST_HOOKS} from '../core/cms.js';
 import {GL_TILE_MAX, HW_CLASS, OFM_ATTRIBUTION, OFM_URL, REF_W, ROADS, WATERWAY_W} from '../content/config.js';
 import {capJoin, tracedRoads} from '../render/trace.js';
+import {shade} from '../core/color.js';
+import {DEFAULT_HEIGHT, heightOf, metersToPx, SHADOW_BUCKETS, SHADOW_SHADE, SHADOW_STEPS} from '../render/shadows.js';
 import {extraColors, layerColors, toned, treatmentOf} from '../render/layer-paint.js';
 import {D2R, focusRadius, imerc, type LatLon, merc, rotExtent, type View, worldSize, zoomFactor} from '../core/geo/geo.js';
 import {$, setStatus} from '../core/dom.js';
@@ -75,7 +77,7 @@ function parseOsm(json: {elements?: any[]}): OsmData {
     const t=el.tags||{};
     if(el.type==='way' && el.geometry){
       const g=[el.geometry];
-      if(t.building) add(d.buildings,g);
+      if(t.building) add(d.buildings,g,{h:heightOf(t)});
       else if(t.natural==='water'||t.waterway==='riverbank') add(d.water,g);
       else if(WATERWAY_W[t.waterway]) add(d.waterLines,g,{cls:t.waterway});
       else if(t.leisure==='park'||t.leisure==='garden'||t.natural==='wood'||['grass','forest','meadow','recreation_ground'].includes(t.landuse)) add(d.parks,g);
@@ -176,6 +178,15 @@ function buildStyle(k: number, scale=k/(doc.style.stroke*zoomFactor(doc.places.z
   if(!fx.riso) L.push(...water(''));
   if(ly.ferry) L.push({id:'ferry',type:'line',source:'omt','source-layer':'transportation',filter:['all',lineGeom,['==',['get','class'],'ferry']],layout:{'line-cap':'butt'},
     paint:{'line-color':toned(fxInk(raw.water,FERRY_INK),c.land,doc.style.layerTone?.ferry),'line-width':Z((K: number)=>FERRY_W*K),'line-dasharray':FERRY_DASH.map(x=>x/FERRY_W)}});
+  if(fx.shadows && doc.style.layers.buildings){   // ombres portées (#187, lot 5) : une couche par tranche de hauteur et par pas du balayage
+    const sh=doc.style.shadow||{dir:135,length:1}, a=sh.dir*D2R, hOf=['coalesce',['get','render_height'],DEFAULT_HEIGHT], E=2**24;
+    SHADOW_BUCKETS.forEach(([lo,hi,h],b)=>{ const d0=metersToPx(h*sh.length,512,view.center.lat);   // au zoom 0 de la carte ; × 2^zoom ensuite
+      const filter=['all',['>=',hOf,lo],...(Number.isFinite(hi)?[['<',hOf,hi]]:[])];
+      for(let i=1;i<=SHADOW_STEPS;i++){ const f=d0*i/SHADOW_STEPS, v=[f*Math.sin(a),-f*Math.cos(a)];
+        L.push({id:`shadow-${b}-${i}`,type:'fill',source:'omt','source-layer':'building',filter,
+          paint:{'fill-color':shade(c.land,SHADOW_SHADE),'fill-antialias':false,'fill-translate-anchor':'map',
+            'fill-translate':['interpolate',['exponential',2],['zoom'],0,['literal',v],24,['literal',v.map(x=>x*E)]]}}); } });
+  }
   if(doc.style.layers.buildings) L.push(fx.outline
     ? {id:'building',type:'line',source:'omt','source-layer':'building',paint:{'line-color':toned(c.roadMinor,c.land,doc.style.layerTone?.buildings),'line-width':Z((K: number)=>OUTLINE_W*K),'line-opacity':0.8}}
     : {id:'building',type:'fill',source:'omt','source-layer':'building',paint:fx.dots ? {'fill-pattern':patId('dots',FX_DOTS,scale,pr,c.building,c.land)} : {'fill-color':c.building,'fill-antialias':false}});

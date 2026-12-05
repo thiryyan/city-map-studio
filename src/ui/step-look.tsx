@@ -13,6 +13,7 @@ import {Slider} from './components/slider.js';
 import {Segmented} from './components/segmented.js';
 import {DENSITIES, DENSITY_LABELS, LINE_CAPS, LINE_CAP_LABELS, TUNNEL_LABELS, TUNNEL_STYLES} from '../content/enums.js';
 import {DENSITY_HIDES} from '../render/trace.js';
+import {shadowDirText} from '../render/shadows.js';
 import {TREATMENTS, TREATMENT_LABELS, treatmentOf, treatmentPatch, type Layer, type PaintedLayer, type Treatment} from '../render/layer-paint.js';
 import {ColorField} from './components/color-field.js';
 import {colorChanged} from './panel.js';
@@ -43,7 +44,7 @@ export function applyFix(f: ConflictFix): void {
 }
 
 /** Note sur un effet activé mais empêché par un autre choix : lue dans conflicts(doc) (src/core/conflicts.ts), comme les badges */
-function EffectNote({id}: {id: 'parkHatch' | 'outline' | 'dots' | 'glow' | 'hatch' | 'parkOutline'}) {
+function EffectNote({id}: {id: 'parkHatch' | 'outline' | 'dots' | 'glow' | 'hatch' | 'parkOutline' | 'shadows'}) {
   revision.value;   // type d'affiche
   const st = parts.style.value, c = conflicts({kind: doc.kind, style: st}).find(x => x.id === 'look.effects.' + id);
   return c ? <DepNote text={c.message} label={c.fix.label} onClick={() => applyFix(c.fix)} /> : null;
@@ -180,6 +181,11 @@ function MoreLook() {
     {flag('style.effects.parkHatch', 'Parcs hachurés', !!fx.parkHatch)}<EffectNote id="parkHatch" />
     {flag('style.effects.parkOutline', 'Parcs en contour', !!fx.parkOutline)}<EffectNote id="parkOutline" />
     {flag('style.effects.riso', 'Surimpression riso (eau imprimée à part, décalée)', !!fx.riso)}
+    {flag('style.effects.shadows', "Ombres portées des bâtiments (d'après leur hauteur)", !!fx.shadows)}<EffectNote id="shadows" />
+    {fx.shadows && <>
+      <Slider id="slider-shadow-dir" dataK="style.shadow.dir" label="Direction des ombres" min={0} max={355} step={5} value={st.shadow.dir} format={shadowDirText} onInput={v => applyField('style.shadow.dir', v)} />
+      <Slider id="slider-shadow-length" dataK="style.shadow.length" label="Longueur des ombres" min={0.25} max={3} step={0.05} value={st.shadow.length} format={v => '× ' + v.toFixed(2)} onInput={v => applyField('style.shadow.length', v)} />
+    </>}
     <h3>Autour du repère</h3>
     {flag('style.effects.halo', "Halo du souvenir (la ville s'efface autour du lieu)", !!fx.halo)}
     {flag('style.effects.quarter', 'Quartier en relief (rues proches à la couleur du repère)', !!fx.quarter)}

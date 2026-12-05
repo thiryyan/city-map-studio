@@ -882,6 +882,7 @@ l'impression, c'est une illusion de dorure.
 | Eau en contour | Rives tracées d'un trait, sans aplat. | Sans effet sur les hachures, que le contour remplace. |
 | Parcs en contour | Parcs tracés au trait fin. | Le calque Parcs doit être affiché. |
 | Surimpression riso | L'eau imprimée comme une plaque à part, décalée. | Thème Risographie. |
+| Ombres portées des bâtiments | Chaque bâtiment projette son ombre, d'autant plus longue qu'il est haut. **Direction des ombres** (« vers le sud-est ») et **Longueur** (× 0,25 à × 3) se règlent dessous. | Le calque Bâtiments doit être affiché. Hauteur lue dans les données ; sinon, 6 m. |
 
 **Autour du repère**
 

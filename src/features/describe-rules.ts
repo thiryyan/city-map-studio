@@ -32,7 +32,7 @@ export type Leaf = {t: 'pick'; options: readonly (string | number)[]} | {t: 'boo
 export const TEXT_MAX = 200;
 
 export const EFFECT_NAMES: Record<string, string> = {hatch: 'eau hachurée', outline: 'bâtiments en contour', pencil: 'trait crayon', glow: 'lueur', waterlines: "lignes d'eau",
-  dots: 'bâtiments pointillés', parkHatch: 'parcs hachurés', riso: 'surimpression riso', halo: 'halo du souvenir', quarter: 'quartier en relief', foil: 'dorure', waterOutline: 'eau en contour', parkOutline: 'parcs en contour'};
+  dots: 'bâtiments pointillés', parkHatch: 'parcs hachurés', riso: 'surimpression riso', halo: 'halo du souvenir', quarter: 'quartier en relief', foil: 'dorure', waterOutline: 'eau en contour', parkOutline: 'parcs en contour', shadows: 'ombres portées des bâtiments'};
 export const ORNAMENT_NAMES: Record<string, string> = {scale: 'échelle graphique', compass: 'rose des vents', grid: 'graduations'};
 export const LAYER_NAMES: Record<string, string> = {parks: 'parcs', buildings: 'bâtiments', rail: 'voies ferrées', transit: 'métro et tramway', nature: 'nature (zones humides, terres agricoles)', ferry: 'lignes de ferry'};
 export const TONE_NAMES: Record<string, string> = {water: "de l'eau", parks: 'des parcs', buildings: 'des bâtiments', rail: 'des voies ferrées', transit: 'du métro et du tramway', nature: 'de la nature', ferry: 'des ferries'};
@@ -62,6 +62,8 @@ export const RULES: readonly Rule[] = [
   rule('style.stroke', 'épaisseur des rues', 'mapish', 'trace'),
   rule('style.waterScale', "mise en valeur de l'eau", 'mapish', 'trace'),
   rule('style.focusRadius', 'rayon autour du repère', 'mapish', 'trace'),
+  rule('style.shadow.dir', 'direction des ombres', 'mapish', 'effects'),
+  rule('style.shadow.length', 'longueur des ombres', 'mapish', 'effects'),
   rule('style.trace.major', 'épaisseur des grands axes', 'mapish', 'trace'),
   rule('style.trace.minor', 'épaisseur des rues de quartier', 'mapish', 'trace'),
   rule('style.trace.path', 'épaisseur des chemins', 'mapish', 'trace'),
