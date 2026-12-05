@@ -4,7 +4,11 @@ import {clamp, clipMap, shapeD, strokeShape, textLine, type Geom, type Rect} fro
 import {doc, ui} from '../core/scene.js';
 import {journal} from './layout-journal.js';
 import {attributionText, drawHalo, drawOrnaments} from './poster-ornaments.js';
+import {drawHalftone} from './halftone.js';
+import {drawMapLabels} from './map-labels.js';
 import {drawMarkers} from './poster-marker.js';
+import {drawOverflow, overflowOn} from './overflow.js';
+import {mapColors} from './night-city.js';
 import {drawText, tScale} from './poster-text.js';
 import {hexA, paint} from './poster-paint.js';
 import {contrast} from '../core/color.js';
@@ -40,16 +44,20 @@ export function drawMix(ctx: Ctx, W: number, H: number, pass: string, g: Geom, m
   if(pass==='all' && mapFn) g.places.forEach((p,i)=>{
     if(p.rect.fade){   // fondu : carte rendue à part, puis effacée vers le haut (même dégradé que le masque de l'aperçu)
       const R=p.rect, t=canvasOf(R.w,R.h), x=t.getContext('2d')!, loc={x:0,y:0,w:t.width,h:t.height};
-      x.fillStyle=c.land; x.fillRect(0,0,t.width,t.height); mapFn(x,loc,p.view,i);
+      x.fillStyle=mapColors().land; x.fillRect(0,0,t.width,t.height); mapFn(x,loc,p.view,i);
       x.globalCompositeOperation='destination-in'; const gr=x.createLinearGradient(0,0,0,t.height); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(FADE_STOP,'rgba(0,0,0,1)');
       x.fillStyle=gr; x.fillRect(0,0,t.width,t.height); ctx.drawImage(t,R.x,R.y,R.w,R.h); t.width=t.height=0; return;
     }
-    ctx.save(); clipMap(ctx,p.rect); ctx.fillStyle=c.land; ctx.fillRect(p.rect.x,p.rect.y,p.rect.w,p.rect.h); mapFn(ctx,p.rect,p.view,i); ctx.restore(); });
+    ctx.save(); clipMap(ctx,p.rect); ctx.fillStyle=mapColors().land; ctx.fillRect(p.rect.x,p.rect.y,p.rect.w,p.rect.h); mapFn(ctx,p.rect,p.view,i); ctx.restore(); });
   if(pass==='under') return;
+  // débord de l'eau (#187, lots 12 et 14) : sur l'illustration ou le papier autour de la carte ; pas en perspective ni sur la carte en fondu
+  if(overflowOn()) g.places.forEach((p,i)=>{ if(!p.view.pitch && !p.rect.fade) drawOverflow(ctx,p.rect,ui.overflow?.[i]); });
   for(const p of g.places){
     if(doc.style.effects?.halo){ ctx.save(); clipMap(ctx,p.rect); drawHalo(ctx,p.rect,p.view); ctx.restore(); }
+    if(doc.style.effects?.halftone){ ctx.save(); clipMap(ctx,p.rect); drawHalftone(ctx,p.rect,p.view); ctx.restore(); }
+    ctx.save(); clipMap(ctx,p.rect); drawMapLabels(ctx,p.rect,p.view,ui.mapLabels?.[g.places.indexOf(p)]); ctx.restore();   // noms sur la carte (#187, lot 11)
     ctx.save(); clipMap(ctx,p.rect); drawOrnaments(ctx,p.rect,p.view,U,true); ctx.restore();
-    ctx.save(); clipMap(ctx,p.rect); drawMarkers(ctx,p.rect,p.view,U,W,true); ctx.restore();
+    ctx.save(); if(!doc.style.overflow?.marker) clipMap(ctx,p.rect); drawMarkers(ctx,p.rect,p.view,U,W,true); ctx.restore();   // repère qui dépasse (#187, lot 12)
   }
   if(late){
     const R=g.illus!;

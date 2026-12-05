@@ -18,6 +18,9 @@ const num = (def: number, min: number, max: number) => v.optional(v.pipe(v.numbe
 const bool = (def: boolean) => v.optional(v.boolean(), def);
 const str = (def: string, max = 200) => v.optional(v.pipe(v.string(), v.transform(s => s.slice(0, max))), def);
 const pick = <T extends readonly (string | number)[]>(list: T, def: T[number]) => v.optional(v.picklist(list), def);
+/** Ordre de calques complet : doublons écartés, calques manquants ajoutés à leur rang d'origine */
+export const fullOrder = (a: (typeof E.LAYER_ORDER)[number][]) => { const o = [...new Set(a)];
+  E.LAYER_ORDER.forEach((k, i) => { if (!o.includes(k)) o.splice(Math.min(i, o.length), 0, k); }); return o; };
 const hex = (def: string) => v.optional(v.pipe(v.string(), v.regex(/^#[0-9A-Fa-f]{6}$/)), def);
 /** Objet dont chaque champ porte son défaut : absent ou invalide, il se reconstruit entier */
 function obj<E extends Entries>(entries: E) {
@@ -42,7 +45,7 @@ const PLACE = {lat: 47.5861, lon: 1.3359};
 // ---------- lieux ----------
 /** Lieux de plus que le repère principal : 6 lieux au total (Chronologie, #152 ; 3 auparavant) */
 export const MAX_EXTRA_PLACES = 5;
-const View = v.object({center: LatLon, zoom: num(14, 1, 22), marker: LatLon});
+const View = v.object({center: LatLon, zoom: num(14, 1, 22), marker: LatLon, bearing: num(0, -180, 180), pitch: num(0, 0, 45)});
 const RouteSchema = v.object({
   name: str(''),
   pts: v.pipe(v.array(v.tuple([LatLon.entries.lat, LatLon.entries.lon])), v.transform(a => a.slice(0, 5000)), v.minLength(2)),
@@ -53,6 +56,8 @@ const RouteSchema = v.object({
 });
 const places = obj({
   center: latLon(PLACE.lat, PLACE.lon), zoom: num(14, 1, 22), marker: latLon(PLACE.lat, PLACE.lon), markerLabel: str(''),
+  /** Orientation de la carte (#187) : direction de la boussole placée en haut, en degrés (0 : nord en haut) */
+  bearing: num(0, -180, 180), pitch: num(0, 0, 45),   // perspective (#187, lot 13)
   place2: v.optional(v.nullable(View), null), active: pick([0, 1] as const, 0),
   markerDate: str('', 20),   // Chronologie (#152) : date courte du lieu principal (texte libre : « 2009 », « Juin 2014 »)
   markers2: v.optional(v.pipe(v.array(v.object({lat: LatLon.entries.lat, lon: LatLon.entries.lon, label: str(''), date: str('', 20)})), v.transform(a => a.slice(0, MAX_EXTRA_PLACES))), []),
@@ -96,12 +101,36 @@ const style = obj({
     roadMajor: hex(SOUVENIR.roadMajor), roadMinor: hex(SOUVENIR.roadMinor), path: hex(SOUVENIR.path), rail: hex(SOUVENIR.rail), text: hex(SOUVENIR.text),
     frame: hex(SOUVENIR.frame), marker: hex(SOUVENIR.marker)}),
   margin: num(6.5, 3, 12), stroke: num(1, 0.5, 2.5), waterScale: num(1, 0.5, 3), ring: bool(true), attribution: bool(true),
-  layers: obj({parks: bool(true), buildings: bool(true), rail: bool(true)}),
+  /** Hiérarchie du tracé (#187) : épaisseur par famille de voies (× l'épaisseur des rues), densité, bout du trait */
+  trace: obj({major: num(1, 0.25, 3), minor: num(1, 0.25, 3), path: num(1, 0.25, 3), density: pick(E.DENSITIES, 'full'), cap: pick(E.LINE_CAPS, 'round'),
+    bridges: bool(false), tunnels: pick(E.TUNNEL_STYLES, 'faded')}),
+  /** Ligne de côte (#187, lot 8) : épaisseur du trait le long des rives (0 = sans), double trait */
+  coast: obj({width: num(0, 0, 3), double: bool(false)}),
+  /** Ordre des calques (#187, lot 9), du dessous vers le dessus : liste complète, sans doublon (un manquant est remis à sa place d'origine) */
+  layerOrder: v.optional(v.pipe(v.array(v.picklist(E.LAYER_ORDER)), v.transform(a => fullOrder(a))), [...E.LAYER_ORDER]),
+  layers: obj({parks: bool(true), buildings: bool(true), rail: bool(true), transit: bool(false), nature: bool(false), ferry: bool(false)}),
   texture: pick(keys(TEXTURES), 'none'), folds: bool(false),
   effects: obj({hatch: bool(false), outline: bool(false), pencil: bool(false), glow: bool(false), waterlines: bool(false), dots: bool(false), parkHatch: bool(false),
-    riso: bool(false), halo: bool(false), quarter: bool(false), foil: bool(false)}),
+    riso: bool(false), halo: bool(false), quarter: bool(false), foil: bool(false), waterOutline: bool(false), parkOutline: bool(false),
+    shadows: bool(false), halftone: bool(false), watercolor: bool(false), night: bool(false)}),
+  /** Noms sur la carte (#187, lot 11) : quartiers et lieux, eau, rues ; taille (× la taille de base) */
+  mapLabels: obj({quarters: bool(false), water: bool(false), streets: bool(false), size: num(1, 0.6, 2)}),
+  /** Débord du cadre (#187, lot 12) : l'eau continue sur le passe-partout (portée en % de la largeur du cadre) ; le repère dépasse du cadre */
+  overflow: obj({water: bool(false), reach: num(8, 3, 20), marker: bool(false)}),
+  /** Tirage de la carte (#187, lot 10) : cyanotype, néon, linogravure, taille-douce */
+  print: pick(E.PRINT_TONES, 'none'),
+  /** Ombres portées des bâtiments (#187, lot 5) : direction de l'ombre (degrés, 0 = vers le nord, sens horaire) et longueur (× la hauteur) */
+  shadow: obj({dir: num(135, 0, 359), length: num(1, 0.25, 3)}),
+  /** Trame en demi-teinte (#187, lot 6) : départ (bords du cadre ou autour du repère), taille des points (× la trame de base), étendue (%) */
+  halftone: obj({from: pick(E.HALFTONE_FROM, 'edges'), size: num(1, 0.5, 2.5), reach: num(30, 10, 60)}),
+  /** Intensité de chaque calque (#187) : 1 = sa teinte, moins = mêlée à la terre */
+  layerTone: obj({water: num(1, 0.15, 1), parks: num(1, 0.15, 1), buildings: num(1, 0.15, 1), rail: num(1, 0.15, 1),
+    transit: num(1, 0.15, 1), nature: num(1, 0.15, 1), ferry: num(1, 0.15, 1)}),
   focusRadius: num(30, 10, 60),
-  ornaments: obj({scale: bool(false), compass: bool(false), grid: bool(false)}),
+  ornaments: obj({scale: bool(false), compass: bool(false), grid: bool(false), compassStyle: pick(E.COMPASS_STYLES, 'marine'),   // #187, lot 15 : style de la rose,
+    neatline: bool(false), cartouche: bool(false), legend: bool(false)}),   // bordure graduée, cartouche ancien, légende des calques
+  /** Ondes de distance (#187, lot 17) : cercles autour du repère principal, nombre, distances écrites, pointillés */
+  rings: obj({on: bool(false), count: num(3, 1, 6), labels: bool(true), dash: bool(false)}),
   markerStyle: pick(keys(MARKERS), 'heart'), markerFill: bool(true), markerSize: num(100, 10, 300), markerOpacity: num(1, 0.2, 1),
   /** Déplacement de la frise du gabarit Frise (#167), en part de la largeur et de la hauteur de l'affiche ; (0, 0) : place du gabarit */
   friezeShift: obj({x: num(0, -0.5, 0.5), y: num(0, -0.5, 0.5)}),

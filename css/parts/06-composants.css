@@ -51,6 +51,12 @@ label.f.show:has(input:not(:checked))+input+.tsz,label.f.show:has(input:not(:che
 .theme.on .n{color:var(--txt)}
 .colors{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
 .colors label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:.8125rem;color:var(--mut);cursor:pointer}
+/* Calques (#187) : un bloc par calque, couleur sous l'intensité */
+.layer-row+.layer-row{margin-top:14px}
+.layer-order ol{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px}
+.layer-order li{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px 0 10px;border:1px solid var(--line);border-radius:8px;cursor:grab}
+.layer-order button{min-width:44px;min-height:40px;padding:0}
+.layer-color label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:.8125rem;color:var(--mut);cursor:pointer}
 .colors input{width:44px;height:36px;border:1px solid var(--line);border-radius:6px;background:none;padding:0;flex:none}
 .marks{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .marks .card canvas{box-shadow:none;background:#fff}

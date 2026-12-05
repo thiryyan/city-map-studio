@@ -411,6 +411,8 @@ Dix styles : **Cœur géométrique**, **Point**, **Cœur**, **Anneau**, **Éping
 | Opacité | 20 à 100 %. |
 | Couleur | **Auto** (couleur Repère du thème), Or, Rouge, Noir, Blanc, ou couleur libre. La couleur en cours est enfoncée. |
 
+**Ondes de distance.** Sous le style du repère, la section **Ondes de distance** trace des cercles concentriques autour du repère principal (250 m, 500 m, 1 km…), à la couleur du repère. Réglages : **Nombre d'ondes** (1 à 6), **Écrire les distances** (au nord du repère) et **Pointillés**. Le pas est un nombre rond choisi pour que la dernière onde tienne dans la carte : zoomer ou dézoomer change les distances. Les cercles suivent l'orientation et la perspective de la carte et restent dans son cadre.
+
 ### 5.2. Plusieurs lieux
 
 Dans le groupe **Le lieu › Plusieurs lieux** (groupe de 1ᵉʳ niveau, replié par défaut ; sa ligne rappelle « 3 lieux · numérotés · reliés »), c'est la **Chronologie** : jusqu'à **six lieux** sur la même carte, le repère principal et cinq lieux de plus
@@ -853,6 +855,34 @@ l'impression, c'est une illusion de dorure.
   illustration ; le **Contour de la forme** vaut aussi pour son Médaillon).
 * **Touche d'or** : applique un or `#C5A059` au fleuve, aux grands axes, au repère ou aux filets.
 * **Tracé** : **Épaisseur des rues** (× 0,5 à × 2,5) et **Mise en valeur des cours d'eau** (× 0,5 à × 3).
+* **Hiérarchie des voies** : trois curseurs (× 0,25 à × 3), multipliés par l'épaisseur des rues : **Grands axes**
+  (boulevards, avenues, voies rapides), **Rues de quartier** et **Chemins**. Des grands axes forts sur des rues fines
+  font ressortir la structure de la ville.
+* **Densité** : **Complète** (toutes les voies), **Sans chemins**, **Allégée** (sans chemins ni voies de desserte),
+  **Essentielle** (grands axes et rues principales seulement) : une affiche plus aérée, même pour une grande ville. Le
+  curseur Chemins se masque quand la densité les retire.
+* **Bout du trait** : **Arrondi** (par défaut), **Carré** (angles vifs, esprit plan d'architecte) ou **Net** (bouts
+  coupés, jonctions biseautées).
+* **Ponts et tunnels** : **Ponts soulignés** trace chaque pont entre deux filets fins, comme sur les plans anciens. Les
+  **tunnels** (rues, métro et tramway) sont **Estompés** (par défaut), en **Pointillés** ou **Masqués**.
+* **Ligne de côte** : un trait à l'encre de l'eau le long des rives (curseur, **Sans** par défaut) ; **Double trait**
+  ajoute un second filet côté rive, comme sur les cartes marines. Sans effet sur l'eau en contour ou avec le riso.
+* **Noms sur la carte** : **Quartiers et lieux-dits**, **Cours d'eau et plans d'eau**, **Grandes rues**, chacun à cocher ;
+  **Taille des noms** (× 0,6 à × 2) dessous. Les noms s'écrivent dans la police de l'affiche, le long des rues et des
+  rivières, jamais à l'envers. Un nom qui en chevauche un autre, ou le repère, n'est pas écrit : augmentez le zoom pour en
+  voir davantage. Avec le moteur Fichier, seuls les noms présents dans le fichier importé apparaissent.
+* **Débord** : **L'eau déborde sur le passe-partout** prolonge les rivières, les lacs et la mer au-delà du cadre de la
+  carte ; l'eau s'efface en s'éloignant. **Portée du débord** (3 à 20 % de la largeur de la carte) apparaît avec l'option.
+  **Le repère dépasse de la carte** laisse le repère entier quand il est près du bord. Même rendu à l'aperçu et à
+  l'export, sur les deux moteurs. Sur une affiche **Carte + illustration**, l'eau déborde sur l'illustration ou le papier
+  (pas sur une carte en fondu) ; l'eau s'efface à partir de la forme de la carte (cercle, cœur, arche).
+* **Orientation** : tourne la carte autour de son centre (−180 à 180°) pour mettre une rue, un fleuve ou une côte à
+  l'horizontale ; la valeur indique le sens du pivot (« 30° vers l'est » : le haut de l'affiche regarde 30° à l'est du
+  nord). **Nord en haut** la redresse. La rose des vents montre toujours le vrai nord ; sur une carte tournée, les
+  graduations gardent leurs lignes mais pas leurs valeurs. Glisser la carte suit toujours le doigt.
+* **Perspective** : incline la carte de 0 (**À plat**, par défaut) à 45° : le haut s'éloigne, comme vu d'un avion. Le
+  repère et les noms restent droits, à leur place sur la carte. Même rendu à l'aperçu et à l'export, sur les deux moteurs ;
+  l'eau ne déborde pas d'une carte en perspective, et les graduations restent celles de la carte à plat.
 
 **Effets de tracé** (cumulables)
 
@@ -862,10 +892,26 @@ l'impression, c'est une illusion de dorure.
 | Bâtiments en contour | Bâtiments au trait fin au lieu de l'aplat. | Esprit plan d'architecte. |
 | Trait crayon | Rues tracées deux fois, légèrement décalées, comme une esquisse. | Carnet de voyage. |
 | Lueur | Halos lumineux sous les rues. | Thèmes sombres seulement : sur fond clair, une note le signale. |
+| Ville la nuit | La carte passe à la nuit (fond bleu nuit, eau plus sombre) et ses rues s'allument selon leur classe : grands axes en lumière de sodium vive, rues de quartier plus douces, chemins à peine éclairés, avec la lueur des réverbères. | Sur tous les thèmes : seule la carte change, le papier et les textes gardent le thème. Les noms sur la carte et la légende suivent. |
 | Lignes d'eau gravées | Cinq contours parallèles autour des rives, comme sur les cartes gravées anciennes. | Carte ancienne. |
 | Bâtiments pointillés | Points en quinconce sur les bâtiments. | Sans effet avec « Bâtiments en contour », qui l'emporte. |
 | Parcs hachurés | Hachures croisées dans les parcs. | Le calque Parcs doit être affiché. |
+| Eau en contour | Rives tracées d'un trait, sans aplat. | Sans effet sur les hachures, que le contour remplace. |
+| Parcs en contour | Parcs tracés au trait fin. | Le calque Parcs doit être affiché. |
 | Surimpression riso | L'eau imprimée comme une plaque à part, décalée. | Thème Risographie. |
+| Ombres portées des bâtiments | Chaque bâtiment projette son ombre, d'autant plus longue qu'il est haut. **Direction des ombres** (« vers le sud-est ») et **Longueur** (× 0,25 à × 3) se règlent dessous. | Le calque Bâtiments doit être affiché. Hauteur lue dans les données ; sinon, 6 m. |
+| Trame en demi-teinte | La carte se dissout en points d'imprimerie : des points à la couleur du papier grossissent jusqu'à se rejoindre. **Départ de la trame** : **Bords du cadre** ou **Autour du repère** ; **Taille des points** (× 0,5 à × 2,5) ; **Étendue** (10 à 60 %). | Esprit sérigraphie ou journal ; se combine avec le halo du souvenir. |
+| Aquarelle | L'eau et les parcs peints au lavis : deux passes transparentes légèrement décalées (bords irréguliers), une auréole plus sombre le long des bords et le grain du pigment ; les rues restent un trait d'encre net par-dessus. | Carnet de voyage. Agit sur l'eau et les parcs en aplat seulement ; sans effet sur l'eau avec la surimpression riso. |
+
+**Tirage** (dans **Effets**) : la carte entière tirée selon un procédé d'atelier, après le dessin, avec les deux moteurs.
+Les repères, textes et ornements restent à leurs couleurs.
+
+| Tirage | Rendu | Astuce |
+|---|---|---|
+| Cyanotype | Fond bleu de Prusse, traits réservés en clair, comme un tirage au soleil. | Les couleurs du thème ne comptent plus sur la carte : choisissez un papier clair. |
+| Néon | Fond de nuit ; grands axes roses, petites rues bleu glacier, avec leur lueur. | Superbe avec un repère clair. |
+| Linogravure | Deux tons à l'encre des textes : traits épaissis, entailles ondulées dans l'eau et les grands aplats. | Un thème contrasté marque mieux l'eau. |
+| Taille-douce | Gravure en tailles horizontales, d'autant plus épaisses que le ton est foncé. | Rendu le plus fin à l'export, en grand format. |
 
 **Autour du repère**
 
@@ -876,7 +922,42 @@ l'impression, c'est une illusion de dorure.
 **Ornements** : **Échelle graphique**, **Rose des vents**, **Graduations** (latitude et longitude au bord de la
 carte).
 
-**Calques** : **Parcs et espaces verts**, **Bâtiments**, **Voies ferrées**. Rues et eau sont toujours tracées.
+* **Style de la rose des vents** (avec la rose) : **Marine** (la rose d'origine), **Ancienne** (trente-deux aires,
+  fleur de lys au nord), **Minimale** (une flèche dans un cercle), **Étoile** (quatre branches effilées).
+* **Bordure graduée** : le bord de la carte en cases noires et blanches, une case par fraction de minute d'arc, avec les
+  valeurs aux pas ronds, comme sur les cartes anciennes. Sur une carte rectangulaire, ni tournée ni en perspective ;
+  avec les graduations, leurs valeurs passent dans la bordure.
+* **Cartouche ancien** : le titre et les coordonnées du repère dans un cadre à coins rentrants et enroulements, en
+  bas à droite (centré en bas d'une carte ronde ; pas sur un cœur).
+* **Légende des calques affichés** : eau, rues et chaque calque visible, avec sa couleur (aplat ou trait), en haut à
+  gauche. Elle suit les calques que vous affichez ou masquez.
+
+L'échelle reste en bas à gauche et la rose en haut à droite : chaque ornement a son coin.
+
+**Calques** : un bloc par calque — **Eau**, **Parcs et espaces verts**, **Bâtiments**, **Voies ferrées**. Rues et
+eau sont toujours tracées ; les trois autres s'affichent ou se masquent, et un calque masqué replie ses réglages.
+
+* **Traitement** : **Aplat** (par défaut), **Hachures** (eau, parcs), **Pointillés** (bâtiments) ou **Contour** (le
+  calque n'est plus qu'un trait le long de ses bords). Le traitement règle les effets de tracé correspondants (« Eau
+  hachurée », « Parcs hachurés », « Bâtiments pointillés », « Bâtiments en contour », « Eau en contour », « Parcs en
+  contour ») : les deux endroits restent toujours d'accord.
+* **Intensité** (15 à 100 %) : fond la couleur du calque dans la terre, pour un calque discret sans changer de teinte.
+* **Couleur** : la teinte du calque, la même que dans **Personnaliser les couleurs**.
+
+Trois calques sont masqués par défaut :
+
+* **Métro et tramway** : un trait plein et fin, à l'encre de la couleur des voies ferrées.
+* **Nature** : zones humides et terres agricoles (champs, vergers, vignes), sous les parcs, d'une teinte plus pâle que la
+  leur. Les bois et les prairies restent dans **Parcs et espaces verts**.
+* **Ferries** : les traversées en tirets, à l'encre de l'eau.
+
+Chacun a son curseur **Intensité**. Avec le moteur Fichier, ils n'apparaissent que si le fichier importé contient ces objets.
+
+**Ordre des calques** : la liste va du dessus vers le dessous (par défaut : rues, voies ferrées, bâtiments, eau, parcs et
+nature). Glissez une ligne à la souris, ou utilisez ses flèches **Monter** et **Descendre** (au doigt, au clavier). Les
+calques liés suivent leur groupe : la nature avec les parcs, la ligne de côte et les ferries avec l'eau, les ombres avec
+les bâtiments, le métro avec les voies ferrées. Astuce : les bâtiments au-dessus des rues donnent un plan en îlots
+pleins ; l'eau au-dessus de tout efface les ponts. **Ordre d'origine** rétablit l'ordre par défaut.
 
 **Personnaliser les couleurs** : douze teintes modifiables une à une (papier, terre, eau, parcs, bâtiments, rues
 principales, rues secondaires, chemins, voies ferrées, texte, filets, repère).

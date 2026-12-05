@@ -31,6 +31,18 @@ export const FILE_TYPES = ['png', 'pdf'] as const;
 export const FRIEZE_STYLES = ['axis', 'dashed', 'cards', 'minimal'] as const;
 export const FRIEZE_STYLE_LABELS: Record<string, string> = {axis: 'Axe et pastilles', dashed: 'Pointillé', cards: 'Cartes', minimal: 'Sobre'};
 export const LINK_SHAPES = ['line', 'arc'] as const;
+/** Densité du tracé (#187) : classes de voies retirées, de la plus fine à la plus large */
+export const DENSITIES = ['full', 'streets', 'main', 'essential'] as const;
+export const DENSITY_LABELS: Record<string, string> = {full: 'Complète', streets: 'Sans chemins', main: 'Allégée', essential: 'Essentielle'};
+/** Bout du trait des rues (#187) : arrondi, carré, net */
+export const LINE_CAPS = ['round', 'square', 'butt'] as const;
+export const LINE_CAP_LABELS: Record<string, string> = {round: 'Arrondi', square: 'Carré', butt: 'Net'};
+/** Tracé des tunnels (#187, lot 4) : estompés (défaut, rendu d'avant), en pointillés ou masqués */
+export const TUNNEL_STYLES = ['faded', 'dashed', 'hidden'] as const;
+export const TUNNEL_LABELS: Record<string, string> = {faded: 'Estompés', dashed: 'Pointillés', hidden: 'Masqués'};
+/** Trame en demi-teinte (#187, lot 6) : d'où part la dissolution de la carte en points */
+export const HALFTONE_FROM = ['edges', 'marker'] as const;
+export const HALFTONE_FROM_LABELS: Record<string, string> = {edges: 'Bords du cadre', marker: 'Autour du repère'};
 export const ROUTE_COLORS = ['marker', 'road-major', 'frame'] as const;
 export const ROUTE_KINDS = ['walk', 'bike', 'car', 'trip'] as const;
 export const LANGS = ['fr', 'en'] as const;
@@ -60,3 +72,17 @@ export const WAVE_COLOR_LABELS: Record<string, string> = {text: 'Texte', frame: 
 export const WAVE_POS = [...QR_POS, 'under-qr', 'beside-qr'] as const;
 export const WAVE_POS_LABELS: Record<string, string> = {...QR_POS_LABELS, 'under-qr': 'Sous le code QR', 'beside-qr': 'À côté du code QR'};
 export const WAVE_MIN_MM = 20, WAVE_MAX_MM = 120, WAVE_DEFAULT_MM = 60, WAVE_CAPTION_MAX = 60;
+
+/** Traitements de chaque calque (#187, lot 3) et leurs libellés ; src/render/layer-paint.ts les relit */
+export const LAYER_TREATMENTS = {water: ['solid', 'hatch', 'outline'], parks: ['solid', 'hatch', 'outline'], buildings: ['solid', 'dots', 'outline']} as const;
+/** Ordre des calques (#187, lot 9), du dessous vers le dessus ; chaque groupe garde ses calques liés (nature avec les parcs, ferries avec
+ *  l'eau, ombres avec les bâtiments, métro avec les voies ferrées, lueur avec les rues) */
+export const LAYER_ORDER = ['parks', 'water', 'buildings', 'rail', 'roads'] as const;
+export const LAYER_ORDER_LABELS: Record<string, string> = {parks: 'Parcs et nature', water: 'Eau', buildings: 'Bâtiments', rail: 'Voies ferrées', roads: 'Rues'};
+/** Tirages (#187, lot 10) : la carte entière virée ou retaillée après le dessin (src/render/print-tone.ts) */
+export const PRINT_TONES = ['none', 'cyanotype', 'neon', 'lino', 'intaglio'] as const;
+export const PRINT_TONE_LABELS: Record<string, string> = {none: 'Aucun', cyanotype: 'Cyanotype', neon: 'Néon', lino: 'Linogravure', intaglio: 'Taille-douce'};
+/** Roses des vents (#187, lot 15) : « Marine » est la rose d'origine */
+export const COMPASS_STYLES = ['marine', 'old', 'minimal', 'star'] as const;
+export const COMPASS_STYLE_LABELS: Record<string, string> = {marine: 'Marine', old: 'Ancienne', minimal: 'Minimale', star: 'Étoile'};
+export const TREATMENT_NAMES: Record<string, string> = {solid: 'Aplat', hatch: 'Hachures', dots: 'Pointillés', outline: 'Contour'};

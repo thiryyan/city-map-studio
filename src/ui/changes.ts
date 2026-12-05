@@ -1,6 +1,8 @@
 /* City Map Studio — Réglages modifiés : pastilles, comptes et relecture (#118, issu de features.ts). */
 import {$, toast} from '../core/dom.js';
 import {DUOS, FORMATS, MARKERS, TEXTURES, THEMES} from '../content/config.js';
+import {shadowDirText} from '../render/shadows.js';
+import {COMPASS_STYLE_LABELS, PRINT_TONE_LABELS, LAYER_ORDER_LABELS, DENSITY_LABELS, LINE_CAP_LABELS, TUNNEL_LABELS} from '../content/enums.js';
 import {DEFAULT_DOC} from '../core/doc/schema.js';
 import {applySnap, hist, recordHistory, trimHistory} from '../core/doc/history.js';
 import {app, applySheet, isSheet, setFraming, setSheet, sheetHeights, stageMode, TWO_COL} from './sheet.js';
@@ -29,6 +31,7 @@ import {needsPlace2, needsSky} from '../content/layouts/index.js';
 const changesPanel = (() => {
   const D=DEFAULT_DOC, J=JSON.stringify, same=(a: unknown,b: unknown)=>J(a)===J(b);
   /** Nom court d'un réglage : texte de son étiquette, sans la précision entre parenthèses */
+  const LAYER_LABELS: Record<string, string>={parks:'Parcs et espaces verts',buildings:'Bâtiments',rail:'Voies ferrées',transit:'Métro et tramway',nature:'Nature',ferry:'Ferries'}, TONE_LABELS: Record<string, string>={water:'eau',parks:'parcs',buildings:'bâtiments',rail:'voies ferrées',transit:'métro et tramway',nature:'nature',ferry:'ferries'};
   const lab=(k: string)=>{ const el=document.querySelector<HTMLElement>(`[data-k="${k}"]`), l=el && el.closest('label');
     return l ? [...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').replace(/\s*\(.*$/,'').trim() || k : k; };
   const nm=(list: readonly (readonly unknown[])[],k: string)=>(list.find(x=>x[0]===k)||[,k])[1] as string;
@@ -50,8 +53,8 @@ const changesPanel = (() => {
     {id:'marker', tab:'place', at:'h-marker', name:'Repère', items:s=>[
       s.style.markerStyle!==D.style.markerStyle && `« ${nm(MARKERS,s.style.markerStyle)} »`, s.style.markerFill!==D.style.markerFill && 'contour seul',
       s.style.markerSize!==D.style.markerSize && 'taille '+pct(s.style.markerSize), s.style.markerOpacity!==D.style.markerOpacity && 'opacité '+pct(s.style.markerOpacity*100),
-      !!s.places.markerLabel && 'nom du lieu'],
-      reset:o=>{ copy(o.style,['markerStyle','markerFill','markerSize','markerOpacity'],D.style); copy(o.places,['markerLabel'],D.places); }},
+      !!s.places.markerLabel && 'nom du lieu', s.style.rings?.on && s.style.rings.count+' ondes de distance'],
+      reset:o=>{ copy(o.style,['markerStyle','markerFill','markerSize','markerOpacity','rings'],D.style); copy(o.places,['markerLabel'],D.places); }},
     {id:'places', tab:'place', at:'h-places', sec:['fold-places'], name:'Plusieurs lieux', on:s=>!needsPlace2(s.style.layout), items:s=>[
       s.places.markers2.length>0 && (s.places.markers2.length+1)+' lieux', s.places.numbered && 'numérotés', s.places.linkMarkers && 'reliés'],
       reset:o=>copy(o.places,['markerDate','markers2','numbered','linkMarkers','linkStyle'],D.places)},
@@ -112,9 +115,12 @@ const changesPanel = (() => {
       return [n>0 && (n>1 ? n+' teintes personnalisées' : '1 teinte personnalisée')+(t?` (thème « ${t.name} »)`:'')]; },
       reset:o=>{ const t=THEMES[o.style.theme]; if(t) o.style.colors={...t.c}; }},
     {id:'fx', tab:'look', at:'h-fx', on:onMap, sec:['more-look','fold-more-fx'], name:'Effets de tracé', items:s=>[
-      ...FX.map(k=>s.style.effects[k] && lab('style.effects.'+k)), (s.style.effects.halo||s.style.effects.quarter) && s.style.focusRadius!==D.style.focusRadius && 'rayon '+pct(s.style.focusRadius)],
-      reset:o=>{ for(const k of FX) o.style.effects[k]=D.style.effects[k]; o.style.focusRadius=D.style.focusRadius; }},
-    {id:'orn', tab:'look', at:'h-orn', on:onMap, sec:['more-look','fold-more-fx'], name:'Ornements', items:s=>keysOf(D.style.ornaments).map(k=>s.style.ornaments[k]!==D.style.ornaments[k] && lab('style.ornaments.'+k)),
+      ...FX.map(k=>s.style.effects[k] && lab('style.effects.'+k)), (s.style.effects.halo||s.style.effects.quarter) && s.style.focusRadius!==D.style.focusRadius && 'rayon '+pct(s.style.focusRadius),
+      s.style.effects.shadows && (s.style.shadow.dir!==D.style.shadow.dir || s.style.shadow.length!==D.style.shadow.length) && `ombres ${shadowDirText(s.style.shadow.dir)}, × ${s.style.shadow.length.toFixed(2)}`,
+      s.style.effects.halftone && JSON.stringify(s.style.halftone)!==JSON.stringify(D.style.halftone) && `trame ${s.style.halftone.from==='marker' ? 'autour du repère' : 'depuis les bords'}, points × ${s.style.halftone.size.toFixed(2)}, étendue ${pct(s.style.halftone.reach)}`,
+      s.style.print!==D.style.print && 'tirage '+PRINT_TONE_LABELS[s.style.print]!.toLowerCase()],
+      reset:o=>{ for(const k of FX) o.style.effects[k]=D.style.effects[k]; o.style.focusRadius=D.style.focusRadius; o.style.shadow={...D.style.shadow}; o.style.halftone={...D.style.halftone}; o.style.print=D.style.print; }},
+    {id:'orn', tab:'look', at:'h-orn', on:onMap, sec:['more-look','fold-more-fx'], name:'Ornements', items:s=>keysOf(D.style.ornaments).map(k=>s.style.ornaments[k]!==D.style.ornaments[k] && (k==='compassStyle' ? 'rose '+COMPASS_STYLE_LABELS[s.style.ornaments.compassStyle]!.toLowerCase() : lab('style.ornaments.'+k))),
       reset:o=>copy(o.style,['ornaments'],D.style)},
     {id:'sky', tab:'place', at:'h-sky', on:s=>onMap(s) && needsSky(s.style.layout), sec:['fold-sky'], name:'Ciel du jour J', items:s=>[
       !!s.places.sky.when && 'ciel du '+fmtWhen(s.places.sky.when), s.places.sky.tz!=='auto' && 'fuseau choisi',
@@ -123,10 +129,23 @@ const changesPanel = (() => {
     {id:'trace', tab:'look', at:'h-trace', on:onMap, sec:['fold-look-map'], name:'Tracé et mise en page', items:s=>[
       s.style.stroke!==D.style.stroke && 'trait '+pct(s.style.stroke*100), s.style.waterScale!==D.style.waterScale && 'eau '+pct(s.style.waterScale*100),
       s.style.margin!==D.style.margin && 'marge '+String(s.style.margin).replace('.',',')+' %', s.style.ring!==D.style.ring && 'sans contour de la forme',
-      s.style.attribution!==D.style.attribution && 'mention des sources abrégée'],
-      reset:o=>copy(o.style,['stroke','waterScale','margin','ring','attribution'],D.style)},
-    {id:'layers', tab:'look', at:'h-layers', on:onMap, sec:['more-look','fold-more-layers'], name:'Calques', items:s=>keysOf(D.style.layers).map(k=>s.style.layers[k]!==D.style.layers[k] && `sans « ${lab('style.layers.'+k)} »`),
-      reset:o=>copy(o.style,['layers'],D.style)},
+      s.style.attribution!==D.style.attribution && 'mention des sources abrégée',
+      (['major','minor','path'] as const).some(k=>s.style.trace[k]!==D.style.trace[k]) && 'hiérarchie des voies',
+      s.style.trace.density!==D.style.trace.density && 'densité '+DENSITY_LABELS[s.style.trace.density]!.toLowerCase(),
+      s.style.trace.cap!==D.style.trace.cap && 'bout du trait '+LINE_CAP_LABELS[s.style.trace.cap]!.toLowerCase(),
+      s.style.trace.bridges!==D.style.trace.bridges && (s.style.trace.bridges ? 'ponts soulignés' : 'ponts non soulignés'),
+      s.style.trace.tunnels!==D.style.trace.tunnels && 'tunnels '+TUNNEL_LABELS[s.style.trace.tunnels]!.toLowerCase(),
+      s.style.coast.width!==D.style.coast.width && (s.style.coast.width ? `ligne de côte × ${s.style.coast.width.toFixed(1)}${s.style.coast.double?', double':''}` : 'sans ligne de côte'),
+      s.style.overflow.water && `eau qui déborde (${pct(s.style.overflow.reach)})`, s.style.overflow.marker && 'repère qui dépasse',
+      JSON.stringify(s.style.mapLabels)!==JSON.stringify(D.style.mapLabels) && ((l=>l.length ? 'noms : '+l.join(', ')+(s.style.mapLabels.size!==1?` × ${s.style.mapLabels.size.toFixed(2)}`:'') : 'sans noms')([s.style.mapLabels.quarters&&'lieux',s.style.mapLabels.water&&'eau',s.style.mapLabels.streets&&'rues'].filter(Boolean) as string[])),
+      s.places.bearing!==D.places.bearing && `carte tournée (${Math.abs(s.places.bearing)}° vers l'${s.places.bearing>0?'est':'ouest'})`,
+      s.places.pitch>0 && `perspective ${s.places.pitch}°`],
+      reset:o=>{ copy(o.style,['stroke','waterScale','margin','ring','attribution','trace','coast','mapLabels','overflow'],D.style); o.places.bearing=D.places.bearing; o.places.pitch=D.places.pitch; }},
+    {id:'layers', tab:'look', at:'h-layers', on:onMap, sec:['more-look','fold-more-layers'], name:'Calques', items:s=>[
+      ...keysOf(D.style.layers).map(k=>s.style.layers[k]!==D.style.layers[k] && (s.style.layers[k] ? `avec « ${LAYER_LABELS[k]} »` : `sans « ${LAYER_LABELS[k]} »`)),
+      ...keysOf(D.style.layerTone).map(k=>s.style.layerTone[k]!==D.style.layerTone[k] && `${TONE_LABELS[k]} à ${pct(s.style.layerTone[k]*100)}`),
+      s.style.layerOrder.some((g,i)=>g!==D.style.layerOrder[i]) && 'ordre : '+[...s.style.layerOrder].reverse().map(g=>LAYER_ORDER_LABELS[g]!.toLowerCase()).join(' › ')],
+      reset:o=>copy(o.style,['layers','layerTone','layerOrder'],D.style)},
     {id:'export', tab:'object', at:'h-render', name:'Rendu', items:s=>[
       s.output.format!==D.output.format && nm(FORMATS,s.output.format), s.output.orientation!==D.output.orientation && !(s.kind==='map-illustration' && s.illustration.mix.compo==='side-by-side') && 'paysage',
       s.output.fileType!==D.output.fileType && 'document PDF'],

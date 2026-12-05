@@ -88,6 +88,20 @@ function DepNote({text, label, onClick}: {text: string; label: string; onClick: 
   return <p class="depnote"><span>{text} </span><button type="button" class="lnk" onClick={onClick}>{label}</button></p>;
 }
 
+/** Ondes de distance (#187, lot 17) : cercles autour du repère principal ; nombre, distances et pointillés une fois les ondes affichées */
+function Rings() {
+  revision.value;
+  const o = doc.style.rings, set = (f: (r: typeof o) => void) => { update(s => f(s.style.rings)); changed(); };
+  return <Fold id="fold-rings" headId="h-rings" title="Ondes de distance" current={o.on ? o.count + ' ondes' : 'aucune'}>
+    <Toggle id="rings-on" dataK="style.rings.on" label={'Cercles de distance autour du repère (500\u00a0m, 1\u00a0km…)'} checked={o.on} onChange={v => set(r => (r.on = v))} />
+    {o.on && <>
+      <Slider id="slider-rings" outId="out-rings" dataK="style.rings.count" label="Nombre d'ondes" min={1} max={6} step={1} value={o.count} format={v => String(v)} onInput={v => setField('style.rings.count', v)} />
+      <Toggle id="rings-labels" dataK="style.rings.labels" label="Écrire les distances" checked={o.labels} onChange={v => set(r => (r.labels = v))} />
+      <Toggle id="rings-dash" dataK="style.rings.dash" label="Pointillés" checked={o.dash} onChange={v => set(r => (r.dash = v))} />
+      <p class="hint" id="rings-hint">Le pas est un nombre rond choisi pour que la dernière onde tienne dans la carte : zoomer change les distances.</p>
+    </>}
+  </Fold>;
+}
 /** Itinéraire importé : affichage, style du tracé, cadrage, retrait */
 function RouteBox() {
   const route = parts.places.value.route, rs = parts.style.value.routeStyle, shown = route?.show !== false;
@@ -183,6 +197,7 @@ export function StepPlace() {
         <Slider id="slider-mop" outId="out-mop" dataK="style.markerOpacity" label="Opacité" min={0.2} max={1} step={0.05} value={st.markerOpacity} format={v => Math.round(v * 100) + ' %'} onInput={v => setField('style.markerOpacity', v)} />
         <MarkerColors />
       </Fold>
+      <Rings />
     </div>
     <div class="maponly" id="multi-section">
       <Fold id="fold-places" headId="h-places" title="Plusieurs lieux" current={multiCurrent(parts.places.value, needsPlace2(st.layout))}>

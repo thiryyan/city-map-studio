@@ -4,11 +4,17 @@
 
 import type {Geom, Rect} from '../core/geo/geo.js';
 import type {OsmData} from '../core/osm-types.js';
-import {type RenderUi, withScene} from '../core/scene.js';
+import {type RenderUi, ui, withScene} from '../core/scene.js';
+import {overflowFromVectors, overflowOn} from './overflow.js';
+import {mapColors} from './night-city.js';
+import {geom} from './layout.js';
 import {applyTexture} from './paper.js';
 import {drawPoster, paintQrAfterPaper} from './poster.js';
 import type {Ctx, MapView} from './poster-types.js';
 import {drawVectors} from './vectors.js';
+import {toneRect} from './print-tone.js';
+import type {MapLabel} from './map-labels.js';
+import {createCanvas} from '../core/canvas.js';
 import {PosterDoc} from '../core/doc/schema.js';
 import {type MaskKind, maskedCtx, setMaskKind} from './mask.js';
 
@@ -21,6 +27,10 @@ export type ComposeInput = {
   /** Mode masque (#169) : blanc ce qui porte l'effet, noir le reste ; papier, texture, illustrations sautés. Pour « water » et
    *  « lights » avec le moteur GPU, `maps` contient les cartes déjà rendues avec le style de masque (src/map/mask-style.ts). */
   mask?: MaskKind;
+  /** Noms sur la carte (#187, lot 11), moteur GPU : un jeu par lieu, lus dans les tuiles ; moteur Fichier : ceux des données */
+  labels?: (MapLabel[] | null | undefined)[];
+  /** Débord du cadre (#187, lot 12), moteur GPU : eau du cadre agrandi, une par lieu (le moteur Fichier la tire des données) */
+  overflow?: (CanvasImageSource | null | undefined)[];
 };
 
 /** Dessine l'affiche entière dans ctx (W × H px) : cartes, textes, ornements, papier. Renvoie la géométrie du gabarit. */
@@ -28,9 +38,17 @@ export function composeInto(ctx: Ctx, input: ComposeInput): Geom {
   const {doc, W, H, maps, osm, engine, mask} = input;
   const mapFn=(c: Ctx, rect: Rect, view: MapView, i: number)=>{
     if(mask==='foil') return;   // la dorure ne porte que sur l'encre : la carte reste noire
+    const tone=!mask && doc.style.print || 'none';
+    if(tone==='none'){ draw(c,rect,view,i); return; }
+    // tirage (#187, lot 10) : carte rendue à part, retaillée pixel par pixel, puis posée dans la découpe
+    const w=Math.max(1,Math.ceil(rect.x+rect.w)-Math.round(rect.x)), h=Math.max(1,Math.ceil(rect.y+rect.h)-Math.round(rect.y)), t=createCanvas(w,h) as HTMLCanvasElement, x=t.getContext('2d')!;
+    x.fillStyle=mapColors().land; x.fillRect(0,0,w,h); draw(x,{...rect,x:0,y:0,w,h},view,i);
+    toneRect(x,0,0,w,h,tone,doc.style.colors); c.drawImage(t,Math.round(rect.x),Math.round(rect.y));   // au pixel près : aucun rééchantillonnage t.width=t.height=0;
+  };
+  function draw(c: Ctx, rect: Rect, view: MapView, i: number){
     if(engine==='maplibre') c.drawImage(maps[i] as CanvasImageSource,rect.x,rect.y,rect.w,rect.h);
     else drawVectors(c,rect,osm!,view,mask);
-  };
+  }
   if(mask){   // même chemin de composition, contexte « masque » : tout ce qui n'est pas marqué est noir (src/render/mask.ts)
     const mctx=maskedCtx(ctx);
     // la carte se dessine sur le contexte réel (blanc sur le noir de la terre), dans la découpe posée sur le contexte masqué
@@ -41,7 +59,9 @@ export function composeInto(ctx: Ctx, input: ComposeInput): Geom {
       finally{ setMaskKind(null); }
     });
   }
-  return withScene({doc, ui: {...input.ui, engine}}, ()=>{
+  const mapLabels=engine==='maplibre' ? input.labels||[] : [osm?.labels,osm?.labels];   // noms sur la carte (#187, lot 11)
+  return withScene({doc, ui: {...input.ui, engine, mapLabels}}, ()=>{
+    if(overflowOn()) ui.overflow = engine==='maplibre' ? input.overflow||[] : osm ? geom(doc,W,H).places.map(p=>overflowFromVectors(osm,p.rect,p.view)) : [];   // débord de l'eau (#187, lot 12)
     const g=drawPoster(ctx,W,H,'all',mapFn);
     applyTexture(ctx,W,H);
     paintQrAfterPaper(ctx,g,W,H);   // code QR (#141) : après le papier

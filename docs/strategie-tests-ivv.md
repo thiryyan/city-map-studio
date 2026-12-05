@@ -63,6 +63,20 @@ Fonctions pures de `content`, `core`, `render` et `features`. `vitest.config.ts`
 | `stories.test.ts` | 23 | Histoires (#151) : catalogue, ambiance et gabarit reconnus, textes tenus par le schéma |
 | `chrono.test.ts` | 15 | Chronologie (#152) : six lieux au plus, dates courtes, style du trait par défaut, légende datée, cadrage de tous les lieux, échange de lieux ; gabarit Frise : étapes, troncature, zone dans l'affiche |
 | `geo.test.ts`, `layout.test.ts`, `layout-oracle.test.ts`, `layout-expr.test.ts`, `layout-registry.test.ts`, `layout-trial.test.ts`, `journal.test.ts` | 112 | Projection, dimensions d'export, gabarits, compositions (taille, position, jonction, échange), expressions, registre, journal d'emprises |
+| `trace.test.ts`, `bearing.test.ts` | 11 | Hiérarchie du tracé (familles, densités, bout du trait, schéma) et orientation (projection tournée, inverse, emprise) (#187) |
+| `layer-paint.test.ts` | 5 | Réglages par calque (#187) : traitement lu des effets et retour, intensité (mélange à la terre), couleurs par calque, schéma |
+| `layers-more.test.ts` | 4 | Ponts, tunnels et calques du lot 4 (#187) : défauts sans effet, document d'avant relu sans migration, valeurs bornées, couleurs tirées des teintes existantes |
+| `shadows.test.ts` | 6 | Ombres portées (#187) : hauteur lue des balises, tranches contiguës, vecteur de l'ombre (mètres → pixels, direction), libellé, conflit, défauts sans migration |
+| `halftone.test.ts` | 4 | Trame en demi-teinte (#187) : progression depuis les bords et autour du repère (bornes, monotonie, étendue), pas de la trame, défauts sans migration |
+| `watercolor.test.ts` | 4 | Aquarelle (#187) : coupée par défaut, note « sans effet » et correctif visant la cause, masque d'eau plein |
+| `coast.test.ts` | 2 | Ligne de côte (#187) : sans trait par défaut, document d'avant relu sans migration, bornes |
+| `layer-order.test.ts` | 3 | Ordre des calques (#187) : ordre d'origine par défaut et pour un ancien document, liste lue indulgemment |
+| `print-tone.test.ts` | 7 | Tirages (#187) : aucun par défaut ; fonction de pixels : cyanotype, néon (fond, trait, lueur), linogravure en deux tons, taille-douce encre et papier ; eau gravée ; même part d'encre à toute taille |
+| `map-labels.test.ts` | 4 | Noms sur la carte (#187) : coupés par défaut ; noms OSM (genres, rangs, nom français) et des tuiles (couches, doublons) sous une forme commune ; chevauchement de boîtes tournées |
+| `overflow.test.ts` | 3 | Débord du cadre (#187) : coupé par défaut ; cadre agrandi en px entiers qui contient le cadre ; vue à la même échelle |
+| `tilt.test.ts` | 8 | Perspective (#187) : à plat par défaut, bornée ; tilt et untilt inverses ; caméra de MapLibre (centre fixe, haut qui s'éloigne, cos p au centre, bord haut exact) ; project et unproject inverses avec orientation ; emprise à plat ; vue à plat du canevas agrandi |
+| `ornaments.test.ts` | 4 | Ornements (#187) : coupés par défaut, rose d'origine ; légende selon les calques affichés ; position du cartouche (pas sur un cœur) ; bordure graduée refusée sur forme, carte tournée ou en perspective |
+| `rings.test.ts` | 4 | Ondes de distance (#187) : coupées par défaut ; pas rond, le plus grand dont les ondes tiennent dans le cadre ; distances en m puis km ; cercle géographique rond à plat, au bon rayon, aplati en perspective |
 | `catalog.test.ts` | 45 | Thèmes, ambiances, formats : chaque entrée valide |
 | `illus.test.ts`, `route.test.ts`, `wiki.test.ts` | 20 | Prompts, qualité d'impression, GPX, pistes Wikipédia |
 | `qr.test.ts` | 19 | Code QR : contenu, schéma, emplacements, couleurs, lisibilité, matrice 13 gabarits × 2 orientations × 2 formats × légende |
@@ -95,6 +109,22 @@ Les nombres sont ceux des tests **exécutés** (`test.each` déroulé) ; l'oracl
 | `qr-decode.test.ts` | **Décodage indépendant** : `jsqr` (Apache-2.0, dépendance de développement) retrouve le contenu exact dans les exports A4 et 10 × 15 des trois types, sur papier texturé avec effets, avec un message accentué, à pleine et à demi-échelle (20 cas) |
 | `journal-layouts.test.ts` | Journal d'emprises de chaque gabarit, deux orientations (`journal-layouts.json`) |
 | `masks.test.ts` | Masques d'effet de la lumière (dorure, eau, lumières, nuit), composés par le chemin de l'export en mode `mask` : propriétés seulement, sans image de référence (§ 11) |
+| `trace-hierarchy.test.ts` | Hiérarchie du tracé (#187) : défaut identique au pixel près, densité et épaisseur par famille mesurées par la terre nue restante, bout du trait ; couches et largeurs du style GPU (oracles relatifs, sans image de référence) |
+| `bearing.test.ts` | Orientation de la carte (#187) : 0° identique au pixel près ; à 180°, carte retournée (moteur Fichier, et moteur GPU sur tuiles figées : sans décalage d'un pixel) ; à 45°, coins remplis |
+| `layer-paint.test.ts` | Réglages par calque (#187) : défaut explicite identique au pixel près ; eau et parcs en contour (moins d'aplat, plus de terre) ; intensité (teinte mêlée à la terre) ; couches et couleurs du style GPU (oracles relatifs, sans image de référence) |
+| `layers-more.test.ts` | Ponts, tunnels et calques du lot 4 (#187), sur une petite ville synthétique : lecture des données ; calques masqués et pont sans réglage identiques au pixel près ; chaque calque ajoute sa teinte ; tunnels masqués, en pointillés, estompés ; filets des ponts ; couches du style GPU et leur ordre (oracles relatifs, sans image de référence) |
+| `shadows.test.ts` | Ombres portées (#187) sur deux bâtiments synthétiques : aucune ombre sans l'effet, côté réglé (sud-est, nord-ouest), plus haut ou plus long = plus d'ombre ; style GPU (couches sous les bâtiments, décalage exact à tout zoom) et rendu réel sur tuiles figées |
+| `halftone.test.ts` | Trame en demi-teinte (#187), affiche composée par le chemin de l'export : réglages sans l'effet identiques au pixel près ; bord de la carte au papier et centre intact ; autour du repère, repère intact et coin au papier |
+| `watercolor.test.ts` | Aquarelle (#187) : le lavis remplace l'aplat (moins de teinte pleine, gamme de teintes plus large), eau en contour inchangée ; style GPU (lavis, auréole, grain) et rendu réel sur tuiles figées |
+| `coast.test.ts` | Ligne de côte (#187) : trait et double trait changent la rive (le double davantage), rien avec l'eau en contour ; couches du style GPU et leur ordre |
+| `layer-order.test.ts` | Ordre des calques (#187) : ordre d'origine explicite identique au pixel près ; bâtiments ou eau au-dessus : leur teinte gagne ; couches GPU regroupées dans l'ordre choisi, liées ensemble, fond dessous |
+| `print-tone.test.ts` | Tirages (#187) : sur l'affiche de l'export, néon sur la carte et textes intacts, linogravure en deux tons et repère intact ; carte GPU rendue : même tirage que la fonction seule ; carte GPU interactive : copie retaillée, masquée sans tirage |
+| `map-labels.test.ts` | Noms sur la carte (#187), ville de test nommée (`tests/fixtures/named-osm.ts`) : noms dans la carte seulement, rues et taille en ajoutent, réglage coupé sans effet, repère dégagé ; moteur GPU : noms reçus, même tracé ; néon : détourage au fond de nuit ; lecture par une carte hors écran sur tuiles figées |
+| `overflow.test.ts` | Débord du cadre (#187) : moteur Fichier, eau au-delà du cadre, rien au-delà de la portée, intérieur inchangé ; moteur GPU : masque reçu, même tracé, rien hors de l'eau ; repère au bord : entier avec le réglage ; distance à la forme (cercle) ; médaillon : l'eau sort du cercle, rien dans les coins du carré hors de portée, intérieur inchangé |
+| `tilt.test.ts` | Perspective (#187) : 0° identique au pixel près ; ligne du centre inchangée, haut changé (moteur Fichier et export GPU) ; projection égale à `map.project` de MapLibre à 0,5 px près (30°, 45° tournée) |
+| `ornaments.test.ts` | Ornements (#187) : bordure, cartouche et légende changent la carte et rien hors du cadre ; quatre roses différentes ; bordure sans effet sur carte tournée, cartouche sans effet sur un cœur |
+| `night-city.test.ts` | Ville la nuit (#187) : terre de nuit, rues des deux classes en sodium, affiche inchangée hors de la carte ; style GPU : fond, couleurs des rues, couches de lueur |
+| `rings.test.ts` | Ondes de distance (#187) : cercles dans la carte seulement, plus d'ondes plus de trait, distances écrites en plus |
 | `journal.test.ts`, `components.test.ts`, `dialogs.test.ts`, `dom.test.ts`, `slider-guard.test.ts` | Journal (positions attendues et élément le plus haut sur trois gabarits), composants Preact (« Plus de réglages », `Segmented`, `Toggle`, `Slider`, `ChoiceGrid`, `ColorField`), fenêtres modales (focus, Échap), socle DOM, garde des curseurs |
 
 **Pourquoi une tolérance pour le GPU seulement** : le rendu WebGL logiciel (SwiftShader) lisse les bords des traits et des motifs ; les références GPU sont pourtant produites et rejouées dans la **même image de la CI** (même Chromium, même rendu) : l'écart attendu est nul, la tolérance n'est qu'une marge de sécurité. Elle est volontairement étroite : le test de sensibilité refuse toute valeur qui ne laisserait pas chaque effet la dépasser d'au moins deux fois. Les 75 références du moteur Fichier restent **sans tolérance**.
@@ -146,6 +176,23 @@ Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles 
 | 37 Retours d'état et Préférences | Renvoi des textes vers L'allure ; Annuler et Rétablir en groupe nommé ; deux canaux de message (bref et bandeau) ; Préférences (moteur, accord, taille du texte) ; **thème de l'interface** (4 thèmes, appliqué tout de suite, gardé après rechargement) ; cibles tactiles de 48 px (#182, C, F à I ; #184) |
 | 38 Recherche de réglages | Saisie courante : peu de réponses, regroupées, partie trouvée en évidence ; vocabulaire de l'utilisateur ; « police » : raccourcis vers la police du titre et celle du texte ; sans réponse, la phrase part dans « Décrire en mots » (#182) |
 | 39 Composition | Carte + illustration : forme, taille, position, jonction et échange des rôles (#182) |
+| 40 Hiérarchie du tracé | Épaisseur par famille de voies, densité (curseur Chemins masqué), bout du trait, annulation (#187) |
+| 41 Orientation de la carte | Curseur et libellé du sens, « Nord en haut », déplacement au clavier qui suit l'écran sur une carte tournée, annulation (#187) |
+| 42 Réglages par calque | Traitement (aplat, hachures, pointillés, contour) qui écrit les effets de tracé, intensité, couleur, calque masqué qui replie ses réglages, annulation (#187) |
+| 43 Ponts, métro, nature, ferries | Ville de test enrichie (pont, tunnel, tram, métro, ferry, zone humide, champ) : ponts soulignés, tunnels masqués, trois calques nouveaux affichés (réglages dépliés, aperçu changé), intensité, relecture, annulation (#187) |
+| 44 Ombres portées | Effet qui change l'aperçu et déplie direction et longueur, direction lue en clair, note « sans effet » et son correctif quand les bâtiments sont masqués, relecture, annulation (#187) |
+| 45 Trame en demi-teinte | Effet qui change l'aperçu et déplie ses réglages, départ, taille des points et étendue qui redessinent, relecture, annulation pas à pas (#187) |
+| 46 Aquarelle | Effet qui change l'aperçu, note « sans effet » quand ni l'eau ni les parcs ne sont en aplat et son correctif, relecture, annulation (#187) |
+| 47 Ligne de côte | Curseur sans trait par défaut, aperçu changé, double trait affiché seulement avec un trait, relecture, annulation (#187) |
+| 48 Ordre des calques | Flèches (le focus suit en bout de liste), aperçu changé, glisser-déposer, relecture, annulation, ordre d'origine (#187) |
+| 49 Tirages | Aucun par défaut ; chaque tirage change l'aperçu et affiche sa note ; relecture ; annulation ; « Aucun » rend la carte d'origine au pixel près (#187) |
+| 50 Noms sur la carte | Ville nommée : coupés par défaut, chaque genre change l'aperçu, taille affichée avec des noms, relecture, annulation (#187) |
+| 51 Débord du cadre | Eau qui déborde change l'aperçu, portée affichée avec l'option, repère qui dépasse, relecture, annulation (#187) |
+| 52 Perspective | À plat par défaut, le curseur incline la carte et change l'aperçu, note en perspective, relecture, annulation (#187) |
+| 53 Loupe : contraste | Loupe de « Voir l'affiche seule » dans les quatre thèmes : commandes, badge et consigne à 4,5:1 au moins (fond composé sur blanc) ; régression des thèmes Clair et Papier (texte sombre sur verre sombre) |
+| 54 Ornements | Style de la rose avec la rose seulement, chaque ornement change l'aperçu, note, relecture, annulation (#187) |
+| 55 Ville la nuit | Aperçu de nuit, note avec l'effet, relecture, annulation (#187) |
+| 56 Ondes de distance | Aperçu, réglages avec les ondes seulement, pointillés, relecture, annulation (#187) |
 | transverse-csp | Aucune violation de la CSP sur un parcours complet |
 
 Réglages Playwright (`playwright.config.ts`) : `forbidOnly` en CI, **1 relance** en CI (un test qui ne passe qu'à la relance est traité comme instable, § 8.4), 2 workers, traces désactivées, capture d'écran en cas d'échec.

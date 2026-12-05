@@ -34,7 +34,7 @@ export interface Variant {
 
 export const VARIANT_COUNT = 9, OWN_MAP_COUNT = 3;
 /** Effets qui changent le tracé de la carte (les autres se dessinent sur la carte déjà rendue) */
-const MAP_EFFECTS = ['hatch', 'outline', 'pencil', 'glow', 'waterlines', 'dots', 'parkHatch', 'riso', 'halo', 'quarter'];
+const MAP_EFFECTS = ['hatch', 'outline', 'pencil', 'glow', 'waterlines', 'dots', 'parkHatch', 'riso', 'halo', 'quarter', 'waterOutline', 'parkOutline', 'shadows', 'halftone', 'watercolor'];
 /** Gabarits qui exigent un état propre (deuxième lieu, date du ciel) : jamais proposés d'un toucher */
 const SHARED_AXES = ['fonts', 'layout', 'paper', 'marker', 'finish'] as const;
 type Axis = typeof SHARED_AXES[number];
@@ -67,7 +67,7 @@ export const applyVariant = (doc: PosterDoc, v: Pick<Variant, 'patch' | 'texts' 
   return next;
 };
 /** Empreinte de ce qui fait la carte : couleurs, tracé, calques */
-const mapKey = (s: Style) => JSON.stringify([s.theme, s.colors, MAP_EFFECTS.map(k => s.effects[k]), s.layers, s.stroke, s.waterScale, s.focusRadius]);
+const mapKey = (s: Style) => JSON.stringify([s.theme, s.colors, MAP_EFFECTS.map(k => s.effects[k]), s.layers, s.layerTone, s.stroke, s.waterScale, s.trace, s.focusRadius, s.shadow, s.halftone, s.coast, s.layerOrder, s.print]);
 /** Dimensions (px entiers) du cadre de chaque carte du document pour une vignette de référence */
 const frames = (doc: PosterDoc, W: number, H: number) => withScene({doc, ui: {}}, () => JSON.stringify(geom(doc, W, H).places.map(p => [Math.round(p.rect.w), Math.round(p.rect.h), p.main ?? null])));
 const REF = [300, 424] as const;
@@ -87,7 +87,7 @@ export function ambiancePatch(doc: PosterDoc, k: string): StylePatch | null {
   };
   patch.markerStyle = p.markerStyle;
   patch.effects = {...Object.fromEntries(Object.keys(s.effects).map(e => [e, false])), ...(p.fx || {})} as Style['effects'];
-  patch.ornaments = {scale: false, compass: false, grid: false, ...(p.orn || {})};
+  patch.ornaments = {...s.ornaments, scale: false, compass: false, grid: false, neatline: false, cartouche: false, legend: false, ...(p.orn || {})};
   if (doc.kind === 'map') patch.layout = p.layout;
   if (p.folds != null) patch.folds = p.folds;
   return patch;
@@ -148,7 +148,7 @@ export function generateVariants(doc: PosterDoc, seed = 0): Variant[] {
       } else if (ax === 'finish') {
         const r = rnd();
         if (r < 0.5) { effects = {...effects, foil: !effects.foil}; patch.effects = effects; parts.push(effects.foil ? 'dorure' : 'sans dorure'); }
-        else if (!illus) { ornaments = {scale: rnd() < 0.5, compass: rnd() < 0.5, grid: rnd() < 0.3}; patch.ornaments = ornaments; parts.push('ornements'); }
+        else if (!illus) { ornaments = {...ornaments, scale: rnd() < 0.5, compass: rnd() < 0.5, grid: rnd() < 0.3}; patch.ornaments = ornaments; parts.push('ornements'); }
       }
     }
     if (patch.effects) patch.effects = {...patch.effects};

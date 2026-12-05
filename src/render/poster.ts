@@ -18,6 +18,10 @@ import {draw as drawIllus, drawMapTexts, drawMix} from './illustration-draw.js';
 import {mapMoved, textStyle} from './illustration-text.js';
 import {drawMarkers} from './poster-marker.js';
 import {attributionText, drawHalo, drawOrnaments} from './poster-ornaments.js';
+import {drawHalftone} from './halftone.js';
+import {drawMapLabels} from './map-labels.js';
+import {drawOverflow, overflowOn} from './overflow.js';
+import {mapColors} from './night-city.js';
 import {type TextFx} from '../core/ui-state.js';
 import {qrPainter} from './qr-hook.js';
 import {wavePainter} from './wave-hook.js';
@@ -71,8 +75,9 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
   if(g.mix){ drawMix(ctx,W,H,pass,g,mapFn); return g; }   // carte + illustration (src/ui/illustration.ts)
   if(g.illus){ drawIllus(ctx,W,H,pass,g); return g; }   // modes illustrés : image importée et textes (src/ui/illustration.ts)
   if(pass!=='over'){ ctx.fillStyle=c.paper; ctx.fillRect(0,0,W,H); if(g.sky) drawSky(ctx,g.sky,U); }
-  if(pass==='all' && mapFn) g.places.forEach((p,i)=>{ ctx.save(); clipMap(ctx,p.rect); ctx.fillStyle=c.land; ctx.fillRect(p.rect.x,p.rect.y,p.rect.w,p.rect.h); mapFn(ctx,p.rect,p.view,i); ctx.restore(); });
+  if(pass==='all' && mapFn) g.places.forEach((p,i)=>{ ctx.save(); clipMap(ctx,p.rect); ctx.fillStyle=mapColors().land; ctx.fillRect(p.rect.x,p.rect.y,p.rect.w,p.rect.h); mapFn(ctx,p.rect,p.view,i); ctx.restore(); });
   if(pass==='under') return g;
+  if(overflowOn()) g.places.forEach((p,i)=>{ if(!p.view.pitch) drawOverflow(ctx,p.rect,ui.overflow?.[i]); });   // débord de l'eau (#187, lot 12) : sous les filets et les textes ; pas en perspective
 
   const L=layoutOf(g.lay), T=L.traits, hand=(g.land ? L.landscape : L.portrait).paint;   // traits et dessin du gabarit (src/content/layouts/)
   // Fondu
@@ -95,10 +100,12 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
   }
   // Autour du repère et ornements, sous les repères
   if(doc.style.effects?.halo) for(const p of g.places){ ctx.save(); clipMap(ctx,p.rect); drawHalo(ctx,p.rect,p.view); ctx.restore(); }
+  if(doc.style.effects?.halftone) for(const p of g.places){ ctx.save(); clipMap(ctx,p.rect); drawHalftone(ctx,p.rect,p.view); ctx.restore(); }   // trame en demi-teinte (#187, lot 6)
+  g.places.forEach((p,i)=>{ ctx.save(); clipMap(ctx,p.rect); drawMapLabels(ctx,p.rect,p.view,ui.mapLabels?.[i]); ctx.restore(); });   // noms sur la carte (#187, lot 11)
   if(T.letters) drawLetters(ctx,g);
   g.places.forEach((p,i: number)=>{ ctx.save(); clipMap(ctx,p.rect); drawOrnaments(ctx,p.rect,p.view,U,i===0); ctx.restore(); });
   // Repères (et itinéraires) de chaque vue
-  for(const p of g.places){ ctx.save(); clipMap(ctx,p.rect); drawMarkers(ctx,p.rect,p.view,U,W,!!p.main); ctx.restore(); }
+  for(const p of g.places){ ctx.save(); if(!doc.style.overflow?.marker) clipMap(ctx,p.rect); drawMarkers(ctx,p.rect,p.view,U,W,!!p.main); ctx.restore(); }   // repère qui déborde (#187, lot 12) : sans découpe
 
   // Filets & textes : style des textes (#74) ; blocs sortis du gabarit (#75) retirés de celui-ci, dessinés à la fin
   const mv=mapMoved();

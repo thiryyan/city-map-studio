@@ -37,7 +37,7 @@ const rawDoc: PosterDoc = defaultDoc();   // affiche enregistrée relue avant le
 const doc: PosterDoc = TEST_HOOKS ? guard(rawDoc) : rawDoc;
 
 /** État de l'interface, non enregistré */
-const ui: UiState = {engine: 'maplibre', intent: 'map', clean: false, journal: null, comparing: false, cmpKeep: null, placing: false, placeIdx: 0, framing: false, sheet: 'half', sheetBefore: null, tab: 'story',
+const ui: UiState = {engine: 'maplibre', mapLabels: [], intent: 'map', clean: false, journal: null, comparing: false, cmpKeep: null, placing: false, placeIdx: 0, framing: false, sheet: 'half', sheetBefore: null, tab: 'story',
   posterCss: {w: 0, h: 0}, vzoom: 1, vpan: {x: 0, y: 0}, dpr: 1, slotCss: {x: 0, y: 0, w: 0, h: 0}, geomCss: null, snap: null, thumb: false, textFx: null, textHide: null, glLost: false, safeOn: false};
 
 /** Change le moteur cartographique (en mémoire seulement : le moteur Fichier ne survit pas à une session, ses données importées sont perdues ;
