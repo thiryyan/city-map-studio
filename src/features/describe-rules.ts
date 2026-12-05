@@ -7,7 +7,7 @@
 import * as v from 'valibot';
 import {AMBIANCES, COLOR_LABELS, FONT_LIST, LAYOUTS, MARKERS, TEXTURES, THEMES} from '../content/config.js';
 import {PosterDocSchema, type PosterDoc} from '../core/doc/schema.js';
-import {DENSITY_LABELS, LINE_CAP_LABELS} from '../content/enums.js';
+import {DENSITY_LABELS, LINE_CAP_LABELS, TUNNEL_LABELS} from '../content/enums.js';
 
 /** Types d'affiche où un réglage agit : `all` (les trois), `mapish` (carte, carte + illustration), `map` (carte seule : gabarit, marge),
  *  `illus` (illustration seule, carte + illustration), `mix` (carte + illustration seule), `illonly` (illustration seule) */
@@ -34,8 +34,8 @@ export const TEXT_MAX = 200;
 export const EFFECT_NAMES: Record<string, string> = {hatch: 'eau hachurée', outline: 'bâtiments en contour', pencil: 'trait crayon', glow: 'lueur', waterlines: "lignes d'eau",
   dots: 'bâtiments pointillés', parkHatch: 'parcs hachurés', riso: 'surimpression riso', halo: 'halo du souvenir', quarter: 'quartier en relief', foil: 'dorure', waterOutline: 'eau en contour', parkOutline: 'parcs en contour'};
 export const ORNAMENT_NAMES: Record<string, string> = {scale: 'échelle graphique', compass: 'rose des vents', grid: 'graduations'};
-export const LAYER_NAMES: Record<string, string> = {parks: 'parcs', buildings: 'bâtiments', rail: 'voies ferrées'};
-export const TONE_NAMES: Record<string, string> = {water: "de l'eau", parks: 'des parcs', buildings: 'des bâtiments', rail: 'des voies ferrées'};
+export const LAYER_NAMES: Record<string, string> = {parks: 'parcs', buildings: 'bâtiments', rail: 'voies ferrées', transit: 'métro et tramway', nature: 'nature (zones humides, terres agricoles)', ferry: 'lignes de ferry'};
+export const TONE_NAMES: Record<string, string> = {water: "de l'eau", parks: 'des parcs', buildings: 'des bâtiments', rail: 'des voies ferrées', transit: 'du métro et du tramway', nature: 'de la nature', ferry: 'des ferries'};
 const SCALE_LABELS: Record<string, string> = {title: 'taille du titre', subtitle: 'taille du sous-titre', coords: 'taille des coordonnées', dedication: 'taille de la dédicace', names: 'taille des noms', date: 'taille de la date'};
 const COORD_NAMES: Record<string, string> = {decimal: 'décimales', dms: 'degrés, minutes, secondes'};
 const WRAP_NAMES: Record<string, string> = {auto: 'automatique', 'one-line': 'une ligne', 'two-lines': 'deux lignes'};
@@ -67,6 +67,8 @@ export const RULES: readonly Rule[] = [
   rule('style.trace.path', 'épaisseur des chemins', 'mapish', 'trace'),
   rule('style.trace.density', 'densité du tracé', 'mapish', 'trace'),
   rule('style.trace.cap', 'bout du trait', 'mapish', 'trace'),
+  rule('style.trace.bridges', 'ponts soulignés', 'mapish', 'trace'),
+  rule('style.trace.tunnels', 'tracé des tunnels', 'mapish', 'trace'),
   ...Object.keys(EFFECT_NAMES).map(k => rule(`style.effects.${k}`, `effet « ${EFFECT_NAMES[k]} »`, k === 'foil' ? 'all' : 'mapish', 'effects')),
   ...Object.keys(ORNAMENT_NAMES).map(k => rule(`style.ornaments.${k}`, `ornement « ${ORNAMENT_NAMES[k]} »`, 'mapish', 'ornaments')),
   ...Object.keys(LAYER_NAMES).map(k => rule(`style.layers.${k}`, `calque « ${LAYER_NAMES[k]} »`, 'mapish', 'layers')),
@@ -153,7 +155,7 @@ const NAMES: Record<string, Record<string, string>> = {
   'style.theme': Object.fromEntries(Object.entries(THEMES).map(([k, t]) => [k, t.name])),
   'style.layout': pairs(LAYOUTS), 'style.texture': pairs(TEXTURES), 'style.markerStyle': pairs(MARKERS),
   'style.typography.font': pairs(FONT_LIST), 'style.typography.fontTitle': {...pairs(FONT_LIST), '': 'comme la police'},
-  'style.typography.coordFormat': COORD_NAMES, 'style.typography.dedWrap': WRAP_NAMES, 'style.trace.density': DENSITY_LABELS, 'style.trace.cap': LINE_CAP_LABELS, [AMBIANCE_PATH]: pairs(AMBIANCES),
+  'style.typography.coordFormat': COORD_NAMES, 'style.typography.dedWrap': WRAP_NAMES, 'style.trace.density': DENSITY_LABELS, 'style.trace.cap': LINE_CAP_LABELS, 'style.trace.tunnels': TUNNEL_LABELS, [AMBIANCE_PATH]: pairs(AMBIANCES),
 };
 /** Nom français d'une valeur de liste (la clé elle-même si elle est inconnue) */
 export const valueName = (path: string, value: unknown): string => NAMES[path]?.[String(value)] ?? String(value);

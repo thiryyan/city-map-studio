@@ -1,7 +1,7 @@
 /* City Map Studio — Réglages modifiés : pastilles, comptes et relecture (#118, issu de features.ts). */
 import {$, toast} from '../core/dom.js';
 import {DUOS, FORMATS, MARKERS, TEXTURES, THEMES} from '../content/config.js';
-import {DENSITY_LABELS, LINE_CAP_LABELS} from '../content/enums.js';
+import {DENSITY_LABELS, LINE_CAP_LABELS, TUNNEL_LABELS} from '../content/enums.js';
 import {DEFAULT_DOC} from '../core/doc/schema.js';
 import {applySnap, hist, recordHistory, trimHistory} from '../core/doc/history.js';
 import {app, applySheet, isSheet, setFraming, setSheet, sheetHeights, stageMode, TWO_COL} from './sheet.js';
@@ -30,7 +30,7 @@ import {needsPlace2, needsSky} from '../content/layouts/index.js';
 const changesPanel = (() => {
   const D=DEFAULT_DOC, J=JSON.stringify, same=(a: unknown,b: unknown)=>J(a)===J(b);
   /** Nom court d'un réglage : texte de son étiquette, sans la précision entre parenthèses */
-  const LAYER_LABELS: Record<string, string>={parks:'Parcs et espaces verts',buildings:'Bâtiments',rail:'Voies ferrées'}, TONE_LABELS: Record<string, string>={water:'eau',parks:'parcs',buildings:'bâtiments',rail:'voies ferrées'};
+  const LAYER_LABELS: Record<string, string>={parks:'Parcs et espaces verts',buildings:'Bâtiments',rail:'Voies ferrées',transit:'Métro et tramway',nature:'Nature',ferry:'Ferries'}, TONE_LABELS: Record<string, string>={water:'eau',parks:'parcs',buildings:'bâtiments',rail:'voies ferrées',transit:'métro et tramway',nature:'nature',ferry:'ferries'};
   const lab=(k: string)=>{ const el=document.querySelector<HTMLElement>(`[data-k="${k}"]`), l=el && el.closest('label');
     return l ? [...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').replace(/\s*\(.*$/,'').trim() || k : k; };
   const nm=(list: readonly (readonly unknown[])[],k: string)=>(list.find(x=>x[0]===k)||[,k])[1] as string;
@@ -129,10 +129,12 @@ const changesPanel = (() => {
       (['major','minor','path'] as const).some(k=>s.style.trace[k]!==D.style.trace[k]) && 'hiérarchie des voies',
       s.style.trace.density!==D.style.trace.density && 'densité '+DENSITY_LABELS[s.style.trace.density]!.toLowerCase(),
       s.style.trace.cap!==D.style.trace.cap && 'bout du trait '+LINE_CAP_LABELS[s.style.trace.cap]!.toLowerCase(),
+      s.style.trace.bridges!==D.style.trace.bridges && (s.style.trace.bridges ? 'ponts soulignés' : 'ponts non soulignés'),
+      s.style.trace.tunnels!==D.style.trace.tunnels && 'tunnels '+TUNNEL_LABELS[s.style.trace.tunnels]!.toLowerCase(),
       s.places.bearing!==D.places.bearing && `carte tournée (${Math.abs(s.places.bearing)}° vers l'${s.places.bearing>0?'est':'ouest'})`],
       reset:o=>{ copy(o.style,['stroke','waterScale','margin','ring','attribution','trace'],D.style); o.places.bearing=D.places.bearing; }},
     {id:'layers', tab:'look', at:'h-layers', on:onMap, sec:['more-look','fold-more-layers'], name:'Calques', items:s=>[
-      ...keysOf(D.style.layers).map(k=>s.style.layers[k]!==D.style.layers[k] && `sans « ${LAYER_LABELS[k]} »`),
+      ...keysOf(D.style.layers).map(k=>s.style.layers[k]!==D.style.layers[k] && (s.style.layers[k] ? `avec « ${LAYER_LABELS[k]} »` : `sans « ${LAYER_LABELS[k]} »`)),
       ...keysOf(D.style.layerTone).map(k=>s.style.layerTone[k]!==D.style.layerTone[k] && `${TONE_LABELS[k]} à ${pct(s.style.layerTone[k]*100)}`)],
       reset:o=>copy(o.style,['layers','layerTone'],D.style)},
     {id:'export', tab:'object', at:'h-render', name:'Rendu', items:s=>[

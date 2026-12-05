@@ -11,9 +11,9 @@ import {parts, revision} from '../core/doc/store.js';
 import {conflicts, type ConflictFix} from '../core/conflicts.js';
 import {Slider} from './components/slider.js';
 import {Segmented} from './components/segmented.js';
-import {DENSITIES, DENSITY_LABELS, LINE_CAPS, LINE_CAP_LABELS} from '../content/enums.js';
+import {DENSITIES, DENSITY_LABELS, LINE_CAPS, LINE_CAP_LABELS, TUNNEL_LABELS, TUNNEL_STYLES} from '../content/enums.js';
 import {DENSITY_HIDES} from '../render/trace.js';
-import {TREATMENTS, TREATMENT_LABELS, treatmentOf, treatmentPatch, type Layer, type Treatment} from '../render/layer-paint.js';
+import {TREATMENTS, TREATMENT_LABELS, treatmentOf, treatmentPatch, type Layer, type PaintedLayer, type Treatment} from '../render/layer-paint.js';
 import {ColorField} from './components/color-field.js';
 import {colorChanged} from './panel.js';
 import {update} from '../core/doc/store.js';
@@ -97,20 +97,22 @@ function MapLook() {
 
 /** Un calque (#187, lot 3) : affichage, traitement (aplat, motif, contour), intensité et couleur. Les traitements écrivent les effets
  *  (src/render/layer-paint.ts) : les cases de la section Effets restent le même réglage. */
-function LayerRow({layer, title, color, show, on = true}: {layer: Layer; title: string; color: keyof Colors; show?: ComponentChildren; on?: boolean}) {
-  const st = parts.style.value, tone = st.layerTone[layer], hex = (st.colors as unknown as Record<string, string>)[color]!;
-  const tr = layer !== 'rail' ? treatmentOf(st.effects as unknown as Record<string, boolean>, layer) : null;
-  const setTreatment = (t: Treatment) => { if (layer === 'rail') return; for (const [k, v] of Object.entries(treatmentPatch(layer, t))) if ((st.effects as unknown as Record<string, boolean>)[k] !== v) applyField('style.effects.' + k, v); };
+function LayerRow({layer, title, color, show, on = true, hint}: {layer: Layer; title: string; color?: keyof Colors; show?: ComponentChildren; on?: boolean; hint?: string}) {
+  const st = parts.style.value, tone = st.layerTone[layer], hex = color && (st.colors as unknown as Record<string, string>)[color]!;
+  const painted = (layer in TREATMENTS) ? layer as PaintedLayer : null;
+  const tr = painted ? treatmentOf(st.effects as unknown as Record<string, boolean>, painted) : null;
+  const setTreatment = (t: Treatment) => { if (!painted) return; for (const [k, v] of Object.entries(treatmentPatch(painted, t))) if ((st.effects as unknown as Record<string, boolean>)[k] !== v) applyField('style.effects.' + k, v); };
   return <div class="layer-row" id={'layer-' + layer}>
     <h3 id={'h-layer-' + layer}>{title}</h3>
     {show}
     {on && <>
-      {layer !== 'rail' && <Segmented id={'tr-' + layer} label={'Traitement : ' + title} value={tr!} onChange={setTreatment}
-        options={TREATMENTS[layer].map(t => ({value: t, label: TREATMENT_LABELS[t]}))} />}
+      {painted && <Segmented id={'tr-' + layer} label={'Traitement : ' + title} value={tr!} onChange={setTreatment}
+        options={TREATMENTS[painted].map(t => ({value: t, label: TREATMENT_LABELS[t]}))} />}
       <Slider id={'slider-tone-' + layer} dataK={'style.layerTone.' + layer} label="Intensité" min={0.15} max={1} step={0.05} value={tone}
         format={v => Math.round(v * 100) + ' %'} onInput={v => applyField('style.layerTone.' + layer, v)} />
-      <div class="layer-color"><ColorField id={'color-' + layer} label={'Couleur'} value={hex}
-        onChange={v => { update(s => ((s.style.colors as unknown as Record<string, string>)[color] = v.toUpperCase())); colorChanged(color); }} /></div>
+      {color && hex && <div class="layer-color"><ColorField id={'color-' + layer} label={'Couleur'} value={hex}
+        onChange={v => { update(s => ((s.style.colors as unknown as Record<string, string>)[color] = v.toUpperCase())); colorChanged(color); }} /></div>}
+      {hint && <p class="hint">{hint}</p>}
     </>}
   </div>;
 }
@@ -141,9 +143,13 @@ function TraceHierarchy() {
     <h3 id="h-trace-cap">Bout du trait</h3>
     <Segmented id="trace-cap" label="Bout du trait" value={t.cap as Cap} onChange={v => applyField('style.trace.cap', v)}
       options={LINE_CAPS.map(k => ({value: k, label: LINE_CAP_LABELS[k]}))} />
+    <h3 id="h-trace-brunnel">Ponts et tunnels</h3>
+    {flag('style.trace.bridges', "Ponts soulignés (deux filets de part et d'autre)", !!t.bridges)}
+    <Segmented id="trace-tunnels" label="Tunnels" value={t.tunnels as Tunnels} onChange={v => applyField('style.trace.tunnels', v)}
+      options={TUNNEL_STYLES.map(k => ({value: k, label: TUNNEL_LABELS[k]}))} />
   </>;
 }
-type Density = typeof DENSITIES[number]; type Cap = typeof LINE_CAPS[number];
+type Density = typeof DENSITIES[number]; type Cap = typeof LINE_CAPS[number]; type Tunnels = typeof TUNNEL_STYLES[number];
 const DENSITY_TITLES: Record<string, string> = {full: 'Toutes les voies', streets: 'Sans les chemins ni les sentiers', main: 'Sans les chemins ni les voies de desserte', essential: 'Grands axes et rues principales seulement'};
 
 /** « Plus de réglages » de l'étape (#182, chantier B) : groupes nommés, chacun replié séparément (état mémorisé par appareil, `cms:fold:<groupe>`) ;
@@ -183,11 +189,17 @@ function MoreLook() {
     {flag('style.ornaments.compass', 'Rose des vents', !!on.compass)}
     {flag('style.ornaments.grid', 'Graduations (latitude et longitude)', !!on.grid)}
       </Fold>
-      <Fold id="fold-more-layers" headId="h-layers" title="Calques" current="eau, parcs, bâtiments, voies ferrées : traitement, intensité, couleur">
+      <Fold id="fold-more-layers" headId="h-layers" title="Calques" current="eau, parcs, bâtiments, rail, métro, nature, ferries">
     <LayerRow layer="water" title="Eau" color="water" />
     <LayerRow layer="parks" title="Parcs et espaces verts" color="park" show={flag('style.layers.parks', 'Afficher les parcs et espaces verts', !!ly.parks)} on={!!ly.parks} />
     <LayerRow layer="buildings" title="Bâtiments" color="building" show={flag('style.layers.buildings', 'Afficher les bâtiments', !!ly.buildings)} on={!!ly.buildings} />
     <LayerRow layer="rail" title="Voies ferrées" color="rail" show={flag('style.layers.rail', 'Afficher les voies ferrées', !!ly.rail)} on={!!ly.rail} />
+    <LayerRow layer="transit" title="Métro et tramway" show={flag('style.layers.transit', 'Afficher le métro et le tramway', !!ly.transit)} on={!!ly.transit}
+      hint="Trait plein, à la couleur des voies ferrées ; les tunnels suivent le réglage du tracé." />
+    <LayerRow layer="nature" title="Nature" show={flag('style.layers.nature', 'Afficher les zones humides et les terres agricoles', !!ly.nature)} on={!!ly.nature}
+      hint="Sous les parcs, d'une teinte plus pâle que la leur. Les bois et prairies restent dans les parcs." />
+    <LayerRow layer="ferry" title="Ferries" show={flag('style.layers.ferry', 'Afficher les lignes de ferry', !!ly.ferry)} on={!!ly.ferry}
+      hint="Tirets à l'encre de l'eau." />
       </Fold>
     </div>
     <Fold id="fold-more-texts" title="Textes" current="polices, ombre et contour, plaques">

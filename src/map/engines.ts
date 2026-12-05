@@ -1,10 +1,10 @@
 /* City Map Studio — Moteurs cartographiques : données OSM + Canvas (moteur Fichier), effets de tracé, MapLibre + OpenFreeMap.
  * Module ES (#102), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs). */
-import {FX_CROSS, FX_DOTS, FX_HATCH, GLOW, OUTLINE_W, PARK_OUTLINE_W, WATER_OUTLINE_INK, WATER_OUTLINE_W, PENCIL, PENCIL_ALPHA, PENCIL_W, QUARTER_W, RISO, RISO_ALPHA, VEC_CACHE_MAX, VEC_CELL, WL_GAP, WL_N, WL_W, drawVectors, fxInk, hatchTile, patTile, vecCache, wlAlpha} from '../render/vectors.js';
+import {BRIDGE_EDGE, BRIDGE_GAP, BRIDGE_INK, TRANSIT_INK, FERRY_DASH, FERRY_INK, FERRY_W, TRANSIT_W, TUNNEL_DASH, FX_CROSS, FX_DOTS, FX_HATCH, GLOW, OUTLINE_W, PARK_OUTLINE_W, WATER_OUTLINE_INK, WATER_OUTLINE_W, PENCIL, PENCIL_ALPHA, PENCIL_W, QUARTER_W, RISO, RISO_ALPHA, VEC_CACHE_MAX, VEC_CELL, WL_GAP, WL_N, WL_W, drawVectors, fxInk, hatchTile, patTile, vecCache, wlAlpha} from '../render/vectors.js';
 import {TEST_HOOKS} from '../core/cms.js';
 import {GL_TILE_MAX, HW_CLASS, OFM_ATTRIBUTION, OFM_URL, REF_W, ROADS, WATERWAY_W} from '../content/config.js';
 import {capJoin, tracedRoads} from '../render/trace.js';
-import {layerColors, toned, treatmentOf} from '../render/layer-paint.js';
+import {extraColors, layerColors, toned, treatmentOf} from '../render/layer-paint.js';
 import {D2R, focusRadius, imerc, type LatLon, merc, rotExtent, type View, worldSize, zoomFactor} from '../core/geo/geo.js';
 import {$, setStatus} from '../core/dom.js';
 import {netMsg} from '../services/network.js';
@@ -62,9 +62,13 @@ function normalizeElements(els: any[]){
   }
   return els;
 }
+/** Métro et tramway (#187, lot 4) : voies urbaines guidées, hors grandes lignes */
+const TRANSIT=['subway','tram','light_rail','monorail'];   // classe « transit » des tuiles OpenMapTiles
+/** Nature (#187, lot 4) : zones humides et terres agricoles (les bois et prairies restent dans les parcs, comme avant) */
+const NATURE=(t: Record<string, string>)=>t.natural==='wetland'||['farmland','orchard','vineyard','farmyard','allotments'].includes(t.landuse);
 function parseOsm(json: {elements?: any[]}): OsmData {
   normalizeElements(json.elements||[]);
-  const d: OsmData={water:[],waterLines:[],parks:[],buildings:[],rails:[],roads:{},count:0,extent:null,named:[]};
+  const d: OsmData={water:[],waterLines:[],parks:[],buildings:[],rails:[],transit:[],nature:[],ferries:[],roads:{},count:0,extent:null,named:[]};
   ROADS.forEach(([k])=>d.roads[k]=[]);
   const add=(arr: Feature[],rings: (LL | null)[][],extra?: Partial<Feature>)=>{const pr=rings.map(toPts);arr.push({rings:pr,bb:bboxOf(pr),...extra})};
   for(const el of json.elements||[]){
@@ -75,17 +79,21 @@ function parseOsm(json: {elements?: any[]}): OsmData {
       else if(t.natural==='water'||t.waterway==='riverbank') add(d.water,g);
       else if(WATERWAY_W[t.waterway]) add(d.waterLines,g,{cls:t.waterway});
       else if(t.leisure==='park'||t.leisure==='garden'||t.natural==='wood'||['grass','forest','meadow','recreation_ground'].includes(t.landuse)) add(d.parks,g);
+      else if(NATURE(t)) add(d.nature,g);
       else if(t.railway==='rail') add(d.rails,g,{tunnel:t.tunnel&&t.tunnel!=='no'});
-      else if(HW_CLASS[t.highway] && t.area!=='yes') add(d.roads[HW_CLASS[t.highway]],g,{tunnel:t.tunnel&&t.tunnel!=='no'});
+      else if(TRANSIT.includes(t.railway)) add(d.transit,g,{tunnel:t.tunnel&&t.tunnel!=='no'});
+      else if(t.route==='ferry') add(d.ferries,g);
+      else if(HW_CLASS[t.highway] && t.area!=='yes') add(d.roads[HW_CLASS[t.highway]],g,{tunnel:t.tunnel&&t.tunnel!=='no',bridge:!!t.bridge&&t.bridge!=='no'});
     } else if(el.type==='relation' && el.members){
       const segs=el.members.filter((m: any)=>m.type==='way'&&m.geometry&&m.geometry.length).flatMap((m: any)=>splitNull(m.geometry));
       if(!segs.length) continue;
       const rings=stitch(segs);
       if(t.natural==='water'||t.waterway==='riverbank') add(d.water,rings);
       else if(t.leisure==='park') add(d.parks,rings);
+      else if(NATURE(t)) add(d.nature,rings);
     }
   }
-  d.count=[d.water,d.waterLines,d.parks,d.buildings,d.rails,...Object.values(d.roads)].reduce((a,x)=>a+x.length,0);
+  d.count=[d.water,d.waterLines,d.parks,d.buildings,d.rails,d.transit,d.nature,d.ferries,...Object.values(d.roads)].reduce((a,x)=>a+x.length,0);
   d.extent=dataExtent(d);
   // Éléments nommés (monuments, cours d'eau, sommets…) et paysages : pistes pour le prompt des modes illustrés (l'illustration (src/ui/illustration.ts))
   const KEEP=['name','name:fr','historic','amenity','tourism','man_made','waterway','natural','landuse','leisure','building','water','place'];
@@ -101,7 +109,7 @@ function parseOsm(json: {elements?: any[]}): OsmData {
 }
 function dataExtent(d: OsmData): Extent | null {
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  for(const arr of [d.water,d.waterLines,d.parks,d.buildings,d.rails,...Object.values(d.roads)]) for(const f of arr){
+  for(const arr of [d.water,d.waterLines,d.parks,d.buildings,d.rails,d.transit||[],d.nature||[],d.ferries||[],...Object.values(d.roads)]) for(const f of arr){
     if(f.bb[0]<x0)x0=f.bb[0]; if(f.bb[1]<y0)y0=f.bb[1]; if(f.bb[2]>x1)x1=f.bb[2]; if(f.bb[3]>y1)y1=f.bb[3]; }
   return x0>x1?null:{w:x0,e:x1,s:imerc(y0),n:imerc(y1)};
 }
@@ -145,6 +153,9 @@ function buildStyle(k: number, scale=k/(doc.style.stroke*zoomFactor(doc.places.z
       L.push({id:`waterwayline-${i}`,type:'line',source:'omt','source-layer':'waterway',filter:wwFilter,layout:{'line-cap':'round','line-join':'round'},paint:{...p,'line-gap-width':wwWidth(gap)}}); }
   }
   const tParks=treatmentOf(fx,'parks'), tWater=treatmentOf(fx,'water');   // traitement de chaque calque (#187) : le contour l'emporte sur le motif
+  const ly=doc.style.layers, raw=colors||doc.style.colors, cx2=()=>extraColors(raw,doc.style.layerTone,h=>fxInk(h,TRANSIT_INK));   // encres calculées seulement pour un calque affiché
+  if(ly.nature) L.push({id:'nature',type:'fill',source:'omt','source-layer':'landcover',filter:['in',['get','class'],['literal',['farmland','wetland']]],   // sous les parcs (#187, lot 4)
+    paint:{'fill-color':cx2().nature,'fill-antialias':false}});
   if(doc.style.layers.parks){
     const lcFilter=['in',['get','class'],['literal',['grass','wood']]];
     if(tParks==='outline'){ const paint={'line-color':c.park,'line-width':Z((K: number)=>PARK_OUTLINE_W*K)};
@@ -163,25 +174,48 @@ function buildStyle(k: number, scale=k/(doc.style.stroke*zoomFactor(doc.places.z
       : {id:'water'+id,type:'fill',source:'omt','source-layer':'water',filter:waterFilter,
           paint:{...(tWater==='hatch' ? {'fill-pattern':patId('hatch',FX_HATCH,scale,pr,c.water,c.land)} : {'fill-color':c.water}),...(tr?{'fill-translate':tr,'fill-opacity':RISO_ALPHA}:{})}}];
   if(!fx.riso) L.push(...water(''));
+  if(ly.ferry) L.push({id:'ferry',type:'line',source:'omt','source-layer':'transportation',filter:['all',lineGeom,['==',['get','class'],'ferry']],layout:{'line-cap':'butt'},
+    paint:{'line-color':toned(fxInk(raw.water,FERRY_INK),c.land,doc.style.layerTone?.ferry),'line-width':Z((K: number)=>FERRY_W*K),'line-dasharray':FERRY_DASH.map(x=>x/FERRY_W)}});
   if(doc.style.layers.buildings) L.push(fx.outline
     ? {id:'building',type:'line',source:'omt','source-layer':'building',paint:{'line-color':toned(c.roadMinor,c.land,doc.style.layerTone?.buildings),'line-width':Z((K: number)=>OUTLINE_W*K),'line-opacity':0.8}}
     : {id:'building',type:'fill',source:'omt','source-layer':'building',paint:fx.dots ? {'fill-pattern':patId('dots',FX_DOTS,scale,pr,c.building,c.land)} : {'fill-color':c.building,'fill-antialias':false}});
   if(doc.style.layers.rail) L.push({id:'rail',type:'line',source:'omt','source-layer':'transportation',filter:['all',lineGeom,['==',['get','class'],'rail']],
     paint:{'line-color':c.rail,'line-width':Z((K: number)=>0.8*K),'line-dasharray':[3,2]}});
-  const tunnel=(a: number)=>['case',['==',['get','brunnel'],'tunnel'],0.4*a,a];
+  const TUN=doc.style.trace?.tunnels||'faded', BRI=!!doc.style.trace?.bridges;   // ponts et tunnels (#187, lot 4)
+  const isTun=['==',['get','brunnel'],'tunnel'], isBri=['==',['get','brunnel'],'bridge'];
+  if(ly.transit){ const tf=['all',lineGeom,['==',['get','class'],'transit']];   // métro et tramway : trait plein et fin à la teinte des voies ferrées
+    const tc=cx2().transit, tp=(extra: Json)=>({'line-color':tc,'line-width':Z((K: number)=>TRANSIT_W*K),...extra});
+    if(TUN==='faded') L.push({id:'transit',type:'line',source:'omt','source-layer':'transportation',filter:tf,paint:tp({'line-opacity':['case',isTun,0.4,1]})});
+    else { L.push({id:'transit',type:'line',source:'omt','source-layer':'transportation',filter:[...tf,['!',isTun]],paint:tp({})});
+      if(TUN==='dashed') L.push({id:'transit-tunnel',type:'line',source:'omt','source-layer':'transportation',filter:[...tf,isTun],layout:{'line-cap':'butt'},
+        paint:tp({'line-dasharray':TUNNEL_DASH.map(x=>x/TRANSIT_W)})}); } }
+  const tunnel=(a: number)=>TUN==='faded' ? ['case',isTun,0.4*a,a] : a;   // tunnels estompés : rendu d'avant
   const RD=tracedRoads(doc.style.trace), CJ=capJoin(doc.style.trace?.cap), roadLayout={'line-cap':CJ.cap,'line-join':CJ.join};   // hiérarchie du tracé (#187)
-  const roads=(pre: string,color: string | null,wMul: number,extra?: Json[])=>{ for(const [cls,w,col] of RD){
+  /** Rues d'une famille de voies, en une couche (ou une par passe du trait crayon) ; o.only : filtre de plus (tunnels, ponts),
+   *  o.color / o.wAdd : filets et jour des ponts, o.dash : tunnels en pointillés */
+  const roadLayers=(id: string,cls: string,w: number,col: keyof typeof c,wMul: number,extra: Json[],o: {only?: Json[]; color?: string | null; wAdd?: number; dash?: boolean}={})=>{
     const f = cls==='path' ? ['in',['get','class'],['literal',['path','track']]] : ['==',['get','class'],cls];
-    const base={type:'line',source:'omt','source-layer':'transportation',filter:['all',lineGeom,f,...(extra||[])],layout:roadLayout};
-    if(fx.pencil) PENCIL.forEach(([dx,dy],i)=>L.push({...base,id:`${pre}${cls}-${i}`,
-      paint:{'line-color':color||c[col],'line-width':Z((K: number)=>w*K*PENCIL_W*wMul),'line-translate':ZA((K: number)=>[dx*K,dy*K]),'line-opacity':tunnel(PENCIL_ALPHA)}}));
-    else L.push({...base,id:pre+cls,paint:{'line-color':color||c[col],'line-width':Z((K: number)=>w*K*wMul),'line-opacity':tunnel(1)}});
-  } };
+    const layout = o.dash ? {...roadLayout,'line-cap':'butt'} : roadLayout;
+    const base={type:'line',source:'omt','source-layer':'transportation',filter:['all',lineGeom,f,...extra,...(o.only||[])],layout};
+    const wf=fx.pencil ? PENCIL_W : 1, dash=o.dash ? {'line-dasharray':TUNNEL_DASH.map(x=>x/(w*wf*wMul))} : {}, wAdd=o.wAdd||0;
+    if(fx.pencil) PENCIL.forEach(([dx,dy],i)=>L.push({...base,id:`${id}-${i}`,
+      paint:{'line-color':o.color||c[col],'line-width':Z((K: number)=>w*K*PENCIL_W*wMul+wAdd*K),'line-translate':ZA((K: number)=>[dx*K,dy*K]),'line-opacity':tunnel(PENCIL_ALPHA),...dash}}));
+    else L.push({...base,id,paint:{'line-color':o.color||c[col],'line-width':Z((K: number)=>w*K*wMul+wAdd*K),'line-opacity':tunnel(1),...dash}});
+  };
+  const roads=(pre: string,color: string | null,wMul: number,extra: Json[]=[],deco=false)=>{
+    const lift=deco&&BRI, only=[...(TUN==='faded'?[]:[['!',isTun]]),...(lift?[['!',isBri]]:[])];
+    for(const [cls,w,col] of RD) roadLayers(pre+cls,cls,w,col,wMul,extra,{only,color});
+    if(TUN==='dashed') for(const [cls,w,col] of RD) roadLayers(pre+cls+'-tunnel',cls,w,col,wMul,extra,{only:[isTun],color,dash:true});
+    if(lift) for(const [cls,w,col] of RD){   // ponts soulignés : après toutes les rues, entre deux filets
+      roadLayers('bridge-case-'+cls,cls,w,col,wMul,extra,{only:[isBri],color:fxInk(c.land,BRIDGE_INK),wAdd:2*(BRIDGE_GAP+BRIDGE_EDGE)});   // filets
+      roadLayers('bridge-gap-'+cls,cls,w,col,wMul,extra,{only:[isBri],color:c.land,wAdd:2*BRIDGE_GAP});   // jour entre filets et chaussée
+      roadLayers(pre+'bridge-'+cls,cls,w,col,wMul,extra,{only:[isBri],color}); }
+  };
   if(fx.glow) GLOW.forEach(([wf,a],i)=>{ for(const [cls,w,col] of RD){   // lueur : traits larges, flous et pâles sous les rues
     const f = cls==='path' ? ['in',['get','class'],['literal',['path','track']]] : ['==',['get','class'],cls];
-    L.push({id:`glow-${i}-${cls}`,type:'line',source:'omt','source-layer':'transportation',filter:['all',lineGeom,f],layout:{'line-cap':'round','line-join':'round'},
-      paint:{'line-color':c[col],'line-width':Z((K: number)=>w*K*wf),'line-blur':Z((K: number)=>w*K*wf*0.5),'line-opacity':tunnel(a*1.3)}}); } });
-  roads('road-',null,1);
+    L.push({id:`glow-${i}-${cls}`,type:'line',source:'omt','source-layer':'transportation',filter:['all',lineGeom,f,...(TUN==='hidden'?[['!',isTun]]:[])],layout:{'line-cap':'round','line-join':'round'},
+      paint:{'line-color':c[col],'line-width':Z((K: number)=>w*K*wf),'line-blur':Z((K: number)=>w*K*wf*0.5),'line-opacity':TUN==='faded'?['case',isTun,0.4*(a*1.3),a*1.3]:a*1.3}}); } });
+  roads('road-',null,1,[],true);
   if(fx.quarter) roads('quarter-',c.marker,QUARTER_W,[['within',focusPolygon(view)]]);   // rues entièrement dans le rayon du repère
   if(fx.riso) L.push(...water('-plate',[RISO[0]*scale,RISO[1]*scale]));   // plaque d'eau décalée, par-dessus (fondu approché par l'opacité)
   return {version:8,sources:{omt:{type:'vector',url:OFM_URL,attribution:OFM_ATTRIBUTION}},layers:L};

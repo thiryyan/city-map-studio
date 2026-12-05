@@ -65,6 +65,7 @@ Fonctions pures de `content`, `core`, `render` et `features`. `vitest.config.ts`
 | `geo.test.ts`, `layout.test.ts`, `layout-oracle.test.ts`, `layout-expr.test.ts`, `layout-registry.test.ts`, `layout-trial.test.ts`, `journal.test.ts` | 112 | Projection, dimensions d'export, gabarits, compositions (taille, position, jonction, échange), expressions, registre, journal d'emprises |
 | `trace.test.ts`, `bearing.test.ts` | 11 | Hiérarchie du tracé (familles, densités, bout du trait, schéma) et orientation (projection tournée, inverse, emprise) (#187) |
 | `layer-paint.test.ts` | 5 | Réglages par calque (#187) : traitement lu des effets et retour, intensité (mélange à la terre), couleurs par calque, schéma |
+| `layers-more.test.ts` | 4 | Ponts, tunnels et calques du lot 4 (#187) : défauts sans effet, document d'avant relu sans migration, valeurs bornées, couleurs tirées des teintes existantes |
 | `catalog.test.ts` | 45 | Thèmes, ambiances, formats : chaque entrée valide |
 | `illus.test.ts`, `route.test.ts`, `wiki.test.ts` | 20 | Prompts, qualité d'impression, GPX, pistes Wikipédia |
 | `qr.test.ts` | 19 | Code QR : contenu, schéma, emplacements, couleurs, lisibilité, matrice 13 gabarits × 2 orientations × 2 formats × légende |
@@ -100,6 +101,7 @@ Les nombres sont ceux des tests **exécutés** (`test.each` déroulé) ; l'oracl
 | `trace-hierarchy.test.ts` | Hiérarchie du tracé (#187) : défaut identique au pixel près, densité et épaisseur par famille mesurées par la terre nue restante, bout du trait ; couches et largeurs du style GPU (oracles relatifs, sans image de référence) |
 | `bearing.test.ts` | Orientation de la carte (#187) : 0° identique au pixel près ; à 180°, carte retournée (moteur Fichier, et moteur GPU sur tuiles figées : sans décalage d'un pixel) ; à 45°, coins remplis |
 | `layer-paint.test.ts` | Réglages par calque (#187) : défaut explicite identique au pixel près ; eau et parcs en contour (moins d'aplat, plus de terre) ; intensité (teinte mêlée à la terre) ; couches et couleurs du style GPU (oracles relatifs, sans image de référence) |
+| `layers-more.test.ts` | Ponts, tunnels et calques du lot 4 (#187), sur une petite ville synthétique : lecture des données ; calques masqués et pont sans réglage identiques au pixel près ; chaque calque ajoute sa teinte ; tunnels masqués, en pointillés, estompés ; filets des ponts ; couches du style GPU et leur ordre (oracles relatifs, sans image de référence) |
 | `journal.test.ts`, `components.test.ts`, `dialogs.test.ts`, `dom.test.ts`, `slider-guard.test.ts` | Journal (positions attendues et élément le plus haut sur trois gabarits), composants Preact (« Plus de réglages », `Segmented`, `Toggle`, `Slider`, `ChoiceGrid`, `ColorField`), fenêtres modales (focus, Échap), socle DOM, garde des curseurs |
 
 **Pourquoi une tolérance pour le GPU seulement** : le rendu WebGL logiciel (SwiftShader) lisse les bords des traits et des motifs ; les références GPU sont pourtant produites et rejouées dans la **même image de la CI** (même Chromium, même rendu) : l'écart attendu est nul, la tolérance n'est qu'une marge de sécurité. Elle est volontairement étroite : le test de sensibilité refuse toute valeur qui ne laisserait pas chaque effet la dépasser d'au moins deux fois. Les 75 références du moteur Fichier restent **sans tolérance**.
@@ -154,6 +156,7 @@ Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles 
 | 40 Hiérarchie du tracé | Épaisseur par famille de voies, densité (curseur Chemins masqué), bout du trait, annulation (#187) |
 | 41 Orientation de la carte | Curseur et libellé du sens, « Nord en haut », déplacement au clavier qui suit l'écran sur une carte tournée, annulation (#187) |
 | 42 Réglages par calque | Traitement (aplat, hachures, pointillés, contour) qui écrit les effets de tracé, intensité, couleur, calque masqué qui replie ses réglages, annulation (#187) |
+| 43 Ponts, métro, nature, ferries | Ville de test enrichie (pont, tunnel, tram, métro, ferry, zone humide, champ) : ponts soulignés, tunnels masqués, trois calques nouveaux affichés (réglages dépliés, aperçu changé), intensité, relecture, annulation (#187) |
 | transverse-csp | Aucune violation de la CSP sur un parcours complet |
 
 Réglages Playwright (`playwright.config.ts`) : `forbidOnly` en CI, **1 relance** en CI (un test qui ne passe qu'à la relance est traité comme instable, § 8.4), 2 workers, traces désactivées, capture d'écran en cas d'échec.

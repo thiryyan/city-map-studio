@@ -235,7 +235,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 
 <!-- registre:début (npm run registre) -->
 
-208 entrées, dont 81 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
+215 entrées, dont 84 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
 
 #### L’histoire (31)
 
@@ -316,7 +316,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Repère Ancre | Le lieu › Style du repère | option | `#marks [data-v="anchor"]` | kind:map\|map-illustration | `place.marker.style.anchor` |
 | Repère Petits pieds | Le lieu › Style du repère | option | `#marks [data-v="feet"]` | kind:map\|map-illustration | `place.marker.style.feet` |
 
-#### L’allure (122)
+#### L’allure (129)
 
 | Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -332,6 +332,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Épaisseur des grands axes | L’allure › Éléments de la carte › Tracé | curseur | `style.trace.major` | kind:map\|map-illustration | `look.trace.major` |
 | Épaisseur des rues de quartier | L’allure › Éléments de la carte › Tracé | curseur | `style.trace.minor` | kind:map\|map-illustration | `look.trace.minor` |
 | Épaisseur des chemins | L’allure › Éléments de la carte › Tracé | curseur | `style.trace.path` | kind:map\|map-illustration | `look.trace.path` |
+| Ponts soulignés | L’allure › Éléments de la carte › Tracé | case | `style.trace.bridges` | kind:map\|map-illustration | `look.trace.bridges` |
 | Eau hachurée | L’allure › Plus de réglages › Effets | case | `style.effects.hatch` | kind:map\|map-illustration | `look.effects.hatch` |
 | Bâtiments en contour | L’allure › Plus de réglages › Effets | case | `style.effects.outline` | kind:map\|map-illustration | `look.effects.outline` |
 | Trait crayon | L’allure › Plus de réglages › Effets | case | `style.effects.pencil` | kind:map\|map-illustration | `look.effects.pencil` |
@@ -354,6 +355,9 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Intensité des bâtiments | L’allure › Plus de réglages › Calques | curseur | `style.layerTone.buildings` | kind:map\|map-illustration | `look.layers.tone.buildings` |
 | Intensité des voies ferrées | L’allure › Plus de réglages › Calques | curseur | `style.layerTone.rail` | kind:map\|map-illustration | `look.layers.tone.rail` |
 | Calque Voies ferrées | L’allure › Plus de réglages › Calques | case | `style.layers.rail` | kind:map\|map-illustration | `look.layers.rail` |
+| Calque Métro et tramway | L’allure › Plus de réglages › Calques | case | `style.layers.transit` | kind:map\|map-illustration | `look.layers.transit` |
+| Calque Nature | L’allure › Plus de réglages › Calques | case | `style.layers.nature` | kind:map\|map-illustration | `look.layers.nature` |
+| Calque Ferries | L’allure › Plus de réglages › Calques | case | `style.layers.ferry` | kind:map\|map-illustration | `look.layers.ferry` |
 | Personnaliser les couleurs | L’allure › Plus de réglages › Couleurs | accès | `#colors-box` | kind:map\|map-illustration | `look.colors` |
 | Mention complète des sources | L’allure › Éléments de la carte › Mention des sources | case | `style.attribution` | kind:map\|map-illustration | `look.sources` |
 | Illustration (image, prompt, cadrage) | L’allure › Éléments de l’illustration › Illustration | accès | `#illustration-section button, #illustration-section input` | kind:illustration\|map-illustration | `look.illustration` |
@@ -439,6 +443,9 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Bâtiments : Aplat | L’allure › Plus de réglages › Calques | option | `#tr-buildings [data-v="solid"]` | kind:map\|map-illustration | `look.layers.treatment.buildings.solid` |
 | Bâtiments : Pointillés | L’allure › Plus de réglages › Calques | option | `#tr-buildings [data-v="dots"]` | kind:map\|map-illustration | `look.layers.treatment.buildings.dots` |
 | Bâtiments : Contour | L’allure › Plus de réglages › Calques | option | `#tr-buildings [data-v="outline"]` | kind:map\|map-illustration | `look.layers.treatment.buildings.outline` |
+| Tunnels estompés | L’allure › Éléments de la carte › Tracé | option | `#trace-tunnels [data-v="faded"]` | kind:map\|map-illustration | `look.trace.tunnels.faded` |
+| Tunnels pointillés | L’allure › Éléments de la carte › Tracé | option | `#trace-tunnels [data-v="dashed"]` | kind:map\|map-illustration | `look.trace.tunnels.dashed` |
+| Tunnels masqués | L’allure › Éléments de la carte › Tracé | option | `#trace-tunnels [data-v="hidden"]` | kind:map\|map-illustration | `look.trace.tunnels.hidden` |
 | Bout du trait Arrondi | L’allure › Éléments de la carte › Tracé | option | `#trace-cap [data-v="round"]` | kind:map\|map-illustration | `look.trace.cap.round` |
 | Bout du trait Carré | L’allure › Éléments de la carte › Tracé | option | `#trace-cap [data-v="square"]` | kind:map\|map-illustration | `look.trace.cap.square` |
 | Bout du trait Net | L’allure › Éléments de la carte › Tracé | option | `#trace-cap [data-v="butt"]` | kind:map\|map-illustration | `look.trace.cap.butt` |

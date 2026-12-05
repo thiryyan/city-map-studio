@@ -99,13 +99,15 @@ const style = obj({
     frame: hex(SOUVENIR.frame), marker: hex(SOUVENIR.marker)}),
   margin: num(6.5, 3, 12), stroke: num(1, 0.5, 2.5), waterScale: num(1, 0.5, 3), ring: bool(true), attribution: bool(true),
   /** Hiérarchie du tracé (#187) : épaisseur par famille de voies (× l'épaisseur des rues), densité, bout du trait */
-  trace: obj({major: num(1, 0.25, 3), minor: num(1, 0.25, 3), path: num(1, 0.25, 3), density: pick(E.DENSITIES, 'full'), cap: pick(E.LINE_CAPS, 'round')}),
-  layers: obj({parks: bool(true), buildings: bool(true), rail: bool(true)}),
+  trace: obj({major: num(1, 0.25, 3), minor: num(1, 0.25, 3), path: num(1, 0.25, 3), density: pick(E.DENSITIES, 'full'), cap: pick(E.LINE_CAPS, 'round'),
+    bridges: bool(false), tunnels: pick(E.TUNNEL_STYLES, 'faded')}),
+  layers: obj({parks: bool(true), buildings: bool(true), rail: bool(true), transit: bool(false), nature: bool(false), ferry: bool(false)}),
   texture: pick(keys(TEXTURES), 'none'), folds: bool(false),
   effects: obj({hatch: bool(false), outline: bool(false), pencil: bool(false), glow: bool(false), waterlines: bool(false), dots: bool(false), parkHatch: bool(false),
     riso: bool(false), halo: bool(false), quarter: bool(false), foil: bool(false), waterOutline: bool(false), parkOutline: bool(false)}),
   /** Intensité de chaque calque (#187) : 1 = sa teinte, moins = mêlée à la terre */
-  layerTone: obj({water: num(1, 0.15, 1), parks: num(1, 0.15, 1), buildings: num(1, 0.15, 1), rail: num(1, 0.15, 1)}),
+  layerTone: obj({water: num(1, 0.15, 1), parks: num(1, 0.15, 1), buildings: num(1, 0.15, 1), rail: num(1, 0.15, 1),
+    transit: num(1, 0.15, 1), nature: num(1, 0.15, 1), ferry: num(1, 0.15, 1)}),
   focusRadius: num(30, 10, 60),
   ornaments: obj({scale: bool(false), compass: bool(false), grid: bool(false)}),
   markerStyle: pick(keys(MARKERS), 'heart'), markerFill: bool(true), markerSize: num(100, 10, 300), markerOpacity: num(1, 0.2, 1),

@@ -2,7 +2,7 @@
  * Dans le noyau de rendu : le même code trace l'aperçu, l'export et, dans un Worker, l'export hors du fil principal. */
 import {REF_W, ROADS, WATERWAY_W} from '../content/config.js';
 import {capJoin, tracedRoads} from './trace.js';
-import {layerColors, toned, treatmentOf} from './layer-paint.js';
+import {extraColors, layerColors, toned, treatmentOf} from './layer-paint.js';
 import {doc} from '../core/scene.js';
 import {D2R, focusRadius, merc, project, type Rect, rotExtent, worldSize, zoomFactor} from '../core/geo/geo.js';
 import {lum, mix, shade, tint} from '../core/color.js';
@@ -18,7 +18,8 @@ import type {Ctx, MapView} from './poster-types.js';
  *  visibles sont tracés, comme l'élagage objet par objet d'avant. */
 /** Tracés en cache pour une taille de monde (vecPaths) */
 export type Cell = {bb: number[]; path: Path2D};
-export type Paths = {ox: number; oy: number; parks: Cell[]; water: Cell[]; waterLines: [string, Cell[]][]; buildings: Cell[]; rails: Cell[]; roads: Record<string, {tun: Cell[]; open: Cell[]}>};
+export type Paths = {ox: number; oy: number; parks: Cell[]; water: Cell[]; waterLines: [string, Cell[]][]; buildings: Cell[]; rails: Cell[];
+  transit: {tun: Cell[]; open: Cell[]}; nature: Cell[]; ferries: Cell[]; roads: Record<string, {tun: Cell[]; open: Cell[]; bri: Cell[]}>};
 export const vecCache=new WeakMap<OsmData, Map<string, Paths>>(), VEC_CACHE_MAX=3, VEC_CELL=256;
 export function vecPaths(data: OsmData,S: number): Paths {
   let byS=vecCache.get(data); if(!byS){ byS=new Map(); vecCache.set(data,byS); }
@@ -40,7 +41,11 @@ export function vecPaths(data: OsmData,S: number): Paths {
     parks:each(data.parks), water:each(data.water),
     waterLines:Object.keys(WATERWAY_W).map(cls=>[cls,merged(data.waterLines.filter(f=>f.cls===cls),false)]),
     buildings:merged(data.buildings,true), rails:merged(data.rails,false),
-    roads:Object.fromEntries(ROADS.map(([cls])=>[cls,{tun:merged(data.roads[cls].filter(f=>f.tunnel),false),open:merged(data.roads[cls].filter(f=>!f.tunnel),false)}]))};
+    // #187, lot 4 : métro et tramway (tunnels à part), nature, ferries ; ponts à part des autres tronçons (soulignés à la demande)
+    transit:{tun:merged((data.transit||[]).filter(f=>f.tunnel),false),open:merged((data.transit||[]).filter(f=>!f.tunnel),false)},
+    nature:each(data.nature||[]), ferries:merged(data.ferries||[],false),
+    roads:Object.fromEntries(ROADS.map(([cls])=>[cls,{tun:merged(data.roads[cls].filter(f=>f.tunnel),false),
+      open:merged(data.roads[cls].filter(f=>!f.tunnel&&!f.bridge),false),bri:merged(data.roads[cls].filter(f=>!f.tunnel&&f.bridge),false)}]))};
   byS.set(key,P); if(byS.size>VEC_CACHE_MAX) byS.delete(byS.keys().next().value as string);
   return P;
 }
@@ -66,8 +71,13 @@ function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'wat
   // carreaux visibles réunis en un seul tracé : un croisement entre deux carreaux n'est pas peint deux fois (passes transparentes)
   const visPath=(cells: Cell[])=>{ const path=new Path2D(); for(const f of cells) if(vis(f)) path.addPath(f.path); return path; };
   const strokeCells=(cells: Cell[])=>ctx.stroke(visPath(cells));
+  /** Tronçons en tunnel (#187, lot 4) : estompés (rendu d'avant), en pointillés ou masqués ; a : opacité de la passe */
+  const tunnels=(cells: Cell[],a: number)=>{ if(!cells.length || TUN==='hidden') return;
+    if(TUN==='faded'){ ctx.globalAlpha=0.4*a; strokeCells(cells); return; }
+    ctx.save(); ctx.globalAlpha=a; ctx.setLineDash(TUNNEL_DASH.map(x=>x*k)); ctx.lineCap='butt'; strokeCells(cells); ctx.restore(); };
   const fx=doc.style.effects||{}, scale=r.w/REF_W, wk=k/doc.style.stroke*doc.style.waterScale;
   const RD=tracedRoads(doc.style.trace), CJ=capJoin(doc.style.trace?.cap);   // hiérarchie du tracé (#187)
+  const TUN=doc.style.trace?.tunnels||'faded', BRI=!!doc.style.trace?.bridges, ly=doc.style.layers;   // ponts et tunnels (#187, lot 4)
   if(mask==='water' || mask==='lights'){   // masque d'effet (#169) : mêmes tracés et mêmes emprises, tout en blanc sur le noir de la terre
     ctx.save(); ctx.translate(tx,ty); ctx.lineCap='round'; ctx.lineJoin='round'; ctx.fillStyle='#fff'; ctx.strokeStyle='#fff';
     if(mask==='water'){
@@ -76,7 +86,7 @@ function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'wat
     } else {
       if(data.buildings.length) ctx.fill(visPath(P.buildings));
       ctx.lineCap=CJ.cap; ctx.lineJoin=CJ.join;
-      for(const [cls,w] of RD){ if(!data.roads[cls].length) continue; ctx.lineWidth=w*k; strokeCells(P.roads[cls].open); strokeCells(P.roads[cls].tun); }
+      for(const [cls,w] of RD){ if(!data.roads[cls].length) continue; ctx.lineWidth=w*k; strokeCells([...P.roads[cls].open,...P.roads[cls].bri]); if(TUN!=='hidden') strokeCells(P.roads[cls].tun); }
     }
     ctx.restore(); return;
   }
@@ -95,6 +105,8 @@ function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'wat
     }
   }
   const tParks=treatmentOf(fx,'parks'), tWater=treatmentOf(fx,'water');   // traitement de chaque calque (#187) : le contour l'emporte sur le motif
+  const cx2=extraColors(doc.style.colors,doc.style.layerTone,h=>fxInk(h,TRANSIT_INK));
+  if(ly.nature && P.nature.length){ ctx.fillStyle=cx2.nature; for(const f of P.nature) if(vis(f)) ctx.fill(f.path,'evenodd'); }   // sous les parcs
   if(doc.style.layers.parks){
     if(tParks==='outline'){ ctx.strokeStyle=c.park; ctx.lineWidth=PARK_OUTLINE_W*k; for(const f of P.parks) if(vis(f)) ctx.stroke(f.path); }
     else { ctx.fillStyle=tParks==='hatch' ? pattern('cross',FX_CROSS*scale,c.park,c.land) : c.park; for(const f of P.parks) if(vis(f)) ctx.fill(f.path,'evenodd'); }
@@ -106,6 +118,10 @@ function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'wat
     else { ctx.fillStyle=waterPaint; for(const f of P.water) if(vis(f)) ctx.fill(f.path,'evenodd'); }
   };
   if(!fx.riso) drawWater();
+  if(ly.ferry && P.ferries.length){   // lignes de ferry : tirets à l'encre de l'eau, sur l'eau
+    ctx.save(); ctx.strokeStyle=toned(fxInk(doc.style.colors.water,FERRY_INK),c.land,doc.style.layerTone?.ferry); ctx.lineWidth=FERRY_W*k;
+    ctx.setLineDash(FERRY_DASH.map(x=>x*k)); ctx.lineCap='butt'; strokeCells(P.ferries); ctx.restore();
+  }
   if(doc.style.layers.buildings && data.buildings.length){
     if(fx.outline){ ctx.save(); ctx.strokeStyle=toned(c.roadMinor,c.land,doc.style.layerTone?.buildings); ctx.lineWidth=OUTLINE_W*k; ctx.globalAlpha=0.8; strokeCells(P.buildings); ctx.restore(); }
     else { ctx.fillStyle=fx.dots ? pattern('dots',FX_DOTS*scale,c.building,c.land) : c.building; ctx.fill(visPath(P.buildings)); }
@@ -114,15 +130,30 @@ function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'wat
     ctx.strokeStyle=c.rail; ctx.lineWidth=0.8*k; ctx.setLineDash([3*k,2*k]); ctx.lineCap='butt';
     strokeCells(P.rails); ctx.setLineDash([]); ctx.lineCap='round';
   }
-  const roads=(color: string | null,wMul: number,passes: number[][])=>{
+  if(ly.transit && (P.transit.open.length || P.transit.tun.length)){   // métro et tramway : trait plein et fin à la teinte des voies ferrées
+    ctx.save(); ctx.strokeStyle=cx2.transit; ctx.lineWidth=TRANSIT_W*k; strokeCells(P.transit.open);
+    tunnels(P.transit.tun,1); ctx.restore();
+  }
+  const roads=(color: string | null,wMul: number,passes: number[][],deco=false)=>{
     ctx.lineCap=CJ.cap; ctx.lineJoin=CJ.join;
+    const lift=deco&&BRI;   // ponts soulignés : tracés après toutes les rues, entre deux filets
     for(const [cls,w,col] of RD){
       if(!data.roads[cls].length) continue;
-      ctx.strokeStyle=color||c[col];
+      const R=P.roads[cls]; ctx.strokeStyle=color||c[col];
       for(const [dx,dy,a,wf] of passes){
         ctx.save(); ctx.translate(dx,dy); ctx.lineWidth=w*k*wf*wMul;
-        ctx.globalAlpha=0.4*a; strokeCells(P.roads[cls].tun);
-        ctx.globalAlpha=a; strokeCells(P.roads[cls].open);
+        tunnels(R.tun,a);
+        ctx.globalAlpha=a; strokeCells(lift ? R.open : [...R.open,...R.bri]);
+        ctx.restore();
+      }
+    }
+    if(lift) for(const [cls,w,col] of RD){
+      const R=P.roads[cls]; if(!R.bri.length) continue;
+      for(const [dx,dy,a,wf] of passes){
+        ctx.save(); ctx.translate(dx,dy); ctx.globalAlpha=a;
+        ctx.strokeStyle=fxInk(c.land,BRIDGE_INK); ctx.lineWidth=w*k*wf*wMul+2*(BRIDGE_GAP+BRIDGE_EDGE)*k; strokeCells(R.bri);   // filets
+        ctx.strokeStyle=c.land; ctx.lineWidth=w*k*wf*wMul+2*BRIDGE_GAP*k; strokeCells(R.bri);   // jour entre filets et chaussée
+        ctx.strokeStyle=color||c[col]; ctx.lineWidth=w*k*wf*wMul; strokeCells(R.bri);
         ctx.restore();
       }
     }
@@ -130,7 +161,7 @@ function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'wat
   };
   if(fx.glow) for(const [wf,a] of GLOW) roads(null,wf,[[0,0,a,1]]);   // lueur : halos larges et pâles sous les rues
   const passes = fx.pencil ? PENCIL.map(([dx,dy])=>[dx*k,dy*k,PENCIL_ALPHA,PENCIL_W]) : [[0,0,1,1]];
-  roads(null,1,passes);
+  roads(null,1,passes,true);
   if(fx.quarter){   // quartier en relief : rues du rayon autour du repère, à la couleur du repère
     const q=project(view.marker.lat,view.marker.lon,r,view);
     ctx.save(); ctx.beginPath(); ctx.arc(q.x-tx,q.y-ty,focusRadius(r.w),0,7); ctx.clip(); roads(c.marker,QUARTER_W,passes); ctx.restore();
@@ -147,6 +178,9 @@ function drawUpright(ctx: Ctx, r: Rect, data: OsmData, view: MapView, mask: 'wat
 export const FX_HATCH=6, FX_DOTS=5, FX_CROSS=7;  // pas des motifs : eau hachurée, bâtiments pointillés, parcs hachurés
 export const PENCIL=[[1.2,-0.9],[-0.9,1.0]];   // trait crayon : deux passes décalées (× k), transparentes
 export const PENCIL_ALPHA=0.62, PENCIL_W=0.72, OUTLINE_W=0.35, WATER_OUTLINE_W=1.5, WATER_OUTLINE_INK=0.45, PARK_OUTLINE_W=0.7;
+/** Ponts et tunnels, calques du lot 4 (#187), × k : ponts soulignés de deux filets (jour à la couleur de la terre, filet, encre),
+ *  tirets des tunnels ; métro et tramway (épaisseur, encre de la teinte des voies ferrées) ; ferries (épaisseur, tirets, encre de l'eau) */
+export const BRIDGE_GAP=0.9, BRIDGE_EDGE=0.6, BRIDGE_INK=0.55, TUNNEL_DASH=[2.2,1.6], TRANSIT_W=1, TRANSIT_INK=0.35, FERRY_W=0.9, FERRY_DASH=[2.5,2], FERRY_INK=0.4;
 export const GLOW=[[6,0.07],[3.4,0.12],[2,0.2]];  // lueur : [largeur (× trait), opacité] des halos, du plus large au plus serré
 export const WL_N=5, WL_GAP=2.4, WL_W=0.45;       // lignes d'eau : nombre, pas et épaisseur
 export const wlAlpha=(i: number)=>0.85*(1-(i-1)/WL_N);      // opacité de la ligne de rang i (1 : la plus proche de la rive)

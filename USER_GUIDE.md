@@ -861,6 +861,8 @@ l'impression, c'est une illusion de dorure.
   curseur Chemins se masque quand la densité les retire.
 * **Bout du trait** : **Arrondi** (par défaut), **Carré** (angles vifs, esprit plan d'architecte) ou **Net** (bouts
   coupés, jonctions biseautées).
+* **Ponts et tunnels** : **Ponts soulignés** trace chaque pont entre deux filets fins, comme sur les plans anciens. Les
+  **tunnels** (rues, métro et tramway) sont **Estompés** (par défaut), en **Pointillés** ou **Masqués**.
 * **Orientation** : tourne la carte autour de son centre (−180 à 180°) pour mettre une rue, un fleuve ou une côte à
   l'horizontale ; la valeur indique le sens du pivot (« 30° vers l'est » : le haut de l'affiche regarde 30° à l'est du
   nord). **Nord en haut** la redresse. La rose des vents montre toujours le vrai nord ; sur une carte tournée, les
@@ -899,6 +901,15 @@ eau sont toujours tracées ; les trois autres s'affichent ou se masquent, et un 
   contour ») : les deux endroits restent toujours d'accord.
 * **Intensité** (15 à 100 %) : fond la couleur du calque dans la terre, pour un calque discret sans changer de teinte.
 * **Couleur** : la teinte du calque, la même que dans **Personnaliser les couleurs**.
+
+Trois calques sont masqués par défaut :
+
+* **Métro et tramway** : un trait plein et fin, à l'encre de la couleur des voies ferrées.
+* **Nature** : zones humides et terres agricoles (champs, vergers, vignes), sous les parcs, d'une teinte plus pâle que la
+  leur. Les bois et les prairies restent dans **Parcs et espaces verts**.
+* **Ferries** : les traversées en tirets, à l'encre de l'eau.
+
+Chacun a son curseur **Intensité**. Avec le moteur Fichier, ils n'apparaissent que si le fichier importé contient ces objets.
 
 **Personnaliser les couleurs** : douze teintes modifiables une à une (papier, terre, eau, parcs, bâtiments, rues
 principales, rues secondaires, chemins, voies ferrées, texte, filets, repère).

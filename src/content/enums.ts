@@ -37,6 +37,9 @@ export const DENSITY_LABELS: Record<string, string> = {full: 'Complète', street
 /** Bout du trait des rues (#187) : arrondi, carré, net */
 export const LINE_CAPS = ['round', 'square', 'butt'] as const;
 export const LINE_CAP_LABELS: Record<string, string> = {round: 'Arrondi', square: 'Carré', butt: 'Net'};
+/** Tracé des tunnels (#187, lot 4) : estompés (défaut, rendu d'avant), en pointillés ou masqués */
+export const TUNNEL_STYLES = ['faded', 'dashed', 'hidden'] as const;
+export const TUNNEL_LABELS: Record<string, string> = {faded: 'Estompés', dashed: 'Pointillés', hidden: 'Masqués'};
 export const ROUTE_COLORS = ['marker', 'road-major', 'frame'] as const;
 export const ROUTE_KINDS = ['walk', 'bike', 'car', 'trip'] as const;
 export const LANGS = ['fr', 'en'] as const;
