@@ -235,7 +235,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 
 <!-- registre:début (npm run registre) -->
 
-179 entrées, dont 65 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
+181 entrées, dont 65 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
 
 #### L’histoire (31)
 
@@ -316,7 +316,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Repère Ancre | Le lieu › Style du repère | option | `#marks [data-v="anchor"]` | kind:map\|map-illustration | `place.marker.style.anchor` |
 | Repère Petits pieds | Le lieu › Style du repère | option | `#marks [data-v="feet"]` | kind:map\|map-illustration | `place.marker.style.feet` |
 
-#### L’allure (93)
+#### L’allure (95)
 
 | Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -353,6 +353,8 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Grain de l’illustration | L’allure › Éléments de l’illustration › Illustration | curseur | `illustration.grain` | kind:illustration\|map-illustration | `look.illus.grain` |
 | Aplats (couleurs réduites) | L’allure › Éléments de l’illustration › Illustration | case | `illustration.flat` | kind:illustration\|map-illustration | `look.illus.flat` |
 | Agrandir l’illustration ×2 | L’allure › Éléments de l’illustration › Illustration | case | `illustration.upscale` | kind:illustration\|map-illustration | `look.illus.upscale` |
+| Police du titre | L’allure › Plus de réglages › Textes | accès | `#font-title-seg` |  | `look.font.title` |
+| Police du texte | L’allure › Plus de réglages › Textes | accès | `#font-seg` |  | `look.font.text` |
 | Plaques des textes | L’allure › Titre et sous-titre | accès | `#t-deco-seg .chip.on, #t-deco-seg .chip` |  | `look.plates.deco` |
 | Décalage de l’ombre du texte | L’allure › Plus de réglages › Plaques | curseur | `style.typography.illusText.off` | kind:illustration\|map-illustration | `look.plates.off` |
 | Transparence des plaques | L’allure › Plus de réglages › Plaques | curseur | `style.typography.illusText.plate.alpha` | kind:illustration\|map-illustration | `look.plates.alpha` |

@@ -41,3 +41,22 @@ test('sans réponse : la phrase part dans « Décrire en mots »', async ({page,
   await expect(page.locator('#describe-request')).toHaveValue('style années cinquante chaleureux');
   expect(pageErrors).toEqual([]);
 });
+
+test('« police » : un raccourci vers la police du titre et vers celle du texte, qui ouvrent Plus de réglages › Textes', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
+  await open(page);
+  await box(page).fill('police');
+  const title = page.getByRole('option', {name: /Police du titre/}), text = page.getByRole('option', {name: /Police du texte/});
+  await expect(title).toBeVisible(); await expect(text).toBeVisible();
+  expect(await page.getByRole('option').first().textContent()).toContain('Police du');   // avant les duos de polices
+  await title.click();
+  await expect(page.getByRole('tab', {name: 'L’allure'})).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#fold-more-texts')).toHaveJSProperty('open', true);
+  await expect(page.locator('#font-title-seg')).toBeVisible();
+  await open(page); await box(page).fill('polices');   // le pluriel y mène aussi
+  await expect(page.getByRole('option', {name: /Police du texte/})).toBeVisible();
+  await page.getByRole('option', {name: /Police du texte/}).click();
+  await expect(page.locator('#font-seg')).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
+

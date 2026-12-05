@@ -1,5 +1,5 @@
 // Parcours 3 : ambiance, thème, police : chaque choix change l'affiche, et « Annuler » rétablit l'état.
-import {more, expect, openApp, tab, test, useFileEngine} from './support.js';
+import {fold, frames, more, expect, openApp, tab, test, useFileEngine} from './support.js';
 
 /** Empreinte de l'affiche composée (petite taille) : change dès qu'un pixel change */
 const poster = (page: import('@playwright/test').Page) => page.evaluate(async () => {
@@ -131,3 +131,23 @@ test('Sections repliables : repliées par défaut, choix rappelé sur la ligne, 
   await expect(page.locator('#fold-marker')).toHaveJSProperty('open', true);
   expect(pageErrors).toEqual([]);
 });
+
+test('polices du titre et du texte : choisir une police ne ramène pas la rangée au début et la garde visible', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
+  await tab(page, 'look'); await more(page, 'look'); await fold(page, 'fold-more-texts');
+  for (const [id, field] of [['font-title-seg', 'fontTitle'], ['font-seg', 'font']] as const) {
+    const row = page.locator('#' + id);
+    await row.evaluate(e => { e.scrollLeft = e.scrollWidth; });                       // la police voulue est loin à droite
+    await expect.poll(() => row.evaluate(e => e.scrollLeft)).toBeGreaterThan(300);
+    const last = row.locator('button:visible').last(), key = (await last.getAttribute('data-v'))!;
+    await last.click();
+    await expect.poll(() => page.evaluate(f => (window as any).__cms.doc.style.typography[f], field)).toBe(key);
+    await frames(page, 6);
+    expect(await row.evaluate(e => e.scrollLeft), 'la rangée ne repart pas tout à gauche').toBeGreaterThan(300);
+    const [r, b] = await Promise.all([row.boundingBox(), row.locator(`button[data-v="${key}"]`).boundingBox()]);
+    expect(b!.x, 'le choix reste visible').toBeGreaterThanOrEqual(r!.x - 1); expect(b!.x + b!.width).toBeLessThanOrEqual(r!.x + r!.width + 1);
+    await expect(row.locator(`button[data-v="${key}"]`)).toHaveAttribute('aria-checked', 'true');
+  }
+  expect(pageErrors).toEqual([]);
+});
+

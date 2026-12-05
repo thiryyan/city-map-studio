@@ -146,34 +146,49 @@ export function TypoFold() {
   </Fold>;
 }
 
+/** Rangée de polices : un choix reste dans la zone visible (la rangée défile horizontalement) */
+function showChosen(row: HTMLElement): void {
+  const on = row.querySelector<HTMLElement>('button[aria-checked=true]:not([hidden])');
+  if (!on || !row.clientWidth) return;   // rien de choisi ici, ou section repliée (aucune mesure possible)
+  const l = on.offsetLeft - row.offsetLeft, r = l + on.offsetWidth;
+  if (l < row.scrollLeft) row.scrollLeft = Math.max(0, l - 8);
+  else if (r > row.scrollLeft + row.clientWidth) row.scrollLeft = r - row.clientWidth + 8;
+}
+/** Choix d'une police (module, pas dans `Fonts` : défini dans le rendu, il changerait d'identité à chaque choix et Preact recréerait tous les boutons,
+ *  ce qui ramenait la rangée défilante tout à gauche) */
+function FBtn({v, c, sample, on, onClick, label, hidden}: {v: string; c?: string; sample: string; on: boolean; onClick: () => void; label: string; hidden: boolean}) {
+  return <button type="button" role="radio" data-v={v} data-cat={c} class={on ? 'on' : ''} aria-checked={on} hidden={hidden} onClick={onClick}>
+    <span class="smp" style={SAMPLE(v === '*vintage' ? 'bebas' : v)}>{sample}</span><small>{label}</small></button>;
+}
+
 /** Police du titre et du texte, par catégories */
 export function Fonts() {
   const ty = parts.style.value.typography, [cat, setCat] = useState(''); revision.value;
   const title = (doc.texts.title || '').trim() || 'Blois', x = (doc.texts.names || '').trim() || (doc.texts.dedication || '').trim() || 'Aa';
   const vint = !!textStyle().vint, curTitle = vint ? '*vintage' : ty.fontTitle || '';
   const hide = (c?: string) => !!cat && !!c && c !== cat;
-  const FBtn = ({v, c, sample, on, onClick, label}: {v: string; c?: string; sample: string; on: boolean; onClick: () => void; label: string}) =>
-    <button type="button" role="radio" data-v={v} data-cat={c} class={on ? 'on' : ''} aria-checked={on} hidden={hide(c)} onClick={onClick}>
-      <span class="smp" style={SAMPLE(v === '*vintage' ? 'bebas' : v)}>{sample}</span><small>{label}</small></button>;
-  return <>
+  // La police choisie reste visible : les deux rangées défilent horizontalement, et un choix ne doit pas les ramener au début
+  const rows = useRef<HTMLDivElement | null>(null);
+  useEffect(() => { for (const row of rows.current?.querySelectorAll<HTMLElement>('.fonts') ?? []) showChosen(row); }, [curTitle, ty.font, cat]);
+  return <div ref={rows}>
     <h3 id="h-fonts">Polices</h3>
     <div class="chips fcats" id="font-cats" role="group" aria-label="Catégories de polices">
       {FONT_CATS.map(([k, n]) => <button type="button" key={k} class={'chip' + (k === cat ? ' on' : '')} aria-pressed={k === cat} onClick={() => setCat(k)}>{n}</button>)}
     </div>
     <p class="sublbl">Police du titre</p>
     <div class="fonts" id="font-title-seg" role="radiogroup" aria-label="Police du titre">
-      <FBtn v="*vintage" sample={title} on={curTitle === '*vintage'} label="Vintage" onClick={() => { update(s => (s.style.typography.illusText.style = 'vintage')); emit('state:synced'); void picked(); }} />
-      <FBtn v="" sample="= texte" on={curTitle === ''} label="Comme le texte" onClick={() => { update(s => (s.style.typography.fontTitle = '')); update(s => (s.style.typography.illusText.style = 'font')); void picked(); }} />
-      {FONT_LIST.map(([k, n, c]) => <FBtn key={k} v={k} c={c} sample={title} on={curTitle === k} label={n}
+      <FBtn v="*vintage" hidden={hide()} sample={title} on={curTitle === '*vintage'} label="Vintage" onClick={() => { update(s => (s.style.typography.illusText.style = 'vintage')); emit('state:synced'); void picked(); }} />
+      <FBtn v="" hidden={hide()} sample="= texte" on={curTitle === ''} label="Comme le texte" onClick={() => { update(s => (s.style.typography.fontTitle = '')); update(s => (s.style.typography.illusText.style = 'font')); void picked(); }} />
+      {FONT_LIST.map(([k, n, c]) => <FBtn key={k} v={k} c={c} hidden={hide(c)} sample={title} on={curTitle === k} label={n}
         onClick={() => { update(s => (s.style.typography.fontTitle = k === doc.style.typography.font ? '' : k)); update(s => (s.style.typography.illusText.style = 'font')); void picked(); }} />)}
     </div>
     <p class="sublbl">Police du texte</p>
     <div class="fonts" id="font-seg" role="radiogroup" aria-label="Police du texte">
-      {FONT_LIST.map(([k, n, c]) => <FBtn key={k} v={k} c={c} sample={x} on={ty.font === k} label={n}
+      {FONT_LIST.map(([k, n, c]) => <FBtn key={k} v={k} c={c} hidden={hide(c)} sample={x} on={ty.font === k} label={n}
         onClick={() => { if (!doc.style.typography.fontTitle && FONTS[k].script) update(s => (s.style.typography.fontTitle = doc.style.typography.font)); update(s => (s.style.typography.font = k)); if (doc.style.typography.fontTitle === k) update(s => (s.style.typography.fontTitle = '')); void picked(); }} />)}
     </div>
     <p class="hint">Une police manuscrite n'est jamais mise en capitales : réservez-la à la dédicace et aux noms.</p>
-  </>;
+  </div>;
 }
 
 /** Repère : cartes de styles (vignettes), couleur (puces et sélecteur) */

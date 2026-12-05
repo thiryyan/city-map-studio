@@ -284,7 +284,8 @@ Touchez-le, ou choisissez-le avec ↑ ↓ et Entrée :
 * une **case** ou un **choix** (thème, gabarit, polices, papier…) s'applique tout de suite, la recherche reste ouverte :
   touchez de nouveau pour annuler ; chaque changement compte pour une étape d'**Annuler** ;
 * une **commande** (Exporter en PDF, Voir l'affiche au mur, Copier le lien…) s'exécute et ferme la recherche ;
-* un **curseur** ou un **champ** vous mène au réglage dans le panneau, mis en évidence.
+* un **curseur**, un **champ** ou une **liste de polices** vous mène au réglage dans le panneau, mis en évidence : « police »
+  propose d'abord **Police du titre** et **Police du texte** (L'allure › Plus de réglages › Textes), avant les duos de polices.
 
 Un réglage sans objet pour cette affiche (un effet de carte sur une affiche illustrée) reste affiché, grisé, avec la
 raison. Champ vide, les cinq dernières commandes utilisées sur l'appareil s'affichent en tête. **✕**, Échap ou le

@@ -1,6 +1,6 @@
 # City Map Studio — Stratégie de test et plan d'IVV
 
-> **Baseline** : version `2.4.0` (porte 6 de l'Horizon 5) et évolutions d'interface fusionnées depuis (#180, #182, #184), état au 05/12/2026 : 945 tests Node (45 fichiers) ; 11 fichiers de tests en navigateur (197 tests) dont 75 affiches de référence (moteur Fichier, sans tolérance), 10 références du moteur GPU (tolérance bornée), 8 tests de masques d'effet (sans image de référence, § 11) et le décodage indépendant des codes QR ; 126 tests Playwright (40 fichiers : 39 parcours et le contrôle de la CSP) dont 28 captures du panneau et l'audit axe-core ; typage strict et garde-fous du site. Toute la suite a été rejouée le 05/12/2026 dans l'image Docker de la CI (§ 6) : tout passe, hors les captures du panneau, sensibles au minutage de la machine (§ 8.4).
+> **Baseline** : version `2.4.0` (porte 6 de l'Horizon 5) et évolutions d'interface fusionnées depuis (#180, #182, #184), état au 05/12/2026 : 957 tests Node (45 fichiers) ; 11 fichiers de tests en navigateur (197 tests) dont 75 affiches de référence (moteur Fichier, sans tolérance), 10 références du moteur GPU (tolérance bornée), 8 tests de masques d'effet (sans image de référence, § 11) et le décodage indépendant des codes QR ; 128 tests Playwright (40 fichiers : 39 parcours et le contrôle de la CSP) dont 28 captures du panneau et l'audit axe-core ; typage strict et garde-fous du site. Toute la suite a été rejouée dans l'image Docker de la CI (§ 6) : tout passe.
 >
 > **Objet** : dire **comment l'application est vérifiée et validée**, ce qui est automatique, ce qui ne l'est pas encore et pourquoi, et **quel flux suivre avant, pendant et après chaque évolution**.
 > **Documents liés** : [dossier technique](dossier-technique.md) (ce qui est vérifié), [`CONTRIBUTING.md`](../CONTRIBUTING.md) (commandes et règles de code).
@@ -29,10 +29,10 @@
 ```mermaid
 flowchart TB
   V["Validation sur appareil — porte (Appareil S2x, propriétaire)"]
-  E["Bout en bout — Playwright sur dist/ : 39 parcours + CSP (126 tests)"]
+  E["Bout en bout — Playwright sur dist/ : 39 parcours + CSP (128 tests)"]
   C["Captures du panneau — Playwright, tolérance nulle (28 images)"]
   R["Rendu en navigateur — Vitest + Chromium : 75 références + 10 GPU, QR, masques, composants"]
-  N["Unitaire sous Node — Vitest : 945 tests, oracle de mise en page (1 134 cas)"]
+  N["Unitaire sous Node — Vitest : 957 tests, oracle de mise en page (1 134 cas)"]
   S["Statique — tsc strict, couches, poids, CSP, liste du service worker"]
   S --> N --> R --> C --> E --> V
 ```
@@ -109,7 +109,7 @@ Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles 
 | :--- | :--- |
 | 01 Premier lancement | Accord seul d'abord, ambiance, annulation, accord mémorisé et retirable |
 | 02 Recherche et gestes | Recherche, Lecture protégée, Modifier, glisser, zoomer, repère ; barre des étapes masquée en Modifier (mobile) |
-| 03 Ambiance, thème, police | Changements visibles et annulables ; sections repliables mémorisées |
+| 03 Ambiance, thème, police | Changements visibles et annulables ; sections repliables mémorisées ; polices du titre et du texte : la rangée défilante ne repart pas au début et garde le choix visible |
 | 04 Textes et plaques | Saisie, lignes, taille, date ; plaque du titre en mode Illustration |
 | 05 Illustration | Types d'affiche et sections ; prompt, import, qualité, cadrage, image conservée après rechargement |
 | 06 Itinéraire GPX | Prompt, GPX collé, contrôles de vraisemblance, fichier |
@@ -144,7 +144,7 @@ Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles 
 | 35 Premier écran et palette | « Par où commencer ? » : Express ou Atelier complet, palette mise en avant ; critère d'acceptation : une affiche exportable sans ouvrir un seul groupe replié ; aide après inactivité une seule fois, jamais si la palette a servi (#182, D) |
 | 36 Sélection contextuelle | Toucher le code le choisit, toucher à vide revient à la carte, aucun sélecteur ; toucher un texte le choisit et le rend déplaçable ; repère et tracé sont des commandes ; glisser un texte dès le premier geste (#182, E) |
 | 37 Retours d'état et Préférences | Renvoi des textes vers L'allure ; Annuler et Rétablir en groupe nommé ; deux canaux de message (bref et bandeau) ; Préférences (moteur, accord, taille du texte) ; **thème de l'interface** (4 thèmes, appliqué tout de suite, gardé après rechargement) ; cibles tactiles de 48 px (#182, C, F à I ; #184) |
-| 38 Recherche de réglages | Saisie courante : peu de réponses, regroupées, partie trouvée en évidence ; vocabulaire de l'utilisateur ; sans réponse, la phrase part dans « Décrire en mots » (#182) |
+| 38 Recherche de réglages | Saisie courante : peu de réponses, regroupées, partie trouvée en évidence ; vocabulaire de l'utilisateur ; « police » : raccourcis vers la police du titre et celle du texte ; sans réponse, la phrase part dans « Décrire en mots » (#182) |
 | 39 Composition | Carte + illustration : forme, taille, position, jonction et échange des rôles (#182) |
 | transverse-csp | Aucune violation de la CSP sur un parcours complet |
 
@@ -430,12 +430,12 @@ Le parcours 15 joue « Lancer les essais » en CI (affiches de démonstration, 3
 
 | Indicateur | Source | Valeur au 05/12/2026 | Seuil |
 | :--- | :--- | :--- | :--- |
-| Tests Node | Vitest | 945 verts | 100 % verts |
+| Tests Node | Vitest | 957 verts | 100 % verts |
 | Tests en navigateur | Vitest (Chromium de l'image de la CI) | 197 verts | 100 % verts |
 | Références d'affiche | `tests/browser/refs/` | 75 identiques | 100 % identiques |
 | Références du moteur GPU | `tests/browser/refs-gpu/` | 10, dans la tolérance | 100 % dans la tolérance |
 | Violations axe-core « serious » / « critical » | parcours 19 | 0 | 0 |
-| Tests Playwright | `playwright test --list` | 126 | 100 % verts, aucune relance |
+| Tests Playwright | `playwright test --list` | 128 | 100 % verts, aucune relance |
 | Captures du panneau | parcours 16 | 28 identiques | 100 % identiques |
 | Couverture des lignes `core` / `render` | `npm run coverage` | ≥ 80 % chacun (96,8 % et 89,5 % au 05/12/2026 ; ensemble de src : 92,0 %) | 80 % |
 | Durée du job `e2e` / `ivv` | GitHub Actions | 2 min 30 s (lot le plus long) / 1 min 36 s (en parallèle) | ≤ 3 min / 10 min |

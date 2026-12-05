@@ -28,6 +28,22 @@ const BANC: [string, string[]][] = [
   ['repere', ['place.marker.']], ['ombre', ['look.plates.off']], ['train', ['look.layers.rail']], ['parcs', ['look.layers.parks', 'look.effects.parkHatch']],
 ];
 
+describe('polices : un raccourci vers la police du titre et vers celle du texte', () => {
+  const all = settings(), first = (q: string, n: number) => searchHits(all, q).top.slice(0, n).map(h => h.s.id);
+  test.each(['police', 'polices', 'typo', 'changer de police'])('« %s » : les deux polices dans les premières réponses, avant les duos', q => {
+    const top = first(q, 3);
+    expect(top, q).toContain('look.font.title'); expect(top, q).toContain('look.font.text');
+  });
+  test('« police du titre » et « police du texte » mènent chacune à la leur, en premier', () => {
+    expect(first('police du titre', 1)).toEqual(['look.font.title']);
+    expect(first('police du texte', 1)).toEqual(['look.font.text']);
+  });
+  test('elles mènent à « Plus de réglages › Textes » de L\'allure', () => {
+    const s = settings().find(x => x.id === 'look.font.title')!;
+    expect([s.step, s.sel]).toEqual(['look', '#font-title-seg']);
+  });
+});
+
 describe('banc de requêtes', () => {
   const all = settings();
   test.each(BANC)('« %s » : un résultat attendu dans les 3 premiers', (q, ok) => {
