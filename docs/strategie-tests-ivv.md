@@ -184,6 +184,7 @@ Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles 
 | 50 Noms sur la carte | Ville nommée : coupés par défaut, chaque genre change l'aperçu, taille affichée avec des noms, relecture, annulation (#187) |
 | 51 Débord du cadre | Eau qui déborde change l'aperçu, portée affichée avec l'option, repère qui dépasse, relecture, annulation (#187) |
 | 52 Perspective | À plat par défaut, le curseur incline la carte et change l'aperçu, note en perspective, relecture, annulation (#187) |
+| 53 Loupe : contraste | Loupe de « Voir l'affiche seule » dans les quatre thèmes : commandes, badge et consigne à 4,5:1 au moins (fond composé sur blanc) ; régression des thèmes Clair et Papier (texte sombre sur verre sombre) |
 | transverse-csp | Aucune violation de la CSP sur un parcours complet |
 
 Réglages Playwright (`playwright.config.ts`) : `forbidOnly` en CI, **1 relance** en CI (un test qui ne passe qu'à la relance est traité comme instable, § 8.4), 2 workers, traces désactivées, capture d'écran en cas d'échec.

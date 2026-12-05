@@ -7,14 +7,15 @@
 #app.clean:not(.sheetmode) #stage{grid-column:1}
 .cleanexit{position:absolute;inset:0;z-index:20;border:0;padding:0;margin:0;background:none;cursor:zoom-out;display:flex;align-items:flex-end;justify-content:center;touch-action:none}
 .cleanexit:focus-visible{outline:2px solid var(--acc);outline-offset:-4px}
-.cleanexit span{margin-bottom:calc(12px + var(--sab));background:#1e1e23e6;color:var(--txt);border:1px solid #ffffff22;border-radius:999px;padding:6px 12px;font-size:.8125rem;pointer-events:none;backdrop-filter:blur(6px)}
+.cleanexit span{margin-bottom:calc(12px + var(--sab));background:#1e1e23e6;color:#ececf1;border:1px solid #ffffff22;border-radius:999px;padding:6px 12px;font-size:.8125rem;pointer-events:none;backdrop-filter:blur(6px)}
 
-/* Loupe du mode Aperçu (#90) : affiche agrandie (transform), rendu net par-dessus, commandes en haut */
+/* Loupe du mode Aperçu (#90) : affiche agrandie (transform), rendu net par-dessus, commandes en haut. Consigne, commandes et badge
+   sur verre sombre quel que soit le thème : texte clair fixe (avec --txt : sombre sur sombre en thèmes Clair et Papier) */
 .zoomsharp{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
 .cleanzoom{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:10px;left:10px;z-index:21;display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap;pointer-events:none}
 .cleanzoom>*{pointer-events:auto}
-.cleanzoom .btn{background:#1e1e23e6;backdrop-filter:blur(6px)}
-.zsharp{background:#1e1e23e6;color:var(--txt);border:1px solid #ffffff22;border-radius:999px;padding:6px 12px;font-size:.8125rem;margin-right:auto}
+.cleanzoom .btn{background:#1e1e23e6;color:#ececf1;backdrop-filter:blur(6px)}
+.zsharp{background:#1e1e23e6;color:#ececf1;border:1px solid #ffffff22;border-radius:999px;padding:6px 12px;font-size:.8125rem;margin-right:auto}
 #app.clean.zoomed .cleanexit span{display:none}
 #app.clean.zoomed .cleanexit{cursor:grab}
 .cleanexit.hinted span{animation:cleanHint 3.2s ease forwards}
