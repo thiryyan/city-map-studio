@@ -356,10 +356,10 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Halo du souvenir | L’allure › Plus de réglages › Autour du repère | case | `style.effects.halo` | kind:map\|map-illustration | `look.focus.halo` |
 | Quartier en relief | L’allure › Plus de réglages › Autour du repère | case | `style.effects.quarter` | kind:map\|map-illustration | `look.focus.quarter` |
 | Couleur en dégradé, du lieu vers le gris neutre | L’allure › Plus de réglages › Autour du repère | case | `style.effects.gradient` | kind:map\|map-illustration | `look.focus.gradient` |
-| Dessiner une zone teintée | L’allure › Plus de réglages › Calques | commande | `#btn-zone-draw` | kind:map\|map-illustration | `look.layers.zoneDraw` |
-| Choisir un quartier à teinter | L’allure › Plus de réglages › Calques | accès | `#zone-name` | kind:map\|map-illustration | `look.layers.zoneFind` |
-| Ajouter une flèche sur la carte | L’allure › Plus de réglages › Calques | commande | `#btn-note-arrow` | kind:map\|map-illustration | `look.layers.noteArrow` |
-| Écrire un mot sur la carte | L’allure › Plus de réglages › Calques | accès | `#note-word` | kind:map\|map-illustration | `look.layers.noteWord` |
+| Dessiner une zone teintée | L’allure › Calques | commande | `#btn-zone-draw` | kind:map\|map-illustration | `look.layers.zoneDraw` |
+| Choisir un quartier à teinter | L’allure › Calques | accès | `#btn-zone-open` | kind:map\|map-illustration | `look.layers.zoneFind` |
+| Ajouter une flèche sur la carte | L’allure › Calques | commande | `#btn-note-arrow` | kind:map\|map-illustration | `look.layers.noteArrow` |
+| Écrire un mot sur la carte | L’allure › Calques | accès | `#btn-note-open` | kind:map\|map-illustration | `look.layers.noteWord` |
 | Échelle graphique | L’allure › Plus de réglages › Ornements | case | `style.ornaments.scale` | kind:map\|map-illustration | `look.ornaments.scale` |
 | Rose des vents | L’allure › Plus de réglages › Ornements | case | `style.ornaments.compass` | kind:map\|map-illustration | `look.ornaments.compass` |
 | Graduations (latitude et longitude) | L’allure › Plus de réglages › Ornements | case | `style.ornaments.grid` | kind:map\|map-illustration | `look.ornaments.grid` |
@@ -369,17 +369,17 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Ombres portées des bâtiments | L’allure › Plus de réglages › Effets | case | `style.effects.shadows` | kind:map\|map-illustration | `look.effects.shadows` |
 | Aquarelle | L’allure › Plus de réglages › Effets | case | `style.effects.watercolor` | kind:map\|map-illustration | `look.effects.watercolor` |
 | Trame en demi-teinte | L’allure › Plus de réglages › Effets | case | `style.effects.halftone` | kind:map\|map-illustration | `look.effects.halftone` |
-| Calque Parcs et espaces verts | L’allure › Plus de réglages › Calques | case | `style.layers.parks` | kind:map\|map-illustration | `look.layers.parks` |
-| Calque Bâtiments | L’allure › Plus de réglages › Calques | case | `style.layers.buildings` | kind:map\|map-illustration | `look.layers.buildings` |
-| Intensité de l’eau | L’allure › Plus de réglages › Calques | curseur | `style.layerTone.water` | kind:map\|map-illustration | `look.layers.tone.water` |
-| Intensité des parcs | L’allure › Plus de réglages › Calques | curseur | `style.layerTone.parks` | kind:map\|map-illustration | `look.layers.tone.parks` |
-| Ordre des calques | L’allure › Plus de réglages › Calques | accès | `#layer-order` | kind:map\|map-illustration | `look.layers.order` |
-| Intensité des bâtiments | L’allure › Plus de réglages › Calques | curseur | `style.layerTone.buildings` | kind:map\|map-illustration | `look.layers.tone.buildings` |
-| Intensité des voies ferrées | L’allure › Plus de réglages › Calques | curseur | `style.layerTone.rail` | kind:map\|map-illustration | `look.layers.tone.rail` |
-| Calque Voies ferrées | L’allure › Plus de réglages › Calques | case | `style.layers.rail` | kind:map\|map-illustration | `look.layers.rail` |
-| Calque Métro et tramway | L’allure › Plus de réglages › Calques | case | `style.layers.transit` | kind:map\|map-illustration | `look.layers.transit` |
-| Calque Nature | L’allure › Plus de réglages › Calques | case | `style.layers.nature` | kind:map\|map-illustration | `look.layers.nature` |
-| Calque Ferries | L’allure › Plus de réglages › Calques | case | `style.layers.ferry` | kind:map\|map-illustration | `look.layers.ferry` |
+| Calque Parcs et espaces verts | L’allure › Calques | case | `style.layers.parks` | kind:map\|map-illustration | `look.layers.parks` |
+| Calque Bâtiments | L’allure › Calques | case | `style.layers.buildings` | kind:map\|map-illustration | `look.layers.buildings` |
+| Intensité de l’eau | L’allure › Calques | curseur | `style.layerTone.water` | kind:map\|map-illustration | `look.layers.tone.water` |
+| Intensité des parcs | L’allure › Calques | curseur | `style.layerTone.parks` | kind:map\|map-illustration | `look.layers.tone.parks` |
+| Ordre des calques | L’allure › Calques | accès | `#layer-order` | kind:map\|map-illustration | `look.layers.order` |
+| Intensité des bâtiments | L’allure › Calques | curseur | `style.layerTone.buildings` | kind:map\|map-illustration | `look.layers.tone.buildings` |
+| Intensité des voies ferrées | L’allure › Calques | curseur | `style.layerTone.rail` | kind:map\|map-illustration | `look.layers.tone.rail` |
+| Calque Voies ferrées | L’allure › Calques | case | `style.layers.rail` | kind:map\|map-illustration | `look.layers.rail` |
+| Calque Métro et tramway | L’allure › Calques | case | `style.layers.transit` | kind:map\|map-illustration | `look.layers.transit` |
+| Calque Nature | L’allure › Calques | case | `style.layers.nature` | kind:map\|map-illustration | `look.layers.nature` |
+| Calque Ferries | L’allure › Calques | case | `style.layers.ferry` | kind:map\|map-illustration | `look.layers.ferry` |
 | Personnaliser les couleurs | L’allure › Plus de réglages › Couleurs | accès | `#colors-box` | kind:map\|map-illustration | `look.colors` |
 | Mention complète des sources | L’allure › Éléments de la carte › Mention des sources | case | `style.attribution` | kind:map\|map-illustration | `look.sources` |
 | Illustration (image, prompt, cadrage) | L’allure › Éléments de l’illustration › Illustration | accès | `#illustration-section button, #illustration-section input` | kind:illustration\|map-illustration | `look.illustration` |
@@ -456,15 +456,15 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Densité du tracé Sans chemins | L’allure › Éléments de la carte › Tracé | option | `#trace-density [data-v="streets"]` | kind:map\|map-illustration | `look.trace.density.streets` |
 | Densité du tracé Allégée | L’allure › Éléments de la carte › Tracé | option | `#trace-density [data-v="main"]` | kind:map\|map-illustration | `look.trace.density.main` |
 | Densité du tracé Essentielle | L’allure › Éléments de la carte › Tracé | option | `#trace-density [data-v="essential"]` | kind:map\|map-illustration | `look.trace.density.essential` |
-| Eau : Aplat | L’allure › Plus de réglages › Calques | option | `#tr-water [data-v="solid"]` | kind:map\|map-illustration | `look.layers.treatment.water.solid` |
-| Eau : Hachures | L’allure › Plus de réglages › Calques | option | `#tr-water [data-v="hatch"]` | kind:map\|map-illustration | `look.layers.treatment.water.hatch` |
-| Eau : Contour | L’allure › Plus de réglages › Calques | option | `#tr-water [data-v="outline"]` | kind:map\|map-illustration | `look.layers.treatment.water.outline` |
-| Parcs : Aplat | L’allure › Plus de réglages › Calques | option | `#tr-parks [data-v="solid"]` | kind:map\|map-illustration | `look.layers.treatment.parks.solid` |
-| Parcs : Hachures | L’allure › Plus de réglages › Calques | option | `#tr-parks [data-v="hatch"]` | kind:map\|map-illustration | `look.layers.treatment.parks.hatch` |
-| Parcs : Contour | L’allure › Plus de réglages › Calques | option | `#tr-parks [data-v="outline"]` | kind:map\|map-illustration | `look.layers.treatment.parks.outline` |
-| Bâtiments : Aplat | L’allure › Plus de réglages › Calques | option | `#tr-buildings [data-v="solid"]` | kind:map\|map-illustration | `look.layers.treatment.buildings.solid` |
-| Bâtiments : Pointillés | L’allure › Plus de réglages › Calques | option | `#tr-buildings [data-v="dots"]` | kind:map\|map-illustration | `look.layers.treatment.buildings.dots` |
-| Bâtiments : Contour | L’allure › Plus de réglages › Calques | option | `#tr-buildings [data-v="outline"]` | kind:map\|map-illustration | `look.layers.treatment.buildings.outline` |
+| Eau : Aplat | L’allure › Calques | option | `#tr-water [data-v="solid"]` | kind:map\|map-illustration | `look.layers.treatment.water.solid` |
+| Eau : Hachures | L’allure › Calques | option | `#tr-water [data-v="hatch"]` | kind:map\|map-illustration | `look.layers.treatment.water.hatch` |
+| Eau : Contour | L’allure › Calques | option | `#tr-water [data-v="outline"]` | kind:map\|map-illustration | `look.layers.treatment.water.outline` |
+| Parcs : Aplat | L’allure › Calques | option | `#tr-parks [data-v="solid"]` | kind:map\|map-illustration | `look.layers.treatment.parks.solid` |
+| Parcs : Hachures | L’allure › Calques | option | `#tr-parks [data-v="hatch"]` | kind:map\|map-illustration | `look.layers.treatment.parks.hatch` |
+| Parcs : Contour | L’allure › Calques | option | `#tr-parks [data-v="outline"]` | kind:map\|map-illustration | `look.layers.treatment.parks.outline` |
+| Bâtiments : Aplat | L’allure › Calques | option | `#tr-buildings [data-v="solid"]` | kind:map\|map-illustration | `look.layers.treatment.buildings.solid` |
+| Bâtiments : Pointillés | L’allure › Calques | option | `#tr-buildings [data-v="dots"]` | kind:map\|map-illustration | `look.layers.treatment.buildings.dots` |
+| Bâtiments : Contour | L’allure › Calques | option | `#tr-buildings [data-v="outline"]` | kind:map\|map-illustration | `look.layers.treatment.buildings.outline` |
 | Tunnels estompés | L’allure › Éléments de la carte › Tracé | option | `#trace-tunnels [data-v="faded"]` | kind:map\|map-illustration | `look.trace.tunnels.faded` |
 | Tunnels pointillés | L’allure › Éléments de la carte › Tracé | option | `#trace-tunnels [data-v="dashed"]` | kind:map\|map-illustration | `look.trace.tunnels.dashed` |
 | Tunnels masqués | L’allure › Éléments de la carte › Tracé | option | `#trace-tunnels [data-v="hidden"]` | kind:map\|map-illustration | `look.trace.tunnels.hidden` |

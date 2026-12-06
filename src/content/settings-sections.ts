@@ -41,7 +41,7 @@ export const SECTIONS: Record<string, SectionDef> = {
   'look.effects': {label: 'Effets', step: 'look', more: true},
   'look.focus': {label: 'Autour du repère', step: 'look', more: true},
   'look.ornaments': {label: 'Ornements', step: 'look', more: true},
-  'look.layers': {label: 'Calques', step: 'look', more: true},
+  'look.layers': {label: 'Calques', step: 'look', group: 'Calques'},
   'look.sources': {label: 'Mention des sources', step: 'look', group: 'Éléments de la carte'},
   'look.textfonts': {label: 'Textes', step: 'look', more: true},
   'look.plates': {label: 'Plaques', step: 'look', more: true},

@@ -22,6 +22,31 @@ describe('schéma', () => {
     expect(d.style.noteStyle).toEqual({color: 'marker', size: 1});
   });
 });
+describe('mes ajouts : réglages propres à chaque élément', () => {
+  const ring = Array.from({length: 6}, (_, i) => [48.85 + i * 1e-3, 2.35 + (i % 2) * 1e-3]);
+  test('une zone ou une note sans réglage propre n\'en reçoit pas : elle suit les réglages communs (anciennes affiches inchangées)', () => {
+    const d = P({places: {zones: [{pts: ring, name: 'Marais'}], notes: [{kind: 'word', a: pt, text: 'Ici'}]}});
+    expect(d.places.zones[0]).toEqual({pts: ring, name: 'Marais'});
+    expect(d.places.notes[0]).toEqual({kind: 'word', a: pt, text: 'Ici'});
+  });
+  test('réglages propres conservés : traitement, encre, opacité, contour, nom écrit, masqué ; taille et encre d\'une note', () => {
+    const d = P({places: {zones: [{pts: ring, name: 'A', treatment: 'hatch', color: 'water', alpha: 0.5, outline: false, label: true, hidden: true}],
+      notes: [{kind: 'arrow', a: pt, b: pt, color: 'text', size: 1.5, hidden: true}]}});
+    expect(d.places.zones[0]).toMatchObject({treatment: 'hatch', color: 'water', alpha: 0.5, outline: false, label: true, hidden: true});
+    expect(d.places.notes[0]).toMatchObject({color: 'text', size: 1.5, hidden: true});
+  });
+  test('couleur dédiée et style de flèche conservés ; champ invalide écarté sans perdre la note', () => {
+    const d = P({places: {notes: [{kind: 'arrow', a: pt, b: pt, color: 'custom', ink: '#12ab34', width: 2.5, dash: 'dotted', head: 'filled', curve: 'straight'},
+      {kind: 'arrow', a: pt, b: pt, color: 'custom', ink: 'rouge', width: 9, dash: 'wavy'}]}});
+    expect(d.places.notes[0]).toMatchObject({color: 'custom', ink: '#12ab34', width: 2.5, dash: 'dotted', head: 'filled', curve: 'straight'});
+    expect(d.places.notes).toHaveLength(2); expect(d.places.notes[1]!.ink).toBeUndefined(); expect(d.places.notes[1]!.width).toBeUndefined(); expect(d.places.notes[1]!.dash).toBeUndefined();
+  });
+  test('valeurs hors bornes ou inconnues : le champ est écarté, l\'élément reste', () => {
+    const d = P({places: {zones: [{pts: ring, name: 'A', treatment: 'dots', alpha: 3}]}});
+    expect(d.places.zones).toHaveLength(1);
+    expect(d.places.zones[0]!.treatment).toBeUndefined(); expect(d.places.zones[0]!.alpha).toBeUndefined();
+  });
+});
 describe('flèche à main levée', () => {
   test('courbe à droite du sens de marche ; pointe symétrique autour de la tangente d\'arrivée ; pointe bornée', () => {
     const A = {x: 0, y: 0}, B = {x: 100, y: 0}, p = arrowPath(A, B, 20);

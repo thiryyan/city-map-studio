@@ -3,7 +3,8 @@
  * page des textes, plaques, couleurs — reste dans index.html et dans les modules existants, qui gardent leurs identifiants) :
  *   - `#look-paper-root` : plis, dorure, papier jauni sur l'illustration ;
  *   - `#look-map-root`   : groupe « Éléments de la carte » : mise en page (marge, contour), tracé, mention des sources ;
- *   - `#look-more-root`  : « Plus de réglages » en groupes nommés (#182) : Couleurs, Papier, Effets (tracé, halo et quartier, ornements), Calques, Textes,
+ *   - `#look-layers-root`: groupe « Calques » au premier niveau (eau, parcs, bâtiments, rail, ordre, « Mes ajouts ») ;
+ *   - `#look-more-root`  : « Plus de réglages » en groupes nommés (#182) : Couleurs, Papier, Effets (tracé, halo et quartier, ornements), Textes,
  *                          avec les notes « Sans effet… » des réglages dépendants (§ 6.1 du dossier technique). */
 import {Component, render, type ComponentChildren} from 'preact';
 import {doc} from '../core/doc/state.js';
@@ -121,7 +122,6 @@ function LayerOrder() {
   /** Dépose `g` à la place de `at` (liste vue du dessus) */
   const drop = (g: OrderKey, at: OrderKey) => { const t = top.filter(x => x !== g); t.splice(top.indexOf(at), 0, g); set(t.reverse()); };
   return <div class="layer-order" id="layer-order">
-    <h3 id="h-layer-order">Ordre des calques</h3>
     <p class="hint">Du dessus vers le dessous. Glissez une ligne, ou utilisez les flèches.</p>
     <ol aria-labelledby="h-layer-order">
       {top.map((g, i) => <li key={g} data-layer={g} draggable
@@ -214,7 +214,7 @@ const DENSITY_TITLES: Record<string, string> = {full: 'Toutes les voies', street
  *  l'état de l'ensemble reste mémorisé par `cms:more:look`. Les emplacements hébergés (couleurs d'après une image, textures, polices, ombre et contour,
  *  plaques) sont montés par leurs modules et gardent leurs identifiants. */
 function MoreLook() {
-  const st = parts.style.value, fx = st.effects, ly = st.layers, on = st.ornaments;
+  const st = parts.style.value, fx = st.effects, on = st.ornaments;
   revision.value;   // type d'affiche
   return <>
     <Fold id="fold-more-colors" title="Couleurs" current="d'après une image, touche d'or, 12 teintes">
@@ -274,24 +274,40 @@ function MoreLook() {
     {flag('style.ornaments.legend', 'Légende des calques affichés', !!on.legend)}
     {(on.neatline || on.cartouche) && <p class="hint" id="orn-hint">Bordure graduée : carte rectangulaire, ni tournée ni en perspective. Cartouche : pas sur un cœur.</p>}
       </Fold>
-      <Fold id="fold-more-layers" headId="h-layers" title="Calques" current="eau, parcs, bâtiments, rail, métro, nature, ferries, ordre, calques personnels">
-    <LayerRow layer="water" title="Eau" color="water" />
-    <LayerRow layer="parks" title="Parcs et espaces verts" color="park" show={flag('style.layers.parks', 'Afficher les parcs et espaces verts', !!ly.parks)} on={!!ly.parks} />
-    <LayerRow layer="buildings" title="Bâtiments" color="building" show={flag('style.layers.buildings', 'Afficher les bâtiments', !!ly.buildings)} on={!!ly.buildings} />
-    <LayerRow layer="rail" title="Voies ferrées" color="rail" show={flag('style.layers.rail', 'Afficher les voies ferrées', !!ly.rail)} on={!!ly.rail} />
-    <LayerRow layer="transit" title="Métro et tramway" show={flag('style.layers.transit', 'Afficher le métro et le tramway', !!ly.transit)} on={!!ly.transit}
-      hint="Trait plein, à la couleur des voies ferrées ; les tunnels suivent le réglage du tracé." />
-    <LayerRow layer="nature" title="Nature" show={flag('style.layers.nature', 'Afficher les zones humides et les terres agricoles', !!ly.nature)} on={!!ly.nature}
-      hint="Sous les parcs, d'une teinte plus pâle que la leur. Les bois et prairies restent dans les parcs." />
-    <LayerRow layer="ferry" title="Ferries" show={flag('style.layers.ferry', 'Afficher les lignes de ferry', !!ly.ferry)} on={!!ly.ferry}
-      hint="Tirets à l'encre de l'eau." />
-    <LayerOrder />
-    <PersonalLayers />
-      </Fold>
     </div>
     <Fold id="fold-more-texts" title="Textes" current="polices, ombre et contour, plaques">
       <Once><div id="look-fonts-root"></div></Once>
       <Once><div id="look-textfx-root"></div></Once>
+    </Fold>
+  </>;
+}
+
+/** Groupe « Calques » (#187, lot 3 ; remonté au premier niveau de l'allure avec « Éléments de la carte ») : un bloc par calque, ordre, et « Mes ajouts »
+ *  (zones, flèches, mots). Identifiant `fold-look-layers` ; l'état replié reste mémorisé par appareil. */
+function LayersLook() {
+  const ly = parts.style.value.layers;
+  revision.value;   // type d'affiche
+  return <>
+    <Fold id="fold-look-layers" headId="h-layers" title="Calques" current="mes ajouts, calques de la carte, ordre" badgeGroup="Calques">
+      {/* Sous-groupes : « Mes ajouts » tout en haut, puis les calques de la carte, puis leur ordre */}
+      <Fold id="fold-layers-adds" headId="h-personal" title="Mes ajouts" current="zones, flèches, mots">
+        <PersonalLayers />
+      </Fold>
+      <Fold id="fold-layers-map" headId="h-layers-map" title="Calques de la carte" current="eau, parcs, bâtiments, rail, métro, nature, ferries" defaultOpen>
+    <LayerRow layer="water" title="Eau" color="water" />
+      <LayerRow layer="parks" title="Parcs et espaces verts" color="park" show={flag('style.layers.parks', 'Afficher les parcs et espaces verts', !!ly.parks)} on={!!ly.parks} />
+      <LayerRow layer="buildings" title="Bâtiments" color="building" show={flag('style.layers.buildings', 'Afficher les bâtiments', !!ly.buildings)} on={!!ly.buildings} />
+      <LayerRow layer="rail" title="Voies ferrées" color="rail" show={flag('style.layers.rail', 'Afficher les voies ferrées', !!ly.rail)} on={!!ly.rail} />
+      <LayerRow layer="transit" title="Métro et tramway" show={flag('style.layers.transit', 'Afficher le métro et le tramway', !!ly.transit)} on={!!ly.transit}
+      hint="Trait plein, à la couleur des voies ferrées ; les tunnels suivent le réglage du tracé." />
+      <LayerRow layer="nature" title="Nature" show={flag('style.layers.nature', 'Afficher les zones humides et les terres agricoles', !!ly.nature)} on={!!ly.nature}
+      hint="Sous les parcs, d'une teinte plus pâle que la leur. Les bois et prairies restent dans les parcs." />
+      <LayerRow layer="ferry" title="Ferries" show={flag('style.layers.ferry', 'Afficher les lignes de ferry', !!ly.ferry)} on={!!ly.ferry}
+      hint="Tirets à l'encre de l'eau." />
+      </Fold>
+      <Fold id="fold-layers-order" headId="h-layer-order" title="Ordre des calques" current="du dessus vers le dessous">
+        <LayerOrder />
+      </Fold>
     </Fold>
   </>;
 }
@@ -324,4 +340,5 @@ export function mountLook(): void {
   render(<MoreLook />, document.getElementById('look-more-root')!);   // crée les emplacements hébergés avant que les autres modules les montent
   render(<Paper />, document.getElementById('look-paper-root')!);
   render(<MapLook />, document.getElementById('look-map-root')!);
+  render(<LayersLook />, document.getElementById('look-layers-root')!);
 }

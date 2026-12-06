@@ -56,8 +56,16 @@ const RouteSchema = v.object({
 });
 /** Contour en latitudes et longitudes (#187, lots 20 et 21) : halo tracé au doigt, zone teintée ; tronqué à E.OUTLINE_MAX points */
 const outline = (min: number) => v.pipe(v.array(v.tuple([LatLon.entries.lat, LatLon.entries.lon])), v.transform(a => a.slice(0, E.OUTLINE_MAX)), v.minLength(min));
-const Zone = v.object({pts: outline(3), name: str('', 80)});
-const Note = v.object({kind: v.picklist(E.NOTE_KINDS), a: LatLon, b: v.optional(LatLon), text: str('', E.NOTE_TEXT_MAX)});
+/** Zone et annotation : les champs de style absents héritent des réglages communs (style.zoneStyle, style.noteStyle) ; `hidden` : gardé dans le document,
+ *  absent de l'affiche ; `label` : écrit le nom de la zone sur la carte */
+/** Champ de style facultatif et tolérant : absent ou invalide, il vaut `undefined` (l'ajout suit les réglages communs) et l'élément reste */
+const own = <T extends v.GenericSchema>(schema: T) => v.fallback(v.optional(schema), undefined);
+const Zone = v.object({pts: outline(3), name: str('', 80), color: own(v.picklist(E.ZONE_INKS)), ink: own(v.pipe(v.string(), v.regex(/^#[0-9A-Fa-f]{6}$/))), alpha: own(v.pipe(v.number(), v.finite(), v.minValue(0.1), v.maxValue(0.8))),
+  outline: own(v.boolean()), treatment: own(v.picklist(E.ZONE_TREATMENTS)), label: own(v.boolean()), hidden: own(v.boolean())});
+const Note = v.object({kind: v.picklist(E.NOTE_KINDS), a: LatLon, b: v.optional(LatLon), text: str('', E.NOTE_TEXT_MAX),
+  color: own(v.picklist(E.NOTE_INKS)), ink: own(v.pipe(v.string(), v.regex(/^#[0-9A-Fa-f]{6}$/))), size: own(v.pipe(v.number(), v.finite(), v.minValue(0.6), v.maxValue(2))), hidden: own(v.boolean()),
+  /** Flèche : épaisseur (× 0,5 à × 3), trait, pointe, courbure */
+  width: own(v.pipe(v.number(), v.finite(), v.minValue(0.5), v.maxValue(3))), dash: own(v.picklist(E.ARROW_DASHES)), head: own(v.picklist(E.ARROW_HEADS)), curve: own(v.picklist(E.ARROW_CURVES))});
 const places = obj({
   center: latLon(PLACE.lat, PLACE.lon), zoom: num(14, 1, 22), marker: latLon(PLACE.lat, PLACE.lon), markerLabel: str(''),
   /** Orientation de la carte (#187) : direction de la boussole placée en haut, en degrés (0 : nord en haut) */

@@ -141,11 +141,13 @@ const changesPanel = (() => {
       s.places.bearing!==D.places.bearing && `carte tournée (${Math.abs(s.places.bearing)}° vers l'${s.places.bearing>0?'est':'ouest'})`,
       s.places.pitch>0 && `perspective ${s.places.pitch}°`],
       reset:o=>{ copy(o.style,['stroke','waterScale','margin','ring','attribution','trace','coast','mapLabels','overflow'],D.style); o.places.bearing=D.places.bearing; o.places.pitch=D.places.pitch; }},
-    {id:'layers', tab:'look', at:'h-layers', on:onMap, sec:['more-look','fold-more-layers'], name:'Calques', items:s=>[
+    {id:'layers', tab:'look', at:'h-layers', on:onMap, sec:['fold-look-layers'], name:'Calques', items:s=>[
       ...keysOf(D.style.layers).map(k=>s.style.layers[k]!==D.style.layers[k] && (s.style.layers[k] ? `avec « ${LAYER_LABELS[k]} »` : `sans « ${LAYER_LABELS[k]} »`)),
       ...keysOf(D.style.layerTone).map(k=>s.style.layerTone[k]!==D.style.layerTone[k] && `${TONE_LABELS[k]} à ${pct(s.style.layerTone[k]*100)}`),
-      s.style.layerOrder.some((g,i)=>g!==D.style.layerOrder[i]) && 'ordre : '+[...s.style.layerOrder].reverse().map(g=>LAYER_ORDER_LABELS[g]!.toLowerCase()).join(' › ')],
-      reset:o=>copy(o.style,['layers','layerTone','layerOrder'],D.style)},
+      s.style.layerOrder.some((g,i)=>g!==D.style.layerOrder[i]) && 'ordre : '+[...s.style.layerOrder].reverse().map(g=>LAYER_ORDER_LABELS[g]!.toLowerCase()).join(' › '),
+      !!s.places.zones?.length && `${s.places.zones.length} zone${s.places.zones.length>1?'s':''} teintée${s.places.zones.length>1?'s':''}`,
+      !!s.places.notes?.length && `${s.places.notes.length} annotation${s.places.notes.length>1?'s':''}`],
+      reset:o=>{ copy(o.style,['layers','layerTone','layerOrder'],D.style); }},
     {id:'export', tab:'object', at:'h-render', name:'Rendu', items:s=>[
       s.output.format!==D.output.format && nm(FORMATS,s.output.format), s.output.orientation!==D.output.orientation && !(s.kind==='map-illustration' && s.illustration.mix.compo==='side-by-side') && 'paysage',
       s.output.fileType!==D.output.fileType && 'document PDF'],

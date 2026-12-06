@@ -33,3 +33,15 @@ h2.step-head small{display:block;color:var(--mut);font-weight:400;font-size:.812
 #story-root>h2.sec:first-child,#place-root>h2.sec:first-child,#object-root>h2.sec:first-child{margin-top:4px;padding-top:0;border-top:0}
 .kindnote{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:2px 0 10px;font-size:.8125rem;color:var(--mut)}
 .kindnote b{color:var(--txt)}
+/* « Mes ajouts » (zones, flèches, mots) : liste unique, ligne choisie, réglages de l'ajout choisi */
+.wrapbtns{flex-wrap:wrap;gap:6px}
+.adds{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.adds li{display:flex;align-items:center;gap:6px;padding:4px 6px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.adds li.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.adds li.off .add-pick{opacity:.55;text-decoration:line-through}
+.add-pick{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 4px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.add-pick:focus-visible{outline:2px solid var(--acc2);outline-offset:2px;border-radius:6px}
+.add-pick small{color:var(--acc2);font-weight:600;font-size:.75rem}
+.add-detail{margin:6px 0 10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);display:flex;flex-direction:column;gap:8px}
+.add-detail input[type=text]{width:100%}
+.add-eye[aria-pressed=false]{opacity:.7}

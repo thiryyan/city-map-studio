@@ -16,6 +16,7 @@ import {saveState} from '../storage/documents.js';
 import {setFraming} from './sheet.js';
 import {editIntent} from './edit-intent.js';
 import {redrawAll} from '../view/preview.js';
+import {selected, editActive} from './personal-select.js';
 
 export type SketchKind = 'halo' | 'zone' | 'arrow' | 'word';
 type Px = {x: number; y: number};
@@ -73,7 +74,7 @@ function commitOutline(pts: LatLng[]) {
   if (kind === 'halo') { update(d => { d.places.haloPts = s; d.style.halo.shape = 'drawn'; d.style.effects.halo = true; }); toast('Halo tracé · « Annuler » pour revenir au précédent'); }
   else {
     if ((doc.places.zones || []).length >= ZONES_MAX) { toast(`${ZONES_MAX} zones au plus : retirez-en une d'abord`, true); return false; }
-    update(d => { d.places.zones = [...(d.places.zones || []), {pts: s, name: ''}]; }); toast('Zone teintée ajoutée');
+    update(d => { d.places.zones = [...(d.places.zones || []), {pts: s, name: ''}]; }); selected.value = {k: 'zones', i: doc.places.zones.length - 1}; toast('Zone teintée ajoutée');
   }
   redrawAll(); saveState(); return true;
 }
@@ -81,6 +82,7 @@ function addNote(n: {kind: 'arrow' | 'word'; a: Px; b?: Px}) {
   if ((doc.places.notes || []).length >= NOTES_MAX) { toast(`${NOTES_MAX} annotations au plus`, true); return false; }
   const ll = (p: Px) => { const [lat, lon] = toLL(p); return {lat, lon}; };
   update(d => { d.places.notes = [...(d.places.notes || []), {kind: n.kind, a: ll(n.a), b: n.b ? ll(n.b) : undefined, text: n.kind === 'word' ? text : ''}]; });
+  selected.value = {k: 'notes', i: doc.places.notes.length - 1};
   scheduleOver(); saveState(); return true;
 }
 /** Forme par défaut (clavier) : cercle autour du repère, flèche vers le repère, mot au centre de la carte */
@@ -131,6 +133,7 @@ function wire() {
 /** Ouvre le dessin : `word` porte le mot à écrire */
 export function startSketch(k: SketchKind, word = '') {
   if (doc.kind === 'illustration') return;
+  if (editActive.value) void import('./personal-edit.js').then(m => m.stopEdit(false));   // la retouche cède la place au dessin
   build(); kind = k; text = word.trim().slice(0, 40); stroke = [];
   editIntent.open('map');
   hit!.hidden = false; bar!.hidden = false; $('slot').style.pointerEvents = 'none';

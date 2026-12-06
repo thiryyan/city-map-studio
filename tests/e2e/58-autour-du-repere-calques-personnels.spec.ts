@@ -4,6 +4,12 @@ import type {Page} from '@playwright/test';
 import {expect, fold, more, openApp, settled, state, tab, test, useFileEngine} from './support.js';
 
 const shot = (page: Page) => page.locator('#poster').screenshot();
+/** Boîte d'un élément une fois immobile (l'affiche bouge pendant que la Modification replie le panneau) */
+async function stableBox(page: Page, sel: string) {
+  let prev = JSON.stringify(await page.locator(sel).boundingBox()), box = prev;
+  for (let i = 0; i < 20; i++) { await page.waitForTimeout(150); box = JSON.stringify(await page.locator(sel).boundingBox()); if (box === prev) break; prev = box; }
+  return JSON.parse(box) as {x: number; y: number; width: number; height: number};
+}
 /** Glisse sur la zone de dessin, de point en point (fractions de la carte) */
 async function drag(page: Page, pts: [number, number][]) {
   const b = (await page.locator('#hit-sketch').boundingBox())!, at = ([x, y]: [number, number]) => [b.x + b.width * x, b.y + b.height * y] as const;
@@ -70,7 +76,9 @@ test('calques personnels : zone dessinée, quartier choisi par son nom, flèche 
     return route.fulfill({status: 200, contentType: 'application/json', headers: {'Access-Control-Allow-Origin': '*'}, body});
   });
   await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
-  await tab(page, 'look'); await more(page, 'look'); await fold(page, 'fold-more-layers'); await settled(page);
+  await tab(page, 'look'); await fold(page, 'fold-look-layers'); await settled(page);
+  // sous-groupes : « Mes ajouts » est le premier
+  await expect(page.locator('#fold-look-layers > details > summary > span').first()).toHaveText('Mes ajouts');
   const before = await shot(page);
   // zone dessinée
   await page.locator('#btn-zone-draw').click(); await expect(page.locator('#hit-sketch')).toBeVisible();
@@ -78,33 +86,88 @@ test('calques personnels : zone dessinée, quartier choisi par son nom, flèche 
   await expect.poll(() => state(page, 'st.places.zones.length')).toBe(1);
   await expect(page.locator('#hit-sketch')).toBeHidden();
   await tab(page, 'look');
-  await expect(page.locator('#zone-list li')).toHaveCount(1);
+  await expect(page.locator('#adds-list li')).toHaveCount(1);
+  await expect(page.locator('#add-detail')).toBeVisible();   // l'ajout qui vient d'être dessiné est choisi
   await expect.poll(async () => (await shot(page)).equals(before)).toBe(false);
   // quartier choisi par son nom : contour demandé à Nominatim
+  await page.locator('#btn-zone-open').click();
   await page.locator('#zone-name').fill('Vienne, Blois'); await page.locator('#btn-zone-find').click();
   await expect.poll(() => state(page, 'st.places.zones.length')).toBe(2);
   expect(asked).toContain('1');
-  await expect(page.locator('#zone-list li').nth(1)).toContainText('Vienne');
+  await expect(page.locator('#adds-list li').nth(1)).toContainText('Vienne');
+  // réglages communs, puis réglages propres à une zone
+  await page.locator('#adds-common > summary').click();
   await page.locator('#slider-zone-alpha').fill('0.6');
   await expect.poll(() => state(page, 'st.style.zoneStyle.alpha')).toBeCloseTo(0.6, 2);
-  await page.locator('#zone-list li').first().getByRole('button', {name: /Retirer/}).click();
+  await page.locator('#add-z1').click();
+  await page.locator('#sel-treatment [data-v="hatch"]').click();
+  await expect.poll(() => state(page, 'st.places.zones[1].treatment')).toBe('hatch');
+  await page.locator('#sel-zone-label').check();
+  await expect.poll(() => state(page, 'st.places.zones[1].label')).toBe(true);
+  expect(await state(page, 'st.places.zones[0].treatment')).toBeUndefined();
+  await page.locator('#btn-add-reset').click();
+  await expect.poll(() => state(page, 'st.places.zones[1].treatment')).toBeUndefined();
+  // masquer : conservé dans le document, absent de l'affiche
+  const shown = await shot(page);
+  await page.locator('#adds-list li').first().getByRole('button', {name: /Masquer/}).click();
+  await expect.poll(() => state(page, 'st.places.zones[0].hidden')).toBe(true);
+  expect(await state(page, 'st.places.zones.length')).toBe(2);
+  await expect.poll(async () => (await shot(page)).equals(shown)).toBe(false);
+  // retouche sur la carte : une poignée glissée déplace un sommet, en un seul changement
+  await page.locator('#btn-add-retouch').click(); await expect(page.locator('#hit-personal')).toBeVisible();
+  const lat0 = await state(page, 'st.places.zones[1].pts[0][0]');
+  const hb = (await page.locator('#hit-personal').boundingBox())!;
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(() => state(page, 'st.places.zones[1].pts[0][0]')).not.toBe(lat0);
+  expect(hb.width).toBeGreaterThan(0);
+  await page.keyboard.press('Delete');
   await expect.poll(() => state(page, 'st.places.zones.length')).toBe(1);
   // flèche : glisser du départ vers la pointe, puis Échap
+  await tab(page, 'look');
+  await expect(page.locator('#hit-personal')).toBeHidden();
   await page.locator('#btn-note-arrow').click(); await expect(page.locator('#hit-sketch')).toBeVisible();
+  const sk = await stableBox(page, '#hit-sketch');   // la flèche est enregistrée en latitudes et longitudes : on la retrouve dans la même disposition
   await drag(page, [[0.2, 0.2], [0.45, 0.45]]);
   await expect.poll(() => state(page, 'st.places.notes.length')).toBe(1);
   expect(await state(page, 'st.places.notes[0].kind')).toBe('arrow');
   await page.keyboard.press('Escape'); await expect(page.locator('#hit-sketch')).toBeHidden();
+  // style de la flèche (réglages propres) et couleur dédiée
+  await tab(page, 'look');
+  await expect(page.locator('#sel-arrow-width')).toBeVisible();
+  await page.locator('#sel-arrow-dash [data-v="dashed"]').click();
+  await expect.poll(() => state(page, 'st.places.notes[0].dash')).toBe('dashed');
+  await page.locator('#sel-arrow-head [data-v="filled"]').click();
+  await expect.poll(() => state(page, 'st.places.notes[0].head')).toBe('filled');
+  await page.locator('#sel-arrow-curve [data-v="straight"]').click();
+  await expect.poll(() => state(page, 'st.places.notes[0].curve')).toBe('straight');
+  await page.locator('#sel-note-color [data-v="custom"]').click();
+  await expect.poll(() => state(page, 'st.places.notes[0].color')).toBe('custom');
+  expect(await state(page, 'st.places.notes[0].ink')).toMatch(/^#[0-9a-f]{6}$/i);
+  // choisir un ajout sur la carte : à côté, la sélection se vide ; sur la flèche, elle revient
+  await page.locator('#btn-add-pickmap').click(); await expect(page.locator('#hit-personal')).toBeVisible();
+  const pb = await stableBox(page, '#hit-personal');
+  await page.mouse.click(pb.x + pb.width * 0.93, pb.y + pb.height * 0.3);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#hit-personal')).toBeHidden();
+  await tab(page, 'look'); await expect(page.locator('#add-detail')).toHaveCount(0);
+  await page.locator('#btn-add-pickmap').click(); await expect(page.locator('#hit-personal')).toBeVisible();
+  await expect.poll(async () => Math.round((await stableBox(page, '#hit-personal')).width)).toBe(Math.round(sk.width));   // l'affiche bouge avec la Modification
+  const pb2 = await stableBox(page, '#hit-personal');
+  await page.mouse.click(pb2.x + pb2.width * 0.325, pb2.y + pb2.height * 0.325);
+  await page.keyboard.press('Escape'); await expect(page.locator('#hit-personal')).toBeHidden();
+  await tab(page, 'look');
+  await expect(page.locator('#add-n0')).toHaveAttribute('aria-pressed', 'true');
   // mot : écrit, puis posé d'un toucher
   await tab(page, 'look');
+  await page.locator('#btn-note-open').click();
   await page.locator('#note-word').fill('Notre café'); await page.locator('#btn-note-word').click();
   await expect(page.locator('#hit-sketch')).toBeVisible();
   const b = (await page.locator('#hit-sketch').boundingBox())!; await page.mouse.click(b.x + b.width * 0.6, b.y + b.height * 0.7);
   await expect.poll(() => state(page, 'st.places.notes.length')).toBe(2);
   expect(await state(page, 'st.places.notes[1].text')).toBe('Notre café');
   await tab(page, 'look');
-  await expect(page.locator('#note-list li')).toHaveCount(2);
-  await expect(page.locator('#note-list li').nth(1)).toContainText('Notre café');
+  await expect(page.locator('#adds-list li')).toHaveCount(3);
+  await expect(page.locator('#adds-list li').nth(2)).toContainText('Notre café');
   expect(pageErrors).toEqual([]);
 });
 
