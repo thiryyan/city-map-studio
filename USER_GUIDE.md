@@ -943,7 +943,7 @@ carte).
 
 L'échelle reste en bas à gauche et la rose en haut à droite : chaque ornement a son coin.
 
-**Calques** : un bloc par calque — **Eau**, **Parcs et espaces verts**, **Bâtiments**, **Voies ferrées**. Rues et
+**Calques** (groupe de l'allure, au même niveau que « Éléments de la carte », hors de « Plus de réglages ») : un bloc par calque — **Eau**, **Parcs et espaces verts**, **Bâtiments**, **Voies ferrées**. Rues et
 eau sont toujours tracées ; les trois autres s'affichent ou se masquent, et un calque masqué replie ses réglages.
 
 * **Traitement** : **Aplat** (par défaut), **Hachures** (eau, parcs), **Pointillés** (bâtiments) ou **Contour** (le
@@ -975,19 +975,15 @@ principales, rues secondaires, chemins, voies ferrées, texte, filets, repère).
 « OpenFreeMap © OpenMapTiles » avec le moteur GPU). Décochée, une mention minimale (« © OpenStreetMap ») reste
 toujours inscrite : les licences des données l'exigent.
 
-**Calques personnels** (à la fin du groupe Calques) : ce que vous ajoutez vous-même à la carte.
+**Mes ajouts** (à la fin du groupe Calques) : ce que vous ajoutez vous-même à la carte, dans une seule liste.
 
-* **Zone teintée** (trois au plus) : **Dessiner une zone** (un contour d'un seul geste sur la carte), ou **Choisir un
-  quartier par son nom** (« Montmartre, Paris ») : son contour est demandé à OpenStreetMap, après votre accord réseau,
-  et la carte se centre sur lui. Réglages communs : **Couleur des zones** (Repère, Eau, Parcs, Rues ou Filets, aux couleurs du thème), **Opacité de la
-  teinte** (10 à 80 %) et **Contour de la zone**. Chaque zone se retire de la liste.
-* **Annotations** (douze au plus) : **Ajouter une flèche** (glissez du départ vers la pointe, plusieurs flèches de
-  suite, **Terminer** ou **Échap** pour finir) ; **Mot à écrire** puis **Placer** et touchez l'endroit du mot, écrit à la
-  main (police Courgette). Réglages communs : **Couleur des annotations** (Repère, Texte ou Filets) et **Taille des annotations** (× 0,6 à × 2).
-  Au clavier, **Entrée** pose une flèche vers le repère ou le mot au centre de la carte.
+* **Ajouter** : **+ Zone dessinée** (un contour d'un seul geste sur la carte), **+ Quartier par son nom** (« Montmartre, Paris » : son contour est demandé à OpenStreetMap, après votre accord réseau, et la carte se centre sur lui), **+ Flèche** (glissez du départ vers la pointe, plusieurs flèches de suite, **Terminer** ou **Échap** pour finir) ou **+ Mot** (écrit à la main, police Courgette, puis touchez l'endroit). Trois zones et douze annotations au plus. Au clavier, **Entrée** pose une flèche vers le repère ou le mot au centre de la carte.
+* **La liste** : une ligne par ajout. Touchez-la pour la choisir et voir ses réglages ; **Visible / Masqué** retire l'ajout de l'affiche (aperçu, export, vidéo) sans le supprimer ; **Retirer** le supprime.
+* **Réglages de l'ajout choisi** : pour une zone, son nom, son **traitement** (Aplat, Hachures ou Contour), sa couleur (Repère, Eau, Parcs, Rues ou Filets), l'opacité de la teinte, le contour et **Écrire le nom sur la carte** (désactivé par défaut) ; pour une flèche ou un mot, sa couleur et sa taille (× 0,6 à × 2), et le texte d'un mot. **Dupliquer** pose une copie décalée ; **Reprendre les réglages communs** efface les réglages propres.
+* **Réglages communs** : couleur, opacité et contour des zones, couleur et taille des annotations. Ils valent pour tout ajout qui n'a pas de réglage propre : une affiche enregistrée avant cette fonction reste identique.
+* **Retoucher sur la carte** : le bouton ouvre la Modification avec des poignées sur l'ajout choisi. Glissez une poignée (un sommet de zone, une extrémité de flèche) ou l'ajout entier ; touchez un autre ajout pour le choisir, touchez à côté pour terminer. **Suppr** retire l'ajout, les **flèches du clavier** le décalent (**Maj** : plus loin), **Échap** termine. Chaque geste est un seul changement : « Annuler » le défait d'un coup.
 
-Zones et annotations sont enregistrées en latitudes et longitudes : elles restent à leur place quand vous changez de
-cadrage, de zoom ou de format, et restent dans le cadre de la carte. « Annuler » retire le dernier ajout.
+Les ajouts sont enregistrés en latitudes et longitudes : ils restent à leur place quand vous changez de cadrage, de zoom ou de format, et restent dans le cadre de la carte. Ils se dessinent au-dessus des calques de la carte (zones après la trame, annotations après les ornements) ; leur ordre entre eux est celui de la liste.
 
 ### 7.6. Réglages dépendants
 

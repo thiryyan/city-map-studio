@@ -70,7 +70,7 @@ test('calques personnels : zone dessinée, quartier choisi par son nom, flèche 
     return route.fulfill({status: 200, contentType: 'application/json', headers: {'Access-Control-Allow-Origin': '*'}, body});
   });
   await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
-  await tab(page, 'look'); await more(page, 'look'); await fold(page, 'fold-more-layers'); await settled(page);
+  await tab(page, 'look'); await fold(page, 'fold-look-layers'); await settled(page);
   const before = await shot(page);
   // zone dessinée
   await page.locator('#btn-zone-draw').click(); await expect(page.locator('#hit-sketch')).toBeVisible();
@@ -78,18 +78,45 @@ test('calques personnels : zone dessinée, quartier choisi par son nom, flèche 
   await expect.poll(() => state(page, 'st.places.zones.length')).toBe(1);
   await expect(page.locator('#hit-sketch')).toBeHidden();
   await tab(page, 'look');
-  await expect(page.locator('#zone-list li')).toHaveCount(1);
+  await expect(page.locator('#adds-list li')).toHaveCount(1);
+  await expect(page.locator('#add-detail')).toBeVisible();   // l'ajout qui vient d'être dessiné est choisi
   await expect.poll(async () => (await shot(page)).equals(before)).toBe(false);
   // quartier choisi par son nom : contour demandé à Nominatim
+  await page.locator('#btn-zone-open').click();
   await page.locator('#zone-name').fill('Vienne, Blois'); await page.locator('#btn-zone-find').click();
   await expect.poll(() => state(page, 'st.places.zones.length')).toBe(2);
   expect(asked).toContain('1');
-  await expect(page.locator('#zone-list li').nth(1)).toContainText('Vienne');
+  await expect(page.locator('#adds-list li').nth(1)).toContainText('Vienne');
+  // réglages communs, puis réglages propres à une zone
+  await page.locator('#adds-common > summary').click();
   await page.locator('#slider-zone-alpha').fill('0.6');
   await expect.poll(() => state(page, 'st.style.zoneStyle.alpha')).toBeCloseTo(0.6, 2);
-  await page.locator('#zone-list li').first().getByRole('button', {name: /Retirer/}).click();
+  await page.locator('#add-z1').click();
+  await page.locator('#sel-treatment [data-v="hatch"]').click();
+  await expect.poll(() => state(page, 'st.places.zones[1].treatment')).toBe('hatch');
+  await page.locator('#sel-zone-label').check();
+  await expect.poll(() => state(page, 'st.places.zones[1].label')).toBe(true);
+  expect(await state(page, 'st.places.zones[0].treatment')).toBeUndefined();
+  await page.locator('#btn-add-reset').click();
+  await expect.poll(() => state(page, 'st.places.zones[1].treatment')).toBeUndefined();
+  // masquer : conservé dans le document, absent de l'affiche
+  const shown = await shot(page);
+  await page.locator('#adds-list li').first().getByRole('button', {name: /Masquer/}).click();
+  await expect.poll(() => state(page, 'st.places.zones[0].hidden')).toBe(true);
+  expect(await state(page, 'st.places.zones.length')).toBe(2);
+  await expect.poll(async () => (await shot(page)).equals(shown)).toBe(false);
+  // retouche sur la carte : une poignée glissée déplace un sommet, en un seul changement
+  await page.locator('#btn-add-retouch').click(); await expect(page.locator('#hit-personal')).toBeVisible();
+  const lat0 = await state(page, 'st.places.zones[1].pts[0][0]');
+  const hb = (await page.locator('#hit-personal').boundingBox())!;
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(() => state(page, 'st.places.zones[1].pts[0][0]')).not.toBe(lat0);
+  expect(hb.width).toBeGreaterThan(0);
+  await page.keyboard.press('Delete');
   await expect.poll(() => state(page, 'st.places.zones.length')).toBe(1);
   // flèche : glisser du départ vers la pointe, puis Échap
+  await tab(page, 'look');
+  await expect(page.locator('#hit-personal')).toBeHidden();
   await page.locator('#btn-note-arrow').click(); await expect(page.locator('#hit-sketch')).toBeVisible();
   await drag(page, [[0.2, 0.2], [0.45, 0.45]]);
   await expect.poll(() => state(page, 'st.places.notes.length')).toBe(1);
@@ -97,14 +124,15 @@ test('calques personnels : zone dessinée, quartier choisi par son nom, flèche 
   await page.keyboard.press('Escape'); await expect(page.locator('#hit-sketch')).toBeHidden();
   // mot : écrit, puis posé d'un toucher
   await tab(page, 'look');
+  await page.locator('#btn-note-open').click();
   await page.locator('#note-word').fill('Notre café'); await page.locator('#btn-note-word').click();
   await expect(page.locator('#hit-sketch')).toBeVisible();
   const b = (await page.locator('#hit-sketch').boundingBox())!; await page.mouse.click(b.x + b.width * 0.6, b.y + b.height * 0.7);
   await expect.poll(() => state(page, 'st.places.notes.length')).toBe(2);
   expect(await state(page, 'st.places.notes[1].text')).toBe('Notre café');
   await tab(page, 'look');
-  await expect(page.locator('#note-list li')).toHaveCount(2);
-  await expect(page.locator('#note-list li').nth(1)).toContainText('Notre café');
+  await expect(page.locator('#adds-list li')).toHaveCount(3);
+  await expect(page.locator('#adds-list li').nth(2)).toContainText('Notre café');
   expect(pageErrors).toEqual([]);
 });
 

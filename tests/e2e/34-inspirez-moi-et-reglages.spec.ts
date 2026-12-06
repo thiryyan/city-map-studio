@@ -46,19 +46,21 @@ test('Plus de réglages : groupes nommés repliés séparément, mémoire de l\'
   await tab(page, 'look', {folded: true});
   await more(page, 'look');
   const groups = page.locator('#more-look > #look-more-root > details > summary > span, #more-look > #look-more-root > div > details > summary > span');
-  await expect(groups).toHaveText(['Couleurs', 'Papier', 'Effets', 'Calques', 'Textes']);
+  await expect(groups).toHaveText(['Couleurs', 'Papier', 'Effets', 'Textes']);
   // Chaque groupe est replié d'office, et se déplie seul
-  for (const id of ['colors', 'paper', 'fx', 'layers', 'texts']) await expect(page.locator(`#fold-more-${id}`)).toHaveJSProperty('open', false);
+  for (const id of ['colors', 'paper', 'fx', 'texts']) await expect(page.locator(`#fold-more-${id}`)).toHaveJSProperty('open', false);
   await page.locator('#fold-more-fx > summary').click();
   await expect(page.locator('#fold-more-fx')).toHaveJSProperty('open', true);
-  await expect(page.locator('#fold-more-layers')).toHaveJSProperty('open', false);
+  // « Calques » est un groupe du premier niveau de l'allure, hors de « Plus de réglages »
+  await expect(page.locator('#more-look #fold-look-layers')).toHaveCount(0);
+  await expect(page.locator('#fold-look-layers')).toHaveJSProperty('open', false);
   await expect(page.locator('input[data-k="style.effects.hatch"]')).toBeVisible();
   await expect(page.locator('input[data-k="style.layers.parks"]')).toBeHidden();
-  await page.locator('#fold-more-layers > summary').click();
+  await page.locator('#fold-look-layers > summary').click();
   await expect(page.locator('input[data-k="style.layers.parks"]')).toBeVisible();
   await expect(page.locator('#fold-more-papier')).toHaveCount(0);
   // L'ensemble garde sa mémoire `cms:more:look` ; chaque groupe la sienne
-  await expect.poll(() => page.evaluate(() => [localStorage.getItem('cms:more:look'), localStorage.getItem('cms:fold:fold-more-fx'), localStorage.getItem('cms:fold:fold-more-layers'), localStorage.getItem('cms:fold:fold-more-paper')])).toEqual(['1', '1', '1', null]);
+  await expect.poll(() => page.evaluate(() => [localStorage.getItem('cms:more:look'), localStorage.getItem('cms:fold:fold-more-fx'), localStorage.getItem('cms:fold:fold-look-layers'), localStorage.getItem('cms:fold:fold-more-paper')])).toEqual(['1', '1', '1', null]);
   await page.reload(); await page.waitForFunction(() => !!(window as any).__cms?.doc && document.getElementById('poster'), null, {timeout: 20000});
   await tab(page, 'look', {folded: true});
   await expect(page.locator('#more-look')).toHaveJSProperty('open', true);
@@ -66,7 +68,7 @@ test('Plus de réglages : groupes nommés repliés séparément, mémoire de l\'
   await expect(page.locator('#fold-more-paper')).toHaveJSProperty('open', false);
   // Une affiche illustrée n'a ni effets ni calques de carte
   await page.evaluate(() => (window as any).__cms.setKind('illustration'));
-  await expect(page.locator('#fold-more-fx')).toBeHidden(); await expect(page.locator('#fold-more-layers')).toBeHidden();
+  await expect(page.locator('#fold-more-fx')).toBeHidden(); await expect(page.locator('#fold-look-layers')).toBeHidden();
   await expect(page.locator('#fold-more-texts')).toBeVisible();
   expect(pageErrors).toEqual([]);
 });

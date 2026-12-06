@@ -4,7 +4,7 @@ import {expect, fold, more, openApp, settled, state, tab, test, useFileEngine} f
 
 test('calques : traitement, intensité, couleur, masquage, annulation', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
-  await tab(page, 'look'); await more(page, 'look'); await fold(page, 'fold-more-layers');
+  await tab(page, 'look'); await fold(page, 'fold-look-layers');
   const water = page.getByRole('group', {name: 'Traitement : Eau'});
   await expect(water.getByRole('button', {name: 'Aplat'})).toHaveAttribute('aria-pressed', 'true');
   await settled(page);

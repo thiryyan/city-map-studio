@@ -4,7 +4,7 @@ import {expect, fold, more, openApp, settled, state, tab, test, useFileEngine} f
 
 test('ordre des calques : flèches, glisser-déposer, relecture, annulation', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
-  await tab(page, 'look'); await more(page, 'look'); await fold(page, 'fold-more-layers');
+  await tab(page, 'look'); await fold(page, 'fold-look-layers');
   await settled(page);
   const list = page.locator('#layer-order li .name');
   await expect(list).toHaveText(['Rues', 'Voies ferrées', 'Bâtiments', 'Eau', 'Parcs et nature']);

@@ -98,5 +98,8 @@ export const ZONE_COLOR_LABELS: Record<string, string> = {marker: 'Repère', wat
 export const NOTE_COLORS = ['marker', 'text', 'frame'] as const;
 export const NOTE_COLOR_LABELS: Record<string, string> = {marker: 'Repère', text: 'Texte', frame: 'Filets'};
 export const NOTE_KINDS = ['arrow', 'word'] as const;
+/** Traitement d'une zone teintée (lot « Mes ajouts ») : aplat translucide, hachures, ou contour seul */
+export const ZONE_TREATMENTS = ['fill', 'hatch', 'outline'] as const;
+export const ZONE_TREATMENT_LABELS: Record<string, string> = {fill: 'Aplat', hatch: 'Hachures', outline: 'Contour'};
 /** Zones teintées, annotations et points d'un contour au plus (budget du lien partagé) */
 export const ZONES_MAX = 3, NOTES_MAX = 12, OUTLINE_MAX = 160, NOTE_TEXT_MAX = 40;

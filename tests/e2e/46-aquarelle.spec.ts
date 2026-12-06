@@ -13,7 +13,7 @@ test('aquarelle : aperçu, note et correctif, relecture, annulation', async ({pa
   await settled(page);
 
   await page.getByRole('checkbox', {name: /Eau en contour/}).check(); await settled(page);
-  await fold(page, 'fold-more-layers');
+  await fold(page, 'fold-look-layers');
   await page.getByRole('checkbox', {name: 'Afficher les parcs et espaces verts'}).uncheck(); await settled(page);
   const note = page.locator('#fold-more-fx .depnote', {hasText: "l'aquarelle peint l'eau et les parcs en aplat"});
   await expect(note).toBeVisible();

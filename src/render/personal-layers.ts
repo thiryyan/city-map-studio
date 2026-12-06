@@ -8,6 +8,8 @@ import {Ctx, MapView} from './poster-types.js';
 import {hexA} from './poster-paint.js';
 import {mapColors} from './night-city.js';
 
+type PlaceZone = (typeof doc.places.zones)[number]; type PlaceNote = (typeof doc.places.notes)[number];
+
 /** Police des mots manuscrits : Courgette (ronde et lisible) */
 export const NOTE_FONT = 'courgette';
 const INK = {marker: 'marker', water: 'water', park: 'park', 'road-major': 'roadMajor', frame: 'frame', text: 'text'} as const;
@@ -19,16 +21,35 @@ export function personalInk(k: keyof typeof INK): string {
 /** Contour (latitudes, longitudes) projeté dans le cadre */
 const toPx = (pts: readonly (readonly [number, number])[], r: Rect, view: MapView) => pts.map(([la, lo]) => project(la, lo, r, view));
 
-/** Zones teintées : aplat translucide, contour plein (fin) */
+/** Style effectif d'une zone : ses propres réglages, sinon les réglages communs */
+export const zoneLook = (z: PlaceZone) => { const st = doc.style.zoneStyle;
+  return {color: z.color ?? st.color, alpha: z.alpha ?? st.alpha, outline: z.outline ?? st.outline, treatment: z.treatment ?? 'fill'}; };
+/** Style effectif d'une annotation */
+export const noteLook = (n: PlaceNote) => { const st = doc.style.noteStyle; return {color: n.color ?? st.color, size: n.size ?? st.size}; };
+
+/** Zones teintées : aplat translucide, hachures à 45° ou contour seul ; nom au centre si demandé. Les zones masquées sont absentes. */
 export function drawZones(ctx: Ctx, r: Rect, view: MapView, U: number) {
   const zs = doc.places.zones; if (!zs?.length) return;
-  const st = doc.style.zoneStyle, a = hexA(personalInk(st.color));
   ctx.save(); ctx.lineJoin = 'round';
   for (const z of zs) {
+    if (z.hidden) continue;
     const q = toPx(z.pts, r, view); if (q.length < 3) continue;
-    ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath();
-    ctx.fillStyle = a(st.alpha); ctx.fill();
-    if (st.outline) { ctx.strokeStyle = a(Math.min(1, st.alpha + 0.45)); ctx.lineWidth = 0.0022 * U; ctx.stroke(); }
+    const st = zoneLook(z), a = hexA(personalInk(st.color));
+    const path = () => { ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); };
+    if (st.treatment === 'fill') { path(); ctx.fillStyle = a(st.alpha); ctx.fill(); }
+    else if (st.treatment === 'hatch') {
+      const xs = q.map(p => p.x), ys = q.map(p => p.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), step = 0.007 * U;
+      ctx.save(); path(); ctx.clip(); ctx.strokeStyle = a(Math.min(1, st.alpha + 0.3)); ctx.lineWidth = 0.0016 * U; ctx.beginPath();
+      for (let o = x0 - (y1 - y0); o < x1; o += step) { ctx.moveTo(o, y1); ctx.lineTo(o + (y1 - y0), y0); }
+      ctx.stroke(); ctx.restore();
+    }
+    if (st.outline || st.treatment === 'outline') { path(); ctx.strokeStyle = a(Math.min(1, st.alpha + 0.45)); ctx.lineWidth = (st.treatment === 'outline' ? 0.0034 : 0.0022) * U; ctx.stroke(); }
+    if (z.label && z.name.trim()) {
+      const F = FONTS[NOTE_FONT]!, size = 0.03 * U * (F.scale || 1), cx = q.reduce((t, p) => t + p.x, 0) / q.length, cy = q.reduce((t, p) => t + p.y, 0) / q.length;
+      ctx.font = `400 ${size}px ${F.fam}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.strokeStyle = hexA(mapColors().land)(0.9); ctx.lineWidth = size * 0.22; ctx.strokeText(z.name.trim(), cx, cy);
+      ctx.fillStyle = personalInk(st.color); ctx.fillText(z.name.trim(), cx, cy);
+    }
   }
   ctx.restore();
 }
@@ -45,9 +66,11 @@ export function arrowPath(A: {x: number; y: number}, B: {x: number; y: number}, 
 /** Annotations : flèches et mots, à l'encre choisie, détourés de la couleur de la terre */
 export function drawNotes(ctx: Ctx, r: Rect, view: MapView, U: number) {
   const ns = doc.places.notes; if (!ns?.length) return;
-  const st = doc.style.noteStyle, ink = personalInk(st.color), halo = mapColors().land, k = st.size;
+  const halo = mapColors().land;
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   for (const n of ns) {
+    if (n.hidden) continue;
+    const st = noteLook(n), ink = personalInk(st.color), k = st.size;
     const A = project(n.a.lat, n.a.lon, r, view);
     if (n.kind === 'arrow' && n.b) {
       const B = project(n.b.lat, n.b.lon, r, view), w = 0.0032 * U * k, p = arrowPath(A, B, 0.024 * U * k);

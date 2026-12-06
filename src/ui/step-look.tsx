@@ -3,7 +3,8 @@
  * page des textes, plaques, couleurs — reste dans index.html et dans les modules existants, qui gardent leurs identifiants) :
  *   - `#look-paper-root` : plis, dorure, papier jauni sur l'illustration ;
  *   - `#look-map-root`   : groupe « Éléments de la carte » : mise en page (marge, contour), tracé, mention des sources ;
- *   - `#look-more-root`  : « Plus de réglages » en groupes nommés (#182) : Couleurs, Papier, Effets (tracé, halo et quartier, ornements), Calques, Textes,
+ *   - `#look-layers-root`: groupe « Calques » au premier niveau (eau, parcs, bâtiments, rail, ordre, « Mes ajouts ») ;
+ *   - `#look-more-root`  : « Plus de réglages » en groupes nommés (#182) : Couleurs, Papier, Effets (tracé, halo et quartier, ornements), Textes,
  *                          avec les notes « Sans effet… » des réglages dépendants (§ 6.1 du dossier technique). */
 import {Component, render, type ComponentChildren} from 'preact';
 import {doc} from '../core/doc/state.js';
@@ -214,7 +215,7 @@ const DENSITY_TITLES: Record<string, string> = {full: 'Toutes les voies', street
  *  l'état de l'ensemble reste mémorisé par `cms:more:look`. Les emplacements hébergés (couleurs d'après une image, textures, polices, ombre et contour,
  *  plaques) sont montés par leurs modules et gardent leurs identifiants. */
 function MoreLook() {
-  const st = parts.style.value, fx = st.effects, ly = st.layers, on = st.ornaments;
+  const st = parts.style.value, fx = st.effects, on = st.ornaments;
   revision.value;   // type d'affiche
   return <>
     <Fold id="fold-more-colors" title="Couleurs" current="d'après une image, touche d'or, 12 teintes">
@@ -274,7 +275,21 @@ function MoreLook() {
     {flag('style.ornaments.legend', 'Légende des calques affichés', !!on.legend)}
     {(on.neatline || on.cartouche) && <p class="hint" id="orn-hint">Bordure graduée : carte rectangulaire, ni tournée ni en perspective. Cartouche : pas sur un cœur.</p>}
       </Fold>
-      <Fold id="fold-more-layers" headId="h-layers" title="Calques" current="eau, parcs, bâtiments, rail, métro, nature, ferries, ordre, calques personnels">
+    </div>
+    <Fold id="fold-more-texts" title="Textes" current="polices, ombre et contour, plaques">
+      <Once><div id="look-fonts-root"></div></Once>
+      <Once><div id="look-textfx-root"></div></Once>
+    </Fold>
+  </>;
+}
+
+/** Groupe « Calques » (#187, lot 3 ; remonté au premier niveau de l'allure avec « Éléments de la carte ») : un bloc par calque, ordre, et « Mes ajouts »
+ *  (zones, flèches, mots). Identifiant `fold-look-layers` ; l'état replié reste mémorisé par appareil. */
+function LayersLook() {
+  const ly = parts.style.value.layers;
+  revision.value;   // type d'affiche
+  return <>
+    <Fold id="fold-look-layers" headId="h-layers" title="Calques" current="eau, parcs, bâtiments, rail, ordre, mes ajouts" badgeGroup="Calques">
     <LayerRow layer="water" title="Eau" color="water" />
     <LayerRow layer="parks" title="Parcs et espaces verts" color="park" show={flag('style.layers.parks', 'Afficher les parcs et espaces verts', !!ly.parks)} on={!!ly.parks} />
     <LayerRow layer="buildings" title="Bâtiments" color="building" show={flag('style.layers.buildings', 'Afficher les bâtiments', !!ly.buildings)} on={!!ly.buildings} />
@@ -288,11 +303,6 @@ function MoreLook() {
     <LayerOrder />
     <PersonalLayers />
       </Fold>
-    </div>
-    <Fold id="fold-more-texts" title="Textes" current="polices, ombre et contour, plaques">
-      <Once><div id="look-fonts-root"></div></Once>
-      <Once><div id="look-textfx-root"></div></Once>
-    </Fold>
   </>;
 }
 
@@ -324,4 +334,5 @@ export function mountLook(): void {
   render(<MoreLook />, document.getElementById('look-more-root')!);   // crée les emplacements hébergés avant que les autres modules les montent
   render(<Paper />, document.getElementById('look-paper-root')!);
   render(<MapLook />, document.getElementById('look-map-root')!);
+  render(<LayersLook />, document.getElementById('look-layers-root')!);
 }

@@ -35,7 +35,7 @@ test('ponts, tunnels, métro et tramway, nature, ferries : réglages, aperçu, r
   await expect.poll(() => state(page, 'st.style.trace.tunnels')).toBe('hidden');
   await settled(page);
 
-  await more(page, 'look'); await fold(page, 'fold-more-layers');
+  await fold(page, 'fold-look-layers');
   for (const [k, name] of [['transit', 'Afficher le métro et le tramway'], ['nature', 'Afficher les zones humides et les terres agricoles'], ['ferry', 'Afficher les lignes de ferry']] as const) {
     before = await poster(page);
     await expect(page.locator(`#slider-tone-${k}`)).toHaveCount(0);

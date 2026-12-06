@@ -22,7 +22,7 @@ test('ombres portées : effet, direction, longueur, note, relecture, annulation'
   await expect.poll(() => state(page, 'st.style.shadow.length')).toBe(2);
   await settled(page);
 
-  await fold(page, 'fold-more-layers');
+  await fold(page, 'fold-look-layers');
   await page.getByRole('checkbox', {name: 'Afficher les bâtiments'}).uncheck();
   await settled(page);
   const note = page.locator('#fold-more-fx .depnote', {hasText: 'Sans effet'}).filter({has: page.getByRole('button', {name: 'Afficher les bâtiments'})});
