@@ -24,7 +24,7 @@ import {WIKI_KEY, refOf} from '../core/illustration-state.js';
 import {illusError} from '../core/illustration-signals.js';
 import {exportBlocked} from '../core/ui-signals.js';
 import {FADE_STOP} from '../render/illustration-draw.js';
-import {loadSaves} from '../features/saves.js';
+import {keptStates} from '../features/saves.js';
 import {initHits, placeHits} from './illustration-hits.js';
 import {initQrHit} from './qr-hit.js';
 import {initWaveHit} from './wave-hit.js';
@@ -295,4 +295,4 @@ export function init(){
   setTimeout(()=>collect().catch(()=>{}),2000);   // images orphelines (affiches supprimées, autre image importée)
 }
 /** Supprime les images que plus rien n'utilise (affiche en cours, Mes affiches) */
-const collect=()=>gc(loadSaves);
+const collect=()=>gc(keptStates);

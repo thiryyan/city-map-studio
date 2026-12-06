@@ -64,7 +64,7 @@ justification sont dans le [dossier technique](docs/dossier-technique.md).
 | **Effets** | Eau hachurée, bâtiments en contour ou pointillés, trait crayon, lueur, lignes d'eau gravées, parcs hachurés, surimpression riso, halo et quartier en relief, dorure, échelle, rose des vents, graduations. |
 | **Ciel du jour J** | Étoiles, constellations, Lune et planètes visibles au-dessus du lieu, à la date et à l'heure choisies. |
 | **Export** | PNG 300 DPI (2480 × 3508 px en A4) ou PDF à la taille exacte d'impression ; aperçu au mur, lumière sur l'affiche, vidéo en boucle et lien Présentoir. |
-| **Sauvegarde** | Mes affiches dans le navigateur, fichiers de configuration, sauvegarde complète, partage par lien. |
+| **Sauvegarde** | Mes affiches dans le navigateur (corbeille de 30 jours), fichiers d'affiche, partage par lien. |
 | **Sans compte, sans clé** | Aucune inscription. Seuls le fond de carte et la recherche d'adresse utilisent un service en ligne, et seulement après votre accord. |
 | **Hors ligne** | Moteur Fichier : la carte est tracée depuis un fichier OpenStreetMap, sans réseau. Application installable. |
 
@@ -81,7 +81,7 @@ justification sont dans le [dossier technique](docs/dossier-technique.md).
 * **Version d'origine** : depuis le 28/11/2026, l'adresse publiée sert la nouvelle version ; l'ancienne reste ouverte
   à l'adresse publiée suivie de `classique/`, avec ses affiches. Les deux versions ne partagent pas Mes affiches. Pour
   reprendre vos anciennes affiches : dans la version d'origine, étape L'objet, touchez « Sauvegarder toutes mes affiches
-  dans un fichier » ; puis, dans la nouvelle version, même étape, « Ouvrir un fichier » et choisissez ce fichier. Une application installée depuis
+  dans un fichier » ; puis, dans la nouvelle version, même étape, Mes affiches, « Importer un fichier » et choisissez ce fichier (un encadré propose d'ajouter chaque affiche). Une application installée depuis
   l'adresse publiée passe à la nouvelle version à l'ouverture suivante (bandeau « Mettre à jour »).
 
 ### 2.2. « Afficher la carte ? »
@@ -149,7 +149,7 @@ Le parcours tient en **quatre étapes**, qui racontent l'affiche au lieu de list
 | **1. L'histoire** | Que célébrez-vous ? | Histoires (une occasion préremplit textes et ambiance) ; dans « Vos textes » : titre, sous-titre, date, noms, dédicace | Taille de chaque ligne, ordre des lignes, coupure de la dédicace, coordonnées |
 | **2. Le lieu** | Où cela s'est-il passé ? | Recherche, position, villes, cadrage, repère | — (Plusieurs lieux, Itinéraire et Ciel du jour J sont des groupes de 1ᵉʳ niveau) |
 | **3. L'allure** | À quoi doit-elle ressembler ? | Ambiances, thème, gabarit, polices ; illustration (prompt, image, cadrage) en mode illustré | Couleurs d'après une image, 12 teintes, papier et plis, dorure, tracé, effets, ornements, calques, ombre, plaques ; Titre et sous-titre et Lignes du bas sont des groupes de 1ᵉʳ niveau |
-| **4. L'objet** | Que voulez-vous en faire ? | Format, orientation, relecture, export, Mes affiches | Zone de sécurité, aperçu au mur, lien partagé, fichiers |
+| **4. L'objet** | Que voulez-vous en faire ? | Format, orientation, relecture, export, Mes affiches | Zone de sécurité, aperçu au mur, lien partagé |
 
 « **Plus de réglages** » (étapes L'histoire, L'allure et L'objet) est replié par défaut ; son état est mémorisé sur l'appareil, et il s'ouvre tout seul quand un
 réglage qu'il contient s'écarte des valeurs par défaut. Rien n'a disparu : chaque commande de l'ancienne interface se
@@ -1172,7 +1172,7 @@ L'application affiche alors « Illustration à importer » avec le nom et la tai
 est désactivé. Réimportez la même image : elle est reconnue (« Illustration retrouvée »), et le cadrage et les
 retouches sont conservés.
 
-> **Astuce** — Pour garder une affiche illustrée en lieu sûr, téléchargez son fichier de configuration avec la case
+> **Astuce** — Pour garder une affiche illustrée en lieu sûr, téléchargez son fichier d'affiche avec la case
 > « Inclure les illustrations dans les fichiers » cochée (§ 10.4).
 
 ---
@@ -1251,34 +1251,64 @@ celles du moteur Fichier ne peuvent pas être offertes ainsi.
 
 ### 10.3. Mes affiches
 
-* **Enregistrer** : la configuration complète de l'affiche est gardée dans le navigateur, avec une vignette. Le nom
-  proposé reprend le titre et les noms. **Ctrl + S** (⌘ + S) enregistre l'affiche en cours, depuis n'importe quelle
-  étape. Enregistrer donne son nom à l'affiche en cours ; sous le nom d'une autre affiche, une confirmation est demandée avant de la remplacer ;
-  sous un autre nom, l'affiche est copiée. 40 affiches au plus. Chaque affiche a son propre enregistrement et son
-  propre historique.
-* **Restaurer** ouvre une affiche enregistrée : elle devient l'affiche en cours, et « Annuler » revient sur ses propres
-  modifications. L'affiche quittée est gardée avec son historique (sous le nom proposé si elle n'en avait pas).
-* **⤓** télécharge le fichier d'une affiche ; **✕** la supprime (deux appuis : « Supprimer ? »).
+L'affiche **ouverte** est celle que vous modifiez ; la ligne « Affiche ouverte » en haut de Mes affiches rappelle son nom et son état :
+**✓ à jour** ou **● modifications non enregistrées**. Ses modifications sont gardées automatiquement dans le navigateur (brouillon) ;
+**Enregistrer** en fige la version de référence.
+
+* **Enregistrer** met à jour l'affiche ouverte, sans ressaisir son nom (**Ctrl + S**, ⌘ + S, partout). Une affiche encore sans nom
+  reçoit celui que vous saisissez (par défaut : le titre et les noms). 100 affiches au plus.
+* **Enregistrer sous…** crée une copie sous un autre nom, qui devient l'affiche ouverte ; la première reste telle qu'enregistrée.
+  Le nom d'une **autre** affiche demande une confirmation avant de la remplacer.
+* **Abandonner les modifications** revient à la dernière version enregistrée. C'est une étape de l'historique : « Annuler » rend
+  les modifications.
+* **Ouvrir** reprend une affiche de la liste : elle devient l'affiche ouverte, et « Annuler » revient sur ses propres
+  modifications (chaque affiche garde son historique, 50 étapes au plus). L'affiche quittée est gardée.
+* **⋯** ouvre les autres actions d'une affiche :
+  * **Renommer** (le nom d'une autre affiche est refusé) ;
+  * **Dupliquer** : « Nom (copie) », sans changer l'affiche ouverte ;
+  * **Remplacer par l'affiche en cours** : enregistre sur une affiche **déjà existante** le travail de l'affiche ouverte. Une
+    confirmation montre les deux vignettes (avant → après) ; le message qui suit propose **Annuler** pendant 10 secondes, qui remet
+    tout comme avant ;
+  * **Télécharger le fichier** de cette affiche ;
+  * **Mettre à la corbeille**.
+* **Rechercher** et **Trier** (récentes, nom, anciennes) apparaissent dès 4 affiches. Le lien **Mes affiches**, en bas du panneau, mène
+  à cette section depuis n'importe quelle étape.
+* **Corbeille** : une affiche supprimée y reste **30 jours**, sans compter dans la limite de 100, puis disparaît d'elle-même.
+  **Remettre** la replace dans Mes affiches (sous un nom libre) ; **Supprimer** l'efface pour de bon ; **Vider la corbeille** demande
+  deux appuis. Sa taille est indiquée, avec un avertissement au-delà de 25 Mo. Supprimer l'affiche ouverte la laisse à l'écran, sans nom.
 
 Une affiche enregistrée garde le lieu, le cadrage, les repères et l'itinéraire, les textes et leurs tailles, le
 gabarit, les couleurs, les polices, les effets, les ornements, le papier, le ciel et les réglages de
 l'illustration. Elle ne garde pas le moteur cartographique ni les données importées du moteur Fichier, à
 réimporter.
 
-### 10.4. Fichiers (étape L'objet, « Plus de réglages »)
+### 10.4. Fichier d'affiche (étape L'objet, Mes affiches)
 
 | Bouton | Fichier produit |
 | :--- | :--- |
-| **Télécharger l'affiche en cours** | `affiche-<nom>.json` : configuration d'une affiche. |
-| **Sauvegarder toutes mes affiches dans un fichier** | `mes-affiches-<date>.json` : sauvegarde complète. |
-| **Ouvrir un fichier** | Une configuration est appliquée ; une sauvegarde complète est ajoutée à Mes affiches, sans doublon. |
+| **Exporter l'affiche ouverte** | `affiche-<nom>.json` : fichier d'une affiche, avec son identifiant et sa date de mise à jour. |
+| **Choisir des affiches…** puis **Exporter la sélection** | `mes-affiches-<date>.json` : les affiches cochées. |
+| **Tout exporter** | `mes-affiches-<date>.json` : toutes les affiches de Mes affiches. |
+| **Importer un fichier** | Voir ci-dessous. |
+
+**Importer** ne remplace jamais rien sans votre choix. Un fichier d'une seule affiche **nouvelle** est appliqué à l'affiche ouverte
+(« Annuler » pour revenir). Dans tous les autres cas, un encadré liste les affiches du fichier avec leur situation (nouvelle, déjà
+présente et identique, plus récente, plus ancienne, différente, même nom qu'une autre) et un choix par affiche :
+
+* **Ajouter** (affiche nouvelle) ;
+* **Remplacer l'existante** : l'affiche prend le contenu du fichier (et, si elle est ouverte, l'écran le suit : « Annuler » le défait) ;
+* **Garder les deux** : la copie reçoit un nom libre (« Nom (2) ») ;
+* **Ignorer** ; **Ouvrir sans enregistrer** (fichier d'une seule affiche).
+
+Les affiches déjà présentes sont reconnues par leur identifiant. « Tout remplacer », « Garder les deux » et « Tout ignorer »
+règlent d'un coup celles qui existent déjà. Les fichiers d'avant (sans identifiant) restent lisibles : ils sont reconnus par leur nom.
 
 Avec la case **Inclure les illustrations dans les fichiers** (cochée par défaut), les images voyagent avec le
 fichier, plus lourd. Sans elle, il faudra réimporter les images sur l'autre appareil. Un fichier abîmé ou étranger
 est refusé sans rien modifier.
 
-> **Astuce** — Les affiches enregistrées restent dans ce seul navigateur. Faites de temps en temps une sauvegarde
-> complète : c'est le seul moyen de les retrouver après un nettoyage du navigateur ou un changement d'appareil.
+> **Astuce** — Les affiches enregistrées restent dans ce seul navigateur. Faites de temps en temps un export de tout :
+> c'est le seul moyen de les retrouver après un nettoyage du navigateur ou un changement d'appareil.
 
 ### 10.5. Partager par lien
 
@@ -1345,7 +1375,7 @@ des textes…), utilisez son bouton **Réinitialiser** dans la relecture.
 | :--- | :--- | :--- |
 | Ctrl / ⌘ + Z | Annuler | Hors des champs de texte |
 | Ctrl / ⌘ + Maj + Z, Ctrl + Y | Rétablir | Hors des champs de texte |
-| Ctrl / ⌘ + S | Enregistrer dans Mes affiches | Partout |
+| Ctrl / ⌘ + S | Enregistrer l'affiche ouverte dans Mes affiches | Partout |
 | Ctrl / ⌘ + V | Coller une illustration | Modes illustrés, hors des champs de texte |
 | ← → / Début / Fin | Changer d'étape | Sur la barre des étapes |
 | ↑ ↓ | Agrandir ou réduire le panneau | Sur la poignée (téléphone) |
@@ -1381,7 +1411,7 @@ polices et la librairie cartographique sont servies par l'application elle-même
 | Donnée | Effacée par « Tout réinitialiser » |
 | :--- | :--- |
 | L'affiche en cours | Oui (remise aux valeurs par défaut) |
-| Mes affiches (40 au plus) | Non |
+| Mes affiches (100 au plus) et corbeille (30 jours) | Non |
 | Les illustrations importées | Non ; les images qui ne servent plus à aucune affiche sont effacées automatiquement |
 | L'accord aux services tiers | Non |
 | Les préférences d'affichage (apparence et taille de l'interface, zone de sécurité, sections ouvertes, onglet d'Inspirez-moi) | Non |
@@ -1405,8 +1435,8 @@ Fichier avec un fichier déjà téléchargé. Le mode Illustration fonctionne au
 * **Couleurs d'un souvenir** : une photo du jour J dans « Couleurs d'après une image » donne une affiche unique.
 * **Affiche illustrée** : choisissez le format avant de copier le prompt, et visez une note « Bonne » pour le format
   d'impression.
-* **Garder ses affiches** : sauvegarde complète en fichier, illustrations incluses.
-* **Offrir une affiche modifiable** : envoyez le lien, ou le fichier de configuration si elle est illustrée.
+* **Garder ses affiches** : « Tout exporter » en fichier, illustrations incluses.
+* **Offrir une affiche modifiable** : envoyez le lien, ou le fichier d'affiche si elle est illustrée.
 * **Choisir une ville proposée** recentre la carte et remplit le titre : faites-le avant de saisir vos textes. Avec
   le moteur Fichier, cela retire aussi les données importées.
 
@@ -1428,8 +1458,8 @@ Fichier avec un fichier déjà téléchargé. Le mode Illustration fonctionne au
 | « ⚠ certaines tuiles ont pu manquer » | Connexion lente pendant l'export. | Relancez l'export. |
 | « Police de secours » dans le résultat | Une police n'était pas chargée à temps. | Relancez l'export. |
 | Le texte passe sous le bord à l'impression | Imprimante de bureau, marge non imprimable. | Activez la zone de sécurité (§ 10.2) et augmentez la marge. |
-| Le lien partagé n'a pas l'illustration | Le lien ne contient jamais l'image. | Envoyez le fichier de configuration, illustrations incluses. |
-| « Enregistrement impossible : espace du navigateur plein » | Trop d'affiches ou d'illustrations stockées. | Supprimez des affiches, après une sauvegarde complète. |
+| Le lien partagé n'a pas l'illustration | Le lien ne contient jamais l'image. | Envoyez le fichier d'affiche, illustrations incluses. |
+| « Enregistrement impossible : espace du navigateur plein » | Trop d'affiches ou d'illustrations stockées. | Videz la corbeille ou supprimez des affiches, après un export de tout. |
 
 ---
 

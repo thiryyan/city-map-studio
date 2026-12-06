@@ -1,4 +1,4 @@
-/* Mes affiches — fenêtre des affiches enregistrées, vignettes et confirmations */
+/* Mes affiches : liste (aussi celle des recettes), vignettes et confirmations ; #193 : affiche ouverte, actions, corbeille, import */
 #saves .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;max-width:520px;width:100%;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
 #saves h2{margin:0;font-size:1.125rem}
 #save-form input{min-width:0}
@@ -10,5 +10,28 @@
 .saves .meta small{color:var(--mut)}
 .saves .acts{display:flex;gap:6px;flex-wrap:wrap}
 .saves .btn.confirm{border-color:#D0312D;color:#F2A3A0}
+.btn.danger{border-color:var(--danger);color:var(--danger)}
 #save-form .btn.pri,.saves .btn.pri{width:auto;flex:none}
 .saves .btn.pri{min-height:44px;font-size:.875rem;padding:6px 12px}
+#fold-saves .save{grid-template-columns:72px 1fr}
+#fold-saves .save>img,#fold-saves .save>.nothumb{width:72px;height:102px}
+#fold-saves .save.isopen{border-color:var(--acc)}
+#fold-saves .acts{grid-column:2}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{padding:1px 8px;border:1px solid var(--line);border-radius:99px;font-size:.75rem}
+.tag.dirty{border-color:var(--acc);color:var(--acc2)}
+.openbar{margin:8px 0;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.save .more{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.save .more .btn{flex:1 1 140px}
+.save .repl{flex-direction:column;align-items:stretch}
+.vs{display:flex;gap:12px;align-items:center;justify-content:center}
+.pick{display:flex;gap:6px;align-items:center;min-height:44px}
+.finder{margin:8px 0}
+.trash{margin:10px 0}
+.plan{border:1px solid var(--acc);border-radius:10px;padding:10px;margin:8px 0;background:var(--panel2)}
+.plan ul{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.plan li{display:grid;grid-template-columns:36px 1fr;gap:4px 8px;align-items:center}
+.plan li select{grid-column:1/-1;min-height:44px}
+.plan small{color:var(--mut)}
+.plan img,.plan .nothumb{width:36px;height:51px}
+#save-actions{align-items:stretch}

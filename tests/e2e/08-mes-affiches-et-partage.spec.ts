@@ -1,8 +1,8 @@
-// Parcours 8 : Mes affiches (enregistrer, restaurer, supprimer, sauvegarde complète) et lien partagé.
+// Parcours 8 : Mes affiches (enregistrer, ouvrir, mettre à jour, corbeille, fichier d'affiche) et lien partagé.
 import {readFileSync} from 'node:fs';
 import {expect, fold, more, openApp, tab, test, useFileEngine} from './support.js';
 
-test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien partagé', async ({page, context, pageErrors}) => {
+test('Mes affiches : enregistrer, ouvrir, corbeille, tout exporter ; lien partagé', async ({page, context, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
   await useFileEngine(page);
   const st = <T,>(expr: string) => page.evaluate(`(()=>{const st=__cms.doc; return ${expr}})()`) as Promise<T>;
@@ -10,7 +10,7 @@ test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien parta
 
   // Liste vide : message, sauvegarde complète désactivée ; nom proposé : titre et noms
   await expect(page.locator('#saves-empty')).toBeVisible();
-  await expect(page.getByRole('button', {name: 'Sauvegarder toutes mes affiches dans un fichier'})).toBeDisabled();
+  await expect(page.getByRole('button', {name: /^Tout exporter/})).toBeDisabled();
   await expect(page.getByRole('textbox', {name: /^Nom de l.affiche à enregistrer/})).toHaveValue('Blois · Alice & Mathias');
 
   // Enregistrer une affiche (elle devient une affiche nommée, toujours ouverte), puis une copie sous un autre nom : la copie devient
@@ -18,6 +18,7 @@ test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien parta
   await page.getByRole('textbox', {name: /^Nom de l.affiche à enregistrer/}).fill('Carte ancienne'); await page.getByRole('button', {name: 'Enregistrer', exact: true}).click();
   await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(1);
   expect(await page.evaluate(() => (document.querySelector('#saves-list img') as HTMLImageElement).src.startsWith('data:image/jpeg'))).toBe(true);
+  await page.getByRole('button', {name: 'Enregistrer sous…'}).click();
   await page.getByRole('textbox', {name: /^Nom de l.affiche à enregistrer/}).fill('Nuit à Lyon'); await page.getByRole('textbox', {name: /^Nom de l.affiche à enregistrer/}).press('Enter');
   await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
   await page.waitForTimeout(2600);   // l'état chargé est le point de départ de l'historique : calme de 2,5 s après le démarrage
@@ -25,27 +26,29 @@ test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien parta
   expect(await st('st.texts.title')).toBe('Lyon');
   await page.waitForTimeout(700);   // enregistrement différé de l'affiche en cours (« Nuit à Lyon »)
   await tab(page, 'object'); await more(page, 'object');
-  await page.getByRole('textbox', {name: /^Nom de l.affiche à enregistrer/}).fill('nuit à lyon'); await page.getByRole('button', {name: 'Enregistrer', exact: true}).click();
+  await expect(page.locator('#open-state')).toContainText('modifications non enregistrées');
+  await page.getByRole('button', {name: 'Enregistrer', exact: true}).click();   // met à jour l'affiche ouverte, sans ressaisir son nom
+  await expect(page.locator('#open-state')).toContainText('à jour');
   await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
 
-  // Restaurer la première : elle devient l'affiche en cours, avec son titre d'origine (Blois)
-  await page.getByRole('button', {name: 'Restaurer « Carte ancienne »'}).click();
+  // Ouvrir la première : elle devient l'affiche en cours, avec son titre d'origine (Blois)
+  await page.getByRole('button', {name: 'Ouvrir « Carte ancienne »'}).click();
   await expect.poll(() => st('st.texts.title')).toBe('Blois');
   await expect(page.getByRole('list', {name: 'Affiches enregistrées'})).toBeVisible();
   // Historique propre à chaque affiche : rien à annuler sur « Carte ancienne » ; sur « Nuit à Lyon », Annuler ramène le titre à Blois
   await expect(page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'})).toBeDisabled();
-  await page.getByRole('button', {name: 'Restaurer « nuit à lyon »'}).click();
+  await page.getByRole('button', {name: 'Ouvrir « Nuit à Lyon »'}).click();
   await expect.poll(() => st('st.texts.title')).toBe('Lyon');
   await expect(page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'})).toBeEnabled();
   await page.getByRole('toolbar', {name: 'Actions'}).getByRole('button', {name: 'Annuler'}).click();
   await expect.poll(() => st('st.texts.title')).toBe('Blois');
-  await page.getByRole('button', {name: 'Restaurer « Carte ancienne »'}).click();
+  await page.getByRole('button', {name: 'Ouvrir « Carte ancienne »'}).click();
   await expect.poll(() => st('st.texts.title')).toBe('Blois');
 
   // Sauvegarde complète : un fichier JSON qui contient les deux affiches
-  const [backup] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', {name: 'Sauvegarder toutes mes affiches dans un fichier'}).click()]);
+  const [backup] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', {name: /^Tout exporter/}).click()]);
   const json = JSON.parse(readFileSync((await backup.path())!, 'utf8'));
-  expect(JSON.stringify(json)).toContain('Carte ancienne'); expect(JSON.stringify(json)).toContain('nuit à lyon');   // mise à jour sous le nom saisi en dernier
+  expect(JSON.stringify(json)).toContain('Carte ancienne'); expect(JSON.stringify(json)).toContain('Nuit à Lyon'); expect(json.version).toBe(4); expect(json.saves.every((x: {id: string; updatedAt: string}) => x.id && x.updatedAt)).toBe(true);
 
   // Persistance : les affiches survivent à un rechargement
   await page.waitForTimeout(500);
@@ -53,11 +56,15 @@ test('Mes affiches : enregistrer, restaurer, supprimer, sauvegarder ; lien parta
   await tab(page, 'object'); await more(page, 'object');
   await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
 
-  // Supprimer : en deux temps (le premier toucher demande confirmation)
-  const del = page.getByRole('button', {name: 'Supprimer « Carte ancienne »'});
-  await del.click(); await expect(del).toHaveText('Supprimer ?'); await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
-  await del.click();
+  // Supprimer : l'affiche passe par la corbeille (30 jours), d'où on la remet ; la vider est définitif
+  const item = page.locator('#saves-list li', {hasText: 'Carte ancienne'});
+  await item.getByRole('button', {name: /^Autres actions/}).click(); await item.getByRole('button', {name: 'Mettre à la corbeille'}).click();
   await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(1);
+  await expect(page.locator('#trash > summary')).toContainText('1 affiche');
+  await page.locator('#trash > summary').click();
+  await page.getByRole('button', {name: 'Remettre « Carte ancienne » dans Mes affiches'}).click();
+  await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
+  await expect(page.locator('#trash')).toHaveCount(0);
 
   // Lien partagé : l'affiche est encodée dans l'adresse ; une autre session l'ouvre telle quelle, sans proposition d'ambiance
   await tab(page, 'story'); await page.locator('input[data-k="texts.title"]').fill('Chambord');
@@ -78,12 +85,12 @@ test('L\'objet : tout l\'essentiel est visible sans « Plus de réglages »', as
   await tab(page, 'object');
   for (const name of ['A4', 'A3', '50 × 70 cm', '10 × 15 cm', 'Portrait', 'Paysage', 'Image PNG', 'Document PDF', 'Voir l\'affiche au mur', 'Enregistrer'])
     await expect(page.getByRole('button', {name, exact: true}), name).toBeVisible();
-  // zone de sécurité et fichier de configuration : sous « Plus de réglages »
-  for (const l of [page.getByLabel(/Afficher la zone de sécurité/), page.getByRole('button', {name: 'Télécharger l\'affiche en cours'})]) await expect(l).toBeHidden();
+  // fichier d'affiche : dans Mes affiches ; zone de sécurité : sous « Plus de réglages »
+  await expect(page.getByRole('button', {name: 'Exporter l\'affiche ouverte'})).toBeVisible();
+  await expect(page.locator('#cfg-in')).toBeAttached();
+  await expect(page.getByLabel(/Afficher la zone de sécurité/)).toBeHidden();
   await more(page, 'object');
   await expect(page.getByLabel(/Afficher la zone de sécurité/)).toBeVisible();
-  await expect(page.getByRole('button', {name: 'Télécharger l\'affiche en cours'})).toBeVisible();
-  await expect(page.getByLabel('Ouvrir un fichier')).toBeAttached();
   await expect(page.getByRole('button', {name: /^Exporter l.affiche HD\s+·/})).toBeVisible();
   await expect(page.locator('#changes-list')).toBeAttached();   // relecture
   expect(pageErrors).toEqual([]);
@@ -134,15 +141,17 @@ test('« Tout réinitialiser » replie l\'ensemble des groupes du panneau, repli
 test('Mes affiches : remplacer une autre affiche demande confirmation', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true});
   await tab(page, 'object');
-  const save = async (n: string) => { await page.getByRole('textbox', {name: /^Nom de l.affiche à enregistrer/}).fill(n); await page.getByRole('button', {name: 'Enregistrer', exact: true}).click(); };
-  await save('Un'); await save('Deux');   // « Deux » est une copie, désormais en cours
+  const save = async (n: string, copy = false) => { await page.getByRole('textbox', {name: /^Nom de l.affiche à enregistrer/}).fill(n); await page.getByRole('button', {name: copy ? 'Créer la copie' : 'Enregistrer', exact: true}).click(); };
+  await save('Un');
+  await page.getByRole('button', {name: 'Enregistrer sous…'}).click(); await save('Deux', true);   // « Deux » est une copie, désormais en cours
   await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
-  await save('un');   // le nom d'une AUTRE affiche : rien n'est remplacé sans accord
+  await page.getByRole('button', {name: 'Enregistrer sous…'}).click();
+  await save('un', true);   // le nom d'une AUTRE affiche : rien n'est remplacé sans accord
   await expect(page.locator('#replace-ask')).toBeVisible();
   await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
   await page.getByRole('alertdialog').getByRole('button', {name: 'Annuler'}).click(); await expect(page.locator('#replace-ask')).toHaveCount(0);
   await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
-  await save('un'); await page.getByRole('button', {name: 'Remplacer', exact: true}).click();
+  await save('un', true); await page.getByRole('button', {name: 'Remplacer', exact: true}).click();
   await expect(page.locator('#replace-ask')).toHaveCount(0);
   await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);   // « Deux » a pris la place de « Un » : toujours deux affiches, et le nom saisi est repris
   expect(pageErrors).toEqual([]);
@@ -159,11 +168,12 @@ test('Mes affiches : enregistrer sous un autre nom fige la première affiche, la
   await page.waitForTimeout(2600);
   await tab(page, 'story'); await page.locator('input[data-k="texts.title"]').fill('Seconde'); await page.waitForTimeout(700);
   await tab(page, 'object'); await more(page, 'object');
-  await name.fill('Deuxième'); await page.getByRole('button', {name: 'Enregistrer', exact: true}).click();
+  await page.getByRole('button', {name: 'Enregistrer sous…'}).click();
+  await name.fill('Deuxième'); await page.getByRole('button', {name: 'Créer la copie'}).click();
   await expect(page.getByRole('list', {name: 'Affiches enregistrées'}).getByRole('listitem')).toHaveCount(2);
-  await page.getByRole('button', {name: 'Restaurer « Première »'}).click();
+  await page.getByRole('button', {name: 'Ouvrir « Première »'}).click();
   await expect.poll(title).toBe('Blois');
-  await page.getByRole('button', {name: 'Restaurer « Deuxième »'}).click();
+  await page.getByRole('button', {name: 'Ouvrir « Deuxième »'}).click();
   await expect.poll(title).toBe('Seconde');
   expect(pageErrors).toEqual([]);
 });

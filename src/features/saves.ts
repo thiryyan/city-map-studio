@@ -2,58 +2,59 @@
 import type {Ctx2D} from '../core/canvas.js';
 import {signal} from '@preact/signals-core';
 import {toast} from '../core/dom.js';
-import {includeImages, saveNameDraft} from '../core/ui-signals.js';
+import {saveNameDraft} from '../core/ui-signals.js';
 import {LAYOUTS} from '../content/config.js';
 import {applyConfig} from './share.js';
+import {refOf} from '../core/illustration-state.js';
 import {applyTexture, panelScroll} from '../view/preview.js';
 import {drawPoster, paintQrAfterPaper} from '../render/poster.js';
 import {drawToned} from '../render/compose.js';
 import {drawVectors} from '../map/engines.js';
-import {slug} from '../core/text.js';
 import {showTab} from '../core/port.js';
 import {thumbMap} from '../view/thumbnails.js';
-import {copyCurrentAs, currentIdOf, currentRecord, deletePoster, nameCurrent, openPoster, posterById, putPoster, replacePosterWithCurrent, SAVES_MAX, savedPosters, swapHistory, type PosterRecord} from '../storage/documents.js';
+import {copyCurrentAs, currentIdOf, currentRecord, duplicatePoster, emptyTrash, isDirty, nameCurrent, openPoster, posterById, renamePoster, replacePosterWithCurrent, SAVES_MAX, savedPosters, savedVersion, swapHistory, trashDaysLeft, trashedPosters, trashPoster, undoReplace, untrashPoster, type PosterRecord, type ReplaceUndo} from '../storage/documents.js';
 import {newId} from '../storage/migrate-db.js';
+import {uniqueName} from '../core/names.js';
 import {replaceState} from '../core/doc/store.js';
-import {emit} from '../core/events.js';
+import {parseDoc} from '../core/doc/poster-doc.js';
+import {emit, on} from '../core/events.js';
 import type {Rect} from '../core/geo/geo.js';
 import type {MapView} from '../render/poster-types.js';
-import {parseDoc, toDoc} from '../core/doc/poster-doc.js';
-import {on} from '../core/events.js';
-import {attachImages, FILE, gc, importImages} from '../storage/illustration-images.js';
+import {gc, store} from '../storage/illustration-images.js';
 import {osmData} from '../map/map-state.js';
 import {doc, ui} from '../core/doc/state.js';
 import {PosterDoc} from '../core/doc/schema.js';
-// ---------- Mes affiches : sauvegarde et restauration de la configuration ----------
+// ---------- Mes affiches : enregistrer, ouvrir, mettre à jour, corbeille ----------
 // Chaque affiche de Mes affiches est un enregistrement de la base (IndexedDB, avec une vignette et son propre historique,
-// src/storage/documents.ts) ; l'affiche en cours en est une aussi, désignée par cms:currentId. Restaurer une affiche la rend
-// courante : ses modifications s'enregistrent chez elle et Annuler suit son historique. Fichier de configuration d'une
-// affiche, fichier de sauvegarde de toutes les affiches : écrits en version 3 (documents PosterDoc v2), relus en versions 1 à 3 ;
-// tout ce qui est relu (navigateur ou fichier) est validé comme un lien partagé : champs connus seulement, parseDoc, tailles bornées.
-// Ne sont pas inclus : le moteur cartographique (choix de l'appareil) et les données importées (fichier OSM).
-// Fichiers avec illustrations intégrées : limites propres (FILE, src/storage/illustration-images.ts).
-const CFG_FORMAT='city-map-studio/configuration', BAK_FORMAT='city-map-studio/sauvegardes', CFG_VERSION=3;   // 3 : documents PosterDoc v2 ; 2 : PosterDoc v1 ; 1 : état nu, relus et convertis
-const CFG_MAX_BYTES=1024*1024, BAK_MAX_BYTES=16*1024*1024, THUMB_MAX=120*1024;
-const THUMB_RE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
-const clipText=(v: unknown,max: number)=>typeof v==='string' ? v.slice(0,max) : '';
+// src/storage/documents.ts) ; l'affiche en cours en est une aussi, désignée par cms:currentId. Ouvrir une affiche la rend
+// courante : ses modifications s'enregistrent chez elle (brouillon) et Annuler suit son historique. « Enregistrer » fige la
+// version de référence de l'affiche ouverte ; « Rétablir » y revient. Une affiche supprimée passe par la corbeille (30 jours).
+// Les fichiers d'affiche (export, import avec choix) sont dans src/features/saves-files.ts.
+export const THUMB_MAX=120*1024;
+export const THUMB_RE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+export const clipText=(v: unknown,max: number)=>typeof v==='string' ? v.slice(0,max) : '';
 /** Affiche enregistrée dans Mes affiches (document sans le moteur : il n'en contient plus) */
-export interface Save { id: string; name: string; savedAt: string; state: PosterDoc; thumb: string }
+export interface Save { id: string; name: string; savedAt: string; updatedAt: string; state: PosterDoc; thumb: string }
 /** Document à sauvegarder : copie du document en cours */
 function savedState(): PosterDoc { return JSON.parse(JSON.stringify(doc)); }
-const fromRecord=(r: PosterRecord): Save=>({id:r.id, name:r.name, savedAt:r.savedAt, state:r.doc, thumb:r.thumbnail||''});
-/** Une sauvegarde relue d'un fichier : chaque champ vérifié, le document lu par parseDoc ; null si inexploitable */
+const fromRecord=(r: PosterRecord): Save=>({id:r.id, name:r.name, savedAt:r.savedAt, updatedAt:r.updatedAt||r.savedAt, state:r.doc, thumb:r.thumbnail||''});
+/** Une affiche relue d'un fichier : chaque champ vérifié, le document lu par parseDoc ; null si inexploitable */
 function normSave(o: any): Save | null {
   if(!o || typeof o!=='object' || Array.isArray(o) || !o.state || typeof o.state!=='object') return null;
   let state: PosterDoc; try{ state=parseDoc(o.state); }catch(e){ return null; }   // PosterDoc v1 ou v2, ou état nu (avant #118)
-  const t=Date.parse(o.savedAt);
-  return {id:typeof o.id==='string' && /^[a-z0-9]{6,24}$/.test(o.id) ? o.id : newId(),
-    name:(clipText(o.name,80).trim()||'Sans titre'), savedAt:Number.isFinite(t) ? new Date(t).toISOString() : new Date().toISOString(), state,
+  const t=Date.parse(o.savedAt), u=Date.parse(o.updatedAt), saved=Number.isFinite(t) ? new Date(t).toISOString() : new Date().toISOString();
+  return {id:typeof o.id==='string' && /^[a-z0-9-]{6,40}$/.test(o.id) ? o.id : newId(),
+    name:(clipText(o.name,80).trim()||'Sans titre'), savedAt:saved, updatedAt:Number.isFinite(u) ? new Date(u).toISOString() : saved, state,
     thumb:typeof o.thumb==='string' && o.thumb.length<=THUMB_MAX && THUMB_RE.test(o.thumb) ? o.thumb : ''};
 }
 function loadSaves(): Save[]{
   return savedPosters().map(fromRecord).slice(0,SAVES_MAX);   // IndexedDB (src/storage/documents.ts)
 }
-const storeFail=()=>{ renderSaves(); toast('Enregistrement impossible : espace du navigateur plein ou indisponible, rien n’a été perdu ; téléchargez la sauvegarde complète',true); };
+/** Affiches de la corbeille, avec les jours restants */
+const trashSaves=()=>trashedPosters().map(r=>({...fromRecord(r), left:trashDaysLeft(r), deletedAt:r.deletedAt||''}));
+/** Tout ce qui garde une illustration : Mes affiches et la corbeille (ramasse-miettes des images) */
+const keptStates=()=>[...loadSaves(),...trashedPosters().map(fromRecord)];
+const storeFail=()=>{ renderSaves(); toast('Enregistrement impossible : espace du navigateur plein ou indisponible, rien n’a été perdu ; exportez vos affiches dans un fichier',true); };
 /** Vignette de l'affiche courante (JPEG, ~150 px) : carte réelle avec le moteur Fichier, schématique sinon */
 function saveThumb(){
   const land=doc.output.orientation==='landscape', cv=document.createElement('canvas'); cv.width=land?212:150; cv.height=land?150:212; const ctx=cv.getContext('2d')!;
@@ -78,84 +79,127 @@ async function saveCurrent(name: string, confirmed=false){
   }catch(e){ toast('Enregistrement impossible : '+(e as Error).message,true); return false; }
   renderSaves(); toast(same ? `« ${name} » mise à jour` : `« ${name} » enregistrée dans Mes affiches`); return true;
 }
+/** Enregistrer : met à jour l'affiche ouverte (sans ressaisir son nom) ; une affiche encore sans nom reçoit `name` (à défaut, le nom proposé) */
+const saveOpen=(name='')=>{ const cur=currentRecord(); return saveCurrent(cur?.name || name.trim() || defaultSaveName()); };
+/** Enregistrer sous : une copie de l'affiche ouverte, sous un autre nom (le nom d'une autre affiche demande confirmation) */
+async function saveAs(name: string){
+  name=(name||'').trim().slice(0,80); const cur=currentRecord();
+  if(!name){ toast('Donnez un nom à la copie',true); return false; }
+  if(cur?.name && cur.name.toLowerCase()===name.toLowerCase()){ toast('Donnez un autre nom : celui-ci est déjà celui de l\'affiche ouverte',true); return false; }
+  return saveCurrent(name);
+}
+/** Abandonne les modifications : l'affiche ouverte retrouve sa dernière version enregistrée (étape annulable : « Annuler » rend les modifications) */
+function revertOpen(){
+  const v=savedVersion(); if(!v){ toast('Aucune version enregistrée où revenir',true); return; }
+  try{ applyConfig(v,'Modifications abandonnées · « Annuler » pour les retrouver'); }catch(e){ toast('Rétablissement impossible : '+(e as Error).message,true); }
+  refreshOpen();
+}
 /** Reprend une affiche de Mes affiches : elle devient l'affiche courante, avec son propre historique ; l'affiche quittée est
  *  rangée avec le sien (nom proposé si elle n'en avait pas) */
 async function restoreSave(id: string){
-  const e=posterById(id); if(!e) return;
+  const e=posterById(id); if(!e || e.deletedAt) return;
   if(id===currentIdOf()){ toast(`« ${e.name} » est déjà l'affiche en cours`); return; }
   try{
     const opened=await openPoster(id,defaultSaveName()); if(!opened) return;
     replaceState(opened.doc); const withHist=swapHistory(opened.history);
     emit('history:applied',{viewChanged:true}); emit('history:changed'); renderSaves();
     toast(`« ${e.name} » ouverte`+(withHist ? ' · son historique est repris' : ''));
-  }catch(err){ toast('Restauration impossible : '+(err as Error).message,true); }
+  }catch(err){ toast('Ouverture impossible : '+(err as Error).message,true); }
 }
-/** Retire une affiche de Mes affiches ; l'affiche en cours reste ouverte, sans nom */
+/** Renomme une affiche ; refuse le nom d'une autre affiche */
+async function renameSave(id: string,name: string){
+  name=(name||'').trim().slice(0,80); const e=posterById(id); if(!e) return false;
+  if(!name){ toast('Le nom ne peut pas être vide',true); return false; }
+  if(loadSaves().some(x=>x.id!==id && x.name.toLowerCase()===name.toLowerCase())){ toast('Une autre affiche porte déjà ce nom',true); return false; }
+  try{ await renamePoster(id,name); }catch(err){ toast((err as Error).message,true); return false; }
+  renderSaves(); toast(`Affiche renommée « ${name} »`); return true;
+}
+/** Copie une affiche de Mes affiches (« X (copie) ») ; l'affiche en cours ne change pas */
+async function duplicateSave(id: string){
+  const e=posterById(id); if(!e) return;
+  if(loadSaves().length>=SAVES_MAX){ toast(`${SAVES_MAX} affiches au plus : supprimez-en une d'abord`,true); return; }
+  const name=uniqueName(e.name.slice(0,72)+' (copie)',loadSaves().map(x=>x.name));
+  try{ await duplicatePoster(id,name,id===currentIdOf() ? saveThumb() : ''); }catch(err){ storeFail(); return; }
+  renderSaves(); toast(`« ${name} » créée`);
+}
+/** Remplace l'affiche `id` par l'affiche en cours (version enregistrée comprise) ; « Annuler » pendant 10 s remet tout comme avant */
+async function replaceWithCurrent(id: string){
+  const e=posterById(id); if(!e || e.deletedAt || id===currentIdOf()) return;
+  let undo: ReplaceUndo | null=null;
+  try{ undo=await replacePosterWithCurrent(id,saveThumb()); }catch(err){ toast('Remplacement impossible : '+(err as Error).message,true); return; }
+  renderSaves(); if(!undo) return;
+  const u=undo;
+  toast(`« ${e.name} » remplacée par l'affiche en cours`,false,{label:'Annuler',fn:()=>{ void undoReplace(u).then(r=>{
+    if(r){ replaceState(r.doc); swapHistory(r.history); emit('history:applied',{viewChanged:true}); emit('history:changed'); }
+    renderSaves(); toast('Remplacement annulé'); }).catch(err=>toast('Annulation impossible : '+(err as Error).message,true)); }},10000);
+}
+/** Met une affiche à la corbeille (30 jours) ; l'affiche en cours reste ouverte, sans nom */
 async function deleteSave(id: string){
   const e=posterById(id); if(!e) return;
-  try{ id===currentIdOf() ? await putPoster({...e,name:''}) : await deletePoster(id); }catch(err){ toast((err as Error).message,true); return; }
-  renderSaves(); toast(`« ${e.name} » supprimée`); gc(loadSaves).catch(()=>{}); }
+  let tid=''; try{ tid=await trashPoster(id); }catch(err){ toast((err as Error).message,true); return; }
+  selection.value=new Set([...selection.value].filter(x=>x!==id));
+  renderSaves();
+  toast(`« ${e.name} » mise à la corbeille`,false,tid ? {label:'Annuler',fn:()=>{ void restoreFromTrash(tid,true); }} : undefined,6000);
+}
+/** Sort une affiche de la corbeille (sous un nom libre) */
+async function restoreFromTrash(id: string,quiet=false){
+  const e=posterById(id); if(!e || !e.deletedAt) return;
+  if(loadSaves().length>=SAVES_MAX){ toast(`${SAVES_MAX} affiches au plus : supprimez-en une d'abord`,true); return; }
+  const name=uniqueName(e.name,loadSaves().map(x=>x.name));
+  try{ await untrashPoster(id,name); }catch(err){ toast((err as Error).message,true); return; }
+  renderSaves(); toast(quiet ? `« ${name} » rétablie` : `« ${name} » remise dans Mes affiches`);
+}
+/** Supprime pour de bon une affiche de la corbeille, ou toute la corbeille, puis les images que plus rien n'utilise */
+async function purgeTrash(id?: string){
+  try{ await emptyTrash(id); }catch(err){ toast((err as Error).message,true); return; }
+  renderSaves(); toast(id ? 'Affiche supprimée définitivement' : 'Corbeille vidée'); gc(keptStates).catch(()=>{});
+}
 /** Téléchargement d'un fichier JSON (aucun envoi : lien local vers un Blob) */
 function downloadJson(obj: unknown,file: string){
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:'application/json'})); a.download=file;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
-const configOf=(name: string,state: Save['state'],savedAt?: string)=>({format:CFG_FORMAT, version:CFG_VERSION, app:'City Map Studio', name, savedAt:savedAt||new Date().toISOString(), state:toDoc(state)});
-async function downloadConfig(entry: Save | null){
-  const c = entry ? configOf(entry.name,entry.state,entry.savedAt) : configOf(defaultSaveName(),savedState());
-  const {o,note}=await attachImages(c,[c.state],includeImages.value);
-  downloadJson(o,`affiche-${slug(c.name)}.json`); toast('Configuration téléchargée'+note);
-}
-async function downloadBackup(){
-  const saves=loadSaves(); if(!saves.length){ toast('Aucune affiche enregistrée à sauvegarder',true); return; }
-  const {o,note}=await attachImages({format:BAK_FORMAT, version:CFG_VERSION, app:'City Map Studio', savedAt:new Date().toISOString(), saves:saves.map(e=>({...e,state:toDoc(e.state)}))},saves.map(e=>e.state),includeImages.value);
-  downloadJson(o, `mes-affiches-${new Date().toISOString().slice(0,10)}.json`);
-  toast(`${saves.length} affiche${saves.length>1?'s':''} sauvegardée${saves.length>1?'s':''} dans un fichier`+note);
-}
-/** Ouvre un fichier : configuration d'une affiche (appliquée), sauvegarde complète (fusionnée dans Mes affiches),
- *  ou état brut (ancien format). Tout le reste est refusé sans rien modifier. */
-async function importConfigFile(file: File){
-  try{
-    const F=FILE;
-    if(file.size>F.bakMax) throw new Error('fichier trop volumineux');
-    let o: any; try{ o=JSON.parse(await file.text()); }catch(e){ throw new Error('ce n\'est pas un fichier JSON'); }
-    if(!o || typeof o!=='object' || Array.isArray(o)) throw new Error('contenu invalide');
-    if(o.format==='city-map-studio/style'){ await (await import('./recipes.js')).importRecipeFile(file,o); return; }   // recette de style (#167) : chargée à la demande
-    // Sans illustration, les limites habituelles ; avec, des limites propres (images vérifiées une à une)
-    const hasImg=!!o.images && typeof o.images==='object' && !Array.isArray(o.images);
-    if(file.size>(o.format===BAK_FORMAT ? (hasImg?F.bakMax:BAK_MAX_BYTES) : (hasImg?F.cfgMax:CFG_MAX_BYTES))) throw new Error('fichier trop volumineux');
-    const newer=typeof o.version==='number' && o.version>F.version ? ' (créé par une version plus récente : réglages inconnus ignorés)' : '';
-    let imgMsg='';
-    if(hasImg){ const r=await importImages(o.images); imgMsg=(r.added?` · ${r.added} illustration${r.added>1?'s':''} ajoutée${r.added>1?'s':''}`:'')+(r.bad?` · ${r.bad} illustration${r.bad>1?'s':''} illisible${r.bad>1?'s':''} ignorée${r.bad>1?'s':''}`:''); }
-    if(o.format===BAK_FORMAT){
-      if(!Array.isArray(o.saves)) throw new Error('sauvegarde sans affiches');
-      const list=loadSaves(), seen=new Set(list.map(x=>x.id+'|'+x.savedAt)); let added=0, full=false;
-      for(const raw of o.saves.slice(0,1000)){ const e=normSave(raw); if(!e || seen.has(e.id+'|'+e.savedAt)) continue;
-        if(list.length+added>=SAVES_MAX){ full=true; break; }
-        if(posterById(e.id)) e.id=newId();
-        try{ await putPoster({id:e.id, name:e.name, savedAt:e.savedAt, updatedAt:e.savedAt, ...(e.thumb?{thumbnail:e.thumb}:{}), doc:e.state}); }catch(err){ storeFail(); break; }
-        seen.add(e.id+'|'+e.savedAt); added++; }
-      renderSaves();
-      toast(`${added} affiche${added>1?'s':''} ajoutée${added>1?'s':''} à Mes affiches`+(full?` · limite de ${SAVES_MAX} atteinte`:'')+imgMsg+newer);
-      return;
-    }
-    const state = o.format===CFG_FORMAT ? o.state : (o.texts && o.layout ? o : null);   // état brut : ancien format
-    if(!state || typeof state!=='object' || Array.isArray(state)) throw new Error('fichier non reconnu (ni configuration, ni sauvegarde City Map Studio)');
-    applyConfig(state,`Configuration « ${clipText(o.name,80).trim()||file.name} » ouverte · « Annuler » pour revenir`+imgMsg+newer);
-  }catch(e){ toast('Ouverture impossible : '+(e as Error).message,true); }
-}
 const LAYOUT_NAME=(k: string)=>(LAYOUTS.find(l=>l[0]===k)||[,''])[1];
-/** Mes affiches enregistrées : signal lu par la liste de l'étape L'objet (src/ui/object-panels.tsx) */
+// ---------- État lu par l'interface (src/ui/saves-panel.tsx) ----------
+/** Mes affiches enregistrées */
 export const savesState=signal<Save[]>([]);
+/** Corbeille : affiches, jours restants, taille approchée (octets) */
+export const trashState=signal<{list: (Save & {left: number; deletedAt: string})[]; bytes: number}>({list:[],bytes:0});
+/** Affiche ouverte : son nom (vide tant qu'elle n'est pas enregistrée), modifications non enregistrées, version de référence */
+export const openState=signal({id:'',name:'',dirty:false,canRevert:false});
+/** Espace du navigateur : utilisé et disponible (octets), null si le navigateur ne le dit pas */
+export const storageInfo=signal<{used: number; quota: number} | null>(null);
 /** Nom déjà pris par une autre affiche : le remplacement attend une confirmation (composant Saves) */
 export const replaceAsk=signal<string|null>(null);
-function renderSaves(){ savesState.value=loadSaves(); }
+/** Affiches choisies pour un export partiel */
+export const selection=signal<Set<string>>(new Set());
+/** Au-delà de cette taille, la corbeille avertit (octets) */
+export const TRASH_WARN_BYTES=25*1024*1024;
+function refreshOpen(){
+  const r=currentRecord(), next={id:currentIdOf(), name:r?.name||'', dirty:isDirty(), canRevert:!!savedVersion()}, p=openState.peek();
+  if(p.id!==next.id || p.name!==next.name || p.dirty!==next.dirty || p.canRevert!==next.canRevert) openState.value=next;
+}
+/** Taille approchée de la corbeille : documents, vignettes et illustrations de ses affiches */
+async function trashBytes(list: PosterRecord[]){
+  let n=0; const refs=new Set<string>();
+  for(const r of list){ n+=JSON.stringify(r.doc).length+(r.thumbnail?.length||0); const ref=refOf(r.doc as any); if(ref) refs.add(ref); }
+  for(const ref of refs){ const rec=await store.get(ref); n+=rec?.size ?? rec?.blob?.size ?? 0; }
+  return n;
+}
+function renderSaves(){
+  savesState.value=loadSaves(); refreshOpen();
+  const t=trashedPosters(), list=trashSaves();
+  trashState.value={list,bytes:trashState.peek().bytes};
+  void trashBytes(t).then(bytes=>{ trashState.value={list:trashSaves(),bytes}; });
+  try{ navigator.storage?.estimate?.().then(e=>{ if(e.usage!=null && e.quota) storageInfo.value={used:e.usage,quota:e.quota}; }).catch(()=>{}); }catch(e){ /* sans estimation */ }
+}
 /** Mes affiches : section Sauvegarde de l'onglet Export (nom proposé, liste à jour, champ du nom sélectionné) */
-function openSaves(){ saveNameDraft.value=defaultSaveName(); renderSaves(); showTab('object'); setTimeout(()=>{ panelScroll.to(document.getElementById('saves-title')); document.getElementById('save-name')?.focus({preventScroll:true}); },50); }
+function openSaves(){ saveNameDraft.value=defaultSaveName(); renderSaves(); showTab('object'); const f=document.getElementById('fold-saves') as HTMLDetailsElement|null; if(f && !f.open) f.open=true; setTimeout(()=>{ panelScroll.to(document.getElementById('saves-title')); document.getElementById('save-name')?.focus({preventScroll:true}); },50); }
 function initSaves(){
   renderSaves();
   on('tab:export',()=>{ if(!saveNameDraft.value.trim()) saveNameDraft.value=defaultSaveName(); renderSaves(); });
-  addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase()==='s'){ e.preventDefault(); void saveCurrent(defaultSaveName()).then(ok=>{ if(!ok && replaceAsk.value) openSaves(); }); } });
+  for(const ev of ['state:saved','history:applied','state:commit'] as const) on(ev,refreshOpen);
+  addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase()==='s'){ e.preventDefault(); void saveOpen(defaultSaveName()).then(ok=>{ if(!ok && replaceAsk.value) openSaves(); }); } });
 }
 
-export {BAK_MAX_BYTES, CFG_MAX_BYTES, configOf, defaultSaveName, deleteSave, downloadBackup, downloadConfig, downloadJson, importConfigFile, initSaves, LAYOUT_NAME, loadSaves, normSave, openSaves, renderSaves, restoreSave, saveCurrent, savedState, SAVES_MAX, saveThumb, THUMB_RE};
+export {defaultSaveName, deleteSave, downloadJson, duplicateSave, initSaves, keptStates, LAYOUT_NAME, loadSaves, normSave, openSaves, purgeTrash, renameSave, renderSaves, replaceWithCurrent, restoreFromTrash, restoreSave, revertOpen, saveAs, saveCurrent, saveOpen, savedState, SAVES_MAX, saveThumb, storeFail};
