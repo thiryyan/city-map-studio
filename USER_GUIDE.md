@@ -1261,6 +1261,8 @@ L'affiche **ouverte** est celle que vous modifiez ; la ligne « Affiche ouverte 
   Le nom d'une **autre** affiche demande une confirmation avant de la remplacer.
 * **Abandonner les modifications** revient à la dernière version enregistrée. C'est une étape de l'historique : « Annuler » rend
   les modifications.
+* **Chaque affiche de la liste** porte son état : **✓ à jour**, ou **● modifiée** quand elle garde des modifications non enregistrées
+  (par exemple une affiche quittée sans l'avoir enregistrée). L'affiche ouverte est repérée par « Ouverte ».
 * **Ouvrir** reprend une affiche de la liste : elle devient l'affiche ouverte, et « Annuler » revient sur ses propres
   modifications (chaque affiche garde son historique, 50 étapes au plus). L'affiche quittée est gardée.
 * **⋯** ouvre les autres actions d'une affiche :

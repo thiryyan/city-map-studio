@@ -195,3 +195,23 @@ test('Corbeille : une affiche supprimée depuis plus de 30 jours disparaît au d
   await expect(items(page)).toHaveCount(1);   // la corbeille ne compte pas dans la liste
   expect(pageErrors).toEqual([]);
 });
+
+test('Chaque affiche de la liste indique si elle est à jour ou modifiée, pas seulement l\'affiche ouverte', async ({page, pageErrors}) => {
+  await start(page);
+  await saveFirst(page, 'Alpha'); await saveAs(page, 'Beta');
+  const tags = (n: string) => page.locator('#saves-list li', {has: page.locator('b', {hasText: new RegExp(`^${n}$`)})});
+  await expect(tags('Alpha')).toContainText('à jour'); await expect(tags('Beta')).toContainText('à jour');
+  await setTitle(page, 'Modifiée');
+  await expect(tags('Beta')).toContainText('modifiée');
+  await expect(tags('Alpha')).toContainText('à jour');
+  // On quitte Beta sans l'enregistrer : son brouillon reste, et l'indicateur le dit depuis la liste
+  await page.getByRole('button', {name: 'Ouvrir « Alpha »'}).click();
+  await expect(tags('Alpha')).toContainText('Ouverte'); await expect(tags('Alpha')).toContainText('à jour');
+  await expect(tags('Beta')).toContainText('modifiée'); await expect(tags('Beta')).not.toContainText('Ouverte');
+  // Beta rouverte : elle retrouve son brouillon, qu'on enregistre : à jour partout
+  await page.getByRole('button', {name: 'Ouvrir « Beta »'}).click();
+  await expect.poll(() => title(page)).toBe('Modifiée');
+  await page.getByRole('button', {name: 'Enregistrer', exact: true}).click();
+  await expect(tags('Beta')).toContainText('à jour'); await expect(tags('Alpha')).toContainText('à jour');
+  expect(pageErrors).toEqual([]);
+});

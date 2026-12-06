@@ -34,10 +34,10 @@ export const THUMB_MAX=120*1024;
 export const THUMB_RE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
 export const clipText=(v: unknown,max: number)=>typeof v==='string' ? v.slice(0,max) : '';
 /** Affiche enregistrée dans Mes affiches (document sans le moteur : il n'en contient plus) */
-export interface Save { id: string; name: string; savedAt: string; updatedAt: string; state: PosterDoc; thumb: string }
+export interface Save { id: string; name: string; savedAt: string; updatedAt: string; state: PosterDoc; thumb: string; /** Modifications gardées en brouillon, pas encore enregistrées (comparée à la version enregistrée de l'affiche) */ dirty?: boolean }
 /** Document à sauvegarder : copie du document en cours */
 function savedState(): PosterDoc { return JSON.parse(JSON.stringify(doc)); }
-const fromRecord=(r: PosterRecord): Save=>({id:r.id, name:r.name, savedAt:r.savedAt, updatedAt:r.updatedAt||r.savedAt, state:r.doc, thumb:r.thumbnail||''});
+const fromRecord=(r: PosterRecord): Save=>({id:r.id, name:r.name, savedAt:r.savedAt, updatedAt:r.updatedAt||r.savedAt, state:r.doc, thumb:r.thumbnail||'', dirty:!!r.savedDoc && JSON.stringify(r.doc)!==JSON.stringify(r.savedDoc)});
 /** Une affiche relue d'un fichier : chaque champ vérifié, le document lu par parseDoc ; null si inexploitable */
 function normSave(o: any): Save | null {
   if(!o || typeof o!=='object' || Array.isArray(o) || !o.state || typeof o.state!=='object') return null;

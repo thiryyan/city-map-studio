@@ -19,7 +19,8 @@ const STATUS: Record<Status, string> = {new: 'Nouvelle', same: 'Déjà dans Mes 
 const CHOICE: Record<Choice, string> = {add: 'Ajouter', replace: 'Remplacer l\'existante', both: 'Garder les deux', skip: 'Ignorer', draft: 'Ouvrir sans enregistrer'};
 
 /** Une affiche de la liste : ouvrir, et les autres actions sous « ⋯ » (renommer, dupliquer, remplacer par l'affiche en cours, télécharger, supprimer) */
-function SaveItem({e, isOpen, dirty, picking, picked}: {e: Save; isOpen: boolean; dirty: boolean; picking: boolean; picked: boolean}) {
+function SaveItem({e, isOpen, liveDirty, picking, picked}: {e: Save; isOpen: boolean; liveDirty: boolean; picking: boolean; picked: boolean}) {
+  const dirty = isOpen ? liveDirty : !!e.dirty;   // l'affiche ouverte se compare à l'écran ; les autres, à leur brouillon gardé
   const [panel, setPanel] = useState<'' | 'menu' | 'rename' | 'replace'>(''), [name, setName] = useState(e.name), [now, setNow] = useState('');
   const nameRef = useRef<HTMLInputElement>(null);
   useEffect(() => { if (panel === 'rename') nameRef.current?.select(); }, [panel]);
@@ -28,7 +29,7 @@ function SaveItem({e, isOpen, dirty, picking, picked}: {e: Save; isOpen: boolean
     <div class="meta">
       <b>{e.name}</b>
       <small>{`${fmt.format(new Date(e.updatedAt))} · ${kindOf(e)}`}</small>
-      {isOpen && <small class="tags"><span class="tag">Ouverte</span>{dirty && <span class="tag dirty">● modifiée</span>}</small>}
+      <small class="tags">{isOpen && <span class="tag">Ouverte</span>}{dirty ? <span class="tag dirty">● modifiée</span> : <span class="tag">✓ à jour</span>}</small>
       {picking && <label class="pick"><input type="checkbox" checked={picked} aria-label={`Choisir « ${e.name} » pour l'export`}
         onChange={ev => { const s = new Set(selection.value); (ev.currentTarget as HTMLInputElement).checked ? s.add(e.id) : s.delete(e.id); selection.value = s; }} />Choisir</label>}
     </div>
@@ -126,7 +127,7 @@ export function Saves() {
       <input type="search" id="saves-search" class="grow" aria-label="Rechercher une affiche" placeholder="Rechercher" value={q} onInput={e => setQ((e.currentTarget as HTMLInputElement).value)} />
       <select id="saves-sort" aria-label="Trier les affiches" value={sort} onChange={e => setSort((e.currentTarget as HTMLSelectElement).value as 'recent' | 'name' | 'old')}>
         <option value="recent">Récentes d'abord</option><option value="name">Nom (A → Z)</option><option value="old">Anciennes d'abord</option></select></div>}
-    <ul class="saves" id="saves-list" aria-label="Affiches enregistrées">{shown.map(e => <SaveItem key={e.id} e={e} isOpen={e.id === open.id} dirty={open.dirty} picking={picking} picked={sel.has(e.id)} />)}</ul>
+    <ul class="saves" id="saves-list" aria-label="Affiches enregistrées">{shown.map(e => <SaveItem key={e.id} e={e} isOpen={e.id === open.id} liveDirty={open.dirty} picking={picking} picked={sel.has(e.id)} />)}</ul>
     <p class="hint" id="saves-none" hidden={!(list.length && !shown.length)}>Aucune affiche ne correspond à « {q} ».</p>
     <p class="hint" id="saves-empty" hidden={list.length > 0}>Aucune affiche enregistrée pour l'instant. Astuce : Ctrl + S (⌘ + S) enregistre l'affiche en cours.</p>
     <Trash />
