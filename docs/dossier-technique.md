@@ -30,7 +30,7 @@
 | Code QR et onde sonore | Lien `https:` ou court message, sur l'affiche, déplaçable ; onde d'un extrait MP3 (1 à 30 s, décodé sur l'appareil), déplaçable | `src/core/qr-model.ts`, `src/render/poster-qr.ts`, `src/core/wave.ts`, `src/render/poster-wave.ts` |
 | Tracé manuel et recettes | Itinéraire dessiné à la main (Droit ou Lissé) ; **Mes recettes** (30 au plus : allure enregistrée, lien `#s=`, fichier `.cms-style.json`) | `src/features/route.ts`, `src/ui/route-draw.ts`, `src/features/recipes.ts`, `src/core/doc/recipe.ts` |
 | Objet | Formats A4, A3, 50 × 70 cm, 10 × 15 cm ; PNG ou PDF ; aperçu au mur, **Lumière** sur l'affiche, vidéo MP4 en boucle, lien **Présentoir** ; zone de sécurité | `src/features/export.ts`, `src/render/encode.ts`, `src/view/light-*.ts`, `src/features/video-loop.ts`, `src/features/gift.ts` |
-| Conservation | Mes affiches (IndexedDB), historique par affiche, **Séries** (jusqu'à 12 affiches au même style), fichier de configuration, lien partagé | `src/storage/`, `src/features/saves.ts`, `share.ts`, `series-*.ts` |
+| Conservation | Mes affiches (IndexedDB), historique par affiche, **Séries** (jusqu'à 12 affiches au même style), fichier d'affiche, corbeille, lien partagé | `src/storage/`, `src/features/saves.ts`, `saves-files.ts`, `share.ts`, `series-*.ts` |
 | Hors ligne | Application installable, cache du service worker, mises à jour proposées | `sw.js`, `src/services/pwa.ts` |
 | Préférences | Moteur cartographique et accord préalable, apparence de l'interface (4 thèmes : Sombre, Clair, Papier, Minuit), taille du texte de l'interface | `src/ui/preferences.tsx`, `src/ui/panel-coords.ts` |
 | Diagnostic | « À propos et dépannage » : version, diagnostic réseau, mesures de performance, scénario d'essais | `src/ui/about.tsx`, `src/features/perf-scenario.ts` |
@@ -188,7 +188,7 @@ Base IndexedDB **`city-map-studio`**, `DB_VERSION = 5` (`src/storage/db.ts`). To
 
 | Magasin | Clé | Valeur | Bornes |
 | :--- | :--- | :--- | :--- |
-| `documents` | identifiant d'affiche (`crypto.randomUUID()`) | `{id, name, savedAt, updatedAt, thumbnail?, doc}` | 40 affiches nommées |
+| `documents` | identifiant d'affiche (`crypto.randomUUID()`) | `{id, name, savedAt, updatedAt, deletedAt?, thumbnail?, doc, savedDoc?}` : `savedDoc` = version enregistrée de référence (Enregistrer, Abandonner les modifications), `deletedAt` = affiche à la corbeille | 100 affiches nommées ; corbeille 30 jours, hors limite (`purgeExpired` au démarrage) |
 | `history` | identifiant d'affiche ou `series:<id>` | `{id, cur, past, future}` (copies JSON) | 50 étapes, 2 Mo par affiche |
 | `images` | empreinte SHA-256 de l'image | image ré-encodée en WebP 95 % | images orphelines nettoyées |
 | `series` | identifiant de Série | `Series` | 20 Séries |
@@ -201,7 +201,7 @@ Base IndexedDB **`city-map-studio`**, `DB_VERSION = 5` (`src/storage/db.ts`). To
 | Canal | Format | Bornes et contrôles |
 | :--- | :--- | :--- |
 | Lien partagé | `#a=` + état compressé (`deflate-raw`, base64url ; préfixe `z`, ou `j` sans compression) ; sans moteur ni image | 64 Ko dans l'adresse, 512 Ko décompressé ; itinéraire simplifié à 400 points (Douglas-Peucker) puis omis si cela ne suffit pas (#167) ; `parseDoc`, étape d'historique annulable |
-| Fichier de configuration | `{format: "city-map-studio/configuration", version, app, name, savedAt, state, images?}` | 1 Mo (16 Mo pour une sauvegarde complète) ; avec images 60 Mo et 400 Mo, 50 images de 40 Mo au plus, ré-encodées ; empreinte de 64 caractères hexadécimaux ; jamais d'écrasement d'une image existante ; noms tronqués à 80 caractères |
+| Fichier d'affiche | `{format: "city-map-studio/configuration", version: 4, app, id, name, savedAt, updatedAt, thumb?, state, images?}` ; plusieurs affiches : `{format: "city-map-studio/sauvegardes", version: 4, saves: [{id, name, savedAt, updatedAt, thumb?, state}], images?}` ; relu en versions 1 à 4 (sans identifiant : reconnu par le nom). Import : `classify` compare chaque affiche à Mes affiches (même identifiant : identique, plus récente, plus ancienne, différente ; même nom ; nouvelle) et un choix par affiche (Ajouter, Remplacer, Garder les deux, Ignorer, Ouvrir sans enregistrer) est appliqué par `applyPlan` ; un fichier d'une affiche nouvelle s'applique directement (étape annulable) | 1 Mo (16 Mo pour plusieurs affiches) ; avec images 60 Mo et 400 Mo, 50 images de 40 Mo au plus, ré-encodées ; empreinte de 64 caractères hexadécimaux ; jamais d'écrasement d'une image existante ; noms tronqués à 80 caractères |
 
 ---
 

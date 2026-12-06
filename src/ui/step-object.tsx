@@ -13,7 +13,8 @@ import {Fold, MoreSettings} from './components/section.js';
 import {Segmented} from './components/segmented.js';
 import {SeriesSection} from './series-panel.js';
 import {VideoSection} from './video-panel.js';
-import {ExportButton, ExportResultView, FilesAndShare, Review, Saves} from './object-panels.js';
+import {ExportButton, ExportResultView, FilesAndShare, Review} from './object-panels.js';
+import {Saves} from './saves-panel.js';
 
 class Once extends Component<{children?: ComponentChildren}> { shouldComponentUpdate() { return false; } render() { return this.props.children; } }
 const hosted = (jsx: ComponentChildren) => () => <Once>{jsx}</Once>;
@@ -68,7 +69,7 @@ export function StepObject() {
     <VideoSection />
     <Saves />
     <SeriesSection />
-    <MoreSettings step="object" detail="zone de sécurité, fichiers, partage par lien"><FilesAndShare /></MoreSettings>
+    <MoreSettings step="object" detail="zone de sécurité, partage par lien"><FilesAndShare /></MoreSettings>
   </>;
 }
 

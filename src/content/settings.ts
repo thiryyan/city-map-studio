@@ -202,10 +202,10 @@ const BASE: Setting[] = [
   a('object.share', 'object.share', '#btn-share', 'Copier le lien de l’affiche', ['partager', 'envoyer', 'url']),
   a('object.gift', 'object.share', '#btn-gift', 'Copier le lien Présentoir', ['offrir', 'cadeau', 'partager', 'lumière']),
   t('object.safe', 'object.export', 'ui.safeZone', 'Afficher la zone de sécurité', ['marges', 'imprimante', 'bord']),
-  a('object.cfg', 'object.files', '#btn-cfg-export', 'Télécharger l’affiche en cours (fichier)', ['sauvegarder', 'configuration']),
-  n('object.open', 'object.files', '#cfg-in', 'Ouvrir un fichier d’affiche', ['importer', 'charger']),
-  a('object.backup', 'object.files', '#btn-saves-backup', 'Sauvegarder toutes mes affiches', ['copie', 'archive']),
-  n('object.saves', 'object.files', '#save-name', 'Enregistrer dans Mes affiches', ['sauver', 'nom']),
+  a('object.cfg', 'object.files', '#btn-cfg-export', 'Exporter l’affiche ouverte (fichier d’affiche)', ['sauvegarder', 'configuration', 'télécharger']),
+  n('object.open', 'object.files', '#cfg-in', 'Importer un fichier d’affiche', ['importer', 'charger', 'ouvrir', 'mettre à jour']),
+  a('object.backup', 'object.files', '#btn-saves-backup', 'Tout exporter (fichier de toutes mes affiches)', ['copie', 'archive', 'sauvegarder']),
+  n('object.saves', 'object.files', '#open-state', 'Enregistrer dans Mes affiches', ['sauver', 'nom', 'enregistrer sous', 'corbeille']),
 ];
 // Effets, ornements, calques et couleurs (#182) : désormais sous « Plus de réglages », mais posés par les gabarits et ambiances : un écart ne l'ouvre pas d'office
 for (const s of BASE) if (['look.effects', 'look.focus', 'look.ornaments', 'look.layers', 'look.colors'].includes(s.section)) s.watch = false;
