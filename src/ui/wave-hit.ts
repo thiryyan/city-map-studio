@@ -8,7 +8,7 @@ import {qrSnapSlot} from '../core/qr-model.js';
 import {waveInfo} from '../render/wave-hook.js';
 import {scheduleOver} from '../view/preview.js';
 import {saveState} from '../storage/documents.js';
-import {clearGuides, snapDrag} from './snap-guides.js';
+import {clearGuides, magnetOn, snapDrag} from './snap-guides.js';
 
 type Pt = {x: number; y: number};
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -43,7 +43,7 @@ export function initWaveHit(): void {
     if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 3) drag.moved = true;
     if (!drag.moved) return;
     const P = ui.posterCss, p = {x: drag.c.x + (e.clientX - drag.x) / P.w, y: drag.c.y + (e.clientY - drag.y) / P.h}, q = waveInfo.v; if (!q) return;
-    const c = {x: clamp(p.x, q.lo.x, q.hi.x), y: clamp(p.y, q.lo.y, q.hi.y)}, s = e.altKey || !q.slots.length ? undefined : qrSnapSlot(q.slots, c);
+    const c = {x: clamp(p.x, q.lo.x, q.hi.x), y: clamp(p.y, q.lo.y, q.hi.y)}, s = e.altKey || !magnetOn() || !q.slots.length ? undefined : qrSnapSlot(q.slots, c);
     if (!s) {
       const g = snapDrag({x1: c.x - q.w / 2, y1: c.y - q.h / 2, x2: c.x + q.w / 2, y2: c.y + q.h / 2}, {skip: j => j.kind === 'wave', altKey: e.altKey});
       c.x = clamp(c.x + g.dx, q.lo.x, q.hi.x); c.y = clamp(c.y + g.dy, q.lo.y, q.hi.y);
