@@ -32,7 +32,7 @@ export type Leaf = {t: 'pick'; options: readonly (string | number)[]} | {t: 'boo
 export const TEXT_MAX = 200;
 
 export const EFFECT_NAMES: Record<string, string> = {hatch: 'eau hachurée', outline: 'bâtiments en contour', pencil: 'trait crayon', glow: 'lueur', waterlines: "lignes d'eau",
-  dots: 'bâtiments pointillés', parkHatch: 'parcs hachurés', riso: 'surimpression riso', halo: 'halo du souvenir', quarter: 'quartier en relief', foil: 'dorure', waterOutline: 'eau en contour', parkOutline: 'parcs en contour', shadows: 'ombres portées des bâtiments', halftone: 'trame en demi-teinte', watercolor: 'aquarelle', night: 'ville la nuit'};
+  dots: 'bâtiments pointillés', parkHatch: 'parcs hachurés', riso: 'surimpression riso', halo: 'halo du souvenir', quarter: 'quartier en relief', foil: 'dorure', waterOutline: 'eau en contour', parkOutline: 'parcs en contour', shadows: 'ombres portées des bâtiments', halftone: 'trame en demi-teinte', watercolor: 'aquarelle', night: 'ville la nuit', gradient: 'couleur en dégradé du repère vers le gris'};
 export const ORNAMENT_NAMES: Record<string, string> = {scale: 'échelle graphique', compass: 'rose des vents', grid: 'graduations', neatline: 'bordure graduée', cartouche: 'cartouche ancien', legend: 'légende des calques'};
 export const LAYER_NAMES: Record<string, string> = {parks: 'parcs', buildings: 'bâtiments', rail: 'voies ferrées', transit: 'métro et tramway', nature: 'nature (zones humides, terres agricoles)', ferry: 'lignes de ferry'};
 export const TONE_NAMES: Record<string, string> = {water: "de l'eau", parks: 'des parcs', buildings: 'des bâtiments', rail: 'des voies ferrées', transit: 'du métro et du tramway', nature: 'de la nature', ferry: 'des ferries'};
@@ -63,6 +63,11 @@ export const RULES: readonly Rule[] = [
   rule('style.rings.count', 'nombre d\'ondes', 'mapish', 'marker'),
   rule('style.rings.labels', 'distances des ondes', 'mapish', 'marker'),
   rule('style.rings.dash', 'ondes en pointillés', 'mapish', 'marker'),
+  rule('style.loupe.on', 'loupe sur le repère', 'mapish', 'marker'),
+  rule('style.loupe.zoom', 'agrandissement de la loupe', 'mapish', 'marker'),
+  rule('style.loupe.size', 'taille de la loupe', 'mapish', 'marker'),
+  rule('style.loupe.pos', 'place de la loupe', 'mapish', 'marker'),
+  rule('style.halo.shape', 'forme du halo', 'mapish', 'effects'),
   rule('style.stroke', 'épaisseur des rues', 'mapish', 'trace'),
   rule('style.waterScale', "mise en valeur de l'eau", 'mapish', 'trace'),
   rule('style.focusRadius', 'rayon autour du repère', 'mapish', 'trace'),

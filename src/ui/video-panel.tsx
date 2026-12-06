@@ -3,11 +3,15 @@
 import {useRef, useState} from 'preact/hooks';
 import {Fold} from './components/section.js';
 import {Segmented} from './components/segmented.js';
+import {Toggle} from './components/toggle.js';
+import {parts} from '../core/doc/store.js';
+import {doc} from '../core/doc/state.js';
 import type {LoopResult} from '../features/video-loop.js';
 
 type Done = Extract<LoopResult, {ok: true}> & {url: string};
 export function VideoSection() {
   const [format, setFormat] = useState<'4x5' | 'story'>('4x5'), [bg, setBg] = useState<'clair' | 'sombre' | 'kraft'>('clair');
+  const [flicker, setFlicker] = useState(true), neon = parts.style.value.print === 'neon' && doc.kind !== 'illustration';
   const [busy, setBusy] = useState(false), [msg, setMsg] = useState(''), [done, setDone] = useState<Done | null>(null), [fail, setFail] = useState('');
   const last = useRef<string>('');
   async function create() {
@@ -15,7 +19,7 @@ export function VideoSection() {
     if (last.current) { URL.revokeObjectURL(last.current); last.current = ''; } setDone(null);
     try {
       const {makeLoopVideo} = await import('../features/video-loop.js');
-      const r = await makeLoopVideo({format, background: bg}, setMsg);
+      const r = await makeLoopVideo({format, background: bg, flicker}, setMsg);
       if (!r.ok) setFail(r.reason);
       else { last.current = URL.createObjectURL(r.blob); setDone({...r, url: last.current}); setMsg(`Vidéo prête en ${(r.ms / 1000).toFixed(1)} s · ${(r.blob.size / 1048576).toFixed(1)} Mo`); }
     } catch (e) { setFail('Vidéo impossible : ' + ((e as Error).message || e)); }
@@ -31,6 +35,7 @@ export function VideoSection() {
     <h3>Fond</h3>
     <Segmented id="video-bg" label="Fond de la vidéo" value={bg} onChange={v => setBg(v as 'clair' | 'sombre' | 'kraft')}
       options={[{value: 'clair', label: 'Mur clair'}, {value: 'sombre', label: 'Mur sombre'}, {value: 'kraft', label: 'Papier kraft'}]} />
+    {neon && <Toggle id="video-flicker" label="Néon qui clignote (quelques sautes de courant pendant la boucle)" checked={flicker} onChange={setFlicker} />}
     <button class="btn wide mt8" type="button" id="btn-video" disabled={busy} onClick={create}>{busy ? 'Création en cours…' : 'Créer la vidéo'}</button>
     <p class="hint" id="video-status" role="status" aria-live="polite">{fail || msg}</p>
     {fail && <p class="hint">Vous pouvez à la place exporter l'image fixe de l'affiche (bouton « Exporter » ci-dessus).</p>}

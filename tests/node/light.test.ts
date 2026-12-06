@@ -104,3 +104,15 @@ describe('lien Présentoir', () => {
     expect(giftData('')).toBeNull();
   });
 });
+
+describe('néon qui clignote (#187, lot 22)', () => {
+  test('allumé presque tout le temps, quelques sautes brèves ; boucle sans couture ; image 0 = image N', async () => {
+    const {neonFlicker, NEON_BURSTS, LOOP_FRAMES} = await import('../../src/core/light.js');
+    const f = Array.from({length: LOOP_FRAMES}, (_, i) => neonFlicker(i / LOOP_FRAMES));
+    expect(neonFlicker(0)).toBeCloseTo(neonFlicker(1)); expect(f.every(v => v >= 0 && v <= 1)).toBe(true);
+    const dark = f.filter(v => v < 0.5).length;
+    expect(dark).toBeGreaterThanOrEqual(3); expect(dark).toBeLessThanOrEqual(LOOP_FRAMES * 0.1);
+    expect(f.filter(v => v > 0.9).length).toBeGreaterThan(LOOP_FRAMES * 0.85);
+    for (const [a, b] of NEON_BURSTS) expect(b * LOOP_FRAMES - a * LOOP_FRAMES).toBeGreaterThanOrEqual(1);   // chaque saute dure au moins une image
+  });
+});

@@ -160,3 +160,26 @@ describe('cache', () => {
     await settle(geo.search('Blois'), 1200); expect('ok' in (await settle(geo.search('Blois'), 1200))).toBe(true); expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('contour d\'un quartier (#187, lot 21)', () => {
+  const ring = (n: number, lat = 48.886, lon = 2.341, r = 0.004) => Array.from({length: n + 1}, (_, i) => { const a = (i % n) / n * 2 * Math.PI; return [lon + r * Math.cos(a), lat + r * Math.sin(a)]; });
+  test('une requête à la demande : polygone simplifié par Nominatim ; plus grand anneau extérieur, en [latitude, longitude], sans le point de fermeture', async () => {
+    fetchMock.mockResolvedValueOnce(json([{name: 'Montmartre', display_name: 'Montmartre, Paris', geojson: {type: 'MultiPolygon', coordinates: [[ring(6, 48.8, 2.3, 0.0005)], [ring(12), ring(4, 48.886, 2.341, 0.001)]]}}]));
+    const r = await settle(geo.outline(' Montmartre,  Paris '), 0) as {ok: Awaited<ReturnType<Geo['outline']>>};
+    const url = new URL(fetchMock.mock.calls[0][0]);
+    expect(Object.fromEntries(url.searchParams)).toEqual({format: 'jsonv2', limit: '3', 'accept-language': 'fr', polygon_geojson: '1', polygon_threshold: '0.0002', q: 'Montmartre, Paris'});
+    expect(r.ok!.name).toBe('Montmartre'); expect(r.ok!.pts).toHaveLength(12);
+    expect(r.ok!.pts[0]![0]).toBeCloseTo(48.886); expect(r.ok!.pts[0]![1]).toBeCloseTo(2.345);
+  });
+  test('aucun résultat avec une surface (point, ligne) : null ; coordonnées invalides écartées ; réponse illisible : BAD_RESPONSE', () => {
+    expect(geo.outlineOf([{geojson: {type: 'Point', coordinates: [2, 48]}}])).toBeNull();
+    expect(geo.outlineOf([{geojson: {type: 'Polygon', coordinates: [[[2, 48], ['x', 48], [2, 99], [2, 48]]]}}])).toBeNull();
+    expect(() => geo.outlineOf({})).toThrow();
+  });
+  test('même file que la recherche : en période de quota, aucune requête', async () => {
+    fetchMock.mockResolvedValueOnce(json([], 429));
+    await settle(geo.search('Blois'), 0);
+    const r = await settle(geo.outline('Montmartre'), 0) as {err: CmsError};
+    expect(r.err.code).toBe('RATE_LIMITED'); expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});

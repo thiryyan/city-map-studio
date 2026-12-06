@@ -49,13 +49,14 @@ const bitmapOf = (c: CanvasImageSource) => createImageBitmap(c as ImageBitmapSou
 /** Compose et encode l'affiche dans le Worker ; rejette si le Worker échoue (l'appelant se replie sur le fil principal) */
 export async function exportInWorker(step: (t: string) => void): Promise<ExportOut> {
   const spec = exportSpec(), {W, H, dpi} = spec, pdf = doc.output.fileType === 'pdf';
-  const {imgs, labels, overflow, warn, fontWarn: pageFontWarn} = await prepareCompose(W, H, step);
+  const {imgs, labels, overflow, loupe, warn, fontWarn: pageFontWarn} = await prepareCompose(W, H, step);
   const w = start(), id = nextId++, transfer: Transferable[] = [];
   const maps = await Promise.all(imgs.map(async c => c ? await bitmapOf(c) : null));
   const over = await Promise.all(overflow.map(async c => c ? await bitmapOf(c) : null));   // débord de l'eau (#187, lot 12)
-  for(const c of [...imgs, ...overflow]) if(c){ c.width = c.height = 0; }
-  for(const m of [...maps, ...over]) if(m) transfer.push(m);
-  const job: WorkerJob = {id, doc: JSON.parse(JSON.stringify(doc)), W, H, engine: ui.engine, pdf, dpi, mm: spec.mm, title: doc.texts.title || 'Affiche', maps, labels: labels as WorkerJob['labels'], overflow: over,
+  const lb = loupe ? await bitmapOf(loupe) : null;   // loupe (#187, lot 18)
+  for(const c of [...imgs, ...overflow, loupe]) if(c){ c.width = c.height = 0; }
+  for(const m of [...maps, ...over, lb]) if(m) transfer.push(m);
+  const job: WorkerJob = {id, doc: JSON.parse(JSON.stringify(doc)), W, H, engine: ui.engine, pdf, dpi, mm: spec.mm, title: doc.texts.title || 'Affiche', maps, labels: labels as WorkerJob['labels'], overflow: over, loupe: lb,
     osm: null, base: document.baseURI};
   if(ui.engine === 'file' && osmData){
     let oid = osmIds.get(osmData); if(oid === undefined){ oid = ++osmSeq; osmIds.set(osmData, oid); }

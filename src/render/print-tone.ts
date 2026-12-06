@@ -36,8 +36,9 @@ function morph(a: Uint8Array, w: number, h: number, r: number, min: boolean): Ui
   return o;
 }
 
-/** Applique le tirage aux pixels (en place). ink et paper : couleurs du thème (encre des textes, papier) */
-export function printTone(img: ImageData, tone: PrintTone, colors: {text: string; paper: string}): void {
+/** Applique le tirage aux pixels (en place). ink et paper : couleurs du thème (encre des textes, papier). level : allumage du néon (1 : allumé ;
+ *  moins : tubes et lueur baissés, image « éteinte » du clignotement de la vidéo, #187, lot 22) */
+export function printTone(img: ImageData, tone: PrintTone, colors: {text: string; paper: string}, level = 1): void {
   if (tone === 'none') return;
   const {width: w, height: h, data: d} = img, n = w * h, s = w / REF_W, L = lumOf(d, n);
   const put = (i: number, c: RGB) => { d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; };
@@ -47,8 +48,8 @@ export function printTone(img: ImageData, tone: PrintTone, colors: {text: string
   }
   if (tone === 'neon') {   // fond de nuit ; traits en tubes lumineux : les plus foncés (grands axes) chauds, les plus pâles froids ; lueur autour
     const a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = Math.pow(clamp01((0.97 - L[i]!) / 0.9), 0.8);
-    const g = boxBlur(boxBlur(a, w, h, Math.round(NEON_GLOW * s)), w, h, Math.round(NEON_GLOW * s));
-    for (let i = 0; i < n; i++) { const v = a[i]!, t = clamp01((v - 0.35) / 0.5), glow = g[i]! * NEON_GLOW_A;
+    const g = boxBlur(boxBlur(a, w, h, Math.round(NEON_GLOW * s)), w, h, Math.round(NEON_GLOW * s)), lit = clamp01(level);
+    for (let i = 0; i < n; i++) { const t = clamp01((a[i]! - 0.35) / 0.5), v = a[i]! * lit, glow = g[i]! * NEON_GLOW_A * lit * lit;
       const col = [0, 1, 2].map(k => NEON_COLD[k]! + (NEON_HOT[k]! - NEON_COLD[k]!) * t);
       put(i, [0, 1, 2].map(k => NEON_BG[k]! + col[k]! * Math.min(1, v + glow * (1 - v))) as RGB); }
     return;
@@ -77,9 +78,9 @@ export function printTone(img: ImageData, tone: PrintTone, colors: {text: string
 }
 
 /** Tirage d'une zone de ctx (x, y, w, h en px entiers) */
-export function toneRect(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, x: number, y: number, w: number, h: number, tone: PrintTone, colors: {text: string; paper: string}) {
+export function toneRect(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, x: number, y: number, w: number, h: number, tone: PrintTone, colors: {text: string; paper: string}, level = 1) {
   if (tone === 'none' || w < 1 || h < 1) return;
-  const img = ctx.getImageData(x, y, w, h); printTone(img, tone, colors); ctx.putImageData(img, x, y);
+  const img = ctx.getImageData(x, y, w, h); printTone(img, tone, colors, level); ctx.putImageData(img, x, y);
 }
 
 /** Une couleur passée par le tirage (encre des noms, eau du débord) : elle suit le fond retaillé */

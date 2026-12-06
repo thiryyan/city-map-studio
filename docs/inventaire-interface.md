@@ -235,7 +235,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 
 <!-- registre:début (npm run registre) -->
 
-236 entrées, dont 89 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
+242 entrées, dont 89 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
 
 #### L’histoire (31)
 
@@ -273,7 +273,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Légende du lieu 1 | L’histoire › Légendes des deux lieux | champ | `texts.label1` | layout:diptych | `story.label1` |
 | Légende du lieu 2 | L’histoire › Légendes des deux lieux | champ | `texts.label2` | layout:diptych | `story.label2` |
 
-#### Le lieu (39)
+#### Le lieu (40)
 
 | Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -289,6 +289,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Remplissage du repère | Le lieu › Style du repère | accès | `#fill-seg` | kind:map\|map-illustration | `place.marker.fill` |
 | Couleur du repère | Le lieu › Style du repère | accès | `#m-color` | kind:map\|map-illustration | `place.marker.color` |
 | Ondes de distance autour du repère | Le lieu › Style du repère | case | `style.rings.on` | kind:map\|map-illustration | `place.rings` |
+| Loupe : médaillon agrandi autour du lieu | Le lieu › Style du repère | case | `style.loupe.on` | kind:map\|map-illustration | `place.loupe` |
 | Ajouter un lieu | Le lieu › Plusieurs lieux | commande | `#btn-add-place` | kind:map\|map-illustration | `place.places.add` |
 | Cadrer tous les lieux | Le lieu › Plusieurs lieux | commande | `#btn-fit-places` | kind:map\|map-illustration | `place.places.fit` |
 | Importer un tracé GPX | Le lieu › Itinéraire | accès | `#gpx-in` | kind:map\|map-illustration | `place.route.gpx` |
@@ -317,7 +318,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Repère Ancre | Le lieu › Style du repère | option | `#marks [data-v="anchor"]` | kind:map\|map-illustration | `place.marker.style.anchor` |
 | Repère Petits pieds | Le lieu › Style du repère | option | `#marks [data-v="feet"]` | kind:map\|map-illustration | `place.marker.style.feet` |
 
-#### L’allure (149)
+#### L’allure (154)
 
 | Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -354,6 +355,11 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Parcs en contour | L’allure › Plus de réglages › Effets | case | `style.effects.parkOutline` | kind:map\|map-illustration | `look.effects.parkOutline` |
 | Halo du souvenir | L’allure › Plus de réglages › Autour du repère | case | `style.effects.halo` | kind:map\|map-illustration | `look.focus.halo` |
 | Quartier en relief | L’allure › Plus de réglages › Autour du repère | case | `style.effects.quarter` | kind:map\|map-illustration | `look.focus.quarter` |
+| Couleur en dégradé, du lieu vers le gris neutre | L’allure › Plus de réglages › Autour du repère | case | `style.effects.gradient` | kind:map\|map-illustration | `look.focus.gradient` |
+| Dessiner une zone teintée | L’allure › Plus de réglages › Calques | commande | `#btn-zone-draw` | kind:map\|map-illustration | `look.layers.zoneDraw` |
+| Choisir un quartier à teinter | L’allure › Plus de réglages › Calques | accès | `#zone-name` | kind:map\|map-illustration | `look.layers.zoneFind` |
+| Ajouter une flèche sur la carte | L’allure › Plus de réglages › Calques | commande | `#btn-note-arrow` | kind:map\|map-illustration | `look.layers.noteArrow` |
+| Écrire un mot sur la carte | L’allure › Plus de réglages › Calques | accès | `#note-word` | kind:map\|map-illustration | `look.layers.noteWord` |
 | Échelle graphique | L’allure › Plus de réglages › Ornements | case | `style.ornaments.scale` | kind:map\|map-illustration | `look.ornaments.scale` |
 | Rose des vents | L’allure › Plus de réglages › Ornements | case | `style.ornaments.compass` | kind:map\|map-illustration | `look.ornaments.compass` |
 | Graduations (latitude et longitude) | L’allure › Plus de réglages › Ornements | case | `style.ornaments.grid` | kind:map\|map-illustration | `look.ornaments.grid` |

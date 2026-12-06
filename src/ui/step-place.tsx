@@ -8,7 +8,7 @@
 import {emit} from '../core/events.js';
 import {render} from 'preact';
 import {doc} from '../core/doc/state.js';
-import {FRIEZE_STYLES, FRIEZE_STYLE_LABELS} from '../content/enums.js';
+import {FRIEZE_STYLES, FRIEZE_STYLE_LABELS, LOUPE_POS, LOUPE_POS_LABELS} from '../content/enums.js';
 import {parts, revision, update} from '../core/doc/store.js';
 import {toast} from '../core/dom.js';
 import {fitRoute} from '../features/gpx.js';
@@ -99,6 +99,21 @@ function Rings() {
       <Toggle id="rings-labels" dataK="style.rings.labels" label="Écrire les distances" checked={o.labels} onChange={v => set(r => (r.labels = v))} />
       <Toggle id="rings-dash" dataK="style.rings.dash" label="Pointillés" checked={o.dash} onChange={v => set(r => (r.dash = v))} />
       <p class="hint" id="rings-hint">Le pas est un nombre rond choisi pour que la dernière onde tienne dans la carte : zoomer change les distances.</p>
+    </>}
+  </Fold>;
+}
+/** Loupe (#187, lot 18) : médaillon agrandi relié au repère ; agrandissement, taille et place une fois la loupe affichée */
+function Loupe() {
+  revision.value;
+  const o = doc.style.loupe;
+  return <Fold id="fold-loupe" headId="h-loupe" title="Loupe" current={o.on ? '× ' + String(o.zoom).replace('.', ',') : 'aucune'}>
+    <Toggle id="loupe-on" dataK="style.loupe.on" label="Médaillon agrandi autour du repère, relié par un filet" checked={o.on} onChange={v => setField('style.loupe.on', v)} />
+    {o.on && <>
+      <Slider id="slider-loupe-zoom" dataK="style.loupe.zoom" label="Agrandissement" min={1.5} max={6} step={0.5} value={o.zoom} format={v => '× ' + String(v).replace('.', ',')} onInput={v => setField('style.loupe.zoom', v)} />
+      <Slider id="slider-loupe-size" dataK="style.loupe.size" label="Taille du médaillon" min={18} max={45} step={1} value={o.size} format={v => v + ' %'} onInput={v => setField('style.loupe.size', v)} />
+      <Segmented id="loupe-pos" wrap label="Place du médaillon" value={o.pos} onChange={v => setField('style.loupe.pos', v)}
+        options={LOUPE_POS.map(k => ({value: k, label: LOUPE_POS_LABELS[k]!}))} />
+      <p class="hint" id="loupe-hint">Automatique : dans le coin le plus éloigné du repère. Le petit cercle autour du repère montre la zone agrandie.</p>
     </>}
   </Fold>;
 }
@@ -198,6 +213,7 @@ export function StepPlace() {
         <MarkerColors />
       </Fold>
       <Rings />
+      <Loupe />
     </div>
     <div class="maponly" id="multi-section">
       <Fold id="fold-places" headId="h-places" title="Plusieurs lieux" current={multiCurrent(parts.places.value, needsPlace2(st.layout))}>

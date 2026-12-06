@@ -19,6 +19,10 @@ export interface UiState {
   mapLabels: (import('../render/map-labels.js').MapLabel[] | null | undefined)[];
   /** Débord du cadre (#187, lot 12) : eau du cadre agrandi, une par lieu (opaque sur transparent) */
   overflow?: (CanvasImageSource | null | undefined)[];
+  /** Loupe (#187, lot 18) : carte agrandie du médaillon (vue du lieu principal) ; absente : le médaillon montre la terre */
+  loupe?: CanvasImageSource | null;
+  /** Allumage du néon (#187, lot 22) : 1 par défaut ; moins pour l'image « éteinte » du clignotement de la vidéo */
+  neonLevel?: number;
   /** Choix de la Modification : 'map' | 'mark' | 'illus' | 'text' */
   intent: string;
   clean: boolean; comparing: boolean; placing: boolean; placeIdx: number; framing: boolean; thumb: boolean; glLost: boolean; safeOn: boolean;

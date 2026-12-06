@@ -28,7 +28,7 @@ function goTo(lat: number,lon: number,zoom?: number){
   if(mlMap&&ui.engine==='maplibre'&&doc.kind!=='illustration'){ mlMap.jumpTo({center:[lon,lat],zoom:mlZoom()}); mlRestyle(); }   // carte masquée : recadrée au retour en mode Carte
   renderMap(true); saveState(); 
 }
-function setMarker(lat: number,lon: number){ update(_s=>(_s.places.marker={lat,lon})); setPlacing(false); if(doc.style.effects.quarter){ ui.snap=null; redrawAll(true); } else changed(); }
+function setMarker(lat: number,lon: number){ update(_s=>(_s.places.marker={lat,lon})); setPlacing(false); if(doc.style.effects.quarter || doc.style.effects.gradient){ ui.snap=null; redrawAll(true); } else changed(); }
 
 /** Chronologie (#152) : recadre la carte sur tous les lieux (une étape d'historique, annulable) */
 function fitPlaces(){

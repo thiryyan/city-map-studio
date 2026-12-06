@@ -19,6 +19,8 @@ import {mapMoved, textStyle} from './illustration-text.js';
 import {drawMarkers} from './poster-marker.js';
 import {attributionText, drawHalo, drawOrnaments} from './poster-ornaments.js';
 import {drawHalftone} from './halftone.js';
+import {drawNotes, drawZones} from './personal-layers.js';
+import {drawLoupe, loupeOn, loupePlace} from './loupe.js';
 import {drawMapLabels} from './map-labels.js';
 import {drawOverflow, overflowOn} from './overflow.js';
 import {mapColors} from './night-city.js';
@@ -101,11 +103,14 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
   // Autour du repère et ornements, sous les repères
   if(doc.style.effects?.halo) for(const p of g.places){ ctx.save(); clipMap(ctx,p.rect); drawHalo(ctx,p.rect,p.view); ctx.restore(); }
   if(doc.style.effects?.halftone) for(const p of g.places){ ctx.save(); clipMap(ctx,p.rect); drawHalftone(ctx,p.rect,p.view); ctx.restore(); }   // trame en demi-teinte (#187, lot 6)
+  for(const p of g.places){ ctx.save(); clipMap(ctx,p.rect); drawZones(ctx,p.rect,p.view,U); ctx.restore(); }   // zones teintées (#187, lot 21)
   g.places.forEach((p,i)=>{ ctx.save(); clipMap(ctx,p.rect); drawMapLabels(ctx,p.rect,p.view,ui.mapLabels?.[i]); ctx.restore(); });   // noms sur la carte (#187, lot 11)
   if(T.letters) drawLetters(ctx,g);
   g.places.forEach((p,i: number)=>{ ctx.save(); clipMap(ctx,p.rect); drawOrnaments(ctx,p.rect,p.view,U,i===0); ctx.restore(); });
+  for(const p of g.places){ ctx.save(); clipMap(ctx,p.rect); drawNotes(ctx,p.rect,p.view,U); ctx.restore(); }   // annotations (#187, lot 21)
   // Repères (et itinéraires) de chaque vue
   for(const p of g.places){ ctx.save(); if(!doc.style.overflow?.marker) clipMap(ctx,p.rect); drawMarkers(ctx,p.rect,p.view,U,W,!!p.main); ctx.restore(); }   // repère qui déborde (#187, lot 12) : sans découpe
+  if(loupeOn()){ const p=loupePlace(g); ctx.save(); clipMap(ctx,p.rect); drawLoupe(ctx,p.rect,p.view,U,ui.loupe); ctx.restore(); }   // loupe (#187, lot 18)
 
   // Filets & textes : style des textes (#74) ; blocs sortis du gabarit (#75) retirés de celui-ci, dessinés à la fin
   const mv=mapMoved();

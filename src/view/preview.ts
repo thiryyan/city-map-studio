@@ -5,7 +5,8 @@ import {clamp, clipMap, imerc, merc, posterDims, ratio, shapeD, textLine, unproj
 import {ensureSky} from './sky-loader.js';
 import {applyTexture, hasPaper, rng, texMode, textureBase} from '../render/paper.js';
 import {composeInto} from '../render/compose.js';
-import {toneRect} from '../render/print-tone.js';
+import {finishMap} from '../render/marker-fade.js';
+import {loupeFromVectors, loupeGeom, loupeOn, loupePlace, loupeSide} from '../render/loupe.js';
 import {mapColors} from '../render/night-city.js';
 import {maskToAlpha, overflowExt, overflowFromVectors, overflowOn, overflowView} from '../render/overflow.js';
 import type {Rect} from '../core/geo/geo.js';
@@ -122,13 +123,13 @@ async function makeSnap(){
 }
 /** Carte d'une vue quelconque, à la taille demandée (px) : MapLibre hors écran, ou vecteurs du moteur Fichier */
 async function renderView(view: Place,wPx: number,hPx: number): Promise<HTMLCanvasElement | null> {
-  if(ui.engine==='maplibre'){ if(mlLib!=='ok' || !consent) return null; return toneCanvas((await renderMaplibreOffscreen(wPx,hPx,view)).canvas); }
+  if(ui.engine==='maplibre'){ if(mlLib!=='ok' || !consent) return null; return finishCanvas((await renderMaplibreOffscreen(wPx,hPx,view)).canvas,{...view,marker:view.marker}); }
   if(!osmData) return null;
   const cv=document.createElement('canvas'); cv.width=wPx; cv.height=hPx; const c=cv.getContext('2d')!;
-  c.fillStyle=mapColors().land; c.fillRect(0,0,wPx,hPx); drawVectors(c,{x:0,y:0,w:wPx,h:hPx},osmData,view); return toneCanvas(cv);
+  c.fillStyle=mapColors().land; c.fillRect(0,0,wPx,hPx); drawVectors(c,{x:0,y:0,w:wPx,h:hPx},osmData,view); return finishCanvas(cv,view);
 }
-/** Tirage (#187, lot 10) posé sur une carte déjà dessinée */
-function toneCanvas(cv: HTMLCanvasElement){ toneRect(cv.getContext('2d')!,0,0,cv.width,cv.height,doc.style.print||'none',doc.style.colors); return cv; }
+/** Dégradé du repère (#187, lot 19, si la vue est donnée) et tirage (#187, lot 10) posés sur une carte déjà dessinée */
+function finishCanvas(cv: HTMLCanvasElement,view?: MapView){ finishMap(cv.getContext('2d',{willReadFrequently:true})!,cv.width,cv.height,view); return cv; }
 /** Change le lieu édité (gabarit Deux lieux) : la carte interactive passe sur l'autre cadre */
 function setActivePlace(i: number){
   if(!needsPlace2(doc.style.layout) || i===(doc.places.active||0)) return;
@@ -144,6 +145,7 @@ function drawOver(){ if(doc.wave.bars && !wavePainter.paint) void ensureWave().t
   if(ui.engine==='maplibre'){ L[act]=mlLive.labels; L[1-act]=snapLabels; } else L[0]=L[1]=osmData?.labels;
   ui.mapLabels=L;
   ui.overflow=overflowOn() ? overflowSources() : undefined;   // débord de l'eau (#187, lot 12)
+  ui.loupe=loupeSource();   // loupe (#187, lot 18)
   const ctx=cvO.getContext('2d')!; ctx.clearRect(0,0,cvO.width,cvO.height); setFitSink({}); ui.journal=[]; qrInfo.fresh=false; waveInfo.fresh=false;
   const g=drawPoster(ctx,cvO.width,cvO.height,'over'); const fit=fitSink; setFitSink(null); showFit(fit!); journalLayout(g); describePoster();
   const entries=ui.journal; ui.journal=null; setJournal(entries);
@@ -211,6 +213,24 @@ async function gpuOverflow(i: number,key: string,r: Rect,view: MapView){
   try{ const {canvas}=await renderMaplibreOffscreen(e.w,e.h,overflowView(view,r,e.w),{mask:'water'}); ovCache.set(i,{key,cv:maskToAlpha(canvas)}); scheduleOver(); }
   catch(err){ console.warn('débord',err); }
 }
+// ---------- Loupe (#187, lot 18) : carte agrandie du médaillon ----------
+/** Moteur Fichier : tirée des vecteurs ; moteur GPU : rendue hors écran après une pause (la précédente reste montrée en attendant) */
+let loupeMemo: {key: string; cv: CanvasImageSource | null} | null=null, loupeT=0;
+const mapStyleKey=()=>[doc.style.colors,doc.style.stroke,doc.style.waterScale,doc.style.trace,doc.style.layers,doc.style.layerTone,doc.style.effects,doc.style.shadow,doc.style.coast,doc.style.layerOrder,doc.style.print];
+function loupeSource(): CanvasImageSource | null {
+  const o=loupeOn(); if(!o || doc.kind==='illustration') return null;
+  const g=geom(doc,cvO.width,cvO.height), p=loupePlace(g), lg=loupeGeom(p.rect,p.view,o), side=loupeSide(lg);
+  const key=JSON.stringify([ui.engine,lg.view,side,mapStyleKey(),!!osmData && osmData.count]);
+  if(loupeMemo?.key===key) return loupeMemo.cv;
+  if(ui.engine!=='maplibre'){ loupeMemo={key,cv:osmData ? loupeFromVectors(osmData,p.rect,p.view) : null}; return loupeMemo.cv; }
+  clearTimeout(loupeT); loupeT=setTimeout(()=>void gpuLoupe(key,side,lg.view),300) as unknown as number;
+  return loupeMemo?.cv ?? null;
+}
+async function gpuLoupe(key: string,side: number,view: MapView){
+  if(mlLib!=='ok' || !consent) return;
+  try{ const {canvas}=await renderMaplibreOffscreen(side,side,view); loupeMemo={key,cv:finishCanvas(canvas)}; scheduleOver(); }
+  catch(err){ console.warn('loupe',err); }
+}
 let rafO=0, rafM=0;
 function scheduleOver(){ if(!rafO) rafO=requestAnimationFrame(()=>{rafO=0;drawOver()}); }
 function renderMap(viewChanged?: boolean){
@@ -227,7 +247,7 @@ function scheduleOp(){ if(!rafM) rafM=requestAnimationFrame(()=>{rafM=0;drawOp()
 function drawOp(){
   const ctx=vecC.getContext('2d')!, r={x:0,y:0,w:vecC.width,h:vecC.height};
   ctx.fillStyle=mapColors().land; ctx.fillRect(0,0,r.w,r.h);
-  if(osmData){ drawVectors(ctx,r,osmData); toneCanvas(vecC); }
+  if(osmData){ drawVectors(ctx,r,osmData); finishCanvas(vecC,doc.places); }
   checkDataBanner();
 }
 function redrawAll(restyle?: boolean){ drawUnder(); if(restyle) mlRestyle(); renderMap(false); saveState(); }
@@ -289,21 +309,22 @@ async function prepareCompose(W: number,H: number,step: (msg: string)=>void=()=>
   if(doc.wave.bars) await ensureWave();   // onde sonore (#167)
   step('Chargement des polices…'); await loadFonts(); const fontWarn=!fontsReady();
   const g=geom(doc,W,H); if(g.sky){ step('Chargement du ciel…'); await ensureSky(); }
-  let warn=false; const imgs: HTMLCanvasElement[]=[], labels: UiLabels=[], overflow: HTMLCanvasElement[]=[];
+  let warn=false, loupe: HTMLCanvasElement | null=null; const imgs: HTMLCanvasElement[]=[], labels: UiLabels=[], overflow: HTMLCanvasElement[]=[];
   if(ui.engine==='maplibre' && withMaps){
     step('Rendu vectoriel haute définition…');
     for(const [i,p] of g.places.entries()){ const r=await renderMaplibreOffscreen(Math.round(p.rect.w),Math.round(p.rect.h),p.view); imgs[i]=r.canvas; warn=warn||r.warn;
       labels[i]=await mlLabels(p.view,REF_W,REF_W*p.rect.h/p.rect.w);   // noms sur la carte (#187, lot 11)
       if(overflowOn()){ const e=overflowExt(p.rect); overflow[i]=maskToAlpha((await renderMaplibreOffscreen(e.w,e.h,overflowView(p.view,p.rect,e.w),{mask:'water'})).canvas); } }   // débord de l'eau (#187, lot 12)
+    const lo=loupeOn(); if(lo){ const p=loupePlace(g), lg=loupeGeom(p.rect,p.view,lo), s=loupeSide(lg); loupe=finishCanvas((await renderMaplibreOffscreen(s,s,lg.view)).canvas); }   // loupe (#187, lot 18)
   } else if(ui.engine!=='maplibre') step('Re-projection des vecteurs…');
-  return {imgs,labels,overflow,warn,fontWarn};
+  return {imgs,labels,overflow,loupe,warn,fontWarn};
 }
 /** Composition sur le fil principal (aperçu au mur, références) : canevas de la page */
-async function composePoster(W: number,H: number,step: (msg: string)=>void=()=>{}){
-  const {imgs,labels,overflow,warn,fontWarn}=await prepareCompose(W,H,step);
+async function composePoster(W: number,H: number,step: (msg: string)=>void=()=>{},extra: Partial<typeof ui>={}){
+  const {imgs,labels,overflow,loupe,warn,fontWarn}=await prepareCompose(W,H,step);
   const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const ctx=cv.getContext('2d')!;
-  composeInto(ctx,{doc:doc,W,H,maps:imgs,labels,overflow,osm:osmData,ui,engine:ui.engine});
-  for(const c of imgs) if(c){ c.width=c.height=0; }   // rendus MapLibre intermédiaires : mémoire rendue tout de suite (iOS)
+  composeInto(ctx,{doc:doc,W,H,maps:imgs,labels,overflow,loupe,osm:osmData,ui:{...ui,...extra},engine:ui.engine});
+  for(const c of [...imgs,loupe]) if(c){ c.width=c.height=0; }   // rendus MapLibre intermédiaires : mémoire rendue tout de suite (iOS)
   return {canvas:cv,warn,fontWarn};
 }
 /** Export sur le fil principal (repli du Worker) : composé sur un OffscreenCanvas quand il existe, comme dans le Worker.
@@ -312,10 +333,10 @@ async function composePoster(W: number,H: number,step: (msg: string)=>void=()=>{
 async function composeForExport(W: number,H: number,pdf: boolean,step: (msg: string)=>void=()=>{}){
   const type=pdf?'image/jpeg':'image/png', quality=pdf?0.95:undefined;
   if(typeof OffscreenCanvas!=='undefined' && 'convertToBlob' in OffscreenCanvas.prototype){
-    const {imgs,labels,overflow,warn,fontWarn}=await prepareCompose(W,H,step);
+    const {imgs,labels,overflow,loupe,warn,fontWarn}=await prepareCompose(W,H,step);
     const cv=new OffscreenCanvas(W,H);
-    composeInto(cv.getContext('2d') as OffscreenCanvasRenderingContext2D,{doc:doc,W,H,maps:imgs,labels,overflow,osm:osmData,ui,engine:ui.engine});
-    for(const c of imgs) if(c){ c.width=c.height=0; }
+    composeInto(cv.getContext('2d') as OffscreenCanvasRenderingContext2D,{doc:doc,W,H,maps:imgs,labels,overflow,loupe,osm:osmData,ui,engine:ui.engine});
+    for(const c of [...imgs,loupe]) if(c){ c.width=c.height=0; }
     step(pdf?'Création du PDF…':'Encodage PNG…');
     const blob=await cv.convertToBlob({type,quality}); cv.width=cv.height=0;
     return {blob,warn,fontWarn};

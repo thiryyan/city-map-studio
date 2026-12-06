@@ -413,6 +413,8 @@ Dix styles : **Cœur géométrique**, **Point**, **Cœur**, **Anneau**, **Éping
 
 **Ondes de distance.** Sous le style du repère, la section **Ondes de distance** trace des cercles concentriques autour du repère principal (250 m, 500 m, 1 km…), à la couleur du repère. Réglages : **Nombre d'ondes** (1 à 6), **Écrire les distances** (au nord du repère) et **Pointillés**. Le pas est un nombre rond choisi pour que la dernière onde tienne dans la carte : zoomer ou dézoomer change les distances. Les cercles suivent l'orientation et la perspective de la carte et restent dans son cadre.
 
+**Loupe.** La section **Loupe** pose dans un coin de la carte un médaillon rond qui montre les abords du repère agrandis, relié au repère par un filet fin qui part d'un petit cercle (la zone agrandie). Réglages : **Agrandissement** (× 1,5 à × 6), **Taille du médaillon** (18 à 45 % du petit côté de la carte) et **Place du médaillon** (**Automatique** : le coin le plus éloigné du repère, ou l'un des quatre coins). Le médaillon montre la même carte, avec le même moteur, à plat même quand la carte est en perspective. Pratique pour une maison dans un village vu de loin.
+
 ### 5.2. Plusieurs lieux
 
 Dans le groupe **Le lieu › Plusieurs lieux** (groupe de 1ᵉʳ niveau, replié par défaut ; sa ligne rappelle « 3 lieux · numérotés · reliés »), c'est la **Chronologie** : jusqu'à **six lieux** sur la même carte, le repère principal et cinq lieux de plus
@@ -917,7 +919,14 @@ Les repères, textes et ornements restent à leurs couleurs.
 
 * **Halo du souvenir** : la ville se dissout en s'éloignant du lieu.
 * **Quartier en relief** : les rues proches prennent la couleur du repère.
-* **Rayon autour du repère** (10 à 60 % de la largeur de la carte) : visible seulement avec l'un de ces deux effets.
+* **Forme du halo** (avec le halo) : **Cercle** (le halo d'origine), **Cœur**, ou **Tracé au doigt** : la carte passe en
+  Modification et vous tracez d'un seul geste le contour du halo (au clavier : **Entrée** pose un cercle autour du repère,
+  **Échap** annule). **Retracer le halo au doigt** recommence le contour. Le contour est enregistré en latitudes et
+  longitudes : il suit le cadrage, le zoom et le format.
+* **Couleur en dégradé** : la carte prend la couleur du repère autour du lieu, puis passe au gris neutre en
+  s'éloignant. Avec un tirage, le dégradé est appliqué avant le tirage.
+* **Rayon autour du repère** (10 à 60 % de la largeur de la carte) : visible seulement avec l'un de ces trois effets
+  (halo, quartier en relief, couleur en dégradé).
 
 **Ornements** : **Échelle graphique**, **Rose des vents**, **Graduations** (latitude et longitude au bord de la
 carte).
@@ -965,6 +974,20 @@ principales, rues secondaires, chemins, voies ferrées, texte, filets, repère).
 **Mention complète des sources** : cochée par défaut, elle inscrit « © contributeurs OpenStreetMap » (et
 « OpenFreeMap © OpenMapTiles » avec le moteur GPU). Décochée, une mention minimale (« © OpenStreetMap ») reste
 toujours inscrite : les licences des données l'exigent.
+
+**Calques personnels** (à la fin du groupe Calques) : ce que vous ajoutez vous-même à la carte.
+
+* **Zone teintée** (trois au plus) : **Dessiner une zone** (un contour d'un seul geste sur la carte), ou **Choisir un
+  quartier par son nom** (« Montmartre, Paris ») : son contour est demandé à OpenStreetMap, après votre accord réseau,
+  et la carte se centre sur lui. Réglages communs : **Couleur des zones** (Repère, Eau, Parcs, Rues ou Filets, aux couleurs du thème), **Opacité de la
+  teinte** (10 à 80 %) et **Contour de la zone**. Chaque zone se retire de la liste.
+* **Annotations** (douze au plus) : **Ajouter une flèche** (glissez du départ vers la pointe, plusieurs flèches de
+  suite, **Terminer** ou **Échap** pour finir) ; **Mot à écrire** puis **Placer** et touchez l'endroit du mot, écrit à la
+  main (police Courgette). Réglages communs : **Couleur des annotations** (Repère, Texte ou Filets) et **Taille des annotations** (× 0,6 à × 2).
+  Au clavier, **Entrée** pose une flèche vers le repère ou le mot au centre de la carte.
+
+Zones et annotations sont enregistrées en latitudes et longitudes : elles restent à leur place quand vous changez de
+cadrage, de zoom ou de format, et restent dans le cadre de la carte. « Annuler » retire le dernier ajout.
 
 ### 7.6. Réglages dépendants
 
@@ -1215,6 +1238,9 @@ une publication ; **Story**, 1080 × 1920) et le fond (mur clair, mur sombre, pa
 d'environ 1,5 Mo, est calculé sur l'appareil en quelques secondes, se lit sur iPhone, Android, iMessage et WhatsApp, et se télécharge
 ou se partage. Toutes les affiches sont possibles, illustration comprise. Si le navigateur ne sait pas créer de vidéo MP4, le
 message l'explique : exportez alors l'image fixe de l'affiche.
+
+**Néon qui clignote** (avec le tirage **Néon**) : pendant la boucle, le néon de la carte bourdonne légèrement et connaît
+quelques sautes de courant, comme une enseigne : il s'éteint presque puis se rallume. Coupez l'option pour un néon fixe.
 
 **Lien Présentoir** (étape L'objet, « Plus de réglages », partage, bouton « Copier le lien Présentoir ») : pour offrir l'affiche.
 La personne qui ouvre le lien voit un écran « Une affiche vous attend » et un bouton **Découvrir** ; en le touchant, elle accepte
