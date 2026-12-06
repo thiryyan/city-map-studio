@@ -18,10 +18,12 @@ import {migrateLegacy} from './migrate.js';
 import {newId} from './migrate-db.js';
 
 /** Affiche enregistrée */
-interface PosterRecord { id: string; name: string; savedAt: string; updatedAt: string; thumbnail?: string; doc: PosterDoc; /** Affiche telle qu'à son dernier enregistrement explicite : l'affiche en cours suit les modifications, celle-ci non */ savedDoc?: PosterDoc }
+interface PosterRecord { id: string; name: string; savedAt: string; updatedAt: string; /** Date de mise à la corbeille : l'affiche n'est plus dans Mes affiches */ deletedAt?: string; thumbnail?: string; doc: PosterDoc; /** Affiche telle qu'à son dernier enregistrement explicite : l'affiche en cours suit les modifications, celle-ci non */ savedDoc?: PosterDoc }
 /** Historique enregistré : instantanés (JSON) du document de l'affiche */
 type HistRec = {id?: string; cur: string; past: string[]; future: string[]};
-const SAVES_MAX = 40;
+const SAVES_MAX = 100;
+/** Corbeille : une affiche supprimée y reste ce nombre de jours (hors limite de Mes affiches), puis disparaît d'elle-même */
+const TRASH_DAYS = 30;
 const records = new Map<string, PosterRecord>();   // miroir de « documents »
 let currentId = '', ready = false, histT = 0, saveT = 0;
 /** Série ouverte (#127) : tant qu'elle l'est, le document en cours est une affiche de la Série ; l'affiche courante de l'utilisateur n'est
@@ -38,9 +40,10 @@ async function loadStorage(): Promise<{doc: PosterDoc | null; history: HistRec |
   try { await migrateLegacy(); } catch (e) { /* les données restent en place */ }
   try {
     for (const r of await dbGetAll<PosterRecord>('documents')) if (isRecord(r)) records.set(r.id, r);
+    await purgeExpired();
     // Affiche en cours : celle de la préférence ; à défaut (préférence perdue), l'enregistrement le plus récent
-    const pref = readPref(), latest = [...records.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
-    const rec = (pref && records.get(pref)) || latest;
+    const pref = readPref(), latest = [...records.values()].filter(r => !r.deletedAt).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+    const prefRec = pref ? records.get(pref) : undefined, rec = (prefRec && !prefRec.deletedAt && prefRec) || latest;
     if (rec) { try { current = parseDoc(rec.doc); currentId = rec.id; writePref(rec.id); } catch { current = null; } }
   } catch (e) { current = null; }
   if (!currentId) { currentId = newId(); writePref(currentId); }   // première visite : affiche neuve, enregistrée à la première modification
@@ -67,7 +70,11 @@ function cancelSave(){ clearTimeout(saveT); }
 
 // ---------- Mes affiches ----------
 /** Affiches nommées, la plus récemment modifiée en tête */
-const savedPosters = (): PosterRecord[] => [...records.values()].filter(r => r.name).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+const savedPosters = (): PosterRecord[] => [...records.values()].filter(r => r.name && !r.deletedAt).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+/** Affiches de la corbeille, la plus récemment supprimée en tête */
+const trashedPosters = (): PosterRecord[] => [...records.values()].filter(r => r.deletedAt).sort((a, b) => (b.deletedAt || '').localeCompare(a.deletedAt || ''));
+/** Jours restants avant la disparition d'une affiche de la corbeille */
+const trashDaysLeft = (r: PosterRecord, now = Date.now()) => Math.max(0, Math.ceil(TRASH_DAYS - (now - Date.parse(r.deletedAt || '')) / 86400000));
 const posterById = (id: string): PosterRecord | undefined => records.get(id);
 /** Ajoute ou remplace une affiche (une seule écriture) ; lève une erreur si le stockage refuse */
 async function putPoster(rec: PosterRecord){
@@ -79,6 +86,62 @@ async function deletePoster(id: string){
   const prev = records.get(id); records.delete(id);
   try { await dbDelete('documents', id); await dbDelete('history', id).catch(() => {}); } catch (e) { if (prev) records.set(id, prev); throw e; }
 }
+/** Met une affiche à la corbeille. L'affiche en cours reste ouverte, sans nom ; la corbeille en garde une copie telle qu'enregistrée. */
+async function trashPoster(id: string): Promise<string> {
+  const r = records.get(id); if (!r || r.deletedAt) return '';
+  const now = new Date().toISOString();
+  if (id === currentId) {
+    saveCurrent();
+    const cur = records.get(id)!;
+    const tid = newId();
+    await putPoster({id: tid, name: cur.name, savedAt: cur.savedAt, updatedAt: cur.updatedAt, deletedAt: now, ...(cur.thumbnail ? {thumbnail: cur.thumbnail} : {}), doc: JSON.parse(JSON.stringify(cur.savedDoc ?? cur.doc))});
+    const {savedDoc, ...unsaved} = cur; void savedDoc;
+    await putPoster({...unsaved, name: ''});
+    return tid;
+  }
+  await putPoster({...r, deletedAt: now});
+  return id;
+}
+/** Sort une affiche de la corbeille : elle revient dans Mes affiches (sous un nom libre) */
+async function untrashPoster(id: string, name: string){
+  const r = records.get(id); if (!r || !r.deletedAt) return;
+  const {deletedAt, ...rest} = r; void deletedAt;
+  await putPoster({...rest, name});
+}
+/** Supprime pour de bon une affiche de la corbeille, ou toute la corbeille */
+async function emptyTrash(id?: string){
+  for (const r of trashedPosters()) if (!id || r.id === id) await deletePoster(r.id);
+}
+/** Supprime de la corbeille les affiches de plus de TRASH_DAYS jours */
+async function purgeExpired(){
+  for (const r of trashedPosters()) if (trashDaysLeft(r) <= 0) await deletePoster(r.id).catch(() => {});
+}
+/** Remplace le contenu d'une affiche de Mes affiches par un document venu d'un fichier (version enregistrée comprise) ; son historique, qui
+ *  ne correspond plus, est abandonné. Pour l'affiche en cours, l'appelant applique aussi le document à l'écran. */
+async function overwritePoster(id: string, patch: {name: string; doc: PosterDoc; thumbnail?: string}){
+  const r = records.get(id); if (!r) return;
+  await putPoster({...r, name: patch.name, updatedAt: new Date().toISOString(), ...(patch.thumbnail ? {thumbnail: patch.thumbnail} : {}), doc: JSON.parse(JSON.stringify(patch.doc)), savedDoc: JSON.parse(JSON.stringify(patch.doc))});
+  if (id !== currentId) await dbDelete('history', id).catch(() => {});
+}
+/** Renomme une affiche (le nom est choisi libre par l'appelant) */
+async function renamePoster(id: string, name: string){
+  const r = records.get(id); if (!r) return;
+  await putPoster({...r, name});
+}
+/** Copie d'une affiche de Mes affiches, sous un nouveau nom ; l'affiche en cours ne change pas (la copie de l'affiche ouverte part de son état actuel) */
+async function duplicatePoster(id: string, name: string, thumbnail: string){
+  if (id === currentId) saveCurrent();
+  const r = records.get(id); if (!r) return;
+  const now = new Date().toISOString(), copy = JSON.parse(JSON.stringify(r.doc));
+  await putPoster({id: newId(), name, savedAt: now, updatedAt: now, ...(thumbnail || r.thumbnail ? {thumbnail: thumbnail || r.thumbnail} : {}), doc: copy, savedDoc: JSON.parse(JSON.stringify(copy))});
+}
+/** L'affiche ouverte a-t-elle des modifications non enregistrées ? (comparée à sa dernière version enregistrée ; sans version de référence : non) */
+function isDirty(){
+  const r = records.get(currentId);
+  return !!(r?.name && r.savedDoc && JSON.stringify(doc) !== JSON.stringify(r.savedDoc));
+}
+/** Dernière version enregistrée de l'affiche ouverte, ou null */
+const savedVersion = (): PosterDoc | null => { const r = records.get(currentId); try { return r?.name && r.savedDoc ? parseDoc(r.savedDoc) : null; } catch { return null; } };
 /** Nomme l'affiche en cours (elle entre dans Mes affiches) ; `thumbnail` : vignette */
 async function nameCurrent(name: string, thumbnail: string){
   saveCurrent();
@@ -95,16 +158,35 @@ async function copyCurrentAs(name: string, thumbnail: string){
   await dbPut('history', id, h).catch(() => {});
   currentId = id; writePref(id);
 }
-/** Remplace l'affiche nommée `id` par l'affiche en cours (document et historique) ; elle devient l'affiche en cours et l'ancienne
- *  affiche en cours, si elle n'avait pas de nom, est supprimée */
-async function replacePosterWithCurrent(id: string, thumbnail: string, name = ''){
-  const target = records.get(id); if (!target) return;
+/** État d'avant un remplacement : de quoi le défaire (affiche remplacée, affiche en cours quittée, leurs historiques) */
+interface ReplaceUndo { target: PosterRecord; targetHist: HistRec | null; old?: PosterRecord; oldHist: HistRec | null; currentBefore: string }
+const readHist = async (id: string): Promise<HistRec | null> => { try { const h = await dbGet<HistRec>('history', id); return h && typeof h.cur === 'string' && Array.isArray(h.past) && Array.isArray(h.future) ? h : null; } catch { return null; } };
+/** Remplace l'affiche nommée `id` par l'affiche en cours (document et historique) ; elle devient l'affiche en cours. L'ancienne
+ *  affiche en cours, si elle n'avait pas de nom, est supprimée ; si elle en avait un, elle retrouve son dernier enregistrement (ses
+ *  modifications sont dans l'affiche remplacée). Renvoie de quoi défaire le remplacement. */
+async function replacePosterWithCurrent(id: string, thumbnail: string, name = ''): Promise<ReplaceUndo | null> {
+  const target = records.get(id); if (!target) return null;
   saveCurrent(); flushHistory();
   const old = records.get(currentId), h = histRecord(id), now = new Date().toISOString();
+  const undo: ReplaceUndo = {target: JSON.parse(JSON.stringify(target)), targetHist: await readHist(id), ...(old ? {old: JSON.parse(JSON.stringify(old))} : {}), oldHist: old && old.id !== id ? histRecord(old.id) : null, currentBefore: currentId};
   await putPoster({...target, ...(name ? {name} : {}), updatedAt: now, ...(thumbnail ? {thumbnail} : {}), doc: JSON.parse(JSON.stringify(doc)), savedDoc: JSON.parse(JSON.stringify(doc))});
   await dbPut('history', id, h).catch(() => {});
-  if (old && !old.name && old.id !== id) await deletePoster(old.id).catch(() => {});
+  if (old && old.id !== id) {
+    if (!old.name) await deletePoster(old.id).catch(() => {});
+    else if (old.savedDoc) { await putPoster({...old, doc: old.savedDoc}); await dbPut('history', old.id, {id: old.id, cur: JSON.stringify(old.savedDoc), past: [], future: []}).catch(() => {}); }
+  }
   currentId = id; writePref(id);
+  return undo;
+}
+/** Défait un remplacement : l'affiche remplacée et l'affiche quittée retrouvent leur état, cette dernière redevient l'affiche en cours.
+ *  Renvoie son document et son historique. */
+async function undoReplace(u: ReplaceUndo): Promise<{doc: PosterDoc; history: HistRec | null} | null> {
+  await putPoster(u.target);
+  if (u.targetHist) await dbPut('history', u.target.id, u.targetHist).catch(() => {}); else await dbDelete('history', u.target.id).catch(() => {});
+  if (u.old) { await putPoster(u.old); if (u.oldHist) await dbPut('history', u.old.id, u.oldHist).catch(() => {}); }
+  const back = records.get(u.currentBefore); if (!back) return null;
+  currentId = back.id; writePref(back.id);
+  try { return {doc: parseDoc(back.doc), history: await readHist(back.id)}; } catch { return null; }
 }
 /** Reprend l'affiche `id` à la place de l'affiche en cours : celle-ci est enregistrée (avec son historique) ; si elle n'a pas
  *  de nom, elle reçoit `leaveName` et entre dans Mes affiches, sauf si elle est restée telle qu'à la création (supprimée).
@@ -172,5 +254,5 @@ const savedCurrent = (): string | null => { const r = records.get(currentId); re
 /** Façade de test : affiches nommées */
 const savedList = (): PosterRecord[] => savedPosters();
 
-export {currentPoster, inSeries, seriesHistory, setSeriesSlot, adoptHistory, cancelSave, copyCurrentAs, currentIdOf, currentRecord, deletePoster, flushHistory, loadStorage, nameCurrent, openPoster, posterById, putPoster, replacePosterWithCurrent, saveCurrent, savedCurrent, savedList, savedPosters, SAVES_MAX, saveState, swapHistory};
-export type {HistRec, PosterRecord};
+export {overwritePoster, trashedPosters, trashDaysLeft, trashPoster, untrashPoster, emptyTrash, renamePoster, duplicatePoster, isDirty, savedVersion, undoReplace, TRASH_DAYS, currentPoster, inSeries, seriesHistory, setSeriesSlot, adoptHistory, cancelSave, copyCurrentAs, currentIdOf, currentRecord, deletePoster, flushHistory, loadStorage, nameCurrent, openPoster, posterById, putPoster, replacePosterWithCurrent, saveCurrent, savedCurrent, savedList, savedPosters, SAVES_MAX, saveState, swapHistory};
+export type {HistRec, PosterRecord, ReplaceUndo};

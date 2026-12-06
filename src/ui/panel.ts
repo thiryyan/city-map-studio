@@ -23,6 +23,7 @@ import {initPalette} from './palette-host.js';
 import {initSnapGuides} from './snap-guides.js';
 import {installSliderGuard} from './slider-guard.js';
 import {markerDraft} from './panel-coords.js';
+import {openSaves} from '../features/saves.js';
 import {emit, on} from '../core/events.js';
 import {layer, recenter, zoomBy} from './illustration.js';
 import {viewZoom} from './view-zoom.js';
@@ -60,7 +61,7 @@ export function redo(){ compareBefore(false); if(!hist.future.length) return; hi
 export function buildUI(){
   installSliderGuard(undo);
   mountSteps(showTab); initMoreSections(); mountConflictBadges(); initPalette(); initSnapGuides();
-  $('btn-prefs').onclick=()=>openDialog('prefs'); $('btn-about').onclick=()=>openDialog('about'); $('about-close').onclick=()=>closeDialog('about');
+  $('btn-saves').onclick=()=>openSaves(); $('btn-prefs').onclick=()=>openDialog('prefs'); $('btn-about').onclick=()=>openDialog('about'); $('about-close').onclick=()=>closeDialog('about');
   // ma position (géolocalisation de l'appareil, demandée par le navigateur)
   // annuler / rétablir
   $('btn-undo').onclick=undo; $('btn-redo').onclick=redo;

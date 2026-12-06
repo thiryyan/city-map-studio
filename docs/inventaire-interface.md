@@ -490,10 +490,10 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Copier le lien de l’affiche | L’objet › Plus de réglages › Partager | commande | `#btn-share` |  | `object.share` |
 | Copier le lien Présentoir | L’objet › Plus de réglages › Partager | commande | `#btn-gift` |  | `object.gift` |
 | Afficher la zone de sécurité | L’objet › Exporter | case | `#safe-tog` |  | `object.safe` |
-| Télécharger l’affiche en cours (fichier) | L’objet › Plus de réglages › Fichiers | commande | `#btn-cfg-export` |  | `object.cfg` |
-| Ouvrir un fichier d’affiche | L’objet › Plus de réglages › Fichiers | accès | `#cfg-in` |  | `object.open` |
-| Sauvegarder toutes mes affiches | L’objet › Plus de réglages › Fichiers | commande | `#btn-saves-backup` |  | `object.backup` |
-| Enregistrer dans Mes affiches | L’objet › Plus de réglages › Fichiers | accès | `#save-name` |  | `object.saves` |
+| Exporter l’affiche ouverte (fichier d’affiche) | L’objet › Mes affiches | commande | `#btn-cfg-export` |  | `object.cfg` |
+| Importer un fichier d’affiche | L’objet › Mes affiches | accès | `#cfg-in` |  | `object.open` |
+| Tout exporter (fichier de toutes mes affiches) | L’objet › Mes affiches | commande | `#btn-saves-backup` |  | `object.backup` |
+| Enregistrer dans Mes affiches | L’objet › Mes affiches | accès | `#open-state` |  | `object.saves` |
 
 #### Barre d’actions et commandes (4)
 

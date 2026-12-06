@@ -1,5 +1,5 @@
 /* City Map Studio — Base IndexedDB unique (#118) : « city-map-studio », version 5 (2.4.0), cinq magasins.
- *   documents : une affiche par enregistrement {id, name, savedAt, updatedAt, thumbnail?, doc}, clé = identifiant d'affiche
+ *   documents : une affiche par enregistrement {id, name, savedAt, updatedAt, deletedAt?, thumbnail?, doc, savedDoc?}, clé = identifiant d'affiche
  *               (src/storage/documents.ts) ; l'affiche en cours est désignée par la préférence cms:currentId
  *   images    : illustrations importées, par empreinte SHA-256 (src/storage/illustration-images.ts)
  *   history   : historique annuler / rétablir de chaque affiche, clé = identifiant d'affiche (#16, #125)

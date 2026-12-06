@@ -147,7 +147,8 @@ Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles 
 | 05 Illustration | Types d'affiche et sections ; prompt, import, qualité, cadrage, image conservée après rechargement |
 | 06 Itinéraire GPX | Prompt, GPX collé, contrôles de vraisemblance, fichier |
 | 07 Export | A4 et 10 × 15, PNG et PDF : dimensions, résolution ; Worker identique au fil principal |
-| 08 Mes affiches et partage | Enregistrer, restaurer, supprimer, remplacer ; sauvegarde complète ; lien partagé ; relecture et réinitialisation |
+| 08 Mes affiches et partage | Enregistrer, ouvrir, corbeille, remplacer ; tout exporter ; lien partagé ; relecture et réinitialisation |
+| 59 Mes affiches : mise à jour (#193) | Enregistrer / Enregistrer sous / Abandonner les modifications ; remplacer une affiche par l'affiche en cours et Annuler ; renommer, dupliquer, rechercher, trier ; corbeille ; fichier d'affiche : import avec choix (Remplacer, Garder les deux, Ignorer), sélection, fichier identique |
 | 09 Annuler / rétablir | Historique après rechargement ; migrations `cms3.*` et base v1 |
 | 10 Hors ligne et mise à jour | Démarrage depuis le cache, export hors ligne, bandeau de mise à jour (service worker réel, `?test&sw`) |
 | 11 Accessibilité au clavier | Barre d'étapes au clavier (motif `tablist`, un seul arrêt de tabulation), ordre de tabulation, onglets reliés à leur panneau (noms, contrastes et identifiants : parcours 19) |

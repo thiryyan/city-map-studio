@@ -49,6 +49,6 @@ export const SECTIONS: Record<string, SectionDef> = {
   'look.titlePos': {label: 'Titre et sous-titre', step: 'look', group: 'Titre et sous-titre'},
   'object.export': {label: 'Exporter', step: 'object'},
   'object.share': {label: 'Partager', step: 'object', more: true},
-  'object.files': {label: 'Fichiers', step: 'object', more: true},
+  'object.files': {label: 'Mes affiches', step: 'object', group: 'Mes affiches'},
 };
 
