@@ -6,3 +6,5 @@ export type AddKind = 'zones' | 'notes';
 export interface Selected {k: AddKind; i: number}
 export const selected = signal<Selected | null>(null);
 export const isSel = (s: Selected | null, k: AddKind, i: number) => !!s && s.k === k && s.i === i;
+/** La retouche sur la carte est ouverte (posé par src/ui/personal-edit.ts ; lu par le dessin, qui la referme à son ouverture) */
+export const editActive = signal(false);

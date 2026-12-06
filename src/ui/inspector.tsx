@@ -19,6 +19,7 @@ import {openMoreAround} from './more-sections.js';
 import {initTextSelect, isText, openWriter, selectedText, selectText} from './text-select.js';
 import type {StepId} from './state.js';
 import {openMenu} from './context-menu.js';
+import {editActive} from './personal-select.js';
 import {JOURNAL_TARGETS} from '../content/settings-index.js';
 
 /** Où se règle chaque section du journal : étape, champ qui prend le focus (sélecteur). Index produit depuis le registre des réglages
@@ -86,6 +87,7 @@ export function initInspector(): void {
   let down: {id: number; x: number; y: number; t: number; moved: boolean; multi: boolean} | null = null, touches = 0;
   poster.addEventListener('pointerdown', ev => {
     if (ev.pointerType !== 'mouse') touches++;
+    if (editActive.value) return;   // retouche des « Mes ajouts » : la zone de prise reçoit les gestes, pas l'inspection de l'affiche
     if ((ev.target as Element).closest?.('#text-minibar, #ctx-menu')) return;   // « Écrire · Régler » (#166) : boutons, pas un toucher d'inspection
     if (down) { down.multi = true; return; }
     down = {id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: performance.now(), moved: false, multi: touches > 1};

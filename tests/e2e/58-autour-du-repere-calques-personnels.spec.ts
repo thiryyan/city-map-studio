@@ -4,6 +4,12 @@ import type {Page} from '@playwright/test';
 import {expect, fold, more, openApp, settled, state, tab, test, useFileEngine} from './support.js';
 
 const shot = (page: Page) => page.locator('#poster').screenshot();
+/** Boîte d'un élément une fois immobile (l'affiche bouge pendant que la Modification replie le panneau) */
+async function stableBox(page: Page, sel: string) {
+  let prev = JSON.stringify(await page.locator(sel).boundingBox()), box = prev;
+  for (let i = 0; i < 20; i++) { await page.waitForTimeout(150); box = JSON.stringify(await page.locator(sel).boundingBox()); if (box === prev) break; prev = box; }
+  return JSON.parse(box) as {x: number; y: number; width: number; height: number};
+}
 /** Glisse sur la zone de dessin, de point en point (fractions de la carte) */
 async function drag(page: Page, pts: [number, number][]) {
   const b = (await page.locator('#hit-sketch').boundingBox())!, at = ([x, y]: [number, number]) => [b.x + b.width * x, b.y + b.height * y] as const;
@@ -71,6 +77,8 @@ test('calques personnels : zone dessinée, quartier choisi par son nom, flèche 
   });
   await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
   await tab(page, 'look'); await fold(page, 'fold-look-layers'); await settled(page);
+  // sous-groupes : « Mes ajouts » est le premier
+  await expect(page.locator('#fold-look-layers > details > summary > span').first()).toHaveText('Mes ajouts');
   const before = await shot(page);
   // zone dessinée
   await page.locator('#btn-zone-draw').click(); await expect(page.locator('#hit-sketch')).toBeVisible();
@@ -118,10 +126,37 @@ test('calques personnels : zone dessinée, quartier choisi par son nom, flèche 
   await tab(page, 'look');
   await expect(page.locator('#hit-personal')).toBeHidden();
   await page.locator('#btn-note-arrow').click(); await expect(page.locator('#hit-sketch')).toBeVisible();
+  const sk = await stableBox(page, '#hit-sketch');   // la flèche est enregistrée en latitudes et longitudes : on la retrouve dans la même disposition
   await drag(page, [[0.2, 0.2], [0.45, 0.45]]);
   await expect.poll(() => state(page, 'st.places.notes.length')).toBe(1);
   expect(await state(page, 'st.places.notes[0].kind')).toBe('arrow');
   await page.keyboard.press('Escape'); await expect(page.locator('#hit-sketch')).toBeHidden();
+  // style de la flèche (réglages propres) et couleur dédiée
+  await tab(page, 'look');
+  await expect(page.locator('#sel-arrow-width')).toBeVisible();
+  await page.locator('#sel-arrow-dash [data-v="dashed"]').click();
+  await expect.poll(() => state(page, 'st.places.notes[0].dash')).toBe('dashed');
+  await page.locator('#sel-arrow-head [data-v="filled"]').click();
+  await expect.poll(() => state(page, 'st.places.notes[0].head')).toBe('filled');
+  await page.locator('#sel-arrow-curve [data-v="straight"]').click();
+  await expect.poll(() => state(page, 'st.places.notes[0].curve')).toBe('straight');
+  await page.locator('#sel-note-color [data-v="custom"]').click();
+  await expect.poll(() => state(page, 'st.places.notes[0].color')).toBe('custom');
+  expect(await state(page, 'st.places.notes[0].ink')).toMatch(/^#[0-9a-f]{6}$/i);
+  // choisir un ajout sur la carte : à côté, la sélection se vide ; sur la flèche, elle revient
+  await page.locator('#btn-add-pickmap').click(); await expect(page.locator('#hit-personal')).toBeVisible();
+  const pb = await stableBox(page, '#hit-personal');
+  await page.mouse.click(pb.x + pb.width * 0.93, pb.y + pb.height * 0.3);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#hit-personal')).toBeHidden();
+  await tab(page, 'look'); await expect(page.locator('#add-detail')).toHaveCount(0);
+  await page.locator('#btn-add-pickmap').click(); await expect(page.locator('#hit-personal')).toBeVisible();
+  await expect.poll(async () => Math.round((await stableBox(page, '#hit-personal')).width)).toBe(Math.round(sk.width));   // l'affiche bouge avec la Modification
+  const pb2 = await stableBox(page, '#hit-personal');
+  await page.mouse.click(pb2.x + pb2.width * 0.325, pb2.y + pb2.height * 0.325);
+  await page.keyboard.press('Escape'); await expect(page.locator('#hit-personal')).toBeHidden();
+  await tab(page, 'look');
+  await expect(page.locator('#add-n0')).toHaveAttribute('aria-pressed', 'true');
   // mot : écrit, puis posé d'un toucher
   await tab(page, 'look');
   await page.locator('#btn-note-open').click();

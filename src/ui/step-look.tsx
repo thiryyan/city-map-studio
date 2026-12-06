@@ -122,7 +122,6 @@ function LayerOrder() {
   /** Dépose `g` à la place de `at` (liste vue du dessus) */
   const drop = (g: OrderKey, at: OrderKey) => { const t = top.filter(x => x !== g); t.splice(top.indexOf(at), 0, g); set(t.reverse()); };
   return <div class="layer-order" id="layer-order">
-    <h3 id="h-layer-order">Ordre des calques</h3>
     <p class="hint">Du dessus vers le dessous. Glissez une ligne, ou utilisez les flèches.</p>
     <ol aria-labelledby="h-layer-order">
       {top.map((g, i) => <li key={g} data-layer={g} draggable
@@ -289,20 +288,27 @@ function LayersLook() {
   const ly = parts.style.value.layers;
   revision.value;   // type d'affiche
   return <>
-    <Fold id="fold-look-layers" headId="h-layers" title="Calques" current="eau, parcs, bâtiments, rail, ordre, mes ajouts" badgeGroup="Calques">
-    <LayerRow layer="water" title="Eau" color="water" />
-    <LayerRow layer="parks" title="Parcs et espaces verts" color="park" show={flag('style.layers.parks', 'Afficher les parcs et espaces verts', !!ly.parks)} on={!!ly.parks} />
-    <LayerRow layer="buildings" title="Bâtiments" color="building" show={flag('style.layers.buildings', 'Afficher les bâtiments', !!ly.buildings)} on={!!ly.buildings} />
-    <LayerRow layer="rail" title="Voies ferrées" color="rail" show={flag('style.layers.rail', 'Afficher les voies ferrées', !!ly.rail)} on={!!ly.rail} />
-    <LayerRow layer="transit" title="Métro et tramway" show={flag('style.layers.transit', 'Afficher le métro et le tramway', !!ly.transit)} on={!!ly.transit}
-      hint="Trait plein, à la couleur des voies ferrées ; les tunnels suivent le réglage du tracé." />
-    <LayerRow layer="nature" title="Nature" show={flag('style.layers.nature', 'Afficher les zones humides et les terres agricoles', !!ly.nature)} on={!!ly.nature}
-      hint="Sous les parcs, d'une teinte plus pâle que la leur. Les bois et prairies restent dans les parcs." />
-    <LayerRow layer="ferry" title="Ferries" show={flag('style.layers.ferry', 'Afficher les lignes de ferry', !!ly.ferry)} on={!!ly.ferry}
-      hint="Tirets à l'encre de l'eau." />
-    <LayerOrder />
-    <PersonalLayers />
+    <Fold id="fold-look-layers" headId="h-layers" title="Calques" current="mes ajouts, calques de la carte, ordre" badgeGroup="Calques">
+      {/* Sous-groupes : « Mes ajouts » tout en haut, puis les calques de la carte, puis leur ordre */}
+      <Fold id="fold-layers-adds" headId="h-personal" title="Mes ajouts" current="zones, flèches, mots">
+        <PersonalLayers />
       </Fold>
+      <Fold id="fold-layers-map" headId="h-layers-map" title="Calques de la carte" current="eau, parcs, bâtiments, rail, métro, nature, ferries" defaultOpen>
+    <LayerRow layer="water" title="Eau" color="water" />
+      <LayerRow layer="parks" title="Parcs et espaces verts" color="park" show={flag('style.layers.parks', 'Afficher les parcs et espaces verts', !!ly.parks)} on={!!ly.parks} />
+      <LayerRow layer="buildings" title="Bâtiments" color="building" show={flag('style.layers.buildings', 'Afficher les bâtiments', !!ly.buildings)} on={!!ly.buildings} />
+      <LayerRow layer="rail" title="Voies ferrées" color="rail" show={flag('style.layers.rail', 'Afficher les voies ferrées', !!ly.rail)} on={!!ly.rail} />
+      <LayerRow layer="transit" title="Métro et tramway" show={flag('style.layers.transit', 'Afficher le métro et le tramway', !!ly.transit)} on={!!ly.transit}
+      hint="Trait plein, à la couleur des voies ferrées ; les tunnels suivent le réglage du tracé." />
+      <LayerRow layer="nature" title="Nature" show={flag('style.layers.nature', 'Afficher les zones humides et les terres agricoles', !!ly.nature)} on={!!ly.nature}
+      hint="Sous les parcs, d'une teinte plus pâle que la leur. Les bois et prairies restent dans les parcs." />
+      <LayerRow layer="ferry" title="Ferries" show={flag('style.layers.ferry', 'Afficher les lignes de ferry', !!ly.ferry)} on={!!ly.ferry}
+      hint="Tirets à l'encre de l'eau." />
+      </Fold>
+      <Fold id="fold-layers-order" headId="h-layer-order" title="Ordre des calques" current="du dessus vers le dessous">
+        <LayerOrder />
+      </Fold>
+    </Fold>
   </>;
 }
 

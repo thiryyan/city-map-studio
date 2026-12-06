@@ -13,7 +13,7 @@ import {saveState} from '../storage/documents.js';
 import {setFraming} from './sheet.js';
 import {editIntent} from './edit-intent.js';
 import {redrawAll} from '../view/preview.js';
-import {selected, type Selected} from './personal-select.js';
+import {selected, editActive, type Selected} from './personal-select.js';
 import {sketching} from './sketch.js';
 
 type Px = {x: number; y: number};
@@ -60,7 +60,7 @@ function build() {
   hit.appendChild(cv); $('poster').appendChild(hit);
   bar = document.createElement('div'); bar.className = 'intentbar drawbar'; bar.id = 'personal-bar'; bar.hidden = true;
   const box = document.createElement('div'); box.className = 'dbtns';
-  const msg = document.createElement('span'); msg.id = 'personal-hint'; msg.setAttribute('role', 'status'); msg.textContent = 'Glissez une poignée ou l’élément ; Suppr le retire, Échap termine';
+  const msg = document.createElement('span'); msg.id = 'personal-hint'; msg.setAttribute('role', 'status'); msg.textContent = 'Touchez un ajout pour le choisir, glissez une poignée ou l’ajout ; Suppr le retire, Échap termine';
   const done = document.createElement('button'); done.type = 'button'; done.className = 'btn sm'; done.id = 'personal-done'; done.textContent = 'Terminer'; done.addEventListener('click', () => stopEdit());
   box.append(msg, done); bar.appendChild(box);
   const foot = document.querySelector('.foot')!; foot.insertBefore(bar, foot.querySelector('.actbar'));
@@ -118,9 +118,12 @@ function wire() {
     if (s) {
       const q = points(s), idx = s.k === 'zones' ? handleIdx(q.length) : q.map((_, i) => i);
       const best = idx.map(i => ({i, d: dist(p, q[i]!)})).filter(o => o.d <= HANDLE).sort((a, b) => a.d - b.d)[0];
-      if (best) h = best.i; else if (onBody(s, p)) h = -1;
+      if (best) h = best.i;
     }
-    if (h === -2) { const o = pick(p); if (!o) stopEdit(); selected.value = o; if (o) paint(); return; }
+    if (h === -2) {   // hors des poignées : l'ajout le plus haut sous le doigt est choisi (et déplacé s'il glisse) ; à côté, la sélection se vide
+      const o = pick(p); selected.value = o; if (!o) { paint(); return; }
+      h = -1;
+    }
     try { el.setPointerCapture(e.pointerId); } catch { /* geste simulé par les essais */ }
     id = e.pointerId; drag = {h, from: p, now: p};
   });
@@ -134,33 +137,34 @@ function wire() {
   };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   el.addEventListener('keydown', e => {
-    const s = selected.value; if (!s) return;
+    const s = selected.value;
+    if (e.key === 'Escape') { stopEdit(); e.preventDefault(); return; }
+    if (!s) return;
     const step = (e.shiftKey ? 5 : 1) * NUDGE, dir: Record<string, Px> = {ArrowLeft: {x: -step, y: 0}, ArrowRight: {x: step, y: 0}, ArrowUp: {x: 0, y: -step}, ArrowDown: {x: 0, y: step}};
     if (e.key === 'Delete' || e.key === 'Backspace') remove(s);
-    else if (e.key === 'Escape') stopEdit();
     else if (dir[e.key]) commit(s, points(s).map(p => ({x: p.x + dir[e.key]!.x, y: p.y + dir[e.key]!.y})));
     else return;
     e.preventDefault();
   });
-  effect(() => { if (!selected.value) stopEdit(false); else refreshEdit(); });   // sélection retirée : la retouche se masque, la Modification reste ouverte
+  effect(() => { selected.value; if (active) place(); });   // la sélection change : poignées et contour suivent
   on('over:drawn', place); on('layout:changed', place);
   on('framing:changed', v => { if (!v && active) stopEdit(false); });
 }
 
 /** Ouvre la retouche sur la carte pour l'élément sélectionné */
 export function startEdit() {
-  if (doc.kind === 'illustration' || sketching() || !selected.value) return;
-  build(); active = true; drag = null;
+  if (doc.kind === 'illustration' || sketching()) return;
+  build(); active = true; editActive.value = true; drag = null;
   editIntent.open('map'); hit!.hidden = false; bar!.hidden = false; $('slot').style.pointerEvents = 'none';
-  hit!.setAttribute('aria-label', 'Retoucher l’ajout : glisser une poignée ou l’élément, flèches du clavier pour le décaler, Suppr pour le retirer, Échap pour terminer.');
+  hit!.setAttribute('aria-label', 'Retoucher les ajouts : toucher pour choisir, glisser une poignée ou l’élément, flèches du clavier pour le décaler, Suppr pour le retirer, Échap pour terminer.');
   place(); hit!.focus({preventScroll: true});
 }
 export function stopEdit(leave = true) {
   if (!active) return;
-  active = false; drag = null;
+  active = false; editActive.value = false; drag = null;
   if (hit) hit.hidden = true; if (bar) bar.hidden = true; $('slot').style.pointerEvents = '';
   if (leave && ui.framing) setFraming(false);
 }
 /** Rafraîchit les poignées (la sélection a changé) */
-export const refreshEdit = () => { if (active) { if (!selected.value) stopEdit(); else place(); } };
+export const refreshEdit = () => { if (active) place(); };
 export const editing = () => active;

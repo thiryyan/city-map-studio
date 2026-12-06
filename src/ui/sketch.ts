@@ -16,7 +16,7 @@ import {saveState} from '../storage/documents.js';
 import {setFraming} from './sheet.js';
 import {editIntent} from './edit-intent.js';
 import {redrawAll} from '../view/preview.js';
-import {selected} from './personal-select.js';
+import {selected, editActive} from './personal-select.js';
 
 export type SketchKind = 'halo' | 'zone' | 'arrow' | 'word';
 type Px = {x: number; y: number};
@@ -133,6 +133,7 @@ function wire() {
 /** Ouvre le dessin : `word` porte le mot à écrire */
 export function startSketch(k: SketchKind, word = '') {
   if (doc.kind === 'illustration') return;
+  if (editActive.value) void import('./personal-edit.js').then(m => m.stopEdit(false));   // la retouche cède la place au dessin
   build(); kind = k; text = word.trim().slice(0, 40); stroke = [];
   editIntent.open('map');
   hit!.hidden = false; bar!.hidden = false; $('slot').style.pointerEvents = 'none';

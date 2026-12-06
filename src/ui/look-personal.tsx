@@ -4,7 +4,7 @@ import {useState} from 'preact/hooks';
 import {doc} from '../core/doc/state.js';
 import {parts, update} from '../core/doc/store.js';
 import {toast} from '../core/dom.js';
-import {HALO_SHAPES, HALO_SHAPE_LABELS, NOTE_COLORS, NOTE_COLOR_LABELS, NOTE_TEXT_MAX, NOTES_MAX, ZONE_COLORS, ZONE_COLOR_LABELS, ZONE_TREATMENTS, ZONE_TREATMENT_LABELS, ZONES_MAX} from '../content/enums.js';
+import {HALO_SHAPES, HALO_SHAPE_LABELS, NOTE_COLORS, NOTE_COLOR_LABELS, NOTE_INKS, ZONE_INKS, ARROW_CURVES, ARROW_CURVE_LABELS, ARROW_DASHES, ARROW_DASH_LABELS, ARROW_HEADS, ARROW_HEAD_LABELS, NOTE_TEXT_MAX, NOTES_MAX, ZONE_COLORS, ZONE_COLOR_LABELS, ZONE_TREATMENTS, ZONE_TREATMENT_LABELS, ZONES_MAX} from '../content/enums.js';
 import {geocoder} from '../services/geocoder.js';
 import {needConsent} from '../services/consent.js';
 import {GEO_MSG} from './panel-search.js';
@@ -16,7 +16,8 @@ import {changed, redrawAll} from '../view/preview.js';
 import {goTo} from '../features/places.js';
 import type {SketchKind} from './sketch.js';
 import {selected, isSel, type AddKind} from './personal-select.js';
-import {noteLook, zoneLook} from '../render/personal-layers.js';
+import {noteLook, personalInk, zoneLook} from '../render/personal-layers.js';
+import {ColorField} from './components/color-field.js';
 
 const sketch = (k: SketchKind, word = '') => { selected.value = null; void import('./sketch.js').then(m => m.startSketch(k, word)); };
 /** Retouche sur la carte de l'ajout choisi (chargée à la demande) */
@@ -85,6 +86,9 @@ function duplicate(k: AddKind, i: number) {
   });
   selected.value = {k, i: doc.places[k].length - 1}; changed();
 }
+/** Teinte choisie « Personnalisée » : part de la couleur actuelle de l'ajout, pour ne pas la changer d'un coup */
+const inkOf = (color: string, ink?: string) => ink || personalInk(color as never);
+const OWN_ZONE = ['color', 'ink', 'alpha', 'outline', 'treatment', 'label'], OWN_NOTE = ['color', 'ink', 'size', 'width', 'dash', 'head', 'curve'];
 const zoneName = (z: {name: string}, i: number) => z.name || `Zone dessinée ${i + 1}`;
 const noteName = (n: {kind: string; text: string}, i: number, ns: {kind: string}[]) => n.kind === 'word' ? `« ${n.text} »` : `Flèche ${ns.slice(0, i + 1).filter(x => x.kind === 'arrow').length}`;
 
@@ -92,7 +96,7 @@ const noteName = (n: {kind: string; text: string}, i: number, ns: {kind: string}
 function Detail({k, i}: {k: AddKind; i: number}) {
   const z = k === 'zones' ? doc.places.zones[i] : undefined, n = k === 'notes' ? doc.places.notes[i] : undefined;
   if (!z && !n) return null;
-  const own = z ? ['color', 'alpha', 'outline', 'treatment', 'label'].some(x => (z as Record<string, unknown>)[x] !== undefined) : ['color', 'size'].some(x => (n as Record<string, unknown>)[x] !== undefined);
+  const own = (z ? OWN_ZONE : OWN_NOTE).some(x => ((z ?? n) as Record<string, unknown>)[x] !== undefined);
   const ZL = z && zoneLook(z), NL = n && noteLook(n);
   return <div class="add-detail" id="add-detail" role="group" aria-label="Réglages de l’ajout choisi">
     {z && ZL && <>
@@ -100,7 +104,8 @@ function Detail({k, i}: {k: AddKind; i: number}) {
       <input type="text" id="sel-name" value={z.name} maxLength={80} placeholder="Montmartre" onChange={e => patchAdd('zones', i, {name: (e.currentTarget as HTMLInputElement).value})} />
       <Segmented id="sel-treatment" label="Traitement de la zone" value={ZL.treatment as (typeof ZONE_TREATMENTS)[number]} onChange={v => patchAdd('zones', i, {treatment: v})}
         options={ZONE_TREATMENTS.map(t => ({value: t, label: ZONE_TREATMENT_LABELS[t]!}))} />
-      <Segmented id="sel-zone-color" wrap label="Couleur de la zone" value={ZL.color as ZoneColor} onChange={v => patchAdd('zones', i, {color: v})} options={ZONE_COLORS.map(c => ({value: c, label: ZONE_COLOR_LABELS[c]!}))} />
+      <Segmented id="sel-zone-color" wrap label="Couleur de la zone" value={ZL.color as string} onChange={v => patchAdd('zones', i, v === 'custom' ? {color: v, ink: inkOf(ZL.color, ZL.ink)} : {color: v})} options={ZONE_INKS.map(c => ({value: c, label: ZONE_COLOR_LABELS[c]!}))} />
+      {ZL.color === 'custom' && <ColorField id="sel-zone-ink" label="Teinte de la zone" value={ZL.ink || '#d0312d'} onChange={v => patchAdd('zones', i, {ink: v})} />}
       {ZL.treatment !== 'outline' && <Slider id="sel-zone-alpha" label="Opacité de la teinte" min={0.1} max={0.8} step={0.05} value={ZL.alpha} format={v => Math.round(v * 100) + ' %'} onInput={v => patchAdd('zones', i, {alpha: v})} />}
       {ZL.treatment !== 'outline' && <Toggle id="sel-zone-outline" label="Contour de la zone" checked={!!ZL.outline} onChange={v => patchAdd('zones', i, {outline: v})} />}
       <Toggle id="sel-zone-label" label="Écrire le nom sur la carte" checked={!!z.label} onChange={v => patchAdd('zones', i, {label: v})} />
@@ -108,13 +113,20 @@ function Detail({k, i}: {k: AddKind; i: number}) {
     {n && NL && <>
       {n.kind === 'word' && <><label class="f" for="sel-text">Mot écrit</label>
         <input type="text" id="sel-text" value={n.text} maxLength={NOTE_TEXT_MAX} onChange={e => { const t = (e.currentTarget as HTMLInputElement).value.trim(); if (t) patchAdd('notes', i, {text: t}); else toast('Un mot ne peut pas être vide : retirez-le plutôt', true); }} /></>}
-      <Segmented id="sel-note-color" label="Couleur de l’annotation" value={NL.color as NoteColor} onChange={v => patchAdd('notes', i, {color: v})} options={NOTE_COLORS.map(c => ({value: c, label: NOTE_COLOR_LABELS[c]!}))} />
+      <Segmented id="sel-note-color" wrap label="Couleur de l’annotation" value={NL.color as string} onChange={v => patchAdd('notes', i, v === 'custom' ? {color: v, ink: inkOf(NL.color, NL.ink)} : {color: v})} options={NOTE_INKS.map(c => ({value: c, label: NOTE_COLOR_LABELS[c]!}))} />
+      {NL.color === 'custom' && <ColorField id="sel-note-ink" label="Teinte de l’annotation" value={NL.ink || '#d0312d'} onChange={v => patchAdd('notes', i, {ink: v})} />}
       <Slider id="sel-note-size" label="Taille de l’annotation" min={0.6} max={2} step={0.05} value={NL.size} format={v => '× ' + v.toFixed(2)} onInput={v => patchAdd('notes', i, {size: v})} />
+      {n.kind === 'arrow' && <>
+        <Slider id="sel-arrow-width" label="Épaisseur du trait" min={0.5} max={3} step={0.1} value={NL.width} format={v => '× ' + v.toFixed(1)} onInput={v => patchAdd('notes', i, {width: v})} />
+        <Segmented id="sel-arrow-dash" label="Trait de la flèche" value={NL.dash as (typeof ARROW_DASHES)[number]} onChange={v => patchAdd('notes', i, {dash: v})} options={ARROW_DASHES.map(d => ({value: d, label: ARROW_DASH_LABELS[d]!}))} />
+        <Segmented id="sel-arrow-head" label="Pointe de la flèche" value={NL.head as (typeof ARROW_HEADS)[number]} onChange={v => patchAdd('notes', i, {head: v})} options={ARROW_HEADS.map(d => ({value: d, label: ARROW_HEAD_LABELS[d]!}))} />
+        <Segmented id="sel-arrow-curve" label="Courbure de la flèche" value={NL.curve as (typeof ARROW_CURVES)[number]} onChange={v => patchAdd('notes', i, {curve: v})} options={ARROW_CURVES.map(d => ({value: d, label: ARROW_CURVE_LABELS[d]!}))} />
+      </>}
     </>}
     <div class="row wrapbtns">
       <button type="button" class="btn sm" id="btn-add-retouch" onClick={retouch}>Retoucher sur la carte</button>
       <button type="button" class="btn sm" id="btn-add-dup" onClick={() => duplicate(k, i)}>Dupliquer</button>
-      {own && <button type="button" class="btn sm" id="btn-add-reset" onClick={() => resetAdd(k, i, z ? ['color', 'alpha', 'outline', 'treatment', 'label'] : ['color', 'size'])}>Reprendre les réglages communs</button>}
+      {own && <button type="button" class="btn sm" id="btn-add-reset" onClick={() => resetAdd(k, i, z ? OWN_ZONE : OWN_NOTE)}>Reprendre les réglages communs</button>}
     </div>
   </div>;
 }
@@ -128,12 +140,12 @@ export function PersonalLayers() {
     <button type="button" class="btn sm add-eye" aria-pressed={!hidden} aria-label={`${hidden ? 'Afficher' : 'Masquer'} ${name}`} title={hidden ? 'Masqué : absent de l’affiche' : 'Visible'}
       onClick={() => patchAdd(k, i, {hidden: !hidden})}>{hidden ? 'Masqué' : 'Visible'}</button>;
   return <div class="personal-layers" id="personal-layers">
-    <h3 id="h-personal">Mes ajouts</h3>
     <div class="row wrapbtns">
       <button type="button" class="btn sm" id="btn-zone-draw" disabled={full} onClick={() => sketch('zone')}>+ Zone dessinée</button>
       <button type="button" class="btn sm" id="btn-zone-open" aria-expanded={adding === 'quarter'} disabled={full} onClick={() => setAdding(adding === 'quarter' ? null : 'quarter')}>+ Quartier par son nom</button>
       <button type="button" class="btn sm" id="btn-note-arrow" disabled={notesFull} onClick={() => sketch('arrow')}>+ Flèche</button>
       <button type="button" class="btn sm" id="btn-note-open" aria-expanded={adding === 'word'} disabled={notesFull} onClick={() => setAdding(adding === 'word' ? null : 'word')}>+ Mot</button>
+      {!none && <button type="button" class="btn sm" id="btn-add-pickmap" onClick={retouch}>Choisir sur la carte</button>}
     </div>
     {adding === 'quarter' && <><label class="f" for="zone-name">Quartier à teinter</label>
       <div class="row"><input type="text" id="zone-name" class="grow" placeholder="Montmartre, Paris" value={quarter} maxLength={120}

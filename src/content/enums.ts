@@ -94,12 +94,22 @@ export const HALO_SHAPES = ['circle', 'heart', 'drawn'] as const;
 export const HALO_SHAPE_LABELS: Record<string, string> = {circle: 'Cercle', heart: 'Cœur', drawn: 'Tracé au doigt'};
 /** Calques personnels (#187, lot 21) : encre des zones teintées et des annotations (couleurs du thème) */
 export const ZONE_COLORS = ['marker', 'water', 'park', 'road-major', 'frame'] as const;
-export const ZONE_COLOR_LABELS: Record<string, string> = {marker: 'Repère', water: 'Eau', park: 'Parcs', 'road-major': 'Rues', frame: 'Filets'};
+export const ZONE_COLOR_LABELS: Record<string, string> = {marker: 'Repère', water: 'Eau', park: 'Parcs', 'road-major': 'Rues', frame: 'Filets', custom: 'Personnalisée'};
 export const NOTE_COLORS = ['marker', 'text', 'frame'] as const;
-export const NOTE_COLOR_LABELS: Record<string, string> = {marker: 'Repère', text: 'Texte', frame: 'Filets'};
+export const NOTE_COLOR_LABELS: Record<string, string> = {marker: 'Repère', text: 'Texte', frame: 'Filets', custom: 'Personnalisée'};
 export const NOTE_KINDS = ['arrow', 'word'] as const;
 /** Traitement d'une zone teintée (lot « Mes ajouts ») : aplat translucide, hachures, ou contour seul */
 export const ZONE_TREATMENTS = ['fill', 'hatch', 'outline'] as const;
 export const ZONE_TREATMENT_LABELS: Record<string, string> = {fill: 'Aplat', hatch: 'Hachures', outline: 'Contour'};
 /** Zones teintées, annotations et points d'un contour au plus (budget du lien partagé) */
+/** Couleur propre à un ajout : une teinte du thème, ou « custom » (la teinte choisie, `ink`) */
+export const ZONE_INKS = [...ZONE_COLORS, 'custom'] as const;
+export const NOTE_INKS = [...NOTE_COLORS, 'custom'] as const;
+/** Style d'une flèche : trait, pointe, courbure */
+export const ARROW_DASHES = ['solid', 'dashed', 'dotted'] as const;
+export const ARROW_DASH_LABELS: Record<string, string> = {solid: 'Plein', dashed: 'Tirets', dotted: 'Pointillé'};
+export const ARROW_HEADS = ['open', 'filled', 'none'] as const;
+export const ARROW_HEAD_LABELS: Record<string, string> = {open: 'Ouverte', filled: 'Pleine', none: 'Sans pointe'};
+export const ARROW_CURVES = ['curved', 'straight'] as const;
+export const ARROW_CURVE_LABELS: Record<string, string> = {curved: 'Courbe', straight: 'Droite'};
 export const ZONES_MAX = 3, NOTES_MAX = 12, OUTLINE_MAX = 160, NOTE_TEXT_MAX = 40;
