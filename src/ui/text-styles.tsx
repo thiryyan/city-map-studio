@@ -84,7 +84,7 @@ export function TypoTypes() {
   parts.style.value; revision.value;
   const ty = doc.style.typography, cur = typoType(ty.type), title = (doc.texts.title || '').trim() || 'Blois';
   return <>
-    <div class="fonts duos" id="typo-types" role="radiogroup" aria-label="Typographies types">
+    <div class="fonts typos" id="typo-types" role="radiogroup" aria-label="Typographies types">
       {TYPO_TYPES.map(t => <button type="button" role="radio" key={t.id} data-v={t.id} class={t.id === cur?.id ? 'on' : ''} aria-checked={t.id === cur?.id} title={t.hint} onClick={() => applyTypoType(t.id)}>
         <span class="t" style={{fontFamily: FONTS[t.title].fam}}>{title}</span><span class="d" style={{fontFamily: FONTS[t.font].fam}}>Aa</span><small>{t.name}</small></button>)}
     </div>

@@ -5,7 +5,7 @@ import {expect, fold, more, openApp, settled, setIntent, state, tab, test, useFi
 
 const shot = (page: Page) => page.locator('#poster').screenshot();
 async function openTexts(page: Page) {
-  await tab(page, 'look'); await more(page, 'look'); await fold(page, 'fold-more-texts'); await fold(page, 'fold-typo-types'); await fold(page, 'fold-typo-lines'); await settled(page);
+  await tab(page, 'look'); await more(page, 'look'); await fold(page, 'fold-more-texts'); await fold(page, 'fold-typo'); await fold(page, 'fold-typo-lines'); await settled(page);
 }
 
 test('typographie type puis réglage d\'un texte : police, graisse, ombre floue, contour, retour au type', async ({page, pageErrors}) => {

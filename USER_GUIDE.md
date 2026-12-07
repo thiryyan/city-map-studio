@@ -571,7 +571,7 @@ police choisie sur une affiche Carte, Vintage sur une affiche illustrée.
 
 #### Typographie type et réglage par texte
 
-* **Typographie type** (**Plus de réglages › Textes › Typographie type**) : dix ensembles nommés (Élégant, Classique, Moderne, Rétro, Néon, Manuscrit,
+* **Typographie type** (**L'allure › Réglages de l'allure › Typographie**, sous les duos de polices) : dix ensembles nommés (Élégant, Classique, Moderne, Rétro, Néon, Manuscrit,
   Affiche, Gravure, Machine à écrire, Bande dessinée). Un toucher règle d'un coup la police du titre et du texte, puis l'**ombre** et le **contour** de
   tous les textes (Rétro : ombre franche ; Néon : halo lumineux ; Bande dessinée : lettres cernées). **Annuler** revient à l'état d'avant. Le type n'est
   qu'un point de départ : chaque texte peut s'en écarter.

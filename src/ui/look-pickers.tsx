@@ -14,6 +14,7 @@ import {cmpSnap, noteChange} from '../features/compare.js';
 import {applyAmbiance, setLayout} from '../features/presets.js';
 import {drawMarker} from '../render/poster.js';
 import {textStyle} from '../render/illustration-text.js';
+import {typoType} from '../content/typo-types.js';
 import {loadFonts} from '../render/fonts.js';
 import {saveState} from '../storage/documents.js';
 import {changed, drawTexture, scheduleOver} from '../view/preview.js';
@@ -139,10 +140,12 @@ export function Duos() {
 export function TypoFold() {
   const ty = parts.style.value.typography; revision.value;
   const duo = DUOS.find(([, , ft, fx]) => fx === ty.font && (ty.fontTitle || ty.font) === ft);
-  const cur = textStyle().vint ? 'Vintage' : duo ? duo[1] : 'Personnalisée';
+  const tt = typoType(ty.type), cur = tt ? tt.name : textStyle().vint ? 'Vintage' : duo ? duo[1] : 'Personnalisée';
   return <Fold id="fold-typo" headId="h-typo" title="Typographie" current={cur}>
     <p class="hint">Les duos accordent la police du titre et celle du texte ; Vintage met le titre en capitales condensées.</p>
     <Duos />
+    <p class="sublbl" id="h-typo-types">Typographies types : polices, ombre et contour de tous les textes</p>
+    <div id="look-typotype-root"></div>
   </Fold>;
 }
 

@@ -6,7 +6,6 @@
  *   - `#look-layers-root`: groupe « Calques » au premier niveau (eau, parcs, bâtiments, rail, ordre, « Mes ajouts ») ;
  *   - `#look-more-root`  : « Plus de réglages » en groupes nommés (#182) : Couleurs, Papier, Effets (tracé, halo et quartier, ornements), Textes,
  *                          avec les notes « Sans effet… » des réglages dépendants (§ 6.1 du dossier technique). */
-import {typoType} from '../content/typo-types.js';
 import {CARD_LINES, CARD_LINE_LABELS} from '../content/enums.js';
 import {Component, render, type ComponentChildren} from 'preact';
 import {doc} from '../core/doc/state.js';
@@ -298,10 +297,7 @@ function MoreLook() {
     {(on.neatline || on.cartouche) && <p class="hint" id="orn-hint">Bordure graduée : carte rectangulaire, ni tournée ni en perspective. Cartouche : pas sur un cœur.</p>}
       </Fold>
     </div>
-    <Fold id="fold-more-texts" title="Textes" current="typographie, polices, réglage par texte, plaques">
-      <Fold id="fold-typo-types" headId="h-typo-types" title="Typographie type" current={typoType(parts.style.value.typography.type)?.name ?? 'aucune'} defaultOpen>
-        <Once><div id="look-typotype-root"></div></Once>
-      </Fold>
+    <Fold id="fold-more-texts" title="Textes" current="polices, réglage par texte, plaques">
       <Once><div id="look-fonts-root"></div></Once>
       <Fold id="fold-typo-lines" headId="h-typo-lines" title="Réglage par texte" current="police, graisse, couleur, ombre, contour de chaque texte">
         <Once><div id="look-textstyle-root"></div></Once>
