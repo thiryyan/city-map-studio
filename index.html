@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="lib/fonts/fonts.css">
 <!-- MapLibre (copie locale, aucun tiers) : téléchargé pendant l'analyse de la page, exécuté au démarrage -->
 <link rel="preload" href="lib/maplibre-gl.js" as="script">
-<link rel="stylesheet" href="css/app.5b2eb04e46.css">
+<link rel="stylesheet" href="css/app.78437a5286.css">
 </head>
 <body>
 <div id="app">
@@ -46,7 +46,6 @@
       <div class="texthit" id="hit-qr" tabindex="0" role="button" hidden aria-label="Code QR : glisser pour le déplacer, ou flèches (Maj : plus loin) ; Origine : revenir à un emplacement du gabarit"></div>
       <div id="hit-draw" tabindex="0" role="application" hidden aria-label="Tracé : toucher pour ajouter un point"></div>
       <canvas id="cv-tex" hidden aria-hidden="true"></canvas>
-      <div class="cmpbadge" id="cmp-badge" role="status" hidden></div>
       <div class="safeguide" id="safe-guide" aria-hidden="true" hidden></div>
       <div id="snap-guides" aria-hidden="true"></div>
       <!-- Texte choisi sur l'affiche (#166) : contour et mini-barre « Écrire · Régler » (src/ui/text-select.ts) -->
@@ -132,6 +131,7 @@
           <button class="abtn" type="button" id="btn-undo" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h9a5 5 0 0 1 0 10H8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <button class="abtn" type="button" id="btn-redo" aria-label="Rétablir" title="Rétablir (Ctrl+Maj+Z)" disabled><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="m13 4 4 4-4 4M17 8H8a5 5 0 0 0 0 10h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
+        <button class="abtn magnet" id="btn-magnet" type="button" aria-pressed="true" title="Aimants : accroche sur les guides et les emplacements" aria-label="Aimants"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 6h4M12 6h4" stroke="currentColor" stroke-width="1.7"/></svg><span class="al" aria-hidden="true">Aimants</span></button>
         <button class="abtn compare" id="btn-compare" type="button" aria-pressed="false" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16" stroke="currentColor" stroke-width="1.8"/><rect x="2.5" y="4" width="15" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 5h6.5v10H3.5z" fill="currentColor" opacity=".35"/></svg><span class="al" aria-hidden="true">Comparer</span><span class="sr-only cmp-text">Maintenir pour comparer</span></button>
         <button class="btn pri abnext" id="btn-next" type="button"><span><span class="nxp" id="btn-next-pre">Suivant : </span><span id="btn-next-text">Repère</span></span><svg class="nxa" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
@@ -161,6 +161,6 @@
 </div></dialog>
 
 <!-- Application : module ES (src/app/main.ts), réuni en un script par le build (scripts/build.mjs) ; site servi en http(s), GitHub Pages compris -->
-<script type="module" src="js/app.EMUH5PZA.js"></script>
+<script type="module" src="js/app.M4VNQVLP.js"></script>
 </body>
 </html>
