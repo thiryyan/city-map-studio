@@ -70,6 +70,8 @@ const BASE: Setting[] = [
   // L'histoire
   ...LINES.flatMap(([k, , L, kw]) => [{...x(`story.text.${k}`, 'story.texts', `texts.${k}`, L, kw), journal: `story.${k}`}, t(`story.show.${k}`, 'story.texts', `style.typography.show.${k}`, `Afficher ${LINES.find(l => l[0] === k)![1]}`, ['masquer ' + L.toLowerCase()])]),
   n('story.date-picker', 'story.texts', '#date-in', 'Choisir la date dans le calendrier', ['calendrier']),
+  a('story.own', 'story.stories', '#story-own', 'Mes textes seuls : histoire vide avec seulement mes textes', ['page blanche', 'vider les exemples', 'sans exemple', 'nouvelle histoire']),
+  a('story.textsets', 'story.texts', '#textset-save', 'Enregistrer mes textes pour une autre affiche (jeux de textes, fichier .txt)', ['sauvegarder', 'restaurer', 'importer', 'exporter', 'texte brut', 'réutiliser']),
   a('story.express', 'story.kind', '#btn-express-story', 'Créer en cinq gestes', ['express', 'rapide', 'assistant']),
   r('story.size.all', 'story.sizes', 'style.typography.textScaleAll', 'Taille de tous les textes', ['police', 'agrandir', 'réduire']),
   ...SIZES.map(([k, l]) => r(`story.size.${k}`, 'story.sizes', `style.typography.textScale.${k}`, `Taille ${l}`, ['police'])),

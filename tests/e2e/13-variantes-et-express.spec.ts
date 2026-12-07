@@ -121,7 +121,7 @@ test('Express : « Plus tard » ramène au parcours complet sans rien perdre', a
   await useFileEngine(page);
   await page.getByRole('button', {name: 'Créer en cinq gestes'}).click();
   const dlg = page.locator('#express');
-  await expect(dlg.locator('#ex-stories button')).toHaveCount(9);   // geste 1 : les 9 histoires
+  await expect(dlg.locator('#ex-stories button')).toHaveCount(10);   // geste 1 : les 9 histoires et « Mes textes seuls »
   const before = await page.evaluate(() => { const d = (window as any).__cms.doc; return JSON.stringify([d.kind, d.texts, d.style.theme, d.style.layout]); });
   await dlg.getByRole('button', {name: 'Passer'}).click();   // l'histoire est ignorable : rien ne change
   await expect(dlg.getByText('Geste 2 sur 5')).toBeVisible();

@@ -20,7 +20,7 @@ describe('registre des réglages', () => {
   test('taille : environ 200 entrées, dont une option par élément des catalogues', () => {
     const n = AMBIANCES.length + Object.keys(THEMES).length + LAYOUT_LIST.length + TYPO_TYPES.length + TEXTURES.length + MARKERS.length + DENSITIES.length + LINE_CAPS.length + TUNNEL_STYLES.length + PRINT_TONES.length + Object.values(LAYER_TREATMENTS).flat().length;
     expect(settings().length).toBe(BASE_SETTINGS.length + n);
-    expect(settings().length).toBeGreaterThan(150); expect(settings().length).toBeLessThan(260);
+    expect(settings().length).toBeGreaterThan(150); expect(settings().length).toBeLessThan(280);
   });
   test('cibles de l’inspecteur : celles de la table écrite à la main jusqu’à la 2.3.0 (« input[data-k=…] » devenu « [data-k=…] », même élément)', () => {
     const t = Object.fromEntries(BASE_SETTINGS.filter(s => s.journal).map(s => [s.journal, {step: s.step, focus: selectorOf(s)}]));

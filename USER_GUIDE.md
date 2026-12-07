@@ -528,7 +528,7 @@ pour équilibrer les deux lignes. La carte cède alors un peu de hauteur au text
 
 ### 6.3. Histoires
 
-En tête de l'étape **L'histoire**, le groupe **Histoires** (replié par défaut, comme les autres) contient neuf cartes : **Une rencontre**, **Un mariage**, **Une naissance**, **Une maison**,
+En tête de l'étape **L'histoire**, le groupe **Histoires** (replié par défaut, comme les autres) contient dix cartes : **Une rencontre**, **Un mariage**, **Une naissance**, **Une maison**,
 **Un voyage**, **Un anniversaire**, **Une réussite**, **Un hommage**, **Notre parcours** (lieux numérotés et reliés : ajoutez ensuite vos lieux datés dans « Le lieu »). Un toucher sur une carte prérègle l'affiche pour cette
 occasion : la **dédicace** et l'**ambiance** associée (thème, polices, gabarit, repère, papier, effets), dans les limites du type
 d'affiche courant (sur une illustration, seuls les textes et la dorure s'appliquent). L'histoire remplace aussi les noms, mais
@@ -536,8 +536,24 @@ seulement s'ils sont vides ou encore ceux d'un exemple : vos noms saisis ne sont
 conservée, jamais inventée. Le type d'affiche n'est jamais changé sans vous le dire : si l'occasion s'y prête mieux (**Un hommage** :
 Carte + illustration), le message l'indique et vous gardez la main.
 
+La dixième carte, **Mes textes seuls**, est une histoire vide : elle garde les textes que vous avez saisis et retire les textes d'exemple (ceux d'une affiche neuve et ceux des
+histoires) ; la ligne d'un texte retiré est masquée. Ni l'ambiance, ni les polices, ni le gabarit ne changent. Un texte resté identique à l'exemple (par exemple « Blois »)
+compte comme un exemple. Elle s'annule d'un geste.
+
 Une histoire est un **raccourci appliqué une fois** : elle n'est pas mémorisée dans l'affiche, et tout reste modifiable ensuite. Elle
 s'annule d'un seul geste, et se rétablit de même. Elle est aussi proposée au premier geste du parcours **Express** (§ 2.5).
+
+### 6.3 bis. Jeux de textes
+
+Dans **Vos textes**, le groupe **Jeux de textes** garde vos textes à part, pour une autre affiche ou pour les modifier hors de l'application :
+
+* **Enregistrer mes textes** : titre, sous-titre, dédicace, noms, date, coordonnées saisies et légendes des deux lieux sont enregistrés sous le nom choisi (30 jeux au plus,
+  dans l'appareil ; un nom déjà pris reçoit un numéro).
+* **Restaurer** : remet ces textes sur l'affiche ouverte, sans toucher à l'ambiance, aux polices ni aux lieux ; un texte non vide rend sa ligne visible. **Annuler** revient en arrière.
+* **.txt** (sur un jeu) ou **Exporter les textes en .txt** (affiche ouverte) : un fichier texte, une ligne « Nom : valeur » par texte (Titre, Sous-titre, Dédicace, Noms, Date,
+  Coordonnées, Légende du lieu 1 et 2). Modifiez-le dans n'importe quel éditeur ; les lignes qui commencent par # sont ignorées.
+* **Importer un fichier .txt** : pose les textes lus sur l'affiche ouverte (64 Ko au plus). Les noms sont reconnus sans tenir compte des accents ni de la casse ; un texte absent
+  du fichier n'est pas modifié, un texte vide le vide.
 
 ### 6.4. Note sur les gabarits
 

@@ -235,9 +235,9 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 
 <!-- registre:début (npm run registre) -->
 
-258 entrées, dont 99 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
+260 entrées, dont 99 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
 
-#### L’histoire (31)
+#### L’histoire (33)
 
 | Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -252,6 +252,8 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Date | L’histoire › Vos textes | champ | `texts.date` |  | `story.text.date` |
 | Afficher la date | L’histoire › Vos textes | case | `style.typography.show.date` |  | `story.show.date` |
 | Choisir la date dans le calendrier | L’histoire › Vos textes | accès | `#date-in` |  | `story.date-picker` |
+| Mes textes seuls : histoire vide avec seulement mes textes | L’histoire › Histoires | commande | `#story-own` |  | `story.own` |
+| Enregistrer mes textes pour une autre affiche (jeux de textes, fichier .txt) | L’histoire › Vos textes | commande | `#textset-save` |  | `story.textsets` |
 | Créer en cinq gestes | L’histoire › Type d’affiche | commande | `#btn-express-story` |  | `story.express` |
 | Taille de tous les textes | L’histoire › Plus de réglages › Tailles des textes | curseur | `style.typography.textScaleAll` |  | `story.size.all` |
 | Taille du titre | L’histoire › Plus de réglages › Tailles des textes | curseur | `style.typography.textScale.title` |  | `story.size.title` |

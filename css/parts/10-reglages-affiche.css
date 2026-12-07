@@ -65,3 +65,10 @@
 /* Typographie par texte (#197) */
 .field select{width:100%;min-height:44px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:0 10px}
 .field>label{display:block;margin:8px 0 4px;font-size:.8125rem;color:var(--mut)}
+/* Jeux de textes (#199) */
+.setlist{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.setlist li{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.setlist .nm{flex:1 1 140px;min-width:0;display:grid}
+.setlist .nm b,.setlist .nm small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.setlist .nm small{color:var(--mut)}
+#fold-textsets .row{margin:8px 0}

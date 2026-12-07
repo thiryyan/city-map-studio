@@ -109,7 +109,7 @@ async function boot(){
   if(stored.doc) replaceState(stored.doc);
   initWelcome(!!stored.doc);
   makeReactive(ui); makeReactive(IS);   // champs lisibles comme des signals (src/core/reactive.ts)
-  mountStory(); mountKindNote(); mountPlace(); mountLook(); mountInspire(); mountExpress(); mountSeriesBar(); mountObject(); mountAbout(); mountPrefs(); mountWelcome(); mountImageColors(); mountDialogContents(); mountPickers(); mountTextLayout(); void import('../ui/text-styles.js').then(m => m.mountTextStyles()); buildUI(); bindFields(); initInspector(); initIllustration(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
+  mountStory(); mountKindNote(); mountPlace(); mountLook(); mountInspire(); mountExpress(); mountSeriesBar(); mountObject(); mountAbout(); mountPrefs(); mountWelcome(); mountImageColors(); mountDialogContents(); mountPickers(); mountTextLayout(); void import('../ui/text-styles.js').then(m => m.mountTextStyles()); void import('../ui/text-sets.js').then(m => m.mountTextSets()); buildUI(); bindFields(); initInspector(); initIllustration(); initSaves(); initSheet(); safeZone.init(); actionBar.init(); changesPanel.init(); applyUiScale();
   updateConsentInfo();
   dlgCancel.consent=declineConsent; initDialogs();
   showEnvWarning();
