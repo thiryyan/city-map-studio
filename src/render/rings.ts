@@ -11,6 +11,7 @@ import {Ctx, MapView} from './poster-types.js';
 import {metersPerPx, NICE_M} from './poster-ornaments.js';
 import {hexA} from './poster-paint.js';
 import {mapColors} from './night-city.js';
+import {personalInk} from './personal-layers.js';
 
 /** Réglages des ondes (le document : `doc.style.rings`) */
 export type RingsOpts = typeof doc.style.rings;
@@ -73,7 +74,7 @@ export function ringAlpha(o: RingsOpts, i: number, n: number) {
 export function drawRings(ctx: Ctx, r: Rect, view: MapView, U: number) {
   const o = doc.style.rings; if (!o?.on) return;
   const specs = ringSpecs(r, view, o), n = specs.length; if (!n) return;
-  const ink = doc.style.colors.marker, a = hexA(ink), halo = mapColors().land, {lat, lon} = view.marker, accent = Math.round(o.accent);
+  const ink = personalInk(o.color, o.ink), a = hexA(ink), halo = mapColors().land, {lat, lon} = view.marker, accent = Math.round(o.accent);
   const polys = specs.map(sp => ringPath(lat, lon, sp.m, r, view, o.lblPos === 'arc' ? 240 : 96));
   const trace = (q: {x: number; y: number}[]) => { q.forEach((p, j) => j ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); };
   ctx.save(); ctx.lineJoin = 'round';

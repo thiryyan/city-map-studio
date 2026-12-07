@@ -14,7 +14,7 @@ describe('ondes de distance', () => {
   test('coupées par défaut : 3 ondes, distances écrites, trait plein ; nombre hors bornes : valeur par défaut', () => {
     const d = parseLenient(PosterDocSchema, {}, () => {});
     expect(d.style.rings).toEqual({on: false, count: 3, labels: true, dash: false, mode: 'auto', step: 1000, start: 500, walk: 5, dists: [300, 1000, 3000],
-      lblPos: 'top', lblAngle: 45, width: 1, fade: 'out', fill: 'none', accent: 0});
+      lblPos: 'top', lblAngle: 45, color: 'marker', ink: '#d0312d', width: 1, fade: 'out', fill: 'none', accent: 0});
     expect(parseLenient(PosterDocSchema, {style: {rings: {count: 40}}}, () => {}).style.rings.count).toBe(3);
   });
   test('affiche existante (quatre champs seulement) : mode automatique, aucun changement de rendu', () => {
@@ -22,8 +22,8 @@ describe('ondes de distance', () => {
     expect(o).toMatchObject({on: true, count: 4, labels: false, dash: true, mode: 'auto', fade: 'out', fill: 'none', lblPos: 'top', accent: 0, width: 1});
   });
   test('réglages invalides : valeur par défaut champ par champ ; distances triées, sans doublon, six au plus', () => {
-    const o = parseLenient(PosterDocSchema, {style: {rings: {mode: 'zigzag', step: 777, width: 99, fade: 3, dists: [5000, 300, 300, 1000, 2000, 4000, 6000, 7000]}}}, () => {}).style.rings;
-    expect(o).toMatchObject({mode: 'auto', step: 1000, width: 1, fade: 'out'});
+    const o = parseLenient(PosterDocSchema, {style: {rings: {mode: 'zigzag', step: 777, width: 99, fade: 3, color: 'rose', ink: 'rouge', dists: [5000, 300, 300, 1000, 2000, 4000, 6000, 7000]}}}, () => {}).style.rings;
+    expect(o).toMatchObject({mode: 'auto', step: 1000, width: 1, fade: 'out', color: 'marker', ink: '#d0312d'});
     expect(o.dists).toEqual([300, 1000, 2000, 4000, 5000, 6000]);
   });
   test('pas : un nombre rond, le plus grand dont les ondes tiennent dans le cadre', () => {

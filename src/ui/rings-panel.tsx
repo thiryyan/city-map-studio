@@ -1,13 +1,14 @@
 /* City Map Studio — Panneau « Ondes de distance » (#187, lot 17 ; options d'espacement, d'étiquettes et de style) : cercles autour du repère
  * principal. Espacement visible d'abord (mode, pas, nombre) ; « Étiquettes » et « Style » sont deux sous-groupes repliés. */
 import {doc, ui} from '../core/doc/state.js';
-import {RING_FADES, RING_FADE_LABELS, RING_FILLS, RING_FILL_LABELS, RING_LABEL_POS, RING_LABEL_POS_LABELS, RING_MODES, RING_MODE_LABELS, RING_STARTS, RING_STEPS, RING_WALK_STEPS} from '../content/enums.js';
+import {RING_FADES, ZONE_INKS, ZONE_COLOR_LABELS, RING_FADE_LABELS, RING_FILLS, RING_FILL_LABELS, RING_LABEL_POS, RING_LABEL_POS_LABELS, RING_MODES, RING_MODE_LABELS, RING_STARTS, RING_STEPS, RING_WALK_STEPS} from '../content/enums.js';
 import {revision, update} from '../core/doc/store.js';
 import type {MapView} from '../render/poster-types.js';
 import {ringCount, ringLabel} from '../render/rings.js';
 import {distancesText, parseDistances, ringsClipped} from '../render/rings-tools.js';
 import {changed} from '../view/preview.js';
 import {Fold} from './components/section.js';
+import {ColorField} from './components/color-field.js';
 import {Segmented} from './components/segmented.js';
 import {Slider} from './components/slider.js';
 import {Toggle} from './components/toggle.js';
@@ -55,6 +56,9 @@ export function RingsBody() {
         </>}
       </Fold>
       <Fold id="fold-rings-style" headId="h-rings-style" title="Style des ondes" current={o.dash ? 'pointillés' : 'trait plein'}>
+        <h3>Couleur</h3>
+        <Segmented id="rings-color" wrap label="Couleur des ondes" value={o.color} onChange={v => setField('style.rings.color', v)} options={ZONE_INKS.map(k => ({value: k, label: ZONE_COLOR_LABELS[k]!}))} />
+        {o.color === 'custom' && <ColorField id="rings-ink" label="Teinte des ondes" value={o.ink} onChange={v => setField('style.rings.ink', v)} />}
         <Toggle id="rings-dash" dataK="style.rings.dash" label="Pointillés" checked={o.dash} onChange={v => set(r => (r.dash = v))} />
         <Slider id="slider-rings-width" dataK="style.rings.width" label="Épaisseur du trait" min={0.5} max={4} step={0.5} value={o.width} format={v => '× ' + String(v).replace('.', ',')} onInput={v => setField('style.rings.width', v)} />
         <h3>Opacité</h3>

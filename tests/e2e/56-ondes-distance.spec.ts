@@ -66,6 +66,13 @@ test('ondes de distance : espacement, étiquettes et style', async ({page, pageE
   await expect(page.locator('#slider-rings-angle')).toBeVisible();
   await page.locator('#rings-lblpos').getByRole('button', {name: /arc/}).click();
   await expect(page.locator('#slider-rings-angle')).toHaveCount(0);
+  await page.locator('#rings-color').getByRole('button', {name: 'Eau'}).click();
+  await expect.poll(() => state(page, 'st.style.rings.color')).toBe('water');
+  await expect(page.locator('#rings-ink')).toHaveCount(0);
+  await page.locator('#rings-color').getByRole('button', {name: 'Personnalisée'}).click();
+  await expect(page.locator('#rings-ink')).toBeVisible();
+  await page.locator('#rings-ink').fill('#00aa44');
+  await expect.poll(() => state(page, 'st.style.rings.ink')).toBe('#00aa44');
   await page.locator('#rings-fill').getByRole('button', {name: 'Anneaux alternés'}).click();
   await expect.poll(() => state(page, 'st.style.rings.fill')).toBe('alt');
   await page.locator('#rings-fade').getByRole('button', {name: 'Constant'}).click();

@@ -165,8 +165,8 @@ const style = obj({
     dists: v.optional(v.pipe(v.array(v.pipe(v.number(), v.finite(), v.minValue(10), v.maxValue(100000))), v.minLength(1), v.transform(a => [...new Set(a)].sort((x, y) => x - y).slice(0, 6))), [300, 1000, 3000]),
     /** Étiquettes : place (haut, arc, angle libre en degrés depuis le haut, sens horaire) */
     lblPos: pick(E.RING_LABEL_POS, 'top'), lblAngle: num(45, 0, 359),
-    /** Style : épaisseur (× 0,5 à × 4), profil d'opacité, remplissage entre les ondes, rang de l'onde mise en valeur (0 : aucune) */
-    width: num(1, 0.5, 4), fade: pick(E.RING_FADES, 'out'), fill: pick(E.RING_FILLS, 'none'), accent: num(0, 0, 6)}),
+    /** Style : couleur (celle du repère par défaut, une teinte du thème ou « custom » : `ink`), épaisseur (× 0,5 à × 4), profil d'opacité, remplissage entre les ondes, rang de l'onde mise en valeur (0 : aucune) */
+    color: pick(E.ZONE_INKS, 'marker'), ink: hex('#d0312d'), width: num(1, 0.5, 4), fade: pick(E.RING_FADES, 'out'), fill: pick(E.RING_FILLS, 'none'), accent: num(0, 0, 6)}),
   /** Loupe (#187, lot 18) : médaillon agrandi (× zoom) relié au repère par un filet ; diamètre en % du petit côté de la carte, place ; `free` : centre du médaillon posé à la main (#197), en fraction de la carte (place « free ») */
   loupe: obj({on: bool(false), zoom: num(3, 1.5, 6), size: num(32, 18, 45), pos: pick(E.LOUPE_POS, 'auto'), free}),
   /** Cadre de la carte (#197) : trait (« auto » : celui du gabarit), épaisseur et éloignement (× la valeur de base), couleur, ombre portée, fondu des bords vers le papier (% du petit côté) */

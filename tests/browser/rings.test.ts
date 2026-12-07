@@ -40,6 +40,9 @@ describe('ondes de distance', () => {
     const thick = await ink({width: 4}), flat = await ink({fade: 'flat'}), tint = await ink({fill: 'tint'}), alt = await ink({fill: 'alt'}), accent = await ink({accent: 2});
     expect(thick.inside).toBeGreaterThan(auto.inside); expect(same(flat.p, auto.p), 'flat').toBe(false); expect(tint.inside).toBeGreaterThan(auto.inside * 3); expect(alt.inside).toBeGreaterThan(auto.inside * 2);
     expect(same(accent.p, auto.p), 'accent').toBe(false);
+    // couleur : thème (eau), teinte personnalisée ; même quantité de trait, autres pixels
+    const water = await ink({color: 'water'}), custom2 = await ink({color: 'custom', ink: '#00aa44'});
+    expect(same(water.p, auto.p), 'water').toBe(false); expect(same(custom2.p, auto.p), 'custom').toBe(false); expect(same(custom2.p, water.p), 'custom/water').toBe(false);
     // étiquettes : haut, arc, angle libre donnent trois rendus différents
     const top = await ink({labels: true, lblPos: 'top'}), arc = await ink({labels: true, lblPos: 'arc'}), ang = await ink({labels: true, lblPos: 'angle', lblAngle: 120});
     expect(top.inside).toBeGreaterThan(auto.inside); expect(same(top.p, arc.p), 'top/arc').toBe(false); expect(same(top.p, ang.p), 'top/ang').toBe(false); expect(same(arc.p, ang.p), 'arc/ang').toBe(false);
