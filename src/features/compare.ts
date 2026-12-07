@@ -20,7 +20,7 @@ import type {PosterDoc} from '../core/doc/schema.js';
 const COMPARE = (() => {
   // Réglages comparés : chemins pointés du document (« style.theme », « style.typography.font »…), hors lieu et cadrage
   const CMP_SKIP=new Set(['places.center','places.zoom','places.marker','places.active','places.place2']);
-  type Cmp = {keys: string[]; vals: Record<string, unknown>; after: string; pick: (o: unknown, keep?: Record<string, unknown> | null)=>string; button: string; badge: string};
+  type Cmp = {keys: string[]; vals: Record<string, unknown>; after: string; pick: (o: unknown, keep?: Record<string, unknown> | null)=>string; button: string};
   let cmp: Cmp | null=null;
   /** Chemins comparables : le type d'affiche et chaque réglage de chaque partie (la typographie est détaillée) */
   const paths=(o: PosterDoc): string[]=>{
@@ -33,7 +33,7 @@ const COMPARE = (() => {
   };
   /** Instantané à prendre juste avant le changement */
   const cmpSnap=()=>JSON.parse(JSON.stringify(doc));
-  /** À appeler juste après le changement : before (cmpSnap), label (badge « Avant … » et bouton), ou {theme:true} */
+  /** À appeler juste après le changement : before (cmpSnap), label (libellé du bouton), ou {theme:true} */
   function noteChange(before: PosterDoc,label: string | {theme: boolean}){
     const keys=paths(doc).filter(k=>JSON.stringify(getPath(before,k))!==JSON.stringify(getPath(doc,k)));
     if(!keys.length) return;   // même choix reconfirmé : la comparaison précédente reste valable
@@ -41,8 +41,7 @@ const COMPARE = (() => {
     const vals: Record<string, unknown>={}; for(const k of keys) vals[k]=getPath(before,k);
     const name=typeof label==='object' && label.theme ? themeName(before) : '';
     cmp={keys,vals,after:pick(doc),pick,
-      button: name ? `Maintenir pour comparer avec « ${name} »` : `Maintenir pour comparer : avant ${label}`,
-      badge: name ? 'Avant · '+name : 'Avant '+label};
+      button: name ? `Maintenir pour comparer avec « ${name} »` : `Maintenir pour comparer : avant ${label}`};
     updateCompare();
   }
   /** Libellé d'un effet, d'un ornement ou des plis : « l'effet « Lueur » », « le retrait de « Lueur » » */
@@ -74,7 +73,6 @@ const COMPARE = (() => {
     else { const keep=ui.cmpKeep as Record<string, unknown>; update(_s=>{ for(const k of Object.keys(keep)) setPath(_s,k,keep[k]); }); ui.cmpKeep=null; }
     ui.comparing=on;
     const b=$('btn-compare'); b.setAttribute('aria-pressed',String(on)); b.classList.toggle('on',on);
-    const badge=$('cmp-badge'); badge.hidden=!on; if(on) badge.textContent=cmp!.badge;
     // rendu seulement : rien n'est enregistré (saveState est inactif pendant la comparaison)
     ui.snap=null; layoutPreview(); drawUnder(); drawTexture(); mlRestyle(); renderMap(false); scheduleOver();
     loadFonts().then(()=>scheduleOver());
