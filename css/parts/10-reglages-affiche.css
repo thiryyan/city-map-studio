@@ -63,8 +63,6 @@
 .lorder button{min-width:44px;min-height:44px;border:0;background:none;color:var(--txt);font-size:1.05rem;border-radius:8px;cursor:pointer}
 .lorder button:disabled{opacity:var(--off);cursor:default}
 /* Typographie par texte (#197) */
-.field select{width:100%;min-height:44px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:0 10px}
-.field>label{display:block;margin:8px 0 4px;font-size:.8125rem;color:var(--mut)}
 /* Jeux de textes (#199) */
 .setlist{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
 .setlist li{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
