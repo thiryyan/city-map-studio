@@ -1247,12 +1247,13 @@ alerte le nomme et conseille d'augmenter la marge. En 10 × 15 cm, la mention de
 mur au choix (blanc cassé, sauge, terracotta, béton, nuit). L'image se télécharge.
 
 **Lumière sur l'affiche** (étape L'objet, section Aperçu, bouton « Lumière sur l'affiche ») : l'affiche s'ouvre en plein écran sur
-un mur (clair, sombre ou papier kraft), éclairée par une source de lumière que vous déplacez.
+un **mur noir**, dans un cadre fin avec son ombre, éclairée par une source de lumière douce. Sans souris ni capteur, la
+lumière dérive lentement toute seule.
 
-* **Les effets** s'allument ou s'éteignent chacun à leur tour, et se combinent : **Lumières de la ville** (les rues et les
-  bâtiments scintillent, plus vifs la nuit), **Jour et nuit** (un curseur fond l'affiche du jour vers sa version de nuit),
-  **Dorure** (reflet de feuille d'or sur les textes et les filets : seulement si le réglage « Dorure » de l'allure est actif ;
-  sinon le bouton est grisé) et **Eau** (l'eau ondule et reflète la lumière : seulement pour une affiche avec une carte).
+* **Les options sont cachées** derrière le bouton discret ⚙ (en bas à droite) : **Eau** (allumée d'office : l'eau ondule et
+  reflète la lumière), **Lumières de la ville** (les rues et les bâtiments scintillent ; allumées d'office seulement sur une
+  affiche à fond sombre) et **l'ambiance** : sur une affiche claire, **« Assombrir et allumer la ville »** la fond vers sa version
+  de nuit ; sur une affiche sombre, **« Éclaircir l'affiche »** la relève et éteint la ville.
 * **Déplacer la lumière** : à l'ordinateur, bougez la souris au-dessus de l'affiche. Sur téléphone, **inclinez l'appareil** : sur
   iPhone, touchez d'abord **« Activer l'effet de lumière »** et acceptez la demande de Safari (le site doit être en HTTPS) ;
   « Recalibrer » prend la position actuelle pour référence. Sans autorisation, ou sans capteur, **glissez le doigt** sur l'affiche.

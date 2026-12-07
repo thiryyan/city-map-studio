@@ -11,6 +11,7 @@ import {parts} from '../core/doc/store.js';
 import {setFileType, setFormat, setOrient} from '../features/presets.js';
 import {Fold, MoreSettings} from './components/section.js';
 import {Segmented} from './components/segmented.js';
+import {shareLink} from '../features/share.js';
 import {SeriesSection} from './series-panel.js';
 import {VideoSection} from './video-panel.js';
 import {ExportButton, ExportResultView, FilesAndShare, Review} from './object-panels.js';
@@ -45,6 +46,8 @@ const Preview = hosted(<>
   <h2 class="sec">Aperçu</h2>
   <button class="btn wide mt8" type="button" id="btn-mockup">Voir l'affiche au mur</button>
   <button class="btn wide mt8" type="button" id="btn-light">Lumière sur l'affiche</button>
+  <button class="btn wide mt8" type="button" id="btn-gift" aria-describedby="gift-note" onClick={() => { void shareLink(true); }}>Copier le lien Présentoir</button>
+  <p class="hint" id="gift-note">Pour offrir l'affiche : le destinataire voit « Une affiche vous attend », sans menus, avec l'effet de lumière. Les affiches illustrées et celles du moteur Fichier n'y sont pas disponibles.</p>
 </>);
 
 /** Bouton d'export : les dimensions annoncées suivent le format ; l'état « bloqué » et le résultat viennent de src/ui/object-panels.tsx */

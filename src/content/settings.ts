@@ -209,7 +209,7 @@ const BASE: Setting[] = [
   a('object.light', 'object.export', '#btn-light', 'Lumière sur l’affiche', ['reflet', 'dorure', 'eau', 'nuit', 'lumières', 'éclairage']),
   a('object.video', 'object.export', '#btn-video', 'Créer la vidéo en boucle', ['mp4', 'boucle', 'story', 'rayon de lumière', 'néon', 'clignoter', 'clignotement']),
   a('object.share', 'object.share', '#btn-share', 'Copier le lien de l’affiche', ['partager', 'envoyer', 'url']),
-  a('object.gift', 'object.share', '#btn-gift', 'Copier le lien Présentoir', ['offrir', 'cadeau', 'partager', 'lumière']),
+  a('object.gift', 'object.export', '#btn-gift', 'Copier le lien Présentoir', ['offrir', 'cadeau', 'partager', 'lumière']),
   t('object.safe', 'object.export', 'ui.safeZone', 'Afficher la zone de sécurité', ['marges', 'imprimante', 'bord']),
   a('object.cfg', 'object.files', '#btn-cfg-export', 'Exporter l’affiche ouverte (fichier d’affiche)', ['sauvegarder', 'configuration', 'télécharger']),
   n('object.open', 'object.files', '#cfg-in', 'Importer un fichier d’affiche', ['importer', 'charger', 'ouvrir', 'mettre à jour']),

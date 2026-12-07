@@ -4,7 +4,6 @@
 import {composeInto} from '../render/compose.js';
 import {nightColors, nightDoc} from '../render/night.js';
 import type {MaskKind} from '../render/mask.js';
-import {rng} from '../render/paper.js';
 import {geom} from '../render/layout.js';
 import {renderMaplibreOffscreen} from '../map/engines.js';
 import {osmData} from '../map/map-state.js';
@@ -13,16 +12,20 @@ import {prepareCompose} from './preview.js';
 
 /** Effets de la lumière, dans l'ordre fixé par la maquette (#168) : lumières de la ville, jour et nuit, dorure, eau */
 export type LightEffect = 'lights' | 'night' | 'foil' | 'water';
-export const EFFECTS: {id: LightEffect; label: string}[] = [
-  {id: 'lights', label: 'Lumières de la ville'}, {id: 'night', label: 'Jour et nuit'}, {id: 'foil', label: 'Dorure'}, {id: 'water', label: 'Eau'}];
+/** Effets proposés à l'écran : l'eau et les lumières de la ville (la dorure et le curseur jour–nuit ont été retirés du Présentoir) */
+export const EFFECTS: {id: LightEffect; label: string}[] = [{id: 'water', label: 'Eau'}, {id: 'lights', label: 'Lumières de la ville'}];
 /** Calques d'une affiche éclairée : tous des canevas de même taille (le papier : une tuile) */
 export type LightLayers = {
   W: number; H: number; poster: HTMLCanvasElement; night: HTMLCanvasElement | null;
+  /** L'affiche est-elle sombre ? Les lumières de la ville ne s'allument d'office que sur fond sombre */
+  dark: boolean;
   foil: HTMLCanvasElement | null; water: HTMLCanvasElement | null; lights: HTMLCanvasElement | null; paper: HTMLCanvasElement;
   /** Effets disponibles pour cette affiche (l'eau et les lumières supposent une carte) */
   available: Set<LightEffect>;
 };
-/** Fonds d'affichage de la lumière et de la vidéo : mur clair, mur sombre, papier kraft */
+/** Fond de la scène de lumière (fenêtre et Présentoir) : un mur noir, rien d'autre */
+export const STAGE_WALL = '#050506';
+/** Fonds d'affichage de la vidéo en boucle : mur clair, mur sombre, papier kraft */
 export const BACKGROUNDS: {id: 'clair' | 'sombre' | 'kraft'; label: string; color: string}[] = [
   {id: 'clair', label: 'Mur clair', color: '#ECE8E1'}, {id: 'sombre', label: 'Mur sombre', color: '#2B2F36'}, {id: 'kraft', label: 'Papier kraft', color: '#B89A6E'}];
 const canvas = (W: number, H: number) => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
@@ -30,25 +33,9 @@ const canvas = (W: number, H: number) => { const c = document.createElement('can
 /** Effets possibles : l'eau et les lumières supposent une carte (pas d'affiche illustrée seule) */
 export function availableEffects(): Set<LightEffect> {
   const has = doc.kind !== 'illustration';
-  const a = new Set<LightEffect>(['night', 'foil']);   // dorure : reflet sur l'encre, même sans le réglage « Dorure » de l'affiche
+  const a = new Set<LightEffect>(['night']);   // la variante nuit sert à assombrir une affiche claire
   if (has) { a.add('water'); a.add('lights'); }
   return a;
-}
-/** Hauteur du papier (R : relief des fibres, 0,5 au repos) et phase de scintillement (G), tuile de 256 px, graine fixe */
-export function paperHeight(): HTMLCanvasElement {
-  const N = 256, c = canvas(N, N), x = c.getContext('2d')!, img = x.createImageData(N, N), r = rng(169);
-  const grid = (n: number) => Float32Array.from({length: n * n}, () => r());
-  const octaves = [[8, 0.5], [32, 0.3], [128, 0.2]].map(([n, w]) => [n, w, grid(n)] as const);
-  const at = (g: Float32Array, n: number, u: number, v: number) => {   // valeur périodique, interpolée
-    const fx = u * n, fy = v * n, x0 = Math.floor(fx) % n, y0 = Math.floor(fy) % n, x1 = (x0 + 1) % n, y1 = (y0 + 1) % n, tx = fx - Math.floor(fx), ty = fy - Math.floor(fy);
-    const a = g[y0 * n + x0], b = g[y0 * n + x1], d = g[y1 * n + x0], e = g[y1 * n + x1];
-    return (a * (1 - tx) + b * tx) * (1 - ty) + (d * (1 - tx) + e * tx) * ty;
-  };
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    let h = 0; for (const [n, w, g] of octaves) h += w * at(g, n, i / N, j / N);
-    const k = (j * N + i) * 4; img.data[k] = Math.round(h * 255); img.data[k + 1] = Math.round(r() * 255); img.data[k + 2] = 0; img.data[k + 3] = 255;
-  }
-  x.putImageData(img, 0, 0); return c;
 }
 /** Rendu d'un calque : l'affiche (ou sa variante nuit, ou un masque) à W × H px */
 async function layer(W: number, H: number, o: {mask?: MaskKind; night?: boolean}, step?: (m: string) => void): Promise<HTMLCanvasElement> {
@@ -62,13 +49,20 @@ async function layer(W: number, H: number, o: {mask?: MaskKind; night?: boolean}
   for (const m of maps) m.width = m.height = 0;
   return cv;
 }
+/** Luminance moyenne perçue (0..1) d'un canevas, mesurée sur une vignette de 48 px */
+export function meanLuma(cv: HTMLCanvasElement): number {
+  const n = 48, c = canvas(n, Math.max(1, Math.round(n * cv.height / cv.width))), x = c.getContext('2d', {willReadFrequently: true})!;
+  x.drawImage(cv, 0, 0, c.width, c.height); const d = x.getImageData(0, 0, c.width, c.height).data; let s = 0;
+  for (let i = 0; i < d.length; i += 4) s += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+  return s / (d.length / 4) / 255;
+}
 /** Calques demandés pour l'affiche en cours, à W × H px (au plus la taille de l'écran : la lumière est un rendu d'écran, pas un export) */
 export async function buildLightLayers(W: number, H: number, want: Iterable<LightEffect>, step?: (m: string) => void): Promise<LightLayers> {
   const wanted = new Set(want), avail = availableEffects(), use = (e: LightEffect) => wanted.has(e) && avail.has(e);
   await prepareCompose(W, H, step, false);   // polices, ciel, code QR, onde : sans les cartes, rendues ici
-  const L: LightLayers = {W, H, poster: await layer(W, H, {}, step), night: null, foil: null, water: null, lights: null, paper: paperHeight(), available: avail};
-  if (use('night') || use('lights')) L.night = await layer(W, H, {night: true}, step);
-  if (use('foil')) L.foil = await layer(W, H, {mask: 'foil'});
+  const poster = await layer(W, H, {}, step), dark = meanLuma(poster) < 0.4;
+  const L: LightLayers = {W, H, poster, dark, night: null, foil: null, water: null, lights: null, paper: canvas(1, 1), available: avail};
+  if (avail.has('night') && !dark) L.night = await layer(W, H, {night: true}, step);   // affiche claire : sa version de nuit, pour l'assombrir à la demande
   if (use('water')) L.water = await layer(W, H, {mask: 'water'}, step);
   if (use('lights')) L.lights = await layer(W, H, {mask: 'lights'}, step);
   return L;
