@@ -83,7 +83,7 @@ function ImportPlan() {
     <ul>{p.entries.map((en, i) => <li key={en.save.id + i}>
       {en.save.thumb ? <img src={en.save.thumb} alt="" width={36} height={51} /> : <span class="nothumb" aria-hidden="true" />}
       <div class="meta"><b>{en.save.name}</b><small>{STATUS[en.status]}{en.target && en.status !== 'same' && en.status !== 'name' ? ` (« ${en.target.name} »)` : ''}</small></div>
-      <select aria-label={`Que faire de « ${en.save.name} » ?`} value={en.choice} onChange={ev => setChoice(i, (ev.currentTarget as HTMLSelectElement).value as Choice)}>
+      <select class="sel" aria-label={`Que faire de « ${en.save.name} » ?`} value={en.choice} onChange={ev => setChoice(i, (ev.currentTarget as HTMLSelectElement).value as Choice)}>
         {choicesFor(en.status, p.single).map(c => <option value={c} key={c}>{CHOICE[c]}</option>)}</select>
     </li>)}</ul>
     {conflicts > 1 && <div class="row bulk"><span class="hint">Pour celles qui existent déjà :</span>
@@ -125,7 +125,7 @@ export function Saves() {
     {list.length >= SAVES_MAX - 10 && <p class="hint" id="saves-limit" role="status">{list.length >= SAVES_MAX ? `Limite atteinte : ${SAVES_MAX} affiches. Supprimez-en une pour en enregistrer une autre.` : `${list.length} affiches sur ${SAVES_MAX} : la limite approche. Exportez ou supprimez celles dont vous n'avez plus besoin.`}</p>}
     {list.length >= 4 && <div class="row finder">
       <input type="search" id="saves-search" class="grow" aria-label="Rechercher une affiche" placeholder="Rechercher" value={q} onInput={e => setQ((e.currentTarget as HTMLInputElement).value)} />
-      <select id="saves-sort" aria-label="Trier les affiches" value={sort} onChange={e => setSort((e.currentTarget as HTMLSelectElement).value as 'recent' | 'name' | 'old')}>
+      <select id="saves-sort" class="sel" aria-label="Trier les affiches" value={sort} onChange={e => setSort((e.currentTarget as HTMLSelectElement).value as 'recent' | 'name' | 'old')}>
         <option value="recent">Récentes d'abord</option><option value="name">Nom (A → Z)</option><option value="old">Anciennes d'abord</option></select></div>}
     <ul class="saves" id="saves-list" aria-label="Affiches enregistrées">{shown.map(e => <SaveItem key={e.id} e={e} isOpen={e.id === open.id} liveDirty={open.dirty} picking={picking} picked={sel.has(e.id)} />)}</ul>
     <p class="hint" id="saves-none" hidden={!(list.length && !shown.length)}>Aucune affiche ne correspond à « {q} ».</p>

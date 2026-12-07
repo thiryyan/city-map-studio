@@ -6,6 +6,7 @@
  *   - `#look-layers-root`: groupe « Calques » au premier niveau (eau, parcs, bâtiments, rail, ordre, « Mes ajouts ») ;
  *   - `#look-more-root`  : « Plus de réglages » en groupes nommés (#182) : Couleurs, Papier, Effets (tracé, halo et quartier, ornements), Textes,
  *                          avec les notes « Sans effet… » des réglages dépendants (§ 6.1 du dossier technique). */
+import {CARD_LINES, CARD_LINE_LABELS} from '../content/enums.js';
 import {Component, render, type ComponentChildren} from 'preact';
 import {doc} from '../core/doc/state.js';
 import {parts, revision} from '../core/doc/store.js';
@@ -73,6 +74,26 @@ const ColorsBox = () => <Once>
   </details>
 </Once>;
 
+/** Cadre de la carte (#197) : trait (celui du gabarit, aucun, simple, double, pointillé…), épaisseur, éloignement, couleur, ombre portée, fondu des bords */
+type CardLine = (typeof CARD_LINES)[number];
+function CardFrame() {
+  const cf = parts.style.value.cardFrame, drawn = cf.line !== 'auto' && cf.line !== 'none', fmt = (v: number) => '× ' + String(v).replace('.', ',');
+  return <>
+    <h3 id="h-card-frame">Cadre de la carte</h3>
+    <Segmented id="card-line" wrap label="Trait du cadre" value={cf.line as CardLine} onChange={v => applyField('style.cardFrame.line', v)}
+      options={CARD_LINES.map(k => ({value: k, label: CARD_LINE_LABELS[k]!}))} />
+    <Slider id="slider-card-width" outId="out-card-width" dataK="style.cardFrame.width" label="Épaisseur du trait" min={0.4} max={4} step={0.1} value={cf.width} hidden={!drawn} format={fmt} onInput={v => applyField('style.cardFrame.width', v)} />
+    <Slider id="slider-card-gap" outId="out-card-gap" dataK="style.cardFrame.gap" label="Éloignement de la carte" min={0.3} max={3} step={0.1} value={cf.gap} hidden={!drawn} format={fmt} onInput={v => applyField('style.cardFrame.gap', v)} />
+    <div class="row" hidden={!drawn}>
+      <ColorField id="card-color" dataC="cardFrame" label="Couleur du trait" value={cf.color === 'auto' ? doc.style.colors.frame : cf.color} onChange={v => applyField('style.cardFrame.color', v.toUpperCase())} />
+      <button type="button" class={'chip' + (cf.color === 'auto' ? ' on' : '')} id="card-color-auto" aria-pressed={cf.color === 'auto'} onClick={() => applyField('style.cardFrame.color', 'auto')}>Auto : couleur des filets</button>
+    </div>
+    <Toggle id="card-shadow" dataK="style.cardFrame.shadow" label="Ombre portée de la carte" checked={cf.shadow} onChange={(v, el) => applyField('style.cardFrame.shadow', v, el)} />
+    <Slider id="slider-card-fade" outId="out-card-fade" dataK="style.cardFrame.fade" label="Fondu des bords vers le papier" min={0} max={30} step={1} value={cf.fade} format={v => v ? v + ' %' : 'aucun'} onInput={v => applyField('style.cardFrame.fade', v)} />
+    <p class="hint" id="card-frame-hint">« Celui du gabarit » garde les filets du gabarit. Le fondu estompe la carte vers le papier, quelle que soit sa forme (rectangle, cercle, cœur, arche).</p>
+  </>;
+}
+
 /** Réglages de la carte : tout ce qui agit sur le tracé et sa mise en page */
 function MapLook() {
   const st = parts.style.value;
@@ -88,6 +109,7 @@ function MapLook() {
       onInput={v => applyField('style.margin', v)} hidden={marginHidden} wrapId="margin-box" />
     <Toggle id="ring-tog" dataK="style.ring" label="Contour de la forme" checked={!!st.ring} hidden={ringHidden} onChange={(v, el) => applyField('style.ring', v, el)} />
     <p class="hint mixonly" id="mix-form-hint" hidden={formHidden}>{hint}</p>
+    {!mix && <CardFrame />}
     <h3 id="h-trace">Tracé</h3>
     <Slider id="slider-stroke" outId="out-stroke" dataK="style.stroke" label="Épaisseur des rues" min={0.5} max={2.5} step={0.05} value={st.stroke} format={v => '× ' + v.toFixed(2)} onInput={v => applyField('style.stroke', v)} />
     <Slider id="slider-water" outId="out-water" dataK="style.waterScale" label="Mise en valeur des cours d'eau" min={0.5} max={3} step={0.1} value={st.waterScale} format={v => '× ' + v.toFixed(1)} onInput={v => applyField('style.waterScale', v)} />
@@ -275,9 +297,14 @@ function MoreLook() {
     {(on.neatline || on.cartouche) && <p class="hint" id="orn-hint">Bordure graduée : carte rectangulaire, ni tournée ni en perspective. Cartouche : pas sur un cœur.</p>}
       </Fold>
     </div>
-    <Fold id="fold-more-texts" title="Textes" current="polices, ombre et contour, plaques">
+    <Fold id="fold-more-texts" title="Textes" current="polices, réglage par texte, plaques">
       <Once><div id="look-fonts-root"></div></Once>
-      <Once><div id="look-textfx-root"></div></Once>
+      <Fold id="fold-typo-lines" headId="h-typo-lines" title="Réglage par texte" current="police, graisse, couleur, ombre, contour de chaque texte">
+        <Once><div id="look-textstyle-root"></div></Once>
+      </Fold>
+      <Fold id="fold-typo-plates" headId="h-typo-plates" title="Modes illustrés : ombre, contour et plaques" current="ombre, contour, fond et trait des plaques">
+        <Once><div id="look-textfx-root"></div></Once>
+      </Fold>
     </Fold>
   </>;
 }

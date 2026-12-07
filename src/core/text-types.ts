@@ -4,7 +4,7 @@ export interface TextOpts {
   size: number; key?: string; role?: string; ink?: string; color?: string; align?: 'left' | 'center' | 'right'; spacing?: number; maxW?: number;
   upper?: boolean; italic?: boolean; fk?: string; narrow?: number; rules?: boolean; weight?: number;
   /** Ombre décalée (nette) et contour des lettres (sous le remplissage) */
-  shadow?: {color: string; dx: number; dy: number} | null; stroke?: {color: string; w: number} | null;
+  shadow?: {color: string; dx: number; dy: number; blur?: number} | null; stroke?: {color: string; w: number} | null; alpha?: number;
 }
 /** Options communes d'une ligne composée (drawRun) : alignement, couleur, largeur disponible */
 export interface RunOpts { align?: 'left' | 'center' | 'right'; color?: string; maxW?: number; ink?: string }

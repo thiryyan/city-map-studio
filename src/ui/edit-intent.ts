@@ -10,9 +10,11 @@ import {qrInfo} from '../render/qr-hook.js';
 import {waveInfo} from '../render/wave-hook.js';
 import {placeWaveHit} from './wave-hit.js';
 import {placeFriezeHit} from './frieze-hit.js';
+import {placeLoupeHit} from './loupe-hit.js';
 import {layoutOf} from '../content/layouts/index.js';
 import {placeQrHit} from './qr-hit.js';
 import {doc, ui} from '../core/doc/state.js';
+import {loupeOn} from '../render/loupe.js';
 import {needsPlace2} from '../content/layouts/index.js';
 // ---------- Lecture et Modification ; sélection contextuelle (#82, #182) ----------
 // Lecture (par défaut, mobile et ordinateur) : rien ne bouge sur l'affiche, ni carte, ni illustration, ni textes. Le verrou
@@ -25,9 +27,9 @@ import {needsPlace2} from '../content/layouts/index.js';
 // Le choix reste hors de l'état de l'affiche (pas d'historique, pas d'enregistrement).
 const TEXT_KINDS: Record<string, 1>={title:1,subtitle:1,dedication:1,names:1,date:1};
 const editIntent = (() => {
-  const NAMES={map:'Carte',mark:'Repère',draw:'Tracé',illus:'Illustration',qr:'Code QR',wave:'Onde',frieze:'Frise',text:'Textes'};
-  const HINT_TOUCH: Record<string, string>={map:'Glissez · pincez pour zoomer', draw:'Touchez : un point · glissez un point · appui long : le retirer · deux doigts : cadrer', illus:'Glissez ou pincez l’illustration', text:'Glissez un texte pour le déplacer', qr:'Glissez le code pour le déplacer', wave:'Glissez l’onde pour la déplacer', frieze:'Glissez la frise pour la déplacer'};
-  const HINT_MOUSE: Record<string, string>={map:'Glissez · molette pour zoomer', draw:'Cliquez : un point · glissez un point · appui long : le retirer · « Carte » pour cadrer', illus:'Glissez l’illustration · molette : taille', text:'Glissez un texte pour le déplacer', qr:'Glissez le code pour le déplacer', wave:'Glissez l’onde pour la déplacer', frieze:'Glissez la frise pour la déplacer'};
+  const NAMES={map:'Carte',mark:'Repère',draw:'Tracé',illus:'Illustration',qr:'Code QR',wave:'Onde',frieze:'Frise',loupe:'Loupe',text:'Textes'};
+  const HINT_TOUCH: Record<string, string>={loupe:'Glissez la loupe où vous voulez · le filet suit le repère', map:'Glissez · pincez pour zoomer', draw:'Touchez : un point · glissez un point · appui long : le retirer · deux doigts : cadrer', illus:'Glissez ou pincez l’illustration', text:'Glissez un texte pour le déplacer', qr:'Glissez le code pour le déplacer', wave:'Glissez l’onde pour la déplacer', frieze:'Glissez la frise pour la déplacer'};
+  const HINT_MOUSE: Record<string, string>={loupe:'Glissez la loupe où vous voulez · flèches : déplacement fin · Origine : place automatique', map:'Glissez · molette pour zoomer', draw:'Cliquez : un point · glissez un point · appui long : le retirer · « Carte » pour cadrer', illus:'Glissez l’illustration · molette : taille', text:'Glissez un texte pour le déplacer', qr:'Glissez le code pour le déplacer', wave:'Glissez l’onde pour la déplacer', frieze:'Glissez la frise pour la déplacer'};
   let sig='', shown=false, pending: string | null=null, prev='map';
   const illusReady=()=>!!ready();
   const hasText=()=>{ const h=IS.hitInfo; return !!(h && (h.title || h.foot)); };
@@ -40,6 +42,7 @@ const editIntent = (() => {
     if(qrInfo.v) a.push('qr');   // seulement si le code est valide et affiché (#146)
     if(waveInfo.v) a.push('wave');   // seulement si une onde est affichée (#167)
     if(m!=='illustration' && layoutOf(doc.style.layout).traits?.frieze) a.push('frieze');   // frise du gabarit Frise (#167)
+    if(m!=='illustration' && loupeOn()) a.push('loupe');   // médaillon de la loupe, déplaçable (#197)
     if(hasText()) a.push('text');
     return a;
   }
@@ -87,7 +90,7 @@ const editIntent = (() => {
   function pick(kind: string,x: number,y: number){
     if(!ui.framing || ui.placing || ui.intent==='draw') return;
     const a=available();
-    const v=kind in TEXT_KINDS ? 'text' : kind==='qr' || kind==='wave' ? kind : kind==='legend' ? 'frieze' : kind==='illustration' ? 'illus' : areaAt(x,y);
+    const v=kind in TEXT_KINDS ? 'text' : kind==='qr' || kind==='wave' || kind==='loupe' ? kind : kind==='legend' ? 'frieze' : kind==='illustration' ? 'illus' : areaAt(x,y);
     const to=a.includes(v) ? v : fallback(a);
     if(to!==ui.intent) apply(to,false);
   }
@@ -132,6 +135,12 @@ const editIntent = (() => {
     h.style.pointerEvents=on ? 'auto' : ''; h.style.outline=on ? '1.5px dashed var(--acc2)' : ''; h.style.background=on ? '#c5a05914' : ''; if(on) s.style.pointerEvents='none'; else if(ui.intent!=='qr' && ui.intent!=='wave') s.style.pointerEvents='';
     placeFriezeHit();
   }
+  /** Choix « Loupe » (#197) : la zone de prise reçoit le geste, la carte devient inerte */
+  function loupeIntent(on: boolean){
+    const h=document.getElementById('hit-loupe'), s=$('slot'); if(!h) return;
+    h.style.pointerEvents=on ? 'auto' : ''; h.style.outline=on ? '1.5px dashed var(--acc2)' : ''; h.style.background=on ? '#c5a05914' : ''; if(on) s.style.pointerEvents='none'; else if(ui.intent!=='qr' && ui.intent!=='wave' && ui.intent!=='frieze') s.style.pointerEvents='';
+    placeLoupeHit();
+  }
   /** Choix « Tracé » (#167) : la zone de prise du tracé reçoit les gestes, la carte devient inerte (CSS) ; module chargé à la demande */
   let drawMod: typeof import('./route-draw.js') | null=null;
   function drawIntent(on: boolean){
@@ -152,7 +161,7 @@ const editIntent = (() => {
     const H=matchMedia('(pointer:coarse)').matches ? HINT_TOUCH : HINT_MOUSE;
     const hint = ui.intent==='mark' ? $('place-hint').textContent : (NAMES[ui.intent as keyof typeof NAMES] || NAMES.map)+' · '+(H[ui.intent] || H.map);   // l'élément choisi en tête de l'indication (sélection contextuelle)
     if(bar) app.dataset.intent=ui.intent; else delete app.dataset.intent;
-    qrIntent(bar && ui.intent==='qr'); waveIntent(bar && ui.intent==='wave'); friezeIntent(bar && ui.intent==='frieze'); drawIntent(!!bar && ui.intent==='draw');
+    qrIntent(bar && ui.intent==='qr'); waveIntent(bar && ui.intent==='wave'); friezeIntent(bar && ui.intent==='frieze'); loupeIntent(bar && ui.intent==='loupe'); drawIntent(!!bar && ui.intent==='draw');
     if(bar && ui.intent==='illus') frame();
     const np=bar && ui.intent==='mark' ? placeCount() : 1;   // sélecteur « Quel lieu placer ? » : seulement avec plusieurs lieux
     const s=(bar?'1':'0')+a.join()+ui.intent+hint+np+':'+ui.placeIdx;

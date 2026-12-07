@@ -17,7 +17,7 @@ const P = (o: object) => parseLenient(PosterDocSchema, o, () => {});
 describe('valeurs par défaut', () => {
   test('loupe, dégradé, forme du halo et calques personnels : coupés ou vides ; hors bornes : valeur par défaut', () => {
     const d = P({});
-    expect(d.style.loupe).toEqual({on: false, zoom: 3, size: 32, pos: 'auto'});
+    expect(d.style.loupe).toEqual({on: false, zoom: 3, size: 32, pos: 'auto', free: null});
     expect(d.style.effects.gradient).toBe(false); expect(d.style.halo).toEqual({shape: 'circle'});
     expect([d.places.haloPts, d.places.zones, d.places.notes]).toEqual([[], [], []]);
     expect(P({style: {loupe: {zoom: 40, pos: 'milieu'}}}).style.loupe).toMatchObject({zoom: 3, pos: 'auto'});

@@ -1,7 +1,8 @@
 // Registre des réglages (#166, D8) : identifiants uniques, sections connues, cibles de l'inspecteur inchangées, options générées des catalogues.
 // La correspondance registre ↔ panneau (chaque entrée désigne un élément présent, chaque data-k a une entrée) est vérifiée par le parcours 24.
 import {describe, expect, test} from 'vitest';
-import {AMBIANCES, DUOS, MARKERS, TEXTURES, THEMES} from '../../src/content/config.js';
+import {AMBIANCES, MARKERS, TEXTURES, THEMES} from '../../src/content/config.js';
+import {TYPO_TYPES} from '../../src/content/typo-types.js';
 import {LAYOUT_LIST} from '../../src/content/layouts/index.js';
 import {DENSITIES, LAYER_TREATMENTS, LINE_CAPS, PRINT_TONES, TUNNEL_STYLES} from '../../src/content/enums.js';
 import {BASE_SETTINGS, inapplicable, pathOf, SECTIONS, selectorOf, settingById, settings} from '../../src/content/settings.js';
@@ -17,9 +18,9 @@ describe('registre des réglages', () => {
     }
   });
   test('taille : environ 200 entrées, dont une option par élément des catalogues', () => {
-    const n = AMBIANCES.length + Object.keys(THEMES).length + LAYOUT_LIST.length + DUOS.length + TEXTURES.length + MARKERS.length + DENSITIES.length + LINE_CAPS.length + TUNNEL_STYLES.length + PRINT_TONES.length + Object.values(LAYER_TREATMENTS).flat().length;
+    const n = AMBIANCES.length + Object.keys(THEMES).length + LAYOUT_LIST.length + TYPO_TYPES.length + TEXTURES.length + MARKERS.length + DENSITIES.length + LINE_CAPS.length + TUNNEL_STYLES.length + PRINT_TONES.length + Object.values(LAYER_TREATMENTS).flat().length;
     expect(settings().length).toBe(BASE_SETTINGS.length + n);
-    expect(settings().length).toBeGreaterThan(150); expect(settings().length).toBeLessThan(260);
+    expect(settings().length).toBeGreaterThan(150); expect(settings().length).toBeLessThan(280);
   });
   test('cibles de l’inspecteur : celles de la table écrite à la main jusqu’à la 2.3.0 (« input[data-k=…] » devenu « [data-k=…] », même élément)', () => {
     const t = Object.fromEntries(BASE_SETTINGS.filter(s => s.journal).map(s => [s.journal, {step: s.step, focus: selectorOf(s)}]));
@@ -34,6 +35,7 @@ describe('registre des réglages', () => {
       'story.wave': {step: 'story', focus: '#sound summary'},
       'place.marker': {step: 'place', focus: '#marks .card.on, #marks .card'},
       'place.frame': {step: 'place', focus: '#zoom'},
+      'place.loupe': {step: 'place', focus: '[data-k="style.loupe.on"]'},
       'place.sky': {step: 'place', focus: '#sky-when'},
       'place.places': {step: 'place', focus: '#btn-add-place'},
       'look.illustration': {step: 'look', focus: '#illustration-section button, #illustration-section input'},

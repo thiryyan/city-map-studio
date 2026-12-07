@@ -8,6 +8,7 @@
    ========================================================================= */
 
 import {LAYOUT_LIST} from './layouts/index.js';
+import {TYPO_TYPES} from './typo-types.js';
 
 // ---------- Constantes ----------
 // Formats d'impression : [clé, nom, petit côté, grand côté (mm)]. A4 et A3 ont le rapport √2 ; 50 × 70 cm, le rapport 7/5 ;
@@ -66,16 +67,46 @@ const FONTS: Record<string, Font> = {
   // Romain du XVIIe siècle, encrage irrégulier : l'écriture des cartes anciennes, avec son italique
   fell:{fam:'"IM Fell English", Garamond, Georgia, serif', scale:1.05, load:['400 20px "IM Fell English"','italic 400 20px "IM Fell English"']},
   // Capitales évasées à la manière des inscriptions romaines, minuscules douces (pas d'italique)
-  marcellus:{fam:'Marcellus, "Trajan Pro", Georgia, serif', load:['400 20px Marcellus']}
+  marcellus:{fam:'Marcellus, "Trajan Pro", Georgia, serif', load:['400 20px Marcellus']},
+  // Enrichissement (#197) : serif, linéales, affiche, scripts, machine à écrire ; latin et latin-ext, SIL OFL (Special Elite : Apache 2.0)
+  lora:{fam:'"Lora", Georgia, serif', load:['400 20px "Lora"', 'italic 400 20px "Lora"']},
+  baskerville:{fam:'"Libre Baskerville", Baskerville, Georgia, serif', scale:0.92, load:['400 20px "Libre Baskerville"', 'italic 400 20px "Libre Baskerville"']},
+  ebgaramond:{fam:'"EB Garamond", Garamond, Georgia, serif', scale:1.1, load:['400 20px "EB Garamond"', 'italic 400 20px "EB Garamond"']},
+  spectral:{fam:'"Spectral", Georgia, serif', scale:1.04, load:['400 20px "Spectral"', 'italic 400 20px "Spectral"']},
+  dmserif:{fam:'"DM Serif Display", Georgia, serif', load:['400 20px "DM Serif Display"', 'italic 400 20px "DM Serif Display"']},
+  oldstandard:{fam:'"Old Standard TT", "Times New Roman", serif', scale:0.98, load:['400 20px "Old Standard TT"', 'italic 400 20px "Old Standard TT"']},
+  raleway:{fam:'Raleway, "Helvetica Neue", Arial, sans-serif', load:['400 20px Raleway', 'italic 400 20px Raleway']},
+  poppins:{fam:'Poppins, "Helvetica Neue", Arial, sans-serif', scale:0.96, load:['400 20px Poppins', 'italic 400 20px Poppins']},
+  nunito:{fam:'Nunito, "Helvetica Neue", Arial, sans-serif', load:['400 20px Nunito', 'italic 400 20px Nunito']},
+  worksans:{fam:'"Work Sans", "Helvetica Neue", Arial, sans-serif', load:['400 20px "Work Sans"', 'italic 400 20px "Work Sans"']},
+  quicksand:{fam:'Quicksand, "Helvetica Neue", Arial, sans-serif', scale:1.04, load:['400 20px Quicksand']},
+  oswald:{fam:'Oswald, Impact, sans-serif', scale:1.05, load:['400 20px Oswald']},
+  anton:{fam:'Anton, Impact, sans-serif', scale:1.08, load:['400 20px Anton']},
+  abril:{fam:'"Abril Fatface", Georgia, serif', scale:0.98, load:['400 20px "Abril Fatface"']},
+  archivo:{fam:'"Archivo Black", "Arial Black", sans-serif', scale:0.94, load:['400 20px "Archivo Black"']},
+  limelight:{fam:'Limelight, Georgia, serif', scale:0.96, load:['400 20px Limelight']},
+  poiret:{fam:'"Poiret One", "Century Gothic", sans-serif', scale:1.15, load:['400 20px "Poiret One"']},
+  dancing:{fam:'"Dancing Script", "Brush Script MT", cursive', scale:1.25, script:true, load:['400 20px "Dancing Script"']},
+  pacifico:{fam:'Pacifico, "Brush Script MT", cursive', scale:1.05, script:true, load:['400 20px Pacifico']},
+  caveat:{fam:'Caveat, "Comic Sans MS", cursive', scale:1.35, script:true, load:['400 20px Caveat']},
+  sacramento:{fam:'Sacramento, "Brush Script MT", cursive', scale:1.5, script:true, load:['400 20px Sacramento']},
+  parisienne:{fam:'Parisienne, "Brush Script MT", cursive', scale:1.3, script:true, load:['400 20px Parisienne']},
+  lobster:{fam:'Lobster, "Brush Script MT", cursive', scale:1.08, script:true, load:['400 20px Lobster']},
+  elite:{fam:'"Special Elite", "Courier New", monospace', scale:0.95, load:['400 20px "Special Elite"']},
+  courier:{fam:'"Courier Prime", "Courier New", monospace', scale:0.98, load:['400 20px "Courier Prime"', 'italic 400 20px "Courier Prime"']},
+  cinzeldeco:{fam:'"Cinzel Decorative", Georgia, serif', scale:0.92, load:['400 20px "Cinzel Decorative"']}
 };
 // Cartes de police : [clé, nom, catégorie]
-const FONT_LIST=[['serif','Playfair','classique'],['garamond','Garamond','classique'],['fraunces','Fraunces','classique'],
-  ['sans','Montserrat','moderne'],['jost','Jost','moderne'],['deco','Art déco','affiche'],['bebas','Bebas','affiche'],['bangers','Bangers','affiche'],['vibes','Calligraphie','manuscrite'],['satisfy','Satisfy','manuscrite'],['courgette','Courgette','manuscrite'],
-  ['cinzel','Cinzel','gravure'],['fell','Fell','gravure'],['marcellus','Marcellus','gravure']];
-const FONT_CATS=[['','Toutes'],['classique','Classiques'],['moderne','Modernes'],['manuscrite','Manuscrites'],['affiche','Affiche'],['gravure','Gravées']];
-// Duos typographiques : [clé, nom, police du titre, police du texte]
-const DUOS=[['origine','Origine','serif','serif'],['mariage','Mariage','marcellus','vibes'],['voyage','Voyage','bebas','jost'],['classique','Classique','serif','garamond'],
-  ['moderne','Moderne','jost','jost'],['chaleureux','Chaleureux','fraunces','sans'],['cartographe','Cartographe','cinzel','fell']];
+const FONT_LIST=[['serif','Playfair','classique'],['garamond','Garamond','classique'],['fraunces','Fraunces','classique'],['lora','Lora','classique'],['baskerville','Baskerville','classique'],
+  ['ebgaramond','EB Garamond','classique'],['spectral','Spectral','classique'],['dmserif','DM Serif','classique'],['oldstandard','Old Standard','classique'],
+  ['sans','Montserrat','moderne'],['jost','Jost','moderne'],['raleway','Raleway','moderne'],['poppins','Poppins','moderne'],['nunito','Nunito','moderne'],['worksans','Work Sans','moderne'],['quicksand','Quicksand','moderne'],
+  ['deco','Art déco','affiche'],['bebas','Bebas','affiche'],['bangers','Bangers','affiche'],['oswald','Oswald','affiche'],['anton','Anton','affiche'],['abril','Abril Fatface','affiche'],['archivo','Archivo Black','affiche'],['limelight','Limelight','affiche'],['poiret','Poiret One','affiche'],
+  ['vibes','Calligraphie','manuscrite'],['satisfy','Satisfy','manuscrite'],['courgette','Courgette','manuscrite'],['dancing','Dancing Script','manuscrite'],['pacifico','Pacifico','manuscrite'],['caveat','Caveat','manuscrite'],['sacramento','Sacramento','manuscrite'],['parisienne','Parisienne','manuscrite'],['lobster','Lobster','manuscrite'],
+  ['cinzel','Cinzel','gravure'],['fell','Fell','gravure'],['marcellus','Marcellus','gravure'],['cinzeldeco','Cinzel Deco','gravure'],
+  ['elite','Special Elite','machine'],['courier','Courier Prime','machine']];
+const FONT_CATS=[['','Toutes'],['classique','Classiques'],['moderne','Modernes'],['manuscrite','Manuscrites'],['affiche','Affiche'],['gravure','Gravées'],['machine','Machine à écrire']];
+// Duos de polices : les styles typographiques sans effet (src/content/typo-types.ts) — [clé, nom, police du titre, police du texte]
+const DUOS=TYPO_TYPES.filter(t=>!Object.keys(t.all).length).map(t=>[t.id,t.name,t.title,t.font]);
 
 const COLOR_LABELS: Record<keyof Colors, string> = {paper:'Papier',land:'Terre',water:'Eau',park:'Parcs',building:'Bâtiments',roadMajor:'Rues principales',roadMinor:'Rues secondaires',path:'Chemins',rail:'Voies ferrées',text:'Texte',frame:'Filets',marker:'Repère'};
 const THEMES: Record<string, Theme> = {

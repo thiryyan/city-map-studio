@@ -53,6 +53,8 @@ export const MOMENTS: readonly (readonly [string, string, string])[] = [['any', 
 export const SEASONS: readonly (readonly [string, string, string])[] = [['any', 'Au choix', 'any season'], ['spring', 'Printemps', 'spring'], ['summer', 'Été', 'summer'], ['autumn', 'Automne', 'autumn'], ['winter', 'Hiver', 'winter']];
 /** Ordre des lignes de texte (permutation complète) */
 export const LINE_KEYS = ['title', 'subtitle', 'coords', 'dedication', 'names', 'date'] as const;
+/** Textes dont la typographie se règle un à un (#197) : les six lignes et les légendes de la chronologie */
+export const TEXT_STYLE_KEYS = [...LINE_KEYS, 'legend'] as const;
 /** Code QR (#141) : nature du contenu, longueur permise, taille minimale lisible (mm de côté du symbole, sans la marge) */
 export const QR_KINDS = ['url', 'text'] as const;
 export const QR_MAX = 300, QR_CAPTION_MAX = 60, QR_MIN_MM = 20, QR_MAX_MM = 50, QR_DEFAULT_MM = 22;
@@ -87,8 +89,8 @@ export const COMPASS_STYLES = ['marine', 'old', 'minimal', 'star'] as const;
 export const COMPASS_STYLE_LABELS: Record<string, string> = {marine: 'Marine', old: 'Ancienne', minimal: 'Minimale', star: 'Étoile'};
 export const TREATMENT_NAMES: Record<string, string> = {solid: 'Aplat', hatch: 'Hachures', dots: 'Pointillés', outline: 'Contour'};
 /** Loupe sur le repère (#187, lot 18) : place du médaillon dans la carte (« auto » : le coin le plus éloigné du repère) */
-export const LOUPE_POS = ['auto', 'top-left', 'top-right', 'bottom-left', 'bottom-right'] as const;
-export const LOUPE_POS_LABELS: Record<string, string> = {auto: 'Automatique', 'top-left': 'En haut à gauche', 'top-right': 'En haut à droite', 'bottom-left': 'En bas à gauche', 'bottom-right': 'En bas à droite'};
+export const LOUPE_POS = ['auto', 'free', 'top-left', 'top-right', 'bottom-left', 'bottom-right'] as const;
+export const LOUPE_POS_LABELS: Record<string, string> = {auto: 'Automatique', free: 'Libre (à la main)', 'top-left': 'En haut à gauche', 'top-right': 'En haut à droite', 'bottom-left': 'En bas à gauche', 'bottom-right': 'En bas à droite'};
 /** Forme du halo du souvenir (#187, lot 20) : « drawn » lit le contour tracé au doigt (places.haloPts) */
 export const HALO_SHAPES = ['circle', 'heart', 'drawn'] as const;
 export const HALO_SHAPE_LABELS: Record<string, string> = {circle: 'Cercle', heart: 'Cœur', drawn: 'Tracé au doigt'};
@@ -113,3 +115,8 @@ export const ARROW_HEAD_LABELS: Record<string, string> = {open: 'Ouverte', fille
 export const ARROW_CURVES = ['curved', 'straight'] as const;
 export const ARROW_CURVE_LABELS: Record<string, string> = {curved: 'Courbe', straight: 'Droite'};
 export const ZONES_MAX = 3, NOTES_MAX = 12, OUTLINE_MAX = 160, NOTE_TEXT_MAX = 40;
+
+/** Cadre de la carte (#197) : trait autour de la carte d'un gabarit ; « auto » : celui du gabarit, comme avant */
+export const CARD_LINES = ['auto', 'none', 'single', 'double', 'triple', 'thickthin', 'dashed', 'dotted', 'dashdot', 'corners', 'pencil'] as const;
+export const CARD_LINE_LABELS: Record<string, string> = {auto: 'Celui du gabarit', none: 'Aucun', single: 'Simple', double: 'Double', triple: 'Triple', thickthin: 'Épais et fin', dashed: 'Tirets', dotted: 'Points',
+  dashdot: 'Tiret et point', corners: 'Coins', pencil: 'Crayon'};

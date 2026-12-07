@@ -6,7 +6,8 @@
  * Chargé à la demande (palette de commandes) : le démarrage ne lit que les sections (settings-sections.ts) et l'index produit depuis ce
  * registre (settings-index.ts : cibles de l'inspecteur, champs qui ouvrent « Plus de réglages »).
  * Ajouter un réglage au panneau : une entrée ici (le parcours 24 échoue sinon), puis `npm run registre`. */
-import {AMBIANCES, DUOS, MARKERS, TEXTURES, THEMES} from './config.js';
+import {AMBIANCES, MARKERS, TEXTURES, THEMES} from './config.js';
+import {TYPO_TYPES} from './typo-types.js';
 import {DENSITIES, DENSITY_LABELS, LINE_CAPS, LINE_CAP_LABELS, TUNNEL_LABELS, TUNNEL_STYLES} from './enums.js';
 import {LAYER_TREATMENTS, TREATMENT_NAMES, PRINT_TONES, PRINT_TONE_LABELS} from './enums.js';
 import {LAYOUT_LIST} from './layouts/index.js';
@@ -69,6 +70,8 @@ const BASE: Setting[] = [
   // L'histoire
   ...LINES.flatMap(([k, , L, kw]) => [{...x(`story.text.${k}`, 'story.texts', `texts.${k}`, L, kw), journal: `story.${k}`}, t(`story.show.${k}`, 'story.texts', `style.typography.show.${k}`, `Afficher ${LINES.find(l => l[0] === k)![1]}`, ['masquer ' + L.toLowerCase()])]),
   n('story.date-picker', 'story.texts', '#date-in', 'Choisir la date dans le calendrier', ['calendrier']),
+  a('story.own', 'story.stories', '#story-own', 'Mes textes seuls : histoire vide avec seulement mes textes', ['page blanche', 'vider les exemples', 'sans exemple', 'nouvelle histoire']),
+  a('story.textsets', 'story.texts', '#textset-save', 'Enregistrer mes textes pour une autre affiche (jeux de textes, fichier .txt)', ['sauvegarder', 'restaurer', 'importer', 'exporter', 'texte brut', 'réutiliser']),
   a('story.express', 'story.kind', '#btn-express-story', 'Créer en cinq gestes', ['express', 'rapide', 'assistant']),
   r('story.size.all', 'story.sizes', 'style.typography.textScaleAll', 'Taille de tous les textes', ['police', 'agrandir', 'réduire']),
   ...SIZES.map(([k, l]) => r(`story.size.${k}`, 'story.sizes', `style.typography.textScale.${k}`, `Taille ${l}`, ['police'])),
@@ -97,7 +100,7 @@ const BASE: Setting[] = [
   n('place.marker.fill', 'place.markerStyle', '#fill-seg', 'Remplissage du repère', ['plein', 'contour'], MAP),
   n('place.marker.color', 'place.markerStyle', '#m-color', 'Couleur du repère', ['teinte'], MAP),
   t('place.rings', 'place.markerStyle', 'style.rings.on', 'Ondes de distance autour du repère', ['cercles', 'rayon', 'distance', 'concentriques', 'km'], MAP),
-  t('place.loupe', 'place.markerStyle', 'style.loupe.on', 'Loupe : médaillon agrandi autour du lieu', ['zoom', 'agrandir', 'médaillon', 'détail', 'grossir', 'loupe', 'grossissement', 'coin'], MAP),
+  {...t('place.loupe', 'place.markerStyle', 'style.loupe.on', 'Loupe : médaillon agrandi autour du lieu', ['zoom', 'agrandir', 'médaillon', 'détail', 'grossir', 'loupe', 'grossissement', 'coin', 'déplacer', 'glisser'], MAP), journal: 'place.loupe'},
   {...a('place.places.add', 'place.places', '#btn-add-place', 'Ajouter un lieu', ['plusieurs lieux', 'étape'], MAP), journal: 'place.places'},
   a('place.places.fit', 'place.places', '#btn-fit-places', 'Cadrer tous les lieux', ['chronologie'], MAP),
   n('place.route.gpx', 'place.route', '#gpx-in', 'Importer un tracé GPX', ['itinéraire', 'randonnée', 'parcours'], MAP),
@@ -186,6 +189,12 @@ const BASE: Setting[] = [
   t('look.illus.flat', 'look.illustration', 'illustration.flat', 'Aplats (couleurs réduites)', ['affiche', 'pop'], ILLUS),
   t('look.illus.upscale', 'look.illustration', 'illustration.upscale', 'Agrandir l’illustration ×2', ['qualité', 'résolution', 'netteté'], ILLUS),
   n('look.font.title', 'look.textfonts', '#font-title-seg', 'Police du titre', ['typographie', 'écriture', 'lettres', 'caractères', 'titre', 'vintage', 'manuscrite']),
+  n('look.cardframe.line', 'look.form', '#card-line', 'Bordure de la carte : simple, double, pointillée, tirets, points…', ['bordure', 'filet', 'encadrement', 'pointillé', 'double ligne', 'coins', 'crayon'], MAP),
+  r('look.cardframe.width', 'look.form', 'style.cardFrame.width', 'Épaisseur de la bordure de la carte', ['filet', 'ligne'], MAP),
+  r('look.cardframe.gap', 'look.form', 'style.cardFrame.gap', 'Éloignement de la bordure de la carte', ['marge de la bordure'], MAP),
+  t('look.cardframe.shadow', 'look.form', 'style.cardFrame.shadow', 'Ombre portée de la carte', ['relief', 'ombre de la bordure'], MAP),
+  r('look.cardframe.fade', 'look.form', 'style.cardFrame.fade', 'Fondu des bords de la carte vers le papier', ['estomper', 'dégradé', 'bords flous', 'transparence'], MAP),
+  n('look.typo.lines', 'look.textfonts', '#ts-keys', 'Réglage détaillé de chaque texte (graisse, couleur, ombre, contour)', ['gras', 'italique', 'couleur du texte', 'opacité', 'flou', 'halo', 'lettrage']),
   n('look.font.text', 'look.textfonts', '#font-seg', 'Police du texte', ['typographie', 'écriture', 'lettres', 'caractères', 'dédicace', 'noms', 'manuscrite']),
   {...n('look.plates.deco', 'look.titlePos', '#t-deco-seg .chip.on, #t-deco-seg .chip', 'Plaques des textes', ['cartouche', 'bannière', 'étiquette', 'fond du titre']), journal: 'look.plates'},
   {...r('look.plates.off', 'look.plates', 'style.typography.illusText.off', 'Décalage de l’ombre du texte', ['ombre'], ILLUS)},
@@ -221,7 +230,7 @@ function options(): Setting[] {
     ...AMBIANCES.map(([k, nm]) => o(`look.ambiance.${k}`, 'look.ambiances', `#ambiances [data-v="${k}"]`, `Ambiance ${nm}`, ['style', 'ambiance'])),
     ...Object.entries(THEMES).map(([k, th]) => o(`look.theme.${k}`, 'look.theme', `#themes [data-v="${k}"]`, `Thème ${th.name}`, ['couleurs', th.cat])),
     ...LAYOUT_LIST.map(([k, nm]) => o(`look.layout.${k}`, 'look.layout', `#layouts [data-v="${k}"]`, `Gabarit ${nm}`, ['forme', 'mise en page'], 'kind:map')),
-    ...DUOS.map(([k, nm]) => o(`look.duo.${k}`, 'look.fonts', `#duos [data-v="${k}"]`, `Polices ${nm}`, ['typographie', 'police', 'écriture'])),
+    ...TYPO_TYPES.map(t => o(`look.duo.${t.id}`, 'look.fonts', `#duos [data-v="${t.id}"]`, `Polices ${t.name}`, ['typographie', 'police', 'écriture', 'lettrage', 'préréglage'])),
     ...TEXTURES.map(([k, nm]) => o(`look.texture.${k}`, 'look.theme', `#textures [data-v="${k}"]`, `Papier ${nm}`, ['texture', 'fond'])),
     ...MARKERS.map(([k, nm]) => o(`place.marker.style.${k}`, 'place.markerStyle', `#marks [data-v="${k}"]`, `Repère ${nm}`, ['épingle', 'symbole'], MAP)),
     ...DENSITIES.map(k => o(`look.trace.density.${k}`, 'look.trace', `#trace-density [data-v="${k}"]`, `Densité du tracé ${DENSITY_LABELS[k]}`, ['rues', 'détail', 'simplifier', 'épurer'], MAP)),

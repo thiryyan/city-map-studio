@@ -272,7 +272,7 @@ Exigences du [dossier technique, § 2](dossier-technique.md#2-exigences). **A** 
 | E16 Accessibilité | Parcours 11 (clavier) ; **parcours 19 (axe-core, 4 étapes × 3 types et fenêtres, badges, mini-barre et barre d'écriture, 3 thèmes de l'interface, identifiants uniques)** ; parcours 37 (cibles de 48 px) ; parcours 26 (palette : axe-core, cibles de 48 px) ; `dialogs.test.ts` ; lecteurs d'écran à la porte | A + V (lecteurs d'écran) |
 | E17 Hors ligne | Parcours 10 ; liste `APP` | A + V (installation réelle) |
 | E18 Performance | 9 vignettes ≤ 2,5 s en CI (parcours 13) ; aucune tâche longue (parcours 13) ; **tendance du scénario d'essais en CI (informative, +30 %)** ; tous les budgets sur l'Appareil S2x | A partiel + V |
-| E19 Poids | `site.test.ts` (démarrage ≤ 250 Ko compressés, palette et barre d'écriture hors du démarrage, palette ≤ 6 Ko) | A |
+| E19 Poids | `site.test.ts` (démarrage ≤ 260 Ko compressés, palette et barre d'écriture hors du démarrage, palette ≤ 6 Ko) | A |
 | E20 IA | `describe.test.ts`, `route.test.ts`, `illus.test.ts` ; parcours 06, 18 ; trois réponses réelles (Claude, ChatGPT, Gemini) à la porte 4 | A + V |
 
 ---
@@ -493,7 +493,7 @@ Le parcours 15 joue « Lancer les essais » en CI (affiches de démonstration, 3
 | Couverture des lignes `core` / `render` | `npm run coverage` | ≥ 80 % chacun (96,8 % et 89,5 % au 05/12/2026 ; ensemble de src : 92,0 %) | 80 % |
 | Durée du job `e2e` / `ivv` | GitHub Actions | 2 min 30 s (lot le plus long) / 1 min 36 s (en parallèle) | ≤ 3 min / 10 min |
 | Poids de la feuille de style (minifiée) | `site.test.ts` | 49,3 Ko bruts, 10,9 Ko compressés | ≤ 50 Ko / ≤ 11 Ko |
-| Poids au démarrage (page, script, feuille compressés) | `site.test.ts` | voir dossier technique, § 12.2 | ≤ 250 Ko / ≤ 700 Ko bruts |
+| Poids au démarrage (page, script, feuille compressés) | `site.test.ts` | voir dossier technique, § 12.2 | ≤ 260 Ko / ≤ 710 Ko bruts |
 | Budgets de temps tenus | Rapport « Lancer les essais » | Relevé par le propriétaire à chaque porte ; mesures 60 i/s et « Vidéo prête » de la porte 6 encore à relever (dossier technique, § 15) | 100 % |
 
 Ces valeurs sont mises à jour dans l'en-tête de ce document à chaque porte.

@@ -15,7 +15,7 @@ test('L\'histoire : groupes Histoires, textes et allure repliés par défaut', a
   await expect(page.locator('#fold-stories')).toHaveJSProperty('open', false);
   await expect(page.locator('#stories')).toBeHidden();
   await page.locator('#fold-stories > summary').click();
-  await expect(page.locator('#stories button')).toHaveCount(9);
+  await expect(page.locator('#stories button')).toHaveCount(10);
   await expect(page.locator('#stories button').first()).toContainText('Une rencontre');
   // « Vos textes » : replié par défaut, comme les autres groupes ; les champs reviennent à l'ouverture
   await expect(page.locator('#fold-texts')).toHaveJSProperty('open', false);

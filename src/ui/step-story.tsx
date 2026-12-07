@@ -3,7 +3,7 @@
  * Plus de réglages : taille de tous les textes et de chaque ligne, coupure de la dédicace, coordonnées, ordre des lignes.
  * Le composant se déduit du document (signals par partie, src/core/doc/store.ts) et de l'ajustement des lignes (src/core/fit.ts) ;
  * il écrit par update() comme le reste de l'application et ne tient aucun état propre. */
-import {render} from 'preact';
+import {Component, render, type ComponentChildren} from 'preact';
 import {signal} from '@preact/signals';
 import {useEffect, useRef} from 'preact/hooks';
 import {LAYOUTS} from '../content/config.js';
@@ -31,6 +31,9 @@ import {KindPicker} from './kind-picker.js';
 import {ExpressButton} from './express.js';
 import {StoryCards} from './story-cards.js';
 import {PLAIN_LAYOUT, layoutName, traitsOf} from '../content/layouts/index.js';
+
+/** Contenu monté une fois par un module chargé à la demande : jamais redessiné par le composant d'étape */
+class Once extends Component<{children?: ComponentChildren}> { shouldComponentUpdate() { return false; } render() { return this.props.children; } }
 
 type Line = 'title' | 'subtitle' | 'dedication' | 'names' | 'date' | 'coords';
 
@@ -166,6 +169,7 @@ export function StepStory() {
       <LineField k="dedication" label="Dédicace" shown={show.dedication} value={T.dedication} />
       <LineField k="names" label="Noms" shown={show.names} value={T.names} />
       <DateField shown={show.date} value={T.date} />
+      <Once><div id="textsets-root"></div></Once>
     </Fold>
     <FitNote />
     <Notes />

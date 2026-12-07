@@ -60,7 +60,7 @@ justification sont dans le [dossier technique](docs/dossier-technique.md).
 | **Carte du monde entier** | Tracé minimaliste des rues, de l'eau, des parcs, des bâtiments et des voies ferrées, sans aucun nom sur la carte. |
 | **Repère** | 10 styles (cœur, épingle, alliances, petits pieds…), jusqu'à 6 lieux datés, numérotés et reliés (droit ou en arc), itinéraire GPX (fichier, GPX collé, ou préparé avec une IA). |
 | **13 gabarits** | Souvenir, Cadre, Fondu, Médaillon, Cœur, Arche, Voyage, Polaroid, Deux lieux, Ciel, Lettres, Carte postale, Frise (pensée pour le 10 × 15 en paysage : timbre, cachet de la poste, lignes d'adresse) ; en portrait ou en paysage. |
-| **Style** | 13 ambiances prêtes à l'emploi, 16 thèmes de couleurs, palette tirée d'une photo, 6 papiers et des plis. Les 14 polices et 7 duos sont aussi à l'étape L'allure (section Typographie). |
+| **Style** | 13 ambiances prêtes à l'emploi, 16 thèmes de couleurs, palette tirée d'une photo, 6 papiers et des plis. Les polices et 17 styles typographiques sont aussi à l'étape L'allure (section Typographie). |
 | **Effets** | Eau hachurée, bâtiments en contour ou pointillés, trait crayon, lueur, lignes d'eau gravées, parcs hachurés, surimpression riso, halo et quartier en relief, dorure, échelle, rose des vents, graduations. |
 | **Ciel du jour J** | Étoiles, constellations, Lune et planètes visibles au-dessus du lieu, à la date et à l'heure choisies. |
 | **Export** | PNG 300 DPI (2480 × 3508 px en A4) ou PDF à la taille exacte d'impression ; aperçu au mur, lumière sur l'affiche, vidéo en boucle et lien Présentoir. |
@@ -285,7 +285,7 @@ Touchez-le, ou choisissez-le avec ↑ ↓ et Entrée :
   touchez de nouveau pour annuler ; chaque changement compte pour une étape d'**Annuler** ;
 * une **commande** (Exporter en PDF, Voir l'affiche au mur, Copier le lien…) s'exécute et ferme la recherche ;
 * un **curseur**, un **champ** ou une **liste de polices** vous mène au réglage dans le panneau, mis en évidence : « police »
-  propose d'abord **Police du titre** et **Police du texte** (L'allure › Plus de réglages › Textes), avant les duos de polices.
+  propose d'abord **Police du titre** et **Police du texte** (L'allure › Plus de réglages › Textes), avant les styles typographiques.
 
 Un réglage sans objet pour cette affiche (un effet de carte sur une affiche illustrée) reste affiché, grisé, avec la
 raison. Champ vide, les cinq dernières commandes utilisées sur l'appareil s'affichent en tête. **✕**, Échap ou le
@@ -411,9 +411,11 @@ Dix styles : **Cœur géométrique**, **Point**, **Cœur**, **Anneau**, **Éping
 | Opacité | 20 à 100 %. |
 | Couleur | **Auto** (couleur Repère du thème), Or, Rouge, Noir, Blanc, ou couleur libre. La couleur en cours est enfoncée. |
 
+**Cadre de la carte.** Dans **L'allure › Éléments de la carte › Cadre de la carte** (affiches Carte) : **Trait** (celui du gabarit par défaut, aucun, simple, double, triple, épais et fin, tirets, points, tiret et point, coins, crayon), **Épaisseur**, **Éloignement de la carte**, **Couleur** (Auto : celle des filets du thème), **Ombre portée de la carte** et **Fondu des bords vers le papier** (0 à 30 % du petit côté ; il suit la forme : rectangle, cercle, cœur, arche). Les affiches existantes gardent exactement leur rendu tant que rien n'est changé.
+
 **Ondes de distance.** Sous le style du repère, la section **Ondes de distance** trace des cercles concentriques autour du repère principal (250 m, 500 m, 1 km…), à la couleur du repère. Réglages : **Nombre d'ondes** (1 à 6), **Écrire les distances** (au nord du repère) et **Pointillés**. Le pas est un nombre rond choisi pour que la dernière onde tienne dans la carte : zoomer ou dézoomer change les distances. Les cercles suivent l'orientation et la perspective de la carte et restent dans son cadre.
 
-**Loupe.** La section **Loupe** pose dans un coin de la carte un médaillon rond qui montre les abords du repère agrandis, relié au repère par un filet fin qui part d'un petit cercle (la zone agrandie). Réglages : **Agrandissement** (× 1,5 à × 6), **Taille du médaillon** (18 à 45 % du petit côté de la carte) et **Place du médaillon** (**Automatique** : le coin le plus éloigné du repère, ou l'un des quatre coins). Le médaillon montre la même carte, avec le même moteur, à plat même quand la carte est en perspective. Pratique pour une maison dans un village vu de loin.
+**Loupe.** La section **Loupe** pose dans un coin de la carte un médaillon rond qui montre les abords du repère agrandis, relié au repère par un filet fin qui part d'un petit cercle (la zone agrandie). Réglages : **Agrandissement** (× 1,5 à × 6), **Taille du médaillon** (18 à 45 % du petit côté de la carte) et **Place du médaillon** (**Automatique** : le coin le plus éloigné du repère, ou l'un des quatre coins). Le médaillon montre la même carte, avec le même moteur, à plat même quand la carte est en perspective. Pratique pour une maison dans un village vu de loin. **Place libre (en mode Modifier)** : choisissez **Libre (à la main)** ou touchez **Déplacer la loupe sur l'affiche…**, puis glissez le médaillon où vous voulez dans la carte (flèches du clavier : déplacement fin, avec Maj : plus large ; **Origine** : retour à la place automatique). Le filet reste relié au repère et le médaillon reste entier dans la carte, même si le format change.
 
 ### 5.2. Plusieurs lieux
 
@@ -486,7 +488,7 @@ L'étape suit l'ordre « quoi, où, comment » :
 1. Le groupe **Histoires** (§ 6.3), puis **Vos textes** : les six lignes, à cocher et à remplir (§ 6.1 et 6.2). Le groupe « Vos textes » est replié par défaut, comme les autres : un toucher sur son titre le déplie, et la ligne rappelle votre titre.
 2. **L'allure › Titre et sous-titre** et **L'allure › Lignes du bas** (deux groupes repliables) : zone, position et présentation de chaque bloc
    (§ 6.7 et 6.8). Les **mises en page prêtes** sont en tête de **Titre et sous-titre**, la couleur des **Lettres** en bas de **Lignes du bas**.
-3. **Typographie** : duos de polices (dont Vintage), taille de tous les textes, couleur des lettres (§ 6.5 et 6.6).
+3. **Typographie** : styles typographiques (dont Vintage), taille de tous les textes, couleur des lettres (§ 6.5 et 6.6).
 4. **Plus de réglages** : section repliable, ouverte d'office quand l'un de ses réglages est modifié ; son en-tête
    compte les réglages modifiés. Elle contient les polices détaillées, l'ombre et le contour, la taille de chaque
    ligne, la coupure de la dédicace, le format des coordonnées, le trait des plaques et l'ordre des lignes (§ 6.9).
@@ -526,7 +528,7 @@ pour équilibrer les deux lignes. La carte cède alors un peu de hauteur au text
 
 ### 6.3. Histoires
 
-En tête de l'étape **L'histoire**, le groupe **Histoires** (replié par défaut, comme les autres) contient neuf cartes : **Une rencontre**, **Un mariage**, **Une naissance**, **Une maison**,
+En tête de l'étape **L'histoire**, le groupe **Histoires** (replié par défaut, comme les autres) contient dix cartes : **Une rencontre**, **Un mariage**, **Une naissance**, **Une maison**,
 **Un voyage**, **Un anniversaire**, **Une réussite**, **Un hommage**, **Notre parcours** (lieux numérotés et reliés : ajoutez ensuite vos lieux datés dans « Le lieu »). Un toucher sur une carte prérègle l'affiche pour cette
 occasion : la **dédicace** et l'**ambiance** associée (thème, polices, gabarit, repère, papier, effets), dans les limites du type
 d'affiche courant (sur une illustration, seuls les textes et la dorure s'appliquent). L'histoire remplace aussi les noms, mais
@@ -534,8 +536,24 @@ seulement s'ils sont vides ou encore ceux d'un exemple : vos noms saisis ne sont
 conservée, jamais inventée. Le type d'affiche n'est jamais changé sans vous le dire : si l'occasion s'y prête mieux (**Un hommage** :
 Carte + illustration), le message l'indique et vous gardez la main.
 
+La dixième carte, **Mes textes seuls**, est une histoire vide : elle garde les textes que vous avez saisis et retire les textes d'exemple (ceux d'une affiche neuve et ceux des
+histoires) ; la ligne d'un texte retiré est masquée. Ni l'ambiance, ni les polices, ni le gabarit ne changent. Un texte resté identique à l'exemple (par exemple « Blois »)
+compte comme un exemple. Elle s'annule d'un geste.
+
 Une histoire est un **raccourci appliqué une fois** : elle n'est pas mémorisée dans l'affiche, et tout reste modifiable ensuite. Elle
 s'annule d'un seul geste, et se rétablit de même. Elle est aussi proposée au premier geste du parcours **Express** (§ 2.5).
+
+### 6.3 bis. Jeux de textes
+
+Dans **Vos textes**, le groupe **Jeux de textes** garde vos textes à part, pour une autre affiche ou pour les modifier hors de l'application :
+
+* **Enregistrer mes textes** : titre, sous-titre, dédicace, noms, date, coordonnées saisies et légendes des deux lieux sont enregistrés sous le nom choisi (30 jeux au plus,
+  dans l'appareil ; un nom déjà pris reçoit un numéro).
+* **Restaurer** : remet ces textes sur l'affiche ouverte, sans toucher à l'ambiance, aux polices ni aux lieux ; un texte non vide rend sa ligne visible. **Annuler** revient en arrière.
+* **.txt** (sur un jeu) ou **Exporter les textes en .txt** (affiche ouverte) : un fichier texte, une ligne « Nom : valeur » par texte (Titre, Sous-titre, Dédicace, Noms, Date,
+  Coordonnées, Légende du lieu 1 et 2). Son nom contient le nom du jeu (ou le titre et les noms de l'affiche) et la date et l'heure de l'export : un export n'écrase jamais le précédent. Modifiez-le dans n'importe quel éditeur ; les lignes qui commencent par # sont ignorées.
+* **Importer un fichier .txt** : pose les textes lus sur l'affiche ouverte (64 Ko au plus). Les noms sont reconnus sans tenir compte des accents ni de la casse ; un texte absent
+  du fichier n'est pas modifié, un texte vide le vide.
 
 ### 6.4. Note sur les gabarits
 
@@ -547,24 +565,39 @@ Les réglages de textes (étapes L'histoire et L'allure) sont les mêmes pour le
 ### 6.5. Typographie
 
 
-* **Duos** préassortis : Origine (Playfair), Mariage (Marcellus + Calligraphie), Voyage (Bebas + Jost), Classique
-  (Playfair + Garamond), Moderne (Jost), Chaleureux (Fraunces + Montserrat), Cartographe (Cinzel + Fell), puis
-  **Vintage** : le titre en grandes capitales condensées, la police du texte inchangée. Vintage est coché quand le
+* **Styles typographiques** (une seule liste) : les anciens duos préassortis (Origine, Mariage, Voyage, Classique, Moderne, Chaleureux, Cartographe) et
+  les styles à effets (voir plus bas), puis **Vintage** : le titre en grandes capitales condensées, la police du texte inchangée. Vintage est coché quand le
   titre est en Vintage (par défaut sur une affiche illustrée).
-* **Police du titre** et **police du texte**, choisies séparément dans **Plus de réglages**. La police du titre propose d'abord **Vintage** :
-  grandes capitales condensées, à la manière des affiches de voyage. Viennent ensuite « Comme le texte » et quatorze
-  familles : Playfair, Garamond, Fraunces (classiques), Montserrat, Jost (modernes), Art
-  déco, Bebas et Bangers (affiche), Calligraphie, Satisfy et Courgette (manuscrites), Cinzel, Fell et Marcellus (gravées : lettres des inscriptions
-  et des cartes anciennes). Les cartes se filtrent par catégorie et montrent votre titre
-  ou vos noms.
+* **Police du titre** et **police du texte**, choisies séparément dans **Plus de réglages › Textes**. La police du titre propose d'abord **Vintage** :
+  grandes capitales condensées, à la manière des affiches de voyage. Viennent ensuite « Comme le texte » et **quarante et une**
+  familles, classées par catégorie : classiques (Playfair, Garamond, Fraunces, Lora, Baskerville, EB Garamond, Spectral, DM Serif, Old Standard),
+  modernes (Montserrat, Jost, Raleway, Poppins, Nunito, Work Sans, Quicksand), affiche (Art déco, Bebas, Bangers, Oswald, Anton, Abril Fatface,
+  Archivo Black, Limelight, Poiret One), manuscrites (Calligraphie, Satisfy, Courgette, Dancing Script, Pacifico, Caveat, Sacramento, Parisienne, Lobster),
+  gravées (Cinzel, Cinzel Deco, Fell, Marcellus : lettres des inscriptions et des cartes anciennes) et **machine à écrire** (Special Elite, Courier Prime).
+  Les cartes se filtrent par catégorie et montrent votre titre ou vos noms. Une police ne se télécharge que lorsqu'elle sert (aperçu des cartes ou affiche).
 * **Règle de la police manuscrite** : elle n'est jamais mise en capitales ni espacée. Elle ne sert qu'à la dédicace,
   aux noms et aux légendes des deux lieux ; les autres lignes prennent la police du titre.
 
 Toutes les polices sont incluses dans l'application : rien n'est téléchargé chez un tiers, et l'export utilise
 exactement les polices de l'aperçu.
 
-Choisir une police de titre ou un duo quitte le style Vintage. Une ambiance remet le style du titre sur **Auto** :
+Choisir une police de titre ou un style typographique quitte le style Vintage. Une ambiance remet le style du titre sur **Auto** :
 police choisie sur une affiche Carte, Vintage sur une affiche illustrée.
+
+#### Style typographique et réglage par texte
+
+* **Style typographique** (**L'allure › Réglages de l'allure › Typographie**) : dix-sept styles nommés dans la même liste que les anciens duos. Les sept duos
+  (Origine… Cartographe) et six autres (Élégant, Livre, Géométrique, Manuscrit, Affiche, Machine à écrire) ne règlent que les polices ; Rétro, Néon, Gravure et
+  Bande dessinée ajoutent l'**ombre** et le **contour** de tous les textes (Rétro : ombre franche ; Néon : halo lumineux ; Bande dessinée : lettres cernées).
+  Un toucher règle d'un coup la police du titre et du texte, puis ces effets. **Annuler** revient à l'état d'avant. Le style n'est qu'un point de départ :
+  chaque texte peut s'en écarter.
+* **Réglage par texte** (**Textes › Réglage par texte**) : choisissez un texte (titre, sous-titre, coordonnées, dédicace, noms, date, légendes de la
+  chronologie ; un point • signale ceux qui s'écartent du style), puis réglez-le seul : **police** (mêmes vignettes et mêmes catégories que « Police du titre », la rangée défile horizontalement), **graisse** (auto, normale,
+  grasse), **italique**, **taille**, **couleur** et **opacité**, **ombre** (couleur, décalage horizontal et vertical, **flou**) et **contour** (couleur,
+  épaisseur). Pour l'ombre et le contour, « Comme les autres » suit le style, « Aucun » les retire pour ce texte seul, « Réglé » les personnalise.
+  **Revenir au style** efface les écarts du texte ; **Revenir au style … pour tous les textes** réapplique le style partout.
+* Ces réglages valent pour toutes les affiches (Carte, Illustration, Carte + illustration), à l'aperçu comme à l'export. Les ombres et contours des modes
+  illustrés et les plaques restent dans **Textes › Modes illustrés : ombre, contour et plaques**.
 
 ### 6.6. Couleurs des textes
 

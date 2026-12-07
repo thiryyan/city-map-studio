@@ -17,11 +17,11 @@
 /* Évolutions graphiques : duos, ambiances, lieux, aperçu au mur */
 .fcats{margin:12px 0 4px}
 .fcats .chip{font-size:.8125rem}
-.duos button{min-width:132px}
+.duos button,.typos button{min-width:132px}
 .stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));overflow:visible}
 .stories button{min-width:0;max-width:none}
-.duos .t{font-size:1.2rem;line-height:1.2}
-.duos .d{font-size:1rem;color:var(--mut);line-height:1.3;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.duos .t,.typos .t{font-size:1.2rem;line-height:1.2}
+.duos .d,.typos .d{font-size:1rem;color:var(--mut);line-height:1.3;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .ambs button{min-width:96px;padding:6px 6px 8px}
 .ambs canvas{display:block;width:84px;height:auto;border-radius:3px;box-shadow:0 1px 3px #0006}
 .ambs button.land canvas{width:110px}
@@ -62,3 +62,11 @@
 .lorder li.off span{color:var(--mut)}
 .lorder button{min-width:44px;min-height:44px;border:0;background:none;color:var(--txt);font-size:1.05rem;border-radius:8px;cursor:pointer}
 .lorder button:disabled{opacity:var(--off);cursor:default}
+/* Typographie par texte (#197) */
+/* Jeux de textes (#199) */
+.setlist{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.setlist li{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.setlist .nm{flex:1 1 140px;min-width:0;display:grid}
+.setlist .nm b,.setlist .nm small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.setlist .nm small{color:var(--mut)}
+#fold-textsets .row{margin:8px 0}

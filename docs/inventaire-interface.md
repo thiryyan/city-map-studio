@@ -235,9 +235,9 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 
 <!-- registre:début (npm run registre) -->
 
-242 entrées, dont 89 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
+260 entrées, dont 99 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
 
-#### L’histoire (31)
+#### L’histoire (33)
 
 | Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -252,6 +252,8 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Date | L’histoire › Vos textes | champ | `texts.date` |  | `story.text.date` |
 | Afficher la date | L’histoire › Vos textes | case | `style.typography.show.date` |  | `story.show.date` |
 | Choisir la date dans le calendrier | L’histoire › Vos textes | accès | `#date-in` |  | `story.date-picker` |
+| Mes textes seuls : histoire vide avec seulement mes textes | L’histoire › Histoires | commande | `#story-own` |  | `story.own` |
+| Enregistrer mes textes pour une autre affiche (jeux de textes, fichier .txt) | L’histoire › Vos textes | commande | `#textset-save` |  | `story.textsets` |
 | Créer en cinq gestes | L’histoire › Type d’affiche | commande | `#btn-express-story` |  | `story.express` |
 | Taille de tous les textes | L’histoire › Plus de réglages › Tailles des textes | curseur | `style.typography.textScaleAll` |  | `story.size.all` |
 | Taille du titre | L’histoire › Plus de réglages › Tailles des textes | curseur | `style.typography.textScale.title` |  | `story.size.title` |
@@ -318,7 +320,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Repère Ancre | Le lieu › Style du repère | option | `#marks [data-v="anchor"]` | kind:map\|map-illustration | `place.marker.style.anchor` |
 | Repère Petits pieds | Le lieu › Style du repère | option | `#marks [data-v="feet"]` | kind:map\|map-illustration | `place.marker.style.feet` |
 
-#### L’allure (154)
+#### L’allure (170)
 
 | Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -391,6 +393,12 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Aplats (couleurs réduites) | L’allure › Éléments de l’illustration › Illustration | case | `illustration.flat` | kind:illustration\|map-illustration | `look.illus.flat` |
 | Agrandir l’illustration ×2 | L’allure › Éléments de l’illustration › Illustration | case | `illustration.upscale` | kind:illustration\|map-illustration | `look.illus.upscale` |
 | Police du titre | L’allure › Plus de réglages › Textes | accès | `#font-title-seg` |  | `look.font.title` |
+| Bordure de la carte : simple, double, pointillée, tirets, points… | L’allure › Éléments de la carte › Mise en page | accès | `#card-line` | kind:map\|map-illustration | `look.cardframe.line` |
+| Épaisseur de la bordure de la carte | L’allure › Éléments de la carte › Mise en page | curseur | `style.cardFrame.width` | kind:map\|map-illustration | `look.cardframe.width` |
+| Éloignement de la bordure de la carte | L’allure › Éléments de la carte › Mise en page | curseur | `style.cardFrame.gap` | kind:map\|map-illustration | `look.cardframe.gap` |
+| Ombre portée de la carte | L’allure › Éléments de la carte › Mise en page | case | `style.cardFrame.shadow` | kind:map\|map-illustration | `look.cardframe.shadow` |
+| Fondu des bords de la carte vers le papier | L’allure › Éléments de la carte › Mise en page | curseur | `style.cardFrame.fade` | kind:map\|map-illustration | `look.cardframe.fade` |
+| Réglage détaillé de chaque texte (graisse, couleur, ombre, contour) | L’allure › Plus de réglages › Textes | accès | `#ts-keys` |  | `look.typo.lines` |
 | Police du texte | L’allure › Plus de réglages › Textes | accès | `#font-seg` |  | `look.font.text` |
 | Plaques des textes | L’allure › Titre et sous-titre | accès | `#t-deco-seg .chip.on, #t-deco-seg .chip` |  | `look.plates.deco` |
 | Décalage de l’ombre du texte | L’allure › Plus de réglages › Plaques | curseur | `style.typography.illusText.off` | kind:illustration\|map-illustration | `look.plates.off` |
@@ -446,6 +454,16 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Polices Moderne | L’allure › Réglages de l’allure › Polices | option | `#duos [data-v="moderne"]` |  | `look.duo.moderne` |
 | Polices Chaleureux | L’allure › Réglages de l’allure › Polices | option | `#duos [data-v="chaleureux"]` |  | `look.duo.chaleureux` |
 | Polices Cartographe | L’allure › Réglages de l’allure › Polices | option | `#duos [data-v="cartographe"]` |  | `look.duo.cartographe` |
+| Polices Élégant | L’allure › Réglages de l’allure › Polices | option | `#duos [data-v="elegant"]` |  | `look.duo.elegant` |
+| Polices Livre | L’allure › Réglages de l’allure › Polices | option | `#duos [data-v="livre"]` |  | `look.duo.livre` |
+| Polices Géométrique | L’allure › Réglages de l’allure › Polices | option | `#duos [data-v="geometrique"]` |  | `look.duo.geometrique` |
+| Polices Rétro | L’allure › Réglages de l’allure › Polices | option | `#duos [data-v="retro"]` |  | `look.duo.retro` |
+| Polices Néon | L’allure › Réglages de l’allure › Polices | option | `#duos [data-v="neon"]` |  | `look.duo.neon` |
+| Polices Manuscrit | L’allure › Réglages de l’allure › Polices | option | `#duos [data-v="manuscrit"]` |  | `look.duo.manuscrit` |
+| Polices Affiche | L’allure › Réglages de l’allure › Polices | option | `#duos [data-v="affiche"]` |  | `look.duo.affiche` |
+| Polices Gravure | L’allure › Réglages de l’allure › Polices | option | `#duos [data-v="gravure"]` |  | `look.duo.gravure` |
+| Polices Machine à écrire | L’allure › Réglages de l’allure › Polices | option | `#duos [data-v="machine"]` |  | `look.duo.machine` |
+| Polices Bande dessinée | L’allure › Réglages de l’allure › Polices | option | `#duos [data-v="bd"]` |  | `look.duo.bd` |
 | Papier Lisse | L’allure › Réglages de l’allure › Thème | option | `#textures [data-v="none"]` |  | `look.texture.none` |
 | Papier Grain | L’allure › Réglages de l’allure › Thème | option | `#textures [data-v="grain"]` |  | `look.texture.grain` |
 | Papier Aquarelle | L’allure › Réglages de l’allure › Thème | option | `#textures [data-v="watercolor"]` |  | `look.texture.watercolor` |

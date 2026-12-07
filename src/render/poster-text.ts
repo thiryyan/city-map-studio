@@ -4,6 +4,7 @@ import {sortLines} from '../core/order.js';
 import {doc, ui} from '../core/scene.js';
 import {FONTS} from '../content/config.js';
 import {textLine, type Rect} from '../core/geo/geo.js';
+import type {LineStyle as TextFx} from '../core/doc/schema.js';
 import {CartoucheBox, Ctx, DedOpts, GlyphFn, RunOpts, RunPart, Row, TextOpts} from './poster-types.js';
 import {paint} from './poster-paint.js';
 import {journal} from './layout-journal.js';
@@ -11,13 +12,24 @@ import {journal} from './layout-journal.js';
 /** Police d'un rôle : 'title' (titre) ou texte (autres lignes). Une police manuscrite ne sert qu'aux lignes
  *  d'émotion (dédicace, noms, légendes des lieux) : sous-titre, coordonnées, date et légende prennent la police du titre. */
 const SCRIPT_KEYS=['dedication','names','label1','label2'];
+/** Réglage d'un texte (#197) : écarts propres à ce texte (`typography.lines`) sur le réglage commun de la typographie type (`typography.all`) ;
+ *  undefined si rien n'est réglé (rendu d'origine) */
+export function lineFx(key?: string): Required<Pick<TextFx, never>> & TextFx | undefined {
+  if(!key) return undefined;
+  const t=doc.style.typography, a=t.all, l=(t.lines as Record<string, TextFx|undefined>|undefined)?.[key];
+  if(!a && !l) return undefined;
+  const r: Record<string, unknown>={};
+  for(const src of [a,l]) if(src) for(const [k,x] of Object.entries(src)) if(x!==undefined) r[k]=x;
+  return Object.keys(r).length ? r as TextFx : undefined;
+}
 export function fontKey(role?: string,key?: string){
+  const own=lineFx(key)?.font; if(own && FONTS[own]) return own;
   if(role==='title') return doc.style.typography.fontTitle||doc.style.typography.font;
   if(FONTS[doc.style.typography.font]?.script && !SCRIPT_KEYS.includes(key as string)) return (doc.style.typography.fontTitle && !FONTS[doc.style.typography.fontTitle]?.script) ? doc.style.typography.fontTitle : 'serif';
   return doc.style.typography.font;
 }
 export function fontOf(role?: string,key?: string){ return FONTS[fontKey(role,key)]||FONTS.serif; }
-export function fontStr(size: number, o: Partial<TextOpts>={}){const f=o.fk ? FONTS[o.fk] : fontOf(o.role,o.key); return `${o.italic&&!f.script?'italic ':''}${o.weight||f.weight||400} ${size*(f.scale||1)}px ${f.fam}`}
+export function fontStr(size: number, o: Partial<TextOpts>={}){const f=o.fk ? FONTS[o.fk] : fontOf(o.role,o.key), l=lineFx(o.key), it=l?.italic ?? o.italic; return `${it&&!f.script?'italic ':''}${l?.weight||o.weight||f.weight||400} ${size*(f.scale||1)}px ${f.fam}`}
 /** Graphèmes d'un texte (ce que le lecteur voit comme un caractère : « é » décomposé, émoji composé, drapeau) :
  *  l'interlettrage les trace d'un bloc, jamais un signe combinant isolé. Repli sans Intl.Segmenter : NFC puis points de code.
  *  Largeurs mises en cache par police (l'aperçu redessine les mêmes lettres à chaque image). */
@@ -54,11 +66,24 @@ export function noteFit(k: string | undefined,f: number){ if(fitSink && k && f<F
  *  sources (sans clé de ligne) n'est pas concernée. */
 export const textFx = {
   styled(o: TextOpts){
-    const fx=ui.textFx; if(!fx || !o.key) return o;
-    const q: TextOpts={...o,color:fx.color}, sz=o.size||0;
-    if(fx.vint && o.role==='title') q.fk='bebas';
-    if(fx.shadow) q.shadow={color:fx.shadow, dx:fx.off*0.008*sz, dy:fx.off*0.008*sz};
-    if(fx.outline) q.stroke={color:fx.outline, w:Math.max(1,0.035*sz)};
+    const fx=ui.textFx; let q=o;
+    if(fx && o.key){
+      const sz=o.size||0; q={...o,color:fx.color};
+      if(fx.vint && o.role==='title') q.fk='bebas';
+      if(fx.shadow) q.shadow={color:fx.shadow, dx:fx.off*0.008*sz, dy:fx.off*0.008*sz};
+      if(fx.outline) q.stroke={color:fx.outline, w:Math.max(1,0.035*sz)};
+    }
+    const l=lineFx(o.key); if(!l) return q;
+    // typographie par texte (#197) : écarts de la typographie type et du texte, par-dessus le style du mode
+    if(q===o) q={...o};
+    const sz=o.size||0;
+    if(l.font && FONTS[l.font]) q.fk=l.font;
+    if(l.weight) q.weight=l.weight;
+    if(l.italic!==undefined) q.italic=l.italic;
+    if(l.color) q.color=l.color;
+    if(l.alpha!==undefined) q.alpha=l.alpha;
+    if(l.shadow!==undefined) q.shadow=l.shadow ? {color:l.shadow.color, dx:l.shadow.dx*0.01*sz, dy:l.shadow.dy*0.01*sz, blur:l.shadow.blur*0.01*sz} : null;
+    if(l.stroke!==undefined) q.stroke=l.stroke ? {color:l.stroke.color, w:Math.max(0.5,l.stroke.w*0.01*sz)} : null;
     return q;
   }
 };
@@ -78,29 +103,40 @@ export function drawText(ctx: Ctx, t: string, x: number, y: number, o: TextOpts)
   ctx.textBaseline='alphabetic'; ctx.textAlign='left';
   let sx = o.align==='center' ? x-w/2 : o.align==='right' ? x-w : x;
   const pass=(fn: GlyphFn,dx: number,dy: number)=>{ if(!sp) fn(t,sx+dx,y+dy); else glyphs.each(ctx,t,sx+dx,sp*size,(g: string,gx: number)=>fn(g,gx,y+dy)); };
-  if(o.shadow){ ctx.fillStyle=o.shadow.color; pass((g: string,gx: number,gy: number)=>ctx.fillText(g,gx,gy),o.shadow.dx,o.shadow.dy); }
-  if(o.stroke){ ctx.save(); ctx.strokeStyle=o.stroke.color; ctx.lineWidth=o.stroke.w; ctx.lineJoin='round'; ctx.miterLimit=2;
+  const a0=ctx.globalAlpha; if(o.alpha!==undefined) ctx.globalAlpha=a0*o.alpha;
+  const sh=o.shadow, soft=!!sh && !!sh.blur && sh.blur>0;   // ombre floue : ombre native du canevas, portée par le contour s'il y en a un, sinon par les lettres
+  const glow=(on: boolean)=>{ if(on && sh){ ctx.shadowColor=sh.color; ctx.shadowBlur=sh.blur!; ctx.shadowOffsetX=sh.dx; ctx.shadowOffsetY=sh.dy; } };
+  const noGlow=()=>{ ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetX=0; ctx.shadowOffsetY=0; };
+  if(sh && !soft){ ctx.fillStyle=sh.color; pass((g: string,gx: number,gy: number)=>ctx.fillText(g,gx,gy),sh.dx,sh.dy); }
+  if(o.stroke){ ctx.save(); glow(soft); ctx.strokeStyle=o.stroke.color; ctx.lineWidth=o.stroke.w; ctx.lineJoin='round'; ctx.miterLimit=2;
     pass((g: string,gx: number,gy: number)=>ctx.strokeText(g,gx,gy),0,0); ctx.restore(); }
   ctx.fillStyle=paint(o.color);
+  if(soft && !o.stroke){ ctx.save(); glow(true); }
   pass((g: string,gx: number,gy: number)=>ctx.fillText(g,gx,gy),0,0);
+  if(soft && !o.stroke){ noGlow(); ctx.restore(); }
+  ctx.globalAlpha=a0;
   if(ui.journal) journal.box(ctx,o.ink||o.key||'text',sx,y-size*0.75,sx+w,y);
   return w;
 }
 /** Dessine bout à bout plusieurs segments de tailles différentes, alignés sur la même ligne de base,
  *  avec une réduction commune s'ils dépassent maxW. parts : [{t, size, key, italic, role}] ; renvoie la largeur. */
 export function drawRun(ctx: Ctx, parts: RunPart[], x: number, y: number, o: RunOpts){
-  parts=parts.filter(p=>p.t).map(p=>({...p,fk:textFx.styled(p).fk})); if(!parts.length) return 0;
+  parts=parts.filter(p=>p.t).map(p=>({...textFx.styled({...p,key:p.key||'_run'}),key:p.key,t:p.t,keys:p.keys}) as RunPart); if(!parts.length) return 0;
   const fx=ui.textFx; if(fx) o={...o,color:fx.color};   // mode Carte : style des textes (#74)
   const ws=parts.map(p=>{ ctx.font=fontStr(p.size,p); return ctx.measureText(p.t).width; });
   let tot=ws.reduce((a,b)=>a+b,0), f=1;
   if(o.maxW && tot>o.maxW){ f=o.maxW/tot; parts.forEach(p=>(p.keys||[p.key]).forEach(k=>noteFit(k,f))); }
   let sx = o.align==='right' ? x-tot*f : o.align==='center' ? x-tot*f/2 : x;
   if(ui.journal) journal.box(ctx,o.ink||parts.find(p=>p.key)?.key||parts.find(p=>p.keys)?.keys?.[0]||'text',sx,y-Math.max(...parts.map(p=>p.size))*f*0.75,sx+tot*f,y);
-  ctx.fillStyle=paint(o.color); ctx.textBaseline='alphabetic'; ctx.textAlign='left';
-  parts.forEach((p,i)=>{ ctx.font=fontStr(p.size*f,p); const sz=p.size*f;
-    if(fx?.shadow){ ctx.fillStyle=fx.shadow; ctx.fillText(p.t,sx+fx.off*0.008*sz,y+fx.off*0.008*sz); }
-    if(fx?.outline){ ctx.save(); ctx.strokeStyle=fx.outline; ctx.lineWidth=Math.max(1,0.035*sz); ctx.lineJoin='round'; ctx.miterLimit=2; ctx.strokeText(p.t,sx,y); ctx.restore(); }
-    ctx.fillStyle=paint(o.color); ctx.fillText(p.t,sx,y); sx+=ws[i]*f; });
+  ctx.textBaseline='alphabetic'; ctx.textAlign='left'; const a0=ctx.globalAlpha;
+  parts.forEach((p,i)=>{ ctx.font=fontStr(p.size*f,p); const k=p.size?f:1, sh=p.shadow, st=p.stroke, soft=!!sh && !!sh.blur && sh.blur>0;
+    if(p.alpha!==undefined) ctx.globalAlpha=a0*p.alpha;
+    if(sh && !soft){ ctx.fillStyle=sh.color; ctx.fillText(p.t,sx+sh.dx*k,y+sh.dy*k); }
+    const glow=()=>{ if(sh){ ctx.shadowColor=sh.color; ctx.shadowBlur=sh.blur!*k; ctx.shadowOffsetX=sh.dx*k; ctx.shadowOffsetY=sh.dy*k; } };
+    if(st){ ctx.save(); if(soft) glow(); ctx.strokeStyle=st.color; ctx.lineWidth=st.w*k; ctx.lineJoin='round'; ctx.miterLimit=2; ctx.strokeText(p.t,sx,y); ctx.restore(); }
+    ctx.fillStyle=paint(p.color||o.color);
+    if(soft && !st){ ctx.save(); glow(); ctx.fillText(p.t,sx,y); ctx.restore(); } else ctx.fillText(p.t,sx,y);
+    ctx.globalAlpha=a0; sx+=ws[i]*f; });
   return tot*f;
 }
 // ---------- Dédicace sur deux lignes ----------

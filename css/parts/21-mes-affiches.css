@@ -27,6 +27,7 @@
 .vs{display:flex;gap:12px;align-items:center;justify-content:center}
 .pick{display:flex;gap:6px;align-items:center;min-height:44px}
 .finder{margin:8px 0}
+.finder .sel{width:auto;flex:0 0 auto;max-width:55%}
 
 .plan{border:1px solid var(--acc);border-radius:10px;padding:10px;margin:8px 0;background:var(--panel2)}
 .plan ul{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:8px}

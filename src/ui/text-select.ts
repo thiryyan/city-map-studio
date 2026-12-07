@@ -78,7 +78,7 @@ export function initTextSelect(inspect: (e: JournalEntry) => boolean): void {
   void import('./edit-intent.js').then(m => { intents = m.editIntent; place(); });
   add('btn-text-move', 'Position', 'Déplacer le texte', () => {
     const k = selected, I = IS.hitInfo?.[k === 'title' ? 'title' : 'foot'];
-    if (intents?.available().includes('text') && I && !I.fixed) { selectText(null); intents.set('text'); toast('Glissez le texte pour le déplacer'); return; }
+    if (intents?.available().includes('text') && I && !I.fixed) { selectText(null); if (ui.intent !== 'text') intents.set('text'); toast('Glissez le texte pour le déplacer'); return; }   // déjà en « Textes » (le texte vient d'être choisi) : set() reviendrait à la carte, qui suivrait alors le geste
     // Texte non déplaçable : il suit la mise en page du gabarit ; on propose de la changer
     toast('Ce texte suit la mise en page du gabarit : il ne se déplace pas.', false, {label: 'Changer de gabarit', fn: () => { selectText(null); void import('./inspector.js').then(m => m.goToLayouts()); }});
   });
