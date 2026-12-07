@@ -58,6 +58,10 @@ test('toucher un texte le choisit et le rend déplaçable ; toucher à vide choi
   await expect(page.locator('#hit-title')).toBeVisible();
   await expect(page.locator('#hit-title')).toHaveCSS('pointer-events', 'auto');
   await stable(page, '#hit-title');   // le choix est posé : les gestes passent au bloc de texte (lent en CI)
+  // « Position » : le texte reste choisi pour le déplacement (sans revenir à la carte, qui suivrait le glisser)
+  await page.locator('#btn-text-move').click();
+  await expect(page.locator('#toast')).toHaveText('Glissez le texte pour le déplacer');
+  await frames(page); expect(await intentOf(page)).toBe('text');
   // Glisser le titre : il bouge (et seulement lui)
   const cy = async () => (await centerOf(page, 'title'))!.y, y0 = await cy();
   const hb = (await page.locator('#hit-title').boundingBox())!;
