@@ -4,9 +4,17 @@
 export interface TypoFx { shadow?: {color: string; dx: number; dy: number; blur: number} | null; stroke?: {color: string; w: number} | null; color?: string; weight?: 400 | 700; alpha?: number }
 export interface TypoType { id: string; name: string; hint: string; title: string; font: string; all: TypoFx }
 export const TYPO_TYPES: TypoType[] = [
+  // Anciens « duos » de polices : des styles sans effet
+  {id: 'origine', name: 'Origine', hint: 'Romain classique, titre et texte assortis', title: 'serif', font: 'serif', all: {}},
+  {id: 'mariage', name: 'Mariage', hint: 'Capitales gravées et écriture à la plume', title: 'marcellus', font: 'vibes', all: {}},
+  {id: 'voyage', name: 'Voyage', hint: 'Capitales condensées et linéale légère', title: 'bebas', font: 'jost', all: {}},
+  {id: 'classique', name: 'Classique', hint: 'Romain d\'imprimerie et Garamond', title: 'serif', font: 'garamond', all: {}},
+  {id: 'moderne', name: 'Moderne', hint: 'Une seule linéale épurée', title: 'jost', font: 'jost', all: {}},
+  {id: 'chaleureux', name: 'Chaleureux', hint: 'Titre arrondi, texte simple', title: 'fraunces', font: 'sans', all: {}},
+  {id: 'cartographe', name: 'Cartographe', hint: 'Carte ancienne : capitales romaines et romain gravé', title: 'cinzel', font: 'fell', all: {}},
   {id: 'elegant', name: 'Élégant', hint: 'Capitales gravées et romain fin, sans effet', title: 'marcellus', font: 'garamond', all: {}},
-  {id: 'classique', name: 'Classique', hint: 'Romain de livre, sobre et lisible', title: 'baskerville', font: 'lora', all: {}},
-  {id: 'moderne', name: 'Moderne', hint: 'Linéales géométriques, nettes', title: 'poppins', font: 'worksans', all: {}},
+  {id: 'livre', name: 'Livre', hint: 'Romain de livre, sobre et lisible', title: 'baskerville', font: 'lora', all: {}},
+  {id: 'geometrique', name: 'Géométrique', hint: 'Linéales géométriques, nettes', title: 'poppins', font: 'worksans', all: {}},
   {id: 'retro', name: 'Rétro', hint: 'Affiche des années 70 : grasse, ombre franche', title: 'abril', font: 'courier', all: {shadow: {color: '#8B6B4A', dx: 5, dy: 5, blur: 0}}},
   {id: 'neon', name: 'Néon', hint: 'Lettres lumineuses : halo coloré, sans décalage', title: 'bebas', font: 'jost', all: {shadow: {color: '#36E3FF', dx: 0, dy: 0, blur: 14}}},
   {id: 'manuscrit', name: 'Manuscrit', hint: 'Titre à la plume, mots écrits à la main', title: 'dancing', font: 'caveat', all: {}},

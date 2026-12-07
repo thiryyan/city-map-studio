@@ -60,7 +60,7 @@ justification sont dans le [dossier technique](docs/dossier-technique.md).
 | **Carte du monde entier** | Tracé minimaliste des rues, de l'eau, des parcs, des bâtiments et des voies ferrées, sans aucun nom sur la carte. |
 | **Repère** | 10 styles (cœur, épingle, alliances, petits pieds…), jusqu'à 6 lieux datés, numérotés et reliés (droit ou en arc), itinéraire GPX (fichier, GPX collé, ou préparé avec une IA). |
 | **13 gabarits** | Souvenir, Cadre, Fondu, Médaillon, Cœur, Arche, Voyage, Polaroid, Deux lieux, Ciel, Lettres, Carte postale, Frise (pensée pour le 10 × 15 en paysage : timbre, cachet de la poste, lignes d'adresse) ; en portrait ou en paysage. |
-| **Style** | 13 ambiances prêtes à l'emploi, 16 thèmes de couleurs, palette tirée d'une photo, 6 papiers et des plis. Les 14 polices et 7 duos sont aussi à l'étape L'allure (section Typographie). |
+| **Style** | 13 ambiances prêtes à l'emploi, 16 thèmes de couleurs, palette tirée d'une photo, 6 papiers et des plis. Les polices et 17 styles typographiques sont aussi à l'étape L'allure (section Typographie). |
 | **Effets** | Eau hachurée, bâtiments en contour ou pointillés, trait crayon, lueur, lignes d'eau gravées, parcs hachurés, surimpression riso, halo et quartier en relief, dorure, échelle, rose des vents, graduations. |
 | **Ciel du jour J** | Étoiles, constellations, Lune et planètes visibles au-dessus du lieu, à la date et à l'heure choisies. |
 | **Export** | PNG 300 DPI (2480 × 3508 px en A4) ou PDF à la taille exacte d'impression ; aperçu au mur, lumière sur l'affiche, vidéo en boucle et lien Présentoir. |
@@ -285,7 +285,7 @@ Touchez-le, ou choisissez-le avec ↑ ↓ et Entrée :
   touchez de nouveau pour annuler ; chaque changement compte pour une étape d'**Annuler** ;
 * une **commande** (Exporter en PDF, Voir l'affiche au mur, Copier le lien…) s'exécute et ferme la recherche ;
 * un **curseur**, un **champ** ou une **liste de polices** vous mène au réglage dans le panneau, mis en évidence : « police »
-  propose d'abord **Police du titre** et **Police du texte** (L'allure › Plus de réglages › Textes), avant les duos de polices.
+  propose d'abord **Police du titre** et **Police du texte** (L'allure › Plus de réglages › Textes), avant les styles typographiques.
 
 Un réglage sans objet pour cette affiche (un effet de carte sur une affiche illustrée) reste affiché, grisé, avec la
 raison. Champ vide, les cinq dernières commandes utilisées sur l'appareil s'affichent en tête. **✕**, Échap ou le
@@ -488,7 +488,7 @@ L'étape suit l'ordre « quoi, où, comment » :
 1. Le groupe **Histoires** (§ 6.3), puis **Vos textes** : les six lignes, à cocher et à remplir (§ 6.1 et 6.2). Le groupe « Vos textes » est replié par défaut, comme les autres : un toucher sur son titre le déplie, et la ligne rappelle votre titre.
 2. **L'allure › Titre et sous-titre** et **L'allure › Lignes du bas** (deux groupes repliables) : zone, position et présentation de chaque bloc
    (§ 6.7 et 6.8). Les **mises en page prêtes** sont en tête de **Titre et sous-titre**, la couleur des **Lettres** en bas de **Lignes du bas**.
-3. **Typographie** : duos de polices (dont Vintage), taille de tous les textes, couleur des lettres (§ 6.5 et 6.6).
+3. **Typographie** : styles typographiques (dont Vintage), taille de tous les textes, couleur des lettres (§ 6.5 et 6.6).
 4. **Plus de réglages** : section repliable, ouverte d'office quand l'un de ses réglages est modifié ; son en-tête
    compte les réglages modifiés. Elle contient les polices détaillées, l'ombre et le contour, la taille de chaque
    ligne, la coupure de la dédicace, le format des coordonnées, le trait des plaques et l'ordre des lignes (§ 6.9).
@@ -549,9 +549,8 @@ Les réglages de textes (étapes L'histoire et L'allure) sont les mêmes pour le
 ### 6.5. Typographie
 
 
-* **Duos** préassortis : Origine (Playfair), Mariage (Marcellus + Calligraphie), Voyage (Bebas + Jost), Classique
-  (Playfair + Garamond), Moderne (Jost), Chaleureux (Fraunces + Montserrat), Cartographe (Cinzel + Fell), puis
-  **Vintage** : le titre en grandes capitales condensées, la police du texte inchangée. Vintage est coché quand le
+* **Styles typographiques** (une seule liste) : les anciens duos préassortis (Origine, Mariage, Voyage, Classique, Moderne, Chaleureux, Cartographe) et
+  les styles à effets (voir plus bas), puis **Vintage** : le titre en grandes capitales condensées, la police du texte inchangée. Vintage est coché quand le
   titre est en Vintage (par défaut sur une affiche illustrée).
 * **Police du titre** et **police du texte**, choisies séparément dans **Plus de réglages › Textes**. La police du titre propose d'abord **Vintage** :
   grandes capitales condensées, à la manière des affiches de voyage. Viennent ensuite « Comme le texte » et **quarante et une**
@@ -566,20 +565,21 @@ Les réglages de textes (étapes L'histoire et L'allure) sont les mêmes pour le
 Toutes les polices sont incluses dans l'application : rien n'est téléchargé chez un tiers, et l'export utilise
 exactement les polices de l'aperçu.
 
-Choisir une police de titre ou un duo quitte le style Vintage. Une ambiance remet le style du titre sur **Auto** :
+Choisir une police de titre ou un style typographique quitte le style Vintage. Une ambiance remet le style du titre sur **Auto** :
 police choisie sur une affiche Carte, Vintage sur une affiche illustrée.
 
-#### Typographie type et réglage par texte
+#### Style typographique et réglage par texte
 
-* **Typographie type** (**L'allure › Réglages de l'allure › Typographie**, sous les duos de polices) : dix ensembles nommés (Élégant, Classique, Moderne, Rétro, Néon, Manuscrit,
-  Affiche, Gravure, Machine à écrire, Bande dessinée). Un toucher règle d'un coup la police du titre et du texte, puis l'**ombre** et le **contour** de
-  tous les textes (Rétro : ombre franche ; Néon : halo lumineux ; Bande dessinée : lettres cernées). **Annuler** revient à l'état d'avant. Le type n'est
-  qu'un point de départ : chaque texte peut s'en écarter.
+* **Style typographique** (**L'allure › Réglages de l'allure › Typographie**) : dix-sept styles nommés dans la même liste que les anciens duos. Les sept duos
+  (Origine… Cartographe) et six autres (Élégant, Livre, Géométrique, Manuscrit, Affiche, Machine à écrire) ne règlent que les polices ; Rétro, Néon, Gravure et
+  Bande dessinée ajoutent l'**ombre** et le **contour** de tous les textes (Rétro : ombre franche ; Néon : halo lumineux ; Bande dessinée : lettres cernées).
+  Un toucher règle d'un coup la police du titre et du texte, puis ces effets. **Annuler** revient à l'état d'avant. Le style n'est qu'un point de départ :
+  chaque texte peut s'en écarter.
 * **Réglage par texte** (**Textes › Réglage par texte**) : choisissez un texte (titre, sous-titre, coordonnées, dédicace, noms, date, légendes de la
-  chronologie ; un point • signale ceux qui s'écartent du type), puis réglez-le seul : **police** (liste classée par catégorie), **graisse** (auto, normale,
+  chronologie ; un point • signale ceux qui s'écartent du style), puis réglez-le seul : **police** (mêmes vignettes et mêmes catégories que « Police du titre », la rangée défile horizontalement), **graisse** (auto, normale,
   grasse), **italique**, **taille**, **couleur** et **opacité**, **ombre** (couleur, décalage horizontal et vertical, **flou**) et **contour** (couleur,
-  épaisseur). Pour l'ombre et le contour, « Comme les autres » suit le type, « Aucun » les retire pour ce texte seul, « Réglé » les personnalise.
-  **Revenir au type** efface les écarts du texte ; **Revenir au type … pour tous les textes** réapplique le type partout.
+  épaisseur). Pour l'ombre et le contour, « Comme les autres » suit le style, « Aucun » les retire pour ce texte seul, « Réglé » les personnalise.
+  **Revenir au style** efface les écarts du texte ; **Revenir au style … pour tous les textes** réapplique le style partout.
 * Ces réglages valent pour toutes les affiches (Carte, Illustration, Carte + illustration), à l'aperçu comme à l'export. Les ombres et contours des modes
   illustrés et les plaques restent dans **Textes › Modes illustrés : ombre, contour et plaques**.
 

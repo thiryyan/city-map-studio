@@ -6,7 +6,8 @@
  * Chargé à la demande (palette de commandes) : le démarrage ne lit que les sections (settings-sections.ts) et l'index produit depuis ce
  * registre (settings-index.ts : cibles de l'inspecteur, champs qui ouvrent « Plus de réglages »).
  * Ajouter un réglage au panneau : une entrée ici (le parcours 24 échoue sinon), puis `npm run registre`. */
-import {AMBIANCES, DUOS, MARKERS, TEXTURES, THEMES} from './config.js';
+import {AMBIANCES, MARKERS, TEXTURES, THEMES} from './config.js';
+import {TYPO_TYPES} from './typo-types.js';
 import {DENSITIES, DENSITY_LABELS, LINE_CAPS, LINE_CAP_LABELS, TUNNEL_LABELS, TUNNEL_STYLES} from './enums.js';
 import {LAYER_TREATMENTS, TREATMENT_NAMES, PRINT_TONES, PRINT_TONE_LABELS} from './enums.js';
 import {LAYOUT_LIST} from './layouts/index.js';
@@ -191,7 +192,6 @@ const BASE: Setting[] = [
   r('look.cardframe.gap', 'look.form', 'style.cardFrame.gap', 'Éloignement de la bordure de la carte', ['marge de la bordure'], MAP),
   t('look.cardframe.shadow', 'look.form', 'style.cardFrame.shadow', 'Ombre portée de la carte', ['relief', 'ombre de la bordure'], MAP),
   r('look.cardframe.fade', 'look.form', 'style.cardFrame.fade', 'Fondu des bords de la carte vers le papier', ['estomper', 'dégradé', 'bords flous', 'transparence'], MAP),
-  n('look.typo.type', 'look.textfonts', '#typo-types', 'Style de texte type (Élégant, Rétro, Néon, Manuscrit…)', ['ensemble de lettrages', 'préréglage', 'rétro', 'néon', 'élégant']),
   n('look.typo.lines', 'look.textfonts', '#ts-keys', 'Réglage détaillé de chaque texte (graisse, couleur, ombre, contour)', ['gras', 'italique', 'couleur du texte', 'opacité', 'flou', 'halo', 'lettrage']),
   n('look.font.text', 'look.textfonts', '#font-seg', 'Police du texte', ['typographie', 'écriture', 'lettres', 'caractères', 'dédicace', 'noms', 'manuscrite']),
   {...n('look.plates.deco', 'look.titlePos', '#t-deco-seg .chip.on, #t-deco-seg .chip', 'Plaques des textes', ['cartouche', 'bannière', 'étiquette', 'fond du titre']), journal: 'look.plates'},
@@ -228,7 +228,7 @@ function options(): Setting[] {
     ...AMBIANCES.map(([k, nm]) => o(`look.ambiance.${k}`, 'look.ambiances', `#ambiances [data-v="${k}"]`, `Ambiance ${nm}`, ['style', 'ambiance'])),
     ...Object.entries(THEMES).map(([k, th]) => o(`look.theme.${k}`, 'look.theme', `#themes [data-v="${k}"]`, `Thème ${th.name}`, ['couleurs', th.cat])),
     ...LAYOUT_LIST.map(([k, nm]) => o(`look.layout.${k}`, 'look.layout', `#layouts [data-v="${k}"]`, `Gabarit ${nm}`, ['forme', 'mise en page'], 'kind:map')),
-    ...DUOS.map(([k, nm]) => o(`look.duo.${k}`, 'look.fonts', `#duos [data-v="${k}"]`, `Polices ${nm}`, ['typographie', 'police', 'écriture'])),
+    ...TYPO_TYPES.map(t => o(`look.duo.${t.id}`, 'look.fonts', `#duos [data-v="${t.id}"]`, `Polices ${t.name}`, ['typographie', 'police', 'écriture', 'lettrage', 'préréglage'])),
     ...TEXTURES.map(([k, nm]) => o(`look.texture.${k}`, 'look.theme', `#textures [data-v="${k}"]`, `Papier ${nm}`, ['texture', 'fond'])),
     ...MARKERS.map(([k, nm]) => o(`place.marker.style.${k}`, 'place.markerStyle', `#marks [data-v="${k}"]`, `Repère ${nm}`, ['épingle', 'symbole'], MAP)),
     ...DENSITIES.map(k => o(`look.trace.density.${k}`, 'look.trace', `#trace-density [data-v="${k}"]`, `Densité du tracé ${DENSITY_LABELS[k]}`, ['rues', 'détail', 'simplifier', 'épurer'], MAP)),

@@ -12,14 +12,14 @@ test('typographie type puis réglage d\'un texte : police, graisse, ombre floue,
   await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
   await openTexts(page);
   const before = await shot(page);
-  await page.locator('#typo-types [data-v="neon"]').click();
+  await page.locator('#duos [data-v="neon"]').click();
   await expect.poll(() => state(page, 'st.style.typography.type')).toBe('neon');
   expect(await state(page, 'st.style.typography.font + "|" + st.style.typography.fontTitle')).toBe('jost|bebas');
   expect(await state(page, 'st.style.typography.all.shadow.blur')).toBeGreaterThan(0);
   await expect.poll(async () => (await shot(page)).equals(before)).toBe(false);
   // un texte s'écarte du type : police, graisse grasse, contour réglé ; la dédicace n'est pas touchée
   await page.locator('#ts-keys [data-v="title"]').click();
-  await page.locator('#ts-font').selectOption('anton');
+  await page.locator('#ts-font [data-v="anton"]').click();
   await page.locator('#ts-weight [data-v="700"]').click();
   await page.locator('#ts-stroke-mode [data-v="custom"]').click();
   await expect.poll(() => state(page, 'JSON.stringify(st.style.typography.lines)')).toContain('"font":"anton"');

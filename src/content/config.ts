@@ -8,6 +8,7 @@
    ========================================================================= */
 
 import {LAYOUT_LIST} from './layouts/index.js';
+import {TYPO_TYPES} from './typo-types.js';
 
 // ---------- Constantes ----------
 // Formats d'impression : [clé, nom, petit côté, grand côté (mm)]. A4 et A3 ont le rapport √2 ; 50 × 70 cm, le rapport 7/5 ;
@@ -104,9 +105,8 @@ const FONT_LIST=[['serif','Playfair','classique'],['garamond','Garamond','classi
   ['cinzel','Cinzel','gravure'],['fell','Fell','gravure'],['marcellus','Marcellus','gravure'],['cinzeldeco','Cinzel Deco','gravure'],
   ['elite','Special Elite','machine'],['courier','Courier Prime','machine']];
 const FONT_CATS=[['','Toutes'],['classique','Classiques'],['moderne','Modernes'],['manuscrite','Manuscrites'],['affiche','Affiche'],['gravure','Gravées'],['machine','Machine à écrire']];
-// Duos typographiques : [clé, nom, police du titre, police du texte]
-const DUOS=[['origine','Origine','serif','serif'],['mariage','Mariage','marcellus','vibes'],['voyage','Voyage','bebas','jost'],['classique','Classique','serif','garamond'],
-  ['moderne','Moderne','jost','jost'],['chaleureux','Chaleureux','fraunces','sans'],['cartographe','Cartographe','cinzel','fell']];
+// Duos de polices : les styles typographiques sans effet (src/content/typo-types.ts) — [clé, nom, police du titre, police du texte]
+const DUOS=TYPO_TYPES.filter(t=>!Object.keys(t.all).length).map(t=>[t.id,t.name,t.title,t.font]);
 
 const COLOR_LABELS: Record<keyof Colors, string> = {paper:'Papier',land:'Terre',water:'Eau',park:'Parcs',building:'Bâtiments',roadMajor:'Rues principales',roadMinor:'Rues secondaires',path:'Chemins',rail:'Voies ferrées',text:'Texte',frame:'Filets',marker:'Repère'};
 const THEMES: Record<string, Theme> = {

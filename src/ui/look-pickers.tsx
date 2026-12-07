@@ -4,7 +4,7 @@
  * syncFonts). */
 import {render} from 'preact';
 import {useEffect, useRef, useState} from 'preact/hooks';
-import {AMBIANCES, COLOR_LABELS, DUOS, FONTS, FONT_CATS, FONT_LIST, LAYOUTS, MARKERS, MARKER_COLORS, TEXTURES, THEMES, THEME_CATS} from '../content/config.js';
+import {AMBIANCES, COLOR_LABELS, FONTS, FONT_CATS, FONT_LIST, LAYOUTS, MARKERS, MARKER_COLORS, TEXTURES, THEMES, THEME_CATS} from '../content/config.js';
 import {contrast} from '../core/color.js';
 import {doc} from '../core/doc/state.js';
 import {parts, revision, update} from '../core/doc/store.js';
@@ -14,7 +14,8 @@ import {cmpSnap, noteChange} from '../features/compare.js';
 import {applyAmbiance, setLayout} from '../features/presets.js';
 import {drawMarker} from '../render/poster.js';
 import {textStyle} from '../render/illustration-text.js';
-import {typoType} from '../content/typo-types.js';
+import {TYPO_TYPES, typoType} from '../content/typo-types.js';
+import {toast} from '../core/dom.js';
 import {loadFonts} from '../render/fonts.js';
 import {saveState} from '../storage/documents.js';
 import {changed, drawTexture, scheduleOver} from '../view/preview.js';
@@ -118,39 +119,50 @@ export function Colors12() {
 const picked = async () => { saveState(); await loadFonts(); scheduleOver(); };
 const SAMPLE = (k: string) => (k ? {fontFamily: FONTS[k].fam, fontSize: FONTS[k].scale ? (1.25 * FONTS[k].scale!).toFixed(2) + 'rem' : ''} : {});
 
+/** Applique un style typographique : polices du titre et du texte, réglage commun (ombre, contour, couleur) ; efface les écarts par texte (« Annuler » les rend) */
+export function applyTypoType(id: string): void {
+  const t = typoType(id); if (!t) return;
+  update(s => {
+    const ty = s.style.typography;
+    ty.type = t.id; ty.fontTitle = t.title === t.font ? '' : t.title; ty.font = t.font; ty.all = {...t.all} as typeof ty.all; ty.lines = {};
+    ty.illusText.style = 'font';
+  });
+  void picked(); toast(`Typographie « ${t.name} » appliquée · « Annuler » pour revenir`);
+}
+/** Style courant : celui qui est mémorisé ; à défaut (affiche ancienne), le style sans effet dont les polices correspondent */
+const curType = (ty: typeof doc.style.typography) => typoType(ty.type) ?? TYPO_TYPES.find(t => !Object.keys(t.all).length && t.font === ty.font && (ty.fontTitle || ty.font) === t.title);
+
+/** Typographies : un geste règle les polices du titre et du texte, puis l'ombre et le contour de tous les textes ; Vintage met le titre en capitales condensées */
 export function Duos() {
   const ty = parts.style.value.typography; revision.value;
   const title = (doc.texts.title || '').trim() || 'Blois', x = (doc.texts.names || '').trim() || (doc.texts.dedication || '').trim() || 'Aa';
-  const vint = !!textStyle().vint, duo = DUOS.find(([, , ft, fx]) => fx === ty.font && (ty.fontTitle || ty.font) === ft), cur = vint ? '*vintage' : duo ? duo[0] : '—';
+  const vint = !!textStyle().vint, t = curType(ty), cur = vint ? '*vintage' : t?.id ?? '—';
   const auto = ty.illusText.style === 'auto';
   return <>
-    <div class="fonts duos" id="duos" role="radiogroup" aria-label="Duo de polices">
-      {DUOS.map(([k, n, ft, fx]) => <button type="button" role="radio" key={k} data-v={k} class={k === cur ? 'on' : ''} aria-checked={k === cur}
-        onClick={() => { update(s => (s.style.typography.fontTitle = ft === fx ? '' : ft)); update(s => (s.style.typography.font = fx)); update(s => (s.style.typography.illusText.style = 'font')); void picked(); }}>
-        <span class="t" style={{fontFamily: FONTS[ft].fam}}>{title}</span><span class="d" style={{fontFamily: FONTS[fx].fam}}>{x}</span><small>{n}</small></button>)}
+    <div class="fonts duos" id="duos" role="radiogroup" aria-label="Typographie">
+      {TYPO_TYPES.map(t => <button type="button" role="radio" key={t.id} data-v={t.id} class={t.id === cur ? 'on' : ''} aria-checked={t.id === cur} title={t.hint} onClick={() => applyTypoType(t.id)}>
+        <span class="t" style={{fontFamily: FONTS[t.title].fam}}>{title}</span><span class="d" style={{fontFamily: FONTS[t.font].fam}}>{x}</span><small>{t.name}</small></button>)}
       <button type="button" role="radio" data-v="*vintage" class={cur === '*vintage' ? 'on' : ''} aria-checked={cur === '*vintage'}
         onClick={() => { update(s => (s.style.typography.illusText.style = 'vintage')); emit('state:synced'); void picked(); }}>
         <span class="t" style={{fontFamily: FONTS.bebas.fam}}>{title}</span><span class="d" style={{fontFamily: FONTS[ty.font].fam}}>{x}</span><small>Vintage</small></button>
     </div>
+    <p class="hint" id="typo-types-hint" aria-live="polite">{cur !== '*vintage' && t ? `« ${t.name} » : ${t.hint}. ` : ''}Un style règle les polices, l'ombre et le contour de tous les textes ; chaque texte peut ensuite s'en écarter (Plus de réglages › Textes › Réglage par texte).</p>
+    {!vint && t && <div class="row"><button class="lnk" type="button" id="typo-type-reset" onClick={() => applyTypoType(t.id)}>Revenir au style « {t.name} » pour tous les textes</button></div>}
     <p class="hint" id="title-auto" aria-live="polite" hidden={!auto}>{auto ? `Titre automatique : ${doc.kind === 'map' ? 'police choisie sur une carte (Vintage sur une affiche illustrée)' : 'Vintage sur une affiche illustrée (police choisie sur une carte)'}. Touchez une police ou Vintage pour le fixer dans les trois types d’affiche.` : ''}</p>
   </>;
 }
 
-/** Typographie : section repliable (duos de polices), le duo courant rappelé sur la ligne */
+/** Typographie : section repliable (styles typographiques), le style courant rappelé sur la ligne */
 export function TypoFold() {
   const ty = parts.style.value.typography; revision.value;
-  const duo = DUOS.find(([, , ft, fx]) => fx === ty.font && (ty.fontTitle || ty.font) === ft);
-  const tt = typoType(ty.type), cur = tt ? tt.name : textStyle().vint ? 'Vintage' : duo ? duo[1] : 'Personnalisée';
+  const tt = curType(ty), cur = textStyle().vint ? 'Vintage' : tt ? tt.name : 'Personnalisée';
   return <Fold id="fold-typo" headId="h-typo" title="Typographie" current={cur}>
-    <p class="hint">Les duos accordent la police du titre et celle du texte ; Vintage met le titre en capitales condensées.</p>
     <Duos />
-    <p class="sublbl" id="h-typo-types">Typographies types : polices, ombre et contour de tous les textes</p>
-    <div id="look-typotype-root"></div>
   </Fold>;
 }
 
 /** Rangée de polices : un choix reste dans la zone visible (la rangée défile horizontalement) */
-function showChosen(row: HTMLElement): void {
+export function showChosen(row: HTMLElement): void {
   const on = row.querySelector<HTMLElement>('button[aria-checked=true]:not([hidden])');
   if (!on || !row.clientWidth) return;   // rien de choisi ici, ou section repliée (aucune mesure possible)
   const l = on.offsetLeft - row.offsetLeft, r = l + on.offsetWidth;
@@ -159,7 +171,7 @@ function showChosen(row: HTMLElement): void {
 }
 /** Choix d'une police (module, pas dans `Fonts` : défini dans le rendu, il changerait d'identité à chaque choix et Preact recréerait tous les boutons,
  *  ce qui ramenait la rangée défilante tout à gauche) */
-function FBtn({v, c, sample, on, onClick, label, hidden}: {v: string; c?: string; sample: string; on: boolean; onClick: () => void; label: string; hidden: boolean}) {
+export function FBtn({v, c, sample, on, onClick, label, hidden}: {v: string; c?: string; sample: string; on: boolean; onClick: () => void; label: string; hidden: boolean}) {
   return <button type="button" role="radio" data-v={v} data-cat={c} class={on ? 'on' : ''} aria-checked={on} hidden={hidden} onClick={onClick}>
     <span class="smp" style={SAMPLE(v === '*vintage' ? 'bebas' : v)}>{sample}</span><small>{label}</small></button>;
 }

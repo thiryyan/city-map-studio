@@ -3,20 +3,20 @@
  * couleur, opacité, ombre (avec flou) et contour. Les écarts se lisent dans `typography.lines`, le réglage commun du type dans `typography.all`
  * (résolus par `lineFx`, src/render/poster-text.ts). Le panneau se déduit du document : un geste passe par update() et redessine l'affiche. */
 import {render} from 'preact';
-import {useState} from 'preact/hooks';
-import {FONTS, FONT_CATS, FONT_LIST} from '../content/config.js';
+import {useEffect, useRef, useState} from 'preact/hooks';
+import {FONT_CATS, FONT_LIST} from '../content/config.js';
 import {TEXT_STYLE_KEYS} from '../content/enums.js';
-import {TYPO_TYPES, typoType} from '../content/typo-types.js';
+import {typoType} from '../content/typo-types.js';
 import {doc} from '../core/doc/state.js';
 import type {LineStyle} from '../core/doc/schema.js';
 import {parts, revision, update} from '../core/doc/store.js';
-import {toast} from '../core/dom.js';
 import {loadFonts} from '../render/fonts.js';
 import {lineFx} from '../render/poster-text.js';
 import {saveState} from '../storage/documents.js';
 import {scheduleOver} from '../view/preview.js';
 import {Segmented} from './components/segmented.js';
 import {Slider} from './components/slider.js';
+import {FBtn, showChosen} from './look-pickers.js';
 
 type Key = (typeof TEXT_STYLE_KEYS)[number];
 const NAMES: Record<Key, string> = {title: 'Titre', subtitle: 'Sous-titre', coords: 'Coordonnées', dedication: 'Dédicace', names: 'Noms', date: 'Date', legend: 'Légendes'};
@@ -33,16 +33,6 @@ export function setLine(k: Key, patch: Partial<LineStyle>): void {
     if (Object.keys(cur).length) L[k] = cur as LineStyle; else delete L[k];
   });
   done();
-}
-/** Applique une typographie type : polices du titre et du texte, réglage commun, et efface les écarts par texte (« Annuler » les rend) */
-export function applyTypoType(id: string): void {
-  const t = typoType(id); if (!t) return;
-  update(s => {
-    const ty = s.style.typography;
-    ty.type = t.id; ty.fontTitle = t.title === t.font ? '' : t.title; ty.font = t.font; ty.all = {...t.all} as LineStyle; ty.lines = {};
-    ty.illusText.style = 'font';
-  });
-  done(); toast(`Typographie « ${t.name} » appliquée · « Annuler » pour revenir`);
 }
 const eff = (k: Key, f: keyof LineStyle) => lineFx(k)?.[f];
 const fmt = (v: number) => String(Math.round(v * 10) / 10).replace('.', ',');
@@ -79,36 +69,29 @@ function FxEditor({k, kind}: {k: Key; kind: 'shadow' | 'stroke'}) {
   </>;
 }
 
-/** Typographies types : préréglages nommés (un toucher règle polices, ombre et contour de tous les textes) */
-export function TypoTypes() {
-  parts.style.value; revision.value;
-  const ty = doc.style.typography, cur = typoType(ty.type), title = (doc.texts.title || '').trim() || 'Blois';
-  return <>
-    <div class="fonts typos" id="typo-types" role="radiogroup" aria-label="Typographies types">
-      {TYPO_TYPES.map(t => <button type="button" role="radio" key={t.id} data-v={t.id} class={t.id === cur?.id ? 'on' : ''} aria-checked={t.id === cur?.id} title={t.hint} onClick={() => applyTypoType(t.id)}>
-        <span class="t" style={{fontFamily: FONTS[t.title].fam}}>{title}</span><span class="d" style={{fontFamily: FONTS[t.font].fam}}>Aa</span><small>{t.name}</small></button>)}
-    </div>
-    <p class="hint" id="typo-types-hint">{cur ? `« ${cur.name} » : ${cur.hint}. ` : ''}Un type règle les polices, l'ombre et le contour de tous les textes ; chaque texte peut ensuite s'en écarter (« Réglage par texte »).</p>
-    {cur && <div class="row"><button class="lnk" type="button" id="typo-type-reset" onClick={() => applyTypoType(cur.id)}>Revenir au type « {cur.name} » pour tous les textes</button></div>}
-  </>;
-}
-
 /** Réglage détaillé d'un texte, choisi parmi les textes de l'affiche */
 export function LineStyles() {
   parts.style.value; revision.value;
-  const [k, setK] = useState<Key>('title'), L = lines(), own = L[k], n = Object.keys(own || {}).length, t = typoType(doc.style.typography.type);
+  const [k, setK] = useState<Key>('title'), [cat, setCat] = useState(''), row = useRef<HTMLDivElement | null>(null), L = lines(), own = L[k], n = Object.keys(own || {}).length, t = typoType(doc.style.typography.type);
+  const hide = (c?: string) => !!cat && !!c && c !== cat;
+  const raw = ((doc.texts as Record<string, unknown>)[k] as string | undefined)?.trim(), sample = (raw && raw.length <= 18 ? raw : '') || NAMES[k];
   const dirty = (x: Key) => Object.keys(L[x] || {}).length > 0;
   const fontNow = eff(k, 'font') as string | undefined, wNow = own?.weight, italicNow = own?.italic, alpha = own?.alpha ?? eff(k, 'alpha') as number | undefined ?? 1;
-  const fontOpts = FONT_CATS.filter(([c]) => c).map(([c, name]) => <optgroup key={c} label={name}>{FONT_LIST.filter(f => f[2] === c).map(([f, fn]) => <option key={f} value={f}>{fn}</option>)}</optgroup>);
+  useEffect(() => { if (row.current) showChosen(row.current); }, [k, fontNow, cat]);
   return <>
     <div class="chips" id="ts-keys" role="group" aria-label="Texte à régler">
       {TEXT_STYLE_KEYS.map(x => <button type="button" key={x} data-v={x} class={'chip' + (x === k ? ' on' : '')} aria-pressed={x === k} onClick={() => setK(x)}>{NAMES[x]}{dirty(x) ? ' •' : ''}</button>)}
     </div>
-    <p class="hint" id="ts-hint">{n ? `« ${NAMES[k]} » s'écarte ${t ? `du type « ${t.name} »` : 'des autres textes'} (${n} réglage${n > 1 ? 's' : ''}).` : `« ${NAMES[k]} » suit ${t ? `le type « ${t.name} »` : 'la police et le style des autres textes'}.`}
+    <p class="hint" id="ts-hint">{n ? `« ${NAMES[k]} » s'écarte ${t ? `du style « ${t.name} »` : 'des autres textes'} (${n} réglage${n > 1 ? 's' : ''}).` : `« ${NAMES[k]} » suit ${t ? `le style « ${t.name} »` : 'la police et le style des autres textes'}.`}
       {k === 'legend' ? ' Légendes : lieux de la chronologie et de la frise.' : ''}</p>
-    <div class="field"><label for="ts-font">Police</label>
-      <select id="ts-font" value={fontNow ?? ''} onChange={e => { const v = (e.currentTarget as HTMLSelectElement).value; setLine(k, {font: v || undefined}); }}>
-        <option value="">Comme le {k === 'title' ? 'titre de l\'affiche' : 'texte de l\'affiche'}</option>{fontOpts}</select></div>
+    <p class="sublbl" id="ts-font-l">Police de « {NAMES[k]} »</p>
+    <div class="chips fcats" id="ts-cats" role="group" aria-label="Catégories de polices">
+      {FONT_CATS.map(([c, n]) => <button type="button" key={c} class={'chip' + (c === cat ? ' on' : '')} aria-pressed={c === cat} onClick={() => setCat(c)}>{n}</button>)}
+    </div>
+    <div class="fonts" id="ts-font" role="radiogroup" aria-labelledby="ts-font-l" ref={row}>
+      <FBtn v="" hidden={hide()} sample="= texte" on={!fontNow} label={k === 'title' ? 'Comme le titre' : 'Comme le texte'} onClick={() => setLine(k, {font: undefined})} />
+      {FONT_LIST.map(([f, n, c]) => <FBtn key={f} v={f} c={c} hidden={hide(c)} sample={sample} on={fontNow === f} label={n} onClick={() => setLine(k, {font: f})} />)}
+    </div>
     <Segmented id="ts-weight" label="Graisse" value={wNow === undefined ? 'auto' : String(wNow)} onChange={v => setLine(k, {weight: v === 'auto' ? undefined : (+v as 400 | 700)})}
       options={[{value: 'auto', label: 'Auto'}, {value: '400', label: 'Normale'}, {value: '700', label: 'Grasse'}]} />
     <Segmented id="ts-italic" label="Italique" value={italicNow === undefined ? 'auto' : italicNow ? 'on' : 'off'} onChange={v => setLine(k, {italic: v === 'auto' ? undefined : v === 'on'})}
@@ -120,12 +103,11 @@ export function LineStyles() {
     <p class="sublbl">Ombre</p><FxEditor k={k} kind="shadow" />
     <p class="sublbl">Contour</p><FxEditor k={k} kind="stroke" />
     <div class="row"><button class="lnk" type="button" id="ts-reset" hidden={!n} onClick={() => { update(s => { delete (s.style.typography.lines as Record<string, unknown>)[k]; }); done(); }}>
-      {t ? `Revenir au type « ${t.name} »` : 'Revenir au réglage commun'} pour « {NAMES[k]} »</button></div>
+      {t ? `Revenir au style « ${t.name} »` : 'Revenir au réglage commun'} pour « {NAMES[k]} »</button></div>
   </>;
 }
 
 export function mountTextStyles(): void {
-  const a = document.getElementById('look-typotype-root'), b = document.getElementById('look-textstyle-root');
-  if (a) render(<TypoTypes />, a);
+  const b = document.getElementById('look-textstyle-root');
   if (b) render(<LineStyles />, b);
 }
