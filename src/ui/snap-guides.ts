@@ -11,6 +11,14 @@ import {exportSpec} from '../core/geo/geo.js';
 import {safeInset} from '../core/geo/safe-zone.js';
 
 export const SNAP_PX = 6;
+/** Aimants (guides, emplacements du gabarit, positions prédéfinies, bords de l'image) : facultatifs, réglage gardé sur l'appareil */
+let magnet = (() => { try { return localStorage.getItem('cms:magnet') !== '0'; } catch (_) { return true; } })();
+export const magnetOn = (): boolean => magnet;
+export function setMagnet(v: boolean): void {
+  magnet = v; try { localStorage.setItem('cms:magnet', v ? '1' : '0'); } catch (_) { /* stockage refusé */ }
+  if (!v) clearGuides();
+  const b = document.getElementById('btn-magnet'); if (b) { b.setAttribute('aria-pressed', String(v)); b.classList.toggle('on', v); }
+}
 let fingers = 0, lastKey = '';
 const layer = () => document.getElementById('snap-guides');
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,7 +27,7 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
  *  `area` : zone du bloc (son centre est une cible) ; `skip` : éléments du journal qui appartiennent au bloc déplacé. */
 export function snapDrag(box: FBox, o: {area?: {x: number; y: number; w: number; h: number} | null; skip: (e: JournalEntry) => boolean; altKey?: boolean; axis?: 'x'}): {dx: number; dy: number} {
   const cv = document.getElementById('cv-over') as HTMLCanvasElement | null, P = ui.posterCss;
-  if (!cv || !P.w || o.altKey || fingers > 1) { clearGuides(); return {dx: 0, dy: 0}; }
+  if (!cv || !P.w || !magnet || o.altKey || fingers > 1) { clearGuides(); return {dx: 0, dy: 0}; }
   const W = cv.width, H = cv.height, U = Math.min(W, H);
   const axes = snapTargets(journalEntries.value, {W, H, margin: U * doc.style.margin / 100, safe: safeInset(W, exportSpec().mm[0]), area: o.area, skip: o.skip});
   const s = snapBox(box, axes, {x: SNAP_PX / P.w, y: o.axis === 'x' ? 0 : SNAP_PX / P.h});
@@ -44,6 +52,8 @@ export function clearGuides(): void { lastKey = ''; layer()?.replaceChildren(); 
 
 /** Compte les doigts posés sur l'affiche : un second doigt désactive l'aimantation */
 export function initSnapGuides(): void {
+  const mb = document.getElementById('btn-magnet');
+  if (mb) { setMagnet(magnet); mb.addEventListener('click', () => setMagnet(!magnet)); }
   const poster = document.getElementById('poster'); if (!poster) return;
   poster.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') fingers++; }, true);
   const up = (e: PointerEvent) => { if (e.pointerType === 'touch') fingers = Math.max(0, fingers - 1); if (!fingers) clearGuides(); };

@@ -15,7 +15,7 @@ import {doc, ui} from '../core/doc/state.js';
 import {Pt} from '../core/doc/schema.js';
 import {joinPos, splitPos} from '../core/position.js';
 import {textWarn} from '../core/illustration-signals.js';
-import {clearGuides, snapDrag} from './snap-guides.js';
+import {clearGuides, magnetOn, snapDrag} from './snap-guides.js';
 
 /** Éléments du journal qui appartiennent à chaque bloc déplacé (ignorés comme cibles d'aimantation) */
 const TITLE_KINDS=new Set(['title','subtitle','plate']), FOOT_KINDS=new Set(['dedication','names','date','coords','legend','text','plate']);
@@ -51,7 +51,7 @@ export const setFree=(k: string,p: Pt | null)=>{update(()=>{ if(k==='title') pos
 /** Centre actuel d'un bloc, en fraction de sa zone */
 export function centerOf(k: string){ const r=IS.hitInfo![k]!, A=r.area; return {x:(r.x+r.w/2-A.x)/A.w, y:(r.y+r.h/2-A.y)/A.h}; }
 /** Fin d'un déplacement : aimantation sur les positions prédéfinies (et « Auto » pour le bloc du bas) */
-export function snapToPreset(k: string){return update(()=>{
+export function snapToPreset(k: string){if(!magnetOn()) return; return update(()=>{
   const T=posOf(), c=k==='title' ? T.free : T.ffree, I=IS.hitInfo?.[k]; if(!c || !I) return;
   if(I.kind==='band'){   // bande de la vignette : gauche, centre, droite
     const i=[0,0.5,1].findIndex(v=>Math.abs(c.x-v)<0.04); if(i<0) return;

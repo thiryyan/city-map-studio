@@ -34,6 +34,7 @@ import {IS} from '../core/illustration-state.js';
 import {emit, on} from '../core/events.js';
 import {saveState} from '../storage/documents.js';
 import {doc, ui} from '../core/doc/state.js';
+import {magnetOn} from './snap-guides.js';
 
 // ---------- Fonctions pures (testées sans navigateur : tests/unit/illus.test.mjs) ----------
 export const GRADES: Record<string, string> = {ok:'Bonne', mid:'Juste', bad:'Insuffisante'};
@@ -269,7 +270,7 @@ export function init(){
     const P=[...pts.values()], c=mid(P), G=g0!;
     const z=P.length>1 && G.d>0 ? clamp(Math.round(G.z*dist(P)/G.d),ZMIN,ZMAX) : G.z;
     if(Math.hypot(c.x-G.c.x,c.y-G.c.y)>3 || z!==G.z) moved=true;
-    apply(c,z,P.length===1); if(P.length>1) badge(z); redraw();
+    apply(c,z,P.length===1 && magnetOn()); if(P.length>1) badge(z); redraw();
   });
   const end=(e: PointerEvent)=>{
     if(!pts.has(e.pointerId)) return; pts.delete(e.pointerId);

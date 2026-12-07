@@ -1,7 +1,7 @@
 /* Voir l'affiche seule — mode Aperçu et loupe */
 
 /* Voir l'affiche seule (#56) : rien sur l'aperçu, et sur mobile plus de panneau ; un toucher n'importe où ramène les réglages */
-#app.clean .fab,#app.clean #shield,#app.clean #place-switch,#app.clean .mapcredit,#app.clean .cmpbadge,#app.clean .stagebar,#app.clean .illushit,#app.clean .texthit,#app.clean .safeguide{display:none!important}
+#app.clean .fab,#app.clean #shield,#app.clean #place-switch,#app.clean .mapcredit,#app.clean .stagebar,#app.clean .illushit,#app.clean .texthit,#app.clean .safeguide{display:none!important}
 #app.clean #panel{display:none}
 #app.clean:not(.sheetmode){grid-template-columns:100%}
 #app.clean:not(.sheetmode) #stage{grid-column:1}
