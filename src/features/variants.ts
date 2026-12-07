@@ -18,6 +18,8 @@ export type StylePatch = Partial<Style>;
 export type TextPatch = Partial<Pick<PosterDoc['texts'], 'subtitle' | 'dedication'>>;
 /** Composition et retouches de l'illustration qu'une proposition de « Décrire en mots » peut changer (famille facultative, #182) */
 export type IllusPatch = Partial<Pick<PosterDoc['illustration'], 'zoom' | 'bright' | 'contrast' | 'satur' | 'vintage' | 'grain' | 'paper' | 'flat' | 'mix'>>;
+/** Affichage de l'itinéraire qu'une proposition de « Décrire en mots » peut changer : visible, lissé (jamais le tracé lui-même) */
+export type PlacesPatch = {route?: Partial<Pick<NonNullable<PosterDoc['places']['route']>, 'show' | 'smooth'>>};
 export interface Variant {
   /** Identifiant stable pour un document et un tirage (clé de cache, de liste et de test) */
   id: string;
@@ -28,6 +30,8 @@ export interface Variant {
   texts?: TextPatch;
   /** Composition et retouches de l'illustration (« Décrire en mots » seulement) */
   illus?: IllusPatch;
+  /** Affichage de l'itinéraire (« Décrire en mots » seulement) */
+  places?: PlacesPatch;
   /** Vrai si le correctif change les couleurs ou le tracé de la carte : sa vignette demande sa propre carte */
   needsOwnMap: boolean;
 }
@@ -60,10 +64,11 @@ const names = {
 /** Style obtenu en appliquant le correctif */
 export const styleWith = (style: Style, patch: StylePatch): Style => ({...JSON.parse(JSON.stringify(style)), ...JSON.parse(JSON.stringify(patch))});
 /** Le document avec le style corrigé (copie) */
-export const applyVariant = (doc: PosterDoc, v: Pick<Variant, 'patch' | 'texts' | 'illus'>): PosterDoc => {
+export const applyVariant = (doc: PosterDoc, v: Pick<Variant, 'patch' | 'texts' | 'illus' | 'places'>): PosterDoc => {
   const next: PosterDoc = {...JSON.parse(JSON.stringify(doc)), style: styleWith(doc.style, v.patch)};
   if (v.texts) Object.assign(next.texts, v.texts);
   if (v.illus) Object.assign(next.illustration, JSON.parse(JSON.stringify(v.illus)));
+  if (v.places?.route && next.places.route) Object.assign(next.places.route, v.places.route);
   return next;
 };
 /** Empreinte de ce qui fait la carte : couleurs, tracé, calques */

@@ -43,7 +43,7 @@ const before: Variant = {id: 'avant', label: 'Avant', patch: {}, needsOwnMap: fa
 
 /** Lance (ou relance) les vignettes : l'affiche d'abord, puis chaque proposition adoptable */
 function startPreview(list: Proposal[]) {
-  const vs = [before, ...list.map(toVariant)], key = `${revision.value}:${JSON.stringify(vs.map(v => [v.patch, v.texts, v.illus]))}`;
+  const vs = [before, ...list.map(toVariant)], key = `${revision.value}:${JSON.stringify(vs.map(v => [v.patch, v.texts, v.illus, v.places]))}`;
   if (key === runKey) return;
   stopPreview();
   if (ui.engine === 'maplibre' && doc.kind !== 'illustration' && !consent) { state.value = 'blocked'; return; }
@@ -99,7 +99,7 @@ function Card({p, bm, w, h}: {p: Proposal; bm: ImageBitmap | null; w: number; h:
 
 export function DescribePanel() {
   const r = result.value, ask = request.value, text = prompt.value, list = r?.ok ? r.proposals : [], bms = bitmaps.value;
-  const active = step.value === 'look' && describeOpen.value, [w, h] = thumbSize(doc, 100), key = JSON.stringify(list.map(p => [p.patch, p.texts, p.illus]));
+  const active = step.value === 'look' && describeOpen.value, [w, h] = thumbSize(doc, 100), key = JSON.stringify(list.map(p => [p.patch, p.texts, p.illus, p.places]));
   useEffect(() => {
     if (!active || !list.length) { stopPreview(); return; }
     holdWorker(true);

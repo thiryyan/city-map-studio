@@ -12,7 +12,7 @@ import type {PosterDoc} from '../core/doc/schema.js';
 import {contrast} from '../core/color.js';
 import {getPath, setPath} from '../core/path.js';
 import {layoutName, needsFrieze, needsPlace2, needsSky} from '../content/layouts/index.js';
-import {ambiancePatch, type IllusPatch, type StylePatch, type TextPatch} from './variants.js';
+import {ambiancePatch, type IllusPatch, type PlacesPatch, type StylePatch, type TextPatch} from './variants.js';
 import {AMBIANCE_LABEL, AMBIANCE_PATH, EFFECT_NAMES, LAYER_NAMES, ORNAMENT_NAMES, RULES, TEXT_MAX, appliesTo, leafOf, ruleOf, schemaAccepts, valueName, type Rule} from './describe-rules.js';
 
 export const MAX_RESPONSE = 20 * 1024, MAX_PROPOSALS = 3;
@@ -34,6 +34,8 @@ export interface Proposal {
   texts: TextPatch;
   /** Composition et retouches de l'illustration changées (famille facultative, #182) */
   illus: IllusPatch;
+  /** Affichage de l'itinéraire changé (visible, lissé) */
+  places: PlacesPatch;
   /** Vrai si rien n'est appliqué (tout est refusé, ou déjà ainsi) : la proposition n'est pas adoptable */
   empty: boolean;
 }
@@ -103,6 +105,7 @@ function check(rule: Rule, value: unknown, doc: PosterDoc): Verdict {
   const leaf = leafOf(rule.path), name = rule.label;
   if (!appliesTo(rule, doc.kind)) return bad(`${name} : sans effet sur ce type d'affiche, ignoré`);
   if (!leaf) return bad(`${name} : réglage indisponible, ignoré`);
+  if (rule.path.startsWith('places.route.') && !doc.places.route) return bad(`${name} : aucun itinéraire sur l'affiche, ignoré`);
   if (leaf.t === 'text') {
     if (typeof value !== 'string') return bad(`${name} : un texte était attendu, ignoré`);
     if (CONTROL.test(value)) return bad(`${name} : caractères de contrôle, ignoré`);
@@ -118,6 +121,7 @@ function check(rule: Rule, value: unknown, doc: PosterDoc): Verdict {
   if (leaf.t === 'hex') return typeof value === 'string' && /^#[0-9A-Fa-f]{6}$/.test(value) ? ok(rule, value) : bad(`${name} : « ${short(value)} » n'est pas une couleur #rrggbb, ignoré`);
   if (!leaf.options.includes(value as string)) return bad(`${name} « ${short(value)} » : valeur inconnue, ignorée`);
   if (rule.path === 'illustration.mix.compo' && value === 'side-by-side' && doc.output.orientation !== 'landscape') return bad('composition « côte à côte » : demande une affiche en paysage, ignorée');
+  if (rule.path === 'style.rings.mode' && value === 'custom') return bad('ondes : « distances saisies » se règle dans le panneau (distances à écrire), ignoré');
   if (rule.path === 'style.layout' && typeof value === 'string' && (needsPlace2(value) || needsSky(value) || needsFrieze(value)))
     return bad(`gabarit « ${layoutName(value)} » : demande un état propre (deuxième lieu, ciel ou lieux de la frise), jamais proposé, ignoré`);
   return ok(rule, value);
@@ -126,7 +130,7 @@ function check(rule: Rule, value: unknown, doc: PosterDoc): Verdict {
 const ok = (rule: Rule, value: unknown): Verdict => schemaAccepts(rule.path, value) ? {ok: true, value} : bad(`${rule.label} : valeur refusée par le schéma, ignorée`);
 
 // ---------- 4. Application et rapport ----------
-const GROUP_LABEL: Record<Rule['group'], string> = {theme: 'Thème', colors: 'Couleurs', layout: 'Gabarit', paper: 'Papier', fonts: 'Polices', marker: 'Repère', trace: 'Tracé',
+const GROUP_LABEL: Record<Rule['group'], string> = {theme: 'Thème', colors: 'Couleurs', layout: 'Gabarit', paper: 'Papier', fonts: 'Polices', marker: 'Repère', extras: 'Mes ajouts', route: 'Itinéraire', trace: 'Tracé',
   effects: 'Effets', ornaments: 'Ornements', layers: 'Calques', 'text-size': 'Textes', texts: 'Textes', compo: 'Composition', retouch: 'Retouches', textstyle: 'Style des textes'};
 const COLOR_NAMES = Object.fromEntries(RULES.filter(r => r.group === 'colors').map(r => [r.path, r.label]));
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -151,7 +155,7 @@ function describeDiff(before: PosterDoc, after: PosterDoc): string[] {
     } else if (g === 'effects' || g === 'ornaments' || g === 'layers') {
       const names = g === 'effects' ? EFFECT_NAMES : g === 'ornaments' ? ORNAMENT_NAMES : LAYER_NAMES;
       lines.push(`${GROUP_LABEL[g]} : ${rs.map(r => `${getPath(after, r.path) ? '+' : '−'} ${names[r.path.split('.').pop()!]}`).join(', ')}`);
-    } else if (g === 'fonts' || g === 'paper' || g === 'marker' || g === 'trace' || g === 'layout' || g === 'text-size' || g === 'texts' || g === 'compo' || g === 'retouch' || g === 'textstyle') for (const r of rs) lines.push(pair(r));
+    } else if (g === 'fonts' || g === 'paper' || g === 'marker' || g === 'extras' || g === 'route' || g === 'trace' || g === 'layout' || g === 'text-size' || g === 'texts' || g === 'compo' || g === 'retouch' || g === 'textstyle') for (const r of rs) lines.push(pair(r));
   }
   return lines;
 }
@@ -194,12 +198,14 @@ function resolve(doc: PosterDoc, raw: unknown, index: number): Proposal {
   for (const k of Object.keys(style)) if (JSON.stringify(style[k]) !== JSON.stringify((doc.style as Record<string, unknown>)[k])) (patch as Record<string, unknown>)[k] = clone(style[k]);
   const illus: IllusPatch = {}, I0 = doc.illustration as Record<string, unknown>, I1 = next.illustration as Record<string, unknown>;
   for (const k of ['zoom', 'bright', 'contrast', 'satur', 'vintage', 'grain', 'paper', 'flat', 'mix']) if (JSON.stringify(I1[k]) !== JSON.stringify(I0[k])) (illus as Record<string, unknown>)[k] = clone(I1[k]);
+  const places: PlacesPatch = {}, R0 = doc.places.route, R1 = next.places.route;
+  if (R0 && R1) { const d: NonNullable<PlacesPatch['route']> = {}; if (R1.show !== R0.show) d.show = R1.show; if (R1.smooth !== R0.smooth) d.smooth = R1.smooth; if (Object.keys(d).length) places.route = d; }
   const diffTexts: TextPatch = {};
   for (const k of Object.keys(texts) as (keyof TextPatch)[]) if (texts[k] !== doc.texts[k]) diffTexts[k] = texts[k];
   const lines = describeDiff(doc, next);
   if (ambOk) lines.unshift(`Ambiance : « ${valueName(AMBIANCE_PATH, amb)} »`);
-  return {index, title: clip(body.title, 60) || `Proposition ${index}`, explanation: clip(body.explanation, 400), lines, ignored, notes, patch, texts: diffTexts, illus,
-    empty: !Object.keys(patch).length && !Object.keys(diffTexts).length && !Object.keys(illus).length};
+  return {index, title: clip(body.title, 60) || `Proposition ${index}`, explanation: clip(body.explanation, 400), lines, ignored, notes, patch, texts: diffTexts, illus, places,
+    empty: !Object.keys(patch).length && !Object.keys(diffTexts).length && !Object.keys(illus).length && !Object.keys(places).length};
 }
 
 /** Lit la réponse de l'IA pour l'affiche `doc` : jusqu'à trois propositions résolues, ou l'erreur à montrer */

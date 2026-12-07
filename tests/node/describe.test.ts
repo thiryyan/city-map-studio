@@ -56,7 +56,7 @@ describe('liste blanche', () => {
 describe('le prompt', () => {
   const ask = 'plus chaleureuse, style années 50';
   const ALL = {compo: true, retouch: true, text: true, mode: 'guided' as const, subject: 'é'.repeat(300)};
-  test('21 Ko au plus, pour chaque type d\'affiche, même avec la demande la plus longue, toutes les familles et un sujet', () => {
+  test('25 Ko au plus, pour chaque type d\'affiche, même avec la demande la plus longue, toutes les familles et un sujet', () => {
     const long = 'é'.repeat(REQUEST_MAX + 200);
     for (const kind of ['map', 'illustration', 'map-illustration'] as const) {
       expect(byteLength(buildDescribePrompt(D({kind}), ask)), kind).toBeLessThanOrEqual(PROMPT_MAX_BYTES);
@@ -94,17 +94,16 @@ describe('le prompt', () => {
   });
   test('couverture : chaque réglage du schéma est dans la liste blanche, ou écarté ici avec sa raison', () => {
     const EXCLUDED: Record<string, string> = {
-      schemaVersion: 'technique', kind: 'décision du 30/11 : pas le type d\'affiche', places: 'décision du 30/11 : pas les lieux, repères, itinéraire, ciel', 'texts.title': 'décision du 30/11', 'texts.names': 'décision du 30/11', 'texts.date': 'décision du 30/11',
+      schemaVersion: 'technique', kind: 'décision du 30/11 : pas le type d\'affiche', places: 'décision du 30/11 : pas les lieux, repères, ciel ; seul l\'aspect de l\'itinéraire (places.route.show, smooth) est proposé', 'texts.title': 'décision du 30/11', 'texts.names': 'décision du 30/11', 'texts.date': 'décision du 30/11',
       'texts.label1': 'décision du 30/11', 'texts.label2': 'décision du 30/11', 'texts.coordsManual': 'coordonnées : un lieu', qr: 'contenu et code QR : jamais proposés', wave: 'onde sonore : contenu propre', output: 'format et fichier : hors style',
       'style.ring': 'contour des formes : détail', 'style.attribution': 'mention des sources : obligatoire', 'style.friezeShift': 'état propre au gabarit Frise', 'style.friezeScale': 'état propre au gabarit Frise', 'style.friezeStyle': 'état propre au gabarit Frise',
-      'style.routeStyle': 'itinéraire : état propre', 'style.sky': 'état propre au gabarit Ciel', 'style.typography.show': 'ne masque aucun texte', 'style.typography.textScaleBy': 'mémoire interne par gabarit', 'style.typography.lineOrder': 'ordre des lignes : détail', 'style.layerOrder': 'ordre des calques : détail de composition',
+      'style.sky': 'état propre au gabarit Ciel', 'style.typography.show': 'ne masque aucun texte', 'style.typography.textScaleBy': 'mémoire interne par gabarit', 'style.typography.lineOrder': 'ordre des lignes : détail', 'style.layerOrder': 'ordre des calques : détail de composition',
       'style.typography.illusText.free': 'position libre en coordonnées', 'style.typography.illusText.ffree': 'position libre en coordonnées', 'style.typography.illusText.fpos': 'position du pied : détail', 'style.typography.illusText.plate.color': 'détail', 'style.typography.illusText.plate.gap': 'détail',
       'style.typography.illusText.map.free': 'position libre', 'style.typography.illusText.map.ffree': 'position libre', 'style.typography.illusText.map.fpos': 'détail', 'style.typography.illusText.mix.free': 'position libre', 'style.typography.illusText.mix.ffree': 'position libre',
       'style.typography.illusText.mix.fpos': 'détail', 'style.typography.illusText.mix.zone': 'zone des textes : détail', 'illustration.fit': 'cadrage : geste', 'illustration.ox': 'cadrage : geste', 'illustration.oy': 'cadrage : geste', 'illustration.upscale': 'qualité d\'export',
       'illustration.img': 'l\'image', 'illustration.prompt': 'consigne du prompt d\'illustration',
-      'style.rings.dists': 'ondes : distances saisies à la main', 'style.rings.lblAngle': 'ondes : angle des distances réglé dans le panneau',
-      'style.loupe.free': 'place de la loupe posée à la main (geste)', 'style.typography.type': 'typographie type : choix fait dans le panneau (#197)', 'style.typography.all': 'typographie par texte : réglage fin fait à la main (#197)', 'style.typography.lines': 'typographie par texte : réglage fin fait à la main (#197)',
-      'style.zoneStyle': 'calques personnels : style des zones dessinées ou choisies (lieux)', 'style.noteStyle': 'calques personnels : style des annotations posées (lieux)'};
+      'style.rings.dists': 'ondes : distances saisies à la main',
+      'style.loupe.free': 'place de la loupe posée à la main (geste)', 'style.typography.type': 'typographie type : choix fait dans le panneau (#197)', 'style.typography.all': 'typographie par texte : réglage fin fait à la main (#197)', 'style.typography.lines': 'typographie par texte : réglage fin fait à la main (#197)'};
     const un = (n: any): any => { while (n && (n.type === 'optional' || n.type === 'nullable') && n.wrapped) n = n.wrapped; return n; };
     const leaves = (n: any, p: string, o: string[]) => { n = un(n); if (n?.type === 'object') for (const [k, c] of Object.entries(n.entries)) leaves(c, p ? `${p}.${k}` : k, o); else o.push(p); };
     const all: string[] = []; leaves(PosterDocSchema, '', all);
@@ -234,6 +233,29 @@ describe('application', () => {
     expect(p.ignored).toEqual([]);
     const bad = one({'style.rings.mode': 'zigzag', 'style.rings.walk': 7, 'style.rings.width': 99, 'style.rings.ink': 'rouge'});
     expect(bad.p.ignored.length).toBeGreaterThanOrEqual(3); expect(bad.next.style.rings).toMatchObject({mode: 'auto', walk: 5, width: 1});
+  });
+  test('Mes ajouts et itinéraire : styles communs et aspect de l\'itinéraire proposés, appliqués en une étape ; sans itinéraire, ignoré', () => {
+    const changes = {'style.zoneStyle.color': 'water', 'style.zoneStyle.alpha': 0.5, 'style.zoneStyle.outline': false, 'style.noteStyle.color': 'text', 'style.noteStyle.size': 1.5,
+      'style.routeStyle.color': 'frame', 'style.routeStyle.width': 2, 'style.routeStyle.dash': true, 'places.route.show': false, 'places.route.smooth': true};
+    const route = {pts: [[47.58, 1.33], [47.59, 1.34]], show: true, smooth: false};
+    const d = D({places: {route}}), r = parseDescribe(JSON.stringify({proposals: [{title: 't', explanation: 'e', changes}]}), d);
+    if (!r.ok) throw new Error(r.error);
+    const p = r.proposals[0], next = applyVariant(d, {patch: p.patch, texts: p.texts, places: p.places});
+    expect(p.ignored).toEqual([]); expect(p.places).toEqual({route: {show: false, smooth: true}});
+    expect(next.style.zoneStyle).toMatchObject({color: 'water', alpha: 0.5, outline: false}); expect(next.style.noteStyle).toMatchObject({color: 'text', size: 1.5}); expect(next.style.routeStyle).toMatchObject({color: 'frame', width: 2, dash: true});
+    expect(next.places.route).toMatchObject({show: false, smooth: true}); expect(next.places.route!.pts).toEqual(route.pts); expect(d.places.route!.show).toBe(true);
+    expect(p.lines.join(' ')).toContain('Teinte des zones : Repère → Eau'); expect(p.lines.join(' ')).toContain("Affichage de l'itinéraire : oui → non");
+    const none = one({'places.route.show': false, 'style.routeStyle.width': 2});
+    expect(none.p.ignored.join(' ')).toContain('aucun itinéraire'); expect(none.p.places).toEqual({}); expect(none.next.style.routeStyle.width).toBe(2);
+    const bad = one({'style.zoneStyle.color': 'custom', 'style.zoneStyle.alpha': 0.9, 'style.noteStyle.size': 5, 'style.rings.mode': 'custom'});
+    expect(bad.p.ignored).toHaveLength(4); expect(bad.p.empty).toBe(true);
+  });
+  test('le prompt décrit les ondes, Mes ajouts et l\'itinéraire, avec leurs valeurs permises', () => {
+    const ask = 'plus chaleureuse', p = buildDescribePrompt(D({kind: 'map'}), ask);
+    expect(p).toContain('style.rings.mode (espacement)'); expect(p).toContain('walk (minutes à pied'); expect(/style\.rings\.mode \(espacement\) : (.*?) · style\.rings\.count/.exec(p)![1]).not.toContain('custom'); expect(p).toContain('style.rings.color (couleur des ondes');
+    expect(p).toContain('MES AJOUTS'); expect(p).toContain('style.zoneStyle.color (teinte des zones) : marker (Repère)'); expect(p).not.toMatch(/style\.zoneStyle\.color[^\n]*custom/);
+    expect(p).toContain('ITINÉRAIRE'); expect(p).toContain('places.route.smooth');
+    expect(buildDescribePrompt(D({kind: 'illustration'}), ask)).not.toContain('MES AJOUTS');
   });
   test('un thème pose ses couleurs ; une couleur écrite l\'emporte, quel que soit l\'ordre', () => {
     const a = one({'style.theme': 'night', 'style.colors.marker': '#112233'}).next, b = one({'style.colors.marker': '#112233', 'style.theme': 'night'}).next;

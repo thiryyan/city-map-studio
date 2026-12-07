@@ -7,7 +7,7 @@
 import * as v from 'valibot';
 import {AMBIANCES, COLOR_LABELS, FONT_LIST, LAYOUTS, MARKERS, TEXTURES, THEMES} from '../content/config.js';
 import {PosterDocSchema, type PosterDoc} from '../core/doc/schema.js';
-import {COMPASS_STYLE_LABELS, PRINT_TONE_LABELS, DENSITY_LABELS, HALFTONE_FROM_LABELS, LINE_CAP_LABELS, TUNNEL_LABELS} from '../content/enums.js';
+import {NOTE_COLOR_LABELS, RING_FADE_LABELS, RING_FILL_LABELS, RING_LABEL_POS_LABELS, ZONE_COLOR_LABELS, COMPASS_STYLE_LABELS, PRINT_TONE_LABELS, DENSITY_LABELS, HALFTONE_FROM_LABELS, LINE_CAP_LABELS, TUNNEL_LABELS} from '../content/enums.js';
 
 /** Types d'affiche où un réglage agit : `all` (les trois), `mapish` (carte, carte + illustration), `map` (carte seule : gabarit, marge),
  *  `illus` (illustration seule, carte + illustration), `mix` (carte + illustration seule), `illonly` (illustration seule) */
@@ -21,7 +21,7 @@ export interface Rule {
   label: string;
   scope: Scope;
   /** Groupe d'affichage dans la liste « ce qui va changer » */
-  group: 'theme' | 'colors' | 'layout' | 'paper' | 'fonts' | 'marker' | 'trace' | 'effects' | 'ornaments' | 'layers' | 'text-size' | 'texts' | 'compo' | 'retouch' | 'textstyle';
+  group: 'theme' | 'colors' | 'layout' | 'paper' | 'fonts' | 'marker' | 'extras' | 'route' | 'trace' | 'effects' | 'ornaments' | 'layers' | 'text-size' | 'texts' | 'compo' | 'retouch' | 'textstyle';
   /** Famille facultative : absente, le réglage est toujours proposé */
   opt?: Option;
 }
@@ -74,6 +74,17 @@ export const RULES: readonly Rule[] = [
   rule('style.rings.lblPos', 'place des distances des ondes', 'mapish', 'marker'),
   rule('style.rings.width', 'épaisseur des ondes', 'mapish', 'marker'),
   rule('style.rings.accent', 'onde mise en valeur', 'mapish', 'marker'),
+  rule('style.rings.lblAngle', 'angle des distances des ondes', 'mapish', 'marker'),
+  rule('style.zoneStyle.color', 'teinte des zones', 'mapish', 'extras'),
+  rule('style.zoneStyle.alpha', 'opacité des zones', 'mapish', 'extras'),
+  rule('style.zoneStyle.outline', 'contour des zones', 'mapish', 'extras'),
+  rule('style.noteStyle.color', 'couleur des annotations', 'mapish', 'extras'),
+  rule('style.noteStyle.size', 'taille des annotations', 'mapish', 'extras'),
+  rule('style.routeStyle.color', "couleur de l'itinéraire", 'mapish', 'route'),
+  rule('style.routeStyle.width', "épaisseur de l'itinéraire", 'mapish', 'route'),
+  rule('style.routeStyle.dash', "itinéraire en pointillés", 'mapish', 'route'),
+  rule('places.route.show', "affichage de l'itinéraire", 'mapish', 'route'),
+  rule('places.route.smooth', "tracé lissé de l'itinéraire", 'mapish', 'route'),
   rule('style.loupe.on', 'loupe sur le repère', 'mapish', 'marker'),
   rule('style.loupe.zoom', 'agrandissement de la loupe', 'mapish', 'marker'),
   rule('style.loupe.size', 'taille de la loupe', 'mapish', 'marker'),
@@ -186,6 +197,8 @@ const POS_WORDS: Record<string, string> = {top: 'haut', middle: 'milieu', bottom
 const POS_NAMES = Object.fromEntries(['top', 'middle', 'bottom'].flatMap(a => ['left', 'center', 'right'].map(b => [`${a}-${b}`, `${POS_WORDS[a]} ${POS_WORDS[b]}`])));
 const SHAPE_NAMES = {circle: 'rond', heart: 'cœur', arch: 'arche', square: 'carré', rect: 'rectangle'};
 const DECO_NAMES = {plain: 'simple', cartouche: 'cartouche', banner: 'bandeau', label: 'étiquette', capsule: 'capsule', rules: 'filets', arc: 'arc', seal: 'tampon', vertical: 'vertical'};
+/** Les noms d'une liste sans la teinte « personnalisée » (les réglages communs n'en ont pas) */
+const noCustom = (m: Record<string, string>) => Object.fromEntries(Object.entries(m).filter(([k]) => k !== 'custom'));
 const NAMES: Record<string, Record<string, string>> = {
   'illustration.mix.compo': {medallion: 'médaillon', vignette: 'vignette', stacked: 'haut / bas', 'side-by-side': 'côte à côte (paysage seulement)', fade: 'fondu'},
   'illustration.mix.shape': SHAPE_NAMES, 'illustration.mix.vshape': SHAPE_NAMES, 'illustration.mix.pos': {top: 'haut', middle: 'centre', bottom: 'bas'},
@@ -194,6 +207,9 @@ const NAMES: Record<string, Record<string, string>> = {
   [`${IT}.pos`]: POS_NAMES, [`${IT}.mix.pos`]: POS_NAMES, [`${IT}.map.pos`]: {auto: 'automatique', ...POS_NAMES},
   ...Object.fromEntries([IT, `${IT}.mix`, `${IT}.map`].flatMap(b => [[`${b}.deco.title`, DECO_NAMES], [`${b}.deco.foot`, {plain: 'simple', cartouche: 'cartouche', banner: 'bandeau', label: 'étiquette', rules: 'filets'}],
     [`${b}.ftpl`, {classic: 'classique', stack: 'empilé', line: 'une ligne', souvenir: 'souvenir', notebook: 'carnet', columns: 'colonnes'}]])),
+  'style.rings.mode': {auto: 'automatique : pas rond qui tient dans la carte', fixed: 'pas fixe (style.rings.step)', growing: 'progressif : chaque onde deux fois plus loin (à partir de style.rings.start)', walk: 'minutes à pied, 5 km/h (style.rings.walk)'},
+  'style.rings.lblPos': RING_LABEL_POS_LABELS, 'style.rings.fade': RING_FADE_LABELS, 'style.rings.fill': RING_FILL_LABELS, 'style.rings.color': ZONE_COLOR_LABELS,
+  'style.zoneStyle.color': noCustom(ZONE_COLOR_LABELS), 'style.noteStyle.color': noCustom(NOTE_COLOR_LABELS), 'style.routeStyle.color': {marker: 'repère', 'road-major': 'rues', frame: 'filets'},
   'style.theme': Object.fromEntries(Object.entries(THEMES).map(([k, t]) => [k, t.name])),
   'style.layout': pairs(LAYOUTS), 'style.texture': pairs(TEXTURES), 'style.markerStyle': pairs(MARKERS),
   'style.typography.font': pairs(FONT_LIST), 'style.typography.fontTitle': {...pairs(FONT_LIST), '': 'comme la police'},
