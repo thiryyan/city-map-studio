@@ -8,7 +8,7 @@ import {getPath} from '../core/path.js';
 import {AMBIANCE_PATH, EFFECT_NAMES, LAYER_NAMES, ORNAMENT_NAMES, RULES, TEXT_MAX, appliesTo, leafOf, offered, valueList, type Chosen, type Leaf, type Rule} from './describe-rules.js';
 
 /** Taille maximale du prompt (octets UTF-8) et de la demande (caractères) */
-export const PROMPT_MAX_BYTES = 20 * 1024, REQUEST_MAX = 400, SUBJECT_MAX = 120;
+export const PROMPT_MAX_BYTES = 21 * 1024, REQUEST_MAX = 400, SUBJECT_MAX = 120;
 /** Ce que l'utilisateur ajoute à la demande : familles facultatives cochées et sujet (texte libre, seulement s'il l'écrit) */
 export type DescribeMode = 'direct' | 'options' | 'guided';
 export interface DescribeOptions extends Chosen { subject?: string; /** Déroulement : réponse directe, l'IA propose 3 options après avoir proposé des directions, ou l'IA guide par des questions (défaut : direct) */ mode?: DescribeMode }

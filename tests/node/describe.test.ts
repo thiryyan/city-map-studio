@@ -56,7 +56,7 @@ describe('liste blanche', () => {
 describe('le prompt', () => {
   const ask = 'plus chaleureuse, style années 50';
   const ALL = {compo: true, retouch: true, text: true, mode: 'guided' as const, subject: 'é'.repeat(300)};
-  test('20 Ko au plus, pour chaque type d\'affiche, même avec la demande la plus longue, toutes les familles et un sujet', () => {
+  test('21 Ko au plus, pour chaque type d\'affiche, même avec la demande la plus longue, toutes les familles et un sujet', () => {
     const long = 'é'.repeat(REQUEST_MAX + 200);
     for (const kind of ['map', 'illustration', 'map-illustration'] as const) {
       expect(byteLength(buildDescribePrompt(D({kind}), ask)), kind).toBeLessThanOrEqual(PROMPT_MAX_BYTES);
@@ -102,8 +102,7 @@ describe('le prompt', () => {
       'style.typography.illusText.map.free': 'position libre', 'style.typography.illusText.map.ffree': 'position libre', 'style.typography.illusText.map.fpos': 'détail', 'style.typography.illusText.mix.free': 'position libre', 'style.typography.illusText.mix.ffree': 'position libre',
       'style.typography.illusText.mix.fpos': 'détail', 'style.typography.illusText.mix.zone': 'zone des textes : détail', 'illustration.fit': 'cadrage : geste', 'illustration.ox': 'cadrage : geste', 'illustration.oy': 'cadrage : geste', 'illustration.upscale': 'qualité d\'export',
       'illustration.img': 'l\'image', 'illustration.prompt': 'consigne du prompt d\'illustration',
-      'style.rings.step': 'ondes : pas, départ, minutes, distances saisies et style fin réglés dans le panneau', 'style.rings.start': 'ondes : réglage fin du panneau', 'style.rings.walk': 'ondes : réglage fin du panneau', 'style.rings.dists': 'ondes : distances saisies à la main',
-      'style.rings.lblPos': 'ondes : place des distances réglée dans le panneau', 'style.rings.lblAngle': 'ondes : angle des distances réglé dans le panneau', 'style.rings.width': 'ondes : épaisseur réglée dans le panneau', 'style.rings.fade': 'ondes : opacité réglée dans le panneau', 'style.rings.fill': 'ondes : remplissage réglé dans le panneau', 'style.rings.color': 'ondes : couleur réglée dans le panneau', 'style.rings.ink': 'ondes : teinte personnalisée réglée dans le panneau', 'style.rings.accent': 'ondes : onde mise en valeur réglée dans le panneau',
+      'style.rings.dists': 'ondes : distances saisies à la main', 'style.rings.lblAngle': 'ondes : angle des distances réglé dans le panneau',
       'style.loupe.free': 'place de la loupe posée à la main (geste)', 'style.typography.type': 'typographie type : choix fait dans le panneau (#197)', 'style.typography.all': 'typographie par texte : réglage fin fait à la main (#197)', 'style.typography.lines': 'typographie par texte : réglage fin fait à la main (#197)',
       'style.zoneStyle': 'calques personnels : style des zones dessinées ou choisies (lieux)', 'style.noteStyle': 'calques personnels : style des annotations posées (lieux)'};
     const un = (n: any): any => { while (n && (n.type === 'optional' || n.type === 'nullable') && n.wrapped) n = n.wrapped; return n; };
@@ -229,6 +228,13 @@ describe('application', () => {
     if (!r.ok) throw new Error(r.error);
     return {d, p: r.proposals[0], next: applyVariant(d, {patch: r.proposals[0].patch, texts: r.proposals[0].texts})};
   };
+  test('ondes de distance : espacement, couleur, style et place des distances proposés par l\'IA, valeurs contrôlées', () => {
+    const {next, p} = one({'style.rings.on': true, 'style.rings.mode': 'walk', 'style.rings.walk': 10, 'style.rings.color': 'custom', 'style.rings.ink': '#00aa44', 'style.rings.fade': 'flat', 'style.rings.fill': 'alt', 'style.rings.lblPos': 'arc', 'style.rings.width': 2, 'style.rings.accent': 2});
+    expect(next.style.rings).toMatchObject({on: true, mode: 'walk', walk: 10, color: 'custom', ink: '#00aa44', fade: 'flat', fill: 'alt', lblPos: 'arc', width: 2, accent: 2});
+    expect(p.ignored).toEqual([]);
+    const bad = one({'style.rings.mode': 'zigzag', 'style.rings.walk': 7, 'style.rings.width': 99, 'style.rings.ink': 'rouge'});
+    expect(bad.p.ignored.length).toBeGreaterThanOrEqual(3); expect(bad.next.style.rings).toMatchObject({mode: 'auto', walk: 5, width: 1});
+  });
   test('un thème pose ses couleurs ; une couleur écrite l\'emporte, quel que soit l\'ordre', () => {
     const a = one({'style.theme': 'night', 'style.colors.marker': '#112233'}).next, b = one({'style.colors.marker': '#112233', 'style.theme': 'night'}).next;
     expect(a.style.theme).toBe('night'); expect(a.style.colors.paper).toBe('#0B192C'); expect(a.style.colors.marker).toBe('#112233');
