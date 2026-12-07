@@ -63,6 +63,7 @@ export const RULES: readonly Rule[] = [
   rule('style.rings.count', 'nombre d\'ondes', 'mapish', 'marker'),
   rule('style.rings.labels', 'distances des ondes', 'mapish', 'marker'),
   rule('style.rings.dash', 'ondes en pointillés', 'mapish', 'marker'),
+  rule('style.rings.mode', 'espacement des ondes', 'mapish', 'marker'),
   rule('style.loupe.on', 'loupe sur le repère', 'mapish', 'marker'),
   rule('style.loupe.zoom', 'agrandissement de la loupe', 'mapish', 'marker'),
   rule('style.loupe.size', 'taille de la loupe', 'mapish', 'marker'),

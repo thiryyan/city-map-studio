@@ -6,7 +6,8 @@
  * Hébergé (balisage posé une seule fois, rempli par les modules existants qui gardent leurs identifiants) : recherche et résultats,
  * villes, texte et pose du repère, cartes et couleurs du repère, liste des lieux, import de l'itinéraire et prompt IA. */
 import {emit} from '../core/events.js';
-import {render} from 'preact';
+import {render, type FunctionComponent} from 'preact';
+import {signal} from '@preact/signals';
 import {doc} from '../core/doc/state.js';
 import {FRIEZE_STYLES, FRIEZE_STYLE_LABELS, LOUPE_POS, LOUPE_POS_LABELS} from '../content/enums.js';
 import {parts, revision, update} from '../core/doc/store.js';
@@ -88,18 +89,15 @@ function DepNote({text, label, onClick}: {text: string; label: string; onClick: 
   return <p class="depnote"><span>{text} </span><button type="button" class="lnk" onClick={onClick}>{label}</button></p>;
 }
 
-/** Ondes de distance (#187, lot 17) : cercles autour du repère principal ; nombre, distances et pointillés une fois les ondes affichées */
+/** Ondes de distance (#187, lot 17) : la case dans le pli ; le reste du panneau (espacement, étiquettes, style) se charge à la première ouverture */
+const ringsBody = signal<FunctionComponent | null>(null);
 function Rings() {
   revision.value;
-  const o = doc.style.rings, set = (f: (r: typeof o) => void) => { update(s => f(s.style.rings)); changed(); };
-  return <Fold id="fold-rings" headId="h-rings" title="Ondes de distance" current={o.on ? o.count + ' ondes' : 'aucune'}>
-    <Toggle id="rings-on" dataK="style.rings.on" label={'Cercles de distance autour du repère (500\u00a0m, 1\u00a0km…)'} checked={o.on} onChange={v => set(r => (r.on = v))} />
-    {o.on && <>
-      <Slider id="slider-rings" outId="out-rings" dataK="style.rings.count" label="Nombre d'ondes" min={1} max={6} step={1} value={o.count} format={v => String(v)} onInput={v => setField('style.rings.count', v)} />
-      <Toggle id="rings-labels" dataK="style.rings.labels" label="Écrire les distances" checked={o.labels} onChange={v => set(r => (r.labels = v))} />
-      <Toggle id="rings-dash" dataK="style.rings.dash" label="Pointillés" checked={o.dash} onChange={v => set(r => (r.dash = v))} />
-      <p class="hint" id="rings-hint">Le pas est un nombre rond choisi pour que la dernière onde tienne dans la carte : zoomer change les distances.</p>
-    </>}
+  const o = doc.style.rings, B = ringsBody.value;
+  return <Fold id="fold-rings" headId="h-rings" title="Ondes de distance" current={!o.on ? 'aucune' : o.mode === 'walk' ? `${o.count} × ${o.walk} min` : o.mode === 'custom' ? o.dists.length + ' distances' : o.count + ' ondes'}
+    onToggle={open => { if (open && !ringsBody.value) void import('./rings-panel.js').then(m => { ringsBody.value = m.RingsBody; }); }}>
+    <Toggle id="rings-on" dataK="style.rings.on" label={'Cercles de distance autour du repère (500\u00a0m, 1\u00a0km…)'} checked={o.on} onChange={v => { update(s => (s.style.rings.on = v)); changed(); }} />
+    {o.on && B && <B />}
   </Fold>;
 }
 /** Loupe (#187, lot 18) : médaillon agrandi relié au repère ; agrandissement, taille et place une fois la loupe affichée */
