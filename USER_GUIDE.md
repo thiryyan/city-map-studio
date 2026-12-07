@@ -762,11 +762,14 @@ rapportez sa réponse.
 
 1. **Votre demande** : écrivez l'allure voulue (« plus chaleureuse, style années 50 », 400 caractères au plus).
    **Sujet de l'affiche** (facultatif, 120 caractères) : « mariage à Blois, été » aide l'IA à choisir l'allure ; il n'est
-   transmis que si vous l'écrivez. **L'IA peut aussi régler** : trois cases, décochées au départ, élargissent ce que l'IA a
-   le droit de proposer : **Composition** (affiche Carte + illustration : composition, forme, taille, position, jonction,
-   échange carte et illustration), **Retouches de l'illustration** (zoom, luminosité, contraste, saturation, vieillissement,
-   grain, papier jauni, aplats) et **Style des textes** (lettres, ombre, contour, plaques, décors et position du titre,
-   modèle du pied de page). Le prompt est volontairement très explicite (contexte de l'affiche, rôle de chaque réglage avec ses bornes et noms français, règles de cohérence et de lisibilité, exemple de réponse à deux propositions) ; une case cochée l'allonge (25 Ko au plus) ; ce que vous ne cochez pas reste intact.
+   transmis que si vous l'écrivez. **L'IA peut aussi régler** : des cases, décochées au départ, élargissent ce que l'IA a
+   le droit de proposer ; sans case cochée, le prompt reste court et ciblé sur l'allure. **Composition** (affiche Carte +
+   illustration : composition, forme, taille, position, jonction, échange carte et illustration), **Retouches de
+   l'illustration** (zoom, luminosité, contraste, saturation, vieillissement, grain, papier jauni, aplats), **Style des
+   textes** (lettres, ombre, contour, plaques, décors et position du titre, modèle du pied de page), puis, sur une affiche
+   avec carte, **Ondes et loupe** (ondes de distance : espacement, couleur, étiquettes, style ; médaillon de loupe),
+   **Mes ajouts et itinéraire** (aspect des zones, des annotations et de l'itinéraire déjà posés) et **Tracé et effets
+   fins** (épaisseur des rues et de l'eau, rives, noms sur la carte, débord du cadre, ombres, trame, halo). Le prompt est volontairement très explicite (contexte de l'affiche, rôle de chaque réglage avec ses bornes et noms français, règles de cohérence et de lisibilité, exemple de réponse à deux propositions) ; une case cochée l'allonge (28 Ko au plus, toutes cochées) ; ce que vous ne cochez pas reste intact.
    **Déroulement avec l'IA** (comme pour le prompt de l'illustration), trois choix : **Guidé** (au départ) : l'IA propose trois
    directions d'allure, vous en choisissez une, elle pose ses questions en une fois (adaptées à votre affiche et aux cases
    cochées), résume ce qu'elle va changer et attend votre accord avant de répondre par le bloc JSON ; **3 options à
@@ -784,11 +787,12 @@ rapportez sa réponse.
 5. **Adopter** la proposition choisie (une seule étape d'historique : **Annuler** revient exactement à l'affiche
    d'avant), ou **Abandonner**.
 
-L'IA peut changer le **style** (thème, couleurs, gabarit, marge, papier, plis, polices, repère, loupe, ondes de distance,
-tracé, effets, ornements, calques, tailles de texte) et deux textes : le **sous-titre** et la **dédicace**. Elle règle aussi
-l'aspect de **Mes ajouts** (teinte et opacité des zones, contour, couleur et taille des annotations) et de **l'itinéraire**
-(affiché ou non, lissé ou droit, couleur, épaisseur, pointillés) ; elle ne crée ni ne déplace aucune zone, annotation
-ni itinéraire, et un réglage d'itinéraire est ignoré s'il n'y en a pas sur l'affiche. Elle ne change jamais le type
+L'IA peut changer le **style** (thème, couleurs, gabarit, marge, papier, plis, polices, repère, tirage, effets, ornements,
+calques, tailles de texte) et deux textes : le **sous-titre** et la **dédicace**. Avec les cases correspondantes, elle règle
+aussi les ondes de distance et la loupe, l'aspect de **Mes ajouts** (teinte et opacité des zones, contour, couleur et
+taille des annotations) et de **l'itinéraire** (affiché ou non, lissé ou droit, couleur, épaisseur, pointillés), et le tracé
+fin de la carte ; elle ne crée ni ne déplace aucune zone, annotation ni itinéraire, et un réglage d'itinéraire est ignoré
+s'il n'y en a pas sur l'affiche. Elle ne change jamais le type
 d'affiche, les lieux, le titre, les noms, la date, le code QR ni le format. Sur une illustration seule, seuls le papier,
 les plis, les polices, la dorure et les textes s'appliquent.
 

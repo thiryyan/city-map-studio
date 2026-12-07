@@ -109,7 +109,12 @@ test('Décrire en mots : composition et retouches cochées, proposition adoptée
   await tab(page, 'look', {folded: true});
   await page.locator('#insp-tb-describe').click();
   await page.locator('#describe-request').fill('une vignette discrète, image plus douce');
-  await expect(page.locator('#describe-opts input')).toHaveCount(3);
+  await expect(page.locator('#describe-opts input')).toHaveCount(6);   // composition, retouches, textes, ondes et loupe, mes ajouts et itinéraire, tracé et effets fins
+  for (const o of ['rings', 'extras', 'fine']) await expect(page.locator(`#describe-opt-${o}`)).not.toBeChecked();
+  await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).not.toContain('style.rings.mode');
+  await page.locator('#describe-opt-rings').check();
+  await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).toContain('style.rings.mode');
+  await page.locator('#describe-opt-rings').uncheck();
   await page.locator('#describe-opt-compo').check(); await page.locator('#describe-opt-retouch').check();
   await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).toContain('illustration.mix.vshape');
   const doc0 = await doc(page);

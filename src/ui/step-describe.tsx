@@ -26,10 +26,11 @@ import {Segmented} from './components/segmented.js';
 
 /** La demande, la réponse collée (texte brut) et ce qu'on en tire */
 const request = signal(''), answer = signal(''), draft = signal(''), subject = signal('');
-/** Familles facultatives cochées (composition, retouches, style des textes) : rien n'est coché au départ, rien ne quitte la page ; le sujet reste en mémoire */
+/** Familles facultatives cochées (composition, retouches, style des textes, ondes et loupe, mes ajouts et itinéraire, tracé et effets fins) : rien n'est coché au départ, rien ne quitte la page ; le sujet reste en mémoire */
 const chosen = signal<Chosen>({}), mode = signal<DescribeMode>('guided');
 const OPT_LABEL: Record<Option, [string, string]> = {compo: ['Composition', 'forme, taille, position, échange carte et illustration'], retouch: ['Retouches de l’illustration', 'luminosité, contraste, saturation, vieillissement, grain'],
-  text: ['Style des textes', 'lettres, ombre, plaques, décors, position du titre']};
+  text: ['Style des textes', 'lettres, ombre, plaques, décors, position du titre'], rings: ['Ondes et loupe', 'ondes de distance, médaillon de loupe autour du repère'],
+  extras: ['Mes ajouts et itinéraire', 'aspect des zones, des annotations et de l’itinéraire déjà posés'], fine: ['Tracé et effets fins', 'rues, eau, rives, noms sur la carte, ombres, trame, halo']};
 const result = computed(() => { revision.value; return answer.value.trim() ? parseDescribe(answer.value, doc) : null; });
 const prompt = computed(() => { revision.value; return buildDescribePrompt(doc, request.value, {...chosen.value, subject: subject.value, mode: mode.value}); });
 /** Vignettes : [avant, proposition 1…] ; `state` : calcul en cours, terminé ou en attente de l'accord aux services de carte */
