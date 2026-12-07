@@ -12,7 +12,7 @@ import type {PosterDoc} from '../core/doc/schema.js';
 import {acceptConsent} from '../services/consent.js';
 import {loadMaplibre} from '../map/engines.js';
 import {buildLightLayers, EFFECTS, freeLayers} from '../view/light-layers.js';
-import {lightControls, mountStage} from '../view/light-stage.js';
+import {lightControls, mountStage, sceneSize} from '../view/light-stage.js';
 import {decodeShare} from './share.js';
 
 /** Peut-on offrir cette affiche ? Seules les affiches de carte (moteur GPU) : ni illustrations (l'image n'est pas dans le lien) ni moteur Fichier */
@@ -37,12 +37,13 @@ export async function runGift(a: string): Promise<void> {
     try {
       replaceState(d); ui.engine = 'maplibre';   // en mémoire seulement : rien n'est enregistré
       if (!(await loadMaplibre())) throw new Error('la librairie cartographique est injoignable');
-      const spec = exportSpec(), ar = spec.W / spec.H, dpr = Math.min(2, devicePixelRatio || 1);
-      const maxH = Math.min(innerHeight * 0.74, innerWidth * 0.92 / ar), H = Math.min(1500, Math.round(maxH * dpr)), W = Math.round(H * ar);
+      const spec = exportSpec(), {W, H} = sceneSize(spec.W / spec.H);
       const L = await buildLightLayers(W, H, EFFECTS.map(e => e.id), t => { status.textContent = t; });
       const host = h('div', {className: 'gift-stage light-wall'}); root.classList.add('staged'); root.replaceChildren(host, status);
-      const st = mountStage(host, L); status.textContent = '';
-      root.insertBefore(lightControls(st), status);
+      const st = mountStage(host, L, true); status.textContent = '';   // révélation : l'affiche s'allume dans le noir, puis son titre apparaît
+      const title = (d.texts.title || '').trim(), sub = (d.texts.subtitle || '').trim();
+      if (title) host.append(h('p', {className: 'gift-caption'}, h('strong', {}, title), sub ? h('span', {}, sub) : null));
+      root.append(lightControls(st));
       addEventListener('pagehide', () => { st.dispose(); freeLayers(L); }, {once: true});
     } catch (e) { say('Affiche indisponible', 'La carte n\'a pas pu être chargée : ' + ((e as Error).message || e)); }
   });

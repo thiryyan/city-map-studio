@@ -10,7 +10,7 @@ const serious = async (page: import('@playwright/test').Page) => (await new AxeB
   .violations.filter(v => v.impact === 'serious' || v.impact === 'critical').flatMap(v => v.nodes.map(n => `${v.id} : ${n.target.join(' ')}`));
 const dbs = (page: import('@playwright/test').Page) => page.evaluate(async () => (await indexedDB.databases()).map(d => d.name));
 
-test('Lumière : fenêtre, effets combinables, jour et nuit, mouvement réduit', async ({page, pageErrors}) => {
+test('Lumière : fenêtre, options cachées, eau, ambiance, mur noir', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
   await page.evaluate(() => { (window as any).__cms.doc; });
   await tab(page, 'object');
@@ -19,13 +19,19 @@ test('Lumière : fenêtre, effets combinables, jour et nuit, mouvement réduit',
   await expect(dlg).toBeVisible();
   await expect(dlg.locator('.light-poster')).toBeVisible({timeout: 30000});
   await expect(dlg.locator('.light-poster')).toHaveAttribute('data-mode', /webgl|css/);
+  // les options sont cachées derrière un bouton discret
+  const gear = dlg.getByRole('button', {name: 'Options de lumière'});
   const chips = dlg.getByRole('toolbar', {name: 'Effets de lumière'});
-  for (const n of ['Lumières de la ville', 'Jour et nuit', 'Dorure', 'Eau']) await expect(chips.getByRole('button', {name: n})).toHaveAttribute('aria-pressed', 'true');
+  await expect(gear).toHaveAttribute('aria-expanded', 'false'); await expect(chips).toBeHidden();
+  await gear.click(); await expect(chips).toBeVisible();
+  await expect(chips.getByRole('button', {name: 'Eau'})).toHaveAttribute('aria-pressed', 'true');   // l'eau est allumée d'office
+  for (const n of ['Dorure', 'Jour et nuit']) await expect(chips.getByRole('button', {name: n}), n + ' retiré').toHaveCount(0);
+  await expect(dlg.getByText(/Mur (clair|sombre)|Papier kraft/), 'un seul mur : le noir').toHaveCount(0);
   await chips.getByRole('button', {name: 'Eau'}).click();
   await expect(chips.getByRole('button', {name: 'Eau'})).toHaveAttribute('aria-pressed', 'false');
-  await chips.getByRole('button', {name: 'Lumières de la ville'}).click();   // cumul libre : un effet se coupe sans toucher aux autres
-  await expect(chips.getByRole('button', {name: 'Jour et nuit'})).toHaveAttribute('aria-pressed', 'true');
-  await dlg.getByLabel(/Jour.*Nuit/).fill('80');
+  const tone = chips.getByRole('button', {name: /Assombrir et allumer la ville|Éclaircir l'affiche/});
+  await tone.click(); await expect(tone).toHaveAttribute('aria-pressed', 'true');   // l'ambiance se bascule sans toucher à l'eau
+  await expect(chips.getByRole('button', {name: 'Eau'})).toHaveAttribute('aria-pressed', 'false');
   expect(await serious(page), 'axe-core : fenêtre Lumière').toEqual([]);
   await dlg.getByRole('button', {name: 'Fermer'}).click();
   await expect(dlg).toBeHidden();
@@ -41,7 +47,7 @@ test('Lumière : palier CSS de repli et mouvement réduit', async ({page, pageEr
   await page.locator('#btn-light').click();
   const poster = page.locator('.light-poster'); await expect(poster).toHaveAttribute('data-mode', 'css', {timeout: 30000});
   await expect(poster.locator('.light-css .lc-poster').first()).toBeVisible();
-  await expect(poster.locator('.lc-grain')).toBeAttached();
+  await page.getByRole('button', {name: 'Options de lumière'}).click();   // la note se lit dans les options
   await expect(page.getByText('Mouvement réduit')).toBeVisible();
 });
 
