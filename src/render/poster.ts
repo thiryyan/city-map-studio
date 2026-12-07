@@ -3,6 +3,7 @@
  * Découpage (#119) : textes → poster-text.ts, repères → poster-marker.ts, ciel → poster-sky.ts, peinture → poster-paint.ts, types → poster-types.ts. */
 import {context2d, createCanvas} from '../core/canvas.js';
 import {glyphs} from './poster-text.js';
+import {cardFrameOn, drawCardFade, drawCardFrame} from './card-frame.js';
 import {clipMap, placeCoordText, strokeShape, textLine, type Geom, type Rect} from '../core/geo/geo.js';
 import {doc, ui} from '../core/scene.js';
 import {geom} from './layout.js';
@@ -100,6 +101,7 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
         gr=ctx.createLinearGradient(x0,y0,x1,y1); gr.addColorStop(0,pc(1)); gr.addColorStop(1,pc(0)); ctx.fillStyle=gr; ctx.fillRect(rx,ry,rw,rh); }
     }
   }
+  g.places.forEach(p=>drawCardFade(ctx,p.rect));   // fondu des bords de la carte vers le papier (#197)
   // Autour du repère et ornements, sous les repères
   if(doc.style.effects?.halo) for(const p of g.places){ ctx.save(); clipMap(ctx,p.rect); drawHalo(ctx,p.rect,p.view); ctx.restore(); }
   if(doc.style.effects?.halftone) for(const p of g.places){ ctx.save(); clipMap(ctx,p.rect); drawHalftone(ctx,p.rect,p.view); ctx.restore(); }   // trame en demi-teinte (#187, lot 6)
@@ -112,6 +114,7 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
   for(const p of g.places){ ctx.save(); if(!doc.style.overflow?.marker) clipMap(ctx,p.rect); drawMarkers(ctx,p.rect,p.view,U,W,!!p.main); ctx.restore(); }   // repère qui déborde (#187, lot 12) : sans découpe
   if(loupeOn()){ const p=loupePlace(g); ctx.save(); clipMap(ctx,p.rect); drawLoupe(ctx,p.rect,p.view,U,ui.loupe); ctx.restore(); }   // loupe (#187, lot 18)
 
+  if(cardFrameOn()) g.places.forEach(p=>drawCardFrame(ctx,p.rect,U,W,H));   // cadre de la carte (#197) : remplace les filets du gabarit
   // Filets & textes : style des textes (#74) ; blocs sortis du gabarit (#75) retirés de celui-ci, dessinés à la fin
   const mv=mapMoved();
   ui.textFx={...textStyle()} as TextFx;
@@ -144,7 +147,7 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
   } else if(hand==='duo'){
     drawText(ctx,textLine('title'),W/2,g.title!.y,{size:0.06*U*tScale('title'),spacing:0.15,upper:true,role:'title',key:'title',align:'center',color:c.text,maxW:W-2*m});
     const views: MapView[]=[], A=doc.places.active||0; views[A]=doc.places; views[1-A]=doc.places.place2||doc.places;
-    g.rects!.forEach((rc,i: number)=>{ ctx.strokeStyle=paint(c.frame); ctx.lineWidth=0.0018*U; ctx.strokeRect(rc.x,rc.y,rc.w,rc.h);
+    g.rects!.forEach((rc,i: number)=>{ if(!cardFrameOn()){ ctx.strokeStyle=paint(c.frame); ctx.lineWidth=0.0018*U; ctx.strokeRect(rc.x,rc.y,rc.w,rc.h); }
       const lab=textLine('label'+(i+1)), co=placeCoordText(views[i].marker);
       drawText(ctx,lab,rc.x,g.labels![i],{size:0.03*U*tScale('dedication'),italic:true,key:'label'+(i+1),align:'left',color:c.text,maxW:rc.w*(co?0.6:1)});
       if(doc.style.typography.show.coords!==false) drawText(ctx,co,rc.x+rc.w,g.labels![i],{size:0.015*U*tScale('coords'),spacing:0.08,align:'right',color:c.text,maxW:rc.w*(lab?0.38:1)}); });
@@ -152,7 +155,8 @@ function drawPosterAt(ctx: Ctx, W: number, H: number, pass: string, mapFn?: MapF
   } else if(g.box){
     drawTravelText(ctx,U,g.box);
   } else {
-    if(T.frame==='double'){
+    if(cardFrameOn()){ /* cadre choisi (#197) : dessiné plus haut */ }
+    else if(T.frame==='double'){
       ctx.strokeStyle=paint(c.frame);
       ctx.lineWidth=0.0025*U; const o1=0.014*U; ctx.strokeRect(r.x-o1,r.y-o1,r.w+2*o1,r.h+2*o1);
       ctx.lineWidth=0.0009*U; const o2=0.006*U; ctx.strokeRect(r.x-o2,r.y-o2,r.w+2*o2,r.h+2*o2);

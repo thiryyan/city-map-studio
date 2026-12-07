@@ -235,7 +235,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 
 <!-- registre:début (npm run registre) -->
 
-242 entrées, dont 89 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
+249 entrées, dont 89 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
 
 #### L’histoire (31)
 
@@ -318,7 +318,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Repère Ancre | Le lieu › Style du repère | option | `#marks [data-v="anchor"]` | kind:map\|map-illustration | `place.marker.style.anchor` |
 | Repère Petits pieds | Le lieu › Style du repère | option | `#marks [data-v="feet"]` | kind:map\|map-illustration | `place.marker.style.feet` |
 
-#### L’allure (154)
+#### L’allure (161)
 
 | Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -391,6 +391,13 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Aplats (couleurs réduites) | L’allure › Éléments de l’illustration › Illustration | case | `illustration.flat` | kind:illustration\|map-illustration | `look.illus.flat` |
 | Agrandir l’illustration ×2 | L’allure › Éléments de l’illustration › Illustration | case | `illustration.upscale` | kind:illustration\|map-illustration | `look.illus.upscale` |
 | Police du titre | L’allure › Plus de réglages › Textes | accès | `#font-title-seg` |  | `look.font.title` |
+| Bordure de la carte : simple, double, pointillée, tirets, points… | L’allure › Éléments de la carte › Mise en page | accès | `#card-line` | kind:map\|map-illustration | `look.cardframe.line` |
+| Épaisseur de la bordure de la carte | L’allure › Éléments de la carte › Mise en page | curseur | `style.cardFrame.width` | kind:map\|map-illustration | `look.cardframe.width` |
+| Éloignement de la bordure de la carte | L’allure › Éléments de la carte › Mise en page | curseur | `style.cardFrame.gap` | kind:map\|map-illustration | `look.cardframe.gap` |
+| Ombre portée de la carte | L’allure › Éléments de la carte › Mise en page | case | `style.cardFrame.shadow` | kind:map\|map-illustration | `look.cardframe.shadow` |
+| Fondu des bords de la carte vers le papier | L’allure › Éléments de la carte › Mise en page | curseur | `style.cardFrame.fade` | kind:map\|map-illustration | `look.cardframe.fade` |
+| Style de texte type (Élégant, Rétro, Néon, Manuscrit…) | L’allure › Plus de réglages › Textes | accès | `#typo-types` |  | `look.typo.type` |
+| Réglage détaillé de chaque texte (graisse, couleur, ombre, contour) | L’allure › Plus de réglages › Textes | accès | `#ts-keys` |  | `look.typo.lines` |
 | Police du texte | L’allure › Plus de réglages › Textes | accès | `#font-seg` |  | `look.font.text` |
 | Plaques des textes | L’allure › Titre et sous-titre | accès | `#t-deco-seg .chip.on, #t-deco-seg .chip` |  | `look.plates.deco` |
 | Décalage de l’ombre du texte | L’allure › Plus de réglages › Plaques | curseur | `style.typography.illusText.off` | kind:illustration\|map-illustration | `look.plates.off` |

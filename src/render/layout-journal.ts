@@ -19,16 +19,16 @@ export const kindOf = (key: string): JournalKind =>
 export const SECTION_OF: Record<JournalKind, string> = {
   title: 'story.title', subtitle: 'story.subtitle', dedication: 'story.dedication', names: 'story.names', date: 'story.date', coords: 'story.coords',
   marker: 'place.marker', map: 'place.frame', illustration: 'look.illustration', plate: 'look.plates', ornament: 'look.ornaments', sky: 'place.sky',
-  attribution: 'look.sources', legend: 'place.places', text: 'story.title', qr: 'story.sound', wave: 'story.wave',
+  attribution: 'look.sources', legend: 'place.places', text: 'story.title', qr: 'story.sound', wave: 'story.wave', loupe: 'place.loupe',
 };
 /** Rang de superposition : à la même place, l'élément le plus haut est celui que l'on touche */
 const Z: Record<JournalKind, number> = {
-  title: 9, subtitle: 9, dedication: 9, names: 9, date: 9, coords: 9, text: 9, attribution: 8, legend: 8, qr: 8, wave: 8, marker: 7, plate: 5, ornament: 4, sky: 2, illustration: 1, map: 1,
+  title: 9, subtitle: 9, dedication: 9, names: 9, date: 9, coords: 9, text: 9, attribution: 8, legend: 8, qr: 8, wave: 8, loupe: 8, marker: 7, plate: 5, ornament: 4, sky: 2, illustration: 1, map: 1,
 };
 /** Libellé lu par les lecteurs d'écran : « Titre : Blois, toucher pour modifier » */
 const LABEL: Record<JournalKind, string> = {
   title: 'Titre', subtitle: 'Sous-titre', dedication: 'Dédicace', names: 'Noms', date: 'Date', coords: 'Coordonnées', marker: 'Repère', map: 'Carte',
-  illustration: 'Illustration', plate: 'Plaque des textes', ornament: 'Ornements', sky: 'Ciel du jour J', attribution: 'Mention des sources', legend: 'Légende des lieux', text: 'Texte', qr: 'Code QR', wave: 'Onde sonore',
+  illustration: 'Illustration', plate: 'Plaque des textes', ornament: 'Ornements', sky: 'Ciel du jour J', attribution: 'Mention des sources', legend: 'Légende des lieux', text: 'Texte', qr: 'Code QR', wave: 'Onde sonore', loupe: 'Loupe',
 };
 export const labelOf = (e: JournalEntry, text?: string): string => `${LABEL[e.kind]}${text ? ' : ' + text : ''}, toucher pour modifier`;
 

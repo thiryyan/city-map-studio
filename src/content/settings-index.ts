@@ -14,6 +14,7 @@ export const JOURNAL_TARGETS: Record<string, {step: StepId; focus: string}> = {
   "story.wave": {step: 'story', focus: "#sound summary"},
   "place.frame": {step: 'place', focus: "#zoom"},
   "place.marker": {step: 'place', focus: "#marks .card.on, #marks .card"},
+  "place.loupe": {step: 'place', focus: "[data-k=\"style.loupe.on\"]"},
   "place.places": {step: 'place', focus: "#btn-add-place"},
   "place.sky": {step: 'place', focus: "#sky-when"},
   "look.ornaments": {step: 'look', focus: "[data-k=\"style.ornaments.scale\"]"},

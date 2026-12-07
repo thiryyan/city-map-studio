@@ -111,9 +111,10 @@ function Loupe() {
     {o.on && <>
       <Slider id="slider-loupe-zoom" dataK="style.loupe.zoom" label="Agrandissement" min={1.5} max={6} step={0.5} value={o.zoom} format={v => '× ' + String(v).replace('.', ',')} onInput={v => setField('style.loupe.zoom', v)} />
       <Slider id="slider-loupe-size" dataK="style.loupe.size" label="Taille du médaillon" min={18} max={45} step={1} value={o.size} format={v => v + ' %'} onInput={v => setField('style.loupe.size', v)} />
-      <Segmented id="loupe-pos" wrap label="Place du médaillon" value={o.pos} onChange={v => setField('style.loupe.pos', v)}
+      <Segmented id="loupe-pos" wrap label="Place du médaillon" value={o.pos} onChange={v => v === 'free' ? void import('./loupe-hit.js').then(m => m.freeLoupe()) : setField('style.loupe.pos', v)}
         options={LOUPE_POS.map(k => ({value: k, label: LOUPE_POS_LABELS[k]!}))} />
-      <p class="hint" id="loupe-hint">Automatique : dans le coin le plus éloigné du repère. Le petit cercle autour du repère montre la zone agrandie.</p>
+      <button class="btn wide mb8" type="button" id="btn-loupe-move" onClick={() => { void import('./edit-intent.js').then(m => m.editIntent.open('loupe')); }}>Déplacer la loupe sur l'affiche…</button>
+      <p class="hint" id="loupe-hint">Automatique : dans le coin le plus éloigné du repère. « Libre » : glissez le médaillon où vous voulez (mode Modifier) ; le filet reste relié au repère. Le petit cercle autour du repère montre la zone agrandie.</p>
     </>}
   </Fold>;
 }

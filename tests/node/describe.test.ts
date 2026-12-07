@@ -102,6 +102,7 @@ describe('le prompt', () => {
       'style.typography.illusText.map.free': 'position libre', 'style.typography.illusText.map.ffree': 'position libre', 'style.typography.illusText.map.fpos': 'détail', 'style.typography.illusText.mix.free': 'position libre', 'style.typography.illusText.mix.ffree': 'position libre',
       'style.typography.illusText.mix.fpos': 'détail', 'style.typography.illusText.mix.zone': 'zone des textes : détail', 'illustration.fit': 'cadrage : geste', 'illustration.ox': 'cadrage : geste', 'illustration.oy': 'cadrage : geste', 'illustration.upscale': 'qualité d\'export',
       'illustration.img': 'l\'image', 'illustration.prompt': 'consigne du prompt d\'illustration',
+      'style.loupe.free': 'place de la loupe posée à la main (geste)', 'style.typography.type': 'typographie type : choix fait dans le panneau (#197)', 'style.typography.all': 'typographie par texte : réglage fin fait à la main (#197)', 'style.typography.lines': 'typographie par texte : réglage fin fait à la main (#197)',
       'style.zoneStyle': 'calques personnels : style des zones dessinées ou choisies (lieux)', 'style.noteStyle': 'calques personnels : style des annotations posées (lieux)'};
     const un = (n: any): any => { while (n && (n.type === 'optional' || n.type === 'nullable') && n.wrapped) n = n.wrapped; return n; };
     const leaves = (n: any, p: string, o: string[]) => { n = un(n); if (n?.type === 'object') for (const [k, c] of Object.entries(n.entries)) leaves(c, p ? `${p}.${k}` : k, o); else o.push(p); };

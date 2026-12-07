@@ -34,6 +34,7 @@ describe('registre des réglages', () => {
       'story.wave': {step: 'story', focus: '#sound summary'},
       'place.marker': {step: 'place', focus: '#marks .card.on, #marks .card'},
       'place.frame': {step: 'place', focus: '#zoom'},
+      'place.loupe': {step: 'place', focus: '[data-k="style.loupe.on"]'},
       'place.sky': {step: 'place', focus: '#sky-when'},
       'place.places': {step: 'place', focus: '#btn-add-place'},
       'look.illustration': {step: 'look', focus: '#illustration-section button, #illustration-section input'},

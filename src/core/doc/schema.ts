@@ -102,7 +102,17 @@ const illusText = obj({
   mix: obj({pos: pick(POS, 'top-center'), free, fpos: pick(POS_AUTO, 'auto'), ffree: free, deco: deco(),
     zone: obj({title: pick(E.ZONES, 'illustration'), foot: pick(E.ZONES, 'illustration')}), ftpl: pick(E.FOOT_TEMPLATES, 'classic')}),
 });
+/** Ombre et contour d'un texte (#197), en centièmes de la taille des lettres : décalage de l'ombre (dx, dy), flou, épaisseur du contour */
+const FxShadow = v.object({color: hex('#000000'), dx: num(4, -15, 15), dy: num(4, -15, 15), blur: num(0, 0, 30)});
+const FxStroke = v.object({color: hex('#FFFFFF'), w: num(3, 0.5, 15)});
+/** Réglages d'un texte (#197) : chaque champ absent hérite (d'abord de la typographie type, `typography.all`, puis du document) ;
+ *  `shadow` / `stroke` à null : aucun ; absent ou invalide, un champ vaut `undefined` et le reste du réglage est gardé */
+export const LineStyleSchema = v.object({
+  font: own(v.picklist(Object.keys(FONTS))), weight: own(v.picklist([400, 700] as const)), italic: own(v.boolean()), color: own(v.pipe(v.string(), v.regex(/^#[0-9A-Fa-f]{6}$/))),
+  alpha: own(v.pipe(v.number(), v.finite(), v.minValue(0.1), v.maxValue(1))), shadow: own(v.nullable(FxShadow)), stroke: own(v.nullable(FxStroke))});
 const typography = obj({
+  /** Typographie type (#197) : préréglage appliqué (src/content/typo-types.ts), '' = aucune ; `all` : réglage commun à tous les textes ; `lines` : écarts par texte */
+  type: str('', 24), all: v.optional(LineStyleSchema, {}), lines: v.optional(v.record(v.picklist(E.TEXT_STYLE_KEYS), LineStyleSchema), {}),
   font: pick(Object.keys(FONTS), 'serif'), fontTitle: pick(['', ...Object.keys(FONTS)], ''),
   show: obj({title: bool(true), subtitle: bool(true), coords: bool(true), dedication: bool(true), names: bool(true), date: bool(true)}),
   textScale: obj({title: num(100, 30, 250), subtitle: num(100, 30, 250), coords: num(100, 30, 250), dedication: num(100, 30, 250), names: num(100, 30, 250), date: num(100, 30, 250)}),
@@ -149,8 +159,10 @@ const style = obj({
     neatline: bool(false), cartouche: bool(false), legend: bool(false)}),   // bordure graduée, cartouche ancien, légende des calques
   /** Ondes de distance (#187, lot 17) : cercles autour du repère principal, nombre, distances écrites, pointillés */
   rings: obj({on: bool(false), count: num(3, 1, 6), labels: bool(true), dash: bool(false)}),
-  /** Loupe (#187, lot 18) : médaillon agrandi (× zoom) relié au repère par un filet ; diamètre en % du petit côté de la carte, place */
-  loupe: obj({on: bool(false), zoom: num(3, 1.5, 6), size: num(32, 18, 45), pos: pick(E.LOUPE_POS, 'auto')}),
+  /** Loupe (#187, lot 18) : médaillon agrandi (× zoom) relié au repère par un filet ; diamètre en % du petit côté de la carte, place ; `free` : centre du médaillon posé à la main (#197), en fraction de la carte (place « free ») */
+  loupe: obj({on: bool(false), zoom: num(3, 1.5, 6), size: num(32, 18, 45), pos: pick(E.LOUPE_POS, 'auto'), free}),
+  /** Cadre de la carte (#197) : trait (« auto » : celui du gabarit), épaisseur et éloignement (× la valeur de base), couleur, ombre portée, fondu des bords vers le papier (% du petit côté) */
+  cardFrame: obj({line: pick(E.CARD_LINES, 'auto'), width: num(1, 0.4, 4), gap: num(1, 0.3, 3), color: hexOrAuto('auto'), shadow: bool(false), fade: num(0, 0, 30)}),
   /** Forme du halo du souvenir (#187, lot 20) : cercle (d'origine), cœur, contour tracé au doigt (places.haloPts) */
   halo: obj({shape: pick(E.HALO_SHAPES, 'circle')}),
   /** Calques personnels (#187, lot 21) : encre et opacité des zones teintées, contour ; encre et taille des annotations */
@@ -234,6 +246,7 @@ export type Route = NonNullable<PosterDoc['places']['route']>;
 export type Place = NonNullable<PosterDoc['places']['place2']>;
 /** Point d'une position libre, en fraction ({x, y} de 0 à 1) */
 export type Pt = v.InferOutput<typeof PtSchema>;
+export type LineStyle = v.InferOutput<typeof LineStyleSchema>;
 export type IllusText = PosterDoc['style']['typography']['illusText'];
 /** Position et présentation des deux blocs de texte : champs communs aux trois types d'affiche (`zone` : Carte + illustration seulement) */
 export interface PosBag { pos: string; free: IllusText['free']; fpos: string; ffree: IllusText['ffree']; deco: IllusText['deco']; ftpl: IllusText['ftpl']; zone?: IllusText['mix']['zone'] }

@@ -411,9 +411,11 @@ Dix styles : **Cœur géométrique**, **Point**, **Cœur**, **Anneau**, **Éping
 | Opacité | 20 à 100 %. |
 | Couleur | **Auto** (couleur Repère du thème), Or, Rouge, Noir, Blanc, ou couleur libre. La couleur en cours est enfoncée. |
 
+**Cadre de la carte.** Dans **L'allure › Éléments de la carte › Cadre de la carte** (affiches Carte) : **Trait** (celui du gabarit par défaut, aucun, simple, double, triple, épais et fin, tirets, points, tiret et point, coins, crayon), **Épaisseur**, **Éloignement de la carte**, **Couleur** (Auto : celle des filets du thème), **Ombre portée de la carte** et **Fondu des bords vers le papier** (0 à 30 % du petit côté ; il suit la forme : rectangle, cercle, cœur, arche). Les affiches existantes gardent exactement leur rendu tant que rien n'est changé.
+
 **Ondes de distance.** Sous le style du repère, la section **Ondes de distance** trace des cercles concentriques autour du repère principal (250 m, 500 m, 1 km…), à la couleur du repère. Réglages : **Nombre d'ondes** (1 à 6), **Écrire les distances** (au nord du repère) et **Pointillés**. Le pas est un nombre rond choisi pour que la dernière onde tienne dans la carte : zoomer ou dézoomer change les distances. Les cercles suivent l'orientation et la perspective de la carte et restent dans son cadre.
 
-**Loupe.** La section **Loupe** pose dans un coin de la carte un médaillon rond qui montre les abords du repère agrandis, relié au repère par un filet fin qui part d'un petit cercle (la zone agrandie). Réglages : **Agrandissement** (× 1,5 à × 6), **Taille du médaillon** (18 à 45 % du petit côté de la carte) et **Place du médaillon** (**Automatique** : le coin le plus éloigné du repère, ou l'un des quatre coins). Le médaillon montre la même carte, avec le même moteur, à plat même quand la carte est en perspective. Pratique pour une maison dans un village vu de loin.
+**Loupe.** La section **Loupe** pose dans un coin de la carte un médaillon rond qui montre les abords du repère agrandis, relié au repère par un filet fin qui part d'un petit cercle (la zone agrandie). Réglages : **Agrandissement** (× 1,5 à × 6), **Taille du médaillon** (18 à 45 % du petit côté de la carte) et **Place du médaillon** (**Automatique** : le coin le plus éloigné du repère, ou l'un des quatre coins). Le médaillon montre la même carte, avec le même moteur, à plat même quand la carte est en perspective. Pratique pour une maison dans un village vu de loin. **Place libre (en mode Modifier)** : choisissez **Libre (à la main)** ou touchez **Déplacer la loupe sur l'affiche…**, puis glissez le médaillon où vous voulez dans la carte (flèches du clavier : déplacement fin, avec Maj : plus large ; **Origine** : retour à la place automatique). Le filet reste relié au repère et le médaillon reste entier dans la carte, même si le format change.
 
 ### 5.2. Plusieurs lieux
 
@@ -551,12 +553,13 @@ Les réglages de textes (étapes L'histoire et L'allure) sont les mêmes pour le
   (Playfair + Garamond), Moderne (Jost), Chaleureux (Fraunces + Montserrat), Cartographe (Cinzel + Fell), puis
   **Vintage** : le titre en grandes capitales condensées, la police du texte inchangée. Vintage est coché quand le
   titre est en Vintage (par défaut sur une affiche illustrée).
-* **Police du titre** et **police du texte**, choisies séparément dans **Plus de réglages**. La police du titre propose d'abord **Vintage** :
-  grandes capitales condensées, à la manière des affiches de voyage. Viennent ensuite « Comme le texte » et quatorze
-  familles : Playfair, Garamond, Fraunces (classiques), Montserrat, Jost (modernes), Art
-  déco, Bebas et Bangers (affiche), Calligraphie, Satisfy et Courgette (manuscrites), Cinzel, Fell et Marcellus (gravées : lettres des inscriptions
-  et des cartes anciennes). Les cartes se filtrent par catégorie et montrent votre titre
-  ou vos noms.
+* **Police du titre** et **police du texte**, choisies séparément dans **Plus de réglages › Textes**. La police du titre propose d'abord **Vintage** :
+  grandes capitales condensées, à la manière des affiches de voyage. Viennent ensuite « Comme le texte » et **quarante et une**
+  familles, classées par catégorie : classiques (Playfair, Garamond, Fraunces, Lora, Baskerville, EB Garamond, Spectral, DM Serif, Old Standard),
+  modernes (Montserrat, Jost, Raleway, Poppins, Nunito, Work Sans, Quicksand), affiche (Art déco, Bebas, Bangers, Oswald, Anton, Abril Fatface,
+  Archivo Black, Limelight, Poiret One), manuscrites (Calligraphie, Satisfy, Courgette, Dancing Script, Pacifico, Caveat, Sacramento, Parisienne, Lobster),
+  gravées (Cinzel, Cinzel Deco, Fell, Marcellus : lettres des inscriptions et des cartes anciennes) et **machine à écrire** (Special Elite, Courier Prime).
+  Les cartes se filtrent par catégorie et montrent votre titre ou vos noms. Une police ne se télécharge que lorsqu'elle sert (aperçu des cartes ou affiche).
 * **Règle de la police manuscrite** : elle n'est jamais mise en capitales ni espacée. Elle ne sert qu'à la dédicace,
   aux noms et aux légendes des deux lieux ; les autres lignes prennent la police du titre.
 
@@ -565,6 +568,20 @@ exactement les polices de l'aperçu.
 
 Choisir une police de titre ou un duo quitte le style Vintage. Une ambiance remet le style du titre sur **Auto** :
 police choisie sur une affiche Carte, Vintage sur une affiche illustrée.
+
+#### Typographie type et réglage par texte
+
+* **Typographie type** (**Plus de réglages › Textes › Typographie type**) : dix ensembles nommés (Élégant, Classique, Moderne, Rétro, Néon, Manuscrit,
+  Affiche, Gravure, Machine à écrire, Bande dessinée). Un toucher règle d'un coup la police du titre et du texte, puis l'**ombre** et le **contour** de
+  tous les textes (Rétro : ombre franche ; Néon : halo lumineux ; Bande dessinée : lettres cernées). **Annuler** revient à l'état d'avant. Le type n'est
+  qu'un point de départ : chaque texte peut s'en écarter.
+* **Réglage par texte** (**Textes › Réglage par texte**) : choisissez un texte (titre, sous-titre, coordonnées, dédicace, noms, date, légendes de la
+  chronologie ; un point • signale ceux qui s'écartent du type), puis réglez-le seul : **police** (liste classée par catégorie), **graisse** (auto, normale,
+  grasse), **italique**, **taille**, **couleur** et **opacité**, **ombre** (couleur, décalage horizontal et vertical, **flou**) et **contour** (couleur,
+  épaisseur). Pour l'ombre et le contour, « Comme les autres » suit le type, « Aucun » les retire pour ce texte seul, « Réglé » les personnalise.
+  **Revenir au type** efface les écarts du texte ; **Revenir au type … pour tous les textes** réapplique le type partout.
+* Ces réglages valent pour toutes les affiches (Carte, Illustration, Carte + illustration), à l'aperçu comme à l'export. Les ombres et contours des modes
+  illustrés et les plaques restent dans **Textes › Modes illustrés : ombre, contour et plaques**.
 
 ### 6.6. Couleurs des textes
 
