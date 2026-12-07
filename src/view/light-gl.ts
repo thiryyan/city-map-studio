@@ -36,7 +36,7 @@ void main(){
   col += vec3(1., .74, .38) * m.b * uFx.y * (.35 + .65 * gain) * (.62 + .38 * sin(t * 2.6 + ph)) * 1.5;
   // eau : reflet mouvant de la source
   vec3 wn = normalize(vec3(-d.x * 190., -d.y * 190., 1.)), Hh = normalize(normalize(vec3(uLight - uv, .42)) + vec3(0., 0., 1.));
-  col += vec3(.9, .96, 1.) * pow(max(dot(wn, Hh), 0.), 60.) * m.g * uFx.x * 1.2;
+  col += vec3(.9, .96, 1.) * pow(max(dot(wn, Hh), 0.), 90.) * m.g * uFx.x * .35;
   gl_FragColor = vec4(col, 1.);
 }`;
 

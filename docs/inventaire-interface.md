@@ -506,7 +506,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Lumière sur l’affiche | L’objet › Exporter | commande | `#btn-light` |  | `object.light` |
 | Créer la vidéo en boucle | L’objet › Exporter | commande | `#btn-video` |  | `object.video` |
 | Copier le lien de l’affiche | L’objet › Plus de réglages › Partager | commande | `#btn-share` |  | `object.share` |
-| Copier le lien Présentoir | L’objet › Plus de réglages › Partager | commande | `#btn-gift` |  | `object.gift` |
+| Copier le lien Présentoir | L’objet › Exporter | commande | `#btn-gift` |  | `object.gift` |
 | Afficher la zone de sécurité | L’objet › Exporter | case | `#safe-tog` |  | `object.safe` |
 | Exporter l’affiche ouverte (fichier d’affiche) | L’objet › Mes affiches | commande | `#btn-cfg-export` |  | `object.cfg` |
 | Importer un fichier d’affiche | L’objet › Mes affiches | accès | `#cfg-in` |  | `object.open` |
