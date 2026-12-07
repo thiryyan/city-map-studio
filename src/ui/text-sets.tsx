@@ -49,7 +49,7 @@ export function TextSets() {
     </ul>
     {!sets.length && <p class="hint" id="textset-empty">Aucun jeu enregistré ({SETS_MAX} au plus).</p>}
     <div class="row">
-      <button type="button" class="btn" id="textset-export" onClick={() => exportTxt(doc.texts.title || 'affiche', currentTexts())}>Exporter les textes en .txt</button>
+      <button type="button" class="btn" id="textset-export" onClick={() => exportTxt([doc.texts.title, doc.texts.names].filter(t => t.trim()).join(' ') || 'affiche', currentTexts())}>Exporter les textes en .txt</button>
       <button type="button" class="btn" id="textset-import" onClick={() => file.current?.click()}>Importer un fichier .txt</button>
       <input type="file" id="textset-file" accept=".txt,text/plain" hidden ref={file} onChange={e => { const i = e.currentTarget as HTMLInputElement; void importTxt(i.files?.[0]); i.value = ''; }} />
     </div>

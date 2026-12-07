@@ -1,6 +1,6 @@
 // Jeux de textes (#199) : lecture et écriture du fichier .txt, noms reconnus, bornes
 import {describe, expect, test} from 'vitest';
-import {parseTxt, SET_FIELDS, toTxt, VALUE_MAX, type TextSet} from '../../src/features/text-sets.js';
+import {parseTxt, SET_FIELDS, toTxt, txtName, VALUE_MAX, type TextSet} from '../../src/features/text-sets.js';
 
 const full: TextSet['texts'] = {title: 'Tours', subtitle: 'Indre-et-Loire', dedication: 'Là : où tout a commencé', names: 'Léa & Tom', date: 'Le 1er mai 2024', coordsManual: '', label1: 'Notre rencontre', label2: 'Notre mariage'};
 
@@ -26,5 +26,10 @@ describe('fichier .txt des textes', () => {
   test('texte trop long borné ; fichier sans texte reconnu : rien', () => {
     expect(parseTxt('Titre : ' + 'a'.repeat(1000)).texts.title).toHaveLength(VALUE_MAX);
     expect(Object.keys(parseTxt('bonjour\n# rien').texts)).toHaveLength(0);
+  });
+  test('nom du fichier : titre, noms, date et heure : deux exports ne portent jamais le même nom', () => {
+    const a = txtName('Tours Léa & Tom', new Date('2026-12-07T18:30:05Z')), b = txtName('Tours Léa & Tom', new Date('2026-12-07T18:30:06Z'));
+    expect(a).toBe('textes-tours-lea-tom-20261207-183005.txt'); expect(b).not.toBe(a);
+    expect(txtName('', new Date('2026-12-07T18:30:05Z'))).toBe('textes-ville-20261207-183005.txt');
   });
 });

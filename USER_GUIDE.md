@@ -551,7 +551,7 @@ Dans **Vos textes**, le groupe **Jeux de textes** garde vos textes à part, pour
   dans l'appareil ; un nom déjà pris reçoit un numéro).
 * **Restaurer** : remet ces textes sur l'affiche ouverte, sans toucher à l'ambiance, aux polices ni aux lieux ; un texte non vide rend sa ligne visible. **Annuler** revient en arrière.
 * **.txt** (sur un jeu) ou **Exporter les textes en .txt** (affiche ouverte) : un fichier texte, une ligne « Nom : valeur » par texte (Titre, Sous-titre, Dédicace, Noms, Date,
-  Coordonnées, Légende du lieu 1 et 2). Modifiez-le dans n'importe quel éditeur ; les lignes qui commencent par # sont ignorées.
+  Coordonnées, Légende du lieu 1 et 2). Son nom contient le nom du jeu (ou le titre et les noms de l'affiche) et la date et l'heure de l'export : un export n'écrase jamais le précédent. Modifiez-le dans n'importe quel éditeur ; les lignes qui commencent par # sont ignorées.
 * **Importer un fichier .txt** : pose les textes lus sur l'affiche ouverte (64 Ko au plus). Les noms sont reconnus sans tenir compte des accents ni de la casse ; un texte absent
   du fichier n'est pas modifié, un texte vide le vide.
 

@@ -97,4 +97,5 @@ export function parseTxt(src: string): {texts: TextSet['texts']; ignored: number
   }
   return {texts, ignored, name};
 }
-export const txtName = (name: string) => `textes-${slug(name) || 'affiche'}.txt`;
+/** Nom du fichier : le nom du jeu (ou le titre et les noms de l'affiche) et la date et l'heure de l'export, pour qu'un export n'écrase jamais le précédent */
+export const txtName = (name: string, now = new Date()) => `textes-${slug(name) || 'affiche'}-${now.toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')}.txt`;
