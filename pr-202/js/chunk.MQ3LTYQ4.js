@@ -1,0 +1,1 @@
+import{l as e}from"./chunk.BGKCLEGX.js";function r({id:a,dataK:l,label:o,checked:c,onChange:d,class:n,hidden:g}){return e("label",{class:"tog"+(n?" "+n:""),hidden:g,children:[o,e("input",{id:a,"data-k":l,type:"checkbox",checked:c,onChange:t=>d(t.currentTarget.checked,t.currentTarget)})]})}export{r as a};
