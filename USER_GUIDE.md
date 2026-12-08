@@ -541,7 +541,7 @@ conservée, jamais inventée. Le type d'affiche n'est jamais changé sans vous l
 Carte + illustration), le message l'indique et vous gardez la main.
 
 La dixième carte, **Mes textes seuls**, est une histoire vide : elle garde les textes que vous avez saisis et retire les textes d'exemple (ceux d'une affiche neuve et ceux des
-histoires) ; la ligne d'un texte retiré est masquée. Ni l'ambiance, ni les polices, ni le gabarit ne changent. Un texte resté identique à l'exemple (par exemple « Blois »)
+histoires) ; tous les autres réglages (ambiance, polices, gabarit, lieu…) reviennent aux valeurs par défaut et toutes les lignes de « Vos textes » restent affichées. Un texte resté identique à l'exemple (par exemple « Blois »)
 compte comme un exemple. Elle s'annule d'un geste.
 
 Une histoire est un **raccourci appliqué une fois** : elle n'est pas mémorisée dans l'affiche, et tout reste modifiable ensuite. Elle
