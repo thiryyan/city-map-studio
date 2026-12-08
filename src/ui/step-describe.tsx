@@ -10,6 +10,7 @@ import {doc, ui} from '../core/doc/state.js';
 import {revision} from '../core/doc/store.js';
 import {toast} from '../core/dom.js';
 import {consent, needConsent} from '../services/consent.js';
+import {lookupsOf} from '../features/describe-adds.js';
 import {adoptWithAdds, toVariant} from '../features/describe-adopt.js';
 import {REQUEST_MAX, SUBJECT_MAX, buildDescribePrompt, cleanRequest, type DescribeMode} from '../features/describe-prompt.js';
 import {optionsFor, type Chosen, type Option} from '../features/describe-rules.js';
@@ -31,7 +32,7 @@ const request = signal(''), answer = signal(''), draft = signal(''), subject = s
 const chosen = signal<Chosen>({}), mode = signal<DescribeMode>('guided');
 const OPT_LABEL: Record<Option, [string, string]> = {compo: ['Composition', 'forme, taille, position, échange carte et illustration'], retouch: ['Retouches de l’illustration', 'luminosité, contraste, saturation, vieillissement, grain'],
   text: ['Style des textes', 'lettres, ombre, plaques, décors, position du titre'], rings: ['Ondes et loupe', 'ondes de distance, médaillon de loupe autour du repère'],
-  extras: ['Mes ajouts et itinéraire', 'aspect des zones, des annotations et de l’itinéraire déjà posés'], adds: ['Créer des ajouts', 'zones, mots et flèches posés sur des noms de lieux'],
+  extras: ['Mes ajouts et itinéraire', 'aspect des zones, des annotations et de l’itinéraire déjà posés'], adds: ['Créer des ajouts', 'zones, mots et flèches posés à un emplacement (haut, bas, gauche, droite, centre…) ou sur un lieu nommé : indiquez la ville dans la demande'],
   trip: ['Créer un itinéraire', 'étapes données par des noms de lieux, reliées en lignes droites'],
   fine: ['Tracé et effets fins', 'rues, eau, rives, noms sur la carte, ombres, trame, halo']};
 const result = computed(() => { revision.value; return answer.value.trim() ? parseDescribe(answer.value, doc) : null; });
@@ -82,8 +83,9 @@ async function pasteAnswer() {
 async function adopt(p: Proposal) {
   if (p.empty || finding.value) return;
   // Des lieux à chercher : accord réseau d'abord (comme la recherche d'adresse), puis une seule étape d'historique
-  if (p.adds && !needConsent(() => void adopt(p))) return;
-  if (p.adds) finding.value = 'Recherche des lieux…';
+  const net = !!p.adds && lookupsOf(p.adds).length > 0;   // des emplacements seuls ne cherchent rien : pas d'accord réseau
+  if (net && !needConsent(() => void adopt(p))) return;
+  if (net) finding.value = 'Recherche des lieux…';
   try {
     const r = await adoptWithAdds(p, (i, n, name) => { finding.value = `Recherche des lieux : ${i} sur ${n} (${name})`; }, () => step.value !== 'look');
     if (!r.applied) { toast('Aucun lieu trouvé : rien n\'a été ajouté, l\'affiche n\'a pas changé', true); finding.value = ''; return; }

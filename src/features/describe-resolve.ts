@@ -3,8 +3,10 @@
  * après l'accord réseau, avec le centre de l'affiche comme préférence de proximité. Rien n'est posé ici : on rend les ajouts prêts
  * (zones, annotations, itinéraire) et les lieux introuvables ; l'adoption les pose tous en une seule étape d'historique. */
 import type {PosterDoc} from '../core/doc/schema.js';
+import {ui} from '../core/doc/state.js';
+import {unproject} from '../core/geo/geo.js';
 import {geocoder} from '../services/geocoder.js';
-import {MARKER, lookupsOf, type Additions} from './describe-adds.js';
+import {POSITIONS, POS_LABEL, MARKER, isSpecial, lookupsOf, type Additions} from './describe-adds.js';
 import {NOTES_MAX, ZONES_MAX} from '../content/enums.js';
 import type {AddedItems} from './variants.js';
 
@@ -38,7 +40,10 @@ export async function resolveAdditions(adds: Additions, doc: PosterDoc, progress
   }
   const missed: string[] = [], items: AddedItems = {};
   let count = 0;
-  const pt = (n: string) => n === MARKER ? {lat: doc.places.marker.lat, lon: doc.places.marker.lon} : points.get(key(n)) ?? null;
+  // Emplacements : un point de la grille 3 × 3 du cadre de la carte, converti d'après le cadrage d'aujourd'hui (rotation et perspective comprises)
+  const f = ui.slotCss.w > 0 ? {x: 0, y: 0, w: ui.slotCss.w, h: ui.slotCss.h} : {x: 0, y: 0, w: 300, h: 424};
+  const at = (fx: number, fy: number): Pt => unproject(f.x + fx * f.w, f.y + fy * f.h, f, doc.places);
+  const pt = (n: string): Pt | null => n === MARKER ? {lat: doc.places.marker.lat, lon: doc.places.marker.lon} : n in POSITIONS ? at(...POSITIONS[n]!) : points.get(key(n)) ?? null;
 
   if (adds.route) {
     const found = adds.route.steps.map(s => ({s, p: pt(s)}));
@@ -52,9 +57,11 @@ export async function resolveAdditions(adds: Additions, doc: PosterDoc, progress
   if (adds.zones.length) {
     const zones: NonNullable<AddedItems['zones']> = [];
     for (const z of adds.zones) {
-      const o = outlines.get(key(z.place));
+      const sp = isSpecial(z.place) ? POSITIONS[z.place] : null;
+      // Zone sur un emplacement : une ellipse d'environ un tiers du cadre, centrée sur la case
+      const o = sp ? {name: '', pts: Array.from({length: 16}, (_, k) => { const t = k / 16 * 2 * Math.PI, p = at(sp[0] + 0.16 * Math.cos(t), sp[1] + 0.16 * f.w / f.h * Math.sin(t)); return [p.lat, p.lon] as [number, number]; })} : outlines.get(key(z.place));
       if (!o) { missed.push(`Zone « ${z.name || z.place} » : aucun contour trouvé pour « ${z.place} » (essayez « Quartier, Ville »), non ajoutée`); continue; }
-      const zone: NonNullable<AddedItems['zones']>[number] = {pts: o.pts, name: z.name || o.name || z.place};
+      const zone: NonNullable<AddedItems['zones']>[number] = {pts: o.pts, name: z.name || o.name || (sp ? 'Zone ' + POS_LABEL[z.place] : z.place)};
       if (z.treatment) zone.treatment = z.treatment;
       if (z.color) zone.color = z.color;
       zones.push(zone); count++;
@@ -76,10 +83,10 @@ export async function resolveAdditions(adds: Additions, doc: PosterDoc, progress
     }
     if (notes.length) items.notes = notes;
   }
-  // Recentrage : sur ce qui vient d'être ajouté (le milieu de la boîte englobante)
+  // Recentrage : sur ce qui vient d'être ajouté (le milieu de la boîte englobante), seulement si des lieux ont été cherchés (des emplacements seuls ne bougent pas la carte)
   const all: [number, number][] = [...(items.route?.pts ?? []), ...(items.zones ?? []).flatMap(z => z.pts), ...(items.notes ?? []).flatMap(n => n.b ? [[n.a.lat, n.a.lon], [n.b.lat, n.b.lon]] as [number, number][] : [[n.a.lat, n.a.lon]] as [number, number][])];
   let focus: Resolved['focus'] = null;
-  if (all.length) { const la = all.map(p => p[0]), lo = all.map(p => p[1]); focus = {lat: (Math.min(...la) + Math.max(...la)) / 2, lon: (Math.min(...lo) + Math.max(...lo)) / 2}; }
+  if (all.length && names.length) { const la = all.map(p => p[0]), lo = all.map(p => p[1]); focus = {lat: (Math.min(...la) + Math.max(...la)) / 2, lon: (Math.min(...lo) + Math.max(...lo)) / 2}; }
   return {items, missed, focus, count};
 }
 

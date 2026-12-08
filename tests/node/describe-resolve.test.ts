@@ -35,6 +35,14 @@ describe('résolution des lieux', () => {
     const doc = D({kind: 'map'}), r = await resolveAdditions(adds({notes: [{kind: 'word', text: 'amour'}, {kind: 'arrow', from: 'Place A', to: '@repere'}]}), doc);
     expect(calls).toEqual(['s:Place A']); expect(r.items.notes![0]!.a).toEqual({lat: doc.places.marker.lat, lon: doc.places.marker.lon}); expect(r.count).toBe(2);
   });
+  test('emplacements : sans recherche, répartis dans le cadre (haut au nord, droite à l\'est), zone en ellipse, carte non recadrée', async () => {
+    const doc = D({kind: 'map'}), r = await resolveAdditions(adds({zones: [{place: '@bas-droite'}], notes: [{kind: 'word', text: 'a', near: '@haut-gauche'}, {kind: 'arrow', from: '@bas-gauche', to: '@haut-droite'}]}), doc);
+    expect(calls).toEqual([]); expect(r.count).toBe(3); expect(r.focus).toBeNull();
+    const w = r.items.notes![0]!.a, c = doc.places.center; expect(w.lat).toBeGreaterThan(c.lat); expect(w.lon).toBeLessThan(c.lon);
+    const z = r.items.zones![0]!; expect(z.pts).toHaveLength(16); expect(z.name).toBe('Zone en bas à droite');
+    expect(z.pts.every(p => p[0] < c.lat && p[1] > c.lon)).toBe(true);
+    const ar = r.items.notes![1]!; expect(ar.a.lon).toBeLessThan(ar.b!.lon); expect(ar.a.lat).toBeLessThan(ar.b!.lat);
+  });
   test('interruption demandée : rien n\'est cherché de plus', async () => {
     await expect(resolveAdditions(adds({route: {steps: ['Place A', 'Place B']}}), D({kind: 'map'}), undefined, () => true)).rejects.toMatchObject({code: 'ABORTED'});
     expect(calls).toEqual([]);

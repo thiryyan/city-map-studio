@@ -161,3 +161,25 @@ test('Décrire en mots : itinéraire, zone, mot et flèche créés par noms de l
   await expect.poll(() => doc(page)).toBe(doc0);   // une seule étape d'historique
   expect(pageErrors).toEqual([]);
 });
+
+test('Décrire en mots : zone, mot et flèche posés par emplacements du cadre, sans aucune recherche réseau', async ({page, pageErrors}) => {
+  const asked: string[] = [];
+  await page.route('https://nominatim.openstreetmap.org/**', route => { asked.push(route.request().url()); return route.fulfill({status: 200, contentType: 'application/json', headers: {'Access-Control-Allow-Origin': '*'}, body: '[]'}); });
+  await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
+  await tab(page, 'look', {folded: true});
+  await page.locator('#insp-tb-describe').click();
+  await page.locator('#describe-request').fill('un mot en haut et un coin teinté');
+  await page.locator('#describe-opt-adds').check();
+  await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).toContain('EMPLACEMENTS DU CADRE');
+  const doc0 = await doc(page), c0 = await page.evaluate(() => (window as any).__cms.doc.places.center);
+  await paste(page, JSON.stringify({proposals: [{title: 'Coins', additions: {zones: [{place: '@bas-droite', name: 'Notre coin'}], notes: [{kind: 'word', text: 'amour', near: '@haut'}, {kind: 'arrow', from: '@bas-gauche', to: '@repere'}]}}]}));
+  await expect(page.locator('#describe-prop-1')).toContainText('Mot « amour » en haut');
+  await expect(page.locator('#describe-prop-1')).not.toContainText('OpenStreetMap');
+  await page.locator('#btn-describe-adopt-1').click();
+  await expect.poll(() => page.evaluate(() => { const p = (window as any).__cms.doc.places; return [p.zones.length, p.notes.length]; })).toEqual([1, 2]);
+  expect(asked).toEqual([]);
+  expect(await page.evaluate(() => (window as any).__cms.doc.places.center)).toEqual(c0);   // la carte n'est pas recadrée
+  await page.evaluate(() => (window as any).__cms.undo?.());
+  await expect.poll(() => doc(page)).toBe(doc0);
+  expect(pageErrors).toEqual([]);
+});

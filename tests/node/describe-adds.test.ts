@@ -50,6 +50,19 @@ describe('le repère de l\'affiche', () => {
   });
 });
 
+describe('emplacements du cadre', () => {
+  test('« @haut-gauche »… acceptés (accents, majuscules, espaces) pour mots, flèches et zones, sans recherche ; inconnus refusés ; le repère n\'est pas une zone', () => {
+    const {out, ignored} = rd({zones: [{place: '@Bas-Droite'}, {place: '@repere'}, {place: '@ailleurs'}], notes: [{kind: 'word', text: 'a', near: '@haut gauche'}, {kind: 'arrow', from: '@bas-gauche', to: '@Centre'}, {kind: 'word', text: 'b', near: '@milieu'}]});
+    expect(out!.zones.map(z => z.place)).toEqual(['@bas-droite']); expect(out!.notes).toHaveLength(2); expect(out!.notes[0]).toMatchObject({near: '@haut-gauche'});
+    expect(lookupsOf(out!)).toEqual([]); expect(ignored.join(' | ')).toContain('n\'est pas une zone'); expect(ignored.join(' | ')).toContain('« @milieu » inconnu');
+    const L = addsLines(out!, D({kind: 'map'})); expect(L.join('\n')).toContain('Zone en bas à droite'); expect(L.join('\n')).toContain('Mot « a » en haut à gauche'); expect(L.join('\n')).toContain('Flèche : bas à gauche → centre'); expect(L.join('\n')).not.toContain('OpenStreetMap');
+  });
+  test('prompt : les emplacements sont décrits avec les ajouts', () => {
+    const p = buildDescribePrompt(D({kind: 'map'}), 'x', {adds: true}); expect(p).toContain('@haut-gauche'); expect(p).toContain('@bas-droite'); expect(p).toContain('EMPLACEMENTS DU CADRE');
+    expect(buildDescribePrompt(D({kind: 'map'}), 'x', {trip: true})).not.toContain('EMPLACEMENTS DU CADRE');
+  });
+});
+
 describe('dans une proposition', () => {
   const answer = JSON.stringify({proposals: [{title: 'Balade', explanation: 'x', additions: {route}}, {title: 'Rien', changes: {}}]});
   test('additions seules : la proposition est adoptable, sans changement de style, avec lignes et sans coordonnées', () => {

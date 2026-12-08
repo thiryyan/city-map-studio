@@ -4,7 +4,7 @@
  * un seul bloc JSON, jusqu'à trois propositions, chacune avec `title`, `explanation` et `changes` (chemins pointés → valeurs). */
 import {COLOR_LABELS, THEMES} from '../content/config.js';
 import {NOTES_MAX, NOTE_COLORS, NOTE_TEXT_MAX, ZONES_MAX, ZONE_COLORS, ZONE_TREATMENTS} from '../content/enums.js';
-import {ADD_STEPS_MAX, MARKER} from './describe-adds.js';
+import {ADD_STEPS_MAX, MARKER, POSITIONS} from './describe-adds.js';
 import type {PosterDoc} from '../core/doc/schema.js';
 import {getPath} from '../core/path.js';
 import {AMBIANCE_PATH, EFFECT_NAMES, LAYER_NAMES, ORNAMENT_NAMES, RULES, TEXT_MAX, appliesTo, leafOf, offered, valueList, type Chosen, type Leaf, type Rule} from './describe-rules.js';
@@ -142,7 +142,7 @@ function dialogue(kind: PosterDoc['kind'], o: DescribeOptions): string[] {
   if (o.text) q.push('style des textes (couleur, ombre, plaques, titre)');
   if (o.rings && kind !== 'illustration') q.push('ondes de distance et loupe autour du repère (oui ou non, espacement, couleur)');
   if (o.extras && kind !== 'illustration') q.push('aspect de mes ajouts (zones, annotations) et de l\'itinéraire');
-  if (o.adds && kind !== 'illustration') q.push('lieux à mettre en valeur : quartiers à teinter, mots et flèches (noms de lieux précis, avec la ville)');
+  if (o.adds && kind !== 'illustration') q.push('lieux à mettre en valeur : quartiers à teinter, mots et flèches (emplacements du cadre, ou noms de lieux précis avec la ville)');
   if (o.trip && kind !== 'illustration') q.push('itinéraire par étapes (noms de lieux précis, avec la ville, dans l\'ordre)');
   if (o.fine && kind !== 'illustration') q.push('tracé fin de la carte (rues, eau, rives, noms, ombres)');
   q.push('textes à changer (sous-titre, dédicace) et ce qu\'il faut garder tel quel');
@@ -159,9 +159,10 @@ function additions(doc: PosterDoc, o: DescribeOptions): string[] {
   const both = o.adds && o.trip;
   return [`${o.adds ? (both ? 'AJOUTS ET ITINÉRAIRE' : 'AJOUTS') : 'ITINÉRAIRE'} PAR NOMS DE LIEUX (facultatif ; clé « additions » d'une proposition, à côté de « changes ») : tu peux faire poser de vrais éléments sur la carte.`,
     ...(o.trip ? [`- "route":{"name":"Balade","steps":["Place de la Concorde, Paris","Jardin des Tuileries, Paris","Musée du Louvre, Paris"]} : de 2 à ${ADD_STEPS_MAX} étapes dans l'ordre, reliées en lignes droites ; remplace l'itinéraire actuel.`] : []),
-    ...(o.adds ? [`- "zones":[{"place":"Le Marais, Paris","name":"Le Marais","treatment":"${ZONE_TREATMENTS.join('|')}","color":"${ZONE_COLORS.join('|')}"}] : quartier, commune ou parc (lieu à contour) ; ${ZONES_MAX} au plus en tout (il y en a ${z}) ; « name », « treatment », « color » facultatifs.`,
-      `- "notes":[{"kind":"word","text":"Notre café","near":"Café de Flore, Paris","color":"${NOTE_COLORS.join('|')}"},{"kind":"arrow","from":"Gare de Lyon, Paris","to":"${MARKER}"}] : « ${MARKER} » désigne le repère de l'affiche (sans recherche) : pour un mot, « near » absent vaut le repère ; une flèche donne « from » et « to » (un nom de lieu ou « ${MARKER} »), jamais ni l'un ni l'autre ; ${NOTES_MAX} au plus en tout (il y en a ${n}) ; texte de ${NOTE_TEXT_MAX} caractères au plus ; « color » facultatif.`] : []),
-    '- Jamais de coordonnées ni de numéros : uniquement des noms de lieux réels et précis, suivis de la ville. L\'application cherche chaque nom sur OpenStreetMap avant d\'ajouter ; un lieu introuvable est laissé de côté. Mets seulement ce qui répond à la demande.'];
+    ...(o.adds ? [`- "zones":[{"place":"Le Marais, Paris","name":"Le Marais","treatment":"${ZONE_TREATMENTS.join('|')}","color":"${ZONE_COLORS.join('|')}"},{"place":"@bas-droite","name":"Notre coin"}] : « place » : un quartier, une commune ou un parc (lieu à contour) OU un emplacement du cadre de la carte (ellipse d'un tiers du cadre) ; ${ZONES_MAX} au plus en tout (il y en a ${z}) ; « name », « treatment », « color » facultatifs.`,
+      `- "notes":[{"kind":"word","text":"Notre café","near":"@haut-gauche","color":"${NOTE_COLORS.join('|')}"},{"kind":"arrow","from":"Gare de Lyon, Paris","to":"${MARKER}"},{"kind":"arrow","from":"@bas-gauche","to":"@centre"}] : « near », « from », « to » : un nom de lieu OU un emplacement ; ${MARKER} désigne le repère de l'affiche ; pour un mot, « near » absent vaut le repère ; une flèche donne « from » et « to », jamais ni l'un ni l'autre ; ${NOTES_MAX} au plus en tout (il y en a ${n}) ; texte de ${NOTE_TEXT_MAX} caractères au plus ; « color » facultatif.`,
+      `- EMPLACEMENTS DU CADRE (sans recherche, valables partout : tu ne connais pas le lieu de l'affiche) : ${Object.keys(POSITIONS).join(' ')} (grille de 3 × 3 ; @haut = en haut au milieu). Préfère-les à un nom de lieu si tu ne connais pas la ville.`] : []),
+    '- Jamais de coordonnées ni de numéros : un nom de lieu réel et précis suivi de la ville, ou un emplacement. L\'application cherche chaque nom sur OpenStreetMap avant d\'ajouter ; un lieu introuvable est laissé de côté. Mets seulement ce qui répond à la demande.'];
 }
 
 /** Prompt complet pour la demande `request` (vide : le prompt est vide) */

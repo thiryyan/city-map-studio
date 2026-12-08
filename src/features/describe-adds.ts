@@ -17,6 +17,16 @@ const CONTROL = /[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/;
 const short = (x: unknown, n = 40) => String(typeof x === 'string' ? x : JSON.stringify(x) ?? '').slice(0, n);
 /** Désigne le repère de l'affiche (aucune recherche) : « near » d'un mot, « from » ou « to » d'une flèche ; absent, un de ces champs vaut le repère */
 export const MARKER = '@repere';
+/** Emplacements dans le cadre de la carte (part de la largeur, part de la hauteur du centre de la case, d'une grille de 3 × 3) : « @haut-gauche »… ;
+ *  indépendants du lieu, sans recherche ; convertis en latitudes et longitudes à l'adoption, d'après le cadrage du moment (describe-resolve.ts) */
+export const POSITIONS: Record<string, readonly [number, number]> = {'@centre': [0.5, 0.5], '@haut': [0.5, 0.17], '@bas': [0.5, 0.83], '@gauche': [0.17, 0.5], '@droite': [0.83, 0.5],
+  '@haut-gauche': [0.2, 0.17], '@haut-droite': [0.8, 0.17], '@bas-gauche': [0.2, 0.83], '@bas-droite': [0.8, 0.83]};
+export const POS_LABEL: Record<string, string> = {'@centre': 'au centre', '@haut': 'en haut', '@bas': 'en bas', '@gauche': 'à gauche', '@droite': 'à droite',
+  '@haut-gauche': 'en haut à gauche', '@haut-droite': 'en haut à droite', '@bas-gauche': 'en bas à gauche', '@bas-droite': 'en bas à droite'};
+/** Mot-clé de lieu spécial (« @repere » ou emplacement) : pas de recherche réseau */
+export const isSpecial = (s: string): boolean => s.startsWith('@');
+/** Mot-clé écrit sans accent ni majuscule, tirets pour les espaces ; null s'il n'est ni le repère ni un emplacement connu */
+const slotOf = (x: string): string | null => { const k = x.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s_]+/g, '-'); return k === MARKER || k in POSITIONS ? k : null; };
 export const TREATMENT_WORDS: Record<ZoneTreatment, string> = {fill: 'aplat', hatch: 'hachures', outline: 'contour'};
 
 /** Nom de lieu proposé : texte d'une ligne, 3 à ADD_PLACE_MAX caractères, sans caractère de contrôle ; sinon la raison du refus */
@@ -29,8 +39,13 @@ function place(x: unknown, what: string): {ok: true; v: string} | {ok: false; wh
   if (/^[-+]?\d+([.,]\d+)?\s*[,;]\s*[-+]?\d+([.,]\d+)?$/.test(t)) return {ok: false, why: `${what} : des coordonnées ne sont pas permises (un nom de lieu est attendu), ignoré`};
   return {ok: true, v: t};
 }
+const zoneSlot = (x: string): string | null => { const k = slotOf(x); return k && k in POSITIONS ? k : null; };
 /** Lieu d'une annotation : nom de lieu, « @repere » ou absent (le repère de l'affiche) */
-function spot(x: unknown, what: string) { return x === undefined || x === null || (typeof x === 'string' && x.trim().toLowerCase() === MARKER) ? {ok: true as const, v: MARKER} : place(x, what); }
+function spot(x: unknown, what: string): ReturnType<typeof place> {
+  if (x === undefined || x === null) return {ok: true, v: MARKER};
+  if (typeof x === 'string' && x.trim().startsWith('@')) { const k = slotOf(x); return k ? {ok: true, v: k} : {ok: false, why: `${what} : emplacement « ${short(x)} » inconnu, ignoré`}; }
+  return place(x, what);
+}
 /** Valeur d'une liste (traitement, couleur) : absente → undefined ; inconnue → undefined et une phrase */
 function pick<T extends string>(x: unknown, list: readonly T[], what: string, ignored: string[]): T | undefined {
   if (x === undefined) return undefined;
@@ -46,7 +61,7 @@ export function readAdditions(raw: unknown, doc: PosterDoc, ignored: string[]): 
   for (const k of Object.keys(raw)) if (!['route', 'zones', 'notes'].includes(k)) ignored.push(`additions.${short(k, 30)} : ajout inconnu, ignoré`);
   const lookups = new Set<string>();
   /** Réserve la requête d'un nom ; faux si le plafond de requêtes est atteint */
-  const take = (name: string) => { if (name === MARKER) return true; const k = name.toLowerCase(); if (lookups.has(k)) return true; if (lookups.size >= ADD_LOOKUPS_MAX) return false; lookups.add(k); return true; };
+  const take = (name: string) => { if (isSpecial(name)) return true; const k = name.toLowerCase(); if (lookups.has(k)) return true; if (lookups.size >= ADD_LOOKUPS_MAX) return false; lookups.add(k); return true; };
   const out: Additions = {route: null, zones: [], notes: []};
 
   const r = raw.route;
@@ -79,7 +94,8 @@ export function readAdditions(raw: unknown, doc: PosterDoc, ignored: string[]): 
         const w = `zone ${i + 1}`;
         if (out.zones.length >= free) { ignored.push(free ? `${w} : ${ZONES_MAX} zones au plus sur l'affiche, ignorée` : `${w} : l'affiche a déjà ${ZONES_MAX} zones, ignorée`); continue; }
         if (!isObj(it)) { ignored.push(`${w} : un objet était attendu, ignorée`); continue; }
-        const p = place(it.place, `${w}, « place »`); if (!p.ok) { ignored.push(p.why); continue; }
+        const p = typeof it.place === 'string' && it.place.trim().startsWith('@') ? (zoneSlot(it.place) ? {ok: true as const, v: zoneSlot(it.place)!} : {ok: false as const, why: `${w}, « place » : emplacement « ${short(it.place)} » inconnu (le repère n'est pas une zone), ignorée`}) : place(it.place, `${w}, « place »`);
+        if (!p.ok) { ignored.push(p.why); continue; }
         if (!take(p.v)) { ignored.push(`${w} : trop de lieux à chercher (${ADD_LOOKUPS_MAX} au plus), ignorée`); continue; }
         const name = typeof it.name === 'string' && !CONTROL.test(it.name) ? it.name.replace(/\s+/g, ' ').trim().slice(0, ADD_NAME_MAX) : '';
         out.zones.push({place: p.v, name, treatment: pick(it.treatment, ZONE_TREATMENTS, `${w}, traitement`, ignored), color: pick(it.color, ZONE_COLORS, `${w}, couleur`, ignored)});
@@ -121,16 +137,17 @@ export function readAdditions(raw: unknown, doc: PosterDoc, ignored: string[]): 
 /** Noms de lieux distincts à chercher, dans l'ordre d'utilisation (itinéraire, zones, annotations) */
 export function lookupsOf(a: Additions): string[] {
   const seen = new Set<string>(), out: string[] = [];
-  const add = (s: string) => { if (s === MARKER) return; const k = s.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(s); } };
+  const add = (s: string) => { if (isSpecial(s)) return; const k = s.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(s); } };
   a.route?.steps.forEach(add); a.zones.forEach(z => add(z.place)); a.notes.forEach(n => n.kind === 'word' ? add(n.near) : (add(n.from), add(n.to)));
   return out;
 }
 /** « Ce qui va changer » : une ligne par ajout, avec ce qui sera cherché à l'adoption */
+const spotName = (s: string): string => s === MARKER ? 'le repère' : isSpecial(s) ? POS_LABEL[s]!.replace(/^(en |au |à )/, '') : s;
 export function addsLines(a: Additions, doc: PosterDoc): string[] {
   const L: string[] = [];
   if (a.route) L.push(`Itinéraire${a.route.name ? ` « ${a.route.name} »` : ''} : ${a.route.steps.join(' → ')} (${a.route.steps.length} étapes, reliées en ligne droite${doc.places.route ? " ; remplace l'itinéraire actuel" : ''})`);
-  for (const z of a.zones) L.push(`Zone « ${z.name || z.place} » : ${z.place}${z.treatment ? `, ${TREATMENT_WORDS[z.treatment]}` : ''}${z.color ? `, ${ZONE_COLOR_LABELS[z.color]!.toLowerCase()}` : ''}`);
-  for (const n of a.notes) L.push(n.kind === 'word' ? `Mot « ${n.text} » près ${n.near === MARKER ? 'du repère' : 'de ' + n.near}${n.color ? `, ${NOTE_COLOR_LABELS[n.color]!.toLowerCase()}` : ''}` : `Flèche : ${n.from === MARKER ? 'le repère' : n.from} → ${n.to === MARKER ? 'le repère' : n.to}${n.color ? `, ${NOTE_COLOR_LABELS[n.color]!.toLowerCase()}` : ''}`);
-  if (L.length) L.push(`${lookupsOf(a).length} lieu${lookupsOf(a).length > 1 ? 'x' : ''} à chercher sur OpenStreetMap au moment d'adopter`);
+  for (const z of a.zones) L.push(`Zone${isSpecial(z.place) ? (z.name ? ` « ${z.name} »` : '') + ' ' + POS_LABEL[z.place] : ` « ${z.name || z.place} » : ${z.place}`}${z.treatment ? `, ${TREATMENT_WORDS[z.treatment]}` : ''}${z.color ? `, ${ZONE_COLOR_LABELS[z.color]!.toLowerCase()}` : ''}`);
+  for (const n of a.notes) L.push(n.kind === 'word' ? `Mot « ${n.text} » ${n.near === MARKER ? 'près du repère' : isSpecial(n.near) ? POS_LABEL[n.near] : 'près de ' + n.near}${n.color ? `, ${NOTE_COLOR_LABELS[n.color]!.toLowerCase()}` : ''}` : `Flèche : ${spotName(n.from)} → ${spotName(n.to)}${n.color ? `, ${NOTE_COLOR_LABELS[n.color]!.toLowerCase()}` : ''}`);
+  const n = lookupsOf(a).length; if (L.length && n) L.push(`${n} lieu${n > 1 ? 'x' : ''} à chercher sur OpenStreetMap au moment d'adopter`);
   return L;
 }
