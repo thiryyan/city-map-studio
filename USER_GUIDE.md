@@ -804,7 +804,8 @@ choix), et jusqu'à douze **mots** et **flèches** (40 caractères au plus par m
 posé. La proposition liste ces ajouts et les lieux à chercher, mais **rien n'est cherché ni posé avant « Adopter »**. À
 l'adoption, après votre accord aux services réseau (comme la recherche d'adresse), l'application cherche chaque lieu sur
 OpenStreetMap (Nominatim), un à la fois, avec une préférence pour les environs du lieu de l'affiche. Elle pose alors tout en
-**une seule étape**, que « Annuler » défait d'un coup, et recadre la carte sur ce qui vient d'être ajouté. Un lieu introuvable
+**une seule étape**, que « Annuler » défait d'un coup, et recadre la carte sur ce qui vient d'être ajouté. Le **repère** de l'affiche se désigne par `@repere` (sans recherche) : un mot sans lieu se place près du repère, et une flèche
+doit avoir au moins un bout nommé (l'autre vaut alors le repère). Un lieu introuvable
 laisse de côté l'ajout qui en dépend (une étape manquante est sautée ; moins de deux étapes, pas d'itinéraire) et vous en est
 informé ; si aucun lieu n'est trouvé ou si le réseau est indisponible, l'affiche n'a pas changé et vous pouvez réessayer. Un
 nom ambigu (« Café de Flore » sans la ville) peut tomber sur un autre lieu : la ville dans le nom aide, et les zones, mots et flèches se

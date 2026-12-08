@@ -31,6 +31,10 @@ describe('résolution des lieux', () => {
     expect(r.items.route).toBeUndefined(); expect(r.items.zones).toBeUndefined(); expect(r.items.notes).toHaveLength(1); expect(r.count).toBe(1);
     expect(r.missed.join(' | ')).toContain('« Nulle part » introuvable'); expect(r.missed.join(' | ')).toContain('moins de deux étapes'); expect(r.missed.join(' | ')).toContain('aucun contour');
   });
+  test('le repère n\'est pas cherché : ses coordonnées sont celles de l\'affiche', async () => {
+    const doc = D({kind: 'map'}), r = await resolveAdditions(adds({notes: [{kind: 'word', text: 'amour'}, {kind: 'arrow', from: 'Place A', to: '@repere'}]}), doc);
+    expect(calls).toEqual(['s:Place A']); expect(r.items.notes![0]!.a).toEqual({lat: doc.places.marker.lat, lon: doc.places.marker.lon}); expect(r.count).toBe(2);
+  });
   test('interruption demandée : rien n\'est cherché de plus', async () => {
     await expect(resolveAdditions(adds({route: {steps: ['Place A', 'Place B']}}), D({kind: 'map'}), undefined, () => true)).rejects.toMatchObject({code: 'ABORTED'});
     expect(calls).toEqual([]);

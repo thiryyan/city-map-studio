@@ -15,6 +15,8 @@ export interface Additions { route: {name: string; steps: string[]} | null; zone
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 const CONTROL = /[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/;
 const short = (x: unknown, n = 40) => String(typeof x === 'string' ? x : JSON.stringify(x) ?? '').slice(0, n);
+/** Désigne le repère de l'affiche (aucune recherche) : « near » d'un mot, « from » ou « to » d'une flèche ; absent, un de ces champs vaut le repère */
+export const MARKER = '@repere';
 export const TREATMENT_WORDS: Record<ZoneTreatment, string> = {fill: 'aplat', hatch: 'hachures', outline: 'contour'};
 
 /** Nom de lieu proposé : texte d'une ligne, 3 à ADD_PLACE_MAX caractères, sans caractère de contrôle ; sinon la raison du refus */
@@ -27,6 +29,8 @@ function place(x: unknown, what: string): {ok: true; v: string} | {ok: false; wh
   if (/^[-+]?\d+([.,]\d+)?\s*[,;]\s*[-+]?\d+([.,]\d+)?$/.test(t)) return {ok: false, why: `${what} : des coordonnées ne sont pas permises (un nom de lieu est attendu), ignoré`};
   return {ok: true, v: t};
 }
+/** Lieu d'une annotation : nom de lieu, « @repere » ou absent (le repère de l'affiche) */
+function spot(x: unknown, what: string) { return x === undefined || x === null || (typeof x === 'string' && x.trim().toLowerCase() === MARKER) ? {ok: true as const, v: MARKER} : place(x, what); }
 /** Valeur d'une liste (traitement, couleur) : absente → undefined ; inconnue → undefined et une phrase */
 function pick<T extends string>(x: unknown, list: readonly T[], what: string, ignored: string[]): T | undefined {
   if (x === undefined) return undefined;
@@ -42,7 +46,7 @@ export function readAdditions(raw: unknown, doc: PosterDoc, ignored: string[]): 
   for (const k of Object.keys(raw)) if (!['route', 'zones', 'notes'].includes(k)) ignored.push(`additions.${short(k, 30)} : ajout inconnu, ignoré`);
   const lookups = new Set<string>();
   /** Réserve la requête d'un nom ; faux si le plafond de requêtes est atteint */
-  const take = (name: string) => { const k = name.toLowerCase(); if (lookups.has(k)) return true; if (lookups.size >= ADD_LOOKUPS_MAX) return false; lookups.add(k); return true; };
+  const take = (name: string) => { if (name === MARKER) return true; const k = name.toLowerCase(); if (lookups.has(k)) return true; if (lookups.size >= ADD_LOOKUPS_MAX) return false; lookups.add(k); return true; };
   const out: Additions = {route: null, zones: [], notes: []};
 
   const r = raw.route;
@@ -97,11 +101,12 @@ export function readAdditions(raw: unknown, doc: PosterDoc, ignored: string[]): 
           const t = typeof it.text === 'string' ? it.text.replace(/\s+/g, ' ').trim() : '';
           if (!t || CONTROL.test(t)) { ignored.push(`${w} : texte du mot absent ou illisible, ignorée`); continue; }
           if (t.length > NOTE_TEXT_MAX) { ignored.push(`${w} : texte de ${t.length} caractères, ${NOTE_TEXT_MAX} au plus, ignorée`); continue; }
-          const p = place(it.near, `${w}, « near »`); if (!p.ok) { ignored.push(p.why); continue; }
+          const p = spot(it.near, `${w}, « near »`); if (!p.ok) { ignored.push(p.why); continue; }
           if (!take(p.v)) { ignored.push(`${w} : trop de lieux à chercher (${ADD_LOOKUPS_MAX} au plus), ignorée`); continue; }
           out.notes.push({kind: 'word', text: t, near: p.v, color});
         } else if (it.kind === 'arrow') {
-          const a = place(it.from, `${w}, « from »`), b = place(it.to, `${w}, « to »`);
+          if (it.from === undefined && it.to === undefined) { ignored.push(`${w} : « from » et « to » absents (un nom de lieu, ou « ${MARKER} » pour le repère), ignorée`); continue; }
+          const a = spot(it.from, `${w}, « from »`), b = spot(it.to, `${w}, « to »`);
           if (!a.ok || !b.ok) { ignored.push(!a.ok ? a.why : (b as {why: string}).why); continue; }
           if (a.v.toLowerCase() === b.v.toLowerCase()) { ignored.push(`${w} : départ et arrivée identiques, ignorée`); continue; }
           if (!take(a.v) || !take(b.v)) { ignored.push(`${w} : trop de lieux à chercher (${ADD_LOOKUPS_MAX} au plus), ignorée`); continue; }
@@ -116,7 +121,7 @@ export function readAdditions(raw: unknown, doc: PosterDoc, ignored: string[]): 
 /** Noms de lieux distincts à chercher, dans l'ordre d'utilisation (itinéraire, zones, annotations) */
 export function lookupsOf(a: Additions): string[] {
   const seen = new Set<string>(), out: string[] = [];
-  const add = (s: string) => { const k = s.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(s); } };
+  const add = (s: string) => { if (s === MARKER) return; const k = s.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(s); } };
   a.route?.steps.forEach(add); a.zones.forEach(z => add(z.place)); a.notes.forEach(n => n.kind === 'word' ? add(n.near) : (add(n.from), add(n.to)));
   return out;
 }
@@ -125,7 +130,7 @@ export function addsLines(a: Additions, doc: PosterDoc): string[] {
   const L: string[] = [];
   if (a.route) L.push(`Itinéraire${a.route.name ? ` « ${a.route.name} »` : ''} : ${a.route.steps.join(' → ')} (${a.route.steps.length} étapes, reliées en ligne droite${doc.places.route ? " ; remplace l'itinéraire actuel" : ''})`);
   for (const z of a.zones) L.push(`Zone « ${z.name || z.place} » : ${z.place}${z.treatment ? `, ${TREATMENT_WORDS[z.treatment]}` : ''}${z.color ? `, ${ZONE_COLOR_LABELS[z.color]!.toLowerCase()}` : ''}`);
-  for (const n of a.notes) L.push(n.kind === 'word' ? `Mot « ${n.text} » près de ${n.near}${n.color ? `, ${NOTE_COLOR_LABELS[n.color]!.toLowerCase()}` : ''}` : `Flèche : ${n.from} → ${n.to}${n.color ? `, ${NOTE_COLOR_LABELS[n.color]!.toLowerCase()}` : ''}`);
+  for (const n of a.notes) L.push(n.kind === 'word' ? `Mot « ${n.text} » près ${n.near === MARKER ? 'du repère' : 'de ' + n.near}${n.color ? `, ${NOTE_COLOR_LABELS[n.color]!.toLowerCase()}` : ''}` : `Flèche : ${n.from === MARKER ? 'le repère' : n.from} → ${n.to === MARKER ? 'le repère' : n.to}${n.color ? `, ${NOTE_COLOR_LABELS[n.color]!.toLowerCase()}` : ''}`);
   if (L.length) L.push(`${lookupsOf(a).length} lieu${lookupsOf(a).length > 1 ? 'x' : ''} à chercher sur OpenStreetMap au moment d'adopter`);
   return L;
 }

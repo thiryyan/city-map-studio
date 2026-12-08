@@ -41,6 +41,15 @@ describe('lecture des additions', () => {
   });
 });
 
+describe('le repère de l\'affiche', () => {
+  test('« @repere » ou un champ absent désigne le repère ; une flèche sans départ ni arrivée est refusée', () => {
+    const {out, ignored} = rd({notes: [{kind: 'word', text: 'amour'}, {kind: 'arrow', from: 'Gare de Lyon, Paris', to: '@repere'}, {kind: 'arrow', to: 'Bastille, Paris'}, {kind: 'arrow'}, {kind: 'arrow', from: '@repere', to: '@repere'}]});
+    expect(out!.notes).toHaveLength(3); expect(out!.notes[0]).toMatchObject({near: '@repere'}); expect(lookupsOf(out!)).toEqual(['Gare de Lyon, Paris', 'Bastille, Paris']);
+    expect(ignored.join(' | ')).toContain('absents'); expect(ignored.join(' | ')).toContain('identiques');
+    expect(addsLines(out!, D({kind: 'map'})).join('\n')).toContain('Mot « amour » près du repère');
+  });
+});
+
 describe('dans une proposition', () => {
   const answer = JSON.stringify({proposals: [{title: 'Balade', explanation: 'x', additions: {route}}, {title: 'Rien', changes: {}}]});
   test('additions seules : la proposition est adoptable, sans changement de style, avec lignes et sans coordonnées', () => {

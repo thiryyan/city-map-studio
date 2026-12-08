@@ -4,7 +4,7 @@
  * un seul bloc JSON, jusqu'à trois propositions, chacune avec `title`, `explanation` et `changes` (chemins pointés → valeurs). */
 import {COLOR_LABELS, THEMES} from '../content/config.js';
 import {NOTES_MAX, NOTE_COLORS, NOTE_TEXT_MAX, ZONES_MAX, ZONE_COLORS, ZONE_TREATMENTS} from '../content/enums.js';
-import {ADD_STEPS_MAX} from './describe-adds.js';
+import {ADD_STEPS_MAX, MARKER} from './describe-adds.js';
 import type {PosterDoc} from '../core/doc/schema.js';
 import {getPath} from '../core/path.js';
 import {AMBIANCE_PATH, EFFECT_NAMES, LAYER_NAMES, ORNAMENT_NAMES, RULES, TEXT_MAX, appliesTo, leafOf, offered, valueList, type Chosen, type Leaf, type Rule} from './describe-rules.js';
@@ -160,7 +160,7 @@ function additions(doc: PosterDoc, o: DescribeOptions): string[] {
   return [`${o.adds ? (both ? 'AJOUTS ET ITINÉRAIRE' : 'AJOUTS') : 'ITINÉRAIRE'} PAR NOMS DE LIEUX (facultatif ; clé « additions » d'une proposition, à côté de « changes ») : tu peux faire poser de vrais éléments sur la carte.`,
     ...(o.trip ? [`- "route":{"name":"Balade","steps":["Place de la Concorde, Paris","Jardin des Tuileries, Paris","Musée du Louvre, Paris"]} : de 2 à ${ADD_STEPS_MAX} étapes dans l'ordre, reliées en lignes droites ; remplace l'itinéraire actuel.`] : []),
     ...(o.adds ? [`- "zones":[{"place":"Le Marais, Paris","name":"Le Marais","treatment":"${ZONE_TREATMENTS.join('|')}","color":"${ZONE_COLORS.join('|')}"}] : quartier, commune ou parc (lieu à contour) ; ${ZONES_MAX} au plus en tout (il y en a ${z}) ; « name », « treatment », « color » facultatifs.`,
-      `- "notes":[{"kind":"word","text":"Notre café","near":"Café de Flore, Paris","color":"${NOTE_COLORS.join('|')}"},{"kind":"arrow","from":"Gare de Lyon, Paris","to":"Place de la Bastille, Paris"}] : ${NOTES_MAX} au plus en tout (il y en a ${n}) ; texte de ${NOTE_TEXT_MAX} caractères au plus ; « color » facultatif.`] : []),
+      `- "notes":[{"kind":"word","text":"Notre café","near":"Café de Flore, Paris","color":"${NOTE_COLORS.join('|')}"},{"kind":"arrow","from":"Gare de Lyon, Paris","to":"${MARKER}"}] : « ${MARKER} » désigne le repère de l'affiche (sans recherche) : pour un mot, « near » absent vaut le repère ; une flèche donne « from » et « to » (un nom de lieu ou « ${MARKER} »), jamais ni l'un ni l'autre ; ${NOTES_MAX} au plus en tout (il y en a ${n}) ; texte de ${NOTE_TEXT_MAX} caractères au plus ; « color » facultatif.`] : []),
     '- Jamais de coordonnées ni de numéros : uniquement des noms de lieux réels et précis, suivis de la ville. L\'application cherche chaque nom sur OpenStreetMap avant d\'ajouter ; un lieu introuvable est laissé de côté. Mets seulement ce qui répond à la demande.'];
 }
 

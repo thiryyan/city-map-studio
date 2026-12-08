@@ -4,7 +4,7 @@
  * (zones, annotations, itinéraire) et les lieux introuvables ; l'adoption les pose tous en une seule étape d'historique. */
 import type {PosterDoc} from '../core/doc/schema.js';
 import {geocoder} from '../services/geocoder.js';
-import {lookupsOf, type Additions} from './describe-adds.js';
+import {MARKER, lookupsOf, type Additions} from './describe-adds.js';
 import {NOTES_MAX, ZONES_MAX} from '../content/enums.js';
 import type {AddedItems} from './variants.js';
 
@@ -38,7 +38,7 @@ export async function resolveAdditions(adds: Additions, doc: PosterDoc, progress
   }
   const missed: string[] = [], items: AddedItems = {};
   let count = 0;
-  const pt = (n: string) => points.get(key(n)) ?? null;
+  const pt = (n: string) => n === MARKER ? {lat: doc.places.marker.lat, lon: doc.places.marker.lon} : points.get(key(n)) ?? null;
 
   if (adds.route) {
     const found = adds.route.steps.map(s => ({s, p: pt(s)}));
