@@ -768,8 +768,8 @@ rapportez sa réponse.
    l'illustration** (zoom, luminosité, contraste, saturation, vieillissement, grain, papier jauni, aplats), **Style des
    textes** (lettres, ombre, contour, plaques, décors et position du titre, modèle du pied de page), puis, sur une affiche
    avec carte, **Ondes et loupe** (ondes de distance : espacement, couleur, étiquettes, style ; médaillon de loupe),
-   **Mes ajouts et itinéraire** (aspect des zones, des annotations et de l'itinéraire déjà posés), **Créer des ajouts et un
-   itinéraire** (l'IA nomme des lieux : itinéraire par étapes, quartiers à teinter, mots et flèches ; voir plus bas) et **Tracé et effets
+   **Mes ajouts et itinéraire** (aspect des zones, des annotations et de l'itinéraire déjà posés), **Créer des ajouts** (zones, mots et flèches) et **Créer un
+   itinéraire** (l'IA nomme des lieux ; voir plus bas) et **Tracé et effets
    fins** (épaisseur des rues et de l'eau, rives, noms sur la carte, débord du cadre, ombres, trame, halo). Le prompt est volontairement très explicite (contexte de l'affiche, rôle de chaque réglage avec ses bornes et noms français, règles de cohérence et de lisibilité, exemple de réponse à deux propositions) ; une case cochée l'allonge (28 Ko au plus, toutes cochées) ; ce que vous ne cochez pas reste intact.
    **Déroulement avec l'IA** (comme pour le prompt de l'illustration), trois choix : **Guidé** (au départ) : l'IA propose trois
    directions d'allure, vous en choisissez une, elle pose ses questions en une fois (adaptées à votre affiche et aux cases
@@ -797,9 +797,9 @@ s'il n'y en a pas sur l'affiche. Elle ne change jamais le type
 d'affiche, les lieux, le titre, les noms, la date, le code QR ni le format. Sur une illustration seule, seuls le papier,
 les plis, les polices, la dorure et les textes s'appliquent.
 
-**Créer des ajouts et un itinéraire** (case facultative, affiches avec carte) : l'IA ne donne **que des noms de lieux**, jamais de
-coordonnées (« Place de la Concorde, Paris »). Elle peut proposer un **itinéraire** de 2 à 10 étapes (reliées en lignes droites ;
-il remplace l'itinéraire actuel), jusqu'à trois **zones** teintées sur des quartiers, communes ou parcs (traitement et couleur au
+**Créer des ajouts** et **Créer un itinéraire** (deux cases facultatives, affiches avec carte) : l'IA ne donne **que des noms de lieux**, jamais de
+coordonnées (« Place de la Concorde, Paris »). Avec la case itinéraire, elle peut proposer un **itinéraire** de 2 à 10 étapes (reliées en lignes droites ;
+il remplace l'itinéraire actuel) ; avec la case ajouts, jusqu'à trois **zones** teintées sur des quartiers, communes ou parcs (traitement et couleur au
 choix), et jusqu'à douze **mots** et **flèches** (40 caractères au plus par mot) ; les plafonds tiennent compte de ce qui est déjà
 posé. La proposition liste ces ajouts et les lieux à chercher, mais **rien n'est cherché ni posé avant « Adopter »**. À
 l'adoption, après votre accord aux services réseau (comme la recherche d'adresse), l'application cherche chaque lieu sur

@@ -142,7 +142,8 @@ function dialogue(kind: PosterDoc['kind'], o: DescribeOptions): string[] {
   if (o.text) q.push('style des textes (couleur, ombre, plaques, titre)');
   if (o.rings && kind !== 'illustration') q.push('ondes de distance et loupe autour du repère (oui ou non, espacement, couleur)');
   if (o.extras && kind !== 'illustration') q.push('aspect de mes ajouts (zones, annotations) et de l\'itinéraire');
-  if (o.adds && kind !== 'illustration') q.push('lieux à mettre en valeur : itinéraire par étapes, quartiers à teinter, mots et flèches (noms de lieux précis, avec la ville)');
+  if (o.adds && kind !== 'illustration') q.push('lieux à mettre en valeur : quartiers à teinter, mots et flèches (noms de lieux précis, avec la ville)');
+  if (o.trip && kind !== 'illustration') q.push('itinéraire par étapes (noms de lieux précis, avec la ville, dans l\'ordre)');
   if (o.fine && kind !== 'illustration') q.push('tracé fin de la carte (rues, eau, rives, noms, ombres)');
   q.push('textes à changer (sous-titre, dédicace) et ce qu\'il faut garder tel quel');
   return ['DÉROULEMENT GUIDÉ (une étape à la fois ; ne réponds en JSON qu\'à l\'étape 4) :', step1,
@@ -153,12 +154,13 @@ function dialogue(kind: PosterDoc['kind'], o: DescribeOptions): string[] {
 }
 
 /** Ajouts par noms de lieux (famille « adds ») : l'IA ne donne jamais de coordonnées ; l'application cherche chaque nom (describe-resolve.ts) à l'adoption */
-function additions(doc: PosterDoc): string[] {
+function additions(doc: PosterDoc, o: DescribeOptions): string[] {
   const z = (doc.places.zones || []).length, n = (doc.places.notes || []).length;
-  return ['AJOUTS PAR NOMS DE LIEUX (facultatif ; clé « additions » d\'une proposition, à côté de « changes ») : tu peux faire poser de vrais éléments sur la carte.',
-    `- "route":{"name":"Balade","steps":["Place de la Concorde, Paris","Jardin des Tuileries, Paris","Musée du Louvre, Paris"]} : de 2 à ${ADD_STEPS_MAX} étapes dans l'ordre, reliées en lignes droites ; remplace l'itinéraire actuel.`,
-    `- "zones":[{"place":"Le Marais, Paris","name":"Le Marais","treatment":"${ZONE_TREATMENTS.join('|')}","color":"${ZONE_COLORS.join('|')}"}] : quartier, commune ou parc (lieu à contour) ; ${ZONES_MAX} au plus en tout (il y en a ${z}) ; « name », « treatment », « color » facultatifs.`,
-    `- "notes":[{"kind":"word","text":"Notre café","near":"Café de Flore, Paris","color":"${NOTE_COLORS.join('|')}"},{"kind":"arrow","from":"Gare de Lyon, Paris","to":"Place de la Bastille, Paris"}] : ${NOTES_MAX} au plus en tout (il y en a ${n}) ; texte de ${NOTE_TEXT_MAX} caractères au plus ; « color » facultatif.`,
+  const both = o.adds && o.trip;
+  return [`${o.adds ? (both ? 'AJOUTS ET ITINÉRAIRE' : 'AJOUTS') : 'ITINÉRAIRE'} PAR NOMS DE LIEUX (facultatif ; clé « additions » d'une proposition, à côté de « changes ») : tu peux faire poser de vrais éléments sur la carte.`,
+    ...(o.trip ? [`- "route":{"name":"Balade","steps":["Place de la Concorde, Paris","Jardin des Tuileries, Paris","Musée du Louvre, Paris"]} : de 2 à ${ADD_STEPS_MAX} étapes dans l'ordre, reliées en lignes droites ; remplace l'itinéraire actuel.`] : []),
+    ...(o.adds ? [`- "zones":[{"place":"Le Marais, Paris","name":"Le Marais","treatment":"${ZONE_TREATMENTS.join('|')}","color":"${ZONE_COLORS.join('|')}"}] : quartier, commune ou parc (lieu à contour) ; ${ZONES_MAX} au plus en tout (il y en a ${z}) ; « name », « treatment », « color » facultatifs.`,
+      `- "notes":[{"kind":"word","text":"Notre café","near":"Café de Flore, Paris","color":"${NOTE_COLORS.join('|')}"},{"kind":"arrow","from":"Gare de Lyon, Paris","to":"Place de la Bastille, Paris"}] : ${NOTES_MAX} au plus en tout (il y en a ${n}) ; texte de ${NOTE_TEXT_MAX} caractères au plus ; « color » facultatif.`] : []),
     '- Jamais de coordonnées ni de numéros : uniquement des noms de lieux réels et précis, suivis de la ville. L\'application cherche chaque nom sur OpenStreetMap avant d\'ajouter ; un lieu introuvable est laissé de côté. Mets seulement ce qui répond à la demande.'];
 }
 
@@ -181,7 +183,7 @@ export function buildDescribePrompt(doc: PosterDoc, request: string, opts: Descr
     'VOCABULAIRE PERMIS (écris la clé, pas le nom entre parenthèses ; rien d\'autre n\'est accepté) :',
     ...vocabulary(doc.kind, opts, doc.output.orientation === 'landscape'),
     '',
-    ...(opts.adds && doc.kind !== 'illustration' ? [...additions(doc), ''] : []),
+    ...((opts.adds || opts.trip) && doc.kind !== 'illustration' ? [...additions(doc, opts), ''] : []),
     'RÈGLES',
     '- Propose de 1 à 3 variantes réellement différentes par leur intention (par exemple une sobre, une audacieuse, une intermédiaire) ; chacune ne change que ce qu\'il faut (quelques réglages, pas tous) et reste cohérente : thème, papier, polices et effets qui vont ensemble.',
     '- Écris les changements sous « changes » : chemin pointé → valeur, exactement comme ci-dessus ; booléens et nombres sans guillemets, nombres dans leurs bornes, couleurs en #rrggbb (six chiffres), listes avec la clé (avant la parenthèse).',

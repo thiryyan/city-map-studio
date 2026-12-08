@@ -64,11 +64,13 @@ describe('dans une proposition', () => {
 describe('prompt', () => {
   test('bloc d\'ajouts seulement pour la case cochée et une affiche avec carte, sans dépasser le plafond', () => {
     const ask = 'une balade à Paris';
-    expect(buildDescribePrompt(D({kind: 'map'}), ask)).not.toContain('AJOUTS PAR NOMS');
-    const p = buildDescribePrompt(D({kind: 'map'}), ask, {adds: true});
-    expect(p).toContain('AJOUTS PAR NOMS DE LIEUX'); expect(p).toContain('Jamais de coordonnées'); expect(p).toContain('"additions"'.replace('"additions"', 'additions'));
-    expect(buildDescribePrompt(D({kind: 'illustration'}), ask, {adds: true})).not.toContain('AJOUTS PAR NOMS');
-    expect(byteLength(buildDescribePrompt(D({kind: 'map-illustration'}), 'é'.repeat(900), {compo: true, retouch: true, text: true, rings: true, extras: true, adds: true, fine: true, mode: 'guided', subject: 'é'.repeat(300)}))).toBeLessThanOrEqual(PROMPT_MAX_BYTES);
+    expect(buildDescribePrompt(D({kind: 'map'}), ask)).not.toContain('PAR NOMS DE LIEUX');
+    const a = buildDescribePrompt(D({kind: 'map'}), ask, {adds: true}), t = buildDescribePrompt(D({kind: 'map'}), ask, {trip: true}), ab = buildDescribePrompt(D({kind: 'map'}), ask, {adds: true, trip: true});
+    expect(a).toContain('"zones"'); expect(a).toContain('"notes"'); expect(a).not.toContain('"route"'); expect(a).toContain('Jamais de coordonnées');
+    expect(t).toContain('"route"'); expect(t).not.toContain('"zones"'); expect(t).not.toContain('"notes"'); expect(t).toContain('ITINÉRAIRE PAR NOMS');
+    expect(ab).toContain('"route"'); expect(ab).toContain('"zones"'); expect(ab).toContain('AJOUTS ET ITINÉRAIRE');
+    expect(buildDescribePrompt(D({kind: 'illustration'}), ask, {adds: true, trip: true})).not.toContain('PAR NOMS DE LIEUX');
+    expect(byteLength(buildDescribePrompt(D({kind: 'map-illustration'}), 'é'.repeat(900), {compo: true, retouch: true, text: true, rings: true, extras: true, adds: true, trip: true, fine: true, mode: 'guided', subject: 'é'.repeat(300)}))).toBeLessThanOrEqual(PROMPT_MAX_BYTES);
   });
 });
 void vi;

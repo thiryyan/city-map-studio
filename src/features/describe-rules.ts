@@ -13,8 +13,8 @@ import {NOTE_COLOR_LABELS, RING_FADE_LABELS, RING_FILL_LABELS, RING_LABEL_POS_LA
  *  `illus` (illustration seule, carte + illustration), `mix` (carte + illustration seule), `illonly` (illustration seule) */
 export type Scope = 'all' | 'mapish' | 'map' | 'illus' | 'mix' | 'illonly';
 /** Familles facultatives (cases à cocher de « Décrire en mots », #182) : la règle n'est proposée à l'IA que si la case est cochée */
-export type Option = 'compo' | 'retouch' | 'text' | 'rings' | 'extras' | 'adds' | 'fine';
-export const OPTIONS: readonly Option[] = ['compo', 'retouch', 'text', 'rings', 'extras', 'adds', 'fine'];
+export type Option = 'compo' | 'retouch' | 'text' | 'rings' | 'extras' | 'adds' | 'trip' | 'fine';
+export const OPTIONS: readonly Option[] = ['compo', 'retouch', 'text', 'rings', 'extras', 'adds', 'trip', 'fine'];
 export interface Rule {
   path: string;
   /** Nom du réglage, au singulier et sans article (« police du titre ») */
@@ -160,7 +160,7 @@ export const offered = (r: Rule, kind: PosterDoc['kind'], chosen: Chosen = {}): 
 /** Chemins modifiables pour un type d'affiche, ambiance comprise (l'ambiance n'agit que sur les affiches qui ont une carte) */
 export const allowedPaths = (kind: PosterDoc['kind']): string[] => [...(kind === 'illustration' ? [] : [AMBIANCE_PATH]), ...RULES.filter(r => appliesTo(r, kind)).map(r => r.path)];
 /** Familles facultatives qui ont au moins un réglage pour ce type d'affiche */
-export const optionsFor = (kind: PosterDoc['kind']): Option[] => OPTIONS.filter(o => o === 'adds' ? kind !== 'illustration' : RULES.some(r => r.opt === o && appliesTo(r, kind)));
+export const optionsFor = (kind: PosterDoc['kind']): Option[] => OPTIONS.filter(o => o === 'adds' || o === 'trip' ? kind !== 'illustration' : RULES.some(r => r.opt === o && appliesTo(r, kind)));
 
 // ---------- Lecture des sous-schémas Valibot ----------
 interface Node { type: string; wrapped?: Node; entries?: Record<string, Node>; options?: readonly (string | number)[]; pipe?: {type: string; requirement?: unknown}[] }

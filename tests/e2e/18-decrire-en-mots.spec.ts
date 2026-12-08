@@ -109,8 +109,8 @@ test('Décrire en mots : composition et retouches cochées, proposition adoptée
   await tab(page, 'look', {folded: true});
   await page.locator('#insp-tb-describe').click();
   await page.locator('#describe-request').fill('une vignette discrète, image plus douce');
-  await expect(page.locator('#describe-opts input')).toHaveCount(7);   // composition, retouches, textes, ondes et loupe, aspect de mes ajouts, création d'ajouts, tracé et effets fins
-  for (const o of ['rings', 'extras', 'adds', 'fine']) await expect(page.locator(`#describe-opt-${o}`)).not.toBeChecked();
+  await expect(page.locator('#describe-opts input')).toHaveCount(8);   // composition, retouches, textes, ondes et loupe, aspect de mes ajouts, création d'ajouts, création d'itinéraire, tracé et effets fins
+  for (const o of ['rings', 'extras', 'adds', 'trip', 'fine']) await expect(page.locator(`#describe-opt-${o}`)).not.toBeChecked();
   await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).not.toContain('style.rings.mode');
   await page.locator('#describe-opt-rings').check();
   await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).toContain('style.rings.mode');
@@ -140,9 +140,12 @@ test('Décrire en mots : itinéraire, zone, mot et flèche créés par noms de l
   await tab(page, 'look', {folded: true});
   await page.locator('#insp-tb-describe').click();
   await page.locator('#describe-request').fill('une balade entre trois lieux');
-  await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).not.toContain('AJOUTS PAR NOMS');
+  await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).not.toContain('PAR NOMS DE LIEUX');
   await page.locator('#describe-opt-adds').check();
   await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).toContain('AJOUTS PAR NOMS DE LIEUX');
+  expect(await page.locator('#describe-prompt-out').inputValue()).not.toContain('"route"');
+  await page.locator('#describe-opt-trip').check();
+  await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).toContain('AJOUTS ET ITINÉRAIRE PAR NOMS DE LIEUX');
   const doc0 = await doc(page);
   await paste(page, JSON.stringify({proposals: [{title: 'Balade', explanation: 'x', additions: {
     route: {name: 'Balade', steps: ['Place A', 'Place B', 'Place C', 'Lieu fantôme']},

@@ -55,7 +55,7 @@ describe('liste blanche', () => {
 
 describe('le prompt', () => {
   const ask = 'plus chaleureuse, style années 50';
-  const ALL = {compo: true, retouch: true, text: true, rings: true, extras: true, adds: true, fine: true, mode: 'guided' as const, subject: 'é'.repeat(300)};
+  const ALL = {compo: true, retouch: true, text: true, rings: true, extras: true, adds: true, trip: true, fine: true, mode: 'guided' as const, subject: 'é'.repeat(300)};
   test('28 Ko au plus, pour chaque type d\'affiche, même avec la demande la plus longue, toutes les familles et un sujet', () => {
     const long = 'é'.repeat(REQUEST_MAX + 200);
     for (const kind of ['map', 'illustration', 'map-illustration'] as const) {
@@ -76,7 +76,7 @@ describe('le prompt', () => {
     expect(buildDescribePrompt(D({kind: 'map-illustration'}), ask, {compo: true})).toContain('illustration.mix.swap');
     expect(buildDescribePrompt(D({kind: 'map-illustration'}), ask, {compo: true})).not.toContain('side-by-side');   // en portrait
     expect(buildDescribePrompt(D({kind: 'map-illustration', output: {orientation: 'landscape'}}), ask, {compo: true})).toContain('side-by-side');
-    expect(optionsFor('map')).toEqual(['text', 'rings', 'extras', 'adds', 'fine']); expect(optionsFor('illustration')).toEqual(['retouch', 'text']); expect(optionsFor('map-illustration')).toEqual([...OPTIONS]);
+    expect(optionsFor('map')).toEqual(['text', 'rings', 'extras', 'adds', 'trip', 'fine']); expect(optionsFor('illustration')).toEqual(['retouch', 'text']); expect(optionsFor('map-illustration')).toEqual([...OPTIONS]);
   });
   test('dialogue : l\'IA propose, questionne et fait valider avant le JSON ; questions adaptées au type d\'affiche et aux familles cochées', () => {
     const plain = buildDescribePrompt(D({kind: 'map-illustration'}), ask);

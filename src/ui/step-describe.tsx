@@ -31,7 +31,8 @@ const request = signal(''), answer = signal(''), draft = signal(''), subject = s
 const chosen = signal<Chosen>({}), mode = signal<DescribeMode>('guided');
 const OPT_LABEL: Record<Option, [string, string]> = {compo: ['Composition', 'forme, taille, position, échange carte et illustration'], retouch: ['Retouches de l’illustration', 'luminosité, contraste, saturation, vieillissement, grain'],
   text: ['Style des textes', 'lettres, ombre, plaques, décors, position du titre'], rings: ['Ondes et loupe', 'ondes de distance, médaillon de loupe autour du repère'],
-  extras: ['Mes ajouts et itinéraire', 'aspect des zones, des annotations et de l’itinéraire déjà posés'], adds: ['Créer des ajouts et un itinéraire', 'zones, mots et flèches posés sur des noms de lieux, itinéraire par étapes'],
+  extras: ['Mes ajouts et itinéraire', 'aspect des zones, des annotations et de l’itinéraire déjà posés'], adds: ['Créer des ajouts', 'zones, mots et flèches posés sur des noms de lieux'],
+  trip: ['Créer un itinéraire', 'étapes données par des noms de lieux, reliées en lignes droites'],
   fine: ['Tracé et effets fins', 'rues, eau, rives, noms sur la carte, ombres, trame, halo']};
 const result = computed(() => { revision.value; return answer.value.trim() ? parseDescribe(answer.value, doc) : null; });
 const prompt = computed(() => { revision.value; return buildDescribePrompt(doc, request.value, {...chosen.value, subject: subject.value, mode: mode.value}); });
