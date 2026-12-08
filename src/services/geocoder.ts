@@ -114,11 +114,10 @@ const geocoder = (function (g: typeof globalThis) {
   }
   const clean = (query: unknown) => String(query ?? '').trim().replace(/\s+/g, ' ').slice(0, 200);
   /** Recherche (la plus récente l'emporte ; la même requête en cours est partagée) */
-  function search(query: unknown, { lang = 'fr', limit = 5, box = '' }: { lang?: string; limit?: number; box?: string } = {}): Promise<Found[]> {
+  function search(query: unknown, { lang = 'fr', limit = 5 } = {}): Promise<Found[]> {
     const q = clean(query);
     if (!q) return Promise.reject(geoError('EMPTY', 'requête vide'));
-    // `box` « ouest,nord,est,sud » : favorise (sans restreindre) les résultats d'une zone (viewbox, sans `bounded`)
-    return run(`${lang}|${limit}|${box}|${q.toLowerCase()}`, { format: 'jsonv2', limit: String(limit), 'accept-language': lang, addressdetails: '1', q, ...(box && { viewbox: box }) }, sanitize);
+    return run(`${lang}|${limit}|${q.toLowerCase()}`, { format: 'jsonv2', limit: String(limit), 'accept-language': lang, addressdetails: '1', q }, sanitize);
   }
   /** Contour d'un lieu étendu (quartier, commune) : polygone simplifié par Nominatim (polygon_threshold), plus grand anneau extérieur, en
    *  [latitude, longitude] ; null si aucun des résultats n'a de surface (#187, lot 21 : zone teintée « choisie ») */

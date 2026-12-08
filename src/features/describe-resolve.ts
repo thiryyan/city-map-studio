@@ -1,6 +1,6 @@
 /* City Map Studio — « Décrire en mots » : recherche des lieux nommés par l'IA, au moment d'adopter (jamais avant).
  * L'IA ne donne que des noms ; ici on les cherche un à un sur Nominatim (src/services/geocoder.ts : une requête à la fois, 1,1 s d'écart, cache),
- * après l'accord réseau, avec le centre de l'affiche comme préférence de proximité. Rien n'est posé ici : on rend les ajouts prêts
+ * après l'accord réseau, avec une préférence pour les résultats proches du centre de l'affiche. Rien n'est posé ici : on rend les ajouts prêts
  * (zones, annotations, itinéraire) et les lieux introuvables ; l'adoption les pose tous en une seule étape d'historique. */
 import type {PosterDoc} from '../core/doc/schema.js';
 import {ui} from '../core/doc/state.js';
@@ -23,7 +23,7 @@ type Pt = {lat: number; lon: number};
 
 /** Cherche tous les lieux de `adds` ; `progress(i, n, nom)` à chaque recherche ; `shouldStop` pour interrompre. Une erreur réseau (TIMEOUT, RATE_LIMITED…) remonte telle quelle */
 export async function resolveAdditions(adds: Additions, doc: PosterDoc, progress?: (i: number, n: number, name: string) => void, shouldStop?: () => boolean): Promise<Resolved> {
-  const {lat, lon} = doc.places.center, box = [lon - 0.4, lat + 0.4, lon + 0.4, lat - 0.4].map(n => n.toFixed(2)).join();   // préférence : environ 0,8° autour du centre
+  const {lat, lon} = doc.places.center;
   const points = new Map<string, Pt | null>(), outlines = new Map<string, {pts: [number, number][]; name: string} | null>();
   const key = (s: string) => s.toLowerCase();
   // Noms qui demandent un contour (zones) ou un point (le reste) : une zone a besoin du contour, un point suffit aux autres
@@ -35,7 +35,8 @@ export async function resolveAdditions(adds: Additions, doc: PosterDoc, progress
     progress?.(++i, names.length, n);
     if (zoneNames.has(key(n))) { const o = await geocoder.outline(n); outlines.set(key(n), o ? {pts: o.pts, name: o.name} : null); }
     if (!zoneNames.has(key(n)) || adds.route?.steps.some(s => key(s) === key(n)) || adds.notes.some(a => a.kind === 'word' ? key(a.near) === key(n) : key(a.from) === key(n) || key(a.to) === key(n))) {
-      const r = await geocoder.search(n, {limit: 1, box}); points.set(key(n), r[0] ? {lat: r[0].lat, lon: r[0].lon} : null);
+      // plusieurs résultats : le premier à moins d'un demi-degré du centre de l'affiche (préférence de proximité), sinon le premier
+      const r = await geocoder.search(n), f = r.find(x => Math.abs(x.lat - lat) < 0.5 && Math.abs(x.lon - lon) < 0.5) ?? r[0]; points.set(key(n), f ? {lat: f.lat, lon: f.lon} : null);
     }
   }
   const missed: string[] = [], items: AddedItems = {};

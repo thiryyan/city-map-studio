@@ -70,7 +70,7 @@ export const applyVariant = (doc: PosterDoc, v: Pick<Variant, 'patch' | 'texts' 
   const next: PosterDoc = {...JSON.parse(JSON.stringify(doc)), style: styleWith(doc.style, v.patch)};
   if (v.texts) Object.assign(next.texts, v.texts);
   if (v.illus) Object.assign(next.illustration, JSON.parse(JSON.stringify(v.illus)));
-  if (v.places?.route && next.places.route) Object.assign(next.places.route, v.places.route);
+  Object.assign(next.places.route ?? {}, v.places?.route);
   return next;
 };
 /** Empreinte de ce qui fait la carte : couleurs, tracé, calques */

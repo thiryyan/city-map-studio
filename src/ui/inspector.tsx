@@ -99,20 +99,22 @@ export function initInspector(): void {
   poster.addEventListener('pointermove', ev => {
     if (down && ev.pointerId === down.id && Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > SLOP) down.moved = true;
   }, true);
-  const end = (ev: PointerEvent, cancelled: boolean) => {
+  const end = async (ev: PointerEvent, cancelled: boolean) => {
     if (ev.pointerType !== 'mouse') touches = Math.max(0, touches - 1);
     if (!down || ev.pointerId !== down.id) return;
     const d = down; down = null;
     if (cancelled || d.moved || d.multi || performance.now() - d.t >= MAX_MS) return;
     if (!ui.framing || ui.placing || ui.clean || ui.intent === 'draw') return;   // inspecter : Modifier seulement, hors pose du repère et hors tracé (#167 : un toucher y ajoute un point)
     const e = entryAt(ev.clientX, ev.clientY);
-    void import('./edit-intent.js').then(m => m.editIntent.pick(e?.kind ?? '', ev.clientX, ev.clientY));   // sélection contextuelle (#182) : l'élément touché reçoit les gestes
+    const el = e as JournalEntry | null, k = el?.kind;
+    // « Mes ajouts » (zones, mots, flèches) : un toucher sur l'un d'eux (hors textes et autres éléments) ouvre sa retouche sur la carte
+    if ((!e || k === 'map' || k === 'marker') && (await import('./personal-edit.js')).pickAt(ev)) return;
+    void import('./edit-intent.js').then(m => m.editIntent.pick(k ?? '', ev.clientX, ev.clientY));   // sélection contextuelle (#182) : l'élément touché reçoit les gestes
     if (isText(e)) {   // texte (#166) : premier toucher = choix (contour, « Écrire · Régler ») ; second toucher sur le texte choisi = écriture
       if (selectedText() === e.kind) openWriter(e.kind, ev.pointerType === 'mouse'); else selectText(e.kind);
       quietUntil = performance.now() + 500; return;
     }
     selectText(null);
-    const el = e as JournalEntry | null;
     if (el && TARGETS[el.section]) { openMenu(el, inspect); quietUntil = performance.now() + 500; }   // menu contextuel (#167) : « Régler », « Déplacer »…
   };
   // Ordinateur : double-clic sur un texte = écriture, barre ancrée sous la boîte du texte

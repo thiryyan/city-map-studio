@@ -183,3 +183,29 @@ test('Décrire en mots : zone, mot et flèche posés par emplacements du cadre, 
   await expect.poll(() => doc(page)).toBe(doc0);
   expect(pageErrors).toEqual([]);
 });
+
+test('Modification : un toucher sur un ajout ouvre sa retouche, glisser le déplace en une étape annulable', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
+  await tab(page, 'look', {folded: true});
+  await page.locator('#insp-tb-describe').click();
+  await page.locator('#describe-request').fill('un mot au centre'); await page.locator('#describe-opt-adds').check();
+  await paste(page, JSON.stringify({proposals: [{title: 'Mot', additions: {notes: [{kind: 'word', text: 'amour', near: '@centre'}]}}]}));
+  await page.locator('#btn-describe-adopt-1').click();
+  await expect.poll(() => page.evaluate(() => (window as any).__cms.doc.places.notes.length)).toBe(1);
+  const a0 = await page.evaluate(() => (window as any).__cms.doc.places.notes[0].a);
+  await page.waitForTimeout(1700);   // l'historique ignore un instant les changements qui suivent une adoption
+  await page.locator('#btn-edit').click();   // Modification
+  const at = async () => page.evaluate(() => { const P = document.getElementById('poster')!.getBoundingClientRect(), s = (window as any).__cms.ui.slotCss; return {x: P.left + s.x + s.w / 2, y: P.top + s.y + s.h / 2}; });
+  const c = await at();
+  await page.mouse.click(c.x, c.y);   // toucher sur le mot : sa retouche s'ouvre
+  await expect(page.locator('#hit-personal')).toBeVisible();
+  await page.waitForTimeout(600);   // la mise en page se stabilise avant le geste
+  const hb = (await page.locator('#hit-personal').boundingBox())!, g = {x: hb.x + hb.width / 2, y: hb.y + hb.height / 2};
+  await page.mouse.move(g.x, g.y); await page.mouse.down(); await page.mouse.move(g.x + 60, g.y + 40, {steps: 6}); await page.mouse.up();
+  await expect.poll(() => page.evaluate(() => (window as any).__cms.doc.places.notes[0].a.lon)).toBeGreaterThan(a0.lon);
+  expect(await page.evaluate(() => (window as any).__cms.doc.places.notes[0].a.lat)).toBeLessThan(a0.lat);
+  await page.waitForTimeout(1200);   // le geste est enregistré comme une étape à part
+  await page.locator('#btn-undo').click();
+  await expect.poll(() => page.evaluate(() => (window as any).__cms.doc.places.notes[0]?.a)).toEqual(a0);   // le mot est revenu, il est toujours là (l'ajout n'est pas annulé)
+  expect(pageErrors).toEqual([]);
+});

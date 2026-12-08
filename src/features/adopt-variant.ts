@@ -17,7 +17,7 @@ import {styleWith, type Variant} from './variants.js';
 export function adoptVariant(v: Variant, what = 'une variante', quiet = false, after?: () => void){
   commitHistory(0);   // un choix fait juste après le démarrage reste annulable
   const before = cmpSnap(), {layout, ...rest} = v.patch, next = styleWith(doc.style, rest);
-  update(d => { Object.assign(d.style, next); if (v.texts) Object.assign(d.texts, v.texts); if (v.illus) Object.assign(d.illustration, JSON.parse(JSON.stringify(v.illus))); if (v.places?.route && d.places.route) Object.assign(d.places.route, v.places.route); });
+  update(d => { Object.assign(d.style, next); if (v.texts) Object.assign(d.texts, v.texts); if (v.illus) Object.assign(d.illustration, JSON.parse(JSON.stringify(v.illus))); Object.assign(d.places.route ?? {}, v.places?.route); });
   after?.();
   if(layout && layout !== doc.style.layout) setLayout(layout, true);
   noteChange(before, what);
