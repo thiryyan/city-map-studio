@@ -1,7 +1,8 @@
 // Ondes de distance (#187, lot 17) : des cercles à la couleur du repère autour du repère, dans la carte seulement ; plus d'ondes, plus
 // de trait ; les distances écrites ajoutent du texte. Oracles relatifs (rendu avec / sans).
 import {describe, expect, test} from 'vitest';
-import type {PosterDoc} from '../../src/core/doc/schema.js';
+import {PosterDocSchema, type PosterDoc} from '../../src/core/doc/schema.js';
+import {parseLenient} from '../../src/core/doc/lenient.js';
 import {withScene} from '../../src/core/scene.js';
 import {geom} from '../../src/render/layout.js';
 import {compose, referenceDocs, sizeOf} from './support.js';
@@ -26,5 +27,29 @@ describe('ondes de distance', () => {
     expect(d1.inside).toBeGreaterThan(200); expect(d1.out).toBe(0); expect(d5.out).toBe(0);
     expect(d5.inside).toBeGreaterThan(d1.inside * 2);
     expect(dl.inside).toBeGreaterThan(d5.inside);
+  });
+  test('options : chaque mode d\'espacement, de place des distances et de style change le rendu, dans la carte seulement', async () => {
+    const off = await px(edit(() => {})), mk = (o: Partial<PosterDoc['style']['rings']>) => edit(d => { Object.assign(d.style.rings, {on: true, labels: false, count: 3}, o); });
+    const r = withScene({doc: mk({}), ui: {}}, () => geom(mk({}), off.w, off.h)).places[0]!.rect;
+    const ink = async (o: Partial<PosterDoc['style']['rings']>) => { const p = (await px(mk(o))).p, d = delta(off.p, p, off.w, off.h, r); expect(d.out).toBe(0); return {p, ...d}; };
+    const auto = await ink({}), fixed = await ink({mode: 'fixed', step: 100}), growing = await ink({mode: 'growing', start: 250, count: 4}), walk = await ink({mode: 'walk', walk: 5}), custom = await ink({mode: 'custom', dists: [300, 800]});
+    const same = (a: Uint8ClampedArray, b: Uint8ClampedArray) => a.length === b.length && a.every((x, i) => x === b[i]);
+    for (const m of [fixed, growing, walk, custom]) { expect(m.inside).toBeGreaterThan(100); expect(same(m.p, auto.p), 'mode').toBe(false); }
+    expect(custom.inside).toBeLessThan(auto.inside);   // deux ondes de moins : moins de trait
+    // style : épaisseur, profil, remplissage, onde mise en valeur
+    const thick = await ink({width: 4}), flat = await ink({fade: 'flat'}), tint = await ink({fill: 'tint'}), alt = await ink({fill: 'alt'}), accent = await ink({accent: 2});
+    expect(thick.inside).toBeGreaterThan(auto.inside); expect(same(flat.p, auto.p), 'flat').toBe(false); expect(tint.inside).toBeGreaterThan(auto.inside * 3); expect(alt.inside).toBeGreaterThan(auto.inside * 2);
+    expect(same(accent.p, auto.p), 'accent').toBe(false);
+    // couleur : thème (eau), teinte personnalisée ; même quantité de trait, autres pixels
+    const water = await ink({color: 'water'}), custom2 = await ink({color: 'custom', ink: '#00aa44'});
+    expect(same(water.p, auto.p), 'water').toBe(false); expect(same(custom2.p, auto.p), 'custom').toBe(false); expect(same(custom2.p, water.p), 'custom/water').toBe(false);
+    // étiquettes : haut, arc, angle libre donnent trois rendus différents
+    const top = await ink({labels: true, lblPos: 'top'}), arc = await ink({labels: true, lblPos: 'arc'}), ang = await ink({labels: true, lblPos: 'angle', lblAngle: 120});
+    expect(top.inside).toBeGreaterThan(auto.inside); expect(same(top.p, arc.p), 'top/arc').toBe(false); expect(same(top.p, ang.p), 'top/ang').toBe(false); expect(same(arc.p, ang.p), 'arc/ang').toBe(false);
+  });
+  test('affiche existante : sans les nouveaux champs, le rendu est celui du mode automatique', async () => {
+    const mk = (strip: boolean) => edit(d => { Object.assign(d.style.rings, {on: true, count: 3}); if (strip) d.style.rings = parseLenient(PosterDocSchema, {style: {rings: {on: true, count: 3, labels: true, dash: false}}}, () => {}).style.rings; });
+    const a = await px(mk(false)), b = await px(mk(true));
+    expect(a.p.every((x, i) => x === b.p[i])).toBe(true);
   });
 });

@@ -3,12 +3,14 @@
  * décision du 30/11/2026), le vocabulaire permis tiré du catalogue (mêmes règles que la lecture : describe-rules.ts) et le contrat de réponse :
  * un seul bloc JSON, jusqu'à trois propositions, chacune avec `title`, `explanation` et `changes` (chemins pointés → valeurs). */
 import {COLOR_LABELS, THEMES} from '../content/config.js';
+import {NOTES_MAX, NOTE_COLORS, NOTE_TEXT_MAX, ZONES_MAX, ZONE_COLORS, ZONE_TREATMENTS} from '../content/enums.js';
+import {ADD_STEPS_MAX, MARKER, POSITIONS} from './describe-adds.js';
 import type {PosterDoc} from '../core/doc/schema.js';
 import {getPath} from '../core/path.js';
 import {AMBIANCE_PATH, EFFECT_NAMES, LAYER_NAMES, ORNAMENT_NAMES, RULES, TEXT_MAX, appliesTo, leafOf, offered, valueList, type Chosen, type Leaf, type Rule} from './describe-rules.js';
 
 /** Taille maximale du prompt (octets UTF-8) et de la demande (caractères) */
-export const PROMPT_MAX_BYTES = 20 * 1024, REQUEST_MAX = 400, SUBJECT_MAX = 120;
+export const PROMPT_MAX_BYTES = 28 * 1024, REQUEST_MAX = 400, SUBJECT_MAX = 120;
 /** Ce que l'utilisateur ajoute à la demande : familles facultatives cochées et sujet (texte libre, seulement s'il l'écrit) */
 export type DescribeMode = 'direct' | 'options' | 'guided';
 export interface DescribeOptions extends Chosen { subject?: string; /** Déroulement : réponse directe, l'IA propose 3 options après avoir proposé des directions, ou l'IA guide par des questions (défaut : direct) */ mode?: DescribeMode }
@@ -39,12 +41,7 @@ function vocabulary(kind: PosterDoc['kind'], chosen: Chosen = {}, landscape = fa
     `style.typography.fontTitle (police du titre seul) : "" (même police que le reste) | une police de la liste ci-dessus`, 'style.folds : true | false   (plis d\'une carte dépliée, comme une vraie carte pliée)');
   if (has('style.markerStyle')) L.push(`style.markerStyle (forme du repère posé sur le lieu) : ${list('style.markerStyle')}`,
     `style.markerSize : ${rangeOf('style.markerSize')} (% de la taille d'origine, 100 = normal) · style.markerOpacity : ${rangeOf('style.markerOpacity')} (1 = opaque) · style.markerFill : true | false (repère plein ou en contour)`);
-  if (has('style.loupe.on')) L.push(`style.loupe.on (booléen : médaillon agrandi des abords du repère, relié au repère par un filet) · style.loupe.zoom : ${rangeOf('style.loupe.zoom')} (agrandissement) · style.loupe.size : ${rangeOf('style.loupe.size')} (diamètre, % du petit côté de la carte) · style.loupe.pos (place du médaillon) : ${list('style.loupe.pos')} · style.halo.shape (forme du halo du souvenir, avec l'effet « halo ») : "circle" | "heart"`);
-  if (has('style.stroke')) L.push(`style.stroke : ${rangeOf('style.stroke')} (épaisseur des rues, 1 = normal) · style.waterScale : ${rangeOf('style.waterScale')} (mise en valeur des cours d'eau, 1 = normal) · style.focusRadius : ${rangeOf('style.focusRadius')} (% autour du repère)`);
-  if (has('style.shadow.dir')) L.push(`style.shadow.dir : ${rangeOf('style.shadow.dir')} (direction des ombres portées, en degrés : 0 vers le nord, 90 vers l'est ; avec l'effet « shadows ») · style.shadow.length : ${rangeOf('style.shadow.length')} (longueur des ombres, × la hauteur des bâtiments)`);
-  if (has('style.halftone.from')) L.push(`style.halftone.from (avec l'effet « halftone » : la carte se dissout en points de trame depuis) : ${list('style.halftone.from')} · style.halftone.size : ${rangeOf('style.halftone.size')} (taille des points) · style.halftone.reach : ${rangeOf('style.halftone.reach')} (étendue, %)`);
   if (has('style.print')) L.push(`style.print (tirage de la carte entière : cyanotype bleu de Prusse aux traits clairs, néon sur fond de nuit, linogravure en deux tons, taille-douce en tailles gravées ; « none » pour aucun) : ${list('style.print')}`);
-  if (has('style.trace.major')) L.push(`style.trace.<major|minor|path> : ${rangeOf('style.trace.major')} (épaisseur des grands axes, des rues de quartier, des chemins, multipliée par style.stroke ; 1 = normal ; hiérarchie marquée : grands axes forts, rues fines) · style.trace.density (voies affichées, de toutes aux seuls grands axes) : ${list('style.trace.density')} · style.trace.cap (bout du trait des rues) : ${list('style.trace.cap')} · style.trace.bridges (booléen : ponts soulignés de deux filets) · style.trace.tunnels (tunnels des rues, du métro et du tramway) : ${list('style.trace.tunnels')} · style.coast.width : ${rangeOf('style.coast.width')} (trait le long des rives, 0 = sans) · style.coast.double (booléen : second filet côté rive) · style.mapLabels.<quarters|water|streets> (booléens : noms des quartiers, de l'eau, des grandes rues écrits sur la carte) · style.mapLabels.size : ${rangeOf('style.mapLabels.size')} (1 = normal) · style.overflow.water (booléen : l'eau continue sur le passe-partout et s'efface) · style.overflow.reach : ${rangeOf('style.overflow.reach')} (% de la largeur du cadre) · style.overflow.marker (booléen : le repère dépasse du cadre)`);
   const bools = (p: string, names: Record<string, string>, what: string) => `${p}.<${Object.entries(names).map(([k, n]) => `${k} (${n})`).join(', ')}> : true | false   (${what})`;
   if (kind === 'illustration') L.push('style.effects.foil : true | false   (dorure des textes)');
   else L.push(bools('style.effects', EFFECT_NAMES, 'effets de tracé : style graphique de la carte, plusieurs possibles, à doser'), bools('style.ornaments', ORNAMENT_NAMES, 'ornements'), bools('style.layers', LAYER_NAMES, 'calques affichés'),
@@ -58,6 +55,27 @@ function vocabulary(kind: PosterDoc['kind'], chosen: Chosen = {}, landscape = fa
 
 /** Précisions de lecture des réglages facultatifs */
 const HINT: Record<string, string> = {
+  // Ondes de distance : cercles concentriques autour du repère, avec leur distance
+  'style.rings.on': 'cercles concentriques autour du repère, chacun avec sa distance',
+  'style.rings.mode': 'auto : pas rond qui tient dans la carte ; fixed : pas style.rings.step ; growing : chaque onde deux fois plus loin, à partir de style.rings.start ; walk : minutes à pied style.rings.walk, à 5 km/h',
+  'style.rings.count': 'de 1 à 6 ondes', 'style.rings.step': 'en mètres, avec le mode fixed', 'style.rings.start': 'en mètres, avec le mode growing', 'style.rings.walk': 'minutes entre deux ondes, avec le mode walk',
+  'style.rings.labels': 'distances écrites sur les ondes', 'style.rings.lblPos': 'top : au nord du repère ; arc : le long du cercle ; angle : à l\'angle style.rings.lblAngle', 'style.rings.lblAngle': 'degrés depuis le haut, sens horaire, avec lblPos « angle »',
+  'style.rings.color': '« custom » lit style.rings.ink', 'style.rings.ink': 'teinte personnalisée, avec color « custom »', 'style.rings.width': '1 = normal', 'style.rings.fade': 'dégradé d\'opacité des traits',
+  'style.rings.fill': 'tint : teinte dégradée ; alt : anneaux alternés', 'style.rings.accent': 'rang de l\'onde en trait plein et plus épais, 0 = aucune', 'style.rings.dash': 'ondes en pointillés',
+  // Loupe
+  'style.loupe.on': 'médaillon agrandi des abords du repère, relié au repère par un filet', 'style.loupe.size': 'diamètre, % du petit côté de la carte', 'style.loupe.pos': 'auto : le coin le plus éloigné du repère',
+  // Mes ajouts : les zones teintées et annotations déjà posées (jamais créées ni déplacées), l'itinéraire déjà sur l'affiche
+  'style.zoneStyle.color': 'réglage commun des zones posées ; ce chemin ne crée ni ne déplace rien', 'style.zoneStyle.alpha': 'opacité du remplissage', 'style.noteStyle.size': '1 = normal',
+  'places.route.show': 'itinéraire déjà sur l\'affiche ; sans effet s\'il n\'y en a pas, tu ne le crées ni ne le modifies', 'places.route.smooth': 'true : tracé lissé ; false : segments droits',
+  'style.routeStyle.width': '1 = normal',
+  // Tracé et effets fins
+  'style.stroke': '1 = normal', 'style.waterScale': 'mise en valeur des cours d\'eau, 1 = normal', 'style.focusRadius': '% autour du repère, avec le dégradé du repère',
+  'style.trace.major': 'grands axes ; multiplié par style.stroke ; hiérarchie marquée : grands axes forts, rues fines', 'style.trace.minor': 'rues de quartier ; multiplié par style.stroke', 'style.trace.path': 'chemins ; multiplié par style.stroke',
+  'style.trace.density': 'des toutes les voies aux seuls grands axes', 'style.trace.cap': 'bout du trait des rues', 'style.trace.bridges': 'ponts soulignés de deux filets', 'style.trace.tunnels': 'tunnels des rues, du métro et du tramway',
+  'style.coast.width': '0 = sans', 'style.coast.double': 'second filet côté rive', 'style.mapLabels.size': '1 = normal', 'style.overflow.water': 'l\'eau continue sur le passe-partout et s\'efface', 'style.overflow.reach': '% de la largeur du cadre', 'style.overflow.marker': 'le repère dépasse du cadre',
+  'style.halo.shape': 'avec l\'effet « halo »', 'style.shadow.dir': 'degrés : 0 vers le nord, 90 vers l\'est ; avec l\'effet « shadows »', 'style.shadow.length': '× la hauteur des bâtiments', 'style.halftone.from': 'avec l\'effet « halftone » : la carte se dissout en points de trame depuis',
+  'style.halftone.size': 'taille des points', 'style.halftone.reach': 'étendue, %',
+
   'illustration.mix.compo': 'comment la carte et l\'image se partagent l\'affiche — médaillon : image pleine page, carte dans une forme ; vignette : carte pleine page encadrée, image dans une petite forme ; stacked : image en haut, carte en bas ; fade : carte pleine page qui se fond dans l\'image',
   'illustration.mix.shape': 'médaillon seulement', 'illustration.mix.vshape': 'forme de l\'image ; vignette seulement',
   'illustration.mix.pos': 'hauteur sur l\'image ; médaillon seulement ; remplacée par px et py si ceux-ci sont donnés',
@@ -122,12 +140,29 @@ function dialogue(kind: PosterDoc['kind'], o: DescribeOptions): string[] {
   if (o.compo && kind === 'map-illustration') q.push('composition (forme, taille, position, échange)');
   if (o.retouch && kind !== 'map') q.push('retouches de l\'image (douce ou contrastée, vieillie, grain)');
   if (o.text) q.push('style des textes (couleur, ombre, plaques, titre)');
+  if (o.rings && kind !== 'illustration') q.push('ondes de distance et loupe autour du repère (oui ou non, espacement, couleur)');
+  if (o.extras && kind !== 'illustration') q.push('aspect de mes ajouts (zones, annotations) et de l\'itinéraire');
+  if (o.adds && kind !== 'illustration') q.push('lieux à mettre en valeur : quartiers à teinter, mots et flèches (emplacements du cadre, ou noms de lieux précis avec la ville)');
+  if (o.trip && kind !== 'illustration') q.push('itinéraire par étapes (noms de lieux précis, avec la ville, dans l\'ordre)');
+  if (o.fine && kind !== 'illustration') q.push('tracé fin de la carte (rues, eau, rives, noms, ombres)');
   q.push('textes à changer (sous-titre, dédicace) et ce qu\'il faut garder tel quel');
   return ['DÉROULEMENT GUIDÉ (une étape à la fois ; ne réponds en JSON qu\'à l\'étape 4) :', step1,
     '2. Pose-moi en une seule fois tes questions numérotées, avec 2 ou 3 réponses possibles chacune (a, b, c) pour que je réponde en quelques mots. Thèmes à couvrir : ' + q.join(' ; ') + '. Saute celles que la demande ou mon choix tranchent déjà.',
     '3. Résume en quelques lignes, en langage simple, ce que tu vas changer, et attends ma validation (« oui », ou ce que je veux corriger).',
     '4. Réponds alors par le seul bloc JSON décrit à la fin de ce message, sans texte autour.',
     '5. Si je demande ensuite un ajustement, renvoie un nouveau bloc JSON complet (toutes les valeurs à changer, pas seulement la différence).'];
+}
+
+/** Ajouts par noms de lieux (famille « adds ») : l'IA ne donne jamais de coordonnées ; l'application cherche chaque nom (describe-resolve.ts) à l'adoption */
+function additions(doc: PosterDoc, o: DescribeOptions): string[] {
+  const z = (doc.places.zones || []).length, n = (doc.places.notes || []).length;
+  const both = o.adds && o.trip;
+  return [`${o.adds ? (both ? 'AJOUTS ET ITINÉRAIRE' : 'AJOUTS') : 'ITINÉRAIRE'} PAR NOMS DE LIEUX (facultatif ; clé « additions » d'une proposition, à côté de « changes ») : tu peux faire poser de vrais éléments sur la carte.`,
+    ...(o.trip ? [`- "route":{"name":"Balade","steps":["Place de la Concorde, Paris","Jardin des Tuileries, Paris","Musée du Louvre, Paris"]} : de 2 à ${ADD_STEPS_MAX} étapes dans l'ordre, reliées en lignes droites ; remplace l'itinéraire actuel.`] : []),
+    ...(o.adds ? [`- "zones":[{"place":"Le Marais, Paris","name":"Le Marais","treatment":"${ZONE_TREATMENTS.join('|')}","color":"${ZONE_COLORS.join('|')}"},{"place":"@bas-droite","name":"Notre coin"}] : « place » : un quartier, une commune ou un parc (lieu à contour) OU un emplacement du cadre de la carte (ellipse d'un tiers du cadre) ; ${ZONES_MAX} au plus en tout (il y en a ${z}) ; « name », « treatment », « color » facultatifs.`,
+      `- "notes":[{"kind":"word","text":"Notre café","near":"@haut-gauche","color":"${NOTE_COLORS.join('|')}"},{"kind":"arrow","from":"Gare de Lyon, Paris","to":"${MARKER}"},{"kind":"arrow","from":"@bas-gauche","to":"@centre"}] : « near », « from », « to » : un nom de lieu OU un emplacement ; ${MARKER} désigne le repère de l'affiche ; pour un mot, « near » absent vaut le repère ; une flèche donne « from » et « to », jamais ni l'un ni l'autre ; ${NOTES_MAX} au plus en tout (il y en a ${n}) ; texte de ${NOTE_TEXT_MAX} caractères au plus ; « color » facultatif.`,
+      `- EMPLACEMENTS DU CADRE (sans recherche, valables partout : tu ne connais pas le lieu de l'affiche) : ${Object.keys(POSITIONS).join(' ')} (grille de 3 × 3 ; @haut = en haut au milieu). Préfère-les à un nom de lieu si tu ne connais pas la ville.`] : []),
+    '- Jamais de coordonnées ni de numéros : un nom de lieu réel et précis suivi de la ville, ou un emplacement. L\'application cherche chaque nom sur OpenStreetMap avant d\'ajouter ; un lieu introuvable est laissé de côté. Mets seulement ce qui répond à la demande.'];
 }
 
 /** Prompt complet pour la demande `request` (vide : le prompt est vide) */
@@ -149,6 +184,7 @@ export function buildDescribePrompt(doc: PosterDoc, request: string, opts: Descr
     'VOCABULAIRE PERMIS (écris la clé, pas le nom entre parenthèses ; rien d\'autre n\'est accepté) :',
     ...vocabulary(doc.kind, opts, doc.output.orientation === 'landscape'),
     '',
+    ...((opts.adds || opts.trip) && doc.kind !== 'illustration' ? [...additions(doc, opts), ''] : []),
     'RÈGLES',
     '- Propose de 1 à 3 variantes réellement différentes par leur intention (par exemple une sobre, une audacieuse, une intermédiaire) ; chacune ne change que ce qu\'il faut (quelques réglages, pas tous) et reste cohérente : thème, papier, polices et effets qui vont ensemble.',
     '- Écris les changements sous « changes » : chemin pointé → valeur, exactement comme ci-dessus ; booléens et nombres sans guillemets, nombres dans leurs bornes, couleurs en #rrggbb (six chiffres), listes avec la clé (avant la parenthèse).',

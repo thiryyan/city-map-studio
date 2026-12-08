@@ -2,6 +2,7 @@
 import {$, toast} from '../core/dom.js';
 import {DUOS, FORMATS, MARKERS, TEXTURES, THEMES} from '../content/config.js';
 import {shadowDirText} from '../render/shadows.js';
+import {ringCount} from '../render/rings.js';
 import {COMPASS_STYLE_LABELS, PRINT_TONE_LABELS, LAYER_ORDER_LABELS, DENSITY_LABELS, LINE_CAP_LABELS, TUNNEL_LABELS} from '../content/enums.js';
 import {DEFAULT_DOC} from '../core/doc/schema.js';
 import {applySnap, hist, recordHistory, trimHistory} from '../core/doc/history.js';
@@ -53,7 +54,7 @@ const changesPanel = (() => {
     {id:'marker', tab:'place', at:'h-marker', name:'Repère', items:s=>[
       s.style.markerStyle!==D.style.markerStyle && `« ${nm(MARKERS,s.style.markerStyle)} »`, s.style.markerFill!==D.style.markerFill && 'contour seul',
       s.style.markerSize!==D.style.markerSize && 'taille '+pct(s.style.markerSize), s.style.markerOpacity!==D.style.markerOpacity && 'opacité '+pct(s.style.markerOpacity*100),
-      !!s.places.markerLabel && 'nom du lieu', s.style.rings?.on && s.style.rings.count+' ondes de distance'],
+      !!s.places.markerLabel && 'nom du lieu', s.style.rings?.on && ringCount(s.style.rings)+' ondes de distance'],
       reset:o=>{ copy(o.style,['markerStyle','markerFill','markerSize','markerOpacity','rings'],D.style); copy(o.places,['markerLabel'],D.places); }},
     {id:'places', tab:'place', at:'h-places', sec:['fold-places'], name:'Plusieurs lieux', on:s=>!needsPlace2(s.style.layout), items:s=>[
       s.places.markers2.length>0 && (s.places.markers2.length+1)+' lieux', s.places.numbered && 'numérotés', s.places.linkMarkers && 'reliés'],

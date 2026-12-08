@@ -7,21 +7,21 @@
 import * as v from 'valibot';
 import {AMBIANCES, COLOR_LABELS, FONT_LIST, LAYOUTS, MARKERS, TEXTURES, THEMES} from '../content/config.js';
 import {PosterDocSchema, type PosterDoc} from '../core/doc/schema.js';
-import {COMPASS_STYLE_LABELS, PRINT_TONE_LABELS, DENSITY_LABELS, HALFTONE_FROM_LABELS, LINE_CAP_LABELS, TUNNEL_LABELS} from '../content/enums.js';
+import {NOTE_COLOR_LABELS, RING_FADE_LABELS, RING_FILL_LABELS, RING_LABEL_POS_LABELS, ZONE_COLOR_LABELS, COMPASS_STYLE_LABELS, PRINT_TONE_LABELS, DENSITY_LABELS, HALFTONE_FROM_LABELS, LINE_CAP_LABELS, TUNNEL_LABELS} from '../content/enums.js';
 
 /** Types d'affiche où un réglage agit : `all` (les trois), `mapish` (carte, carte + illustration), `map` (carte seule : gabarit, marge),
  *  `illus` (illustration seule, carte + illustration), `mix` (carte + illustration seule), `illonly` (illustration seule) */
 export type Scope = 'all' | 'mapish' | 'map' | 'illus' | 'mix' | 'illonly';
 /** Familles facultatives (cases à cocher de « Décrire en mots », #182) : la règle n'est proposée à l'IA que si la case est cochée */
-export type Option = 'compo' | 'retouch' | 'text';
-export const OPTIONS: readonly Option[] = ['compo', 'retouch', 'text'];
+export type Option = 'compo' | 'retouch' | 'text' | 'rings' | 'extras' | 'adds' | 'trip' | 'fine';
+export const OPTIONS: readonly Option[] = ['compo', 'retouch', 'text', 'rings', 'extras', 'adds', 'trip', 'fine'];
 export interface Rule {
   path: string;
   /** Nom du réglage, au singulier et sans article (« police du titre ») */
   label: string;
   scope: Scope;
   /** Groupe d'affichage dans la liste « ce qui va changer » */
-  group: 'theme' | 'colors' | 'layout' | 'paper' | 'fonts' | 'marker' | 'trace' | 'effects' | 'ornaments' | 'layers' | 'text-size' | 'texts' | 'compo' | 'retouch' | 'textstyle';
+  group: 'theme' | 'colors' | 'layout' | 'paper' | 'fonts' | 'marker' | 'extras' | 'route' | 'trace' | 'effects' | 'ornaments' | 'layers' | 'text-size' | 'texts' | 'compo' | 'retouch' | 'textstyle';
   /** Famille facultative : absente, le réglage est toujours proposé */
   opt?: Option;
 }
@@ -59,47 +59,69 @@ export const RULES: readonly Rule[] = [
   rule('style.markerFill', 'repère plein', 'mapish', 'marker'),
   rule('style.markerSize', 'taille du repère', 'mapish', 'marker'),
   rule('style.markerOpacity', 'opacité du repère', 'mapish', 'marker'),
-  rule('style.rings.on', 'ondes de distance', 'mapish', 'marker'),
-  rule('style.rings.count', 'nombre d\'ondes', 'mapish', 'marker'),
-  rule('style.rings.labels', 'distances des ondes', 'mapish', 'marker'),
-  rule('style.rings.dash', 'ondes en pointillés', 'mapish', 'marker'),
-  rule('style.loupe.on', 'loupe sur le repère', 'mapish', 'marker'),
-  rule('style.loupe.zoom', 'agrandissement de la loupe', 'mapish', 'marker'),
-  rule('style.loupe.size', 'taille de la loupe', 'mapish', 'marker'),
-  rule('style.loupe.pos', 'place de la loupe', 'mapish', 'marker'),
-  rule('style.halo.shape', 'forme du halo', 'mapish', 'effects'),
+  rule('style.rings.on', 'ondes de distance', 'mapish', 'marker', 'rings'),
+  rule('style.rings.count', 'nombre d\'ondes', 'mapish', 'marker', 'rings'),
+  rule('style.rings.labels', 'distances des ondes', 'mapish', 'marker', 'rings'),
+  rule('style.rings.dash', 'ondes en pointillés', 'mapish', 'marker', 'rings'),
+  rule('style.rings.mode', 'espacement des ondes', 'mapish', 'marker', 'rings'),
+  rule('style.rings.step', 'pas des ondes (pas fixe)', 'mapish', 'marker', 'rings'),
+  rule('style.rings.start', 'première onde (progressif)', 'mapish', 'marker', 'rings'),
+  rule('style.rings.walk', 'minutes à pied entre les ondes', 'mapish', 'marker', 'rings'),
+  rule('style.rings.color', 'couleur des ondes', 'mapish', 'marker', 'rings'),
+  rule('style.rings.ink', 'teinte personnalisée des ondes', 'mapish', 'marker', 'rings'),
+  rule('style.rings.fade', 'opacité des ondes', 'mapish', 'marker', 'rings'),
+  rule('style.rings.fill', 'remplissage entre les ondes', 'mapish', 'marker', 'rings'),
+  rule('style.rings.lblPos', 'place des distances des ondes', 'mapish', 'marker', 'rings'),
+  rule('style.rings.width', 'épaisseur des ondes', 'mapish', 'marker', 'rings'),
+  rule('style.rings.accent', 'onde mise en valeur', 'mapish', 'marker', 'rings'),
+  rule('style.rings.lblAngle', 'angle des distances des ondes', 'mapish', 'marker', 'rings'),
+  rule('style.zoneStyle.color', 'teinte des zones', 'mapish', 'extras', 'extras'),
+  rule('style.zoneStyle.alpha', 'opacité des zones', 'mapish', 'extras', 'extras'),
+  rule('style.zoneStyle.outline', 'contour des zones', 'mapish', 'extras', 'extras'),
+  rule('style.noteStyle.color', 'couleur des annotations', 'mapish', 'extras', 'extras'),
+  rule('style.noteStyle.size', 'taille des annotations', 'mapish', 'extras', 'extras'),
+  rule('style.routeStyle.color', "couleur de l'itinéraire", 'mapish', 'route', 'extras'),
+  rule('style.routeStyle.width', "épaisseur de l'itinéraire", 'mapish', 'route', 'extras'),
+  rule('style.routeStyle.dash', "itinéraire en pointillés", 'mapish', 'route', 'extras'),
+  rule('places.route.show', "affichage de l'itinéraire", 'mapish', 'route', 'extras'),
+  rule('places.route.smooth', "tracé lissé de l'itinéraire", 'mapish', 'route', 'extras'),
+  rule('style.loupe.on', 'loupe sur le repère', 'mapish', 'marker', 'rings'),
+  rule('style.loupe.zoom', 'agrandissement de la loupe', 'mapish', 'marker', 'rings'),
+  rule('style.loupe.size', 'taille de la loupe', 'mapish', 'marker', 'rings'),
+  rule('style.loupe.pos', 'place de la loupe', 'mapish', 'marker', 'rings'),
+  rule('style.halo.shape', 'forme du halo', 'mapish', 'effects', 'fine'),
   rule('style.cardFrame.line', 'trait du cadre de la carte', 'map', 'layout'),
   rule('style.cardFrame.width', 'épaisseur du cadre de la carte', 'map', 'layout'),
   rule('style.cardFrame.gap', 'éloignement du cadre de la carte', 'map', 'layout'),
   rule('style.cardFrame.color', 'couleur du cadre de la carte', 'map', 'layout'),
   rule('style.cardFrame.shadow', 'ombre portée de la carte', 'map', 'layout'),
   rule('style.cardFrame.fade', 'fondu des bords de la carte', 'map', 'layout'),
-  rule('style.stroke', 'épaisseur des rues', 'mapish', 'trace'),
-  rule('style.waterScale', "mise en valeur de l'eau", 'mapish', 'trace'),
-  rule('style.focusRadius', 'rayon autour du repère', 'mapish', 'trace'),
-  rule('style.shadow.dir', 'direction des ombres', 'mapish', 'effects'),
-  rule('style.shadow.length', 'longueur des ombres', 'mapish', 'effects'),
-  rule('style.halftone.from', 'départ de la trame', 'mapish', 'effects'),
-  rule('style.halftone.size', 'taille des points de la trame', 'mapish', 'effects'),
-  rule('style.halftone.reach', 'étendue de la trame', 'mapish', 'effects'),
+  rule('style.stroke', 'épaisseur des rues', 'mapish', 'trace', 'fine'),
+  rule('style.waterScale', "mise en valeur de l'eau", 'mapish', 'trace', 'fine'),
+  rule('style.focusRadius', 'rayon autour du repère', 'mapish', 'trace', 'fine'),
+  rule('style.shadow.dir', 'direction des ombres', 'mapish', 'effects', 'fine'),
+  rule('style.shadow.length', 'longueur des ombres', 'mapish', 'effects', 'fine'),
+  rule('style.halftone.from', 'départ de la trame', 'mapish', 'effects', 'fine'),
+  rule('style.halftone.size', 'taille des points de la trame', 'mapish', 'effects', 'fine'),
+  rule('style.halftone.reach', 'étendue de la trame', 'mapish', 'effects', 'fine'),
   rule('style.print', 'tirage de la carte', 'mapish', 'effects'),
   rule('style.ornaments.compassStyle', 'style de la rose des vents', 'mapish', 'ornaments'),
-  rule('style.trace.major', 'épaisseur des grands axes', 'mapish', 'trace'),
-  rule('style.trace.minor', 'épaisseur des rues de quartier', 'mapish', 'trace'),
-  rule('style.trace.path', 'épaisseur des chemins', 'mapish', 'trace'),
-  rule('style.trace.density', 'densité du tracé', 'mapish', 'trace'),
-  rule('style.trace.cap', 'bout du trait', 'mapish', 'trace'),
-  rule('style.trace.bridges', 'ponts soulignés', 'mapish', 'trace'),
-  rule('style.trace.tunnels', 'tracé des tunnels', 'mapish', 'trace'),
-  rule('style.coast.width', 'ligne de côte', 'mapish', 'trace'),
-  rule('style.coast.double', 'ligne de côte doublée', 'mapish', 'trace'),
-  rule('style.mapLabels.quarters', 'noms des quartiers', 'mapish', 'trace'),
-  rule('style.mapLabels.water', "noms de l'eau", 'mapish', 'trace'),
-  rule('style.mapLabels.streets', 'noms des rues', 'mapish', 'trace'),
-  rule('style.mapLabels.size', 'taille des noms sur la carte', 'mapish', 'trace'),
-  rule('style.overflow.water', "eau qui déborde sur le passe-partout", 'mapish', 'trace'),
-  rule('style.overflow.reach', 'portée du débord', 'mapish', 'trace'),
-  rule('style.overflow.marker', 'repère qui dépasse de la carte', 'mapish', 'trace'),
+  rule('style.trace.major', 'épaisseur des grands axes', 'mapish', 'trace', 'fine'),
+  rule('style.trace.minor', 'épaisseur des rues de quartier', 'mapish', 'trace', 'fine'),
+  rule('style.trace.path', 'épaisseur des chemins', 'mapish', 'trace', 'fine'),
+  rule('style.trace.density', 'densité du tracé', 'mapish', 'trace', 'fine'),
+  rule('style.trace.cap', 'bout du trait', 'mapish', 'trace', 'fine'),
+  rule('style.trace.bridges', 'ponts soulignés', 'mapish', 'trace', 'fine'),
+  rule('style.trace.tunnels', 'tracé des tunnels', 'mapish', 'trace', 'fine'),
+  rule('style.coast.width', 'ligne de côte', 'mapish', 'trace', 'fine'),
+  rule('style.coast.double', 'ligne de côte doublée', 'mapish', 'trace', 'fine'),
+  rule('style.mapLabels.quarters', 'noms des quartiers', 'mapish', 'trace', 'fine'),
+  rule('style.mapLabels.water', "noms de l'eau", 'mapish', 'trace', 'fine'),
+  rule('style.mapLabels.streets', 'noms des rues', 'mapish', 'trace', 'fine'),
+  rule('style.mapLabels.size', 'taille des noms sur la carte', 'mapish', 'trace', 'fine'),
+  rule('style.overflow.water', "eau qui déborde sur le passe-partout", 'mapish', 'trace', 'fine'),
+  rule('style.overflow.reach', 'portée du débord', 'mapish', 'trace', 'fine'),
+  rule('style.overflow.marker', 'repère qui dépasse de la carte', 'mapish', 'trace', 'fine'),
   ...Object.keys(EFFECT_NAMES).map(k => rule(`style.effects.${k}`, `effet « ${EFFECT_NAMES[k]} »`, k === 'foil' ? 'all' : 'mapish', 'effects')),
   ...Object.keys(ORNAMENT_NAMES).map(k => rule(`style.ornaments.${k}`, `ornement « ${ORNAMENT_NAMES[k]} »`, 'mapish', 'ornaments')),
   ...Object.keys(LAYER_NAMES).map(k => rule(`style.layers.${k}`, `calque « ${LAYER_NAMES[k]} »`, 'mapish', 'layers')),
@@ -138,7 +160,7 @@ export const offered = (r: Rule, kind: PosterDoc['kind'], chosen: Chosen = {}): 
 /** Chemins modifiables pour un type d'affiche, ambiance comprise (l'ambiance n'agit que sur les affiches qui ont une carte) */
 export const allowedPaths = (kind: PosterDoc['kind']): string[] => [...(kind === 'illustration' ? [] : [AMBIANCE_PATH]), ...RULES.filter(r => appliesTo(r, kind)).map(r => r.path)];
 /** Familles facultatives qui ont au moins un réglage pour ce type d'affiche */
-export const optionsFor = (kind: PosterDoc['kind']): Option[] => OPTIONS.filter(o => RULES.some(r => r.opt === o && appliesTo(r, kind)));
+export const optionsFor = (kind: PosterDoc['kind']): Option[] => OPTIONS.filter(o => o === 'adds' || o === 'trip' ? kind !== 'illustration' : RULES.some(r => r.opt === o && appliesTo(r, kind)));
 
 // ---------- Lecture des sous-schémas Valibot ----------
 interface Node { type: string; wrapped?: Node; entries?: Record<string, Node>; options?: readonly (string | number)[]; pipe?: {type: string; requirement?: unknown}[] }
@@ -175,6 +197,8 @@ const POS_WORDS: Record<string, string> = {top: 'haut', middle: 'milieu', bottom
 const POS_NAMES = Object.fromEntries(['top', 'middle', 'bottom'].flatMap(a => ['left', 'center', 'right'].map(b => [`${a}-${b}`, `${POS_WORDS[a]} ${POS_WORDS[b]}`])));
 const SHAPE_NAMES = {circle: 'rond', heart: 'cœur', arch: 'arche', square: 'carré', rect: 'rectangle'};
 const DECO_NAMES = {plain: 'simple', cartouche: 'cartouche', banner: 'bandeau', label: 'étiquette', capsule: 'capsule', rules: 'filets', arc: 'arc', seal: 'tampon', vertical: 'vertical'};
+/** Les noms d'une liste sans la teinte « personnalisée » (les réglages communs n'en ont pas) */
+const noCustom = (m: Record<string, string>) => Object.fromEntries(Object.entries(m).filter(([k]) => k !== 'custom'));
 const NAMES: Record<string, Record<string, string>> = {
   'illustration.mix.compo': {medallion: 'médaillon', vignette: 'vignette', stacked: 'haut / bas', 'side-by-side': 'côte à côte (paysage seulement)', fade: 'fondu'},
   'illustration.mix.shape': SHAPE_NAMES, 'illustration.mix.vshape': SHAPE_NAMES, 'illustration.mix.pos': {top: 'haut', middle: 'centre', bottom: 'bas'},
@@ -183,6 +207,11 @@ const NAMES: Record<string, Record<string, string>> = {
   [`${IT}.pos`]: POS_NAMES, [`${IT}.mix.pos`]: POS_NAMES, [`${IT}.map.pos`]: {auto: 'automatique', ...POS_NAMES},
   ...Object.fromEntries([IT, `${IT}.mix`, `${IT}.map`].flatMap(b => [[`${b}.deco.title`, DECO_NAMES], [`${b}.deco.foot`, {plain: 'simple', cartouche: 'cartouche', banner: 'bandeau', label: 'étiquette', rules: 'filets'}],
     [`${b}.ftpl`, {classic: 'classique', stack: 'empilé', line: 'une ligne', souvenir: 'souvenir', notebook: 'carnet', columns: 'colonnes'}]])),
+  'style.rings.mode': {auto: 'automatique', fixed: 'pas fixe', growing: 'progressif', walk: 'minutes à pied'},
+  'style.rings.step': {100: '100', 250: '250', 500: '500', 1000: '1000', 2000: '2000', 5000: '5000'}, 'style.rings.start': {100: '100', 250: '250', 500: '500', 1000: '1000'}, 'style.rings.walk': {5: '5', 10: '10', 15: '15'},
+  'style.halo.shape': {circle: 'cercle', heart: 'cœur'},
+  'style.rings.lblPos': RING_LABEL_POS_LABELS, 'style.rings.fade': RING_FADE_LABELS, 'style.rings.fill': RING_FILL_LABELS, 'style.rings.color': ZONE_COLOR_LABELS,
+  'style.zoneStyle.color': noCustom(ZONE_COLOR_LABELS), 'style.noteStyle.color': noCustom(NOTE_COLOR_LABELS), 'style.routeStyle.color': {marker: 'repère', 'road-major': 'rues', frame: 'filets'},
   'style.theme': Object.fromEntries(Object.entries(THEMES).map(([k, t]) => [k, t.name])),
   'style.layout': pairs(LAYOUTS), 'style.texture': pairs(TEXTURES), 'style.markerStyle': pairs(MARKERS),
   'style.typography.font': pairs(FONT_LIST), 'style.typography.fontTitle': {...pairs(FONT_LIST), '': 'comme la police'},

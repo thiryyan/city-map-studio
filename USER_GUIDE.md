@@ -413,7 +413,11 @@ Dix styles : **Cœur géométrique**, **Point**, **Cœur**, **Anneau**, **Éping
 
 **Cadre de la carte.** Dans **L'allure › Éléments de la carte › Cadre de la carte** (affiches Carte) : **Trait** (celui du gabarit par défaut, aucun, simple, double, triple, épais et fin, tirets, points, tiret et point, coins, crayon), **Épaisseur**, **Éloignement de la carte**, **Couleur** (Auto : celle des filets du thème), **Ombre portée de la carte** et **Fondu des bords vers le papier** (0 à 30 % du petit côté ; il suit la forme : rectangle, cercle, cœur, arche). Les affiches existantes gardent exactement leur rendu tant que rien n'est changé.
 
-**Ondes de distance.** Sous le style du repère, la section **Ondes de distance** trace des cercles concentriques autour du repère principal (250 m, 500 m, 1 km…), à la couleur du repère. Réglages : **Nombre d'ondes** (1 à 6), **Écrire les distances** (au nord du repère) et **Pointillés**. Le pas est un nombre rond choisi pour que la dernière onde tienne dans la carte : zoomer ou dézoomer change les distances. Les cercles suivent l'orientation et la perspective de la carte et restent dans son cadre.
+**Ondes de distance.** Sous le style du repère, la section **Ondes de distance** trace des cercles concentriques autour du repère principal, à la couleur du repère. Les cercles suivent l'orientation et la perspective de la carte et restent dans son cadre.
+- **Espacement** : *Automatique* (un pas rond choisi pour que la dernière onde tienne dans la carte : zoomer change les distances), *Pas fixe* (100 m, 250 m, 500 m, 1 km, 2 km ou 5 km entre deux ondes), *Progressif* (chaque onde deux fois plus loin que la précédente, à partir de 100 m à 1 km), *Temps de marche* (5, 10 ou 15 minutes à pied, à 5 km/h : 5 min ≈ 420 m) ou *Personnalisé* (jusqu'à six distances saisies : « 300 m 1 km 2,5 km » ; sans unité, un nombre inférieur à 20 est en km, sinon en m). **Nombre d'ondes** : 1 à 6 (sauf en mode Personnalisé, où il suit les distances saisies). Si la dernière onde dépasse la carte, elle est coupée par le cadre et une note vous le dit.
+- **Étiquettes** (section repliée) : **Écrire les distances**, puis leur place : *Haut du cercle*, *Le long de l'arc* ou *Angle libre* (curseur d'angle, 0° en haut, dans le sens des aiguilles d'une montre).
+- **Style des ondes** (section repliée) : **Couleur** (celle du repère par défaut, ou eau, parcs, rues, filets, ou une teinte personnalisée), **Pointillés**, **Épaisseur du trait**, **Opacité** (plus pâles au loin, constante ou plus pâles près du repère), **Remplissage entre les ondes** (aucun, teinte dégradée ou anneaux alternés) et **Onde mise en valeur** (une onde en trait plein, plus épaisse ; les autres plus discrètes).
+Une affiche enregistrée avant ces options garde son rendu : mode Automatique, trait plein.
 
 **Loupe.** La section **Loupe** pose dans un coin de la carte un médaillon rond qui montre les abords du repère agrandis, relié au repère par un filet fin qui part d'un petit cercle (la zone agrandie). Réglages : **Agrandissement** (× 1,5 à × 6), **Taille du médaillon** (18 à 45 % du petit côté de la carte) et **Place du médaillon** (**Automatique** : le coin le plus éloigné du repère, ou l'un des quatre coins). Le médaillon montre la même carte, avec le même moteur, à plat même quand la carte est en perspective. Pratique pour une maison dans un village vu de loin. **Place libre (en mode Modifier)** : choisissez **Libre (à la main)** ou touchez **Déplacer la loupe sur l'affiche…**, puis glissez le médaillon où vous voulez dans la carte (flèches du clavier : déplacement fin, avec Maj : plus large ; **Origine** : retour à la place automatique). Le filet reste relié au repère et le médaillon reste entier dans la carte, même si le format change.
 
@@ -758,11 +762,15 @@ rapportez sa réponse.
 
 1. **Votre demande** : écrivez l'allure voulue (« plus chaleureuse, style années 50 », 400 caractères au plus).
    **Sujet de l'affiche** (facultatif, 120 caractères) : « mariage à Blois, été » aide l'IA à choisir l'allure ; il n'est
-   transmis que si vous l'écrivez. **L'IA peut aussi régler** : trois cases, décochées au départ, élargissent ce que l'IA a
-   le droit de proposer : **Composition** (affiche Carte + illustration : composition, forme, taille, position, jonction,
-   échange carte et illustration), **Retouches de l'illustration** (zoom, luminosité, contraste, saturation, vieillissement,
-   grain, papier jauni, aplats) et **Style des textes** (lettres, ombre, contour, plaques, décors et position du titre,
-   modèle du pied de page). Le prompt est volontairement très explicite (contexte de l'affiche, rôle de chaque réglage avec ses bornes et noms français, règles de cohérence et de lisibilité, exemple de réponse à deux propositions) ; une case cochée l'allonge (20 Ko au plus) ; ce que vous ne cochez pas reste intact.
+   transmis que si vous l'écrivez. **L'IA peut aussi régler** : des cases, décochées au départ, élargissent ce que l'IA a
+   le droit de proposer ; sans case cochée, le prompt reste court et ciblé sur l'allure. **Composition** (affiche Carte +
+   illustration : composition, forme, taille, position, jonction, échange carte et illustration), **Retouches de
+   l'illustration** (zoom, luminosité, contraste, saturation, vieillissement, grain, papier jauni, aplats), **Style des
+   textes** (lettres, ombre, contour, plaques, décors et position du titre, modèle du pied de page), puis, sur une affiche
+   avec carte, **Ondes et loupe** (ondes de distance : espacement, couleur, étiquettes, style ; médaillon de loupe),
+   **Mes ajouts et itinéraire** (aspect des zones, des annotations et de l'itinéraire déjà posés), **Créer des ajouts** (zones, mots et flèches) et **Créer un
+   itinéraire** (l'IA nomme des lieux ; voir plus bas) et **Tracé et effets
+   fins** (épaisseur des rues et de l'eau, rives, noms sur la carte, débord du cadre, ombres, trame, halo). Le prompt est volontairement très explicite (contexte de l'affiche, rôle de chaque réglage avec ses bornes et noms français, règles de cohérence et de lisibilité, exemple de réponse à deux propositions) ; une case cochée l'allonge (28 Ko au plus, toutes cochées) ; ce que vous ne cochez pas reste intact.
    **Déroulement avec l'IA** (comme pour le prompt de l'illustration), trois choix : **Guidé** (au départ) : l'IA propose trois
    directions d'allure, vous en choisissez une, elle pose ses questions en une fois (adaptées à votre affiche et aux cases
    cochées), résume ce qu'elle va changer et attend votre accord avant de répondre par le bloc JSON ; **3 options à
@@ -780,10 +788,31 @@ rapportez sa réponse.
 5. **Adopter** la proposition choisie (une seule étape d'historique : **Annuler** revient exactement à l'affiche
    d'avant), ou **Abandonner**.
 
-L'IA peut changer le **style** (thème, couleurs, gabarit, marge, papier, plis, polices, repère, tracé, effets,
-ornements, calques, tailles de texte) et deux textes : le **sous-titre** et la **dédicace**. Elle ne change jamais le type
+L'IA peut changer le **style** (thème, couleurs, gabarit, marge, papier, plis, polices, repère, tirage, effets, ornements,
+calques, tailles de texte) et deux textes : le **sous-titre** et la **dédicace**. Avec les cases correspondantes, elle règle
+aussi les ondes de distance et la loupe, l'aspect de **Mes ajouts** (teinte et opacité des zones, contour, couleur et
+taille des annotations) et de **l'itinéraire** (affiché ou non, lissé ou droit, couleur, épaisseur, pointillés), et le tracé
+fin de la carte. Elle ne déplace ni ne modifie jamais ce qui est déjà posé, et un réglage d'itinéraire est ignoré
+s'il n'y en a pas sur l'affiche. Elle ne change jamais le type
 d'affiche, les lieux, le titre, les noms, la date, le code QR ni le format. Sur une illustration seule, seuls le papier,
 les plis, les polices, la dorure et les textes s'appliquent.
+
+**Créer des ajouts** et **Créer un itinéraire** (deux cases facultatives, affiches avec carte) : l'IA ne donne **que des noms de lieux**, jamais de
+coordonnées (« Place de la Concorde, Paris »). Avec la case itinéraire, elle peut proposer un **itinéraire** de 2 à 10 étapes (reliées en lignes droites ;
+il remplace l'itinéraire actuel) ; avec la case ajouts, jusqu'à trois **zones** teintées sur des quartiers, communes ou parcs (traitement et couleur au
+choix), et jusqu'à douze **mots** et **flèches** (40 caractères au plus par mot) ; les plafonds tiennent compte de ce qui est déjà
+posé. La proposition liste ces ajouts et les lieux à chercher, mais **rien n'est cherché ni posé avant « Adopter »**. À
+l'adoption, après votre accord aux services réseau (comme la recherche d'adresse), l'application cherche chaque lieu sur
+OpenStreetMap (Nominatim), un à la fois, avec une préférence pour les environs du lieu de l'affiche. Elle pose alors tout en
+**une seule étape**, que « Annuler » défait d'un coup, et recadre la carte sur ce qui vient d'être ajouté. Un **emplacement du cadre** remplace un nom de lieu : `@haut`, `@bas`, `@gauche`, `@droite`, `@centre`, `@haut-gauche`, `@haut-droite`,
+`@bas-gauche`, `@bas-droite` (grille de 3 × 3 sur la carte visible, sans recherche, valable partout : l'IA ne connaît pas le lieu de
+l'affiche). Un mot ou une flèche y est posé ; une zone y devient une ellipse d'un tiers du cadre. La carte n'est alors pas recadrée.
+Le **repère** de l'affiche se désigne par `@repere` (sans recherche) : un mot sans lieu se place près du repère, et une flèche
+doit avoir au moins un bout nommé (l'autre vaut alors le repère). Un lieu introuvable
+laisse de côté l'ajout qui en dépend (une étape manquante est sautée ; moins de deux étapes, pas d'itinéraire) et vous en est
+informé ; si aucun lieu n'est trouvé ou si le réseau est indisponible, l'affiche n'a pas changé et vous pouvez réessayer. Un
+nom ambigu (« Café de Flore » sans la ville) peut tomber sur un autre lieu : la ville dans le nom aide, et les zones, mots et flèches se
+retouchent ensuite dans **Mes ajouts**.
 
 Chaque valeur que l'application refuse est **signalée** sous la proposition (« police « Comic Sans » : valeur inconnue,
 ignorée » ; nombre hors bornes ; couleur qui n'est pas `#rrggbb` ; réglage sans effet sur ce type d'affiche) : rien n'est
@@ -1011,6 +1040,7 @@ toujours inscrite : les licences des données l'exigent.
 **Mes ajouts** (à la fin du groupe Calques) : ce que vous ajoutez vous-même à la carte, dans une seule liste.
 
 * **Ajouter** : **+ Zone dessinée** (un contour d'un seul geste sur la carte), **+ Quartier par son nom** (« Montmartre, Paris » : son contour est demandé à OpenStreetMap, après votre accord réseau, et la carte se centre sur lui), **+ Flèche** (glissez du départ vers la pointe, plusieurs flèches de suite, **Terminer** ou **Échap** pour finir) ou **+ Mot** (écrit à la main, police Courgette, puis touchez l'endroit). Trois zones et douze annotations au plus. Au clavier, **Entrée** pose une flèche vers le repère ou le mot au centre de la carte.
+* **Déplacer un ajout** : en **Modification** (bouton Modifier), touchez directement une zone, un mot ou une flèche sur l'affiche : sa retouche s'ouvre (poignées sur les sommets d'une zone ou les bouts d'une flèche). Glissez une poignée pour la déplacer, ou l'ajout entier ; les flèches du clavier le décalent, **Suppr** le retire, **Échap** termine. Un geste est une étape annulable. Un texte ou un autre élément touché garde la priorité ; **Retoucher sur la carte** ouvre aussi cette retouche depuis la liste.
 * **La liste** : une ligne par ajout. Touchez-la pour la choisir et voir ses réglages ; **Visible / Masqué** retire l'ajout de l'affiche (aperçu, export, vidéo) sans le supprimer ; **Retirer** le supprime.
 * **Réglages de l'ajout choisi** : pour une zone, son nom, son **traitement** (Aplat, Hachures ou Contour), sa couleur (Repère, Eau, Parcs, Rues, Filets, ou **Personnalisée** : une teinte de votre choix), l'opacité de la teinte, le contour et **Écrire le nom sur la carte** (désactivé par défaut) ; pour une flèche ou un mot, sa couleur (les mêmes choix, dont **Personnalisée**) et sa taille (× 0,6 à × 2), et le texte d'un mot ; pour une flèche en plus, l'**épaisseur** du trait (× 0,5 à × 3), le **trait** (Plein, Tirets, Pointillé), la **pointe** (Ouverte, Pleine, Sans pointe) et la **courbure** (Courbe ou Droite). **Dupliquer** pose une copie décalée ; **Reprendre les réglages communs** efface les réglages propres.
 * **Réglages communs** : couleur, opacité et contour des zones, couleur et taille des annotations. Ils valent pour tout ajout qui n'a pas de réglage propre : une affiche enregistrée avant cette fonction reste identique.

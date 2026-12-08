@@ -10,7 +10,8 @@ import {doc, ui} from '../core/doc/state.js';
 import {revision} from '../core/doc/store.js';
 import {toast} from '../core/dom.js';
 import {consent, needConsent} from '../services/consent.js';
-import {adoptProposal, toVariant} from '../features/describe-adopt.js';
+import {lookupsOf} from '../features/describe-adds.js';
+import {adoptWithAdds, toVariant} from '../features/describe-adopt.js';
 import {REQUEST_MAX, SUBJECT_MAX, buildDescribePrompt, cleanRequest, type DescribeMode} from '../features/describe-prompt.js';
 import {optionsFor, type Chosen, type Option} from '../features/describe-rules.js';
 import {MAX_RESPONSE, parseDescribe, type Proposal} from '../features/describe-parse.js';
@@ -20,19 +21,25 @@ import {holdWorker} from '../view/export-worker.js';
 import {describeOpen} from './describe-fold.js';
 import {CLIP} from './icons.js';
 import {step} from './state.js';
+import {GEO_MSG} from './panel-search.js';
 import {Thumb} from './step-variants.js';
 import {Toggle} from './components/toggle.js';
 import {Segmented} from './components/segmented.js';
 
 /** La demande, la réponse collée (texte brut) et ce qu'on en tire */
 const request = signal(''), answer = signal(''), draft = signal(''), subject = signal('');
-/** Familles facultatives cochées (composition, retouches, style des textes) : rien n'est coché au départ, rien ne quitte la page ; le sujet reste en mémoire */
+/** Familles facultatives cochées (composition, retouches, style des textes, ondes et loupe, mes ajouts et itinéraire, tracé et effets fins) : rien n'est coché au départ, rien ne quitte la page ; le sujet reste en mémoire */
 const chosen = signal<Chosen>({}), mode = signal<DescribeMode>('guided');
 const OPT_LABEL: Record<Option, [string, string]> = {compo: ['Composition', 'forme, taille, position, échange carte et illustration'], retouch: ['Retouches de l’illustration', 'luminosité, contraste, saturation, vieillissement, grain'],
-  text: ['Style des textes', 'lettres, ombre, plaques, décors, position du titre']};
+  text: ['Style des textes', 'lettres, ombre, plaques, décors, position du titre'], rings: ['Ondes et loupe', 'ondes de distance, médaillon de loupe autour du repère'],
+  extras: ['Mes ajouts et itinéraire', 'aspect des zones, des annotations et de l’itinéraire déjà posés'], adds: ['Créer des ajouts', 'zones, mots et flèches posés à un emplacement (haut, bas, gauche, droite, centre…) ou sur un lieu nommé : indiquez la ville dans la demande'],
+  trip: ['Créer un itinéraire', 'étapes données par des noms de lieux, reliées en lignes droites'],
+  fine: ['Tracé et effets fins', 'rues, eau, rives, noms sur la carte, ombres, trame, halo']};
 const result = computed(() => { revision.value; return answer.value.trim() ? parseDescribe(answer.value, doc) : null; });
 const prompt = computed(() => { revision.value; return buildDescribePrompt(doc, request.value, {...chosen.value, subject: subject.value, mode: mode.value}); });
 /** Vignettes : [avant, proposition 1…] ; `state` : calcul en cours, terminé ou en attente de l'accord aux services de carte */
+/** Recherche des lieux en cours à l'adoption : « 2 sur 5 : Café de Flore » (vide au repos) */
+const finding = signal('');
 const bitmaps = signal<(ImageBitmap | null)[]>([]), state = signal<'idle' | 'loading' | 'done' | 'blocked'>('idle');
 let run: GridRun | null = null, runKey = '';
 
@@ -43,7 +50,7 @@ const before: Variant = {id: 'avant', label: 'Avant', patch: {}, needsOwnMap: fa
 
 /** Lance (ou relance) les vignettes : l'affiche d'abord, puis chaque proposition adoptable */
 function startPreview(list: Proposal[]) {
-  const vs = [before, ...list.map(toVariant)], key = `${revision.value}:${JSON.stringify(vs.map(v => [v.patch, v.texts, v.illus]))}`;
+  const vs = [before, ...list.map(toVariant)], key = `${revision.value}:${JSON.stringify(vs.map(v => [v.patch, v.texts, v.illus, v.places]))}`;
   if (key === runKey) return;
   stopPreview();
   if (ui.engine === 'maplibre' && doc.kind !== 'illustration' && !consent) { state.value = 'blocked'; return; }
@@ -73,10 +80,24 @@ async function pasteAnswer() {
   if (!t || !t.trim()) { toast('Presse-papiers vide : copiez d\'abord la réponse de l\'IA', true); return; }
   take(t);
 }
-function adopt(p: Proposal) {
-  if (p.empty) return;
-  adoptProposal(p);
-  discard(false);
+async function adopt(p: Proposal) {
+  if (p.empty || finding.value) return;
+  // Des lieux à chercher : accord réseau d'abord (comme la recherche d'adresse), puis une seule étape d'historique
+  const net = !!p.adds && lookupsOf(p.adds).length > 0;   // des emplacements seuls ne cherchent rien : pas d'accord réseau
+  if (net && !needConsent(() => void adopt(p))) return;
+  if (net) finding.value = 'Recherche des lieux…';
+  try {
+    const r = await adoptWithAdds(p, (i, n, name) => { finding.value = `Recherche des lieux : ${i} sur ${n} (${name})`; }, () => step.value !== 'look');
+    if (!r.applied) { toast('Aucun lieu trouvé : rien n\'a été ajouté, l\'affiche n\'a pas changé', true); finding.value = ''; return; }
+    if (p.adds) toast(r.missed.length ? `${r.count} ajout${r.count > 1 ? 's' : ''} posé${r.count > 1 ? 's' : ''} · non ajouté : ${r.missed.join(' ; ')}` : `${r.count} ajout${r.count > 1 ? 's' : ''} posé${r.count > 1 ? 's' : ''} · « Annuler » pour revenir`, !!r.missed.length);
+    finding.value = '';
+    discard(false);
+  } catch (e) {
+    finding.value = '';
+    const c = (e as CmsError).code;
+    if (c === 'ABORTED') return;
+    toast((GEO_MSG[c]?.(e as CmsError) ?? 'Recherche indisponible.') + " Rien n'a été changé : vous pouvez réessayer.", true);
+  }
 }
 function discard(announce = true) { answer.value = ''; draft.value = ''; stopPreview(); if (announce) toast('Propositions abandonnées : l\'affiche n\'a pas changé'); }
 
@@ -92,14 +113,15 @@ function Card({p, bm, w, h}: {p: Proposal; bm: ImageBitmap | null; w: number; h:
       {p.notes.map((n, i) => <p class="hint warn" key={i}>{n}</p>)}
       {p.ignored.length > 0 && <><p class="sublbl">{p.ignored.length > 1 ? `${p.ignored.length} valeurs ignorées` : '1 valeur ignorée'}</p>
         <ul class="dlines dign" aria-label="Valeurs ignorées">{p.ignored.map((l, i) => <li key={i}>{l}</li>)}</ul></>}
-      <button type="button" class="btn" id={`btn-describe-adopt-${p.index}`} disabled={p.empty} aria-label={`Adopter la proposition ${p.index} : ${p.title}`} onClick={() => adopt(p)}>Adopter</button>
+      <button type="button" class="btn" id={`btn-describe-adopt-${p.index}`} disabled={p.empty || !!finding.value} aria-label={`Adopter la proposition ${p.index} : ${p.title}`} onClick={() => void adopt(p)}>Adopter</button>
+      {finding.value && <p class="hint" role="status" id="describe-finding">{finding.value}</p>}
     </div>
   </li>;
 }
 
 export function DescribePanel() {
   const r = result.value, ask = request.value, text = prompt.value, list = r?.ok ? r.proposals : [], bms = bitmaps.value;
-  const active = step.value === 'look' && describeOpen.value, [w, h] = thumbSize(doc, 100), key = JSON.stringify(list.map(p => [p.patch, p.texts, p.illus]));
+  const active = step.value === 'look' && describeOpen.value, [w, h] = thumbSize(doc, 100), key = JSON.stringify(list.map(p => [p.patch, p.texts, p.illus, p.places, p.adds]));
   useEffect(() => {
     if (!active || !list.length) { stopPreview(); return; }
     holdWorker(true);
@@ -154,4 +176,4 @@ export function DescribePanel() {
 }
 
 /** Façade de test et de mesure */
-export const describeState = {request, answer, draft, subject, chosen, mode, result, prompt, state, bitmaps};
+export const describeState = {finding, request, answer, draft, subject, chosen, mode, result, prompt, state, bitmaps};

@@ -109,7 +109,12 @@ test('Décrire en mots : composition et retouches cochées, proposition adoptée
   await tab(page, 'look', {folded: true});
   await page.locator('#insp-tb-describe').click();
   await page.locator('#describe-request').fill('une vignette discrète, image plus douce');
-  await expect(page.locator('#describe-opts input')).toHaveCount(3);
+  await expect(page.locator('#describe-opts input')).toHaveCount(8);   // composition, retouches, textes, ondes et loupe, aspect de mes ajouts, création d'ajouts, création d'itinéraire, tracé et effets fins
+  for (const o of ['rings', 'extras', 'adds', 'trip', 'fine']) await expect(page.locator(`#describe-opt-${o}`)).not.toBeChecked();
+  await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).not.toContain('style.rings.mode');
+  await page.locator('#describe-opt-rings').check();
+  await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).toContain('style.rings.mode');
+  await page.locator('#describe-opt-rings').uncheck();
   await page.locator('#describe-opt-compo').check(); await page.locator('#describe-opt-retouch').check();
   await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).toContain('illustration.mix.vshape');
   const doc0 = await doc(page);
@@ -119,5 +124,88 @@ test('Décrire en mots : composition et retouches cochées, proposition adoptée
   await expect.poll(() => page.evaluate(() => { const i = (window as any).__cms.doc.illustration; return [i.mix.compo, i.mix.vshape, i.mix.size, i.satur]; })).toEqual(['vignette', 'circle', 70, -20]);
   await page.evaluate(() => (window as any).__cms.undo?.());
   await expect.poll(() => doc(page)).toBe(doc0);
+  expect(pageErrors).toEqual([]);
+});
+
+test('Décrire en mots : itinéraire, zone, mot et flèche créés par noms de lieux, posés en une étape annulable (lieux cherchés à l\'adoption)', async ({page, pageErrors}) => {
+  await page.addInitScript(() => { (window as any).__cmsTestConfig = {geoTimeout: 3000, geoRetry: 300, geoInterval: 100}; });
+  const asked: string[] = [], at: Record<string, [string, string]> = {'place a': ['47.58', '1.33'], 'place b': ['47.59', '1.34'], 'place c': ['47.60', '1.35'], 'vienne, blois': ['47.586', '1.336']};
+  await page.route('https://nominatim.openstreetmap.org/**', route => {
+    const u = new URL(route.request().url()), q = (u.searchParams.get('q') || '').toLowerCase(); if (!u.pathname.endsWith('/status')) asked.push(q);
+    const c = at[q], body = u.pathname.endsWith('/status') ? '{"status":0,"message":"OK"}' : JSON.stringify(c ? [{lat: c[0], lon: c[1], name: q, display_name: q,
+      geojson: {type: 'Polygon', coordinates: [[[+c[1] - 0.006, +c[0] - 0.006], [+c[1] + 0.006, +c[0] - 0.006], [+c[1] + 0.006, +c[0] + 0.006], [+c[1] - 0.006, +c[0] - 0.006]]]}}] : []);
+    return route.fulfill({status: 200, contentType: 'application/json', headers: {'Access-Control-Allow-Origin': '*'}, body});
+  });
+  await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
+  await tab(page, 'look', {folded: true});
+  await page.locator('#insp-tb-describe').click();
+  await page.locator('#describe-request').fill('une balade entre trois lieux');
+  await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).not.toContain('PAR NOMS DE LIEUX');
+  await page.locator('#describe-opt-adds').check();
+  await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).toContain('AJOUTS PAR NOMS DE LIEUX');
+  expect(await page.locator('#describe-prompt-out').inputValue()).not.toContain('"route"');
+  await page.locator('#describe-opt-trip').check();
+  await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).toContain('AJOUTS ET ITINÉRAIRE PAR NOMS DE LIEUX');
+  const doc0 = await doc(page);
+  await paste(page, JSON.stringify({proposals: [{title: 'Balade', explanation: 'x', additions: {
+    route: {name: 'Balade', steps: ['Place A', 'Place B', 'Place C', 'Lieu fantôme']},
+    zones: [{place: 'Vienne, Blois', name: 'Vienne', treatment: 'hatch'}], notes: [{kind: 'word', text: 'Ici', near: 'Place B'}, {kind: 'arrow', from: 'Place A', to: 'Place C'}]}}]}));
+  await expect(page.locator('#describe-prop-1')).toContainText('Place A → Place B → Place C');
+  expect(asked, 'rien n\'est cherché avant « Adopter »').toEqual([]); expect(await doc(page)).toBe(doc0);
+  await page.locator('#btn-describe-adopt-1').click();
+  await expect.poll(() => page.evaluate(() => { const p = (window as any).__cms.doc.places; return [p.route?.pts.length, p.zones.length, p.notes.length]; })).toEqual([3, 1, 2]);
+  const p = await page.evaluate(() => (window as any).__cms.doc.places);
+  expect(p.zones[0]).toMatchObject({name: 'Vienne', treatment: 'hatch'}); expect(p.route.name).toBe('Balade');
+  expect(asked).toContain('lieu fantôme');
+  await page.evaluate(() => (window as any).__cms.undo?.());
+  await expect.poll(() => doc(page)).toBe(doc0);   // une seule étape d'historique
+  expect(pageErrors).toEqual([]);
+});
+
+test('Décrire en mots : zone, mot et flèche posés par emplacements du cadre, sans aucune recherche réseau', async ({page, pageErrors}) => {
+  const asked: string[] = [];
+  await page.route('https://nominatim.openstreetmap.org/**', route => { asked.push(route.request().url()); return route.fulfill({status: 200, contentType: 'application/json', headers: {'Access-Control-Allow-Origin': '*'}, body: '[]'}); });
+  await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
+  await tab(page, 'look', {folded: true});
+  await page.locator('#insp-tb-describe').click();
+  await page.locator('#describe-request').fill('un mot en haut et un coin teinté');
+  await page.locator('#describe-opt-adds').check();
+  await expect.poll(() => page.locator('#describe-prompt-out').inputValue()).toContain('EMPLACEMENTS DU CADRE');
+  const doc0 = await doc(page), c0 = await page.evaluate(() => (window as any).__cms.doc.places.center);
+  await paste(page, JSON.stringify({proposals: [{title: 'Coins', additions: {zones: [{place: '@bas-droite', name: 'Notre coin'}], notes: [{kind: 'word', text: 'amour', near: '@haut'}, {kind: 'arrow', from: '@bas-gauche', to: '@repere'}]}}]}));
+  await expect(page.locator('#describe-prop-1')).toContainText('Mot « amour » en haut');
+  await expect(page.locator('#describe-prop-1')).not.toContainText('OpenStreetMap');
+  await page.locator('#btn-describe-adopt-1').click();
+  await expect.poll(() => page.evaluate(() => { const p = (window as any).__cms.doc.places; return [p.zones.length, p.notes.length]; })).toEqual([1, 2]);
+  expect(asked).toEqual([]);
+  expect(await page.evaluate(() => (window as any).__cms.doc.places.center)).toEqual(c0);   // la carte n'est pas recadrée
+  await page.evaluate(() => (window as any).__cms.undo?.());
+  await expect.poll(() => doc(page)).toBe(doc0);
+  expect(pageErrors).toEqual([]);
+});
+
+test('Modification : un toucher sur un ajout ouvre sa retouche, glisser le déplace en une étape annulable', async ({page, pageErrors}) => {
+  await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
+  await tab(page, 'look', {folded: true});
+  await page.locator('#insp-tb-describe').click();
+  await page.locator('#describe-request').fill('un mot au centre'); await page.locator('#describe-opt-adds').check();
+  await paste(page, JSON.stringify({proposals: [{title: 'Mot', additions: {notes: [{kind: 'word', text: 'amour', near: '@centre'}]}}]}));
+  await page.locator('#btn-describe-adopt-1').click();
+  await expect.poll(() => page.evaluate(() => (window as any).__cms.doc.places.notes.length)).toBe(1);
+  const a0 = await page.evaluate(() => (window as any).__cms.doc.places.notes[0].a);
+  await page.waitForTimeout(1700);   // l'historique ignore un instant les changements qui suivent une adoption
+  await page.locator('#btn-edit').click();   // Modification
+  const at = async () => page.evaluate(() => { const P = document.getElementById('poster')!.getBoundingClientRect(), s = (window as any).__cms.ui.slotCss; return {x: P.left + s.x + s.w / 2, y: P.top + s.y + s.h / 2}; });
+  const c = await at();
+  await page.mouse.click(c.x, c.y);   // toucher sur le mot : sa retouche s'ouvre
+  await expect(page.locator('#hit-personal')).toBeVisible();
+  await page.waitForTimeout(600);   // la mise en page se stabilise avant le geste
+  const hb = (await page.locator('#hit-personal').boundingBox())!, g = {x: hb.x + hb.width / 2, y: hb.y + hb.height / 2};
+  await page.mouse.move(g.x, g.y); await page.mouse.down(); await page.mouse.move(g.x + 60, g.y + 40, {steps: 6}); await page.mouse.up();
+  await expect.poll(() => page.evaluate(() => (window as any).__cms.doc.places.notes[0].a.lon)).toBeGreaterThan(a0.lon);
+  expect(await page.evaluate(() => (window as any).__cms.doc.places.notes[0].a.lat)).toBeLessThan(a0.lat);
+  await page.waitForTimeout(1200);   // le geste est enregistré comme une étape à part
+  await page.locator('#btn-undo').click();
+  await expect.poll(() => page.evaluate(() => (window as any).__cms.doc.places.notes[0]?.a)).toEqual(a0);   // le mot est revenu, il est toujours là (l'ajout n'est pas annulé)
   expect(pageErrors).toEqual([]);
 });

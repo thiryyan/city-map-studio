@@ -158,7 +158,15 @@ const style = obj({
   ornaments: obj({scale: bool(false), compass: bool(false), grid: bool(false), compassStyle: pick(E.COMPASS_STYLES, 'marine'),   // #187, lot 15 : style de la rose,
     neatline: bool(false), cartouche: bool(false), legend: bool(false)}),   // bordure graduée, cartouche ancien, légende des calques
   /** Ondes de distance (#187, lot 17) : cercles autour du repère principal, nombre, distances écrites, pointillés */
-  rings: obj({on: bool(false), count: num(3, 1, 6), labels: bool(true), dash: bool(false)}),
+  rings: obj({on: bool(false), count: num(3, 1, 6), labels: bool(true), dash: bool(false),
+    /** Espacement : automatique (pas rond qui tient dans le cadre), pas fixe, progressif (le double à chaque onde), temps de marche, distances saisies ;
+     *  champs avec défaut, sans migration : les affiches existantes gardent le rendu « automatique » */
+    mode: pick(E.RING_MODES, 'auto'), step: pick(E.RING_STEPS, 1000), start: pick(E.RING_STARTS, 500), walk: pick(E.RING_WALK_STEPS, 5),
+    dists: v.optional(v.pipe(v.array(v.pipe(v.number(), v.finite(), v.minValue(10), v.maxValue(100000))), v.minLength(1), v.transform(a => [...new Set(a)].sort((x, y) => x - y).slice(0, 6))), [300, 1000, 3000]),
+    /** Étiquettes : place (haut, arc, angle libre en degrés depuis le haut, sens horaire) */
+    lblPos: pick(E.RING_LABEL_POS, 'top'), lblAngle: num(45, 0, 359),
+    /** Style : couleur (celle du repère par défaut, une teinte du thème ou « custom » : `ink`), épaisseur (× 0,5 à × 4), profil d'opacité, remplissage entre les ondes, rang de l'onde mise en valeur (0 : aucune) */
+    color: pick(E.ZONE_INKS, 'marker'), ink: hex('#d0312d'), width: num(1, 0.5, 4), fade: pick(E.RING_FADES, 'out'), fill: pick(E.RING_FILLS, 'none'), accent: num(0, 0, 6)}),
   /** Loupe (#187, lot 18) : médaillon agrandi (× zoom) relié au repère par un filet ; diamètre en % du petit côté de la carte, place ; `free` : centre du médaillon posé à la main (#197), en fraction de la carte (place « free ») */
   loupe: obj({on: bool(false), zoom: num(3, 1.5, 6), size: num(32, 18, 45), pos: pick(E.LOUPE_POS, 'auto'), free}),
   /** Cadre de la carte (#197) : trait (« auto » : celui du gabarit), épaisseur et éloignement (× la valeur de base), couleur, ombre portée, fondu des bords vers le papier (% du petit côté) */

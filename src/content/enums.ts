@@ -91,6 +91,24 @@ export const TREATMENT_NAMES: Record<string, string> = {solid: 'Aplat', hatch: '
 /** Loupe sur le repère (#187, lot 18) : place du médaillon dans la carte (« auto » : le coin le plus éloigné du repère) */
 export const LOUPE_POS = ['auto', 'free', 'top-left', 'top-right', 'bottom-left', 'bottom-right'] as const;
 export const LOUPE_POS_LABELS: Record<string, string> = {auto: 'Automatique', free: 'Libre (à la main)', 'top-left': 'En haut à gauche', 'top-right': 'En haut à droite', 'bottom-left': 'En bas à gauche', 'bottom-right': 'En bas à droite'};
+/** Ondes de distance (#187, lot 17 ; espacement, étiquettes et style : lot « Ondes de distance, options ») : mode d'espacement */
+export const RING_MODES = ['auto', 'fixed', 'growing', 'walk', 'custom'] as const;
+export const RING_MODE_LABELS: Record<string, string> = {auto: 'Automatique', fixed: 'Pas fixe', growing: 'Progressif (×2)', walk: 'Temps de marche', custom: 'Personnalisé'};
+/** Pas fixe et distance de départ du mode progressif (m), pas du temps de marche (minutes à pied) */
+export const RING_STEPS = [100, 250, 500, 1000, 2000, 5000] as const;
+export const RING_STARTS = [100, 250, 500, 1000] as const;
+export const RING_WALK_STEPS = [5, 10, 15] as const;
+/** Vitesse de marche de référence (km/h) du mode « Temps de marche » */
+export const RING_WALK_KMH = 5;
+/** Étiquettes : haut du cercle, le long de l'arc, angle libre */
+export const RING_LABEL_POS = ['top', 'arc', 'angle'] as const;
+export const RING_LABEL_POS_LABELS: Record<string, string> = {top: 'Haut du cercle', arc: 'Le long de l\'arc', angle: 'Angle libre'};
+/** Profil d'opacité des traits : dégradé vers l'extérieur, constant, dégradé vers l'intérieur */
+export const RING_FADES = ['out', 'flat', 'in'] as const;
+export const RING_FADE_LABELS: Record<string, string> = {out: 'Plus pâles au loin', flat: 'Constant', in: 'Plus pâles près du repère'};
+/** Remplissage entre les ondes : aucun, teinte dégradée, anneaux alternés */
+export const RING_FILLS = ['none', 'tint', 'alt'] as const;
+export const RING_FILL_LABELS: Record<string, string> = {none: 'Aucun', tint: 'Teinte dégradée', alt: 'Anneaux alternés'};
 /** Forme du halo du souvenir (#187, lot 20) : « drawn » lit le contour tracé au doigt (places.haloPts) */
 export const HALO_SHAPES = ['circle', 'heart', 'drawn'] as const;
 export const HALO_SHAPE_LABELS: Record<string, string> = {circle: 'Cercle', heart: 'Cœur', drawn: 'Tracé au doigt'};

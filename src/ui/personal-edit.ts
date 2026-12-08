@@ -165,6 +165,14 @@ export function stopEdit(leave = true) {
   if (hit) hit.hidden = true; if (bar) bar.hidden = true; $('slot').style.pointerEvents = '';
   if (leave && ui.framing) setFraming(false);
 }
+/** Toucher `e` (coordonnées écran), en Modification : choisit l'ajout touché (le plus haut) et ouvre sa retouche ; faux si aucun ajout n'est là */
+export function pickAt(e: PointerEvent): boolean {
+  if (doc.kind === 'illustration' || sketching() || !(doc.places.zones.length || doc.places.notes.length)) return false;
+  const P = $('poster').getBoundingClientRect(), s = ui.slotCss, p = {x: e.clientX - P.left - s.x, y: e.clientY - P.top - s.y};
+  if (!(s.w > 0) || p.x < 0 || p.y < 0 || p.x > s.w || p.y > s.h) return false;
+  const o = pick(p); if (!o) return false;
+  selected.value = o; startEdit(); return true;
+}
 /** Rafraîchit les poignées (la sélection a changé) */
 export const refreshEdit = () => { if (active) place(); };
 export const editing = () => active;
