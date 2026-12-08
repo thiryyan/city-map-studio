@@ -55,7 +55,7 @@ describe('liste blanche', () => {
 
 describe('le prompt', () => {
   const ask = 'plus chaleureuse, style années 50';
-  const ALL = {compo: true, retouch: true, text: true, rings: true, extras: true, fine: true, mode: 'guided' as const, subject: 'é'.repeat(300)};
+  const ALL = {compo: true, retouch: true, text: true, rings: true, extras: true, adds: true, fine: true, mode: 'guided' as const, subject: 'é'.repeat(300)};
   test('28 Ko au plus, pour chaque type d\'affiche, même avec la demande la plus longue, toutes les familles et un sujet', () => {
     const long = 'é'.repeat(REQUEST_MAX + 200);
     for (const kind of ['map', 'illustration', 'map-illustration'] as const) {
@@ -76,7 +76,7 @@ describe('le prompt', () => {
     expect(buildDescribePrompt(D({kind: 'map-illustration'}), ask, {compo: true})).toContain('illustration.mix.swap');
     expect(buildDescribePrompt(D({kind: 'map-illustration'}), ask, {compo: true})).not.toContain('side-by-side');   // en portrait
     expect(buildDescribePrompt(D({kind: 'map-illustration', output: {orientation: 'landscape'}}), ask, {compo: true})).toContain('side-by-side');
-    expect(optionsFor('map')).toEqual(['text', 'rings', 'extras', 'fine']); expect(optionsFor('illustration')).toEqual(['retouch', 'text']); expect(optionsFor('map-illustration')).toEqual([...OPTIONS]);
+    expect(optionsFor('map')).toEqual(['text', 'rings', 'extras', 'adds', 'fine']); expect(optionsFor('illustration')).toEqual(['retouch', 'text']); expect(optionsFor('map-illustration')).toEqual([...OPTIONS]);
   });
   test('dialogue : l\'IA propose, questionne et fait valider avant le JSON ; questions adaptées au type d\'affiche et aux familles cochées', () => {
     const plain = buildDescribePrompt(D({kind: 'map-illustration'}), ask);
@@ -258,7 +258,7 @@ describe('application', () => {
     expect(rings).toContain('style.rings.mode : auto (automatique) | fixed (pas fixe) | growing (progressif) | walk (minutes à pied)'); expect(rings).not.toMatch(/style\.rings\.mode : [^\n]*custom/);
     expect(rings).toContain('style.rings.step : 100 | 250 | 500 | 1000 | 2000 | 5000'); expect(rings).toContain('style.rings.color : marker'); expect(rings).toContain('style.loupe.zoom :'); expect(rings).not.toContain('style.zoneStyle');
     const extras = buildDescribePrompt(D({kind: 'map'}), ask, {extras: true});
-    expect(extras).toContain('style.zoneStyle.color : marker (Repère) | water (Eau)'); expect(extras).not.toMatch(/style\.zoneStyle\.color : [^\n]*custom/); expect(extras).toContain('tu ne crées ni ne déplaces aucune zone'); expect(extras).toContain('places.route.smooth :'); expect(extras).not.toContain('style.rings');
+    expect(extras).toContain('style.zoneStyle.color : marker (Repère) | water (Eau)'); expect(extras).not.toMatch(/style\.zoneStyle\.color : [^\n]*custom/); expect(extras).toContain('ce chemin ne crée ni ne déplace rien'); expect(extras).not.toContain('AJOUTS PAR NOMS'); expect(extras).toContain('places.route.smooth :'); expect(extras).not.toContain('style.rings');
     const fine = buildDescribePrompt(D({kind: 'map'}), ask, {fine: true});
     expect(fine).toContain('style.trace.major :'); expect(fine).toContain('style.shadow.dir :'); expect(fine).toContain('style.halo.shape : circle (cercle) | heart (cœur)'); expect(fine).not.toContain('style.rings'); expect(fine).not.toContain('drawn');
     const ill = buildDescribePrompt(D({kind: 'illustration'}), ask, {rings: true, extras: true, fine: true});

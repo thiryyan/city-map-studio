@@ -18,6 +18,8 @@ export type StylePatch = Partial<Style>;
 export type TextPatch = Partial<Pick<PosterDoc['texts'], 'subtitle' | 'dedication'>>;
 /** Composition et retouches de l'illustration qu'une proposition de « Décrire en mots » peut changer (famille facultative, #182) */
 export type IllusPatch = Partial<Pick<PosterDoc['illustration'], 'zoom' | 'bright' | 'contrast' | 'satur' | 'vintage' | 'grain' | 'paper' | 'flat' | 'mix'>>;
+/** Éléments de « Mes ajouts » et itinéraire créés par une proposition de « Décrire en mots » (lieux déjà cherchés : coordonnées sûres ; posés par applyAdds, src/features/describe-resolve.ts) */
+export interface AddedItems { route?: NonNullable<PosterDoc['places']['route']>; zones?: PosterDoc['places']['zones']; notes?: PosterDoc['places']['notes'] }
 /** Affichage de l'itinéraire qu'une proposition de « Décrire en mots » peut changer : visible, lissé (jamais le tracé lui-même) */
 export type PlacesPatch = {route?: Partial<Pick<NonNullable<PosterDoc['places']['route']>, 'show' | 'smooth'>>};
 export interface Variant {

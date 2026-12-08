@@ -3,6 +3,8 @@
  * décision du 30/11/2026), le vocabulaire permis tiré du catalogue (mêmes règles que la lecture : describe-rules.ts) et le contrat de réponse :
  * un seul bloc JSON, jusqu'à trois propositions, chacune avec `title`, `explanation` et `changes` (chemins pointés → valeurs). */
 import {COLOR_LABELS, THEMES} from '../content/config.js';
+import {NOTES_MAX, NOTE_COLORS, NOTE_TEXT_MAX, ZONES_MAX, ZONE_COLORS, ZONE_TREATMENTS} from '../content/enums.js';
+import {ADD_STEPS_MAX} from './describe-adds.js';
 import type {PosterDoc} from '../core/doc/schema.js';
 import {getPath} from '../core/path.js';
 import {AMBIANCE_PATH, EFFECT_NAMES, LAYER_NAMES, ORNAMENT_NAMES, RULES, TEXT_MAX, appliesTo, leafOf, offered, valueList, type Chosen, type Leaf, type Rule} from './describe-rules.js';
@@ -63,7 +65,7 @@ const HINT: Record<string, string> = {
   // Loupe
   'style.loupe.on': 'médaillon agrandi des abords du repère, relié au repère par un filet', 'style.loupe.size': 'diamètre, % du petit côté de la carte', 'style.loupe.pos': 'auto : le coin le plus éloigné du repère',
   // Mes ajouts : les zones teintées et annotations déjà posées (jamais créées ni déplacées), l'itinéraire déjà sur l'affiche
-  'style.zoneStyle.color': 'réglage commun des zones déjà posées ; tu ne crées ni ne déplaces aucune zone ni annotation', 'style.zoneStyle.alpha': 'opacité du remplissage', 'style.noteStyle.size': '1 = normal',
+  'style.zoneStyle.color': 'réglage commun des zones posées ; ce chemin ne crée ni ne déplace rien', 'style.zoneStyle.alpha': 'opacité du remplissage', 'style.noteStyle.size': '1 = normal',
   'places.route.show': 'itinéraire déjà sur l\'affiche ; sans effet s\'il n\'y en a pas, tu ne le crées ni ne le modifies', 'places.route.smooth': 'true : tracé lissé ; false : segments droits',
   'style.routeStyle.width': '1 = normal',
   // Tracé et effets fins
@@ -140,6 +142,7 @@ function dialogue(kind: PosterDoc['kind'], o: DescribeOptions): string[] {
   if (o.text) q.push('style des textes (couleur, ombre, plaques, titre)');
   if (o.rings && kind !== 'illustration') q.push('ondes de distance et loupe autour du repère (oui ou non, espacement, couleur)');
   if (o.extras && kind !== 'illustration') q.push('aspect de mes ajouts (zones, annotations) et de l\'itinéraire');
+  if (o.adds && kind !== 'illustration') q.push('lieux à mettre en valeur : itinéraire par étapes, quartiers à teinter, mots et flèches (noms de lieux précis, avec la ville)');
   if (o.fine && kind !== 'illustration') q.push('tracé fin de la carte (rues, eau, rives, noms, ombres)');
   q.push('textes à changer (sous-titre, dédicace) et ce qu\'il faut garder tel quel');
   return ['DÉROULEMENT GUIDÉ (une étape à la fois ; ne réponds en JSON qu\'à l\'étape 4) :', step1,
@@ -147,6 +150,16 @@ function dialogue(kind: PosterDoc['kind'], o: DescribeOptions): string[] {
     '3. Résume en quelques lignes, en langage simple, ce que tu vas changer, et attends ma validation (« oui », ou ce que je veux corriger).',
     '4. Réponds alors par le seul bloc JSON décrit à la fin de ce message, sans texte autour.',
     '5. Si je demande ensuite un ajustement, renvoie un nouveau bloc JSON complet (toutes les valeurs à changer, pas seulement la différence).'];
+}
+
+/** Ajouts par noms de lieux (famille « adds ») : l'IA ne donne jamais de coordonnées ; l'application cherche chaque nom (describe-resolve.ts) à l'adoption */
+function additions(doc: PosterDoc): string[] {
+  const z = (doc.places.zones || []).length, n = (doc.places.notes || []).length;
+  return ['AJOUTS PAR NOMS DE LIEUX (facultatif ; clé « additions » d\'une proposition, à côté de « changes ») : tu peux faire poser de vrais éléments sur la carte.',
+    `- "route":{"name":"Balade","steps":["Place de la Concorde, Paris","Jardin des Tuileries, Paris","Musée du Louvre, Paris"]} : de 2 à ${ADD_STEPS_MAX} étapes dans l'ordre, reliées en lignes droites ; remplace l'itinéraire actuel.`,
+    `- "zones":[{"place":"Le Marais, Paris","name":"Le Marais","treatment":"${ZONE_TREATMENTS.join('|')}","color":"${ZONE_COLORS.join('|')}"}] : quartier, commune ou parc (lieu à contour) ; ${ZONES_MAX} au plus en tout (il y en a ${z}) ; « name », « treatment », « color » facultatifs.`,
+    `- "notes":[{"kind":"word","text":"Notre café","near":"Café de Flore, Paris","color":"${NOTE_COLORS.join('|')}"},{"kind":"arrow","from":"Gare de Lyon, Paris","to":"Place de la Bastille, Paris"}] : ${NOTES_MAX} au plus en tout (il y en a ${n}) ; texte de ${NOTE_TEXT_MAX} caractères au plus ; « color » facultatif.`,
+    '- Jamais de coordonnées ni de numéros : uniquement des noms de lieux réels et précis, suivis de la ville. L\'application cherche chaque nom sur OpenStreetMap avant d\'ajouter ; un lieu introuvable est laissé de côté. Mets seulement ce qui répond à la demande.'];
 }
 
 /** Prompt complet pour la demande `request` (vide : le prompt est vide) */
@@ -168,6 +181,7 @@ export function buildDescribePrompt(doc: PosterDoc, request: string, opts: Descr
     'VOCABULAIRE PERMIS (écris la clé, pas le nom entre parenthèses ; rien d\'autre n\'est accepté) :',
     ...vocabulary(doc.kind, opts, doc.output.orientation === 'landscape'),
     '',
+    ...(opts.adds && doc.kind !== 'illustration' ? [...additions(doc), ''] : []),
     'RÈGLES',
     '- Propose de 1 à 3 variantes réellement différentes par leur intention (par exemple une sobre, une audacieuse, une intermédiaire) ; chacune ne change que ce qu\'il faut (quelques réglages, pas tous) et reste cohérente : thème, papier, polices et effets qui vont ensemble.',
     '- Écris les changements sous « changes » : chemin pointé → valeur, exactement comme ci-dessus ; booléens et nombres sans guillemets, nombres dans leurs bornes, couleurs en #rrggbb (six chiffres), listes avec la clé (avant la parenthèse).',

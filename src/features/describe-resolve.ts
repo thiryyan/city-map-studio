@@ -1,0 +1,92 @@
+/* City Map Studio — « Décrire en mots » : recherche des lieux nommés par l'IA, au moment d'adopter (jamais avant).
+ * L'IA ne donne que des noms ; ici on les cherche un à un sur Nominatim (src/services/geocoder.ts : une requête à la fois, 1,1 s d'écart, cache),
+ * après l'accord réseau, avec le centre de l'affiche comme préférence de proximité. Rien n'est posé ici : on rend les ajouts prêts
+ * (zones, annotations, itinéraire) et les lieux introuvables ; l'adoption les pose tous en une seule étape d'historique. */
+import type {PosterDoc} from '../core/doc/schema.js';
+import {geocoder} from '../services/geocoder.js';
+import {lookupsOf, type Additions} from './describe-adds.js';
+import {NOTES_MAX, ZONES_MAX} from '../content/enums.js';
+import type {AddedItems} from './variants.js';
+
+export interface Resolved {
+  items: AddedItems;
+  /** Lieux introuvables, ou ajouts qui en dépendent et sont laissés de côté : une phrase chacun */
+  missed: string[];
+  /** Point où recentrer la carte après l'adoption (milieu de l'itinéraire, sinon de la première zone ou annotation), null s'il n'y a rien */
+  focus: {lat: number; lon: number} | null;
+  /** Nombre d'ajouts prêts */
+  count: number;
+}
+type Pt = {lat: number; lon: number};
+
+/** Cherche tous les lieux de `adds` ; `progress(i, n, nom)` à chaque recherche ; `shouldStop` pour interrompre. Une erreur réseau (TIMEOUT, RATE_LIMITED…) remonte telle quelle */
+export async function resolveAdditions(adds: Additions, doc: PosterDoc, progress?: (i: number, n: number, name: string) => void, shouldStop?: () => boolean): Promise<Resolved> {
+  const {lat, lon} = doc.places.center, box = [lon - 0.4, lat + 0.4, lon + 0.4, lat - 0.4].map(n => n.toFixed(2)).join();   // préférence : environ 0,8° autour du centre
+  const points = new Map<string, Pt | null>(), outlines = new Map<string, {pts: [number, number][]; name: string} | null>();
+  const key = (s: string) => s.toLowerCase();
+  // Noms qui demandent un contour (zones) ou un point (le reste) : une zone a besoin du contour, un point suffit aux autres
+  const zoneNames = new Set(adds.zones.map(z => key(z.place)));
+  const names = lookupsOf(adds);
+  let i = 0;
+  for (const n of names) {
+    if (shouldStop?.()) throw Object.assign(new Error('interrompu'), {code: 'ABORTED'}) as CmsError;
+    progress?.(++i, names.length, n);
+    if (zoneNames.has(key(n))) { const o = await geocoder.outline(n); outlines.set(key(n), o ? {pts: o.pts, name: o.name} : null); }
+    if (!zoneNames.has(key(n)) || adds.route?.steps.some(s => key(s) === key(n)) || adds.notes.some(a => a.kind === 'word' ? key(a.near) === key(n) : key(a.from) === key(n) || key(a.to) === key(n))) {
+      const r = await geocoder.search(n, {limit: 1, box}); points.set(key(n), r[0] ? {lat: r[0].lat, lon: r[0].lon} : null);
+    }
+  }
+  const missed: string[] = [], items: AddedItems = {};
+  let count = 0;
+  const pt = (n: string) => points.get(key(n)) ?? null;
+
+  if (adds.route) {
+    const found = adds.route.steps.map(s => ({s, p: pt(s)}));
+    for (const f of found) if (!f.p) missed.push(`Itinéraire : « ${f.s} » introuvable, étape laissée de côté`);
+    const ok = found.filter((f): f is {s: string; p: Pt} => !!f.p);
+    if (ok.length >= 2) {
+      items.route = {name: adds.route.name, pts: ok.map(f => [f.p.lat, f.p.lon] as [number, number]), show: true, mode: 'gpx', smooth: false, wpts: ok.map(f => ({lat: f.p.lat, lon: f.p.lon, name: f.s.slice(0, 80)}))};
+      count++;
+    } else missed.push('Itinéraire : moins de deux étapes trouvées, itinéraire non ajouté');
+  }
+  if (adds.zones.length) {
+    const zones: NonNullable<AddedItems['zones']> = [];
+    for (const z of adds.zones) {
+      const o = outlines.get(key(z.place));
+      if (!o) { missed.push(`Zone « ${z.name || z.place} » : aucun contour trouvé pour « ${z.place} » (essayez « Quartier, Ville »), non ajoutée`); continue; }
+      const zone: NonNullable<AddedItems['zones']>[number] = {pts: o.pts, name: z.name || o.name || z.place};
+      if (z.treatment) zone.treatment = z.treatment;
+      if (z.color) zone.color = z.color;
+      zones.push(zone); count++;
+    }
+    if (zones.length) items.zones = zones;
+  }
+  if (adds.notes.length) {
+    const notes: NonNullable<AddedItems['notes']> = [];
+    for (const n of adds.notes) {
+      if (n.kind === 'word') {
+        const p = pt(n.near);
+        if (!p) { missed.push(`Mot « ${n.text} » : « ${n.near} » introuvable, non ajouté`); continue; }
+        notes.push({kind: 'word', a: {lat: p.lat, lon: p.lon}, text: n.text, ...(n.color ? {color: n.color} : {})}); count++;
+      } else {
+        const a = pt(n.from), b = pt(n.to);
+        if (!a || !b) { missed.push(`Flèche ${n.from} → ${n.to} : « ${!a ? n.from : n.to} » introuvable, non ajoutée`); continue; }
+        notes.push({kind: 'arrow', a: {lat: a.lat, lon: a.lon}, b: {lat: b.lat, lon: b.lon}, text: '', ...(n.color ? {color: n.color} : {})}); count++;
+      }
+    }
+    if (notes.length) items.notes = notes;
+  }
+  // Recentrage : sur ce qui vient d'être ajouté (le milieu de la boîte englobante)
+  const all: [number, number][] = [...(items.route?.pts ?? []), ...(items.zones ?? []).flatMap(z => z.pts), ...(items.notes ?? []).flatMap(n => n.b ? [[n.a.lat, n.a.lon], [n.b.lat, n.b.lon]] as [number, number][] : [[n.a.lat, n.a.lon]] as [number, number][])];
+  let focus: Resolved['focus'] = null;
+  if (all.length) { const la = all.map(p => p[0]), lo = all.map(p => p[1]); focus = {lat: (Math.min(...la) + Math.max(...la)) / 2, lon: (Math.min(...lo) + Math.max(...lo)) / 2}; }
+  return {items, missed, focus, count};
+}
+
+/** Pose les ajouts résolus dans `places` (dans un `update`) : l'itinéraire remplace l'actuel ; zones et annotations s'ajoutent, dans les plafonds */
+export function applyAdds(pl: PosterDoc['places'], a: AddedItems): void {
+  const cp = <T>(x: T): T => JSON.parse(JSON.stringify(x));
+  if (a.route) pl.route = cp(a.route);
+  if (a.zones) pl.zones = [...pl.zones, ...cp(a.zones)].slice(0, ZONES_MAX);
+  if (a.notes) pl.notes = [...pl.notes, ...cp(a.notes)].slice(0, NOTES_MAX);
+}

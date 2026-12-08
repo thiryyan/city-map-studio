@@ -768,7 +768,8 @@ rapportez sa réponse.
    l'illustration** (zoom, luminosité, contraste, saturation, vieillissement, grain, papier jauni, aplats), **Style des
    textes** (lettres, ombre, contour, plaques, décors et position du titre, modèle du pied de page), puis, sur une affiche
    avec carte, **Ondes et loupe** (ondes de distance : espacement, couleur, étiquettes, style ; médaillon de loupe),
-   **Mes ajouts et itinéraire** (aspect des zones, des annotations et de l'itinéraire déjà posés) et **Tracé et effets
+   **Mes ajouts et itinéraire** (aspect des zones, des annotations et de l'itinéraire déjà posés), **Créer des ajouts et un
+   itinéraire** (l'IA nomme des lieux : itinéraire par étapes, quartiers à teinter, mots et flèches ; voir plus bas) et **Tracé et effets
    fins** (épaisseur des rues et de l'eau, rives, noms sur la carte, débord du cadre, ombres, trame, halo). Le prompt est volontairement très explicite (contexte de l'affiche, rôle de chaque réglage avec ses bornes et noms français, règles de cohérence et de lisibilité, exemple de réponse à deux propositions) ; une case cochée l'allonge (28 Ko au plus, toutes cochées) ; ce que vous ne cochez pas reste intact.
    **Déroulement avec l'IA** (comme pour le prompt de l'illustration), trois choix : **Guidé** (au départ) : l'IA propose trois
    directions d'allure, vous en choisissez une, elle pose ses questions en une fois (adaptées à votre affiche et aux cases
@@ -791,10 +792,23 @@ L'IA peut changer le **style** (thème, couleurs, gabarit, marge, papier, plis, 
 calques, tailles de texte) et deux textes : le **sous-titre** et la **dédicace**. Avec les cases correspondantes, elle règle
 aussi les ondes de distance et la loupe, l'aspect de **Mes ajouts** (teinte et opacité des zones, contour, couleur et
 taille des annotations) et de **l'itinéraire** (affiché ou non, lissé ou droit, couleur, épaisseur, pointillés), et le tracé
-fin de la carte ; elle ne crée ni ne déplace aucune zone, annotation ni itinéraire, et un réglage d'itinéraire est ignoré
+fin de la carte. Elle ne déplace ni ne modifie jamais ce qui est déjà posé, et un réglage d'itinéraire est ignoré
 s'il n'y en a pas sur l'affiche. Elle ne change jamais le type
 d'affiche, les lieux, le titre, les noms, la date, le code QR ni le format. Sur une illustration seule, seuls le papier,
 les plis, les polices, la dorure et les textes s'appliquent.
+
+**Créer des ajouts et un itinéraire** (case facultative, affiches avec carte) : l'IA ne donne **que des noms de lieux**, jamais de
+coordonnées (« Place de la Concorde, Paris »). Elle peut proposer un **itinéraire** de 2 à 10 étapes (reliées en lignes droites ;
+il remplace l'itinéraire actuel), jusqu'à trois **zones** teintées sur des quartiers, communes ou parcs (traitement et couleur au
+choix), et jusqu'à douze **mots** et **flèches** (40 caractères au plus par mot) ; les plafonds tiennent compte de ce qui est déjà
+posé. La proposition liste ces ajouts et les lieux à chercher, mais **rien n'est cherché ni posé avant « Adopter »**. À
+l'adoption, après votre accord aux services réseau (comme la recherche d'adresse), l'application cherche chaque lieu sur
+OpenStreetMap (Nominatim), un à la fois, avec une préférence pour les environs du lieu de l'affiche. Elle pose alors tout en
+**une seule étape**, que « Annuler » défait d'un coup, et recadre la carte sur ce qui vient d'être ajouté. Un lieu introuvable
+laisse de côté l'ajout qui en dépend (une étape manquante est sautée ; moins de deux étapes, pas d'itinéraire) et vous en est
+informé ; si aucun lieu n'est trouvé ou si le réseau est indisponible, l'affiche n'a pas changé et vous pouvez réessayer. Un
+nom ambigu (« Café de Flore » sans la ville) peut tomber sur un autre lieu : la ville dans le nom aide, et les zones, mots et flèches se
+retouchent ensuite dans **Mes ajouts**.
 
 Chaque valeur que l'application refuse est **signalée** sous la proposition (« police « Comic Sans » : valeur inconnue,
 ignorée » ; nombre hors bornes ; couleur qui n'est pas `#rrggbb` ; réglage sans effet sur ce type d'affiche) : rien n'est

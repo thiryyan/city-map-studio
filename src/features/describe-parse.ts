@@ -12,6 +12,7 @@ import type {PosterDoc} from '../core/doc/schema.js';
 import {contrast} from '../core/color.js';
 import {getPath, setPath} from '../core/path.js';
 import {layoutName, needsFrieze, needsPlace2, needsSky} from '../content/layouts/index.js';
+import {readAdditions, addsLines, type Additions} from './describe-adds.js';
 import {ambiancePatch, type IllusPatch, type PlacesPatch, type StylePatch, type TextPatch} from './variants.js';
 import {AMBIANCE_LABEL, AMBIANCE_PATH, EFFECT_NAMES, LAYER_NAMES, ORNAMENT_NAMES, RULES, TEXT_MAX, appliesTo, leafOf, ruleOf, schemaAccepts, valueName, type Rule} from './describe-rules.js';
 
@@ -36,6 +37,8 @@ export interface Proposal {
   illus: IllusPatch;
   /** Affichage de l'itinéraire changé (visible, lissé) */
   places: PlacesPatch;
+  /** Ajouts demandés par noms de lieux (itinéraire, zones, annotations) : cherchés puis posés à l'adoption (describe-resolve.ts), null si aucun */
+  adds: Additions | null;
   /** Vrai si rien n'est appliqué (tout est refusé, ou déjà ainsi) : la proposition n'est pas adoptable */
   empty: boolean;
 }
@@ -202,10 +205,12 @@ function resolve(doc: PosterDoc, raw: unknown, index: number): Proposal {
   if (R0 && R1) { const d: NonNullable<PlacesPatch['route']> = {}; if (R1.show !== R0.show) d.show = R1.show; if (R1.smooth !== R0.smooth) d.smooth = R1.smooth; if (Object.keys(d).length) places.route = d; }
   const diffTexts: TextPatch = {};
   for (const k of Object.keys(texts) as (keyof TextPatch)[]) if (texts[k] !== doc.texts[k]) diffTexts[k] = texts[k];
+  const adds = readAdditions(body.additions, doc, ignored);
   const lines = describeDiff(doc, next);
+  if (adds) lines.push(...addsLines(adds, doc));
   if (ambOk) lines.unshift(`Ambiance : « ${valueName(AMBIANCE_PATH, amb)} »`);
-  return {index, title: clip(body.title, 60) || `Proposition ${index}`, explanation: clip(body.explanation, 400), lines, ignored, notes, patch, texts: diffTexts, illus, places,
-    empty: !Object.keys(patch).length && !Object.keys(diffTexts).length && !Object.keys(illus).length && !Object.keys(places).length};
+  return {index, title: clip(body.title, 60) || `Proposition ${index}`, explanation: clip(body.explanation, 400), lines, ignored, notes, patch, texts: diffTexts, illus, places, adds,
+    empty: !adds && !Object.keys(patch).length && !Object.keys(diffTexts).length && !Object.keys(illus).length && !Object.keys(places).length};
 }
 
 /** Lit la réponse de l'IA pour l'affiche `doc` : jusqu'à trois propositions résolues, ou l'erreur à montrer */

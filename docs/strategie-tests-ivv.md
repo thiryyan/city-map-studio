@@ -82,6 +82,8 @@ Fonctions pures de `content`, `core`, `render` et `features`. `vitest.config.ts`
 | `catalog.test.ts` | 45 | Thèmes, ambiances, formats : chaque entrée valide |
 | `illus.test.ts`, `route.test.ts`, `wiki.test.ts` | 20 | Prompts, qualité d'impression, GPX, pistes Wikipédia |
 | `qr.test.ts` | 19 | Code QR : contenu, schéma, emplacements, couleurs, lisibilité, matrice 13 gabarits × 2 orientations × 2 formats × légende |
+| `describe-adds.test.ts` | 8 | « Décrire en mots », ajouts par noms de lieux : lecture stricte (coordonnées, noms trop courts ou longs, caractères de contrôle, plafonds), proposition adoptable avec ajouts seuls, rien d'appliqué par la lecture, `applyAdds`, bloc du prompt |
+| `describe-resolve.test.ts` | 3 | Recherche des lieux avec un géocodeur simulé : une requête par nom dans l'ordre, zone par contour, lieu introuvable laissé de côté et signalé, interruption |
 | `describe.test.ts` | 218 | « Décrire en mots » : règles, prompt, extraction, **46 réponses** de `tests/fixtures/describe/` (dont trois réponses réelles : Claude, ChatGPT, Gemini) |
 | `variants.test.ts` | 13 | Variantes : déterminisme, exclusions, unicité |
 | `encode.test.ts` | 4 | PNG (`pHYs`), PDF d'une page |
@@ -196,6 +198,7 @@ Sur le site **construit** (`dist/`), page ouverte avec `?test`. Deux contrôles 
 | 53 Loupe : contraste | Loupe de « Voir l'affiche seule » dans les quatre thèmes : commandes, badge et consigne à 4,5:1 au moins (fond composé sur blanc) ; régression des thèmes Clair et Papier (texte sombre sur verre sombre) |
 | 54 Ornements | Style de la rose avec la rose seulement, chaque ornement change l'aperçu, note, relecture, annulation (#187) |
 | 55 Ville la nuit | Aperçu de nuit, note avec l'effet, relecture, annulation (#187) |
+| 18 (suite) | Création d'ajouts par noms de lieux : rien cherché avant « Adopter », Nominatim simulé, itinéraire + zone + mot + flèche posés en une étape annulable, lieu introuvable signalé |
 | 56 Ondes de distance | Aperçu, réglages avec les ondes seulement, pointillés, relecture, annulation (#187) ; espacement (pas fixe, progressif, temps de marche, distances saisies), étiquettes et style |
 | 57 Aperçu fidèle | Moteur GPU : carte interactive au zoom de l'affiche (mêmes tuiles que l'export et la loupe), cadre de référence réduit à l'aperçu, densité compensée ; un changement de tirage redessine aussitôt la carte interactive ; vignette de Mes affiches avec le tirage (#189) |
 | 58 Autour du repère, calques personnels | Loupe (réglages avec la loupe seulement, coin, annulation) ; couleur en dégradé ; halo en cœur puis tracé à la souris et au clavier (Entrée) ; zone dessinée, quartier choisi par son nom (Nominatim simulé, contour demandé), liste unique « Mes ajouts », réglages communs puis propres (traitement, nom écrit), masquage, retouche à la poignée et au clavier, Suppr, retrait ; flèche glissée, Échap ; mot posé d'un toucher ; « Néon qui clignote » proposé avec le tirage néon seulement (#187, lots 18 à 22) |
