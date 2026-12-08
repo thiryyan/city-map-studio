@@ -60,11 +60,9 @@ function applyStory(k: string){
 }
 /** « Mes textes seuls » : textes saisis par l'utilisateur, hors textes d'exemple (ceux de l'affiche neuve et ceux des histoires). Le vrai travail
  *  (tous les réglages par défaut, toutes les lignes de texte affichées) est fait par « resetAll » du panneau, qui reçoit ces textes. */
-function ownTexts(): Partial<Record<'title'|'subtitle'|'dedication'|'names'|'date',string>> {
-  const D=DEFAULT_DOC.texts, example=new Set<string>([D.title,D.subtitle,D.dedication,D.names,D.date,...STORIES.flatMap(x=>[x[2],x[3]])]);
-  const out: Record<string,string>={};
-  for(const k of ['title','subtitle','dedication','names','date'] as const){ const v=(doc.texts as Record<string,string>)[k]; out[k]=v.trim() && !example.has(v.trim()) ? v : ''; }
-  return out;
+function ownTexts(): Record<string,string> {
+  const D=DEFAULT_DOC.texts as Record<string,string>, ex=new Set<string>([...STORIES.flatMap(x=>[x[2],x[3]]),...Object.values(D)]), t=doc.texts as Record<string,string>;
+  return Object.fromEntries(['title','subtitle','dedication','names','date'].map(k=>[k,ex.has(t[k].trim()) ? '' : t[k]]));
 }
 /** Gabarit : met à jour l'état propre à certains gabarits (deux lieux, ciel), puis l'aperçu */
 function setLayout(k: string,quiet?: boolean){

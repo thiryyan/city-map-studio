@@ -93,7 +93,7 @@ export function buildUI(){
 export function resetAll(keepTexts?: Record<string,string>){
   cancelSave(); recordHistory();   // modification en attente : étape distincte
   const fresh=defaultDoc();
-  if(keepTexts){ for(const [k,v] of Object.entries(keepTexts)){ fresh.texts[k]=v; } for(const k of ['title','subtitle','dedication','names','date']) fresh.style.typography.show[k]=true; }   // « Mes textes seuls » : vos textes, toutes les lignes affichées
+  if(keepTexts) for(const k in keepTexts){ fresh.texts[k]=keepTexts[k]; fresh.style.typography.show[k]=true; }   // « Mes textes seuls » : vos textes, toutes les lignes affichées
   replaceState(fresh);
   setPlacing(false); markerDraft.value='';
   emit('state:synced'); layoutPreview();
