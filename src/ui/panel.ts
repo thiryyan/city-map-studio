@@ -90,16 +90,17 @@ export function buildUI(){
 }
 /** Rétablit tous les réglages par défaut (lieu, cadrage, gabarit, thème, couleurs, repère, textes, calques).
  *  Sont conservés : l'accord aux services tiers et les données déjà importées. */
-export function resetAll(){
+export function resetAll(keepTexts?: Record<string,string>){
   cancelSave(); recordHistory();   // modification en attente : étape distincte
   const fresh=defaultDoc();
+  if(keepTexts) for(const k in keepTexts){ fresh.texts[k]=keepTexts[k]; fresh.style.typography.show[k]=true; }   // « Mes textes seuls » : vos textes, toutes les lignes affichées
   replaceState(fresh);
   setPlacing(false); markerDraft.value='';
   emit('state:synced'); layoutPreview();
   loadFonts().then(()=>scheduleOver());
   setEngine(ui.engine); goTo(doc.places.center.lat,doc.places.center.lon,doc.places.zoom);
   collapseGroups();
-  commitHistory(); toast('Réglages par défaut rétablis · « Annuler » pour revenir en arrière');
+  commitHistory(); toast(keepTexts ? 'Mes textes seuls : réglages par défaut rétablis, vos textes conservés · « Annuler » pour revenir en arrière' : 'Réglages par défaut rétablis · « Annuler » pour revenir en arrière');
 }
 /** Replie tous les groupes du panneau (Variantes, Ambiances, Villes et cadrage, Plus de réglages, Rendu, Mes affiches, Séries…) : la mémoire
  *  de chaque groupe suit (événement « toggle » de chacun : repli mémorisé par appareil) */

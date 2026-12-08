@@ -2,7 +2,7 @@
 import {readFileSync} from 'node:fs';
 import {expect, fold, openApp, settled, state, tab, test, useFileEngine} from './support.js';
 
-test('histoire « Mes textes seuls » : mes textes restent, les exemples partent, l\'ambiance ne change pas', async ({page, pageErrors}) => {
+test('histoire « Mes textes seuls » : mes textes restent, les exemples partent, réglages par défaut, toutes les lignes affichées', async ({page, pageErrors}) => {
   await openApp(page, {consent: true, welcomed: true}); await useFileEngine(page);
   await tab(page, 'story'); await fold(page, 'fold-texts');
   await page.locator('[data-k="texts.dedication"]').fill('Pour Camille, 2024');
@@ -12,8 +12,8 @@ test('histoire « Mes textes seuls » : mes textes restent, les exemples partent
   await settled(page);
   expect(await state(page, 'st.texts.dedication')).toBe('Pour Camille, 2024');
   expect(await state(page, 'st.style.typography.show.dedication')).toBe(true);
-  for (const k of ['title', 'subtitle', 'names', 'date']) { expect(await state(page, `st.texts.${k}`), k).toBe(''); expect(await state(page, `st.style.typography.show.${k}`), k).toBe(false); }
-  expect(await state(page, 'st.style.theme')).toBe(theme);
+  for (const k of ['title', 'subtitle', 'names', 'date']) { expect(await state(page, `st.texts.${k}`), k).toBe(''); expect(await state(page, `st.style.typography.show.${k}`), k).toBe(true); }
+  expect(await state(page, 'st.style.theme')).toBe(theme);   // thème par défaut, comme avant
   expect(pageErrors).toEqual([]);
 });
 

@@ -58,20 +58,11 @@ function applyStory(k: string){
   refreshLook(); commitHistory();
   toast(`Histoire « ${name} » appliquée${chrono && !doc.places.markers2.length ? ' · ajoutez vos lieux dans « Le lieu »' : ''}${kind && doc.kind!==kind ? ` · type conseillé : ${KIND_LABELS[kind]}` : ''} · « Annuler » pour revenir`);
 }
-/** « Mes textes seuls » : une histoire vide. Seuls restent affichés les textes que vous avez saisis ; les textes d'exemple (ceux de l'affiche neuve et ceux
- *  des histoires) sont vidés et leur ligne masquée. Ni ambiance, ni polices, ni gabarit ne changent. Une seule étape d'historique annulable. */
-function applyOwnTexts(){
-  const D=DEFAULT_DOC.texts, example=new Set<string>([D.title,D.subtitle,D.dedication,D.names,D.date,...STORIES.flatMap(x=>[x[2],x[3]])]);
-  commitHistory(0);
-  const before=cmpSnap(); let kept=0;
-  for(const k of ['title','subtitle','dedication','names','date'] as const){
-    const v=(doc.texts as Record<string,string>)[k].trim(), own=!!v && !example.has(v);
-    if(!own) update(_s=>((_s.texts as Record<string,string>)[k]=''));
-    update(_s=>(_s.style.typography.show[k]=own)); if(own) kept++;
-  }
-  noteChange(before,'l\'histoire « Mes textes seuls »');
-  refreshLook(); commitHistory();
-  toast(kept ? `Mes textes seuls : ${kept} texte${kept>1?'s':''} conservé${kept>1?'s':''}, les exemples sont retirés · « Annuler » pour revenir` : 'Mes textes seuls : aucun texte à conserver pour l\'instant, saisissez-les dans « Vos textes » · « Annuler » pour revenir');
+/** « Mes textes seuls » : textes saisis par l'utilisateur, hors textes d'exemple (ceux de l'affiche neuve et ceux des histoires). Le vrai travail
+ *  (tous les réglages par défaut, toutes les lignes de texte affichées) est fait par « resetAll » du panneau, qui reçoit ces textes. */
+function ownTexts(): Record<string,string> {
+  const D=DEFAULT_DOC.texts as Record<string,string>, ex=new Set<string>([...STORIES.flatMap(x=>[x[2],x[3]]),...Object.values(D)]), t=doc.texts as Record<string,string>;
+  return Object.fromEntries(['title','subtitle','dedication','names','date'].map(k=>[k,ex.has(t[k].trim()) ? '' : t[k]]));
 }
 /** Gabarit : met à jour l'état propre à certains gabarits (deux lieux, ciel), puis l'aperçu */
 function setLayout(k: string,quiet?: boolean){
@@ -101,4 +92,4 @@ function updateLayoutUI(){
 // Demandes du port (src/core/port.ts) réalisées ici
 onUi('setDedWrap', setDedWrap);
 
-export {applyAmbiance, applyOwnTexts, applyStory, setDedWrap, setFileType, setFormat, setLayout, setOrient, updateLayoutUI};
+export {applyAmbiance, ownTexts, applyStory, setDedWrap, setFileType, setFormat, setLayout, setOrient, updateLayoutUI};
