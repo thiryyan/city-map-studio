@@ -1,0 +1,1 @@
+import{l as n}from"./chunk.BGKCLEGX.js";function d({label:a,value:l,onChange:i,id:o,dataC:r,bare:t}){let e=n("input",{type:"color",id:o,"data-c":r,"aria-label":t?a:void 0,value:l,onInput:u=>i(u.currentTarget.value)});return t?e:n("label",{children:[e,n("span",{children:a})]})}export{d as a};
