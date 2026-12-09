@@ -17,7 +17,7 @@ test('premier lancement : accord seul d\'abord, puis ambiance, annulation, mémo
   expect(external).toEqual([]);
   // « À propos et dépannage » : le moteur Fichier est choisi et son bloc d'import est affiché (déduits de l'état)
   await aboutEngine(page);
-  await expect(page.getByRole('button', {name: 'Fichier (hors ligne)'})).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', {name: 'Hors ligne · fichier'})).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#file-block')).toBeVisible();
   await page.locator('#prefs-close').click();
 

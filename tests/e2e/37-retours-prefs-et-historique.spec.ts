@@ -32,6 +32,7 @@ test('Préférences : moteur, accord et taille du texte, hors de « À propos »
   await page.locator('#btn-prefs').click();
   const d = page.locator('#prefs');
   await expect(d).toBeVisible();
+  await d.locator('#fold-prefs-engine > summary').click();   // groupe replié (#207)
   await expect(d.locator('#engine-seg')).toBeVisible(); await expect(d.locator('#consent-info')).toBeVisible();
   await d.locator('#btn-ui-larger').click(); await expect(d.locator('#ui-scale-text')).not.toHaveText('100 %');
   await d.locator('#prefs-close').click(); await expect(d).toBeHidden();

@@ -89,6 +89,7 @@ test('Express : histoire, lieu, date et titre, une Variante, export en cinq gest
   // 2. lieu : recherche puis choix ; le titre suit la ville
   await dlg.getByLabel('Adresse ou ville').fill('Tour Eiffel');
   await dlg.getByRole('button', {name: 'Chercher'}).click();
+  await dlg.locator('#ex-search-online').click();   // moteur Fichier = hors ligne (#205) : recherche en ligne à la demande
   await dlg.getByRole('button', {name: 'Choisir ce lieu'}).first().click();
   await expect(dlg.getByText('Geste 3 sur 5')).toBeVisible();
   expect(await page.evaluate(() => (window as any).__cms.doc.texts.title)).toBe('Paris');

@@ -33,6 +33,12 @@ export const perfHistory = signal<HistoryEntry[]>([]);
 export const updateReady = signal(false);
 /** Version de la page, et celle du cache hors ligne si elle diffère (`sw`) ; texte affiché */
 export const versionInfo = signal<{version: string; sw: string | null; text: string}>({version: '', sw: null, text: 'Version : –'});
+/** Ce que la carte utilise (ligne d'état en haut de Préférences) : moteur, nom du fichier de données importé (moteur Fichier), nom de la carte GPU hors ligne activée */
+export const engineView = signal<string>('maplibre');
+export const dataFileView = signal('');
+export const packView = signal('');
+/** Change quand la liste des cartes gardées est relue (enregistrement, import, suppression) : l'état de disponibilité du lieu se recalcule */
+export const mapsRev = signal(0);
 /** Accord donné pour les services cartographiques (ligne d'état de l'accord) */
 export const consentOn = signal(false);
 /** Taille du texte de l'interface : pourcentage affiché, bornes atteintes */

@@ -5,10 +5,13 @@ import {doc} from '../core/doc/state.js';
 import {envWarning} from '../core/ui-signals.js';
 import {geocoder} from '../services/geocoder.js';
 import {setMarker} from '../features/places.js';
-import {setPlacing} from '../core/port.js';
+import {openDialog, setPlacing} from '../core/port.js';
 import {ui} from '../core/doc/state.js';
 import {GPS} from './icons.js';
-import {closeResults, geoBusy, locateMe, pickMarkerOnly, pickWithCity, search, searchView, type Found} from './panel-search.js';
+import {closeResults, geoBusy, isOffline, locateMe, pickMarkerOnly, pickWithCity, search, searchOnline, searchView, type Found} from './panel-search.js';
+import {on} from '../core/events.js';
+import {engineView, mapsRev, packView} from '../core/ui-signals.js';
+import {signal} from '@preact/signals';
 import {markerDraft, placeMarkerFromInput} from './panel-coords.js';
 
 function Result({it, id}: {it: Found; id: string}) {
@@ -17,10 +20,34 @@ function Result({it, id}: {it: Found; id: string}) {
   const act = (fn: () => void) => (e: MouseEvent) => { fn(); if (e.detail === 0) q(); };   // activé au clavier : le focus revient au champ
   return <li class="res">
     <div class="t" id={id}>{nm && rest !== display ? <><b>{nm}</b><span class="sr-only">, </span><small>{rest}</small></> : display}</div>
+    {it.maps && <div class={'hint' + (it.maps.length ? ' ok' : '')} data-cover>{it.maps.length ? `Carte gardée : ${it.maps.join(', ')}` : 'Pas de carte gardée pour ce lieu'}</div>}
     <div class="row">
       <button type="button" class="btn sm" aria-describedby={id} onClick={act(() => pickWithCity(it))}>Carte + repère</button>
       <button type="button" class="btn sm" aria-describedby={id} onClick={act(() => pickMarkerOnly(it))}>Repère seul</button></div>
   </li>;
+}
+
+/** Cartes gardées qui couvrent le centre de la vue : mise à jour au déplacement de la carte, au changement de mode et à l'enregistrement d'une carte */
+const coverView = signal<{names: string[]; pack: boolean; objects: boolean; ready: boolean}>({names: [], pack: false, objects: false, ready: false});
+let coverKey = '';
+async function refreshCover() {
+  const c = doc.places.center, key = c.lat.toFixed(4) + '/' + c.lon.toFixed(4) + '/' + (packView.value || '') + engineView.value + mapsRev.value;
+  if (key === coverKey && coverView.peek().ready) return; coverKey = key;
+  try {
+    const [m] = await (await import('../features/offline-search.js')).coverageOf([{lat: c.lat, lon: c.lon}]);
+    coverView.value = {names: m!.map(x => x.name), pack: m!.some(x => x.tiles), objects: m!.some(x => x.objects), ready: true};
+  } catch { /* sans stockage : pas d'indication */ }
+}
+/** « Ce lieu est-il gardé hors ligne ? » : une ligne sous la recherche */
+function OfflineCoverage() {
+  useEffect(() => { void refreshCover(); const off = [on('state:saved', () => { void refreshCover(); }), on('state:synced', () => { void refreshCover(); })]; return () => off.forEach(f => f()); }, []);
+  useEffect(() => { void refreshCover(); }, [engineView.value, packView.value, mapsRev.value]);
+  const v = coverView.value; if (!v.ready) return null;
+  const off = isOffline();
+  return <p class={'hint' + ''} id="offline-cover" role="status">
+    {v.names.length ? <><b>Gardé hors ligne</b> : {v.names.join(', ')} ({[v.pack && 'tuiles', v.objects && 'objets'].filter(Boolean).join(' + ')}).</>
+      : off ? <><b>Aucune carte gardée pour ce lieu.</b> La carte restera vide : cherchez un autre lieu gardé, ou repassez en ligne. <button type="button" class="lnk" id="btn-cover-prefs" onClick={() => openDialog('prefs')}>Ouvrir les Préférences</button></>
+      : <>Aucune carte gardée pour ce lieu. Enregistrez-la pour la retrouver sans réseau. <button type="button" class="lnk" id="btn-cover-prefs" onClick={() => openDialog('prefs')}>Ouvrir les Préférences</button></>}</p>;
 }
 
 export function PlaceSearch() {
@@ -35,11 +62,14 @@ export function PlaceSearch() {
       <input class="grow" type="search" id="q" placeholder="Ex. : Château de Blois" enterkeyhint="search" aria-label="Adresse ou ville" value={text} onInput={e => setText((e.currentTarget as HTMLInputElement).value)} />
       <button class="btn" type="submit" disabled={v.busy}>Chercher</button>
     </form>
+    {isOffline() && <p class="hint" id="search-offline-hint">Hors ligne : la recherche porte sur les lieux des cartes gardées, ou sur des coordonnées.</p>}
+    <OfflineCoverage />
     {'geolocation' in navigator && <button class="btn wide mt8" id="btn-geo" type="button" disabled={geoBusy.value} onClick={locateMe}>{GPS}Ma position actuelle</button>}
     <ul class="results" id="results" aria-label="Résultats de la recherche" aria-busy={v.busy ? 'true' : undefined} ref={list}
       onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeResults(); document.getElementById('q')?.focus(); } }}>
       {v.msg && <li class="msg">{v.msg}</li>}
       {v.items.map((it, i) => <Result key={it.key + i} it={it} id={`res-${i}`} />)}
+      {v.offlineQ && !v.busy && <li class="msg"><button type="button" class="btn sm" id="btn-search-online" onClick={() => { void searchOnline(v.offlineQ); }}>Chercher « {v.offlineQ} » en ligne</button></li>}
     </ul>
     <p class="sr-only" id="results-status" role="status" aria-live="polite">{v.status}</p>
   </>;

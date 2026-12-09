@@ -379,6 +379,33 @@ Les deux moteurs rendent les mêmes effets, ornements et couleurs, à l'aperçu 
 2. Touchez **Importer un fichier de données**. Formats acceptés : `.osm` (XML), JSON OSM (`{"elements": […]}`) ou
    GeoJSON. La carte se recadre sur les données importées.
 
+**Mode de la carte (Préférences).** Un seul choix commande la carte **et** la recherche de lieux : **En ligne** (tuiles
+OpenFreeMap, recherche Nominatim ; l'accord réseau est demandé une fois), **Hors ligne · carte gardée** (la carte GPU lit une
+carte gardée, sans réseau) ou **Hors ligne · fichier** (moteur Fichier). La ligne « En ce moment » rappelle le mode et le nom de
+la carte ou du fichier utilisé. Hors ligne, la recherche porte sur les **noms de lieux des cartes gardées** (villes, quartiers,
+nom de la carte) ou sur des coordonnées ; chaque résultat dit s'il est couvert par une carte gardée, et « Chercher en ligne »
+fait une recherche ponctuelle (accord demandé) sans quitter le mode hors ligne. L'étape « Le lieu » indique si le lieu de la
+carte est gardé hors ligne. Choisir un lieu couvert par une autre carte gardée **charge cette carte** (tuiles ou objets selon le mode ; l'autre sorte à défaut). Si la vue sort de la zone de la carte gardée, un bandeau propose **Passer en ligne**.
+
+**Cartes hors ligne (Préférences).** La carte importée dans le moteur Fichier est **gardée automatiquement** sur l'appareil
+(IndexedDB) ; au prochain lancement, choisir « Fichier » la recharge sans réseau. **Enregistrer la zone de la carte…** garde
+la zone de l'affiche (cadre + 15 % de marge) en **objets** (fichier GeoJSON léger pour le moteur Fichier) et/ou en **tuiles**
+(archive PMTiles, zooms 10 à 14, pour la carte « Vectoriel GPU » sans réseau, bouton « Utiliser pour la carte GPU »). Avant
+tout téléchargement : accord réseau, taille estimée (avertissement à 50 Mo, refus au-delà de 200 Mo ou 6 000 tuiles), progression
+avec **Annuler** ; une reprise est possible pendant la même visite. Chaque carte peut être téléchargée sur l'appareil, partagée
+(téléphone), renommée, supprimée ; un fichier `.geojson`, `.osm` ou `.pmtiles` reçu d'ailleurs se réimporte par
+« Importer un fichier de données ». Limites : la carte est vide hors de la zone enregistrée ; les objets issus des tuiles sont
+simplifiés et découpés par tuile (de légères coutures sont possibles aux bords).
+
+**Données de l'appareil (Préférences, en bas).** Liste ce que l'application garde dans ce navigateur : **Mes affiches** (avec leur
+historique et la corbeille), **Séries**, **recettes de style**, **images et illustrations**, **cartes hors ligne** et **préférences**,
+chacune avec son effectif et sa taille estimée. Pour chaque catégorie : **Exporter** (un fichier `.cmsbak`), **Importer** (un fichier
+`.cmsbak`, dont on ne restaure que la catégorie) et **Supprimer** (confirmation qui propose d'abord d'exporter). **Enregistrer une
+sauvegarde** réunit tout dans un seul fichier ; **Restaurer une sauvegarde** le relit après confirmation : les éléments de même
+identifiant sont remplacés, rien d'autre n'est supprimé, puis la page se recharge. **Tout effacer…** remet l'application à zéro
+(affiches, Séries, recettes, images, cartes, réglages) après un récapitulatif, la possibilité de sauvegarder d'abord et une case à cocher ;
+la copie hors ligne de l'application est conservée. Rien n'est envoyé : tout reste dans ce navigateur et dans vos fichiers.
+
 **« À propos et dépannage » s'ouvre sur la version** de l'application (numéro et empreinte), l'appareil et l'écran, avec un bouton
 **Mettre à jour** quand une nouvelle version est disponible : c'est l'en-tête des rapports copiés. Elle contient ensuite
 deux groupes **repliés par défaut** (touchez un titre pour le déplier) :

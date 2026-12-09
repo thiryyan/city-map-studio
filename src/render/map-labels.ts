@@ -33,7 +33,8 @@ export function labelsFromOsm(elements: {type: string; lat?: number; lon?: numbe
       const p = el.type === 'node' ? [[el.lon!, el.lat!] as [number, number]] : g.length ? [centroid(g)] : [];
       if (p.length) out.push({k: 'place', name, pts: p, rank: PLACE_RANK[t.place]!});
     } else if (t.waterway === 'river' || t.waterway === 'canal') { if (g.length > 1) out.push({k: 'water', name, pts: g, rank: 0}); }   // le long du cours : avant le centre du plan d'eau
-    else if ((t.natural === 'water' || t.water || t.natural === 'bay') && g.length > 2) out.push({k: 'water', name, pts: [centroid(g)], rank: 1});
+    else if (t.natural === 'water' || t.water || t.natural === 'bay') {   // plan d'eau : au centre de son contour, ou au point nommé d'un fichier de l'application
+      if (el.type === 'node') out.push({k: 'water', name, pts: [[el.lon!, el.lat!]], rank: 1}); else if (g.length > 2) out.push({k: 'water', name, pts: [centroid(g)], rank: 1}); }
     else if (t.highway && STREET_RANK[t.highway] !== undefined && g.length > 1) out.push({k: 'street', name, pts: g, rank: STREET_RANK[t.highway]!});
   }
   return out;

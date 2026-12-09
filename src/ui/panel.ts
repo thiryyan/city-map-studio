@@ -1,6 +1,7 @@
 /* City Map Studio — Interface : historique, construction de l'interface, synchronisation des réglages, polices.
  * Module ES (#102), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs).
  * Découpage (#119) : taille du texte et coordonnées → panel-coords.ts, position et recherche → panel-search.ts. */
+import {engineView} from '../core/ui-signals.js';
 import {$, toast} from '../core/dom.js';
 import {replaceState, update} from '../core/doc/store.js';
 import {clamp} from '../core/geo/geo.js';
@@ -13,7 +14,6 @@ import {goTo} from '../features/places.js';
 import {compareBefore, initCompare, updateCompare} from '../features/compare.js';
 import {GOLD} from '../content/config.js';
 import {updateLayoutUI} from '../features/presets.js';
-import {importFile} from '../features/export.js';
 import {closeDialog, onUi, openDialog} from '../core/port.js';
 import {isStep, step} from './state.js';
 import {mountSteps} from './step-bar.js';
@@ -86,7 +86,7 @@ export function buildUI(){
   $('btn-zoom-in').onclick=()=>ui.framing ? viewZoom.step(1) : onIllus() ? zoomBy(10) : setZoom(doc.places.zoom+0.5); $('btn-zoom-out').onclick=()=>ui.framing ? viewZoom.step(-1) : onIllus() ? zoomBy(-10) : setZoom(doc.places.zoom-0.5);
   viewZoom.init();
   $('btn-to-marker').onclick=()=>onIllus() ? recenter() : goTo(doc.places.marker.lat,doc.places.marker.lon);
-  $('file-in').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) importFile(f); (e.target as HTMLInputElement).value=''; };
+  $('file-in').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) void import('./offline-panel.js').then(m=>m.importAndKeep(f)); (e.target as HTMLInputElement).value=''; };
 }
 /** Rétablit tous les réglages par défaut (lieu, cadrage, gabarit, thème, couleurs, repère, textes, calques).
  *  Sont conservés : l'accord aux services tiers et les données déjà importées. */
@@ -122,10 +122,10 @@ export function colorChanged(k: string){
 }
 export function setEngine(v: string,quiet?: boolean){
   if(v==='maplibre' && mlLib==='fail'){ toast('MapLibre n\'a pas pu être chargé : la copie locale (lib/) est introuvable.',true); return; }
-  setEngineValue(v as Engine); setPlacing(false); showBanner(false);
+  setEngineValue(v as Engine); engineView.value=v; setPlacing(false); showBanner(false);
   if(v!=='maplibre') openAdvanced();
   hist.quietUntil=Date.now()+1500;   // le moteur n'entre pas dans l'historique ; ses recentrages non plus
-  if(v==='file'){ renderMap(true); if(!osmData && !quiet) toast('Importez un fichier de données (menu « À propos et dépannage »).'); }
+  if(v==='file'){ renderMap(true); if(!osmData) void import('./offline-panel.js').then(m=>m.restoreLast()).catch(()=>false).then(ok=>{ if(!ok && !quiet) toast('Importez un fichier de données ou rechargez une carte de « Cartes hors ligne » (Préférences).'); }); }
   else { setMlFailMsg(''); renderMap(true); mlRestyle(); }
   saveState();
 }

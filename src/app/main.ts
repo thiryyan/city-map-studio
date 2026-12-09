@@ -45,6 +45,7 @@ import {mountTextLayout} from '../ui/step-text-layout.js';
 import {bumpThumbs} from '../core/thumbs.js';
 import {mountAbout} from '../ui/about.js';
 import {mountPrefs} from '../ui/preferences.js';
+import {initOfflineHint} from '../ui/offline-hint.js';
 import {mountDialogContents} from '../ui/dialog-contents.js';
 import {mountImageColors} from '../ui/image-colors.js';
 import {bindFields} from '../ui/field.js';
@@ -92,6 +93,7 @@ import {ready} from '../render/illustration-image.js';
 import {consent, updateConsentInfo} from '../services/consent.js';
 import {dlgCancel, initDialogs} from '../ui/dialogs.js';
 import {mlLib, mlMap, osmData} from '../map/map-state.js';
+import {packActive} from '../map/offline-source.js';
 import {doc, forgetSavedEngine, rawDoc, ui} from '../core/doc/state.js';
 import {IS} from '../core/illustration-state.js';
 import {makeReactive} from '../core/reactive.js';
@@ -125,6 +127,8 @@ async function boot(){
   loadFromHash();
   setTimeout(maybeWelcome,300);   // après l'éventuelle demande d'accord (affichée au démarrage)
   document.fonts && document.fonts.ready.then(()=>{ scheduleOver(); bumpThumbs(); });
+  initOfflineHint();
+  if(packActive()) void import('../ui/offline-panel.js').then(m=>m.initOfflineMaps());   // carte GPU hors ligne activée : son archive est vérifiée (chargée à la demande)
   const ok=await loadMaplibre();
   if(ok){ if(ui.engine==='maplibre') renderMap(true); }
   else if(ui.engine==='maplibre'){

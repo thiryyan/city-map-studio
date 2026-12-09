@@ -5,6 +5,7 @@
  * numérotation et liaison des lieux, légendes, ciel du jour J, affichage de l'itinéraire.
  * Hébergé (balisage posé une seule fois, rempli par les modules existants qui gardent leurs identifiants) : recherche et résultats,
  * villes, texte et pose du repère, cartes et couleurs du repère, liste des lieux, import de l'itinéraire et prompt IA. */
+import {dataFileView} from '../core/ui-signals.js';
 import {emit} from '../core/events.js';
 import {render, type FunctionComponent} from 'preact';
 import {signal} from '@preact/signals';
@@ -56,7 +57,7 @@ function Cities() {
       {PRESETS.map(p => <button type="button" class={'chip' + (city && city.preset === p ? ' on' : '')} aria-pressed={!!city && city.preset === p} key={p[0]}
         onClick={() => { const [, lat, lon, z, title, sub] = p;
           update(s => (s.places.marker = {lat, lon})); update(s => (s.texts.title = title)); update(s => (s.texts.subtitle = sub));
-          emit('state:synced'); setOsmData(null); goTo(lat, lon, z); redrawAll(); }}>{p[0]}</button>)}
+          emit('state:synced'); setOsmData(null); dataFileView.value=''; goTo(lat, lon, z); redrawAll(); }}>{p[0]}</button>)}
     </div>
     <h3 class="maponly">Cadrage</h3>
     <Slider class="maponly" id="zoom" outId="out-zoom" label="Zoom" min={10} max={18} step={0.1} value={pl.zoom} format={v => v.toFixed(1)} onInput={setZoom} />

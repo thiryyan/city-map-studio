@@ -68,7 +68,10 @@ export const about = async (page: Page) => { await page.getByRole('button', {nam
 export const more = async (page: Page, step: string) => { const d = page.locator(`#tab-${step} details[data-more]`); if (!(await d.evaluate(e => (e as HTMLDetailsElement).open))) await d.locator('> summary').click(); };
 
 /** Ouvre « Préférences » (#182, chantier H : moteur cartographique et taille du texte y ont quitté « À propos et dépannage ») */
-export const aboutEngine = async (page: Page) => { await page.locator('#btn-prefs').click(); await expect(page.locator('#prefs')).toBeVisible(); };
+export const aboutEngine = async (page: Page) => {
+  await page.locator('#btn-prefs').click(); await expect(page.locator('#prefs')).toBeVisible();
+  const f = page.locator('#fold-prefs-engine'); if (!(await f.evaluate(e => (e as HTMLDetailsElement).open))) await f.locator('> summary').click();   // le groupe « Mode de la carte » est replié par défaut (#207)
+};
 
 /** Ce qui se déplace en Modification (#182 : la sélection est contextuelle, un toucher sur l'élément le choisit ; le sélecteur « Que déplacer ? » n'existe plus).
  *  Les parcours qui testent le geste lui-même choisissent par ce raccourci ; la sélection par le toucher a son propre parcours (36). */
