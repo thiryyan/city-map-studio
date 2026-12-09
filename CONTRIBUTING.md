@@ -71,7 +71,7 @@ La CI tourne dans l'image Docker de Playwright indiquée dans `.github/workflows
 ## Branches et publication
 - `main` : version publiée à la racine du site après des tests réussis.
 - `classique` : version d'origine (étiquette `v1-classique`), publiée sous `/classique/`, figée : ni évolution, ni correctif.
-- **PDF des documents** : `npm run docs:pdf` produit un PDF par fichier Markdown dans `pdf/` (non suivi ; Chromium de Playwright, `CMS_CHROMIUM=/chemin/vers/chromium` pour en indiquer un autre). Le workflow « Documents PDF » (`.github/workflows/docs-pdf.yml`) le fait à la demande (Actions → Run workflow) et pour toute nouvelle version `vX.Y.Z` ; les PDF sont dans l'artefact `docs-pdf-<version>`.
+- **PDF des documents** : le dossier `pdf/` contient un PDF par fichier Markdown du projet (Chromium de Playwright). Le workflow « Documents PDF » (`.github/workflows/docs-pdf.yml`) le régénère et le commit sur la branche choisie à la demande (Actions → Run workflow), et sur `main` pour toute nouvelle version `vX.Y.Z` ; ne pas modifier `pdf/` à la main. Localement : `npm run docs:pdf` (`CMS_CHROMIUM=/chemin/vers/chromium` pour indiquer un autre Chromium).
 - `gh-pages` : site publié, écrit seulement par la CI (`.github/scripts/pages.sh`) ; ne jamais la modifier à la main.
 - Chaque pull request est publiée en préversion sous `/pr-N/` (lien posté dans la pull request, retirée à sa fermeture).
 - Pas de branche d'intégration longue : une branche par lot ou par correction, une pull request vers `main`, fusionnée sur CI verte (stratégie de test, « Intégration »).

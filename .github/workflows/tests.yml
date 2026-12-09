@@ -233,8 +233,8 @@ jobs:
             echo "✓ $tag existe déjà"
           else
             git tag "$tag" "$GITHUB_SHA" && git push --quiet "$REMOTE" "refs/tags/$tag" && echo "✓ étiquette $tag posée"
-            # Nouvelle version : PDF des documents (un push par GITHUB_TOKEN ne lance pas le workflow sur l'étiquette)
-            GH_TOKEN="${{ secrets.GITHUB_TOKEN }}" gh workflow run docs-pdf.yml --ref "$tag" && echo "✓ PDF des documents demandés pour $tag" || echo "::warning::PDF des documents non lancés pour $tag"
+            # Nouvelle version : PDF des documents, commités dans pdf/ sur main (un push par GITHUB_TOKEN ne lance pas d'autre workflow)
+            GH_TOKEN="${{ secrets.GITHUB_TOKEN }}" gh workflow run docs-pdf.yml --ref main && echo "✓ PDF des documents demandés pour $tag" || echo "::warning::PDF des documents non lancés pour $tag"
           fi
       - name: Lien de la préversion
         if: github.event_name == 'pull_request' && github.event.action != 'closed'

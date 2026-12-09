@@ -1,26 +1,28 @@
 name: Documents PDF
 
-# Produit un PDF par fichier Markdown du projet (scripts/docs-pdf.mjs) et les range dans l'artefact « docs-pdf-<version> ».
-# Lancé : à la main (onglet Actions → Documents PDF → Run workflow, sur la branche ou l'étiquette voulue),
-#         et pour toute nouvelle version : étiquette vX.Y.Z poussée à la main, ou posée par la CI à la publication de main
-#         (un push fait avec GITHUB_TOKEN ne déclenche pas d'autre workflow : tests.yml lance donc celui-ci explicitement).
+# Produit un PDF par fichier Markdown du projet (scripts/docs-pdf.mjs), les range dans le dossier pdf/ du dépôt et les commit sur la branche du lancement.
+# Lancé : à la main (onglet Actions → Documents PDF → Run workflow, sur la branche voulue),
+#         et pour toute nouvelle version : tests.yml le lance sur main juste après avoir posé l'étiquette vX.Y.Z
+#         (un push fait avec GITHUB_TOKEN ne déclenche pas d'autre workflow, d'où ce lancement explicite).
+# Les PDF sont aussi déposés dans l'artefact « docs-pdf-<branche> ». Le commit des PDF ne relance pas les tests (poussé avec GITHUB_TOKEN).
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # commit de pdf/ sur la branche
 
 concurrency:
   group: docs-pdf-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   pdf:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Branche seulement
+        if: github.ref_type != 'branch'
+        run: echo "::error::Lancer ce workflow sur une branche (les PDF sont commités dans pdf/)" && exit 1
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -36,3 +38,13 @@ jobs:
           path: pdf/*.pdf
           if-no-files-found: error
           retention-days: 90
+      - name: Commit de pdf/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pdf
+          if git diff --cached --quiet; then echo "✓ pdf/ déjà à jour"; else
+            git commit -m "docs: PDF des documents régénérés"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
