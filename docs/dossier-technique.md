@@ -636,10 +636,11 @@ city-map-studio/
 ├── sw.js                 service worker (VERSION et APP générées au build)
 ├── lib/                  MapLibre, polices, données du ciel (avec leurs licences)
 ├── scripts/              build.mjs, serve.mjs, check-layers.mjs, registre.mjs (index et inventaire du registre),
-│                         make-gpu-tiles.mjs (tuiles figées des tests GPU), perf-trend.mjs (tendance de performance en CI)
+│                         make-gpu-tiles.mjs (tuiles figées des tests GPU), perf-trend.mjs (tendance de performance en CI),
+│                         docs-pdf.mjs (un PDF par fichier Markdown, `npm run docs:pdf`)
 ├── tests/                node/, browser/, e2e/, fixtures/ (voir la stratégie de test)
 ├── docs/                 ce dossier, stratégie de test, inventaire de l'interface, évolution Overpass
-└── .github/              workflow tests.yml, script de publication pages.sh
+└── .github/              workflows tests.yml et docs-pdf.yml, script de publication pages.sh
 ```
 
 Règles de code et conventions de nommage : [`CONTRIBUTING.md`](../CONTRIBUTING.md).

@@ -6,3 +6,4 @@ playwright-report/
 tests/browser/refs/actual/
 perf-report/
 tests/browser/refs-gpu/actual/
+pdf/
