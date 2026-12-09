@@ -7,7 +7,7 @@ name: Documents PDF
 # Sur main : en plus,
 #   - ils sont joints à la Release GitHub vX.Y.Z (version de package.json), créée si l'étiquette existe et la Release non ;
 #   - ils sont publiés sur le site, dans /pdf/ (adresse stable, toujours la dernière version ; pages.sh conserve ce dossier),
-#     avec une page d'index (/pdf/) qui liste les PDF : GitHub Pages n'affiche pas le contenu d'un dossier.
+#     avec une page d'index (/pdf/) qui liste les PDF et propose tout en un ZIP : GitHub Pages n'affiche pas le contenu d'un dossier.
 # Rien n'est commité dans la branche : les PDF ne grossissent pas l'historique du code.
 on:
   workflow_dispatch:
@@ -54,9 +54,9 @@ jobs:
             echo "::warning::Étiquette $TAG absente : PDF non joints à une Release"; exit 0
           fi
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" pdf/*.pdf --clobber
+            gh release upload "$TAG" pdf/*.pdf pdf/*.zip --clobber
           else
-            gh release create "$TAG" pdf/*.pdf --verify-tag --title "City Map Studio ${TAG#v}" \
+            gh release create "$TAG" pdf/*.pdf pdf/*.zip --verify-tag --title "City Map Studio ${TAG#v}" \
               --notes "Documents du projet au format PDF (dossier technique, stratégie de test, inventaire de l'interface, guide de l'utilisateur…)."
           fi
           echo "✓ PDF joints à la Release $TAG"

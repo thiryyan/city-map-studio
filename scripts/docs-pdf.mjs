@@ -8,6 +8,7 @@ import {mkdirSync, readFileSync, writeFileSync, existsSync, statSync} from 'node
 import {basename, dirname, join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
+import {crc32} from 'node:zlib';
 import MarkdownIt from 'markdown-it';
 import katexModule from '@vscode/markdown-it-katex';
 const katexPlugin = katexModule.default ?? katexModule;
@@ -109,14 +110,31 @@ try {
     }
   }
 } finally { await browser.close(); }
+// Archive ZIP (méthode « stockée » : les PDF sont déjà compressés) de tous les PDF, pour un seul téléchargement
+const ZIP_NAME = 'city-map-studio-pdf.zip';
+function zipOf(items) {
+  const parts = [], central = [];
+  let offset = 0;
+  const u16 = n => { const b = Buffer.alloc(2); b.writeUInt16LE(n); return b; }, u32 = n => { const b = Buffer.alloc(4); b.writeUInt32LE(n >>> 0); return b; };
+  for (const {name, data} of items) {
+    const nm = Buffer.from(name, 'utf8'), crc = crc32(data);
+    const common = [u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(nm.length), u16(0)];   // 0x0800 : noms en UTF-8 ; date 1980-01-01
+    const local = Buffer.concat([u32(0x04034b50), ...common, nm]);
+    central.push(Buffer.concat([u32(0x02014b50), u16(20), ...common, u16(0), u16(0), u16(0), u32(0), u32(offset), nm]));
+    parts.push(local, data); offset += local.length + data.length;
+  }
+  const cd = Buffer.concat(central);
+  return Buffer.concat([...parts, cd, u32(0x06054b50), u16(0), u16(0), u16(items.length), u16(items.length), u32(cd.length), u32(offset), u16(0)]);
+}
 // Page d'index : GitHub Pages n'affiche pas le contenu d'un dossier, cette page liste les PDF (pdf/index.html, servie sous /pdf/)
 if (done.length) {
+  writeFileSync(join(out, ZIP_NAME), zipOf(done.map(d => ({name: d.name, data: readFileSync(join(out, d.name))}))));
   const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
   const size = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' Mo' : Math.round(n / 1e3) + ' Ko';
   const rows = done.sort((a, b) => a.title.localeCompare(b.title, 'fr')).map(d => `<li><a href="${esc(d.name)}">${esc(d.title)}</a> <small>${esc(d.name)} · ${size(d.bytes)}</small></li>`).join('\n');
   writeFileSync(join(out, 'index.html'), `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>City Map Studio — documents PDF</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem;color:#1b1b1b}li{margin:.6rem 0}small{color:#666;display:block}a{color:#0b57a4}</style></head>
-<body><h1>City Map Studio — documents PDF</h1><p>Version ${esc(version)}.</p><ul>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem;color:#1b1b1b}li{margin:.6rem 0}small{color:#666;display:block}.all{display:inline-block;margin-top:.4rem;padding:.5rem .9rem;border-radius:.4rem;background:#0b57a4;color:#fff;text-decoration:none}a{color:#0b57a4}</style></head>
+<body><h1>City Map Studio — documents PDF</h1><p>Version ${esc(version)}. <a class="all" href="${ZIP_NAME}" download>Tout télécharger (ZIP, ${size(done.reduce((n, d) => n + d.bytes, 0))})</a></p><ul>
 ${rows}
 </ul><p><a href="../">Ouvrir l'application</a></p></body></html>
 `);
