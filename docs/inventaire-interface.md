@@ -15,7 +15,6 @@ Les identifiants sont en kebab-case anglais ; les sélecteurs de test passent pa
 - [x] Bascule « Modifier le lieu 2 » (gabarit Deux lieux) sur l'affiche — `place-switch`
 - [x] Glisser les textes : zone du titre et zone des lignes du bas (souris, toucher, clavier : flèches, Maj, Origine, Échap) — `hit-title`, `hit-foot`
 - [x] Glisser, pincer et recadrer l'illustration sur l'aperçu — `illustration-hit`, `illustration-frame`
-- [x] ~~Badge de comparaison « avant / après » sur l'aperçu~~ — retiré : il masquait l'image
 - [x] Guide de la zone de sécurité sur l'aperçu — `safe-guide`
 - [x] Mention des sources de la carte sous l'affiche — `map-credit`, `mc-omt`
 - [x] Zoom avant — `btn-zoom-in`
