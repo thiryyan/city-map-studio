@@ -199,6 +199,7 @@ Base IndexedDB **`city-map-studio`**, `DB_VERSION = 6` (`src/storage/db.ts` ; v6
 | `images` | empreinte SHA-256 de l'image | image ré-encodée en WebP 95 % | images orphelines nettoyées |
 | `series` | identifiant de Série | `Series` | 20 Séries |
 | `recipes` | identifiant de recette | `{id, name, updatedAt, thumb, recipe}` (`recipe` = `{kind, style, output}`, jamais de lieu, texte, code QR, onde ni image) | 30 recettes |
+| `maps`, `mapblobs` | identifiant de carte ; `<id>:objects` ou `<id>:tiles` | fiche de la carte (noms de lieux compris) ; fichiers GeoJSON et PMTiles | plafonds de l'enregistrement (50 Mo / 200 Mo / 6 000 tuiles) |
 
 `localStorage` ne garde que des **préférences de l'appareil**, préfixées `cms:` (`src/core/prefs.ts`) : `currentId` (affiche en cours), `consent`, `welcomed`, `wiki`, `uiScale` (taille du texte de l'interface), `uiTheme` (thème de l'interface, absent pour Sombre), `safeZone`, `places`, `more:<étape>` et `fold:<section>` (groupes dépliés), `themeOpen`, `inspire:tab` (onglet de « Inspirez-moi »), `cmdRecent` (5 dernières commandes de la palette, identifiants du registre des réglages), `hint:cmdk` et `hint:compare` (aides déjà montrées), `perf:reports` et `perf:parcours` (essais), `legacy` (empreinte de la reprise des données d'avant 2.0.0), `debug`. Aucune de ces clés n'est dans le document : les ajouter ne demande aucune migration. Les clés `cityMapStudio.*` et la base `cityMapStudio` appartiennent à la version classique publiée sur la même origine : **jamais lues ni écrites**.
 
@@ -410,7 +411,7 @@ Une recette est un sous-ensemble de ce qu'une Série partage (§ 4.2) : `{kind, 
 | Moteur | Source | Atouts | Limites |
 | :--- | :--- | :--- | :--- |
 | **Vectoriel GPU** (défaut) | MapLibre + tuiles OpenFreeMap | Monde entier, mers et côtes, fluide sur mobile | Exige accord et réseau ; généralisation des tuiles aux faibles zooms |
-| **Fichier** | `.osm` XML, JSON OSM (`elements`), GeoJSON | Aucun réseau ; géométrie OSM brute | Fichier à obtenir soi-même (~1,5 km de côté via openstreetmap.org/export) ; trait de côte marin non traité ; données non conservées d'une session à l'autre |
+| **Fichier** | `.osm` XML, JSON OSM (`elements`), GeoJSON | Aucun réseau ; géométrie OSM brute | Fichier à obtenir soi-même (~1,5 km de côté via openstreetmap.org/export) ; trait de côte marin non traité ; carte gardée dans « Mes cartes hors ligne » (§ 4.3) mais non rechargée automatiquement au démarrage |
 
 * **Chargement de MapLibre** (`src/map/maplibre-loader.ts`) : depuis `lib/` seulement, 12 s au plus, une seule promesse à la fois, version vérifiée (`ML_VERSION`).
 * **Surveillance** : sans tuile reçue en 15 s, bandeau « Carte indisponible → Diagnostiquer ».
@@ -589,7 +590,7 @@ Appareil de référence unique : **Appareil S2x** (412 × 892, densité 3,5, Chr
 | Série (`serie-vignettes`) | 6 vignettes | 3 s |
 | Décrire en mots (`decrire-adoption`) | « Adopter » → premier aperçu redessiné (ou carte GPU au repos) | 0,4 s |
 | Code QR visible (`qr-visible`) | saisie qui rend le lien ou le message valide → code dessiné sur l'aperçu, module déjà chargé | 0,4 s |
-| Vidéo prête (`video-prete`) | clic sur « Créer la vidéo » → fichier MP4 prêt (4 s, 30 i/s, 1080 × 1350) | 15 s |
+| Vidéo prête (`video-prete`) | clic sur « Créer la vidéo » → fichier MP4 prêt (4 s, 30 i/s, 1080 × 1350) ; relevée à la main : le scénario « Lancer les essais » ne la rejoue pas (§ 7.3) | 15 s |
 | Onde prête (`onde-prete`) | fichier MP3 de 3 min choisi → décodage, extrait, barres, onde dessinée sur l'aperçu (rejoué sur un signal de démonstration ; le décodage navigateur se relève à la main) | 2 s |
 
 ### 12.2. Poids
@@ -620,10 +621,10 @@ city-map-studio/
 │   │                     registre des réglages (settings.ts ; settings-sections.ts ; settings-index.ts produit)
 │   ├── core/             document (doc/ : schéma, lecture indulgente, migrations, magasin, historique, Séries),
 │   │                     géométrie (geo/), événements, port, mesures, couleurs, textes, modèle du QR,
-│   │                     conflits des réglages, recherche de la palette, guides magnétiques
+│   │                     conflits des réglages, recherche de la palette, guides magnétiques, cartes hors ligne (offline/), sauvegarde de l'appareil (device-data/)
 │   ├── render/           noyau de rendu : mise en page, affiche, textes, ciel, papier, vecteurs, QR, encodage, Worker
 │   ├── services/         géocodeur, Wikipédia, accord, PWA, messages réseau
-│   ├── storage/          IndexedDB : documents, historique, images, Séries, migrations de base
+│   ├── storage/          IndexedDB : documents, historique, images, Séries, recettes, cartes hors ligne, migrations de base
 │   ├── map/              chargement de MapLibre, moteurs, état de la carte
 │   ├── view/             aperçu, vignettes, ciel, pilote du Worker, lumière (CSS et WebGL), vidéo
 │   ├── features/         lieux, GPX, itinéraire, partage, Mes affiches, export, ambiances, palette, comparaison,
