@@ -105,14 +105,17 @@ function followCity(it: Found){
   if(t||s){ emit('state:synced'); changed(); }
   return t ? city : '';
 }
+/** Hors ligne : charge la carte gardée qui couvre le lieu choisi, si la carte actuelle ne le couvre pas */
+const loadCoveringMap=(lat: number,lon: number)=>{ if(isOffline()) void import('./offline-panel.js').then(m=>m.ensureMapFor(lat,lon)).catch(()=>{}); };
 /** « Carte + repère » : centre la carte, place le repère, suit la ville */
 export function pickWithCity(it: Found){
   const {lat,lon}=it; rememberPlace(lat,lon,placeName(it),[it.region,it.country].filter(Boolean).join(' • '));
   update(_s=>(_s.places.marker={lat,lon})); goTo(lat,lon); const t=followCity(it);
   view({msg:'', items:[], status:'Carte centrée et repère placé.'+(t?` Titre : ${t}.`:'')}); if(t) toast('Titre : '+t);
+  loadCoveringMap(lat,lon);
 }
 /** « Repère seul » */
 export function pickMarkerOnly(it: Found){
   const {lat,lon}=it; rememberPlace(lat,lon,placeName(it),[it.region,it.country].filter(Boolean).join(' • '));
-  setMarker(lat,lon); view({msg:'', items:[], status:''}); toast('Repère placé');
+  setMarker(lat,lon); view({msg:'', items:[], status:''}); toast('Repère placé');   // la vue ne change pas : la carte chargée reste celle de la vue
 }

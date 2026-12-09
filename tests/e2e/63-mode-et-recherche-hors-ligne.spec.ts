@@ -53,3 +53,28 @@ test('mode de la carte et recherche hors ligne dans les cartes gardées', async 
   await expect(page.locator('#mode-list')).toHaveCount(0);
   expect(pageErrors).toEqual([]);
 });
+
+test('un lieu d\'une autre carte gardée : cette carte est chargée', async ({page, pageErrors}) => {
+  await openApp(page, {welcomed: true});
+  const refuse = page.getByRole('button', {name: 'Travailler hors ligne'}); if (await refuse.isVisible()) await refuse.click();
+  await page.evaluate(() => (window as any).__cms.setEngine('file', true));
+  await aboutEngine(page);
+  const other = {type: 'FeatureCollection', features: [
+    {type: 'Feature', geometry: {type: 'Polygon', coordinates: [[[0.68, 47.39], [0.7, 47.39], [0.7, 47.4], [0.68, 47.4], [0.68, 47.39]]]}, properties: {building: 'yes'}},
+    {type: 'Feature', geometry: {type: 'LineString', coordinates: [[0.67, 47.38], [0.71, 47.41]]}, properties: {highway: 'residential', name: 'Rue Autre'}},
+    pt(0.69, 47.395, {place: 'city', name: 'Tours'})]};
+  for (const [name, data] of [['tours.geojson', other], ['blois.geojson', GJ]] as const) {
+    await page.locator('#file-in').setInputFiles({name, mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify(data))});
+    await expect(page.locator('#in-use')).toContainText(name);
+  }
+  await page.locator('#prefs-close').click();
+  await tab(page, 'place');
+  await expect(page.locator('#offline-cover')).toContainText('blois');
+  const q = page.getByRole('searchbox', {name: 'Adresse ou ville'});
+  await q.fill('tours'); await q.press('Enter');
+  await expect(page.locator('#results')).toContainText('Carte gardée : tours');
+  await page.getByRole('button', {name: 'Carte + repère'}).click();
+  await expect(page.locator('#offline-cover')).toContainText('tours');
+  await expect.poll(() => page.evaluate(() => { const e = (window as any).__cms.osmData.extent; return e.w < 0.7 && e.e > 0.67 && e.e < 1; })).toBe(true);   // les objets de la carte « tours »
+  expect(pageErrors).toEqual([]);
+});

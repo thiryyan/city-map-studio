@@ -7,7 +7,13 @@ import {bboxKm} from '../core/offline/tiles.js';
 import {activeMapId, activatePack, canSave, canShareFiles, cancelSave, closeSave, deactivatePack, discardPartial, downloadMap, draft, initOfflineMaps, job, maps, openSave, patchDraft, persistent, remove, rename, runSave, shareMap, storageUse, useObjects} from '../features/offline-maps.js';
 import type {MapKind, MapRecord} from '../storage/offline-maps.js';
 import {setEngine} from './panel.js';
+import {engineView} from '../core/ui-signals.js';
 import {choosing, shownMode} from './mode.js';
+import {activePack} from '../map/offline-source.js';
+import {osmData} from '../map/map-state.js';
+import {inBox} from '../core/offline/places.js';
+import {coverageOf} from '../features/offline-search.js';
+import {toast} from '../core/dom.js';
 
 /** Points d'entrée chargés à la demande par le démarrage (une seule entrée dynamique : le morceau reste d'un seul tenant) */
 export {deactivatePack, importAndKeep, initOfflineMaps, restoreLast} from '../features/offline-maps.js';
@@ -93,4 +99,15 @@ export function ModeList() {
           : <button class="btn sm" type="button" data-mode-use={m.id} onClick={async () => { if (file ? await useObjects(m.id) : await activatePack(m.id)) { choosing.value = false; if (!file) setEngine('maplibre', true); } }}>Utiliser</button>}</div></li>)}
     </ul>}
   </div>;
+}
+
+/** Hors ligne, un lieu choisi qui n'est pas couvert par la carte chargée : la carte gardée qui le contient est chargée (tuiles pour la carte GPU, objets pour le moteur Fichier ;
+ *  à défaut l'autre sorte, et le mode suit). Sans carte gardée pour ce lieu, rien ne change : la ligne de disponibilité du lieu le dit. */
+export async function ensureMapFor(lat: number, lon: number): Promise<void> {
+  const file = engineView.value === 'file', pack = activePack(), e = osmData?.extent;
+  if (file ? !!e && inBox([e.w, e.s, e.e, e.n], lat, lon) : !!pack && inBox(pack.bounds, lat, lon)) return;
+  const [cov] = await coverageOf([{lat, lon}]); if (!cov?.length) return;
+  const m = (file ? cov.find(x => x.objects) ?? cov.find(x => x.tiles) : cov.find(x => x.tiles) ?? cov.find(x => x.objects))!;
+  const useTiles = file ? !m.objects : !!m.tiles;
+  if (useTiles ? await activatePack(m.id) : await useObjects(m.id)) { choosing.value = false; setEngine(useTiles ? 'maplibre' : 'file', true); toast(`Carte « ${m.name} » chargée pour ce lieu`); }
 }

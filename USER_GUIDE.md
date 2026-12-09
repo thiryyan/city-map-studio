@@ -385,7 +385,7 @@ carte gardée, sans réseau) ou **Hors ligne · fichier** (moteur Fichier). La l
 la carte ou du fichier utilisé. Hors ligne, la recherche porte sur les **noms de lieux des cartes gardées** (villes, quartiers,
 nom de la carte) ou sur des coordonnées ; chaque résultat dit s'il est couvert par une carte gardée, et « Chercher en ligne »
 fait une recherche ponctuelle (accord demandé) sans quitter le mode hors ligne. L'étape « Le lieu » indique si le lieu de la
-carte est gardé hors ligne. Si la vue sort de la zone de la carte gardée, un bandeau propose **Passer en ligne**.
+carte est gardé hors ligne. Choisir un lieu couvert par une autre carte gardée **charge cette carte** (tuiles ou objets selon le mode ; l'autre sorte à défaut). Si la vue sort de la zone de la carte gardée, un bandeau propose **Passer en ligne**.
 
 **Cartes hors ligne (Préférences).** La carte importée dans le moteur Fichier est **gardée automatiquement** sur l'appareil
 (IndexedDB) ; au prochain lancement, choisir « Fichier » la recharge sans réseau. **Enregistrer la zone de la carte…** garde
