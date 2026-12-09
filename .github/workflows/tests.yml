@@ -202,6 +202,7 @@ jobs:
     permissions:
       contents: write        # écrire la branche gh-pages
       pull-requests: write   # lien de la préversion dans la pull request
+      actions: write         # lancer le workflow « Documents PDF » pour une nouvelle version
     # Une seule écriture de gh-pages à la fois, sans en annuler aucune
     concurrency:
       group: gh-pages
@@ -232,6 +233,8 @@ jobs:
             echo "✓ $tag existe déjà"
           else
             git tag "$tag" "$GITHUB_SHA" && git push --quiet "$REMOTE" "refs/tags/$tag" && echo "✓ étiquette $tag posée"
+            # Nouvelle version : PDF des documents, joints à la Release et publiés dans /pdf/ du site (un push par GITHUB_TOKEN ne lance pas d'autre workflow)
+            GH_TOKEN="${{ secrets.GITHUB_TOKEN }}" gh workflow run docs-pdf.yml --ref main && echo "✓ PDF des documents demandés pour $tag" || echo "::warning::PDF des documents non lancés pour $tag"
           fi
       - name: Lien de la préversion
         if: github.event_name == 'pull_request' && github.event.action != 'closed'

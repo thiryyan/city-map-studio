@@ -4,6 +4,7 @@
 #   racine       = branche `main`, construite par scripts/build.mjs
 #   /classique/  = branche `classique` (version d'origine, figée par l'étiquette v1-classique ; ni évolution ni tests)
 #   /pr-N/       = préversion de la pull request N (supprimée à sa fermeture)
+#   /pdf/        = PDF des documents de la dernière version (écrit par le workflow « Documents PDF », conservé tel quel ici)
 #
 # Chaque appel republie la racine et /classique/ depuis leurs branches, puis ajoute ou retire la préversion demandée.
 # Les autres préversions déjà publiées sont conservées. Seuls les fichiers servis sont copiés (ni tests, ni docs).
@@ -69,8 +70,8 @@ else
 fi
 pages="$work/pages"
 
-# Racine : tout est remplacé, sauf l'historique git, /classique/ et les préversions (l'ancienne redirection /nouvelle/ disparaît)
-find "$pages" -mindepth 1 -maxdepth 1 ! -name .git ! -name classique ! -name 'pr-*' -exec rm -rf {} +
+# Racine : tout est remplacé, sauf l'historique git, /classique/, /pdf/ (écrit par le workflow « Documents PDF ») et les préversions (l'ancienne redirection /nouvelle/ disparaît)
+find "$pages" -mindepth 1 -maxdepth 1 ! -name .git ! -name classique ! -name pdf ! -name 'pr-*' -exec rm -rf {} +
 rm -rf "$pages/classique"
 copy_site "$work/main" "$pages"
 copy_site "$work/classique" "$pages/classique"

@@ -1,0 +1,89 @@
+name: Documents PDF
+
+# Produit un PDF par fichier Markdown du projet (scripts/docs-pdf.mjs) pour des lecteurs qui n'ont pas à lire du Markdown.
+# Lancé : à la main (onglet Actions → Documents PDF → Run workflow), et pour toute nouvelle version : tests.yml le lance
+#         sur main juste après avoir posé l'étiquette vX.Y.Z (un push fait avec GITHUB_TOKEN ne déclenche pas d'autre workflow).
+# Sur n'importe quelle branche : les PDF sont déposés dans l'artefact « docs-pdf-<branche> » (essai, relecture).
+# Sur main : en plus,
+#   - ils sont joints à la Release GitHub vX.Y.Z (version de package.json), créée si l'étiquette existe et la Release non ;
+#   - ils sont publiés sur le site, dans /pdf/ (adresse stable, toujours la dernière version ; pages.sh conserve ce dossier).
+# Rien n'est commité dans la branche : les PDF ne grossissent pas l'historique du code.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # Release et branche gh-pages
+
+concurrency:
+  group: docs-pdf-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # Chromium pour le rendu (même version de Playwright que les tests), avec ses bibliothèques système
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/docs-pdf.mjs pdf
+      - id: v
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docs-pdf-${{ github.ref_name }}
+          path: pdf/*.pdf
+          if-no-files-found: error
+          retention-days: 90
+      # Release de la version : seulement depuis main, et si l'étiquette existe (posée par la CI à la publication)
+      - name: Release GitHub
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ steps.v.outputs.version }}
+        run: |
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "::warning::Étiquette $TAG absente : PDF non joints à une Release"; exit 0
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" pdf/*.pdf --clobber
+          else
+            gh release create "$TAG" pdf/*.pdf --verify-tag --title "City Map Studio ${TAG#v}" \
+              --notes "Documents du projet au format PDF (dossier technique, stratégie de test, inventaire de l'interface, guide de l'utilisateur…)."
+          fi
+          echo "✓ PDF joints à la Release $TAG"
+
+  site:
+    needs: pdf
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Une seule écriture de gh-pages à la fois, sans en annuler aucune (même groupe que la publication du site)
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: docs-pdf-${{ github.ref_name }}
+          path: pdf
+      - name: Publication dans /pdf/ de gh-pages
+        env:
+          REMOTE: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+          VERSION: ${{ needs.pdf.outputs.version }}
+        run: |
+          git clone --quiet --depth 1 --branch gh-pages "$REMOTE" pages
+          rm -rf pages/pdf && mkdir pages/pdf && cp pdf/*.pdf pages/pdf/
+          cd pages
+          git add --all
+          if git diff --cached --quiet; then echo "✓ /pdf/ déjà à jour"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "PDF des documents, version $VERSION"
+          git push --quiet origin HEAD:gh-pages && echo "✓ PDF publiés dans /pdf/"
