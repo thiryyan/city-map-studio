@@ -6,16 +6,19 @@ import {OFM_ATTRIBUTION, OFM_URL} from '../content/config.js';
 import {prefKey} from '../core/prefs.js';
 import {maplibre} from './maplibre-loader.js';
 
+import {packView} from '../core/ui-signals.js';
+
 export interface ActivePack { id: string; name: string; bounds: [number, number, number, number]; zmin: number; zmax: number }
 const KEY = prefKey('offlinePack');
 let active: ActivePack | null = null;
 try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && typeof o.id === 'string' && o.bounds?.length === 4 && Number.isFinite(o.zmin) && Number.isFinite(o.zmax)) active = o; } catch { /* préférence illisible */ }
 
+packView.value = active?.name ?? '';
 /** Une carte hors ligne alimente le moteur GPU */
 export const packActive = (): boolean => !!active;
 export const activePack = (): ActivePack | null => active;
 export function setActivePack(p: ActivePack | null): void {
-  active = p;
+  active = p; packView.value = p?.name ?? '';
   try { if (p) localStorage.setItem(KEY, JSON.stringify(p)); else localStorage.removeItem(KEY); } catch { /* sans localStorage */ }
 }
 let registered = false;

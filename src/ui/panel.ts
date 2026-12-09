@@ -1,6 +1,7 @@
 /* City Map Studio — Interface : historique, construction de l'interface, synchronisation des réglages, polices.
  * Module ES (#102), importé par src/app/main.ts ; réuni en un seul script par le build (scripts/build.mjs).
  * Découpage (#119) : taille du texte et coordonnées → panel-coords.ts, position et recherche → panel-search.ts. */
+import {engineView} from '../core/ui-signals.js';
 import {$, toast} from '../core/dom.js';
 import {replaceState, update} from '../core/doc/store.js';
 import {clamp} from '../core/geo/geo.js';
@@ -121,7 +122,7 @@ export function colorChanged(k: string){
 }
 export function setEngine(v: string,quiet?: boolean){
   if(v==='maplibre' && mlLib==='fail'){ toast('MapLibre n\'a pas pu être chargé : la copie locale (lib/) est introuvable.',true); return; }
-  setEngineValue(v as Engine); setPlacing(false); showBanner(false);
+  setEngineValue(v as Engine); engineView.value=v; setPlacing(false); showBanner(false);
   if(v!=='maplibre') openAdvanced();
   hist.quietUntil=Date.now()+1500;   // le moteur n'entre pas dans l'historique ; ses recentrages non plus
   if(v==='file'){ renderMap(true); if(!osmData) void import('./offline-panel.js').then(m=>m.restoreLast()).catch(()=>false).then(ok=>{ if(!ok && !quiet) toast('Importez un fichier de données ou rechargez une carte de « Cartes hors ligne » (Préférences).'); }); }

@@ -7,7 +7,7 @@ import {parseOsm} from '../map/engines.js';
 import {composeForExport, renderMap} from '../view/preview.js';
 import {type ExportOut, exportInWorker, workerAvailable} from '../view/export-worker.js';
 import {$, setStatus, toast} from '../core/dom.js';
-import {diagBusy, diagLines, diagNote, envWarning, exportResult, perfRows, type ExportResult} from '../core/ui-signals.js';
+import {dataFileView, diagBusy, diagLines, diagNote, envWarning, exportResult, perfRows, type ExportResult} from '../core/ui-signals.js';
 import {netMsg} from '../services/network.js';
 import {slug} from '../core/text.js';
 import {onUi, openAdvanced, setBusy, showBanner, showTab} from '../core/port.js';
@@ -146,7 +146,7 @@ function importText(txt: string,name=''){
   const d=parseOsm({elements:els});
   if(!d.count || !d.extent) throw new Error('aucun objet cartographique exploitable');
   d.source='file'; d.bounds=d.extent; d.layers=JSON.stringify(doc.style.layers);
-  setOsmData(d);
+  setOsmData(d); dataFileView.value=name;
   // recadrage si la vue courante ne recoupe pas les données
   const e=d.extent, inside=(doc.places.center.lat>e.s&&doc.places.center.lat<e.n&&doc.places.center.lon>e.w&&doc.places.center.lon<e.e);
   if(!inside){

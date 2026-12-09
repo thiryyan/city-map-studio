@@ -26,6 +26,7 @@ test('carte importée : gardée dans la bibliothèque et rechargée sans réseau
   await aboutEngine(page);
   await page.locator('#file-in').setInputFiles({name: 'ville-test.json', mimeType: 'application/json', buffer: Buffer.from(OSM)});
   await page.waitForFunction(() => !!(window as any).__cms.osmData, null, {timeout: 10000});
+  await expect(page.locator('#in-use')).toContainText('Fichier · hors ligne'); await expect(page.locator('#in-use')).toContainText('ville-test.json');
   await page.locator('#prefs-close').click();
   await openSection(page);
   const row = page.locator('#offline-list li');
@@ -99,8 +100,10 @@ test('enregistrer la zone : objets et tuiles, fichiers téléchargés et réimpo
   await page.waitForFunction(() => { const m = (window as any).__cms.mlMap; return !!m?.isStyleLoaded() && m.querySourceFeatures('omt', {sourceLayer: 'building'}).length > 0; }, null, {timeout: 30000});
   expect(blocked.n, 'aucune requête vers OpenFreeMap avec la carte hors ligne').toBe(0);
   await openSection(page);
+  await expect(page.locator('#in-use')).toContainText('Vectoriel GPU · hors ligne'); await expect(page.locator('#in-use')).toContainText('Blois essai');
   await expect(page.locator('#offline-active')).toBeVisible();
   await page.locator('#offline-active .lnk').click();
   await expect(page.locator('#offline-active')).toHaveCount(0);
+  await expect(page.locator('#in-use')).toContainText('Vectoriel GPU · en ligne');
   expect(pageErrors).toEqual([]);
 });
