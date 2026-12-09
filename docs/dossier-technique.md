@@ -569,7 +569,7 @@ Job `publish` de `.github/workflows/tests.yml` → `.github/scripts/pages.sh` (u
 | GitHub Pages (recommandé) | GPU, Fichier | HTTPS, installable, téléchargements fiables |
 | Serveur local (`npm run dev`) | GPU, Fichier | Développement |
 | Aperçu intégré d'une application, visionneuse `content://`, réseau filtré | Fichier | Réseau ou téléchargements bloqués : avertissement au démarrage, diagnostic, appui long sur l'image |
-| Hors ligne après une première visite | Fichier | Tuiles non mises en cache (adresse fixe `OFM_URL`) |
+| Hors ligne après une première visite | Fichier, ou GPU avec une archive de tuiles enregistrée | Tuiles non mises en cache sans archive (adresse fixe `OFM_URL`) |
 
 ---
 
@@ -659,8 +659,8 @@ Toute la partie test — pyramide, oracles (références d'image, oracle de mise
 | Clavier virtuel non émulé par Playwright : barre d'écriture au-dessus du clavier, rotation et passage ‹ › vérifiés par le parcours guidé sur l'Appareil S2x et un iPhone (stratégie de test § 10.2) | — |
 | Guides magnétiques : textes des affiches illustrées et code QR ; l'onde sonore s'y ajoute ; le repère se pose d'un toucher et ne se glisse pas | — |
 | Trait de côte marin non tracé par le moteur Fichier | #8 (P3) |
-| Tuiles GPU non disponibles hors ligne ; tuiles autohébergées non prises en charge | — |
-| Données du moteur Fichier non conservées d'une session à l'autre | — |
+| Pas de tuiles autohébergées fournies avec l'application : sans archive enregistrée par l'utilisateur (§ 4.3), le moteur Vectoriel GPU interroge OpenFreeMap | — |
+| La carte du moteur Fichier n'est pas rechargée automatiquement au démarrage : elle se recharge depuis « Mes cartes hors ligne » | — |
 | Images HEIC non acceptées | #47 (P3) |
 | Moteur Overpass retiré | #24 (P3), [proposition](evolution-overpass.md) |
 | Dorure : illusion à l'impression, pas de calque séparé pour la dorure à chaud (le masque de dorure existe, § 5.13 ; le calque PNG ou PDF noir et blanc n'est pas livré, question ouverte de la revue) | — |
