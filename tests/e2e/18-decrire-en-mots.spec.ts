@@ -196,6 +196,9 @@ test('Modification : un toucher sur un ajout ouvre sa retouche, glisser le dépl
   await page.waitForTimeout(1700);   // l'historique ignore un instant les changements qui suivent une adoption
   await page.locator('#btn-edit').click();   // Modification
   const at = async () => page.evaluate(() => { const P = document.getElementById('poster')!.getBoundingClientRect(), s = (window as any).__cms.ui.slotCss; return {x: P.left + s.x + s.w / 2, y: P.top + s.y + s.h / 2}; });
+  // L'affiche s'agrandit quand le panneau se replie : le point du toucher n'est calculé qu'une fois sa place stable (deux mesures identiques de suite)
+  let prev = '', same = 0;
+  await expect.poll(async () => { const m = JSON.stringify(await at()); same = m === prev ? same + 1 : 0; prev = m; return same; }, {intervals: [150], timeout: 10000}).toBeGreaterThanOrEqual(2);
   const c = await at();
   await page.mouse.click(c.x, c.y);   // toucher sur le mot : sa retouche s'ouvre
   await expect(page.locator('#hit-personal')).toBeVisible();
