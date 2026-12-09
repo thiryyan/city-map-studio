@@ -16,7 +16,8 @@ import {closeDialog, openDialog, showTab} from '../core/port.js';
 import {ui} from '../core/doc/state.js';
 import {Segmented} from './components/segmented.js';
 import {Fold} from './components/section.js';
-import {setEngine} from './panel.js';
+import {chooseMode, shownMode} from './mode.js';
+import {ModeDetails} from './offline-host.js';
 import {applyUiTheme, stepUiScale, UI_THEMES} from './panel-coords.js';
 import {setFraming} from './sheet.js';
 import {chooseInspireTab} from './inspire-state.js';
@@ -24,15 +25,17 @@ import {CARDS, COURSE, LIMITS, type Shortcut} from './perf-guide.js';
 
 /** Moteur cartographique (choix, fichier de données) : « Préférences » (#182, chantier H) */
 export function Engine() {
-  const engine = ui.engine, fail = mlLibSignal.value === 'fail';
-  const hint = engine === 'maplibre'
-    ? fail ? 'Librairie MapLibre impossible à charger (copie locale introuvable).' : 'Tuiles vectorielles OpenFreeMap : instantané, mers et côtes correctes, idéal sur mobile.'
-    : 'Aucun accès réseau requis : importez un fichier de données OSM. Tracé vectoriel au détail maximal, aperçu et export identiques.';
+  const fail = mlLibSignal.value === 'fail', mode = shownMode();
+  const hint = mode === 'online'
+    ? fail ? 'Librairie MapLibre impossible à charger (copie locale introuvable).' : 'Tuiles OpenFreeMap et recherche de lieux (Nominatim) par le réseau : instantané, idéal sur mobile.'
+    : mode === 'pack' ? 'La carte « Vectoriel GPU » lit une carte gardée sur l\'appareil : aucune requête réseau. La recherche porte sur les lieux gardés ; la carte reste vide hors de sa zone.'
+    : 'Aucun accès réseau requis : importez un fichier de données OSM ou rechargez une carte gardée. Tracé vectoriel au détail maximal, aperçu et export identiques.';
   return <>
-    <Segmented id="engine-seg" label="Moteur cartographique" value={engine} onChange={v => setEngine(v)}
-      options={[{value: 'maplibre', label: 'Vectoriel GPU', disabled: fail}, {value: 'file', label: 'Fichier (hors ligne)'}]} />
+    <Segmented id="engine-seg" label="Mode de la carte" value={mode} onChange={v => { void chooseMode(v); }}
+      options={[{value: 'online', label: 'En ligne', disabled: fail, title: 'Carte et recherche par le réseau'}, {value: 'pack', label: 'Hors ligne · carte gardée', disabled: fail, title: 'Carte GPU lue sur une carte gardée'}, {value: 'file', label: 'Hors ligne · fichier', title: 'Moteur Fichier : objets importés'}]} />
     <p class="hint" id="engine-hint">{hint}</p>
-    <div id="file-block" hidden={engine !== 'file'}>
+    <ModeDetails />
+    <div id="file-block" hidden={mode !== 'file'}>
       <ol>
         <li>Exportez la zone voulue depuis <a href="https://www.openstreetmap.org/export" target="_blank" rel="noopener">openstreetmap.org/export</a> (fichier .osm), ou utilisez un fichier OSM obtenu par un autre outil.</li>
         <li>Enregistrez le fichier, puis importez-le ici. Formats acceptés : .osm (XML), JSON OSM ou GeoJSON. La carte importée est gardée sur l'appareil (« Cartes hors ligne »).</li>
@@ -41,7 +44,6 @@ export function Engine() {
     </div>
   </>;
 }
-
 
 /** Accord aux services cartographiques : « Préférences » (avec le moteur) */
 export function Consent() {

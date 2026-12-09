@@ -379,6 +379,14 @@ Les deux moteurs rendent les mêmes effets, ornements et couleurs, à l'aperçu 
 2. Touchez **Importer un fichier de données**. Formats acceptés : `.osm` (XML), JSON OSM (`{"elements": […]}`) ou
    GeoJSON. La carte se recadre sur les données importées.
 
+**Mode de la carte (Préférences).** Un seul choix commande la carte **et** la recherche de lieux : **En ligne** (tuiles
+OpenFreeMap, recherche Nominatim ; l'accord réseau est demandé une fois), **Hors ligne · carte gardée** (la carte GPU lit une
+carte gardée, sans réseau) ou **Hors ligne · fichier** (moteur Fichier). La ligne « En ce moment » rappelle le mode et le nom de
+la carte ou du fichier utilisé. Hors ligne, la recherche porte sur les **noms de lieux des cartes gardées** (villes, quartiers,
+nom de la carte) ou sur des coordonnées ; chaque résultat dit s'il est couvert par une carte gardée, et « Chercher en ligne »
+fait une recherche ponctuelle (accord demandé) sans quitter le mode hors ligne. L'étape « Le lieu » indique si le lieu de la
+carte est gardé hors ligne. Si la vue sort de la zone de la carte gardée, un bandeau propose **Passer en ligne**.
+
 **Cartes hors ligne (Préférences).** La carte importée dans le moteur Fichier est **gardée automatiquement** sur l'appareil
 (IndexedDB) ; au prochain lancement, choisir « Fichier » la recharge sans réseau. **Enregistrer la zone de la carte…** garde
 la zone de l'affiche (cadre + 15 % de marge) en **objets** (fichier GeoJSON léger pour le moteur Fichier) et/ou en **tuiles**

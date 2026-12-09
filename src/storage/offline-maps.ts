@@ -3,12 +3,13 @@
  *   mapblobs  : les fichiers, clé « <id>:objects » (GeoJSON ou fichier OSM d'origine, relu par le moteur Fichier) ou « <id>:tiles » (archive PMTiles)
  * Les fichiers sont écrits avant leur description : une écriture interrompue laisse des fichiers orphelins (retirés par `sweep`), jamais une description sans fichier.
  * Sans IndexedDB (navigation privée stricte, stockage bloqué), les cartes ne sont gardées que pendant la visite. */
+import type {PlaceRef} from '../core/offline/places.js';
 import {dbDelete, dbGet, dbGetAll, dbKeys, dbPut} from './db.js';
 
 export type MapKind = 'objects' | 'tiles';
 export interface ObjectsInfo { bytes: number; count: number; format: 'geojson' | 'osm' | 'json'; origin: 'app' | 'import'; file: string }
 export interface TilesInfo { bytes: number; count: number; zmin: number; zmax: number }
-export interface MapRecord { id: string; name: string; savedAt: string; bbox: [number, number, number, number]; source: string; hash?: string; objects?: ObjectsInfo; tiles?: TilesInfo }
+export interface MapRecord { id: string; name: string; savedAt: string; bbox: [number, number, number, number]; source: string; hash?: string; objects?: ObjectsInfo; tiles?: TilesInfo; places?: PlaceRef[] }
 
 const mem = {maps: new Map<string, MapRecord>(), blobs: new Map<string, Blob>()};
 const bkey = (id: string, k: MapKind) => `${id}:${k}`;

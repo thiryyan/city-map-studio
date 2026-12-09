@@ -38,6 +38,7 @@ test('critère d\'acceptation : du premier écran à une affiche exportée, sans
   await dlg.locator('#ex-stories [data-v="voyage"]').click();
   await dlg.getByLabel('Adresse ou ville').fill('Tour Eiffel');
   await dlg.getByRole('button', {name: 'Chercher'}).click();
+  await dlg.locator('#ex-search-online').click();   // moteur Fichier = hors ligne (#205) : recherche en ligne à la demande
   await dlg.getByRole('button', {name: 'Choisir ce lieu'}).first().click();
   await dlg.locator('#ex-title').fill('Paris, notre voyage');
   await dlg.getByRole('button', {name: 'Continuer'}).click();

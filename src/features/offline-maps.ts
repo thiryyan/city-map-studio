@@ -6,11 +6,12 @@
 import {signal} from '@preact/signals';
 import {bboxKm, clampBbox, estimatePack, type Bbox} from '../core/offline/tiles.js';
 import {parseMapMeta} from '../core/offline/omt-geojson.js';
+import {placesFromElements, placesFromText, type PlaceRef} from '../core/offline/places.js';
 import {PmReader} from '../core/offline/pmtiles.js';
 import {viewBounds} from '../core/geo/geo.js';
 import {toast} from '../core/dom.js';
 import {prefKey} from '../core/prefs.js';
-import {versionInfo} from '../core/ui-signals.js';
+import {mapsRev, versionInfo} from '../core/ui-signals.js';
 import {doc, ui} from '../core/doc/state.js';
 import {renderMap} from '../core/port.js';
 import {needConsent} from '../services/consent.js';
@@ -43,7 +44,7 @@ const writePref = (id: string) => { try { if (id) localStorage.setItem(LAST_KEY,
 
 /** Liste, espace utilisé et carte GPU activée relus */
 export async function refreshMaps(): Promise<void> {
-  maps.value = await listMaps(); persistent.value = isPersistent(); storageUse.value = await usage(); activeMapId.value = activePack()?.id ?? '';
+  maps.value = await listMaps(); mapsRev.value++; persistent.value = isPersistent(); storageUse.value = await usage(); activeMapId.value = activePack()?.id ?? '';
 }
 /** Au démarrage : fichiers orphelins retirés, carte GPU activée vérifiée (son archive doit exister), liste lue */
 export async function initOfflineMaps(): Promise<void> {
@@ -82,10 +83,13 @@ export async function runSave(): Promise<void> {
   const set = (text: string, done = 0, total = 0) => { job.value = {phase: 'running', text, done, total}; };
   try {
     set('Préparation de la carte…');
-    if (wantObjects) {
-      if (!(await loadMaplibre())) throw new ExtractError('La librairie cartographique est introuvable', 'gpu');
-      const r = await extractObjects(d.bbox, {name: rec.name, signal: sig, version: versionInfo.value.version, onProgress: (n, t) => set(`Objets de la carte : zone ${n} / ${t}`, n, t)});
-      blobs.objects = r.blob; rec.objects = {bytes: r.blob.size, count: r.count, format: 'geojson', origin: 'app', file: slug(rec.name) + '.geojson'};
+    if (d.windows > 0) {   // objets de la zone : fichier gardé si demandé ; sinon seuls les noms de lieux servent (recherche hors ligne)
+      try {
+        if (!(await loadMaplibre())) throw new ExtractError('La librairie cartographique est introuvable', 'gpu');
+        const r = await extractObjects(d.bbox, {name: rec.name, signal: sig, version: versionInfo.value.version, onProgress: (n, t) => set(`${wantObjects ? 'Objets de la carte' : 'Noms des lieux'} : zone ${n} / ${t}`, n, t)});
+        rec.places = placesFromText(await r.blob.text());
+        if (wantObjects) { blobs.objects = r.blob; rec.objects = {bytes: r.blob.size, count: r.count, format: 'geojson', origin: 'app', file: slug(rec.name) + '.geojson'}; }
+      } catch (e) { if (wantObjects || (e instanceof ExtractError && e.code === 'cancelled')) throw e; }
     }
     if (wantTiles) {
       const r = await downloadPack(d.bbox, {name: rec.name, signal: sig, onProgress: p => set(`Tuiles : ${p.done.toLocaleString('fr-FR')} / ${p.total.toLocaleString('fr-FR')} · ${(p.bytes / 1048576).toFixed(1).replace('.', ',')} Mo`, p.done, p.total)});
@@ -142,10 +146,19 @@ export async function importAndKeep(f: File): Promise<void> {
     if (t.startsWith('{')) { try { meta = parseMapMeta(JSON.parse(t)); } catch { /* fichier déjà accepté par importText */ } }
     const e = osmData?.extent, bbox = meta?.bbox ?? (e ? [e.w, e.s, e.e, e.n] as [number, number, number, number] : null); if (!bbox) return;
     const rec: MapRecord = {id: newMapId(), name: meta?.name || f.name.replace(/\.[^.]+$/, '').slice(0, 120) || 'Carte importée', savedAt: new Date().toISOString(), bbox, hash,
-      source: meta?.source || 'Fichier importé', objects: {bytes: f.size, count: n, format: t.startsWith('<') ? 'osm' : meta || t.includes('"features"') ? 'geojson' : 'json', origin: meta ? 'app' : 'import', file: f.name}};
+      source: meta?.source || 'Fichier importé', places: placesOfFile(text), objects: {bytes: f.size, count: n, format: t.startsWith('<') ? 'osm' : meta || t.includes('"features"') ? 'geojson' : 'json', origin: meta ? 'app' : 'import', file: f.name}};
     if (!(await putMap(rec, {objects: f}))) toast(quotaMessage(), true);
     writePref(rec.id); await refreshMaps();
   } catch (e) { console.warn('Carte non gardée', e); }
+}
+/** Noms de lieux d'un fichier importé : JSON OSM, GeoJSON ou .osm (XML) */
+function placesOfFile(text: string): PlaceRef[] {
+  const t = text.trimStart(); if (!t.startsWith('<')) return placesFromText(t);
+  try {
+    const out: unknown[] = [];
+    new DOMParser().parseFromString(t, 'text/xml').querySelectorAll('osm > node').forEach(n => { const tags: Record<string, string> = {}; n.querySelectorAll(':scope > tag').forEach(x => { tags[x.getAttribute('k') ?? ''] = x.getAttribute('v') ?? ''; }); if (tags.place && tags.name) out.push({type: 'node', lat: +n.getAttribute('lat')!, lon: +n.getAttribute('lon')!, tags}); });
+    return placesFromElements(out);
+  } catch { return []; }
 }
 async function importPack(f: File): Promise<void> {
   try {

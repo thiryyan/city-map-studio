@@ -15,6 +15,7 @@ test('recherche d\'un lieu : résultats, choix, repère et centre déplacés', a
   await useFileEngine(page);
   await tab(page, 'place');
   await page.getByRole('searchbox', {name: 'Adresse ou ville'}).fill('Tour Eiffel'); await page.getByRole('searchbox', {name: 'Adresse ou ville'}).press('Enter');
+  await page.locator('#btn-search-online').click();   // moteur Fichier = hors ligne (#205) : la recherche en ligne se demande à part
   const first = page.locator('#results .res button').first();
   await expect(first).toBeVisible();
   await expect(page.locator('#results')).toContainText('Tour Eiffel');

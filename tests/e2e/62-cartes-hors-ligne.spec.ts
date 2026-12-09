@@ -2,7 +2,7 @@
 // (GeoJSON) et en tuiles (PMTiles) ; les fichiers se téléchargent, se réimportent ; la carte GPU lit l'archive sans aucune requête réseau.
 // OpenFreeMap est simulé par les tuiles figées de la ville de test (tests/fixtures/tiles/, zoom 14).
 import {readFileSync} from 'node:fs';
-import {aboutEngine, expect, openApp, OSM, test} from './support.js';
+import {aboutEngine, expect, openApp, OSM, tab, test} from './support.js';
 import type {Page} from '@playwright/test';
 
 const TILE = (z: string, x: string, y: string) => { try { return readFileSync(new URL(`../fixtures/tiles/${z}/${x}/${y}.pbf`, import.meta.url)); } catch { return null; } };
@@ -99,7 +99,16 @@ test('enregistrer la zone : objets et tuiles, fichiers téléchargés et réimpo
   await page.waitForFunction(() => !!(window as any).__cms?.doc && document.getElementById('poster'), null, {timeout: 20000});
   await page.waitForFunction(() => { const m = (window as any).__cms.mlMap; return !!m?.isStyleLoaded() && m.querySourceFeatures('omt', {sourceLayer: 'building'}).length > 0; }, null, {timeout: 30000});
   expect(blocked.n, 'aucune requête vers OpenFreeMap avec la carte hors ligne').toBe(0);
+  // Le mode choisi est « Hors ligne · carte gardée » ; sortir de la zone gardée propose de passer en ligne
+  await tab(page, 'place');
+  await expect(page.locator('#offline-cover')).toContainText('Gardé hors ligne');
+  await page.getByRole('searchbox', {name: 'Adresse ou ville'}).fill('10, 10'); await page.getByRole('searchbox', {name: 'Adresse ou ville'}).press('Enter');
+  await page.getByRole('button', {name: 'Carte + repère'}).click();
+  await expect(page.locator('#offline-cover')).toContainText('Aucune carte gardée pour ce lieu');
+  await expect(page.getByText('Hors de la zone de la carte gardée')).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Passer en ligne'})).toBeVisible();
   await openSection(page);
+  await expect(page.locator('#engine-seg [aria-pressed="true"]')).toHaveText('Hors ligne · carte gardée');
   await expect(page.locator('#in-use')).toContainText('Vectoriel GPU · hors ligne'); await expect(page.locator('#in-use')).toContainText('Blois essai');
   await expect(page.locator('#offline-active')).toBeVisible();
   await page.locator('#offline-active .lnk').click();

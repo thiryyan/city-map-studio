@@ -21,6 +21,7 @@ async function addPlace(page: Page, city: string, title: string, date: string) {
   const dlg = page.locator('#express');
   await expect(dlg.getByText('Lieu 1 sur 2')).toBeVisible();
   await dlg.getByLabel('Adresse ou ville').fill(city); await dlg.getByRole('button', {name: 'Chercher'}).click();
+  await dlg.locator('#ex-search-online').click();   // moteur Fichier = hors ligne (#205) : recherche en ligne à la demande
   await dlg.getByRole('button', {name: 'Choisir ce lieu'}).first().click();
   await expect(dlg.getByText('Lieu 2 sur 2')).toBeVisible();
   await dlg.locator('#ex-title').fill(title); await dlg.locator('#ex-date').fill(date);

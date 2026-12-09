@@ -19,7 +19,7 @@ import {applyField} from './field.js';
 import {Segmented} from './components/segmented.js';
 import {StoryCards} from './story-cards.js';
 import {GPS} from './icons.js';
-import {geoBusy, locateMe, pickWithCity, search, searchView, type Found} from './panel-search.js';
+import {geoBusy, locateMe, pickWithCity, search, searchOnline, searchView, type Found} from './panel-search.js';
 import {cancelGrid, loadGrid, VariantGrid} from './step-variants.js';
 import {holdWorker} from '../view/export-worker.js';
 import {warmVariants} from '../features/variants-grid.js';
@@ -64,7 +64,9 @@ function Place() {
       {v.msg && <li class="msg">{v.msg}</li>}
       {v.items.map((it, i) => <li class="res" key={it.key + i}>
         <div class="t" id={`ex-res-${i}`}>{it.display}</div>
+        {it.maps && <div class={'hint' + (it.maps.length ? ' ok' : '')}>{it.maps.length ? `Carte gardée : ${it.maps.join(', ')}` : 'Pas de carte gardée pour ce lieu'}</div>}
         <button type="button" class="btn sm pri" aria-describedby={`ex-res-${i}`} onClick={() => choose(it)}>Choisir ce lieu</button></li>)}
+      {v.offlineQ && !v.busy && <li class="msg"><button type="button" class="btn sm" id="ex-search-online" onClick={() => { void searchOnline(v.offlineQ); }}>Chercher « {v.offlineQ} » en ligne</button></li>}
     </ul>
     <p class="sr-only" role="status" aria-live="polite">{v.status}</p>
   </>;

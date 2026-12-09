@@ -228,3 +228,31 @@ describe('stockage (repli en mémoire sans IndexedDB)', () => {
     await removeMap('b'); await removeMap('cc'); await removeMap('inconnue');
   });
 });
+
+// ---------- Noms de lieux (#205) ----------
+import {inBox, matchLocal, norm, placesFromElements, placesFromGeoJson, placesFromText} from '../../src/core/offline/places.js';
+describe('noms de lieux hors ligne', () => {
+  const gj = {type: 'FeatureCollection', features: [
+    {type: 'Feature', geometry: {type: 'Point', coordinates: [1.3359, 47.5861]}, properties: {place: 'city', name: 'Blois'}},
+    {type: 'Feature', geometry: {type: 'Point', coordinates: [1.31, 47.59]}, properties: {place: 'suburb', name: 'Vienne'}},
+    {type: 'Feature', geometry: {type: 'Point', coordinates: [1.2, 47.5]}, properties: {place: 'hamlet', name: 'Blois'}},
+    {type: 'Feature', geometry: {type: 'LineString', coordinates: [[0, 0], [1, 1]]}, properties: {place: 'city', name: 'Ligne'}},
+    {type: 'Feature', geometry: {type: 'Point', coordinates: [500, 47]}, properties: {place: 'city', name: 'Hors bornes'}}]};
+  test('lit les points nommés du GeoJSON, écarte les lignes et les positions invalides', () => {
+    const p = placesFromGeoJson(gj); expect(p.map(x => x.n)).toEqual(['Blois', 'Vienne', 'Blois']);
+    expect(p[0]).toMatchObject({la: 47.5861, lo: 1.3359, c: 'city'});
+  });
+  test('lit les nœuds place d\'un JSON OSM et d\'un texte', () => {
+    const els = [{type: 'node', lat: 47.5, lon: 1.3, tags: {place: 'village', name: 'Chouzy'}}, {type: 'node', lat: 47.5, lon: 1.3, tags: {name: 'Sans place'}}, {type: 'way', tags: {place: 'city', name: 'x'}}];
+    expect(placesFromElements(els).map(x => x.n)).toEqual(['Chouzy']);
+    expect(placesFromText(JSON.stringify({elements: els})).map(x => x.n)).toEqual(['Chouzy']);
+    expect(placesFromText('<osm/>')).toEqual([]);
+  });
+  test('compare sans accents ni majuscules, villes avant quartiers', () => {
+    expect(norm('Saint-Aignan  Éè')).toBe('saint aignan ee');
+    const maps = [{id: 'a', name: 'Blois centre', bbox: [1.2, 47.5, 1.4, 47.7] as [number, number, number, number], places: placesFromGeoJson(gj)}];
+    const r = matchLocal('blois', maps); expect(r[0]!.name).toBe('Blois centre'); expect(r.map(x => x.name)).toContain('Blois');
+    expect(matchLocal('vienne', maps)[0]).toMatchObject({name: 'Vienne', map: 'Blois centre'}); expect(matchLocal('b', maps)).toEqual([]); expect(matchLocal('zzz', maps)).toEqual([]);
+    expect(inBox([1.2, 47.5, 1.4, 47.7], 47.6, 1.3)).toBe(true); expect(inBox([1.2, 47.5, 1.4, 47.7], 48, 1.3)).toBe(false);
+  });
+});

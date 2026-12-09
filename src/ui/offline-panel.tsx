@@ -7,9 +7,10 @@ import {bboxKm} from '../core/offline/tiles.js';
 import {activeMapId, activatePack, canSave, canShareFiles, cancelSave, closeSave, deactivatePack, discardPartial, downloadMap, draft, initOfflineMaps, job, maps, openSave, patchDraft, persistent, remove, rename, runSave, shareMap, storageUse, useObjects} from '../features/offline-maps.js';
 import type {MapKind, MapRecord} from '../storage/offline-maps.js';
 import {setEngine} from './panel.js';
+import {choosing, shownMode} from './mode.js';
 
 /** Points d'entrée chargés à la demande par le démarrage (une seule entrée dynamique : le morceau reste d'un seul tenant) */
-export {importAndKeep, initOfflineMaps, restoreLast} from '../features/offline-maps.js';
+export {deactivatePack, importAndKeep, initOfflineMaps, restoreLast} from '../features/offline-maps.js';
 
 const date = (iso: string) => { try { return new Date(iso).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short', year: 'numeric'}); } catch { return ''; } };
 
@@ -74,5 +75,22 @@ export function OfflinePanel() {
     {!persistent.value && <p class="hint err" role="status">Stockage du navigateur indisponible : les cartes ne sont gardées que pendant cette visite. Téléchargez les fichiers pour les conserver.</p>}
     {use && <p class="hint" id="offline-usage">Espace du navigateur : {sizeText(use.used)} utilisés sur {sizeText(use.quota)} disponibles.</p>}
     <p class="hint">Pour ajouter une carte reçue d'ailleurs : « Importer un fichier de données » (moteur « Fichier » : .osm, JSON OSM, GeoJSON ; archive de tuiles : .pmtiles). Données © contributeurs OpenStreetMap (ODbL), tuiles OpenFreeMap © OpenMapTiles.</p>
+  </div>;
+}
+
+/** Sous le sélecteur de mode des Préférences : les cartes gardées utilisables dans le mode hors ligne choisi */
+export function ModeList() {
+  useEffect(() => { void initOfflineMaps(); }, []);
+  const file = shownMode() === 'file', list = maps.value.filter(m => file ? m.objects : m.tiles), act = activeMapId.value;
+  const none = file
+    ? 'Aucune carte à objets gardée : importez un fichier ci-dessous, ou enregistrez la zone de la carte en ligne (« Cartes hors ligne »).'
+    : 'Aucune carte à tuiles gardée : enregistrez la zone de la carte en ligne (« Cartes hors ligne »), ou importez une archive .pmtiles.';
+  return <div id="mode-list">
+    {choosing.value && list.length > 0 && <p class="hint" role="status">Choisissez la carte gardée à utiliser :</p>}
+    {list.length === 0 ? <p class="hint" id="mode-none">{none}</p> : <ul class="perf-hist" id="mode-maps" aria-label={file ? 'Cartes à objets gardées' : 'Cartes à tuiles gardées'}>
+      {list.map(m => <li key={m.id} data-mode-map={m.id}><div class="row"><span class="grow"><b>{m.name}</b><br /><small>{date(m.savedAt)}{file ? ` · ${m.objects!.count.toLocaleString('fr-FR')} objets` : ` · ${sizeText(m.tiles!.bytes)}`}</small></span>
+        {!file && act === m.id ? <span class="ok">Utilisée</span>
+          : <button class="btn sm" type="button" data-mode-use={m.id} onClick={async () => { if (file ? await useObjects(m.id) : await activatePack(m.id)) { choosing.value = false; if (!file) setEngine('maplibre', true); } }}>Utiliser</button>}</div></li>)}
+    </ul>}
   </div>;
 }

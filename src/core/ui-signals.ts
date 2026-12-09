@@ -37,6 +37,8 @@ export const versionInfo = signal<{version: string; sw: string | null; text: str
 export const engineView = signal<string>('maplibre');
 export const dataFileView = signal('');
 export const packView = signal('');
+/** Change quand la liste des cartes gardées est relue (enregistrement, import, suppression) : l'état de disponibilité du lieu se recalcule */
+export const mapsRev = signal(0);
 /** Accord donné pour les services cartographiques (ligne d'état de l'accord) */
 export const consentOn = signal(false);
 /** Taille du texte de l'interface : pourcentage affiché, bornes atteintes */
