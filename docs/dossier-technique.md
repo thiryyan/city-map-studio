@@ -663,8 +663,8 @@ Toute la partie test — pyramide, oracles (références d'image, oracle de mise
 | La carte du moteur Fichier n'est pas rechargée automatiquement au démarrage : elle se recharge depuis « Mes cartes hors ligne » | — |
 | Images HEIC non acceptées | #47 (P3) |
 | Moteur Overpass retiré | #24 (P3), [proposition](evolution-overpass.md) |
-| Dorure : illusion à l'impression, pas de calque séparé pour la dorure à chaud (le masque de dorure existe, § 5.13 ; le calque PNG ou PDF noir et blanc n'est pas livré, question ouverte de la revue) | — |
-| Lumière : références pixel des masques à produire dans l'image Docker de la CI ; mesures 60 i/s et « Vidéo prête » ≤ 15 s sur l'Appareil S2x, et lecture du Présentoir et de la vidéo sur un iPhone et un Android réels (iMessage, WhatsApp), à relever à la main avant la fusion | — |
+| Dorure : illusion à l'impression ; le masque de dorure existe (§ 5.13), mais le calque PNG ou PDF noir et blanc pour la dorure à chaud n'est pas livré | — |
+| Lumière : lecture du Présentoir et de la vidéo non vérifiée sur un iPhone et un Android réels (iMessage, WhatsApp) | — |
 | mp4-muxer est figée (successeur : Mediabunny, MPL-2.0) ; la vidéo exige WebCodecs H.264 ou `MediaRecorder` MP4, sinon l'image fixe est proposée | — |
 | Lumière : un thème sombre garde sa variante nuit à l'identique (seuls les effets s'allument) ; les éléments passés par un canevas intermédiaire (veine du gabarit Lettres) n'entrent pas dans le masque de dorure | — |
 | Fond perdu de 3 mm non proposé pour le 10 × 15 | — |
