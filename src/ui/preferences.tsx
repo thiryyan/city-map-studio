@@ -7,6 +7,8 @@ import {Consent, Engine, UiSize, UiTheme} from './about.js';
 import {consentOn, dataFileView, engineView, packView} from '../core/ui-signals.js';
 import {OfflineMaps} from './offline-host.js';
 import {DeviceDataFold} from './device-host.js';
+import {Fold} from './components/section.js';
+import {shownMode} from './mode.js';
 
 /** Ce qui est utilisé en ce moment, en une phrase : moteur, en ligne ou hors ligne, et quel fichier */
 function InUse() {
@@ -22,7 +24,8 @@ function Prefs() {
   return <>
     <h2 id="prefs-title">Préférences</h2>
     <InUse />
-    <section aria-labelledby="prefs-h-engine"><h3 id="prefs-h-engine">Moteur cartographique</h3><Engine /><Consent /></section>
+    <section aria-labelledby="prefs-h-engine"><h3 id="prefs-h-engine">Moteur cartographique</h3>
+      <Fold id="fold-prefs-engine" title="Mode de la carte" current={{online: 'En ligne', pack: 'Hors ligne · carte gardée', file: 'Hors ligne · fichier'}[shownMode()]}><Engine /><Consent /></Fold></section>
     <section aria-labelledby="prefs-h-offline"><h3 id="prefs-h-offline">Cartes hors ligne</h3><OfflineMaps /></section>
     <section aria-labelledby="prefs-h-theme"><h3 id="prefs-h-theme">Apparence de l'interface</h3><UiTheme /></section>
     <section aria-labelledby="prefs-h-size"><h3 id="prefs-h-size">Taille du texte de l'interface</h3><UiSize /></section>

@@ -20,7 +20,7 @@ function Body() {
     : <p class="hint" role="status">Chargement…</p>;
 }
 export function DeviceDataFold() {
-  return <Fold id="fold-prefs-data" title="Données de l'appareil" onToggle={o => { if (o) opened.value = true; }}>
+  return <Fold id="fold-prefs-data" title="Sauvegarde et effacement" onToggle={o => { if (o) opened.value = true; }}>
     {opened.value && <Body />}
   </Fold>;
 }

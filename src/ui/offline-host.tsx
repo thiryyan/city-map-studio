@@ -23,7 +23,7 @@ function Body() {
 }
 /** Section repliée des Préférences ; le morceau n'est chargé qu'à son ouverture */
 export function OfflineMaps() {
-  return <Fold id="fold-prefs-offline" title="Cartes hors ligne" onToggle={o => { if (o) opened.value = true; }}>
+  return <Fold id="fold-prefs-offline" title="Mes cartes gardées" onToggle={o => { if (o) opened.value = true; }}>
     {opened.value && <Body />}
   </Fold>;
 }

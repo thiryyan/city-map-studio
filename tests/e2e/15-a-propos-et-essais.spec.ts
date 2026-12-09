@@ -26,6 +26,8 @@ test('la fenêtre : version, appareil et écran en tête, deux groupes repliés'
   await expect(dlg.locator('#engine-seg, #btn-ui-larger')).toHaveCount(0);
   await dlg.locator('#lnk-prefs').click();
   await expect(page.locator('#prefs')).toBeVisible(); await expect(page.locator('#about')).toBeHidden();
+  await expect(page.locator('#prefs #engine-seg')).toBeHidden();   // groupe replié (#207)
+  await page.locator('#fold-prefs-engine > summary').click();
   await expect(page.locator('#prefs #engine-seg')).toBeVisible(); await expect(page.locator('#prefs #consent-info')).toBeVisible();
   await page.locator('#btn-ui-larger').click(); await expect(page.locator('#ui-scale-text')).not.toHaveText('100 %');
   await page.locator('#prefs-close').click(); await expect(page.locator('#prefs')).toBeHidden();
