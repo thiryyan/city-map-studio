@@ -1,6 +1,6 @@
 # City Map Studio — Dossier technique de référence
 
-> **Baseline** : version `2.4.0` (branche `main`, porte 6 de l'Horizon 5) et les évolutions d'interface fusionnées depuis (#180, #182, #184), état au 05/12/2026.
+> **Baseline** : version `2.5.0` (branche `main`, porte 6 de l'Horizon 5) et les évolutions d'interface fusionnées depuis (#180, #182, #184), état au 05/12/2026.
 > **Objet** : atelier web, sans serveur, de création d'affiches souvenir : une carte minimaliste d'une ville avec un repère sur le lieu d'une rencontre, une illustration de voyage, ou les deux ; export d'impression en PNG ou PDF.
 > **Règle de ce document** : il décrit l'application **telle qu'elle est**. L'historique (issues, lots, relevés successifs) est dans Git et dans les issues ; il n'est pas répété ici. Toute évolution qui change un comportement décrit ici met ce dossier à jour dans la même pull request.
 
