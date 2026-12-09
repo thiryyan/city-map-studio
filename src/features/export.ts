@@ -18,6 +18,7 @@ import {build} from '../core/build.js';
 import {geocoder} from '../services/geocoder.js';
 import {ready} from '../render/illustration-image.js';
 import {pwa} from '../services/pwa.js';
+import {geojsonToElements} from '../core/offline/geojson-import.js';
 import {mlSource, mlLib, osmData, setOsmData} from '../map/map-state.js';
 import {needConsent} from '../services/consent.js';
 import {saveState} from '../storage/documents.js';
@@ -137,23 +138,6 @@ function osmXmlToElements(txt: string){
 }
 /** Élément OpenStreetMap (nœud, chemin, relation) : données externes, lues par parseOsm */
 type OsmEl = Record<string, any>;
-function geojsonToElements(gj: any){
-  const els: OsmEl[]=[]; let id=1;
-  const ring=(c: number[][])=>c.map(([lon,lat])=>({lat,lon}));
-  const feats = gj.type==='FeatureCollection' ? gj.features : gj.type==='Feature' ? [gj] : [];
-  for(const f of feats){
-    const g=f.geometry; if(!g) continue;
-    const p=f.properties||{}; const tags=(p.tags&&typeof p.tags==='object')?p.tags:p;
-    if(g.type==='LineString') els.push({type:'way',id:id++,tags,geometry:ring(g.coordinates)});
-    else if(g.type==='MultiLineString') g.coordinates.forEach((c: number[][])=>els.push({type:'way',id:id++,tags,geometry:ring(c)}));
-    else if(g.type==='Polygon'||g.type==='MultiPolygon'){
-      const polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;
-      if(polys.length===1 && polys[0].length===1) els.push({type:'way',id:id++,tags,geometry:ring(polys[0][0])});
-      else els.push({type:'relation',id:id++,tags,members:polys.flatMap((pl: number[][][])=>pl.map((r,i)=>({type:'way',role:i?'inner':'outer',geometry:ring(r)})))});
-    }
-  }
-  return els;
-}
 function importText(txt: string,name=''){
   let els; const t=txt.trimStart();
   if(t.startsWith('<')) els=osmXmlToElements(t);

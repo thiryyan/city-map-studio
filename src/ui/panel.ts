@@ -13,7 +13,6 @@ import {goTo} from '../features/places.js';
 import {compareBefore, initCompare, updateCompare} from '../features/compare.js';
 import {GOLD} from '../content/config.js';
 import {updateLayoutUI} from '../features/presets.js';
-import {importFile} from '../features/export.js';
 import {closeDialog, onUi, openDialog} from '../core/port.js';
 import {isStep, step} from './state.js';
 import {mountSteps} from './step-bar.js';
@@ -86,7 +85,7 @@ export function buildUI(){
   $('btn-zoom-in').onclick=()=>ui.framing ? viewZoom.step(1) : onIllus() ? zoomBy(10) : setZoom(doc.places.zoom+0.5); $('btn-zoom-out').onclick=()=>ui.framing ? viewZoom.step(-1) : onIllus() ? zoomBy(-10) : setZoom(doc.places.zoom-0.5);
   viewZoom.init();
   $('btn-to-marker').onclick=()=>onIllus() ? recenter() : goTo(doc.places.marker.lat,doc.places.marker.lon);
-  $('file-in').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) importFile(f); (e.target as HTMLInputElement).value=''; };
+  $('file-in').onchange=e=>{ const f=(e.target as HTMLInputElement).files![0]; if(f) void import('./offline-panel.js').then(m=>m.importAndKeep(f)); (e.target as HTMLInputElement).value=''; };
 }
 /** Rétablit tous les réglages par défaut (lieu, cadrage, gabarit, thème, couleurs, repère, textes, calques).
  *  Sont conservés : l'accord aux services tiers et les données déjà importées. */
@@ -125,7 +124,7 @@ export function setEngine(v: string,quiet?: boolean){
   setEngineValue(v as Engine); setPlacing(false); showBanner(false);
   if(v!=='maplibre') openAdvanced();
   hist.quietUntil=Date.now()+1500;   // le moteur n'entre pas dans l'historique ; ses recentrages non plus
-  if(v==='file'){ renderMap(true); if(!osmData && !quiet) toast('Importez un fichier de données (menu « À propos et dépannage »).'); }
+  if(v==='file'){ renderMap(true); if(!osmData) void import('./offline-panel.js').then(m=>m.restoreLast()).catch(()=>false).then(ok=>{ if(!ok && !quiet) toast('Importez un fichier de données ou rechargez une carte de « Cartes hors ligne » (Préférences).'); }); }
   else { setMlFailMsg(''); renderMap(true); mlRestyle(); }
   saveState();
 }

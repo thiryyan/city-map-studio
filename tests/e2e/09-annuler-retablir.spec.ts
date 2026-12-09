@@ -102,8 +102,8 @@ test('migration de la base v1 (2.0.0) : affiches, Mes affiches, historique ; mag
   const db = await page.evaluate(() => new Promise<any>(r => { const q = indexedDB.open('city-map-studio'); q.onsuccess = () => { const d = q.result, t = d.transaction(['documents', 'history'], 'readonly');
     const docs = t.objectStore('documents').getAll(), keys = t.objectStore('documents').getAllKeys(), hist = t.objectStore('history').getAllKeys();
     t.oncomplete = () => { const out = {version: d.version, docs: docs.result, keys: keys.result, hist: hist.result, stores: [...d.objectStoreNames], id: localStorage.getItem('cms:currentId')}; d.close(); r(out); }; }; }));
-  expect(db.version).toBe(5);   // 1 → 2 (#125), 2 → 3 : magasin « series » (#127), 3 → 4 : magasin « legacy » supprimé (2.1.0), 4 → 5 : magasin « recipes » (#167)
-  expect(db.stores).toContain('recipes');
+  expect(db.version).toBe(6);   // 1 → 2 (#125), 2 → 3 : magasin « series » (#127), 3 → 4 : magasin « legacy » supprimé (2.1.0), 4 → 5 : magasin « recipes » (#167), 5 → 6 : magasins « maps » et « mapblobs » (#203)
+  expect(db.stores).toContain('recipes'); expect(db.stores).toContain('maps'); expect(db.stores).toContain('mapblobs');
   expect(db.stores).not.toContain('legacy');
   expect(db.keys).not.toContain('current'); expect(db.keys).not.toContain('saves'); expect(db.keys).toHaveLength(3);
   expect(db.docs.map((r: any) => [r.name, r.doc.schemaVersion, r.doc.texts.title]).sort()).toEqual([['', 2, 'Courante v1'], ['Première', 2, 'Gardée 1'], ['Seconde', 2, 'Gardée 2']]);

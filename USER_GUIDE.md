@@ -379,6 +379,16 @@ Les deux moteurs rendent les mêmes effets, ornements et couleurs, à l'aperçu 
 2. Touchez **Importer un fichier de données**. Formats acceptés : `.osm` (XML), JSON OSM (`{"elements": […]}`) ou
    GeoJSON. La carte se recadre sur les données importées.
 
+**Cartes hors ligne (Préférences).** La carte importée dans le moteur Fichier est **gardée automatiquement** sur l'appareil
+(IndexedDB) ; au prochain lancement, choisir « Fichier » la recharge sans réseau. **Enregistrer la zone de la carte…** garde
+la zone de l'affiche (cadre + 15 % de marge) en **objets** (fichier GeoJSON léger pour le moteur Fichier) et/ou en **tuiles**
+(archive PMTiles, zooms 10 à 14, pour la carte « Vectoriel GPU » sans réseau, bouton « Utiliser pour la carte GPU »). Avant
+tout téléchargement : accord réseau, taille estimée (avertissement à 50 Mo, refus au-delà de 200 Mo ou 6 000 tuiles), progression
+avec **Annuler** ; une reprise est possible pendant la même visite. Chaque carte peut être téléchargée sur l'appareil, partagée
+(téléphone), renommée, supprimée ; un fichier `.geojson`, `.osm` ou `.pmtiles` reçu d'ailleurs se réimporte par
+« Importer un fichier de données ». Limites : la carte est vide hors de la zone enregistrée ; les objets issus des tuiles sont
+simplifiés et découpés par tuile (de légères coutures sont possibles aux bords).
+
 **« À propos et dépannage » s'ouvre sur la version** de l'application (numéro et empreinte), l'appareil et l'écran, avec un bouton
 **Mettre à jour** quand une nouvelle version est disponible : c'est l'en-tête des rapports copiés. Elle contient ensuite
 deux groupes **repliés par défaut** (touchez un titre pour le déplier) :

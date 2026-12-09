@@ -5,7 +5,8 @@ import {TEST_HOOKS} from '../core/cms.js';
 import {LAYER_ORDER} from '../content/enums.js';
 import {labelsFromOsm, labelsFromTiles, type MapLabel} from '../render/map-labels.js';
 import {labelsOn, mlFrame, mlLive, mlPixelRatio, mlRefreshLabels, mlZoom, toneLive} from './live-extras.js';
-import {GL_TILE_MAX, HW_CLASS, OFM_ATTRIBUTION, OFM_URL, REF_W, ROADS, WATERWAY_W} from '../content/config.js';
+import {GL_TILE_MAX, HW_CLASS, REF_W, ROADS, WATERWAY_W} from '../content/config.js';
+import {omtSource, packActive} from './offline-source.js';
 import {capJoin, tracedRoads} from '../render/trace.js';
 import {shade} from '../core/color.js';
 import {DEFAULT_HEIGHT, heightOf, metersToPx, SHADOW_BUCKETS, SHADOW_SHADE, SHADOW_STEPS} from '../render/shadows.js';
@@ -254,7 +255,7 @@ function buildStyle(k: number, scale=k/(doc.style.stroke*zoomFactor(doc.places.z
   const part=(g: string)=>{ const i=seg.findIndex(([n])=>n===g); return L.slice(seg[i]![1],seg[i+1]![1]); };
   L.splice(seg[0]![1],seg.at(-1)![1]-seg[0]![1],...(doc.style.layerOrder||LAYER_ORDER).flatMap(part));
   if(fx.riso) L.push(...water('-plate',[RISO[0]*scale,RISO[1]*scale]));   // plaque d'eau décalée, par-dessus (fondu approché par l'opacité)
-  return {version:8,sources:{omt:{type:'vector',url:OFM_URL,attribution:OFM_ATTRIBUTION}},layers:L};
+  return {version:8,sources:{omt:omtSource()},layers:L};
 }
 /** Charge MapLibre (src/map/maplibre-loader.ts) et reporte son état dans mlLib / mlSource */
 async function loadMaplibre(){
@@ -283,7 +284,7 @@ async function mlLabels(view: MapView, cssW: number, cssH: number): Promise<MapL
 }
 function initMaplibre(){
   if(mlMap || mlLib!=='ok') return !!mlMap;
-  if(!needConsent()){ setStatus('Carte en attente de votre accord','wait'); return false; }
+  if(!packActive() && !needConsent()){ setStatus('Carte en attente de votre accord','wait'); return false; }
   let map: MlMap;
   try{
     mlFrame(); const pr=mlPixelRatio(); mlStyledPr=pr;

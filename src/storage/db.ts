@@ -1,4 +1,4 @@
-/* City Map Studio — Base IndexedDB unique (#118) : « city-map-studio », version 5 (2.4.0), cinq magasins.
+/* City Map Studio — Base IndexedDB unique (#118) : « city-map-studio », version 6 (2.5.0), sept magasins.
  *   documents : une affiche par enregistrement {id, name, savedAt, updatedAt, deletedAt?, thumbnail?, doc, savedDoc?}, clé = identifiant d'affiche
  *               (src/storage/documents.ts) ; l'affiche en cours est désignée par la préférence cms:currentId
  *   images    : illustrations importées, par empreinte SHA-256 (src/storage/illustration-images.ts)
@@ -6,6 +6,9 @@
  *   series    : une Série par enregistrement {id, name, updatedAt, series}, clé = identifiant de Série (src/storage/series.ts) ; son historique est
  *               dans « history », sous la clé « series:<id> » (#127)
  *   recipes   : « Mes recettes » de style (#167), un enregistrement par recette {id, name, updatedAt, thumb, recipe} (src/storage/recipes.ts)
+ *   maps      : « Mes cartes hors ligne » (#203) : un enregistrement de description par carte {id, name, savedAt, bbox, objects?, tiles?} (src/storage/offline-maps.ts)
+ *   mapblobs  : fichiers de ces cartes, clé « <id>:objects » (GeoJSON ou OSM relu par le moteur Fichier) ou « <id>:tiles » (archive PMTiles)
+ * Version 5 → 6 (2.5.0) : ajout des magasins « maps » et « mapblobs » (créés par la boucle ci-dessous, aucune donnée à convertir).
  * Version 4 → 5 (2.4.0) : ajout du magasin « recipes » (créé par la boucle ci-dessous, aucune donnée à convertir : un ajout, pas une migration du document).
  * Version 2 → 3 : ajout du magasin « series » (créé par la boucle ci-dessous, aucune donnée à convertir). Version 3 → 4 (2.1.0) : effacement du
  * magasin « legacy » (copies brutes des données d'avant le #118 et de la base version 1). Version 1 → 2 à l'ouverture (onupgradeneeded,
@@ -15,9 +18,9 @@
  * données en mémoire le temps de la visite. */
 import {migrateDbV1toV2} from './migrate-db.js';
 
-const DB_NAME = 'city-map-studio', DB_VERSION = 5;
-type StoreName = 'documents' | 'images' | 'history' | 'series' | 'recipes';
-const STORES: StoreName[] = ['documents', 'images', 'history', 'series', 'recipes'];
+const DB_NAME = 'city-map-studio', DB_VERSION = 6;
+type StoreName = 'documents' | 'images' | 'history' | 'series' | 'recipes' | 'maps' | 'mapblobs';
+const STORES: StoreName[] = ['documents', 'images', 'history', 'series', 'recipes', 'maps', 'mapblobs'];
 
 let dbP: Promise<IDBDatabase | null> | null = null;
 /** Base ouverte (créée à la première visite) ; null si IndexedDB est indisponible */

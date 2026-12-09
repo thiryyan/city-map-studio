@@ -184,7 +184,7 @@ Source unique : le schéma Valibot `PosterDocSchema` (`src/core/doc/schema.ts`, 
 
 ### 4.3. Stockage
 
-Base IndexedDB **`city-map-studio`**, `DB_VERSION = 5` (`src/storage/db.ts`). Tout accès est protégé : sans stockage (navigation privée, quota), l'application fonctionne sans mémoire.
+Base IndexedDB **`city-map-studio`**, `DB_VERSION = 6` (`src/storage/db.ts` ; v6 : magasins `maps` et `mapblobs`, cartes hors ligne, § ci-dessous). Tout accès est protégé : sans stockage (navigation privée, quota), l'application fonctionne sans mémoire.
 
 | Magasin | Clé | Valeur | Bornes |
 | :--- | :--- | :--- | :--- |

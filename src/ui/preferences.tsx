@@ -4,12 +4,14 @@
 import {render} from 'preact';
 import {closeDialog} from '../core/port.js';
 import {Consent, Engine, UiSize, UiTheme} from './about.js';
+import {OfflineMaps} from './offline-host.js';
 
 function Prefs() {
   return <>
     <h2 id="prefs-title">Préférences</h2>
     <p class="hint">Propres à cet appareil ; « Réinitialiser » n'y touche pas.</p>
     <section aria-labelledby="prefs-h-engine"><h3 id="prefs-h-engine">Moteur cartographique</h3><Engine /><Consent /></section>
+    <section aria-labelledby="prefs-h-offline"><h3 id="prefs-h-offline">Cartes hors ligne</h3><OfflineMaps /></section>
     <section aria-labelledby="prefs-h-theme"><h3 id="prefs-h-theme">Apparence de l'interface</h3><UiTheme /></section>
     <section aria-labelledby="prefs-h-size"><h3 id="prefs-h-size">Taille du texte de l'interface</h3><UiSize /></section>
     <button class="btn wide mt10" id="prefs-close" type="button" onClick={() => closeDialog('prefs')}>Fermer</button>

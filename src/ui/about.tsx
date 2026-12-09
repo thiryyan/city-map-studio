@@ -35,9 +35,9 @@ export function Engine() {
     <div id="file-block" hidden={engine !== 'file'}>
       <ol>
         <li>Exportez la zone voulue depuis <a href="https://www.openstreetmap.org/export" target="_blank" rel="noopener">openstreetmap.org/export</a> (fichier .osm), ou utilisez un fichier OSM obtenu par un autre outil.</li>
-        <li>Enregistrez le fichier, puis importez-le ici. Formats acceptés : .osm (XML), JSON OSM ou GeoJSON.</li>
+        <li>Enregistrez le fichier, puis importez-le ici. Formats acceptés : .osm (XML), JSON OSM ou GeoJSON. La carte importée est gardée sur l'appareil (« Cartes hors ligne »).</li>
       </ol>
-      <label class="btn wide">Importer un fichier de données<input type="file" id="file-in" accept=".json,.geojson,.osm,.xml,application/json,application/geo+json,text/xml" hidden /></label>
+      <label class="btn wide">Importer un fichier de données<input type="file" id="file-in" accept=".json,.geojson,.osm,.xml,.pmtiles,application/json,application/geo+json,text/xml" hidden /></label>
     </div>
   </>;
 }
