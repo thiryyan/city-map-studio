@@ -6,6 +6,7 @@ import {closeDialog} from '../core/port.js';
 import {Consent, Engine, UiSize, UiTheme} from './about.js';
 import {consentOn, dataFileView, engineView, packView} from '../core/ui-signals.js';
 import {OfflineMaps} from './offline-host.js';
+import {DeviceDataFold} from './device-host.js';
 
 /** Ce qui est utilisé en ce moment, en une phrase : moteur, en ligne ou hors ligne, et quel fichier */
 function InUse() {
@@ -25,6 +26,7 @@ function Prefs() {
     <section aria-labelledby="prefs-h-offline"><h3 id="prefs-h-offline">Cartes hors ligne</h3><OfflineMaps /></section>
     <section aria-labelledby="prefs-h-theme"><h3 id="prefs-h-theme">Apparence de l'interface</h3><UiTheme /></section>
     <section aria-labelledby="prefs-h-size"><h3 id="prefs-h-size">Taille du texte de l'interface</h3><UiSize /></section>
+    <section aria-labelledby="prefs-h-data"><h3 id="prefs-h-data">Données de l'appareil</h3><DeviceDataFold /></section>
     <button class="btn wide mt10" id="prefs-close" type="button" onClick={() => closeDialog('prefs')}>Fermer</button>
   </>;
 }

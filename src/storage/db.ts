@@ -53,7 +53,8 @@ const dbGet = <T>(store: StoreName, key: string) => idb<T>(store, 'readonly', s 
 const dbGetAll = async <T>(store: StoreName) => (await idb<T[]>(store, 'readonly', s => s.getAll())) || [];
 const dbPut = (store: StoreName, key: string, value: unknown) => idb(store, 'readwrite', s => s.put(value, key));
 const dbDelete = (store: StoreName, key: string) => idb(store, 'readwrite', s => s.delete(key));
+const dbClear = (store: StoreName) => idb(store, 'readwrite', s => s.clear());
 const dbKeys = async (store: StoreName) => (await idb<IDBValidKey[]>(store, 'readonly', s => s.getAllKeys()) || []).map(String);
 
-export {DB_NAME, DB_VERSION, dbDelete, dbGet, dbGetAll, dbKeys, dbPut, idb, openDb};
+export {DB_NAME, DB_VERSION, dbClear, dbDelete, dbGet, dbGetAll, dbKeys, dbPut, idb, openDb};
 export type {StoreName};

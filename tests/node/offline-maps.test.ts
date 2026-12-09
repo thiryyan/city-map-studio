@@ -256,3 +256,32 @@ describe('noms de lieux hors ligne', () => {
     expect(inBox([1.2, 47.5, 1.4, 47.7], 47.6, 1.3)).toBe(true); expect(inBox([1.2, 47.5, 1.4, 47.7], 48, 1.3)).toBe(false);
   });
 });
+
+// ---------- Sauvegarde des données de l'appareil (#206) ----------
+import {backupName, catOf, openBackup, packBackup, summarize, type Entry} from '../../src/core/device-data/backup.js';
+describe('sauvegarde de l\'appareil', () => {
+  const png = new Blob([new Uint8Array([1, 2, 3, 4, 5])], {type: 'image/png'});
+  const entries: Entry[] = [
+    {store: 'documents', key: 'p1', value: {id: 'p1', name: 'Blois', doc: {a: 1}}},
+    {store: 'history', key: 'p1', value: {undo: [1, 2]}}, {store: 'history', key: 'series:s1', value: {undo: []}},
+    {store: 'series', key: 's1', value: {id: 's1'}},
+    {store: 'images', key: 'ab', value: {blob: png, w: 2, h: 3, name: 'x.png', size: 5}},
+    {store: 'maps', key: 'm1', value: {id: 'm1', name: 'Carte'}}, {store: 'mapblobs', key: 'm1:tiles', value: new Blob(['PMTiles'])}];
+  test('aller-retour : valeurs JSON et fichiers binaires restitués, préférences filtrées', async () => {
+    const file = packBackup(entries, {'cms:uiScale': '120', 'autre': 'x', 'cms:../etc': 'y'}, '2.4.0', '2026-12-09T10:00:00Z');
+    const o = await openBackup(file);
+    expect(o.entries).toHaveLength(7); expect(o.entries[0]!.value).toEqual({id: 'p1', name: 'Blois', doc: {a: 1}});
+    const img = o.entries[4]!.value as {blob: Blob; w: number}; expect(img.w).toBe(2); expect(img.blob.type).toBe('image/png'); expect([...new Uint8Array(await img.blob.arrayBuffer())]).toEqual([1, 2, 3, 4, 5]);
+    expect(await (o.entries[6]!.value as Blob).text()).toBe('PMTiles'); expect(o.prefs).toEqual({'cms:uiScale': '120'});
+    expect(summarize(o)).toEqual({posters: 1, series: 1, recipes: 0, images: 1, maps: 1, prefs: 1});
+  });
+  test('catégories : l\'historique d\'une Série suit les Séries', () => {
+    expect(catOf('history', 'series:s1')).toBe('series'); expect(catOf('history', 'p1')).toBe('posters'); expect(catOf('mapblobs', 'm:tiles')).toBe('maps'); expect(backupName(new Date(2026, 11, 9))).toBe('city-map-studio-sauvegarde-2026-12-09.cmsbak');
+  });
+  test('fichiers invalides refusés : signature, tronqué, magasin inconnu', async () => {
+    await expect(openBackup(new Blob(['pas une sauvegarde']))).rejects.toThrow(/sauvegarde/);
+    const ok = packBackup(entries, {}, '2.4.0'); await expect(openBackup(ok.slice(0, ok.size - 3))).rejects.toThrow(/tronqué/);
+    const evil = packBackup([{store: 'documents', key: 'a', value: 1}], {}, '2.4.0'), txt = (await evil.text()).replace('"documents"', '"cookies"');
+    await expect(openBackup(new Blob([txt]))).rejects.toThrow();
+  });
+});

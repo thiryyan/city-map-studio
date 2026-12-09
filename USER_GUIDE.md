@@ -397,6 +397,15 @@ avec **Annuler** ; une reprise est possible pendant la même visite. Chaque cart
 « Importer un fichier de données ». Limites : la carte est vide hors de la zone enregistrée ; les objets issus des tuiles sont
 simplifiés et découpés par tuile (de légères coutures sont possibles aux bords).
 
+**Données de l'appareil (Préférences, en bas).** Liste ce que l'application garde dans ce navigateur : **Mes affiches** (avec leur
+historique et la corbeille), **Séries**, **recettes de style**, **images et illustrations**, **cartes hors ligne** et **préférences**,
+chacune avec son effectif et sa taille estimée. Pour chaque catégorie : **Exporter** (un fichier `.cmsbak`), **Importer** (un fichier
+`.cmsbak`, dont on ne restaure que la catégorie) et **Supprimer** (confirmation qui propose d'abord d'exporter). **Enregistrer une
+sauvegarde** réunit tout dans un seul fichier ; **Restaurer une sauvegarde** le relit après confirmation : les éléments de même
+identifiant sont remplacés, rien d'autre n'est supprimé, puis la page se recharge. **Tout effacer…** remet l'application à zéro
+(affiches, Séries, recettes, images, cartes, réglages) après un récapitulatif, la possibilité de sauvegarder d'abord et une case à cocher ;
+la copie hors ligne de l'application est conservée. Rien n'est envoyé : tout reste dans ce navigateur et dans vos fichiers.
+
 **« À propos et dépannage » s'ouvre sur la version** de l'application (numéro et empreinte), l'appareil et l'écran, avec un bouton
 **Mettre à jour** quand une nouvelle version est disponible : c'est l'en-tête des rapports copiés. Elle contient ensuite
 deux groupes **repliés par défaut** (touchez un titre pour le déplier) :
