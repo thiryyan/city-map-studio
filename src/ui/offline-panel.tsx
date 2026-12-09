@@ -4,7 +4,7 @@ import {useEffect, useState} from 'preact/hooks';
 import {closeDialog} from '../core/port.js';
 import {sizeText} from '../core/offline/tiles.js';
 import {bboxKm} from '../core/offline/tiles.js';
-import {activeMapId, activatePack, canSave, canShareFiles, cancelSave, closeSave, deactivatePack, discardPartial, downloadMap, draft, initOfflineMaps, job, maps, openSave, patchDraft, persistent, remove, rename, runSave, shareMap, storageUse, useObjects} from '../features/offline-maps.js';
+import {activeMapId, activatePack, canSave, cancelSave, closeSave, deactivatePack, discardPartial, downloadMap, draft, initOfflineMaps, job, maps, openSave, patchDraft, persistent, remove, rename, runSave, storageUse, useObjects} from '../features/offline-maps.js';
 import type {MapKind, MapRecord} from '../storage/offline-maps.js';
 import {setEngine} from './panel.js';
 import {engineView} from '../core/ui-signals.js';
@@ -47,8 +47,7 @@ function SaveForm() {
 function Item({m}: {m: MapRecord}) {
   const [mode, setMode] = useState<'' | 'rename' | 'delete'>(''), [name, setName] = useState(m.name);
   const active = activeMapId.value === m.id, km = bboxKm({w: m.bbox[0], s: m.bbox[1], e: m.bbox[2], n: m.bbox[3]});
-  const dl = (k: MapKind, label: string) => <span class="row"><button class="btn sm" type="button" data-dl={k} aria-label={`Télécharger ${label} de « ${m.name} »`} onClick={() => { void downloadMap(m.id, k); }}>⤓ {label}</button>
-    {canShareFiles() && <button class="btn sm" type="button" data-share={k} aria-label={`Partager ${label} de « ${m.name} »`} onClick={() => { void shareMap(m.id, k); }}>Partager</button>}</span>;
+  const dl = (k: MapKind, label: string) => <span class="row"><button class="btn sm" type="button" data-dl={k} aria-label={`Télécharger ${label} de « ${m.name} »`} onClick={() => { void downloadMap(m.id, k); }}>⤓ {label}</button></span>;
   return <li data-map={m.id}>
     <div class="row"><span class="grow"><b>{m.name}</b>{active && <span class="ok"> · carte GPU active</span>}<br />
       <small>{date(m.savedAt)} · {km.w.toFixed(1).replace('.', ',')} × {km.h.toFixed(1).replace('.', ',')} km{m.objects ? ` · objets ${sizeText(m.objects.bytes)}` : ''}{m.tiles ? ` · tuiles ${sizeText(m.tiles.bytes)}` : ''}</small></span></div>

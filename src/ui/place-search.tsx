@@ -5,7 +5,7 @@ import {doc} from '../core/doc/state.js';
 import {envWarning} from '../core/ui-signals.js';
 import {geocoder} from '../services/geocoder.js';
 import {setMarker} from '../features/places.js';
-import {setPlacing} from '../core/port.js';
+import {openDialog, setPlacing} from '../core/port.js';
 import {ui} from '../core/doc/state.js';
 import {GPS} from './icons.js';
 import {closeResults, geoBusy, isOffline, locateMe, pickMarkerOnly, pickWithCity, search, searchOnline, searchView, type Found} from './panel-search.js';
@@ -46,8 +46,8 @@ function OfflineCoverage() {
   const off = isOffline();
   return <p class={'hint' + ''} id="offline-cover" role="status">
     {v.names.length ? <><b>Gardé hors ligne</b> : {v.names.join(', ')} ({[v.pack && 'tuiles', v.objects && 'objets'].filter(Boolean).join(' + ')}).</>
-      : off ? <><b>Aucune carte gardée pour ce lieu.</b> La carte restera vide : cherchez un autre lieu gardé, ou repassez en ligne (Préférences).</>
-      : <>Aucune carte gardée pour ce lieu. Enregistrez-la dans Préférences › Cartes hors ligne pour la retrouver sans réseau.</>}</p>;
+      : off ? <><b>Aucune carte gardée pour ce lieu.</b> La carte restera vide : cherchez un autre lieu gardé, ou repassez en ligne. <button type="button" class="lnk" id="btn-cover-prefs" onClick={() => openDialog('prefs')}>Ouvrir les Préférences</button></>
+      : <>Aucune carte gardée pour ce lieu. Enregistrez-la pour la retrouver sans réseau. <button type="button" class="lnk" id="btn-cover-prefs" onClick={() => openDialog('prefs')}>Ouvrir les Préférences</button></>}</p>;
 }
 
 export function PlaceSearch() {

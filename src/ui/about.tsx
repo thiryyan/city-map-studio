@@ -80,7 +80,6 @@ export function UiSize() {
       <button type="button" id="btn-ui-smaller" aria-label="Réduire le texte de l'interface" disabled={v.atMin} onClick={() => stepUiScale(-1)}>A−</button>
       <button type="button" id="btn-ui-larger" aria-label="Agrandir le texte de l'interface" disabled={v.atMax} onClick={() => stepUiScale(1)}>A+</button></span>
       <span class="hint grow" id="ui-scale-text">{v.pct} %</span></div>
-    <p class="hint">Propre à cet appareil ; « Réinitialiser » n'y touche pas.</p>
   </>;
 }
 

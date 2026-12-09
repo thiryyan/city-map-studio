@@ -105,6 +105,7 @@ test('enregistrer la zone : objets et tuiles, fichiers téléchargés et réimpo
   await page.getByRole('searchbox', {name: 'Adresse ou ville'}).fill('10, 10'); await page.getByRole('searchbox', {name: 'Adresse ou ville'}).press('Enter');
   await page.getByRole('button', {name: 'Carte + repère'}).click();
   await expect(page.locator('#offline-cover')).toContainText('Aucune carte gardée pour ce lieu');
+  await page.locator('#btn-cover-prefs').click(); await expect(page.locator('#prefs')).toBeVisible(); await page.locator('#prefs-close').click();   // lien direct vers les Préférences
   await expect(page.getByText('Hors de la zone de la carte gardée')).toBeVisible();
   await expect(page.getByRole('button', {name: 'Passer en ligne'})).toBeVisible();
   await openSection(page);

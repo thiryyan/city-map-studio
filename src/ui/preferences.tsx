@@ -21,7 +21,6 @@ function Prefs() {
   return <>
     <h2 id="prefs-title">Préférences</h2>
     <InUse />
-    <p class="hint">Propres à cet appareil ; « Réinitialiser » n'y touche pas.</p>
     <section aria-labelledby="prefs-h-engine"><h3 id="prefs-h-engine">Moteur cartographique</h3><Engine /><Consent /></section>
     <section aria-labelledby="prefs-h-offline"><h3 id="prefs-h-offline">Cartes hors ligne</h3><OfflineMaps /></section>
     <section aria-labelledby="prefs-h-theme"><h3 id="prefs-h-theme">Apparence de l'interface</h3><UiTheme /></section>

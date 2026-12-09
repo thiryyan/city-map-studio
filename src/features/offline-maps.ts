@@ -200,12 +200,6 @@ export async function downloadMap(id: string, k: MapKind): Promise<void> {
   const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000); toast(`Fichier « ${f.name} » téléchargé`);
 }
-/** Le partage système de fichiers existe (Android, iOS) */
-export const canShareFiles = (): boolean => { try { return typeof navigator.canShare === 'function' && navigator.canShare({files: [new File(['x'], 'a.json', {type: 'application/json'})]}); } catch { return false; } };
-export async function shareMap(id: string, k: MapKind): Promise<void> {
-  const f = await fileOf(id, k); if (!f) return;
-  try { if (navigator.canShare?.({files: [f]})) await navigator.share({files: [f], title: f.name}); else await downloadMap(id, k); } catch (e) { if ((e as Error).name !== 'AbortError') toast('Partage impossible : ' + (e as Error).message, true); }
-}
 export async function rename(id: string, name: string): Promise<void> { await renameMap(id, name); await refreshMaps(); }
 export async function remove(id: string, kind?: MapKind): Promise<void> {
   if (activePack()?.id === id && (!kind || kind === 'tiles')) deactivatePack();
