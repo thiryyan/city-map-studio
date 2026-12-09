@@ -4,7 +4,7 @@
  * Rendu : markdown-it (tableaux, code), KaTeX (formules $…$ et $$…$$), Mermaid (blocs ```mermaid), puis Chromium (Playwright) pour le PDF, A4.
  * Aucun appel réseau : KaTeX et Mermaid viennent de node_modules. Les liens vers un autre .md deviennent des liens vers son PDF. */
 import {execFileSync} from 'node:child_process';
-import {mkdirSync, readFileSync, writeFileSync, existsSync} from 'node:fs';
+import {mkdirSync, readFileSync, writeFileSync, existsSync, statSync} from 'node:fs';
 import {basename, dirname, join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
@@ -68,6 +68,7 @@ const CSS = `
 mkdirSync(out, {recursive: true});
 const browser = await chromium.launch(process.env.CMS_CHROMIUM ? {executablePath: process.env.CMS_CHROMIUM, args: ['--no-sandbox']} : {});
 let failed = 0;
+const done = [];   // {name, title, bytes} des PDF produits, pour la page d'index
 try {
   for (const f of files) {
     const src = readFileSync(join(root, f), 'utf8');
@@ -98,6 +99,7 @@ try {
         headerTemplate: '<span></span>',
         footerTemplate: `<div style="font:8px sans-serif;color:#777;width:100%;padding:0 16mm;display:flex;justify-content:space-between"><span>${esc(title)}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
         margin: {top: '18mm', bottom: '18mm', left: '16mm', right: '16mm'}});
+      done.push({name: basename(pdf), title, bytes: statSync(pdf).size});
       console.log('✓', f, '→', pdf.replace(root + '/', ''));
     } catch (e) {
       failed++; console.error('✗', f, ':', e.message);
@@ -107,4 +109,16 @@ try {
     }
   }
 } finally { await browser.close(); }
+// Page d'index : GitHub Pages n'affiche pas le contenu d'un dossier, cette page liste les PDF (pdf/index.html, servie sous /pdf/)
+if (done.length) {
+  const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
+  const size = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' Mo' : Math.round(n / 1e3) + ' Ko';
+  const rows = done.sort((a, b) => a.title.localeCompare(b.title, 'fr')).map(d => `<li><a href="${esc(d.name)}">${esc(d.title)}</a> <small>${esc(d.name)} · ${size(d.bytes)}</small></li>`).join('\n');
+  writeFileSync(join(out, 'index.html'), `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>City Map Studio — documents PDF</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem;color:#1b1b1b}li{margin:.6rem 0}small{color:#666;display:block}a{color:#0b57a4}</style></head>
+<body><h1>City Map Studio — documents PDF</h1><p>Version ${esc(version)}.</p><ul>
+${rows}
+</ul><p><a href="../">Ouvrir l'application</a></p></body></html>
+`);
+}
 if (failed) { console.error(`${failed} fichier(s) en échec`); process.exit(1); }
