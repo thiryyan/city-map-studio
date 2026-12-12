@@ -234,7 +234,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 
 <!-- registre:début (npm run registre) -->
 
-260 entrées, dont 99 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
+264 entrées, dont 103 options produites depuis les catalogues (ambiances, thèmes, gabarits, polices, papiers, repères).
 
 #### L’histoire (33)
 
@@ -494,7 +494,7 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Bout du trait Carré | L’allure › Éléments de la carte › Tracé | option | `#trace-cap [data-v="square"]` | kind:map\|map-illustration | `look.trace.cap.square` |
 | Bout du trait Net | L’allure › Éléments de la carte › Tracé | option | `#trace-cap [data-v="butt"]` | kind:map\|map-illustration | `look.trace.cap.butt` |
 
-#### L’objet (13)
+#### L’objet (17)
 
 | Réglage | Chemin | Type | Champ ou élément | Contexte | Identifiant |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -511,6 +511,10 @@ Types : **case** (bascule), **option** (une valeur d'un choix), **curseur**, **c
 | Importer un fichier d’affiche | L’objet › Mes affiches | accès | `#cfg-in` |  | `object.open` |
 | Tout exporter (fichier de toutes mes affiches) | L’objet › Mes affiches | commande | `#btn-saves-backup` |  | `object.backup` |
 | Enregistrer dans Mes affiches | L’objet › Mes affiches | accès | `#open-state` |  | `object.saves` |
+| Renfort pour l’impression : aucun | L’objet › Exporter | option | `#boost-seg [data-v="none"]` |  | `object.boost.none` |
+| Renfort pour l’impression : léger | L’objet › Exporter | option | `#boost-seg [data-v="light"]` |  | `object.boost.light` |
+| Renfort pour l’impression : marqué | L’objet › Exporter | option | `#boost-seg [data-v="medium"]` |  | `object.boost.medium` |
+| Renfort pour l’impression : fort | L’objet › Exporter | option | `#boost-seg [data-v="strong"]` |  | `object.boost.strong` |
 
 #### Barre d’actions et commandes (4)
 

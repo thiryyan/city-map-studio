@@ -12,7 +12,8 @@ import {envWarning} from '../core/ui-signals.js';
 import {geocoder} from '../services/geocoder.js';
 import {exportPoster} from '../features/export.js';
 import {adoptVariant} from '../features/adopt-variant.js';
-import {setFileType, setFormat} from '../features/presets.js';
+import {setBoost, setFileType, setFormat} from '../features/presets.js';
+import {PRINT_BOOSTS, PRINT_BOOST_LABELS} from '../content/enums.js';
 import {closeDialog, openDialog, showTab} from '../core/port.js';
 import {dlgCancel} from './dialogs.js';
 import {applyField} from './field.js';
@@ -97,6 +98,9 @@ function Output() {
     <p class="hint">Choisissez le format ; le fichier est une image PNG haute définition.</p>
     <Segmented id="ex-format" label="Format d'impression" value={o.format === 'a4' ? 'a4' : '10x15'} onChange={v => { setFormat(v); setFileType('png'); }}
       options={[{value: '10x15', label: '10 × 15 cm'}, {value: 'a4', label: 'A4'}]} />
+    <p class="hint">Impression maison sur papier glacé : le renfort évite une affiche pâle (l'aperçu ne change pas).</p>
+    <Segmented id="ex-boost" label="Renfort pour l'impression" value={o.boost} onChange={setBoost}
+      options={PRINT_BOOSTS.map(k => ({value: k, label: PRINT_BOOST_LABELS[k]!}))} />
   </>;
 }
 

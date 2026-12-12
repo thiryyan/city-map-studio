@@ -170,7 +170,7 @@ Source unique : le schéma Valibot `PosterDocSchema` (`src/core/doc/schema.ts`, 
 | `illustration` | cadrage, retouches, image `{ref, name, w, h}` (référence seulement), prompt, composition `mix` | Image : non |
 | `qr` | `content` (300 car.), `kind` (`url`, `text`), `caption` (60), `pos`, `free` (`null` ou `{x, y}`), `size` (20 à 50 mm), `color` | Non (« Appliquer à toute la Série ») |
 | `wave` | `bars` (une lettre base64url par barre, niveau 0 à 63 ; vide : aucune onde), `n` (40, 60, 80 ou 120), `style` (`bars`, `line`, `circle`), `pos` (emplacements du code QR, `under-qr`, `beside-qr`), `free`, `size` (20 à 120 mm), `color`, `caption` (60) | Non (propre à l'affiche) |
-| `output` | format, orientation, type de fichier | Oui |
+| `output` | format, orientation, type de fichier, renfort pour l'impression (`boost` : `none`, `light`, `medium`, `strong`) | Oui |
 
 * **Lecture indulgente** (`parseLenient`, `src/core/doc/lenient.ts`) : un champ invalide retrouve sa valeur par défaut ; un élément de liste invalide est écarté ; rien n'est corrigé en silence dans une réponse d'IA (§ 8.3).
 * **Migrations** (`src/core/doc/migrations/`) : `MIGRATIONS[n]` passe de la version n à n + 1 (0 : état nu d'avant l'enveloppe ; 1 : v1 → v2 avec tables de correspondance exhaustives). **Ajouter un champ** avec sa valeur par défaut n'exige pas de migration ; **renommer, déplacer ou changer une valeur enregistrée** en exige une.
@@ -439,9 +439,33 @@ Une recette est un sous-ensemble de ce qu'une Série partage (§ 4.2) : `{kind, 
 1. Préalables : accord réseau (moteur GPU), données importées (moteur Fichier), image présente (modes illustrés), contexte WebGL disponible ; sinon refus avec message.
 2. Polices chargées et vérifiées (`document.fonts.check`) ; police de secours signalée.
 3. Cartes MapLibre rendues hors écran (`pixelRatio` = largeur du cadre / 800, attente de `idle`), transférées en `ImageBitmap`.
-4. **Worker** (`src/render/worker.ts`, si Worker module et `OffscreenCanvas` disponibles) : composition, papier, encodage ; sinon le même code sur la page.
+4. **Worker** (`src/render/worker.ts`, si Worker module et `OffscreenCanvas` disponibles) : composition, papier, renfort pour l'impression (§ 7.2.1), encodage ; sinon le même code sur la page.
 5. **PNG** avec chunk `pHYs` (résolution réelle) ; **PDF** écrit sans bibliothèque (`pdfFromJpeg` : une page à la taille d'impression, image JPEG 0,95, `MediaBox` et `TrimBox`, titre UTF-16).
 6. Téléchargement, partage natif sur mobile, ou appui long sur l'aperçu du résultat. Noms : `affiche-<type>-<ville>[-<format>]-<dpi>dpi.<ext>`.
+
+#### 7.2.1. Renfort pour l'impression
+
+`output.boost` (`none` par défaut ; `light`, `medium`, `strong`) : retouche finale de l'image composée, pour l'impression maison sur papier glacé où
+une affiche claire sort délavée. Fonction de pixels pure `boostCanvas` (`src/render/print-boost.ts`), appelée par `composeInto` après le papier et **avant**
+le code QR (`paintQrAfterPaper`), seulement quand l'appelant passe `boost` : l'export (Worker : `job.doc.output.boost` ; repli page : `composeForExport` et
+`composePoster`) le fait, jamais l'aperçu, les vignettes, le mur ni la vidéo. Ni mode masque, ni PNG différent pour « Aucun » : l'export reste identique à
+celui d'avant (test en navigateur, pixel pour pixel). Pas de migration : le champ se complète par sa valeur par défaut.
+
+1. **Mesure** (une lecture par bandes de 64 lignes, un pixel sur 3 : mémoire bornée à toute taille) : histogramme de luminance, et somme des canaux par
+   niveau (couleur moyenne du papier).
+2. **Courbe** (`curveOf`) : points noir et blanc = percentiles 0,5 % et 99,5 %, ramenés vers 0 et 1 selon la part d'étirement du niveau (noir plafonné à 0,2 ;
+   intervalle jamais sous 0,5) ; gamma par canal, puis saturation autour de la luminance. Niveaux : `light` γ 1,25 · sat 1,08 · étirement 0,5 ; `medium` 1,55 ·
+   1,15 · 0,8 ; `strong` 1,75 · 1,2 · 1. Le blanc reste blanc ; une image qui n'a ni vrai noir ni vrai blanc (image voilée) est d'abord étirée.
+3. **Papier teinté** : si au moins 15 % des pixels sont dans les 0,03 sous le haut de l'histogramme et que ce haut est sous 0,985, c'est un papier (crème, kraft :
+   8 des 16 thèmes ; 4 ont un papier blanc, 4 un papier sombre). Chaque canal du papier devient son propre blanc d'entrée et de sortie, et les tons plus clairs que lui ne sont pas touchés : le papier garde
+   sa teinte (écart de 3 niveaux au plus, dû à la saturation seule).
+4. **Affiche sombre** : l'effet est nul sous une luminosité médiane de 0,3, entier au-dessus de 0,6 (progressif entre les deux) ; les 4 thèmes sombres (dont Onyx & Or) restent intacts.
+5. **Application** (`boostLuts`, `boostPixels`) : une table de 256 valeurs par canal, appliquée par bandes ; l'opacité n'est jamais touchée. Environ 40 ms pour un 10 × 15.
+
+La courbe s'applique canal par canal, et non sur la seule luminance : à teinte égale, la luminance seule ternit les couleurs et assombrit le repère rouge en bordeaux
+(essai sur trois affiches réelles). Interface : `#boost-seg` (L'objet › Rendu) et `#ex-boost` (parcours express) ; réglage `setBoost` (`src/features/presets.ts`),
+relecture « Rendu » (`src/ui/changes.ts`), registre `object.boost.*`. Tests : `tests/node/print-boost.test.ts` (courbe, garde-fous, bandes), `tests/browser/print-boost.test.ts`
+(chemin de l'export, code QR, carte GPU), `tests/node/schema.test.ts` et `migrations.test.ts` (défaut et anciens documents).
 
 ### 7.3. Vidéo en boucle
 

@@ -3,7 +3,7 @@ import {$, toast} from '../core/dom.js';
 import {DUOS, FORMATS, MARKERS, TEXTURES, THEMES} from '../content/config.js';
 import {shadowDirText} from '../render/shadows.js';
 import {ringCount} from '../render/rings.js';
-import {COMPASS_STYLE_LABELS, PRINT_TONE_LABELS, LAYER_ORDER_LABELS, DENSITY_LABELS, LINE_CAP_LABELS, TUNNEL_LABELS} from '../content/enums.js';
+import {COMPASS_STYLE_LABELS, PRINT_BOOST_LABELS, PRINT_TONE_LABELS, LAYER_ORDER_LABELS, DENSITY_LABELS, LINE_CAP_LABELS, TUNNEL_LABELS} from '../content/enums.js';
 import {DEFAULT_DOC} from '../core/doc/schema.js';
 import {applySnap, hist, recordHistory, trimHistory} from '../core/doc/history.js';
 import {app, applySheet, isSheet, setFraming, setSheet, sheetHeights, stageMode, TWO_COL} from './sheet.js';
@@ -151,8 +151,8 @@ const changesPanel = (() => {
       reset:o=>{ copy(o.style,['layers','layerTone','layerOrder'],D.style); }},
     {id:'export', tab:'object', at:'h-render', name:'Rendu', items:s=>[
       s.output.format!==D.output.format && nm(FORMATS,s.output.format), s.output.orientation!==D.output.orientation && !(s.kind==='map-illustration' && s.illustration.mix.compo==='side-by-side') && 'paysage',
-      s.output.fileType!==D.output.fileType && 'document PDF'],
-      reset:o=>{ copy(o.output,['format','fileType'],D.output); if(!(o.kind==='map-illustration' && o.illustration.mix.compo==='side-by-side')) o.output.orientation=D.output.orientation; }},
+      s.output.fileType!==D.output.fileType && 'document PDF', s.output.boost!==D.output.boost && `renfort pour l'impression : ${PRINT_BOOST_LABELS[s.output.boost]!.toLowerCase()}`],
+      reset:o=>{ copy(o.output,['format','fileType','boost'],D.output); if(!(o.kind==='map-illustration' && o.illustration.mix.compo==='side-by-side')) o.output.orientation=D.output.orientation; }},
   ];
   /** Partie sans objet dans le type d'affiche courant : repère, lieux et itinéraire sans carte ; image sans illustration */
   const gone=(g: Group,s: PosterDoc)=>(['marker','places','route'].includes(g.id) && s.kind==='illustration') || (g.id.startsWith('illus') && s.kind==='map');

@@ -79,6 +79,8 @@ function setFormat(v: string){ update(_s=>(_s.output.format=v)); setSeg('format-
 /** Retour à la ligne de la dédicace : la carte peut céder de la hauteur (geom), d'où la mise en page complète */
 function setDedWrap(v: string){ update(_s=>(_s.style.typography.dedWrap=v as PosterDoc['style']['typography']['dedWrap'])); setSeg('ded-wrap-seg',v); ui.snap=null; bumpThumbs(); layoutPreview(); saveState(); }
 function setFileType(v: string){ update(_s=>(_s.output.fileType=v as PosterDoc['output']['fileType'])); setSeg('file-seg',v); saveState(); }
+/** Renfort pour l'impression maison : retouche appliquée au seul fichier exporté (src/render/print-boost.ts) ; l'aperçu ne change pas */
+function setBoost(v: string){ update(_s=>(_s.output.boost=v as PosterDoc['output']['boost'])); setSeg('boost-seg',v); saveState(); }
 /** Sections visibles selon le gabarit */
 function updateLayoutUI(){
   const L=doc.style.layout;
@@ -92,4 +94,4 @@ function updateLayoutUI(){
 // Demandes du port (src/core/port.ts) réalisées ici
 onUi('setDedWrap', setDedWrap);
 
-export {applyAmbiance, ownTexts, applyStory, setDedWrap, setFileType, setFormat, setLayout, setOrient, updateLayoutUI};
+export {applyAmbiance, ownTexts, applyStory, setBoost, setDedWrap, setFileType, setFormat, setLayout, setOrient, updateLayoutUI};

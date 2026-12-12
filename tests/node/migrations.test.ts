@@ -46,6 +46,10 @@ describe('tables de correspondance', () => {
     for (const k of Object.keys(FONTS)) expect(normDoc({style: {typography: {font: k}}}).style.typography.font).toBe(k);
     for (const [k] of FORMATS) expect(normDoc({output: {format: k}}).output.format).toBe(k);
     for (const v of ['png', 'pdf']) expect(normDoc({output: {fileType: v}}).output.fileType).toBe(v);
+    // renfort pour l'impression : un document d'avant (sans « boost ») se lit « Aucun », un niveau inconnu aussi
+    expect(normDoc({output: {fileType: 'png'}}).output.boost).toBe('none');
+    for (const v of ['none', 'light', 'medium', 'strong']) expect(normDoc({output: {boost: v}}).output.boost).toBe(v);
+    expect(normDoc({output: {boost: 'enorme'}}).output.boost).toBe('none');
   });
 });
 

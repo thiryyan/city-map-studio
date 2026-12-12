@@ -26,6 +26,9 @@ export const COORD_FORMATS = ['decimal', 'dms'] as const;
 export const DED_WRAPS = ['auto', 'one-line', 'two-lines'] as const;
 export const ORIENTATIONS = ['portrait', 'landscape'] as const;
 export const FILE_TYPES = ['png', 'pdf'] as const;
+/** Renfort pour l'impression maison : niveaux, du plus discret au plus marqué (src/render/print-boost.ts) */
+export const PRINT_BOOSTS = ['none', 'light', 'medium', 'strong'] as const;
+export const PRINT_BOOST_LABELS: Record<string, string> = {none: 'Aucun', light: 'Léger', medium: 'Marqué', strong: 'Fort'};
 /** Forme du trait qui relie les lieux (Chronologie, #152) */
 /** Styles de la frise du gabarit Frise (#167) */
 export const FRIEZE_STYLES = ['axis', 'dashed', 'cards', 'minimal'] as const;

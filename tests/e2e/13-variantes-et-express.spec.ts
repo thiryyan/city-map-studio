@@ -111,6 +111,8 @@ test('Express : histoire, lieu, date et titre, une Variante, export en cinq gest
   // 5. export : 10 × 15 en PNG
   await expect(dlg.getByText('Geste 5 sur 5')).toBeVisible();
   await dlg.locator('#ex-format [data-v="10x15"]').click();
+  await dlg.locator('#ex-boost [data-v="medium"]').click();   // renfort pour l'impression maison : le choix est enregistré et l'export part avec
+  expect(await page.evaluate(() => (window as any).__cms.doc.output.boost)).toBe('medium');
   const [download] = await Promise.all([page.waitForEvent('download', {timeout: 60000}), dlg.getByRole('button', {name: 'Exporter l’affiche'}).click()]);
   expect(download.suggestedFilename()).toMatch(/paris.*10x15.*\.png$/i);
   await expect(page.locator('#express')).not.toHaveClass(/show/);

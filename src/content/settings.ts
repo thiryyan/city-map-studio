@@ -9,7 +9,7 @@
 import {AMBIANCES, MARKERS, TEXTURES, THEMES} from './config.js';
 import {TYPO_TYPES} from './typo-types.js';
 import {DENSITIES, DENSITY_LABELS, LINE_CAPS, LINE_CAP_LABELS, TUNNEL_LABELS, TUNNEL_STYLES} from './enums.js';
-import {LAYER_TREATMENTS, TREATMENT_NAMES, PRINT_TONES, PRINT_TONE_LABELS} from './enums.js';
+import {LAYER_TREATMENTS, TREATMENT_NAMES, PRINT_TONES, PRINT_TONE_LABELS, PRINT_BOOSTS, PRINT_BOOST_LABELS} from './enums.js';
 import {LAYOUT_LIST} from './layouts/index.js';
 import {SECTIONS, STEP_LABELS, type StepId} from './settings-sections.js';
 
@@ -237,6 +237,7 @@ function options(): Setting[] {
     ...Object.entries(LAYER_TREATMENTS).flatMap(([l, ts]) => ts.map(k => o(`look.layers.treatment.${l}.${k}`, 'look.layers', `#tr-${l} [data-v="${k}"]`, `${LAYER_NAMES_FR[l]} : ${TREATMENT_NAMES[k]}`, ['calque', 'contour', 'motif', 'rendu'], MAP))),
     ...TUNNEL_STYLES.map(k => o(`look.trace.tunnels.${k}`, 'look.trace', `#trace-tunnels [data-v="${k}"]`, `Tunnels ${TUNNEL_LABELS[k]!.toLowerCase()}`, ['souterrain', 'passage'], MAP)),
     ...PRINT_TONES.map(k => o(`look.effects.print.${k}`, 'look.effects', `#print-tone [data-v="${k}"]`, `Tirage ${PRINT_TONE_LABELS[k]}`, ['cyanotype', 'néon', 'linogravure', 'taille-douce', 'gravure', 'impression', 'virage'], MAP)),
+    ...PRINT_BOOSTS.map(k => o(`object.boost.${k}`, 'object.export', `#boost-seg [data-v="${k}"]`, `Renfort pour l’impression : ${PRINT_BOOST_LABELS[k]!.toLowerCase()}`, ['pâle', 'contraste', 'délavé', 'imprimante', 'papier glacé', 'foncer', 'impression maison'])),
     ...LINE_CAPS.map(k => o(`look.trace.cap.${k}`, 'look.trace', `#trace-cap [data-v="${k}"]`, `Bout du trait ${LINE_CAP_LABELS[k]}`, ['extrémité', 'rues', 'arrondi'], MAP)),
   ];
 }
