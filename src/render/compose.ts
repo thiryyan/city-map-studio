@@ -35,6 +35,9 @@ export type ComposeInput = {
   overflow?: (CanvasImageSource | null | undefined)[];
   /** Loupe (#187, lot 18), moteur GPU : carte agrandie du médaillon (le moteur Fichier la tire des données) */
   loupe?: CanvasImageSource | null;
+  /** Renfort pour l'impression maison (src/render/print-boost.ts) : retouche finale de l'image, avant le code QR ; fournie par l'export seulement (jamais par
+   *  les aperçus). Passée en fonction pour que la page ne charge ce code qu'à la demande : seul le Worker d'export l'embarque d'office. */
+  boost?: (ctx: Ctx, W: number, H: number) => void;
 };
 
 /** Carte passée par le tirage (#187, lot 10) : rendue à part sur la couleur de la terre, retaillée pixel par pixel, puis posée dans la
@@ -77,6 +80,7 @@ export function composeInto(ctx: Ctx, input: ComposeInput): Geom {
     if(overflowOn()) ui.overflow = engine==='maplibre' ? input.overflow||[] : osm ? geom(doc,W,H).places.map(p=>overflowFromVectors(osm,p.rect,p.view)) : [];   // débord de l'eau (#187, lot 12)
     const g=drawPoster(ctx,W,H,'all',mapFn);
     applyTexture(ctx,W,H);
+    input.boost?.(ctx,W,H);   // renfort pour l'impression maison : le code QR, posé ensuite, reste noir et blanc
     paintQrAfterPaper(ctx,g,W,H);   // code QR (#141) : après le papier
     return g;
   });

@@ -4,7 +4,7 @@ import {describe, expect, test} from 'vitest';
 import {AMBIANCES, MARKERS, TEXTURES, THEMES} from '../../src/content/config.js';
 import {TYPO_TYPES} from '../../src/content/typo-types.js';
 import {LAYOUT_LIST} from '../../src/content/layouts/index.js';
-import {DENSITIES, LAYER_TREATMENTS, LINE_CAPS, PRINT_TONES, TUNNEL_STYLES} from '../../src/content/enums.js';
+import {DENSITIES, LAYER_TREATMENTS, LINE_CAPS, PRINT_BOOSTS, PRINT_TONES, TUNNEL_STYLES} from '../../src/content/enums.js';
 import {BASE_SETTINGS, inapplicable, pathOf, SECTIONS, selectorOf, settingById, settings} from '../../src/content/settings.js';
 
 describe('registre des réglages', () => {
@@ -18,7 +18,7 @@ describe('registre des réglages', () => {
     }
   });
   test('taille : environ 200 entrées, dont une option par élément des catalogues', () => {
-    const n = AMBIANCES.length + Object.keys(THEMES).length + LAYOUT_LIST.length + TYPO_TYPES.length + TEXTURES.length + MARKERS.length + DENSITIES.length + LINE_CAPS.length + TUNNEL_STYLES.length + PRINT_TONES.length + Object.values(LAYER_TREATMENTS).flat().length;
+    const n = AMBIANCES.length + Object.keys(THEMES).length + LAYOUT_LIST.length + TYPO_TYPES.length + TEXTURES.length + MARKERS.length + DENSITIES.length + LINE_CAPS.length + TUNNEL_STYLES.length + PRINT_TONES.length + PRINT_BOOSTS.length + Object.values(LAYER_TREATMENTS).flat().length;
     expect(settings().length).toBe(BASE_SETTINGS.length + n);
     expect(settings().length).toBeGreaterThan(150); expect(settings().length).toBeLessThan(280);
   });

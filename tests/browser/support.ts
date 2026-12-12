@@ -5,6 +5,7 @@ import {parseDoc} from '../../src/core/doc/poster-doc.js';
 import type {PosterDoc} from '../../src/core/doc/schema.js';
 import {loadFonts, registerFontFaces} from '../../src/render/fonts.js';
 import {composeInto} from '../../src/render/compose.js';
+import {boostCanvas, type PrintBoost} from '../../src/render/print-boost.js';
 import '../../src/render/poster-wave.js';   // onde sonore (#167) : idem
 import '../../src/render/poster-qr.js';   // code QR (#141) : chargé à la demande dans l'application, ici présent d'emblée
 import {parseOsm} from '../../src/map/engines.js';
@@ -46,14 +47,14 @@ export function setupFonts(){
 }
 
 /** Compose l'affiche à W × H dans un canevas de page, après chargement des polices utilisées (moteur Fichier : données de tests/fixtures/osm.json) */
-export async function compose(doc: PosterDoc, w = W, h = H, maps: CanvasImageSource[] = [], engine: 'file' | 'maplibre' = 'file'): Promise<HTMLCanvasElement> {
+export async function compose(doc: PosterDoc, w = W, h = H, maps: CanvasImageSource[] = [], engine: 'file' | 'maplibre' = 'file', boost?: PrintBoost): Promise<HTMLCanvasElement> {
   await setupFonts();
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   const ctx = cv.getContext('2d', {willReadFrequently: true})!;
   const {useLive} = await import('../../src/core/scene.js');
   useLive(doc, {});
   await loadFonts();
-  composeInto(ctx, {doc, W: w, H: h, maps, osm, engine});
+  composeInto(ctx, {doc, W: w, H: h, maps, osm, engine, boost: boost && ((c, cw, ch) => boostCanvas(c, cw, ch, boost))});
   return cv;
 }
 

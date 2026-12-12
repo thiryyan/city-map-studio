@@ -5,6 +5,9 @@ import {clamp, clipMap, imerc, merc, posterDims, ratio, shapeD, textLine, unproj
 import {ensureSky} from './sky-loader.js';
 import {applyTexture, hasPaper, rng, texMode, textureBase} from '../render/paper.js';
 import {composeInto} from '../render/compose.js';
+import type {PrintBoost} from '../render/print-boost.js';
+/** Renfort pour l'impression : code chargé à la demande (le Worker d'export l'embarque ; la page n'en a besoin qu'en repli, et seulement avec un niveau choisi) */
+async function boostFn(level?: PrintBoost){ if(!level || level==='none') return undefined; const {boostCanvas}=await import('../render/print-boost.js'); return (c: Parameters<typeof boostCanvas>[0],w: number,h: number)=>boostCanvas(c,w,h,level); }
 import {finishMap} from '../render/marker-fade.js';
 import {loupeFromVectors, loupeGeom, loupeOn, loupePlace, loupeSide} from '../render/loupe.js';
 import {mapColors} from '../render/night-city.js';
@@ -320,10 +323,10 @@ async function prepareCompose(W: number,H: number,step: (msg: string)=>void=()=>
   return {imgs,labels,overflow,loupe,warn,fontWarn};
 }
 /** Composition sur le fil principal (aperçu au mur, références) : canevas de la page */
-async function composePoster(W: number,H: number,step: (msg: string)=>void=()=>{},extra: Partial<typeof ui>={}){
+async function composePoster(W: number,H: number,step: (msg: string)=>void=()=>{},extra: Partial<typeof ui>={},boost?: PrintBoost){
   const {imgs,labels,overflow,loupe,warn,fontWarn}=await prepareCompose(W,H,step);
   const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const ctx=cv.getContext('2d')!;
-  composeInto(ctx,{doc:doc,W,H,maps:imgs,labels,overflow,loupe,osm:osmData,ui:{...ui,...extra},engine:ui.engine});
+  composeInto(ctx,{doc:doc,W,H,maps:imgs,labels,overflow,loupe,osm:osmData,ui:{...ui,...extra},engine:ui.engine,boost:await boostFn(boost)});
   for(const c of [...imgs,loupe]) if(c){ c.width=c.height=0; }   // rendus MapLibre intermédiaires : mémoire rendue tout de suite (iOS)
   return {canvas:cv,warn,fontWarn};
 }
@@ -335,13 +338,13 @@ async function composeForExport(W: number,H: number,pdf: boolean,step: (msg: str
   if(typeof OffscreenCanvas!=='undefined' && 'convertToBlob' in OffscreenCanvas.prototype){
     const {imgs,labels,overflow,loupe,warn,fontWarn}=await prepareCompose(W,H,step);
     const cv=new OffscreenCanvas(W,H);
-    composeInto(cv.getContext('2d') as OffscreenCanvasRenderingContext2D,{doc:doc,W,H,maps:imgs,labels,overflow,loupe,osm:osmData,ui,engine:ui.engine});
+    composeInto(cv.getContext('2d') as OffscreenCanvasRenderingContext2D,{doc:doc,W,H,maps:imgs,labels,overflow,loupe,osm:osmData,ui,engine:ui.engine,boost:await boostFn(doc.output.boost)});
     for(const c of [...imgs,loupe]) if(c){ c.width=c.height=0; }
     step(pdf?'Création du PDF…':'Encodage PNG…');
     const blob=await cv.convertToBlob({type,quality}); cv.width=cv.height=0;
     return {blob,warn,fontWarn};
   }
-  const {canvas:cv,warn,fontWarn}=await composePoster(W,H,step);
+  const {canvas:cv,warn,fontWarn}=await composePoster(W,H,step,{},doc.output.boost);
   step(pdf?'Création du PDF…':'Encodage PNG…');
   const blob=await new Promise<Blob>((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('l\'image n\'a pas pu être encodée (mémoire insuffisante ?)')),type,quality));
   cv.width=cv.height=0;   // pixels libérés avant d'assembler le fichier final (limite mémoire des canevas sur iOS)

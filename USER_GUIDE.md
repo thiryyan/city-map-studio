@@ -1295,6 +1295,22 @@ agrandi.
 * **Image PNG** : sans perte, avec sa résolution inscrite dans le fichier.
 * **Document PDF** : une page à la taille exacte d'impression, contenant l'affiche en JPEG haute qualité.
 
+**Renfort pour l'impression** (étape L'objet › Rendu ; **Aucun** par défaut) : imprimée à la maison sur du papier glacé, une affiche claire (carte en
+gris pâles, illustration pastel, image voilée) sort souvent délavée et peu contrastée : un écran rétroéclairé la montre plus vive que l'encre. Trois
+niveaux corrigent le fichier exporté, sans toucher à l'aperçu :
+
+| Niveau | Effet | Pour |
+| :--- | :--- | :--- |
+| **Léger** | Gris clairs un peu plus nets, couleurs à peine relevées. | Une affiche déjà soutenue, ou une imprimante qui rend bien. |
+| **Marqué** | Les tons clairs foncent nettement, les niveaux sont étirés, les couleurs gagnent en éclat. | Le choix habituel d'une carte pâle sur papier glacé. |
+| **Fort** | Même retouche, plus appuyée. | Une image très voilée ; à comparer sur un essai avant un tirage en nombre. |
+
+La retouche s'adapte à l'affiche : le **blanc du papier reste blanc**, un **papier teinté** (crème, kraft…) garde sa teinte, une **affiche sombre** n'est
+presque pas modifiée, et le **code QR** reste noir et blanc, donc lisible. Elle s'applique aux PNG comme aux PDF, et à toutes les affiches d'une
+Série. Le réglage est enregistré avec l'affiche et repris dans les recettes ; le parcours en cinq gestes le propose aussi à l'étape du format.
+Si l'impression sort trop soutenue, redescendez d'un niveau ; si elle reste pâle alors que le fichier est bon, vérifiez d'abord dans le logiciel de
+l'imprimante que le **type de papier** correspond au papier chargé (papier glacé photo, et non papier ordinaire).
+
 **Zone de sécurité** (étape L'objet, « Plus de réglages ») : la case trace sur l'aperçu un pointillé à 5 mm du bord, la marge que la plupart des
 imprimantes de bureau n'impriment pas. Il n'apparaît jamais dans l'export. Si un texte ou un repère y entre, une
 alerte le nomme et conseille d'augmenter la marge. En 10 × 15 cm, la mention des sources y reste toujours : imprimez
@@ -1419,6 +1435,9 @@ Si le téléchargement ne démarre pas (sur certains téléphones), faites un ap
 
 > **Astuce** — Pour imprimer chez vous, choisissez « Taille réelle » ou « 100 % » dans la fenêtre d'impression, et
 > non « Ajuster à la page ».
+>
+> **Astuce** — Une impression pâle sur papier glacé ? Choisissez **Marqué** dans **Renfort pour l'impression** (étape L'objet › Rendu), exportez
+> de nouveau et comparez avec l'essai précédent.
 
 Noms des fichiers : `affiche-carte-blois-300dpi.png` en A4, `affiche-carte-blois-a3-300dpi.pdf`,
 `affiche-carte-blois-10x15-300dpi.png`… ; `affiche-illustration-…` pour une affiche illustrée.

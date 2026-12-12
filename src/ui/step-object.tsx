@@ -6,9 +6,10 @@
  * rempli par les modules existants par leurs identifiants) : relecture, zone de sécurité, résultat de l'export, Mes affiches. */
 import {Component, render, type ComponentChildren} from 'preact';
 import {EXPORT_MAX_DPI} from '../content/config.js';
+import {PRINT_BOOSTS, PRINT_BOOST_LABELS} from '../content/enums.js';
 import {exportSpec} from '../core/geo/geo.js';
 import {parts} from '../core/doc/store.js';
-import {setFileType, setFormat, setOrient} from '../features/presets.js';
+import {setBoost, setFileType, setFormat, setOrient} from '../features/presets.js';
 import {Fold, MoreSettings} from './components/section.js';
 import {Segmented} from './components/segmented.js';
 import {shareLink} from '../features/share.js';
@@ -29,7 +30,7 @@ function Render() {
     + (pdf ? " Document PDF à la taille exacte d'impression (image JPEG haute qualité)." : ' Image PNG sans perte.')
     + (e.key === '10x15' ? ' Tirage photo : sans marge de fond perdu, au format exact de 10 × 15 cm.' : '');
   const fmt = ({a4: 'A4', a3: 'A3', '50x70': '50 × 70 cm', '10x15': '10 × 15 cm'} as Record<string, string>)[o.format] ?? o.format;
-  return <Fold id="fold-render" headId="h-render" title="Rendu" current={`${fmt} · ${o.orientation === 'landscape' ? 'Paysage' : 'Portrait'} · ${pdf ? 'PDF' : 'PNG'}`}>
+  return <Fold id="fold-render" headId="h-render" title="Rendu" current={`${fmt} · ${o.orientation === 'landscape' ? 'Paysage' : 'Portrait'} · ${pdf ? 'PDF' : 'PNG'}${o.boost !== 'none' ? ' · renfort ' + PRINT_BOOST_LABELS[o.boost]!.toLowerCase() : ''}`}>
     <h3>Format d'impression</h3>
     <Segmented id="format-seg" label="Format d'impression" value={o.format} onChange={setFormat}
       options={[{value: 'a4', label: 'A4'}, {value: 'a3', label: 'A3'}, {value: '50x70', label: '50 × 70 cm'}, {value: '10x15', label: '10 × 15 cm'}]} />
@@ -38,6 +39,11 @@ function Render() {
     <h3>Fichier exporté</h3>
     <Segmented id="file-seg" label="Fichier exporté" value={o.fileType} onChange={setFileType} options={[{value: 'png', label: 'Image PNG'}, {value: 'pdf', label: 'Document PDF'}]} />
     <p class="hint" id="format-hint" aria-live="polite">{hint}</p>
+    <h3>Renfort pour l'impression</h3>
+    <Segmented id="boost-seg" label="Renfort pour l'impression" value={o.boost} onChange={setBoost}
+      options={PRINT_BOOSTS.map(k => ({value: k, label: PRINT_BOOST_LABELS[k]!}))} />
+    <p class="hint" id="boost-hint" aria-live="polite">{o.boost === 'none' ? "Imprimée chez vous sur papier glacé, une affiche claire sort souvent pâle. « Léger » à « Fort » renforce le contraste et les couleurs du fichier exporté ; l'aperçu ne change pas."
+      : "Appliqué au fichier exporté seulement (PNG ou PDF) ; le blanc du papier et le code QR restent intacts. Trop soutenu à l'impression ? Redescendez d'un niveau."}</p>
   </Fold>;
 }
 

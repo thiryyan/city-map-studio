@@ -228,7 +228,7 @@ const WaveSchema = v.pipe(v.object(WaveEntries), v.check(w => w.bars === '' || w
 const wave = v.optional(WaveSchema, () => v.getDefaults(v.object(WaveEntries)) as unknown as v.InferOutput<typeof WaveSchema>);
 
 // ---------- sortie ----------
-const output = obj({format: pick(keys(FORMATS), 'a4'), orientation: pick(E.ORIENTATIONS, 'portrait'), fileType: pick(E.FILE_TYPES, 'png')});
+const output = obj({format: pick(keys(FORMATS), 'a4'), orientation: pick(E.ORIENTATIONS, 'portrait'), fileType: pick(E.FILE_TYPES, 'png'), boost: pick(E.PRINT_BOOSTS, 'none')});
 
 /** Document d'affiche, version 2 */
 export const PosterDocSchema = v.object({

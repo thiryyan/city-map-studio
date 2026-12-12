@@ -24,7 +24,7 @@ describe('valeurs par défaut', () => {
     const d = defaultDoc();
     expect(d.schemaVersion).toBe(2); expect(d.kind).toBe('map');
     expect(Object.keys(d).sort()).toEqual(['illustration', 'kind', 'output', 'places', 'qr', 'schemaVersion', 'style', 'texts', 'wave']);
-    expect(d.places.center).toEqual({lat: 47.5861, lon: 1.3359}); expect(d.output).toEqual({format: 'a4', orientation: 'portrait', fileType: 'png'});
+    expect(d.places.center).toEqual({lat: 47.5861, lon: 1.3359}); expect(d.output).toEqual({format: 'a4', orientation: 'portrait', fileType: 'png', boost: 'none'});
     expect(d.style.typography.illusText.plate.alpha).toBe(0.92); expect(d.illustration.mix.compo).toBe('medallion');
   });
   test('un champ absent reprend son défaut sans toucher aux autres', () => {
