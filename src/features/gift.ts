@@ -11,7 +11,7 @@ import {exportSpec} from '../core/geo/geo.js';
 import type {PosterDoc} from '../core/doc/schema.js';
 import {acceptConsent} from '../services/consent.js';
 import {loadMaplibre} from '../map/engines.js';
-import {buildLightLayers, EFFECTS, freeLayers} from '../view/light-layers.js';
+import {buildLightLayers, freeLayers} from '../view/light-layers.js';
 import {lightControls, mountStage, sceneSize} from '../view/light-stage.js';
 import {decodeShare} from './share.js';
 
@@ -38,7 +38,8 @@ export async function runGift(a: string): Promise<void> {
       replaceState(d); ui.engine = 'maplibre';   // en mémoire seulement : rien n'est enregistré
       if (!(await loadMaplibre())) throw new Error('la librairie cartographique est injoignable');
       const spec = exportSpec(), {W, H} = sceneSize(spec.W / spec.H);
-      const L = await buildLightLayers(W, H, EFFECTS.map(e => e.id), t => { status.textContent = t; });
+      const L = await buildLightLayers(W, H, ['water'], t => { status.textContent = t; });
+      L.available.delete('lights'); L.available.delete('night');   // Présentoir : seul l'effet eau est actif (ni lumières de la ville, ni ambiance nuit)
       const host = h('div', {className: 'gift-stage light-wall'}); root.classList.add('staged'); root.replaceChildren(host, status);
       const st = mountStage(host, L, true); status.textContent = '';   // révélation : l'affiche s'allume dans le noir, puis son titre apparaît
       const title = (d.texts.title || '').trim(), sub = (d.texts.subtitle || '').trim();
